@@ -85,9 +85,8 @@ unproven algorithm or bound. Grades select tiers in `.agents/tiers.md`.
   `expected.json` and `oracle.json`. Record checker results, typed refusals
   and measures where the program succeeds. A reproduced defect becomes
   input to geometry planning.
-- The later C13 checkpoint uses the pinned arris-gym CAD-Recode corpus
-  command in `tests/fixtures/c2/cadrecode/README.md` with the candidate
-  wheel, `tools/real-parts.sh` and `tools/script-corpus.sh`. Record fewer
+- The later C13 checkpoint uses the [pinned candidate-wheel run](../../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate),
+  `tools/real-parts.sh` and `tools/script-corpus.sh`. Record fewer
   than 76 failures in 968 programs, zero checker-refused bodies, the
   existing per-reduction criteria and no histogram row above C12’s close.
   Review fix-to-release time where a release occurred, nightly coverage

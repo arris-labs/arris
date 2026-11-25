@@ -1072,8 +1072,9 @@ CASCADE's values, or its closed form under ADR-0015 where the oracle is
 off. Each one builds checker-green at `full` within its tolerance, or
 returns the typed refusal the idea's decision names for a genuine shell
 contact. None of them is an `OpInternalError` or an `Ok` body the checker
-refuses. The harness re-runs the 968 programs on the cycle's wheel and
-reports fewer than 76 failures and no checker-refused body. The histogram
+refuses. The [pinned candidate-wheel run](../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate)
+checks the cycle's wheel on all 968 programs. It requires fewer than 76
+non-`ok` Arris statuses and zero `checker_fail` rows. The histogram
 and the script corpus are re-run and printed, with no row above C12's
 close, and no panic.
 

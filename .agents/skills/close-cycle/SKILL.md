@@ -45,8 +45,7 @@ doubts is reverted, not argued.
    read again at the end of the close, and a red one stops it then.
    Stop and report any open acceptance requirement.
    For C13, run the shared acceptance in its roadmap section,
-   including the pinned 968-program CAD-Recode command in
-   `tests/fixtures/c2/cadrecode/README.md` against the candidate wheel,
+   including [CAD-Recode on the C13 candidate](#cad-recode-on-the-c13-candidate),
    `tools/real-parts.sh` and `tools/script-corpus.sh`. Check the
    per-reduction fixture, checker, oracle and refusal criteria and the
    histogram against C12's close (ADR-0094).
@@ -108,6 +107,80 @@ doubts is reverted, not argued.
     Once a new cycle opens, suggest `/refactor-review` unless a
     `docs/ideas/refactor-*.md` is still open: its milestone plans run in the
     new cycle's side slot.
+
+## CAD-Recode on the C13 candidate
+
+Build the wheel with `maturin build --release` from `crates/arris-py` at
+the pinned Arris checkpoint commit. Record that SHA and the wheel's
+SHA-256. In a disposable shell, set `candidate_wheel` to the absolute path
+of that wheel and `arris_gym_reference` to the path of the local arris-gym
+reference checkout. Run from a fresh checkout of the arris-gym baseline
+commit so its lockfiles and corpus inputs come from the same revision.
+
+```sh
+set -eu
+sha256sum "$candidate_wheel"
+checkpoint_dir=$(mktemp -d)
+git clone --no-checkout --no-hardlinks "$arris_gym_reference" "$checkpoint_dir/gym"
+cd "$checkpoint_dir/gym"
+git checkout --detach 90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e
+uv sync --locked --extra corpus
+uv sync --locked --project tools/oracle --python /usr/bin/python3.12
+uv pip install --python .venv/bin/python --no-deps --reinstall "$candidate_wheel"
+candidate_version=$(.venv/bin/python -I - "$candidate_wheel" <<'PY'
+import sys
+from pathlib import Path
+
+import arris
+from packaging.utils import parse_wheel_filename
+
+version = str(parse_wheel_filename(Path(sys.argv[1]).name)[1])
+assert arris.__version__ == version, arris.__version__
+assert Path(arris.__file__).resolve().is_relative_to(sys.prefix), arris.__file__
+print(f"Imported arris {version} from {arris.__file__}", file=sys.stderr)
+print(version)
+PY
+)
+
+.venv/bin/python -E -s tools/cq_corpus.py --corpus cadrecode \
+  --oracle-rows tests/fixtures/c2/cadrecode/oracle.jsonl.gz \
+  --out-dir "$checkpoint_dir/out" --work-dir "$checkpoint_dir/chunks"
+```
+
+Use the system Python 3.12 for the separate oracle environment. The pinned
+oracle sandbox can read Open CASCADE's system libraries under that
+interpreter's prefix. The corpus runner probes the oracle before reusing
+the committed rows. Invoke the candidate interpreter directly because
+`uv run --locked` syncs the lockfile's baseline Arris back into it. The
+arris-gym fixture README's regeneration command uses frozen `--verdicts`
+for baseline disagreements. Omit those verdicts for the candidate run
+because a fixed row can make a frozen verdict abort the comparison. Use
+fresh output and chunk directories for each candidate.
+
+Check the raw Arris statuses and version in the finished table, and record
+the status counts and digests with the checkpoint evidence.
+
+```sh
+.venv/bin/python -I - "$checkpoint_dir/out/fidelity.json.gz" "$candidate_version" <<'PY'
+import gzip
+import json
+import sys
+
+with gzip.open(sys.argv[1], "rt", encoding="utf-8") as file:
+    table = json.load(file)
+versions = {entry["row"]["versions"]["arris"] for entry in table["entries"]}
+statuses = table["statuses"]
+programs = table["programs"]
+failures = programs - statuses["ok"]
+print(f"Arris {', '.join(sorted(versions))}, {failures} failures in {programs} programs")
+print(statuses)
+assert versions == {sys.argv[2]}, versions
+assert programs == 968, programs
+assert table["oracle_statuses"]["ok"] == programs, table["oracle_statuses"]
+assert failures < 76, failures
+assert statuses["checker_fail"] == 0, statuses
+PY
+```
 
 ## Keep to
 
