@@ -325,8 +325,8 @@ STEP files Arris did not write: the **committed tier** under `real/`, run by
 **Script corpus**:
 About 15 hobby parts and 2–3 CAE parts, each a Python script through the
 public binding the way a script author or an agent writes it, each stage's
-refusal recorded; its histogram ranks the next cycle beside the real-part
-corpus's.
+refusal recorded. Its histogram informs work selection beside the
+real-part corpus's, including each plan selection during C13 (ADR-0094).
 _Avoid_: DIY part corpus
 
 **Determinism corpus**:
@@ -335,8 +335,9 @@ and `wasm32-wasip1` match `digests.json` byte for byte
 (`crates/arris/tests/determinism.rs`, ADR-0064).
 
 **Refusal histogram**:
-Every typed refusal over the real-part corpus, counted by kind; with the
-first consumer's regressions it picks the next cycle (ADR-0020).
+Every typed refusal over the real-part corpus, counted by kind. It
+informs cycle selection with consumer regressions (ADR-0020) and is
+considered at each plan selection during C13 (ADR-0094).
 _Avoid_: refusal table (the code that counts it is `histogram`)
 
 **Battery**:
@@ -473,6 +474,11 @@ pass before the swap (the application gate, ADR-0017).
 A roadmap section (`C1`, …) with goal, in, out and accept; an unopened one
 has a name and no number until `/close-cycle` opens it.
 _Avoid_: sprint, milestone (a milestone is a cycle's part, `m1`)
+
+**Continuous flow**:
+Select each bounded plan from current evidence as a slot opens. A shared
+acceptance target and a release may span different sets of plans
+(ADR-0094).
 
 **Closure**:
 The rule that what Arris builds, Arris takes as an operand, before the

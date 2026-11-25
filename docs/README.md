@@ -29,7 +29,7 @@ how long it should stay true.
 | Charter + decisions | `SEED.md`, `adr/` | Append-only | `SEED.md` is frozen at kickoff. A change of mind is a new ADR that supersedes an old one; the old one is never edited. |
 | Design | `ARCHITECTURE.md`, `DATA-MODEL.md`, `ROADMAP.md` | Living | Present tense; describes the system as it is *now*. The commit that changes behaviour updates the doc. No "as of M2" prose — git blame is the history. Milestone progress is one status line per milestone in `ROADMAP.md`, nothing more. |
 | Ideas | `ideas/<slug>.md` | Until decided | A **brainstorm**, not a todo: problem, options with trade-offs, cost, conflicts, recommendation, the decision for the human. From `ideas/TEMPLATE.md`. Accepted → absorbed by its plan and deleted (a plan covering only part of it cuts the file down to the rest); rejected → one line under "Rejected" in `BACKLOG.md` with the reason, file deleted; parked → kept with `Status: Parked`. |
-| Finding | `BACKLOG.md` §Findings | Until fixed | A defect a nightly, a fuzz target or the differential **measured**, in the fixed shape there: what, where, the run and commit and seed it was seen on, how to replay it, the measured numbers, and its state. Written down the moment it is seen — `Seen` and `Reproduce` are what keep it replayable after the run's artifacts age out. Shrinking it to a `regression/` fixture changes its state, not its home. Reconciled at every `/close-cycle` (step 2). |
+| Finding | `BACKLOG.md` §Findings | Until fixed | A defect a nightly, a fuzz target or the differential **measured**, in the fixed shape there: what, where, the run and commit and seed it was seen on, how to replay it, the measured numbers, and its state. Written down the moment it is seen — `Seen` and `Reproduce` are what keep it replayable after the run's artifacts age out. Shrinking it to a `regression/` fixture changes its state, not its home. Reconciled at `/close-cycle` and at plan selection during C13 (ADR-0094). |
 | Changelog | `../CHANGELOG.md` | Append-only per release | What a consumer can now do, the refusals they will hit, and each break with its fix. The commit that makes a change a consumer would notice writes its bullet under `Unreleased` (a plan's, at `/retire-plan`); `/release` alone turns `Unreleased` into a version (ADR-0027). |
 | Plans | `plans/<slug>.md` | Ephemeral | Created from `plans/TEMPLATE.md` when an idea is picked up; edited together; executed with checkboxes ticked and commits referencing it; on completion its commits are reviewed against it, the durable parts move to tier 1/2 and **the plan is deleted**. Deletion is the "done" signal; git keeps it. At most two plans active, each under ~150 lines and ~10 steps; larger work is milestone plans. |
 
@@ -38,8 +38,11 @@ becomes an idea; one that is obvious goes straight to a plan; not every idea
 becomes a plan. A defect someone *measured* — a red nightly job, a fuzz
 crash, a differential disagreement — is not a raw idea and does not go on
 that list: it goes under `BACKLOG.md` §Findings, in its own shape, carrying
-the seed and the commit that replay it, and `/close-cycle` reconciles them
-before a cycle closes. The pipeline is walked by the shared skills `/idea`,
+the seed and the commit that replay it. During C13, the plan author
+reconciles new Nightly runs at selection, up to the last contiguous
+reviewed run, and the roadmap gives the reason for the selected plan.
+Capture new findings even with both active plan slots filled. The
+pipeline is walked by the shared skills `/idea`,
 `/plan`, `/work`, `/retire-plan` and, at a cycle boundary, `/close-cycle`
 (`.agents/skills/`, symlinked into `.claude/skills/`), under the rules in
 `.agents/rules/`. `/work <slug>` with no step **conducts** the plan: each
@@ -51,9 +54,9 @@ maintainer through review and a verified landing (ADR-0091).
 `inspect`, beside them, is how the agent sees a shape it is
 changing without a GUI; `map` is how it sees the architecture — the crates,
 then each module down to the deepest, an operation's stages — drawn from the
-code and checked against the design docs. `/refactor-review`, suggested after each
-`/close-cycle`, measures and reads the workspace for structural debt and
-writes it as one idea whose milestone plans run in the side slot. For the human: `/next` says where things stand and
+code and checked against the design docs. `/refactor-review` measures
+structural debt and records it as one idea whose milestone plans run
+in the side slot. For the human, `/next` says where things stand and
 what to run, `/handoff` writes a note a fresh session continues from,
 `/retro` mines a plan's sessions for improvements to this environment, and
 `/wait-what` asks for the last reply again in plain words.
@@ -62,15 +65,18 @@ what to run, `/handoff` writes a note a fresh session continues from,
 granularity only; progress narrative goes into the roadmap's status lines
 and the plan being executed.
 
-**Drift review** at every milestone boundary: the agent reads each design doc
-against the code and lists discrepancies; the milestone is not done until the
-list is empty. It is step 3 of `/close-cycle`.
+**Drift review** at `/retire-plan` covers the design docs the plan
+touches. Step 3 of `/close-cycle` checks the whole project's design docs
+and glossary against the code. C13 uses that review at its shared
+checkpoint along with the corpus results and nightly reconciliation
+since the last recorded run (ADR-0094).
 
 A finished cycle **compresses in place**: `ROADMAP.md` keeps one section per
-cycle — goal, status line, in/out/accept — and the next cycle is appended below
-it, taking its number at that moment (ADR-0020; until then it is one of the
-named cycles at the foot of the file). There is never a second roadmap file;
-these docs are topics, not versions.
+cycle with its goal, status line, in/out and acceptance. The next cycle
+is appended below when opened and takes its number at that moment
+(ADR-0020). At the C13 checkpoint the maintainer decides whether to keep
+the pilot and opening another cycle takes a separate decision (ADR-0094).
+Keep one roadmap file.
 
 ## What is different from an application's docs
 

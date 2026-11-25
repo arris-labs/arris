@@ -1,15 +1,15 @@
 ---
 name: close-cycle
-description: Close a finished cycle: verify, reconcile findings, drift-review the docs and glossary, compress its roadmap section, open the next, then hand over to /release.
+description: Close a finished cycle or run the C13 checkpoint. Verify, reconcile findings, review design and glossary drift, and compress its roadmap section.
 disable-model-invocation: true
 argument-hint: <cycle or milestone, e.g. v0.2 — and optionally the next cycle's theme>
 ---
 
 # /close-cycle — one roadmap, one section per cycle
 
-`docs/ROADMAP.md` is a living design doc, not a log: a finished cycle
-shrinks to its status line and the next is appended below it. Never a
-second roadmap file, never an `ARCHIVE.md` — git holds the history.
+`docs/ROADMAP.md` is a living design doc. A finished cycle shrinks to
+its status line and the next section is appended when opened. Keep
+the history in git and the roadmap in one file.
 
 ## Who does what
 
@@ -42,18 +42,28 @@ doubts is reverted, not argued.
    last *finished* CI run on `main` green in every job (`gh run list
    --branch main`, `gh run view <id>`), since `oracle`, `wasm`, `parallel`
    and `python` run only there. A run still going is never watched: it is
-   read again at the end of the close, and a red one stops it then. Anything
-   open: stop and report it; never close around it.
-2. **Reconcile the findings** (`docs/BACKLOG.md` §Findings). Every failing
-   job of the scheduled nightlies since the cycle opened (`gh run list
-   --workflow=nightly.yml`) is accounted for by a block, a regression
-   fixture or a named exclusion — otherwise it is open work. A failure the
-   triage lists as known (`tools/nightly-known.txt`) is accounted for by its
-   finding's block; a night red for a new signature is open work. Walk every
-   block: `State` current (`raw` with numbers → `measured`; shrunk → names
+   read again at the end of the close, and a red one stops it then.
+   Stop and report any open acceptance requirement.
+   For C13, run the shared acceptance in its roadmap section,
+   including the pinned 968-program CAD-Recode command in
+   `tests/fixtures/c2/cadrecode/README.md` against the candidate wheel,
+   `tools/real-parts.sh` and `tools/script-corpus.sh`. Check the
+   per-reduction fixture, checker, oracle and refusal criteria and the
+   histogram against C12's close (ADR-0094).
+2. **Reconcile the findings** (`docs/BACKLOG.md` §Findings). For C13,
+   start after the last contiguous reviewed run and advance the marker
+   per the findings rules. For other cycles, start at the cycle opening.
+   Account for every failing job in that range
+   (`gh run list --workflow=nightly.yml`) with a finding, a regression
+   fixture or a named exclusion. A failure the triage lists as known
+   (`tools/nightly-known.txt`) is accounted for by its finding's block.
+   Record each new signature with replay evidence. Walk every block:
+   `State` current (`raw` with numbers → `measured`; shrunk → names
    its `regression/<slug>`), `Reproduce` still replays, fixed blocks
    deleted with their fixture lifted, stale ones rewritten or deleted.
-3. **Drift review** — the only place it happens (`docs/README.md`): read
+   At the C13 checkpoint, a finding with replay evidence can stay open
+   if the shared acceptance passes.
+3. **Whole-project drift review** (`docs/README.md`). Read
    `ARCHITECTURE.md`, `DATA-MODEL.md`, `ROADMAP.md` and `GLOSSARY.md`
    against the code and fix every sentence no longer true; a term the docs
    now use and the glossary lacks gets its entry. List the fixes in the reply, or say
@@ -77,7 +87,14 @@ doubts is reverted, not argued.
    in / out / accept lists. Before deleting a sentence, grep `docs/`,
    `crates/` and `README.md` for its fact: a measurement or rationale that
    lives only here moves to the doc or code comment that wants it.
-6. **Open the next section and number it** (ADR-0020): `## Cn — <name>`
+   For C13, record the completion date and checkpoint evidence, including
+   nightly coverage, time from verified fix to publication where applicable,
+   and work repeatedly deferred. Keep the maintainer's decision on whether
+   to continue the pilot open until made.
+6. **Open the next section and number it** (ADR-0020). At the C13
+   checkpoint, leave the next section and its number for a separate
+   decision (ADR-0094) and skip step 7.
+   Otherwise open `## Cn — <name>`
    with goal, in, out, accept, from the roadmap's outline and the backlog.
    Choose the name by ADR-0020's rule — the refusal histogram over the
    real-part corpus and the first consumer's regressions, the consumer's
@@ -87,7 +104,8 @@ doubts is reverted, not argued.
 7. **`Spine:`** gains the new cycle by number; its name leaves "Named
    cycles, unordered"; the standing sections keep their numbers.
 8. **`AGENTS.md` "Current state"**: one sentence for the closed cycle, a new
-   `**Next:**`, still under ~15 lines.
+   `**Next:**`, still under ~15 lines. At the C13 checkpoint, record the
+   pilot decision if made or call out that it is pending.
 9. Commit `docs: close <cycle>`, the body listing the docs updated and the
    drift fixed.
 10. **Hand over to `/release`**: tell the human to run it next — a closed

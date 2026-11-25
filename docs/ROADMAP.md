@@ -2,8 +2,8 @@
 
 Every milestone ends with a corpus run that prints numbers, and each retires
 the scariest remaining unknown first. A milestone's "out" list is as binding
-as its "in" list. One section per cycle; a finished cycle compresses to its
-status line (`/close-cycle`), and the next is appended below.
+as its "in" list. One section per cycle. A finished cycle compresses to its
+status line (`/close-cycle`), and the next is appended below when opened.
 
 Spine: **C1** M0 → M1 → M2 → M3 → M4 → M5 (the vertical slice, done), then
 **C2** (the application gate, done 2026-09-19), then **C3** (every quadric
@@ -1003,7 +1003,14 @@ builds every one of the 76 (`docs/ideas/cad-recode-sketch-prism-contacts.md`).
 The plugin CAD has reported nothing since its asks. The histogram's kernel
 rows block 0 of 38 real parts, and the script corpus builds 70 of 71
 stages. Touching lumps (ADR-0088 to ADR-0090) landed after 0.11.1, so the
-first plan re-runs the reductions on `main` before it counts a row as open.*
+reductions are re-run on `main` before a row counts as open.*
+
+**Status: open.** The continuous flow pilot (ADR-0094) selects each plan
+as a slot opens from current consumer reports, the refusal histogram,
+the script corpus and nightly findings. The evidence for the first
+geometry selection is the pinned rerun of the six reductions on `main`
+and the new nightlies after run `44891309220`, reconciled at C12 close.
+Record the outcome and reason for the selected plan here.
 
 **In**, by the idea's reductions, the rows each reaches in parentheses:
 
@@ -1037,6 +1044,12 @@ refuses. The harness re-runs the 968 programs on the cycle's wheel and
 reports fewer than 76 failures and no checker-refused body. The histogram
 and the script corpus are re-run and printed, with no row above C12's
 close, and no panic.
+
+**Checkpoint:** `/close-cycle C13` records the shared acceptance results
+above and reviews design and glossary drift. It records nightly coverage,
+time from verified fix to publication where a release occurred, and work
+repeatedly deferred. The maintainer decides whether to continue the
+pilot. Opening the next cycle takes a separate decision.
 
 ---
 
@@ -1169,14 +1182,13 @@ face of the surface battery matches Open CASCADE's.
 
 ## Named cycles, unordered
 
-None is scheduled, and the order below carries no meaning; an entry
-says so where a ranking has already put it next. The next cycle is picked from two numbers: the refusal histogram over
-the real-part corpus, and the first consumer's side-by-side run of its
-suite against both backends (ADR-0017). Where they disagree, the
-consumer's regressions rank first while there is a consumer waiting on a
-swap, and the histogram after (ADR-0020). Each cycle earns its own
-section, with an acceptance corpus and a number, when `/close-cycle`
-opens it.
+These candidates are unordered. ADR-0020's ranking uses the refusal
+histogram over the real-part corpus and current evidence from consumers.
+It prioritises a consumer's blocking regressions while it waits on a
+swap, and applies the amendments for missing API and measured refusals.
+Each cycle takes its number when its section opens. At the C13
+checkpoint, deciding whether to continue the pilot comes before opening
+another cycle (ADR-0094).
 
 - **The plugin CAD's remaining asks**: draft, faces tapered about a
   neutral plane or a parting line (a plane turned about a line on planes,
@@ -1184,10 +1196,9 @@ opens it.
   into a solid through ADR-0048's offset; and `region2` as public API over
   `Curve2` with exact predicates, which S5's exact polygon–polygon overlap
   rides on (A5 and A7 of `docs/ideas/plugin-cad-consumer-asks.md`).
-  Opened as C12 and moved out at its re-scope; passed over at C12's close
-  for the harness's sketch contacts (C13) by ADR-0020's amendment of
-  2026-11-16, and next in line after it unless the harness's next refusals
-  outrank it again.
+  Opened as C12 and moved out at its re-scope. The harness's measured
+  sketch contacts ranked ahead of it at C12's close under ADR-0020's
+  amendment of 2026-11-16.
 - **The attribute cycle** — attributes a consumer attaches to entities,
   carried through every operation by declared rules over the split order
   ADR-0009 fixes, for a consumer with no naming scheme of its own

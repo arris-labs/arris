@@ -9,12 +9,25 @@ argument-hint: <slug | milestone | accepted idea slug>
 A plan is a todo the agent can execute step by step with a commit per step,
 and the human can read in two minutes: under ~150 lines and ~10 steps.
 
-1. **Check the limit.** `ls docs/plans/` — two active plans (excluding
-   `TEMPLATE.md`) means stop and ask which to retire first.
+1. **Check the limit.** Count active plans under `docs/plans/`, excluding
+   `TEMPLATE.md`. During C13, if both slots are full, capture new findings
+   and their replay evidence under `docs/BACKLOG.md` §Findings. Wait for
+   a slot to select the next plan. A confirmed panic or successful
+   operation yielding a checker-refused body can justify interrupting
+   active work in an existing slot. To add a separate plan, retire one
+   first (ADR-0094). Outside the pilot, when both slots are full, report
+   which plans occupy them and ask which to retire first.
 2. **Gather.** Read `docs/ROADMAP.md` for the milestone's in/out/accept
    lists, the design docs the work touches, the relevant ADRs,
    `.agents/rules/kernel.md`, `GLOSSARY.md`, and `docs/ideas/<slug>.md` if
    the plan comes from an idea.
+   During C13, reconcile new completed Nightly runs and advance the
+   contiguous reviewed marker per `docs/BACKLOG.md` §Findings. Compare
+   current consumer reports, the refusal histogram, the script corpus
+   and findings using closure before breadth and ADR-0020's consumer
+   ranking. Keep room for findings or structural work. Record what
+   evidence determined the plan and what it aims to prove in C13's
+   roadmap section.
 3. **Size it.** Work that will not fit ~10 steps is split into milestone
    plans, each with an acceptance of its own, riskiest first. Write only
    the first now, and list the others in its *Non-goals* as one line each.

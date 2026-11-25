@@ -63,10 +63,12 @@ review or waiting on verification.
 3. Execute *Docs to update* line by line, present tense, no "as of this
    plan". A closed `⚠ OPEN:` gets its ADR now, listed in
    `docs/adr/README.md`.
-4. **Drift check** every design doc the plan touched against the code; list
-   the fixes in the reply.
-5. `docs/ROADMAP.md`: update the status line; if the plan completes a
-   milestone, say so and remind the human to tag it.
+4. **Drift check** every design doc the plan touched against the code and
+   list the fixes in the reply. During C13, `/close-cycle C13` does the
+   whole-project design and glossary review at the shared checkpoint
+   (ADR-0094).
+5. `docs/ROADMAP.md`: update the status line. If the plan completes a
+   milestone, report it and follow the tag rules in `.agents/rules/git.md`.
 6. `AGENTS.md` "Current state": one milestone-level sentence, under ~15
    lines. Its `**Next:**` line names
    `/plan <slug>` while the slug has no file under `docs/plans/`, and
@@ -106,7 +108,11 @@ review or waiting on verification.
    Report how much it freed.
 11. End with **one recommended next step** from the roadmap's open lines,
     the other plan and the backlog: the skill and its argument, and one
-    sentence on why it beats the alternatives. Suggest `/retro <slug>`
+    sentence on why it beats the alternatives. During C13, retirement
+    opens a slot. Use current evidence for the recommendation and leave
+    nightly reconciliation and selection to the next `/plan`. When C13
+    is ready for its shared acceptance, recommend `/close-cycle C13`
+    (ADR-0094). Suggest `/retro <slug>`
     first if the plan's sessions had friction worth mining (long stalls,
     repeated corrections, the human asking where things stand).
 

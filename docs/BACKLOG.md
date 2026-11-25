@@ -223,6 +223,21 @@ reproduces it.
 
 ## Findings
 
+**Last contiguous Nightly run reviewed:** `44891309220` (C12 close).
+
+During the C13 pilot (ADR-0094), the author selecting the next plan reviews
+new Nightly runs on `main` after this run, in order of creation. Extend
+`gh run list --workflow nightly.yml --branch main` with a limit that
+reaches the marker. Account for failing jobs and signatures reported as
+known in green jobs. Append replay evidence to an existing block for the
+same signature or open a new block with the run, commit and seed or
+artifact. Record new evidence even when
+both plan slots are occupied. Advance the marker only through the last
+contiguous reviewed run. An in-progress run or a run without enough
+evidence to account for its jobs leaves a gap. At the C13 checkpoint,
+`/close-cycle` reconciles the runs after the marker and reviews the state
+and replay evidence of open blocks.
+
 A defect a nightly, a fuzz target or the differential *measured*, written
 down the moment it is seen so the night's draw is not the only record of
 it. One block per finding, in this shape:

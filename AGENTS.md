@@ -66,9 +66,9 @@ pole (ADR-0092) and tight bounds (ADR-0093), with per-face surface
 properties beside it.
 **C13, the harness's sketch contacts**, opened 2026-11-22: the 76 of 968
 CAD-Recode programs Open CASCADE builds that 0.11.1 refused or returned
-checker-red (`docs/ideas/cad-recode-sketch-prism-contacts.md`). Draft,
-thicken and `region2` stay next in line.
-**Next:** `/plan` from that idea.
+checker-red (`docs/ideas/cad-recode-sketch-prism-contacts.md`). C13 pilots
+continuous flow (ADR-0094), with a shared acceptance checkpoint.
+**Next:** `/work continuous-flow-pilot`.
 
 ## Rules that are not derivable from the code
 
@@ -88,12 +88,18 @@ thicken and `region2` stay next in line.
   number — `/close-cycle` assigns that — and the cycle after the reader's
   is picked from its refusal histogram and the first consumer's
   regressions, not from a list (ADR-0020).
+- During the C13 pilot, select each plan from current evidence under the
+  two-plan cap. Reconcile nightlies in `docs/BACKLOG.md` §Findings at
+  selection and record the reason in `docs/ROADMAP.md`. `/close-cycle`
+  checks C13's shared acceptance and reviews the pilot. Opening the next
+  cycle takes a separate decision (ADR-0094).
 - Update this file's "Current state" when a milestone lands; keep it under
   ~15 lines — the roadmap holds the detail.
 - Backlog line → `/idea` (brainstorm, `docs/ideas/`) → `/plan` (todo,
   `docs/plans/`) → `/work` (one step, one commit) → `/retire-plan` (the
   diff reviewed against the plan, docs updated, plan deleted);
-  `/close-cycle` at a roadmap boundary, then `/release`. Not every idea becomes a plan. Details:
+  `/close-cycle` at a roadmap boundary. Follow the version rule in
+  `.agents/rules/git.md` for `/release`. Not every idea becomes a plan. Details:
   `.agents/rules/docs-lifecycle.md`.
 - `/work <slug>` with no step **conducts** the plan: each step a fresh
   subagent on its tier (`.agents/tiers.md` maps tiers to models), then a

@@ -9,11 +9,14 @@ disable-model-invocation: true
 Read-only: it changes nothing, it orients the human. Gather in parallel:
 
 - `AGENTS.md` "Current state" and the open cycle's section of
-  `docs/ROADMAP.md` (its in-list against what landed);
+  `docs/ROADMAP.md` (its in-list against what landed), or C13's shared
+  checkpoint if it is complete and no cycle has opened after it;
 - `docs/plans/*.md` but `TEMPLATE.md`: each plan's unchecked steps with
   their grades;
 - `docs/ideas/*.md`: each idea's `Status` and any unanswered round;
 - `docs/BACKLOG.md` §Findings: how many, and any naming the open cycle;
+  during C13, the last contiguous Nightly run reviewed and newer runs
+  visible in the run list;
 - `CHANGELOG.md` `## Unreleased`: whether it has bullets, and a
   `### Breaking`;
 - `git status --short`, `git log --oneline origin/main..main | wc -l`
@@ -43,3 +46,12 @@ an `⚠ OPEN:` is named as blocked, with what unblocks it. A release is due
 by `.agents/rules/git.md` §The version: say which bump the lookup gives.
 Staged or modified files you did not make are another session's: say so,
 and recommend nothing that would commit them.
+
+During C13, report the evidence for the next eligible plan and how many
+slots are occupied. If a slot is open, the next `/plan` reconciles new
+Nightly runs using the marker before it selects work. With both slots
+occupied, report any visible new signature as input for the next
+selection and recommend an action within the two-plan cap. Once C13's
+shared acceptance is ready, recommend `/close-cycle C13` for the
+checkpoint. After it, report the maintainer's pending pilot decision
+until made. Opening the next cycle takes a separate decision (ADR-0094).
