@@ -66,9 +66,10 @@ pole (ADR-0092) and tight bounds (ADR-0093), with per-face surface
 properties beside it.
 **C13, the harness's sketch contacts**, opened 2026-11-22: the 76 of 968
 CAD-Recode programs Open CASCADE builds that 0.11.1 refused or returned
-checker-red (`docs/ideas/cad-recode-sketch-prism-contacts.md`). C13 pilots
-continuous flow (ADR-0094), with a shared acceptance checkpoint.
-**Next:** `/work continuous-flow-pilot`.
+checker-red (`docs/ideas/cad-recode-sketch-prism-contacts.md`). C13 selects
+work under the continuous flow pilot (ADR-0094) and retains its shared
+acceptance checkpoint.
+**Next:** `/plan fuse-at-profile-vertex`.
 
 ## Rules that are not derivable from the code
 

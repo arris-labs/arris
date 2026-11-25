@@ -1005,9 +1005,8 @@ rows block 0 of 38 real parts, and the script corpus builds 70 of 71
 stages. Touching lumps (ADR-0088 to ADR-0090) landed after 0.11.1, so the
 reductions are re-run on `main` before a row counts as open.*
 
-**Status: open.** The continuous flow pilot (ADR-0094) selects each plan
-as a slot opens from current consumer reports, the refusal histogram,
-the script corpus and nightly findings.
+**Status: open.** The continuous flow pilot (ADR-0094) is active and
+selects bounded plans as slots open. Shared acceptance is pending.
 
 **First selection (2026-11-26).** Built the release wheel from `main`
 `eb2f67e8fb9a37c429909d6859dfc6d4682400bd` with `maturin build --release`
@@ -1019,7 +1018,9 @@ Both successful bodies read back and passed the full checker. Their
 declared measures in `expected.json` and shared geometric measures in
 `oracle.json` agreed within the fixture comparison's scaled `1e-6`
 tolerance. The direct Python tangent-post reproducer also passed before
-and after read-back.
+and after read-back. A two-program run using the checkpoint recipe found
+that original stem `239` agrees with the committed oracle. Stem `236`
+still returns `OpInternalError` for a dangling section edge of f12.
 
 | Reduction (`cq-sketch-*`) | Wheel outcome against the committed desired result |
 |---|---|
@@ -1030,7 +1031,8 @@ and after read-back.
 | `tangent-cut-from-left` | `OpDegenerateError`: two faces of one lump of the result meet at a tangent contact (+f5, +f8). The oracle builds with volume 337.168146928204. The earlier one-coedge internal error did not recur. |
 | `assemble-notched-arc` | `OpProfileError`: loop 0 crosses itself, segments 0 and 3. The oracle builds with volume 339.3646827287006. |
 
-**Next geometry plan.** Start with the prism fuse at a profile vertex.
+**Recommended geometry plan.** `/plan fuse-at-profile-vertex`.
+Start with the prism fuse at a profile vertex.
 It still returns an internal error on the consumer's program. Three
 nightlies also reported dangling section edges in tangent-boss fuses
 (see [Findings](BACKLOG.md#findings)), with a common cause still to prove.
