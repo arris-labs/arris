@@ -1007,16 +1007,48 @@ reductions are re-run on `main` before a row counts as open.*
 
 **Status: open.** The continuous flow pilot (ADR-0094) selects each plan
 as a slot opens from current consumer reports, the refusal histogram,
-the script corpus and nightly findings. The evidence for the first
-geometry selection is the pinned rerun of the six reductions on `main`
-and the new nightlies after run `44891309220`, reconciled at C12 close.
-Record the outcome and reason for the selected plan here.
+the script corpus and nightly findings.
 
-**In**, by the idea's reductions, the rows each reaches in parentheses:
+**First selection (2026-11-26).** Built the release wheel from `main`
+`eb2f67e8fb9a37c429909d6859dfc6d4682400bd` with `maturin build --release`
+in `crates/arris-py`. An isolated CPython 3.13 runner exercised the six
+sketch-contact reductions from arris-gym
+`90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`. Each ran five times with the
+same outcome through `Sandbox.run` in the fixture's CadQuery dialect.
+Both successful bodies read back and passed the full checker. Their
+declared measures in `expected.json` and shared geometric measures in
+`oracle.json` agreed within the fixture comparison's scaled `1e-6`
+tolerance. The direct Python tangent-post reproducer also passed before
+and after read-back.
 
-- A circular post tangent to a box's cap fuses `Ok` with the cap's loops
-  intersecting (L5 at `full`, and the body read back is rejected). It
-  builds checker-green with volume `31·16·25 + 19·9π` (1).
+| Reduction (`cq-sketch-*`) | Wheel outcome against the committed desired result |
+|---|---|
+| `post-tangent-to-cap` | Matches. Volume 12937.212343763857, area 3700.1415625092377, centroid (-7.479237709, 4.792377087, -11.586459181), one shell, eight faces, genus zero. Bounds agree with [(-23, -3, -25), (8, 13, 19)] to within 2.1e-7. |
+| `corner-contact` | Matches. Volume 4, area 20, centroid (0.5, 0.5, 1), two shells, twelve planar faces, genus zero. Bounds agree with [(-0.5, -0.5, 0), (1.5, 1.5, 2)] to within 2.1e-7. |
+| `fuse-at-profile-vertex` | `OpInternalError`: the face arrangement is not a subdivision, a section edge of f9 ends at a node nothing else reaches. Oracle volume 923.25. |
+| `tangent-cut-from-bottom` | `OpDegenerateError`: two faces of one lump of the result meet at a tangent contact (+f2, +f8). The oracle builds with volume 337.1681469282041. |
+| `tangent-cut-from-left` | `OpDegenerateError`: two faces of one lump of the result meet at a tangent contact (+f5, +f8). The oracle builds with volume 337.168146928204. The earlier one-coedge internal error did not recur. |
+| `assemble-notched-arc` | `OpProfileError`: loop 0 crosses itself, segments 0 and 3. The oracle builds with volume 339.3646827287006. |
+
+**Next geometry plan.** Start with the prism fuse at a profile vertex.
+It still returns an internal error on the consumer's program. Three
+nightlies also reported dangling section edges in tangent-boss fuses
+(see [Findings](BACKLOG.md#findings)), with a common cause still to prove.
+Make the prism reduction a kernel fixture, require a full-checker-green
+fuse with Open CASCADE's measures, and replay CAD-Recode stem `236` plus
+the reported tangency cases to establish which reach the same defect.
+The tangent post passes its reduction, and the cuts now refuse by type.
+The real-parts nightlies leave the kernel histogram at zero blocked
+parts, and C12's script corpus baseline remains 70 of 71 stages. The
+11-23 differential evidence gap keeps the Nightly cursor at
+`45009073945` even after reviewing the available 11-24 and 11-25 artifacts.
+The 968-program rerun belongs to shared acceptance below.
+
+**In**, by the idea's reductions, with row counts from the baseline wheel:
+
+- A circular post tangent to a box's cap fused `Ok` with the cap's loops
+  intersecting (L5 at `full` and a refusal at read-back). It now passes
+  the reduction with volume `31·16·25 + 19·9π` (1).
 - A circular cut tangent to a profile's edge: faces that touch along a
   curve interior to both result faces (36, cut from the bottom), and a
   one-coedge edge in the builder (11, cut from the left).

@@ -61,7 +61,7 @@ unproven algorithm or bound. Grades select tiers in `.agents/tiers.md`.
   Run the release decision table below against the documented rule.
   Review a C13 checkpoint with an open finding already accounted for
   and a release candidate that passes its verification and package checks.
-- [ ] Step 3 **[2]** — Apply the new selection rules once. Review completed
+- [x] Step 3 **[2]** — Apply the new selection rules once. Review completed
   nightlies after `44891309220`. Re-run the CAD-Recode reductions on a
   wheel from a recorded `main` SHA and report each outcome against its
   committed expectation. Update the C13 status and recommend one bounded
