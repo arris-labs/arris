@@ -15,6 +15,8 @@ fixes the scope before the first plan and reconciles nightlies at close.
 Reviewing the evidence when selecting each plan brings that feedback into
 the decision sooner.
 
+See the [corrected baseline chronology](#activation-and-context-correction).
+
 ## Decision
 
 1. **Select each bounded plan when a slot opens.** Use current consumer
@@ -71,3 +73,13 @@ type, signature or crate boundary.
 - **End cycles immediately.** Evidence could choose plans in the same
   way. C13 already has a shared acceptance target, which provides the
   means to evaluate this pilot before making a permanent decision.
+
+## Activation and context correction
+
+The baseline CAD-Recode run used the 0.11.1 wheel released on 2026-11-16.
+Touching-lump support landed on `main` on 2026-11-18. C13's scope was
+recorded and the cycle opened on 2026-11-22 (`b8ce8f32`, `53b49baa`).
+
+Decisions 1–3 took effect in `7ea8c14b` on 2026-11-26. Decision 4 and
+its amendment to ADR-0027 Decision 3 took effect the same day in
+`eb2f67e8`, which updated the git rules and release workflow skills.
