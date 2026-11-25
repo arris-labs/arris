@@ -2317,6 +2317,10 @@ corpus_tests! {
     /// A box, a unit cylinder tangent inside a slab's side and the slab, all on one plane, fused in one call: every pair and the chain build.
     #[ignore = "OpError::Unsupported: no closed form for the cylinder against the plane, its wall tangent to the slab's side along a line inside the box, where every pair and the chain build (the retired tangency-faults plan)"]
     regression_fuse_many_tangent_cylinder_plane_unsupported => run "regression/fuse-many-tangent-cylinder-plane-unsupported";
+    /// A slanted prism overlaps a box and meets its outer wall along a
+    /// profile vertex's ruling. The union is one solid.
+    #[ignore = "kernel bug: the face arrangement has a dangling section edge"]
+    regression_fuse_at_profile_vertex => run "regression/fuse-at-profile-vertex";
 
     /// A rod tilted 1.5 tolerances from its coaxial bore should fuse.
     #[ignore = "builder: the union has an edge with one use"]

@@ -1,0 +1,21 @@
+{
+  "description": "A slanted prism overlaps a taller box. The ruling through the rightmost profile vertex lies on the box's x = 0 wall, and the prism extends past its y = 3 wall.",
+  "steps": [
+    {"name": "profile", "op": "profile", "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]},
+     "outer": {"start": [-4, 4], "segments": [{"line_to": [-2, 0]}, {"line_to": [0, 1]}, {"line_to": [-2, 5]}, {"line_to": [-4, 4]}]}, "holes": []},
+    {"name": "prism", "op": "extrude", "profile": "profile", "direction": [0, 0, 1], "length": 3},
+    {"name": "box", "op": "box", "min": [-12, -1, 0], "max": [0, 3, 19]},
+    {"name": "result", "op": "fuse", "a": "prism", "b": "box"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "inside the box at the ruling", "point": [-0.1, 1, 1.5], "expect": "in"},
+    {"label": "outside the box at the ruling", "point": [0.1, 1, 1.5], "expect": "out"},
+    {"label": "ruling on the outer wall", "point": [0, 1, 1.5], "expect": "on"},
+    {"label": "inside the box below the join", "point": [-2, 2.9, 1.5], "expect": "in"},
+    {"label": "inside the prism past the join", "point": [-2, 3.1, 1.5], "expect": "in"},
+    {"label": "inside the box beside the join", "point": [-0.5, 2.9, 1.5], "expect": "in"},
+    {"label": "outside both beside the join", "point": [-0.5, 3.1, 1.5], "expect": "out"}
+  ],
+  "analytic": {"volume": "12 * 4 * 19 + 3 * 3.75", "genus": 0}
+}
