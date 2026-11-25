@@ -131,11 +131,21 @@ Name any public type or signature it changes.
   `[workspace.dependencies]` (`version = "=0.N.0-dev"`). The exact pin is
   the guard: a bump that misses one fails `cargo check`, and `release.yml`
   refuses a pre-release. PyPI reads it as PEP 440 (`0.5.0.dev0`).
-- Pre-1.0, `0.y.z` is `y` breaking. **Closing a cycle bumps the minor**
-  (Cn → `0.n.0` while that lines up); **a release between cycles bumps the
-  patch**, unless `CHANGELOG.md`'s `Unreleased` has a `### Breaking`
-  bullet — a lookup, not a judgement. `tools/semver-gate.sh` fails CI on a
-  break `Breaking` doesn't list.
+- Pre-1.0, `0.y.z` is `y` breaking. Determine the default bump from the
+  last release. During the C13 pilot, including at its shared acceptance
+  checkpoint, the `## Unreleased` section of `CHANGELOG.md` decides the
+  bump (ADR-0094):
+
+  | `Unreleased` | Decision |
+  |---|---|
+  | No bullets | Stop, no release |
+  | Consumer-visible bullets and no `### Breaking` bullet | Patch |
+  | At least one `### Breaking` bullet | Minor |
+
+  The maintainer chooses what publishes and when. Outside the pilot,
+  ADR-0027's cycle-close rule applies: with release bullets, closing a
+  cycle bumps the minor, and a release between cycles follows the table.
+  `tools/semver-gate.sh` fails CI on a break `Breaking` doesn't list.
 - The version lives only in `Cargo.toml` and `CHANGELOG.md`'s headings —
   no doc, README or rustdoc states it.
 

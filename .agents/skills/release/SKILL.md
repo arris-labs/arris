@@ -21,11 +21,13 @@ prepares the commit the tag points at. The scheme is
    a full gate already green on the same code (ADR-0085 §3): name that sha in
    the reply and reuse it. It prints none: run the full gate at once, in the
    background. And the last CI run on `main` green in every
-   job, `python` included. Name any open plan in the reply — it does not
-   block a patch release, but the human should know what is half-landed.
-2. **Pick the version from `## Unreleased`**: closing a cycle → minor;
-   otherwise patch, unless `### Breaking` has a bullet → minor; empty →
-   nothing to release, stop. Cross-check:
+   job, `python` included. Name any open plan in the reply so the
+   maintainer knows what is half-landed.
+2. **Pick the version from `## Unreleased`.** Apply `.agents/rules/git.md`
+   §The version to the last release. During the C13 pilot, including when
+   its checkpoint is complete, a `### Breaking` bullet gives a minor
+   bump, other consumer-visible bullets give a patch, and no bullets
+   stops the release (ADR-0094). Cross-check:
    - the commit bodies in `git log $(git describe --tags --match 'v*'
      --abbrev=0)..HEAD` — every public type or signature change they name
      has its `Breaking` bullet;
@@ -33,12 +35,13 @@ prepares the commit the tag points at. The scheme is
 
    A body names a break the section lacks → add the bullet and say so. Any
    other disagreement → stop and ask. Give the decision as a derivation
-   (bullets, commit hashes). An argument overrides the number; then say
-   what the derivation would have picked.
+   (bullets, commit hashes). For a candidate with release bullets, an
+   argument overrides the number. State the default alongside it.
 3. **Turn `Unreleased` into the version**: heading `## X.Y.Z — YYYY-MM-DD`,
    a fresh empty `## Unreleased` above. Tighten it for a reader of only
    `README.md` (`.agents/rules/git.md` §The changelog) — it is the release
-   notes. `docs_refs` holds the heading format.
+   notes. `docs_refs` holds the heading format. During the C13 pilot, run
+   the public docs review below against this candidate before packaging.
 4. **Bump** `[workspace.package].version` (drop `-dev`) and the seven
    `=X.Y.Z-dev` pins in `[workspace.dependencies]` — eight places, one
    edit; `cargo check` catches a miss. `arris-debug` has no version.
@@ -49,10 +52,12 @@ prepares the commit the tag points at. The scheme is
    (`target/py-venv`, `twine` added) `maturin build --release`, `maturin
    sdist`, `twine check --strict` on both; the wheel's version is `X.Y.Z`,
    no `.dev0`.
-6. **Commit** the bump and changelog as `chore(arris): release X.Y.Z`, the
-   body giving step 2's derivation and the breaking list; `AGENTS.md`'s
-   *Current state* moves past the release in the same commit. After
-   `/close-cycle`, its `docs: close <cycle>` commit comes first.
+6. **Commit** the bump, changelog and public docs edits as
+   `chore(arris): release X.Y.Z`. The body gives step 2's derivation and
+   the breaking list. `AGENTS.md`'s *Current state* records the release in
+   the same commit. When a release follows `/close-cycle`, its `docs: close
+   <cycle>` commit comes first. During the pilot the maintainer can also
+   release before the checkpoint.
 7. **Open the next `-dev`** in its own commit: `chore(arris): open
    X.(Y+1).0-dev`, same eight places. (Tagging this one by mistake is safe:
    `release.yml` refuses a pre-release.)
@@ -68,12 +73,28 @@ prepares the commit the tag points at. The scheme is
    front of them (short when it rests on a green base; its summary says which) — each is the last checkpoint before a version exists
    forever. The first PyPI upload also needs the pending publisher
    registered (`release.yml`'s header).
-9. **After they push, read the runs.** The version-only commits (the
-   release commit, the tag, the `-dev` commit) rest on the nearest green
-   commit of `main` (`tools/ci-reuse.sh`, ADR-0069): their runs are minutes,
-   and the `reused` job's summary names the base. Nothing is cancelled. If a
-   run shows `reuse` printing `false`, the diff left the allow-list: say
-   what, and expect the full run.
+9. **After they push, read the runs.** If the diff stays within the
+   `tools/ci-reuse.sh` allow-list (ADR-0069), the release commit, the tag
+   and the `-dev` commit rest on the nearest green commit of `main`.
+   Their runs are minutes, and the `reused` job's summary names the base.
+   If `reuse` prints `false`, say which paths left the allow-list and
+   expect the full run.
+
+## Public docs review
+
+Read `README.md` and `docs/COMPARISON.md` against the candidate code and
+`CHANGELOG.md`. Fix discrepancies before the package checks and report
+the edits in the reply.
+
+- In `README.md`, match the Features list to the capabilities in the code
+  and changelog, match the "Not yet" list to the refusals the code returns,
+  and check that every link resolves.
+- In `docs/COMPARISON.md`, check each Arris cell against the candidate,
+  match the Open CASCADE column to the `cadquery-ocp` pin in
+  `tools/oracle/pyproject.toml`, check that each fixture path exists, and
+  remeasure numbers or verify their fixture citations. Check that the
+  limits in "What is not claimed" still hold.
+- Keep cycle and plan references in the roadmap.
 
 ## When a publish fails partway
 
@@ -96,7 +117,7 @@ The workflow comes from the tagged commit. Fix a broken workflow on
   this skill ends at the command it hands over.
 - The version is stated only in `Cargo.toml` and the changelog.
 - `Unreleased` is the source of the notes; the log only cross-checks it.
-- The minor moves only by the rule in step 2: pre-1.0 it is the consumer's
+- The default minor bump follows step 2. Pre-1.0 it is the consumer's
   only breakage signal.
 - A red suite, a dirty tree or an unreviewed fixture expectation stops the
   release.

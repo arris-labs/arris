@@ -34,7 +34,7 @@ Ideas    sweep-and-loft: loft half waits for the next plan
 Findings 3 open, 1 on this cycle (the differential's case 222)
 Tree     clean | 4 files staged by another session
 Git      9 unpushed; last release v0.9.0, 41 commits since; CI green
-Due      a patch release (Unreleased has 5 bullets, no break); push
+Release  patch candidate (Unreleased has 5 bullets, no break)
 
 → /work sweep step 4-5   both [2]; Sonnet fits
   or: /release   (one line on why it waits or wins)
@@ -42,8 +42,11 @@ Due      a patch release (Unreleased has 5 bullets, no break); push
 
 The `→` line is one command with its arguments and a reason, and the
 model its grade suggests ([1]/[2] Sonnet, [3] Opus). A step that waits on
-an `⚠ OPEN:` is named as blocked, with what unblocks it. A release is due
-by `.agents/rules/git.md` §The version: say which bump the lookup gives.
+an `⚠ OPEN:` is named as blocked, with what unblocks it. Use
+`.agents/rules/git.md` §The version to report the candidate bump or that
+`Unreleased` is empty. During the C13 pilot and at its checkpoint, the
+changelog decides the bump and the maintainer chooses when to release
+(ADR-0094).
 Staged or modified files you did not make are another session's: say so,
 and recommend nothing that would commit them.
 

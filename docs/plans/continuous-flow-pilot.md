@@ -56,7 +56,7 @@ unproven algorithm or bound. Grades select tiers in `.agents/tiers.md`.
   `next`, `retire-plan` and `close-cycle` skills. Walk a case with two
   occupied slots and a new nightly signature. Confirm it is recorded
   and can inform the next selection without exceeding the cap.
-- [ ] Step 2 **[2]** — Activate the release clause of the ADR in the
+- [x] Step 2 **[2]** — Activate the release clause of the ADR in the
   `release`, `next` and `close-cycle` skills and `.agents/rules/git.md`.
   Run the release decision table below against the documented rule.
   Review a C13 checkpoint with an open finding already accounted for

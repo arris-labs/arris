@@ -23,7 +23,7 @@ editing only its own files and never committing:
 |---|---|---|
 | findings (2) | 2 | `docs/BACKLOG.md` |
 | drift (3), one per doc | 2 | `ARCHITECTURE.md`; `DATA-MODEL.md` with `GLOSSARY.md` |
-| public docs (4) | 2 | `README.md`, `docs/COMPARISON.md` |
+| public docs (4), outside the C13 pilot | 2 | `README.md`, `docs/COMPARISON.md` |
 
 Each hands back its fixes with the code that proves each one, and anything
 it could not settle. The session reads each `git diff` against those
@@ -68,29 +68,19 @@ doubts is reverted, not argued.
    against the code and fix every sentence no longer true; a term the docs
    now use and the glossary lacks gets its entry. List the fixes in the reply, or say
    why nothing drifted.
-4. **Public docs** — `README.md` and `docs/COMPARISON.md` are read against
-   the code and `CHANGELOG.md`, not the roadmap, and fixed where they
-   disagree:
-   - `README.md`: every capability in its Features list is in the
-     changelog or the code, and nothing the changelog says is in is missing;
-     the "Not yet" list matches the refusals the code returns; every link
-     resolves.
-   - `docs/COMPARISON.md`: each Arris cell is true at the version being
-     cut; the Open CASCADE column matches the `cadquery-ocp` pin in
-     `tools/oracle/pyproject.toml`; every fixture path it cites exists
-     (`ls`); every measured number is re-measured or still cited to its
-     fixture; "What is not claimed" still holds.
-   - Neither names a cycle or a plan: those belong to the roadmap.
+4. **Public docs.** At the C13 checkpoint skip this step. During the
+   pilot, `/release` reviews public docs against its candidate (ADR-0094).
+   For other cycles, use the Public docs review in the `release` skill.
    List the fixes in the reply, or say why nothing drifted.
 5. **Compress the finished section** to: goal, one `**Status: done <date>,
    tag `vN`.**` line naming the risk retired and the ADRs taken, then the
    in / out / accept lists. Before deleting a sentence, grep `docs/`,
    `crates/` and `README.md` for its fact: a measurement or rationale that
    lives only here moves to the doc or code comment that wants it.
-   For C13, record the completion date and checkpoint evidence, including
-   nightly coverage, time from verified fix to publication where applicable,
-   and work repeatedly deferred. Keep the maintainer's decision on whether
-   to continue the pilot open until made.
+   For C13, use `**Status: done <date>.**` and record the checkpoint
+   evidence, including nightly coverage, time from verified fix to
+   publication where applicable, and work repeatedly deferred. Keep the
+   maintainer's decision on whether to continue the pilot open until made.
 6. **Open the next section and number it** (ADR-0020). At the C13
    checkpoint, leave the next section and its number for a separate
    decision (ADR-0094) and skip step 7.
@@ -108,13 +98,16 @@ doubts is reverted, not argued.
    pilot decision if made or call out that it is pending.
 9. Commit `docs: close <cycle>`, the body listing the docs updated and the
    drift fixed.
-10. **Hand over to `/release`**: tell the human to run it next — a closed
-   cycle bumps the minor. Tags and pushes stay the human's. Before that,
-   the reply prints `tools/step-rework.sh --since <the cycle's opening
-   date>`, the per-tier rework table the grades are re-weighted on
-   (`.agents/tiers.md`). Then suggest
-   `/refactor-review`, unless a `docs/ideas/refactor-*.md` is still open:
-   its milestone plans run in the new cycle's side slot.
+10. **Report the close.** Print `tools/step-rework.sh --since <the cycle's
+    opening date>`, the per-tier rework table the grades are re-weighted on
+    (`.agents/tiers.md`). At the C13 checkpoint report whether `Unreleased`
+    gives a release candidate and its default bump under `.agents/rules/git.md`
+    §The version. The maintainer chooses whether and when to run `/release`.
+    For other cycles, hand over to `/release` for the cycle-close minor
+    bump when `Unreleased` has bullets. Tags and pushes stay the human's.
+    Once a new cycle opens, suggest `/refactor-review` unless a
+    `docs/ideas/refactor-*.md` is still open: its milestone plans run in the
+    new cycle's side slot.
 
 ## Keep to
 
