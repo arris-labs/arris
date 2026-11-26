@@ -1,0 +1,511 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "78eca77008bb0b8b377501b343d3944d6a573fea7430511179d2f65a7accc433",
+  "results": {
+    "default": {
+      "area": 12099.62766624557,
+      "centroid": [
+        6.032595044341553e-10,
+        0.006353894706102913,
+        -1.3860704556375107
+      ],
+      "counts": {
+        "edges": 35,
+        "faces": 14,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 23
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          12937863.808996506,
+          -0.0007999603265136623,
+          8.174975808711594e-05
+        ],
+        [
+          -0.0007999603265136623,
+          25918975.260706443,
+          3199.2180310515646
+        ],
+        [
+          8.174975808711594e-05,
+          3199.2180310515646,
+          34904935.98746285
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 35,
+        "faces": 14,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 23
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "plate below cylinder, inside the arc",
+          "point": [
+            8.0,
+            27.03098,
+            -9.8
+          ]
+        },
+        {
+          "class": "out",
+          "label": "plate below cylinder, outside the arc",
+          "point": [
+            8.0,
+            27.03121,
+            -9.8
+          ]
+        },
+        {
+          "class": "in",
+          "label": "cylinder above plate, inside the rim",
+          "point": [
+            -8.0,
+            27.03098,
+            -3.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "cylinder above plate, outside the rim",
+          "point": [
+            -8.0,
+            27.03121,
+            -3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "between rim and arc in the plate",
+          "point": [
+            8.0,
+            27.03108,
+            -5.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "between rim and arc above the plate",
+          "point": [
+            8.0,
+            27.03108,
+            -3.0
+          ]
+        }
+      ],
+      "volume": 59683.57412925827
+    },
+    "intersecting_mesh": {
+      "area": 12099.627288183592,
+      "centroid": [
+        -8.533621691932998e-16,
+        0.006359967280171032,
+        -1.38607035888664
+      ],
+      "counts": {
+        "edges": 39,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 26
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          12937862.902200816,
+          4.6533736334123245e-10,
+          1.2387263357279015e-11
+        ],
+        [
+          4.6533736334123245e-10,
+          25918975.180441126,
+          3197.9618351446566
+        ],
+        [
+          1.2387263357279015e-11,
+          3197.9618351446566,
+          34904935.0660008
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 39,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 26
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "plate below cylinder, inside the arc",
+          "point": [
+            8.0,
+            27.03098,
+            -9.8
+          ]
+        },
+        {
+          "class": "out",
+          "label": "plate below cylinder, outside the arc",
+          "point": [
+            8.0,
+            27.03121,
+            -9.8
+          ]
+        },
+        {
+          "class": "in",
+          "label": "cylinder above plate, inside the rim",
+          "point": [
+            -8.0,
+            27.03098,
+            -3.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "cylinder above plate, outside the rim",
+          "point": [
+            -8.0,
+            27.03121,
+            -3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "between rim and arc in the plate",
+          "point": [
+            8.0,
+            27.03108,
+            -5.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "between rim and arc above the plate",
+          "point": [
+            8.0,
+            27.03108,
+            -3.0
+          ]
+        }
+      ],
+      "volume": 59683.57297515395
+    },
+    "penetration": {
+      "area": 12099.627664322788,
+      "centroid": [
+        -2.438177579582267e-16,
+        0.006353954948507801,
+        -1.3860704546022034
+      ],
+      "counts": {
+        "edges": 35,
+        "faces": 14,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 23
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          12937863.799389647,
+          2.3273818144009407e-10,
+          1.3658530158284998e-10
+        ],
+        [
+          2.3273818144009407e-10,
+          25918975.260812964,
+          3199.2053676834075
+        ],
+        [
+          1.3658530158284998e-10,
+          3199.2053676834075,
+          34904935.97869457
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 35,
+        "faces": 14,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 23
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "plate below cylinder, inside the arc",
+          "point": [
+            8.0,
+            27.03098,
+            -9.8
+          ]
+        },
+        {
+          "class": "out",
+          "label": "plate below cylinder, outside the arc",
+          "point": [
+            8.0,
+            27.03121,
+            -9.8
+          ]
+        },
+        {
+          "class": "in",
+          "label": "cylinder above plate, inside the rim",
+          "point": [
+            -8.0,
+            27.03098,
+            -3.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "cylinder above plate, outside the rim",
+          "point": [
+            -8.0,
+            27.03121,
+            -3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "between rim and arc in the plate",
+          "point": [
+            8.0,
+            27.03108,
+            -5.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "between rim and arc above the plate",
+          "point": [
+            8.0,
+            27.03108,
+            -3.0
+          ]
+        }
+      ],
+      "volume": 59683.574117927994
+    },
+    "separated_mesh": {
+      "area": 12099.628108476223,
+      "centroid": [
+        -6.095443812272241e-16,
+        0.006347969062926631,
+        -1.3860705666975373
+      ],
+      "counts": {
+        "edges": 33,
+        "faces": 13,
+        "loops": 13,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 22
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          12937864.856869528,
+          1.1739267222196604e-09,
+          1.7411623290891064e-10
+        ],
+        [
+          1.1739267222196604e-09,
+          25918975.347386107,
+          3200.4873165031786
+        ],
+        [
+          1.7411623290891064e-10,
+          3200.4873165031786,
+          34904937.04678006
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 33,
+        "faces": 13,
+        "loops": 13,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 22
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "plate below cylinder, inside the arc",
+          "point": [
+            8.0,
+            27.03098,
+            -9.8
+          ]
+        },
+        {
+          "class": "out",
+          "label": "plate below cylinder, outside the arc",
+          "point": [
+            8.0,
+            27.03121,
+            -9.8
+          ]
+        },
+        {
+          "class": "in",
+          "label": "cylinder above plate, inside the rim",
+          "point": [
+            -8.0,
+            27.03098,
+            -3.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "cylinder above plate, outside the rim",
+          "point": [
+            -8.0,
+            27.03121,
+            -3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "between rim and arc in the plate",
+          "point": [
+            8.0,
+            27.03108,
+            -5.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "between rim and arc above the plate",
+          "point": [
+            8.0,
+            27.03108,
+            -3.0
+          ]
+        }
+      ],
+      "volume": 59683.57545626457
+    },
+    "split": {
+      "area": 12099.627662113071,
+      "centroid": [
+        -9.752710319417097e-16,
+        0.00635398472902948,
+        -1.3860704540445166
+      ],
+      "counts": {
+        "edges": 35,
+        "faces": 14,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 23
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          12937863.794128569,
+          8.14537402199987e-10,
+          1.3888757990466642e-10
+        ],
+        [
+          8.14537402199987e-10,
+          25918975.260382257,
+          3199.1989898273537
+        ],
+        [
+          1.3888757990466642e-10,
+          3199.1989898273537,
+          34904935.97338073
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 35,
+        "faces": 14,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 23
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "plate below cylinder, inside the arc",
+          "point": [
+            8.0,
+            27.03098,
+            -9.8
+          ]
+        },
+        {
+          "class": "out",
+          "label": "plate below cylinder, outside the arc",
+          "point": [
+            8.0,
+            27.03121,
+            -9.8
+          ]
+        },
+        {
+          "class": "in",
+          "label": "cylinder above plate, inside the rim",
+          "point": [
+            -8.0,
+            27.03098,
+            -3.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "cylinder above plate, outside the rim",
+          "point": [
+            -8.0,
+            27.03121,
+            -3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "between rim and arc in the plate",
+          "point": [
+            8.0,
+            27.03108,
+            -5.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "between rim and arc above the plate",
+          "point": [
+            8.0,
+            27.03108,
+            -3.0
+          ]
+        }
+      ],
+      "volume": 59683.57411126959
+    }
+  }
+}

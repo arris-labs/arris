@@ -74,7 +74,7 @@ robustness or bound needs to be established.
   oracle measures, provenance on fuse and rollback on a caller stop.
   Keep the corpus mesh closed at its fixture chord. Record any new
   geometric rule and its stopping bound in an ADR.
-- [ ] Step 3 **[2]** — Exercise both public routes. Fix a separate STEP
+- [x] Step 3 **[2]** — Exercise both public routes. Fix a separate STEP
   reconstruction fault if step 1 isolates one in this geometry. Add
   oracle-backed controls for the touch and small offsets on either side
   that resolve within and beyond the relevant tolerance bands, plus a
@@ -154,3 +154,12 @@ of their loop fault in the full rows. Record every full-program outcome.
   stays in `regression/`. The all-NURBS STEP conversion of the retainer
   still reports L5 and has its own regression. The fresh analytic export
   is checked explicitly beside the pinned STEP and Arris read-back.
+- **Settled (step 3):** Both analytic STEP routes agree with the oracle
+  on the tangent and on either side at `±1e-12`. At `±1e-5`, outside
+  the vertex band, Full distinguishes separated trims from a split at
+  two crossings, with closed meshes at that offset's scale. The tilted
+  pose and the 115° seam pass at the original chord. The focused L5 test
+  keeps a true crossing outside the vertex ball and permits it inside.
+  The intermediate offsets at `±5e-8`, the split at `+1e-7`, and the
+  coarser chord crossings are pinned in separate ignored cases for
+  [follow-up](../../tests/fixtures/boolean/retainer-plate-arc-union/README.md#remaining-near-contact-cases).

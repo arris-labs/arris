@@ -1,0 +1,31 @@
+{
+  "description": "Retainer cylinder offsets below and above the model vertex tolerance. The oracle builds one genus-zero solid for each. The intermediate offsets exercise both a resolved gap and shallow analytic crossings.",
+  "params": {"offset": -5e-08},
+  "variants": {"penetration": {"offset": 5e-08}, "split": {"offset": 1e-07}, "separated_mesh": {"offset": -1e-05}, "intersecting_mesh": {"offset": 1e-05}},
+  "steps": [
+    {"name": "cylinder", "op": "cylinder", "base": [0, "offset", -9.575], "axis": [0, 0, 1], "radius": 28.19, "height": 19.15},
+    {"name": "outline", "op": "profile", "plane": {"origin": [0, 0, -10.075], "x": [1, 0, 0], "y": [0, 1, 0]},
+     "outer": {"start": [49.933, -10.446], "segments": [
+       {"line_to": [49.933, 10.446]},
+       {"line_to": [10.437, 26.187]},
+       {"arc_to": [-10.437, 26.187], "via": [0, 28.19]},
+       {"line_to": [-49.933, 10.446]},
+       {"line_to": [-49.933, -10.446]},
+       {"line_to": [-10.437, -26.187]},
+       {"line_to": [10.437, -26.187]},
+       {"line_to": [49.933, -10.446]}
+     ]}},
+    {"name": "plate", "op": "extrude", "profile": "outline", "direction": [0, 0, 1], "length": 6.88},
+    {"name": "result", "op": "fuse", "a": "cylinder", "b": "plate"}
+  ],
+  "result": "result",
+  "analytic": {"occt_step_unread": "The all-NURBS conversion reproduces L5 on the two caps, tracked in regression/retainer-plate-arc-union-nurbs-step. The separate plain-export test and the pinned analytic STEP fixture check the analytic geometry."},
+  "probes": [
+    {"label": "plate below cylinder, inside the arc", "point": [8, 27.03098, -9.8], "expect": "in"},
+    {"label": "plate below cylinder, outside the arc", "point": [8, 27.03121, -9.8], "expect": "out"},
+    {"label": "cylinder above plate, inside the rim", "point": [-8, 27.03098, -3], "expect": "in"},
+    {"label": "cylinder above plate, outside the rim", "point": [-8, 27.03121, -3], "expect": "out"},
+    {"label": "between rim and arc in the plate", "point": [8, 27.03108, -5], "expect": "in"},
+    {"label": "between rim and arc above the plate", "point": [8, 27.03108, -3], "expect": "out"}
+  ]
+}

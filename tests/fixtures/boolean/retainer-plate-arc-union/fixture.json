@@ -1,7 +1,9 @@
 {
   "description": "BenchCAD's reduced bearing retainer plate fused to its central cylinder. The upper plate arc is tangent inside the cylinder at (0, 28.19) and extends past it on both sides. The two crescent caps must pass Full and agree with Open CASCADE.",
+  "params": {"offset": 0},
+  "variants": {"inward_rounding": {"offset": -1e-12}, "outward_rounding": {"offset": 1e-12}},
   "steps": [
-    {"name": "cylinder", "op": "cylinder", "base": [0, 0, -9.575], "axis": [0, 0, 1], "radius": 28.19, "height": 19.15},
+    {"name": "cylinder", "op": "cylinder", "base": [0, "offset", -9.575], "axis": [0, 0, 1], "radius": 28.19, "height": 19.15},
     {"name": "outline", "op": "profile", "plane": {"origin": [0, 0, -10.075], "x": [1, 0, 0], "y": [0, 1, 0]},
      "outer": {"start": [49.933, -10.446], "segments": [
        {"line_to": [49.933, 10.446]},

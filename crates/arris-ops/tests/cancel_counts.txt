@@ -142,6 +142,9 @@ boolean/radial-pockets-cut-many: 78
 boolean/repeated-hole-cut-many: 66
 boolean/retainer-plate-arc-union: 69
 boolean/retainer-plate-arc-union-occt-step: 0
+boolean/retainer-plate-arc-union-offset: 66
+boolean/retainer-plate-arc-union-posed: 104
+boolean/retainer-plate-arc-union-seam: 70
 boolean/revolve-cylinder-cut-box-fuse-builder-fault: 29969
 boolean/revolve-extrude-fuse-cut-rounding-knots: 725147
 boolean/ring-corner-common: 94528

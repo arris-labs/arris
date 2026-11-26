@@ -360,6 +360,12 @@ corpus_tests! {
     boolean_retainer_plate_arc_union => run "boolean/retainer-plate-arc-union";
     /// The independent CadQuery/Open CASCADE STEP of the same union.
     boolean_retainer_plate_arc_union_occt_step => run "boolean/retainer-plate-arc-union-occt-step";
+    /// Beyond the vertex tolerance, the upper rims separate or meet at two crossings.
+    boolean_retainer_plate_arc_union_offset => run "boolean/retainer-plate-arc-union-offset";
+    /// The same tangent union in a translated and rotated pose.
+    boolean_retainer_plate_arc_union_posed => run "boolean/retainer-plate-arc-union-posed";
+    /// An equivalent cylinder chart with the seam beyond the contact.
+    boolean_retainer_plate_arc_union_seam => run "boolean/retainer-plate-arc-union-seam";
     /// A bored box with a 1 x 1 column cut through the bore it is tangent
     /// to along four lines: V = 184, genus 1, each column wall whole.
     boolean_cut_bore_tangent_column => run "boolean/cut-bore-tangent-column";
@@ -2145,6 +2151,18 @@ corpus_tests! {
     /// The retainer union with its analytic surfaces and curves converted to B-splines in Open CASCADE.
     #[ignore = "L5: the converted B-spline trims cross on both upper plate caps after import"]
     regression_retainer_plate_arc_union_nurbs_step => run "regression/retainer-plate-arc-union-nurbs-step";
+    #[ignore = "L5 on the upper cap with shallow clearance inside the vertex band"]
+    regression_retainer_plate_arc_union_near_clearance => variant "regression/retainer-plate-arc-union-near-contact", "default";
+    #[ignore = "L5 on the upper cap with shallow penetration inside the vertex band"]
+    regression_retainer_plate_arc_union_near_penetration => variant "regression/retainer-plate-arc-union-near-contact", "penetration";
+    #[ignore = "dangling cylindrical wall section at the model vertex tolerance"]
+    regression_retainer_plate_arc_union_offset_split => variant "regression/retainer-plate-arc-union-near-contact", "split";
+    #[ignore = "plate cap tessellation chords cross at 0.001 with separated analytic rims"]
+    regression_retainer_plate_arc_union_separated_mesh => variant "regression/retainer-plate-arc-union-near-contact", "separated_mesh";
+    #[ignore = "plate cap tessellation chords cross at 0.001 with two analytic intersections"]
+    regression_retainer_plate_arc_union_intersecting_mesh => variant "regression/retainer-plate-arc-union-near-contact", "intersecting_mesh";
+    #[ignore = "plate cap tessellation chords cross at 0.001 with the cylinder seam at 100 degrees"]
+    regression_retainer_plate_arc_union_seam_mesh => run "regression/retainer-plate-arc-union-seam-mesh";
     /// `boolean/fuse-cylinder-tangent-inside-near-seam` with the ruling 1.4e-3
     /// rad off the seams: the inner seam's crossing 2.35e-7 inside the rim,
     /// the section's piece from it to the touch hugging the rim.

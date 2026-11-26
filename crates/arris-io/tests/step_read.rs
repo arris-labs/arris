@@ -4,14 +4,16 @@
 //! its tolerances, its provenance naming the file entity of every entity.
 
 use arris_debug::unmetered::{mass_properties, step_read};
-use arris_math::real;
+use arris_math::{Control, Point3, real};
 
 use std::collections::BTreeMap;
 
+use arris_check::classify::{Classification, Classifier};
 use arris_check::{Level, check};
 use arris_debug::corpus::{self, Chain, Made};
-use arris_debug::fixtures::{self, DUMPED_AREAS, Fixture};
+use arris_debug::fixtures::{self, Class, DUMPED_AREAS, Fixture, Measured};
 use arris_io::step::{self, Heal, ReadBody, ReadOptions};
+use arris_ops::query::tight_bounds;
 use arris_topo::builder::{Assembly, Builder, FaceSpec};
 use arris_topo::entity::BodyKind;
 use arris_topo::provenance::{Origin, Relation, Role};
@@ -323,30 +325,123 @@ fn boolean_fixtures_read_back() {
     area("boolean");
 }
 
-/// Arris's own STEP of the tangent bearing retainer union must survive Full.
+const RETAINER_CONTROLS: &[&str] = &[
+    "retainer-plate-arc-union",
+    "retainer-plate-arc-union-offset",
+    "retainer-plate-arc-union-posed",
+    "retainer-plate-arc-union-seam",
+];
+
+/// Arris's own STEP of each retainer union must survive Full.
 #[test]
 fn retainer_plate_arc_union_reads_back() {
-    let dir = fixtures::corpus_root().join("boolean/retainer-plate-arc-union");
-    let fixture = fixtures::load(&dir).unwrap();
-    read_back(&fixture, "default").unwrap();
+    let root = fixtures::corpus_root().join("boolean");
+    let dirs: Vec<_> = RETAINER_CONTROLS
+        .iter()
+        .map(|slug| root.join(slug))
+        .collect();
+    assert_eq!(read_all("retainer controls", &dirs), 7);
 }
 
-/// A fresh analytic Open CASCADE export places the common vertex a short
-/// distance along the arc from the tangent. It still reads at Full and
-/// matches the oracle's counts, genus and measures.
+/// Bounds measured independently with Open CASCADE's AddOptimal, without
+/// triangulation or expansion by shape tolerances.
+fn retainer_bounds(slug: &str, offset: f64) -> [[f64; 3]; 2] {
+    if slug.ends_with("-posed") {
+        [
+            [-36.933, -40.200_756_132_683_324, -15.387_193_241_235_998],
+            [62.933, 18.450_756_132_683_324, 29.387_193_241_235_998],
+        ]
+    } else {
+        [
+            [-49.933, -28.19 + offset, -10.075],
+            [49.933, 28.19 + offset.max(0.0), 9.575],
+        ]
+    }
+}
+
+fn assert_retainer_geometry(
+    model: &Model,
+    body: Body,
+    bounds: [[f64; 3]; 2],
+    expected: &Measured,
+    label: &str,
+) {
+    let actual = tight_bounds(model, body.id.into(), &Control::NONE)
+        .unwrap()
+        .unwrap();
+    let tol = model.precision().default_tolerance;
+    for (corner, oracle) in [actual.min, actual.max].into_iter().zip(bounds) {
+        for (a, b) in corner.into_iter().zip(oracle) {
+            assert!((a - b).abs() <= tol, "{label}: bound {a} vs {b}");
+        }
+    }
+    let classifier = Classifier::of_body(model, body).unwrap();
+    for probe in &expected.probes {
+        let class = match classifier.classify(Point3::from(probe.point)).unwrap() {
+            Classification::Inside => Class::In,
+            Classification::Outside => Class::Out,
+            Classification::On(_) => Class::On,
+        };
+        assert_eq!(class, probe.class, "{label}: {}", probe.label);
+    }
+}
+
+/// The fuse and both analytic STEP exports preserve the bounds and the
+/// material and void near the trims. The independent export must also
+/// match the oracle's incidence, genus and measures at Full.
 #[test]
 fn retainer_plate_arc_union_fresh_oracle_step_reads_back() {
-    let dir = fixtures::corpus_root().join("boolean/retainer-plate-arc-union");
+    let root = fixtures::corpus_root().join("boolean");
+    for slug in RETAINER_CONTROLS {
+        let fixture = fixtures::load(&root.join(slug)).unwrap();
+        for variant in fixture.recipe.variant_names() {
+            let label = format!("{slug}/{variant}");
+            let expected = &fixture.expected.results[&variant];
+            let chain = corpus::chain(&fixture.dir, &variant).unwrap();
+            let bounds = retainer_bounds(slug, chain.params.get("offset").copied().unwrap_or(0.0));
+            let body = chain.result().unwrap();
+            assert_retainer_geometry(&chain.model, body, bounds, expected, &label);
+
+            let tag = format!("{slug}-{variant}-plain");
+            let oracle =
+                arris_debug::oracle::occt_step(&fixture.dir, Some(&variant), false, &tag).unwrap();
+            corpus::read_back_stage(&fixture, &variant, &oracle, expected)
+                .unwrap_or_else(|err| panic!("{label}: {err}"));
+            let own = step::write(&chain.model, &[body]).unwrap();
+            for (source, text) in [("Arris", own), ("Open CASCADE", oracle)] {
+                let mut model = Model::default();
+                let read = step_read(&mut model, &text, &ReadOptions::default()).unwrap();
+                let [solid] = read.solids.as_slice() else {
+                    panic!(
+                        "{label} {source}: expected one solid, read {}",
+                        read.solids.len()
+                    );
+                };
+                let body = solid.result.as_ref().unwrap().body;
+                assert_retainer_geometry(
+                    &model,
+                    body,
+                    bounds,
+                    expected,
+                    &format!("{label} {source} STEP"),
+                );
+            }
+        }
+    }
+}
+
+/// Shallow penetration beyond the circular rounding allowance gives a
+/// separate L5 failure on a cap in the analytic oracle export.
+#[test]
+#[ignore = "L5 on the upper cap with shallow penetration inside the vertex band"]
+fn retainer_plate_arc_union_near_penetration_oracle_step_reads_back() {
+    let dir = fixtures::corpus_root().join("regression/retainer-plate-arc-union-near-contact");
     let fixture = fixtures::load(&dir).unwrap();
-    let text = arris_debug::oracle::occt_step(&dir, None, false, "retainer-plate-arc-union-plain")
-        .unwrap();
-    corpus::read_back_stage(
-        &fixture,
-        "default",
-        &text,
-        &fixture.expected.results["default"],
-    )
-    .unwrap();
+    let variant = "penetration";
+    let text =
+        arris_debug::oracle::occt_step(&dir, Some(variant), false, "retainer-near-penetration")
+            .unwrap();
+    corpus::read_back_stage(&fixture, variant, &text, &fixture.expected.results[variant]).unwrap();
 }
 
 /// The independent oracle export must read cleanly at Full under either healing setting.

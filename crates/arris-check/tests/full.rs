@@ -275,6 +275,34 @@ fn l5_a_loop_that_crosses_itself() {
     );
 }
 
+/// The same crossing is a permitted vertex contact only while it lies
+/// in the tolerance ball of a vertex of the face.
+#[test]
+fn l5_a_loop_that_crosses_itself_near_a_vertex() {
+    for (fraction, permits_contact) in [(0.5, true), (2.0, false)] {
+        let mut m = Model::default();
+        let dx = fraction * m.precision().default_tolerance;
+        // Split the descending line at a vertex on the far side of the
+        // crossing at (4.8, 4.8).
+        let (body, face) = plate(
+            &mut m,
+            &[
+                p2(0.0, 0.0),
+                p2(0.0, 8.0),
+                p2(4.8 + dx, 4.8 - 2.0 * dx / 3.0),
+                p2(12.0, 0.0),
+                p2(10.0, 10.0),
+            ],
+        );
+        let report = check(&m, body, Level::Full);
+        if permits_contact {
+            assert!(report.is_ok(), "{report}");
+        } else {
+            assert_lines(&report, &[("L5", face.to_string())]);
+        }
+    }
+}
+
 /// S5: a zero-thickness sheet — the same square as two faces, one on the
 /// plane seen from above and one from below, bounded by the same four
 /// edges. Every row but S5 is satisfied, and the two faces coincide

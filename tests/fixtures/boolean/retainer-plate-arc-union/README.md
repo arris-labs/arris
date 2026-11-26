@@ -136,3 +136,57 @@ still gives L5 on f1 and f4. The seam cusp passes Full and the in-memory
 geometry and mesh checks. Open CASCADE measures the Arris STEP's volume
 as `7.634061487980539` against the closed form `7.634070148223195` after
 read-back, so its full corpus test stays open.
+
+## Offset, pose and seam controls
+
+The inward and outward variants displace the cylinder by `±1e-12`
+along Y. This changes the sign of the radial gap at the original
+contact within ADR-0096's arithmetic allowance of about `1.60e-12`.
+The `1e-7` default vertex tolerance remains in force. Each solid has
+the same incidence as the nominal contact.
+
+The [offset fixture](../retainer-plate-arc-union-offset/fixture.json)
+uses `±1e-5` along Y. Inward, the upper rims have positive clearance
+and the cusp disappears. The solid has 22 vertices, 33 edges and
+13 faces. Outward, the circles cross twice and fusion splits their
+trims there. The solid has 26 vertices, 39 edges and 15 faces. Both
+have genus 0. At the former contact, probes `5e-6` either side of the
+nominal rim above the plate switch from void to material across these
+two cases. A probe below the same rim at the height of the plate stays
+in material. The offset fixture has a mesh chord of `1e-5`, the scale
+of the control offset. The tangent, posed and recharted fixtures all
+mesh at `0.001`.
+
+The [pose fixture](../retainer-plate-arc-union-posed/fixture.json)
+rotates both operands by 30° about X and translates by `(13, -11, 7)`
+before the fuse. The [seam fixture](../retainer-plate-arc-union-seam/fixture.json)
+rotates the cylinder alone by 115° about its axis, putting its seam
+past the touch at 90°. Both keep the nominal incidence. The STEP tests
+compare the fuse, Arris STEP read-back and fresh analytic oracle STEP
+read-back to Open CASCADE's tight bounds and probe classes. Converting
+the posed, recharted and outward offset shapes to all-NURBS in Open
+CASCADE still produces cap L5 violations on import, as in the existing
+all-NURBS regression. The checker controls also exercise a planar loop crossing on both sides of a
+vertex's own tolerance ball. The NIST sphere-corner regression for the
+permitted contact remains in the corpus.
+
+## Remaining near-contact cases
+
+The [near-contact regressions](../../regression/retainer-plate-arc-union-near-contact/fixture.json)
+pin the same construction with signed Y offsets. The `±5e-8` controls
+are outside the circular rounding band but inside the vertex tolerance.
+At `-5e-8` both supports stay ordered. The fuse represents the
+cylinder rim on f16 by a spline pcurve whose endpoint is moved to the
+plate vertex, and Full reports L5 there. At `+5e-8` the supporting
+circles cross at `x ≈ ±0.15168`. The fuse keeps both crossings in the
+unsplit trims of f15. Full reports L5 there and on f4 in the analytic
+oracle STEP. The fuse at `+1e-7` reports a dangling split of the
+cylinder wall. Open CASCADE builds one genus-zero
+solid for each. These cases retain the desired Full and oracle verdicts
+as ignored tests.
+
+The same `±1e-5` offsets that mesh at `1e-5` yield plate cap chord
+crossings at `0.001`. The tangent union with the
+[seam at 100°](../../regression/retainer-plate-arc-union-seam-mesh/fixture.json)
+passes Full in both analytic routes but has a plate cap chord crossing
+at `0.001`. Those crossings have their own ignored corpus cases.

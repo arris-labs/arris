@@ -1,0 +1,31 @@
+{
+  "description": "The tangent retainer and cylinder are both rotated 30 degrees about X and translated before fusing.",
+  "steps": [
+    {"name": "cylinder", "op": "cylinder", "base": [0, 0, -9.575], "axis": [0, 0, 1], "radius": 28.19, "height": 19.15},
+    {"name": "outline", "op": "profile", "plane": {"origin": [0, 0, -10.075], "x": [1, 0, 0], "y": [0, 1, 0]},
+     "outer": {"start": [49.933, -10.446], "segments": [
+       {"line_to": [49.933, 10.446]},
+       {"line_to": [10.437, 26.187]},
+       {"arc_to": [-10.437, 26.187], "via": [0, 28.19]},
+       {"line_to": [-49.933, 10.446]},
+       {"line_to": [-49.933, -10.446]},
+       {"line_to": [-10.437, -26.187]},
+       {"line_to": [10.437, -26.187]},
+       {"line_to": [49.933, -10.446]}
+     ]}},
+    {"name": "plate", "op": "extrude", "profile": "outline", "direction": [0, 0, 1], "length": 6.88},
+    {"name": "posed_cylinder", "op": "transform", "of": "cylinder", "rotate": {"axis": [1, 0, 0], "angle_deg": 30}, "translate": [13, -11, 7]},
+    {"name": "posed_plate", "op": "transform", "of": "plate", "rotate": {"axis": [1, 0, 0], "angle_deg": 30}, "translate": [13, -11, 7]},
+    {"name": "result", "op": "fuse", "a": "posed_cylinder", "b": "posed_plate"}
+  ],
+  "result": "result",
+  "analytic": {"occt_step_unread": "The retainer route under test is an analytic STEP export, checked by retainer_plate_arc_union_fresh_oracle_step_reads_back. The all-NURBS L5 failure is tracked in regression/retainer-plate-arc-union-nurbs-step."},
+  "probes": [
+    {"label": "plate below cylinder, inside the arc", "point": [21, "27.03098 * cos(radians(30)) - (-9.8) * sin(radians(30)) - 11", "27.03098 * sin(radians(30)) + (-9.8) * cos(radians(30)) + 7"], "expect": "in"},
+    {"label": "plate below cylinder, outside the arc", "point": [21, "27.03121 * cos(radians(30)) - (-9.8) * sin(radians(30)) - 11", "27.03121 * sin(radians(30)) + (-9.8) * cos(radians(30)) + 7"], "expect": "out"},
+    {"label": "cylinder above plate, inside the rim", "point": [5, "27.03098 * cos(radians(30)) - (-3) * sin(radians(30)) - 11", "27.03098 * sin(radians(30)) + (-3) * cos(radians(30)) + 7"], "expect": "in"},
+    {"label": "cylinder above plate, outside the rim", "point": [5, "27.03121 * cos(radians(30)) - (-3) * sin(radians(30)) - 11", "27.03121 * sin(radians(30)) + (-3) * cos(radians(30)) + 7"], "expect": "out"},
+    {"label": "between rim and arc in the plate", "point": [21, "27.03108 * cos(radians(30)) - (-5) * sin(radians(30)) - 11", "27.03108 * sin(radians(30)) + (-5) * cos(radians(30)) + 7"], "expect": "in"},
+    {"label": "between rim and arc above the plate", "point": [21, "27.03108 * cos(radians(30)) - (-3) * sin(radians(30)) - 11", "27.03108 * sin(radians(30)) + (-3) * cos(radians(30)) + 7"], "expect": "out"}
+  ]
+}
