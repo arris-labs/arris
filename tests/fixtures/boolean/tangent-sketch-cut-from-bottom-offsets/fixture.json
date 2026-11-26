@@ -1,0 +1,18 @@
+{
+  "description": "The exact-cap cut from tangent-sketch-cut-from-bottom with the bore moved 0.25 inboard (default) or 0.25 outboard (outboard). The through-hole has genus one and keeps a strip of material at the bottom of the sketch. The open notch has genus zero and removes that strip at the witness point. Each cut leaves one lump.",
+  "params": {"dy": 0.25},
+  "variants": {
+    "outboard": {"dy": -0.25}
+  },
+  "steps": [
+    {"name": "plate", "op": "box", "min": [-5, -4, 0], "max": [5, 4, 5]},
+    {"name": "bore", "op": "cylinder", "base": [0, "-2 + dy", 0], "axis": [0, 0, 1], "radius": 2, "height": 5},
+    {"name": "result", "op": "cut", "target": "plate", "tool": "bore"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "bottom_strip", "point": [0, -3.9, 2.5]},
+    {"label": "bore", "point": [0, -2, 2.5], "expect": "out"},
+    {"label": "plate", "point": [0, 0.5, 2.5], "expect": "in"}
+  ]
+}

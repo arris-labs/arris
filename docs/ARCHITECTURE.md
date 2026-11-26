@@ -859,9 +859,14 @@ same refusal naming the two operand faces. A joining piece that covers
 the contact can fuse the shells. When the operands touch only at a point
 or along a ruling, a `cut` keeps the target whole and a `common` returns
 `Empty`. Open CASCADE can imprint that contact on the target, as the
-`boolean/tangent-outside-cut` and hinge cut fixtures record. A piece
-`On` an edge or a vertex, or on a face its own is
-neither coincident nor tangent with, lies within the tolerance of the
+`boolean/tangent-outside-cut` and hinge cut fixtures record.
+
+Moving the tangent through-cut 0.25 inboard leaves a genus-one through-hole.
+Moving it 0.25 outboard opens a genus-zero notch. Each result has one lump
+(`boolean/tangent-sketch-cut-from-bottom-offsets`).
+
+A piece `On` an edge or a vertex, or on a face its own is neither
+coincident nor tangent with, lies within the tolerance of the
 other operand at its interior point — a sliver between a seam and two
 section curves beside the point where they cross is within it
 throughout — and is decided by the *transversal rule* at a section edge

@@ -59,7 +59,7 @@ robustness or bound needs to be established.
   with the seam off the ruling. Add a public-entry test named
   `boolean_tangent_sketch_cut_from_bottom_reports_source_faces`. Check
   that a caller stop returns an interruption and preserves the input bodies.
-- [ ] Step 2 **[2]** — Add a passing `boolean/tangent-sketch-cut-from-bottom-offsets`
+- [x] Step 2 **[2]** — Add a passing `boolean/tangent-sketch-cut-from-bottom-offsets`
   fixture with the bore moved 0.25 in and 0.25 out. Require a genus-one
   through-hole and a genus-zero open notch respectively, with one lump
   each, full checks, pinned measures, provenance and read-back. At

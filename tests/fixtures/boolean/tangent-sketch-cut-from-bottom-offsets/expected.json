@@ -1,0 +1,154 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "c70415ec4f2bc2d7dd366dd7eca6a310591914509bdf9602d2ee6a579f5947af",
+  "results": {
+    "default": {
+      "area": 377.6991118430775,
+      "centroid": [
+        -2.0546993352655485e-16,
+        0.3261154527122531,
+        2.4999999999999996
+      ],
+      "counts": {
+        "edges": 15,
+        "faces": 7,
+        "loops": 9,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          2544.654302796718,
+          -2.1704420759821147e-14,
+          -8.881784197001e-16
+        ],
+        [
+          -2.1704420759821147e-14,
+          3972.935119695297,
+          -1.1368683772161603e-13
+        ],
+        [
+          -8.881784197001e-16,
+          -1.1368683772161603e-13,
+          5112.722143624497
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 15,
+        "faces": 7,
+        "loops": 9,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "bottom_strip",
+          "point": [
+            0.0,
+            -3.9,
+            2.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "bore",
+          "point": [
+            0.0,
+            -2.0,
+            2.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "plate",
+          "point": [
+            0.0,
+            0.5,
+            2.5
+          ]
+        }
+      ],
+      "volume": 337.16814692820407
+    },
+    "outboard": {
+      "area": 358.56346692621787,
+      "centroid": [
+        -3.858873264473743e-15,
+        0.3974785825703815,
+        2.500000000000001
+      ],
+      "counts": {
+        "edges": 21,
+        "faces": 9,
+        "loops": 9,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 14
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          2432.227805140659,
+          -5.1737178750453704e-12,
+          2.5224267119483435e-13
+        ],
+        [
+          -5.1737178750453704e-12,
+          3976.6527784261893,
+          0.0
+        ],
+        [
+          2.5224267119483435e-13,
+          0.0,
+          4997.200558299935
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 21,
+        "faces": 9,
+        "loops": 9,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 14
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "bottom_strip",
+          "point": [
+            0.0,
+            -3.9,
+            2.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "bore",
+          "point": [
+            0.0,
+            -2.0,
+            2.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "plate",
+          "point": [
+            0.0,
+            0.5,
+            2.5
+          ]
+        }
+      ],
+      "volume": 338.8032060640587
+    }
+  }
+}

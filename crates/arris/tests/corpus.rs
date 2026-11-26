@@ -430,6 +430,9 @@ corpus_tests! {
     boolean_tangent_hole => run "boolean/tangent-hole";
     /// A through-hole with flush caps whose wall touches the plate's side in one lump.
     boolean_tangent_sketch_cut_from_bottom => run "boolean/tangent-sketch-cut-from-bottom";
+    /// The inboard offset leaves an enclosed through-hole. The outboard
+    /// offset opens a notch. Each result has one lump.
+    boolean_tangent_sketch_cut_from_bottom_offsets => run "boolean/tangent-sketch-cut-from-bottom-offsets";
     /// The same solid as `through-hole` in another pose: both operands moved
     /// by one rigid motion before the cut.
     boolean_posed_through_hole => run "boolean/posed-through-hole";
