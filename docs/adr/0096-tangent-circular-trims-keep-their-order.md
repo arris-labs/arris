@@ -74,3 +74,38 @@ regression, as does the retainer's all-NURBS STEP conversion.
 - Compare chords against the model tolerance. That would accept shallow
   geometric crossings away from a vertex. The radial rounding bound is
   determined by the circle scale and requires an explicit trim junction.
+
+## Contact locality bound from the retirement review
+
+The radial bound alone can hide a crossing far along a trim. A planar
+sheet with two circular loops shares a vertex at `(32, 0)` with
+tolerance `1e-7`. Its outer radius is `32`, its inner radius is
+`32 − 2⁻¹⁷`, and its centre distance is `2⁻¹⁷ + 2⁻⁴⁰`. The dyadic
+values determine crossings at `|y| ≈ 0.015625`, even though the radial
+penetration `2⁻⁴⁰` fits the rounding bound. Full reported neither of
+the crossings because the two coedges satisfied the contact test.
+
+Let `δ = d − (R − r)`. For `δ > 0`, the intersections of the two
+circles lie on their radical line at `x = (R² − r² + d²)/(2d)`, in
+coordinates along the centres from the outer centre. The line is
+`δ(R + δ/2)/d` behind the inner circle's tangent line at `x = d + r`.
+This factored form retains the small penetration and exposes the
+amplification `R/d`. Both intersections have the same sagitta, so one
+comparison suffices. At the inner endpoint the sagitta is
+`r |u − e|² / 2`, using the directions above.
+
+In addition to the radial bound and endpoint checks, require the inner
+endpoint and both support intersections, when present, to lie within
+the shared vertex's tolerance measured normal to that tangent line.
+This limits the contact to a circular segment of thickness equal to the
+vertex tolerance. The comparison needs no subdivision, sampling chord
+or larger entity tolerance, and both L5 and tessellation use it.
+
+The dyadic crossing has a sagitta of about `3.81e-6` and reports L5.
+The tangent and inward dyadic controls pass. The positive retainer
+rounding control has a sagitta of about `8.2e-9` and still passes. The
+normal bound permits intersections inside the circular segment even
+when they lie outside the vertex's tolerance ball. For example, with
+`r = 32 − 2⁻¹¹` and `d = 2⁻¹¹ + 2⁻⁴⁰` the intersections lie at
+`|y| ≈ 0.00195311` with a sagitta of `5.96e-8`, within the contact
+bound. The sweep continues to select which coedge pairs L5 examines.

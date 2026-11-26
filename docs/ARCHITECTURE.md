@@ -1676,8 +1676,9 @@ that constructs it and sees it reported, and a level:
 L5 sweeps the face's loop polygons and resolves candidates between
 internally tangent circular trims on a plane against the two supporting
 circles and their shared trim vertex. The circle comparison is bounded
-by arithmetic rounding and the junction by the vertex's own tolerance
-(ADR-0096).
+by arithmetic rounding. The vertex's tolerance bounds the junction's
+location and the contact region's depth behind the inner circle's
+tangent line (ADR-0096).
 
 `arris_check::domain::FaceDomain::of(&model, face, tolerance) ->
 Result<FaceDomain, NotFound>` is the one answer to "where is this (u, v)

@@ -21,7 +21,8 @@ use arris_topo::{EdgeId, FaceId, Model, NotFound, Orientation, Shape};
 /// The inner and outer coedges of two circular trims on a plane whose
 /// supporting disks are internally tangent to arithmetic and exchange
 /// rounding. Both trims must end at their common contact vertex within
-/// its own tolerance. Errors: a boundary reference does not resolve.
+/// its tolerance, which also limits the sagitta of the contact region.
+/// Errors: a boundary reference does not resolve.
 #[doc(hidden)]
 pub fn nested_circle_contact<'a>(
     model: &Model,
@@ -59,6 +60,11 @@ pub fn nested_circle_contact<'a>(
     if !(0.0 < r && big - r > rounding && distance > rounding && deficit.abs() <= rounding) {
         return Ok(None);
     }
+    // The radical line's distance behind the inner circle's tangent
+    // line is (d + r) - (R² - r² + d²)/(2d). Factor it to keep the
+    // small penetration δ = d - (R - r) and its amplification R/d.
+    let penetration = deficit.max(0.0);
+    let crossing_sagitta = (penetration / distance) * (big + 0.5 * penetration);
     let axis = delta / distance;
     let lift = |p: Point2| plane.to_world(Point3::new(p.x, p.y, 0.0));
     let edges = [
@@ -74,15 +80,19 @@ pub fn nested_circle_contact<'a>(
         (edges[0].end(), edges[0].range().hi()),
     ] {
         let v = model.vertex(vertex)?;
+        let tol = v.tolerance();
         let p = inner_curve.point(t);
         let radial = p - inner.origin();
+        let direction_error = (radial / r - axis).norm_squared();
+        let endpoint_sagitta = (0.5 * r) * direction_error;
         // Radial retreat from the farthest point of the inner circle,
         // factored to avoid subtracting two nearly equal radii at a cusp.
-        let retreat = distance * r * (radial / r - axis).norm_squared()
-            / (distance + r + (delta + radial).norm());
-        let meets = |p: Point2| (lift(p) - v.point()).norm() <= v.tolerance();
-        if retreat <= rounding
-            && deficit <= v.tolerance()
+        let retreat = distance * r * direction_error / (distance + r + (delta + radial).norm());
+        let meets = |p: Point2| (lift(p) - v.point()).norm() <= tol;
+        if crossing_sagitta <= tol
+            && endpoint_sagitta <= tol
+            && retreat <= rounding
+            && deficit <= tol
             && meets(p)
             && outer_ends
                 .into_iter()

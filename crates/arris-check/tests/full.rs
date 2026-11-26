@@ -303,6 +303,70 @@ fn l5_a_loop_that_crosses_itself_near_a_vertex() {
     }
 }
 
+/// The dyadic circle data fixes the radical line independently of any
+/// sampled polygon. A tiny radial overlap can move both crossings far
+/// from the shared vertex when the circles are nearly concentric.
+#[test]
+fn l5_nearly_concentric_circular_loops_cross_away_from_their_vertex() {
+    let outer = 32.0;
+    let radius_gap = real::powi(2.0, -17);
+    let inner = outer - radius_gap;
+    let overlap = real::powi(2.0, -40);
+    for (offset, crosses) in [(-overlap, false), (0.0, false), (overlap, true)] {
+        let mut m = Model::default();
+        let tol = m.precision().default_tolerance;
+        let v = m
+            .raw()
+            .add_vertex(Vertex::new(Point3::new(outer, 0.0, 0.0), tol));
+        let centre = radius_gap + offset;
+        let mut circle = |x, radius, orientation| {
+            let frame = Frame::new(Point3::new(x, 0.0, 0.0), Vec3::z(), Vec3::x()).unwrap();
+            let curve = m.add_curve(Curve::Circle { frame, radius });
+            let pcurve = m.add_curve2(Curve2::Circle {
+                frame: Frame2::identity().translated(Vec2::new(x, 0.0)),
+                radius,
+            });
+            let edge = m.raw().add_edge(Edge::new(
+                EdgeGeometry::Curve {
+                    curve,
+                    range: Interval::TURN,
+                },
+                v,
+                v,
+                tol,
+            ));
+            Loop::new(vec![Coedge::new(edge, orientation, pcurve)])
+        };
+        let loops = vec![
+            circle(0.0, outer, Orientation::Forward),
+            circle(centre, inner, Orientation::Reversed),
+        ];
+        let plane = ground(&mut m);
+        let face = m.raw().add_face(Face::new(plane, loops, tol));
+        let (body, _) = body_of(&mut m, vec![FaceHandle::forward(face)], BodyKind::Sheet);
+        assert!(check(&m, body, Level::Fast).is_ok());
+        let report = check(&m, body, Level::Full);
+        if crosses {
+            // Subtract the circle equations to get the radical line at
+            // x = R − drop, then use the outer circle to recover |y|.
+            let drop = offset * (2.0 * inner - offset) / (2.0 * centre);
+            let y_squared = drop * (2.0 * outer - drop);
+            assert!(offset < tol && y_squared > tol * tol);
+            assert_eq!(
+                report.violations(),
+                &[Violation::LoopsIntersect {
+                    face,
+                    loop_a: 0,
+                    loop_b: 1,
+                }],
+                "{report}"
+            );
+        } else {
+            assert!(report.is_ok(), "offset {offset:e}\n{report}");
+        }
+    }
+}
+
 /// S5: a zero-thickness sheet — the same square as two faces, one on the
 /// plane seen from above and one from below, bounded by the same four
 /// edges. Every row but S5 is satisfied, and the two faces coincide
