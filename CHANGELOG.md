@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `fuse` can join an overlapping slanted prism and box when the edge
+  through a prism profile vertex lies on the box's outer wall.
+
 ## 0.12.0 — 2026-11-22
 
 - Query an entity’s world-axis-aligned tight box with Rust’s

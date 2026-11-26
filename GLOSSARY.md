@@ -177,9 +177,11 @@ open domain it is cut there and holds only the arms inside.
 A piece of edge two operands share within tolerance, kept as one edge.
 
 **Image**:
-A piece of an operand's edge that lies inside a face of the other operand,
-placed on that face so it splits it (`Interferences::images`). A piece
-is imaged on a face once, whichever pair of faces meets it.
+A piece of an operand's edge placed inside a face of the other operand
+to split it (`Interferences::images`). A straight edge between two planar
+trims that leave a plane on the same side contributes no interior image
+there (ADR-0095). A piece is imaged on a face once, whichever pair of
+faces meets it.
 
 **Stripe**:
 The blend surface rolled along one edge between its two faces, in closed

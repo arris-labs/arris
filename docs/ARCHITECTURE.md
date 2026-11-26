@@ -634,12 +634,14 @@ edge that lies in a face of the other operand
 (`Interferences::coincident`) is paved and placed the same way whether
 or not a face of its own is coincident with that face: a seam on the
 ruling two parallel walls cross along splits the other wall as an image,
-since no coincident neighbour is there to place it — unless its own face
-only touches that face along it, a cylinder lying on a plane by its
-seam, where the seam is a contact and bounds nothing there; or unless the piece
-runs along that face's own boundary, a pipe's cap circle on the bend it
-joins: then it is the face's edge, and the coincident caps beside it
-hold the common block. A section vertex nothing ends at — two traced
+since no coincident neighbour is there to place it. A cylinder lying on
+a plane by its seam only touches the plane, so the seam bounds nothing
+there. A straight edge between two planar trims also bounds nothing
+inside the other plane's face when both trims leave that plane on the
+same side (ADR-0095). The directions into the trims come from their
+coedges. A piece running along the face's own boundary, a pipe's cap
+circle on the bend it joins, keeps the common block held by the
+coincident caps. A section vertex nothing ends at — two traced
 branches crossing on the faces' boundary and leaving both — paves no
 edge of a coincident face. A contact curve — a plane and a cylinder, or
 two parallel cylinders, touching along a ruling; a ball in a bore of its

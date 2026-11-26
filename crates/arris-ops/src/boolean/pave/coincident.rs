@@ -3,7 +3,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use arris_geom::region2::Side;
-use arris_geom::{MeetKind, SurfaceIntersection};
+use arris_geom::{Curve, MeetKind, Surface, SurfaceIntersection};
+use arris_math::real;
 use arris_topo::{EdgeId, FaceId};
 
 use super::{Block, Build, End, g_face_of, geometry};
@@ -45,7 +46,7 @@ impl<'m, 'c> Build<'m, 'c> {
         }
         // An edge lying in a face of the other operand is paved the same
         // way, whether or not a face of its own is coincident with it: its
-        // pieces inside that face are images there.
+        // pieces can also split that face as images.
         for &(e, _) in &self.coincident {
             if let Some(operand) = self.operand_of_edge(e) {
                 edges.insert((operand, e));
@@ -235,6 +236,49 @@ impl<'m, 'c> Build<'m, 'c> {
         })
     }
 
+    /// A straight edge whose two planar trims leave the other plane on the
+    /// same side cannot split that plane's face (ADR-0095). The direction
+    /// into a trim is the natural normal crossed with its stored coedge
+    /// tangent. Both factors would flip for a reversed face use.
+    fn planar_trims_on_same_side(
+        &self,
+        edge: &EdgeInfo<'m>,
+        other: &FaceInfo<'m>,
+        owners: &[(&FaceInfo<'m>, Option<usize>)],
+    ) -> Result<bool, OpError> {
+        let (Curve::Line { direction, .. }, Surface::Plane { frame }) = (edge.curve, other.surface)
+        else {
+            return Ok(false);
+        };
+        let [(a, _), (b, _)] = owners else {
+            return Ok(false);
+        };
+        let normal = frame.z();
+        let mut angles = [0.0; 2];
+        for (owner, angle) in [a, b].into_iter().zip(&mut angles) {
+            let Surface::Plane { frame } = owner.surface else {
+                return Ok(false);
+            };
+            let face = self.m.face(owner.id)?;
+            let Some(coedge) = face
+                .loops()
+                .iter()
+                .flat_map(|l| l.coedges())
+                .find(|c| c.edge() == edge.id)
+            else {
+                return Err(OpError::Internal(Fault::Invariant {
+                    what: "an incident face's coedge for a coincident edge",
+                }));
+            };
+            let tangent = direction.into_inner() * coedge.orientation().sign();
+            let into_trim = frame.z().cross(&tangent);
+            *angle = real::atan2(normal.dot(&into_trim), normal.cross(&into_trim).norm());
+        }
+        let [a, b] = angles;
+        let threshold = self.precision.angular_tolerance;
+        Ok((a > threshold && b > threshold) || (a < -threshold && b < -threshold))
+    }
+
     /// Every piece of every edge of both faces of each `Coincident` pair
     /// decided against the other face: inside it, an image with its
     /// pcurve there; along its boundary, a common block with the piece
@@ -297,8 +341,8 @@ impl<'m, 'c> Build<'m, 'c> {
         // own is coincident with — a seam on a ruling two parallel walls
         // cross along, whose block of the section curve is the edge and
         // not a section edge — has no coincident neighbour to place it on
-        // that face, so its pieces inside it are placed here, under the
-        // pair of the first face that uses it.
+        // that face, so pieces that split its interior are placed here,
+        // under the pair of the first face that uses the edge.
         for &(eid, gid) in &self.coincident {
             let Some(side) = self.operand_of_edge(eid) else {
                 continue;
@@ -348,6 +392,7 @@ impl<'m, 'c> Build<'m, 'c> {
             if owners.iter().all(|&(_, pi)| pi.is_some_and(touches_along)) {
                 continue;
             }
+            let same_side = self.planar_trims_on_same_side(e, other, &owners)?;
             for block in self.blocks_of(e) {
                 // A piece along the other face's boundary is that face's
                 // edge, not a curve inside it — a pipe's cap circle on the
@@ -368,7 +413,9 @@ impl<'m, 'c> Build<'m, 'c> {
                     }
                     continue;
                 }
-                if self.held(&images, e.id, block.index, other.id) {
+                // A one-sided edge can still meet the boundary, but it
+                // cannot separate two regions in the interior.
+                if same_side || self.held(&images, e.id, block.index, other.id) {
                     continue;
                 }
                 if let Some(image) = self.image(pi, side, e, f, other, &block)? {

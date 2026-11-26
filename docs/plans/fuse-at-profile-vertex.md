@@ -60,7 +60,7 @@ unproven, an algorithm or bound to establish here.
   refusal. Use `/inspect` to trace the first incorrect incidence. Record
   which incident faces and edges should meet there and where that
   expectation first fails. Compare with the failing union in stem `236`.
-- [ ] Step 2 **[3]** — Fix the confirmed incidence defect and document
+- [x] Step 2 **[3]** — Fix the confirmed incidence defect and document
   the rule in the fixing commit. Move the fixture to `boolean/`, enable
   the test and bless the dump and cancellation count. Through `fuse`,
   verify full checking, provenance and deterministic rollback at an
@@ -150,6 +150,12 @@ unproven, an algorithm or bound to establish here.
   The reduction passes the corpus checks with 13 raw Open CASCADE faces.
   The stem builds three shells with 20 faces. CadQuery's clean yields
   10 faces for the reduction and 17 for stem `236`.
+- **Settled in step 2.** [ADR-0095](../adr/0095-planar-edge-images-read-the-two-trims.md)
+  uses the signed directions into the two planar trims to decide whether
+  a coincident straight edge splits the other plane. Both directions are
+  constant along the edge. The repaired reduction has three section edges
+  on the crossed wall, no image of the ruling on the outer wall, and a
+  70-step fuse budget with or without `parallel`.
 - ⚠ OPEN: Which wall offsets are oracle-resolvable near the tolerance
   band? The agent checks the oracle records in step 3 before setting
   the acceptance tolerances.

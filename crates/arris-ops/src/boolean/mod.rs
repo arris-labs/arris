@@ -405,9 +405,10 @@ pub struct EdgeEdgeHit {
 /// of the other operand that no face of its own is coincident with — a
 /// seam on the ruling two parallel walls cross along, which is that
 /// block of the section curve — under the pair of the first face that
-/// uses it. The piece is the edge's own — the result uses one edge for
-/// both faces — and the pcurve is what the other face's loop uses it
-/// with.
+/// uses it. A straight edge whose two planar trims leave the other plane
+/// on the same side contributes no interior image (ADR-0095). The piece
+/// is the edge's own — the result uses one edge for both faces — and the
+/// pcurve is what the other face's loop uses it with.
 #[derive(Debug, Clone, PartialEq)]
 pub struct EdgeImage {
     /// The pair, an index into [`Interferences::pairs`].
@@ -514,8 +515,9 @@ pub struct Interferences {
     pub crossings: Vec<EdgeEdgeHit>,
     /// The pieces of each `Coincident` pair's edges that lie inside the
     /// other face, in pair order, `a`'s edges first; then the pieces of
-    /// every edge lying in a face of the other operand that no face of its
-    /// own is coincident with, in the order of `coincident`.
+    /// edges that split the interior of a face of the other operand
+    /// without a `Coincident` pair, in the order of `coincident`, followed
+    /// by any remaining images from section blocks along operand edges.
     pub images: Vec<EdgeImage>,
     /// The pieces of `b`'s edges that are pieces of `a`'s, in pair order.
     pub blocks: Vec<CommonBlock>,

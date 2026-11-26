@@ -1968,6 +1968,12 @@ may carry different tolerances.
   bound in `u` is it over `r`), and `check_samples` (how many parameters the checker samples
   along an edge). Default values are chosen for a model whose features are
   of order 1–1000 units.
+- **Planar edge on a face.** The boolean uses the edge–face coincidence
+  verdict at entity tolerance to find the edge on the plane. It uses
+  `Precision::angular_tolerance` to decide whether both planar trims
+  leave that plane on the same side. The signed angles from the plane
+  into the two trims must have the same sign and both exceed the
+  angular tolerance in magnitude (ADR-0095).
 - **No literals.** A tolerance in an algorithm is the entity's, or a field
   of `Precision`, or a named constant in `arris-math` with a comment. `1e-6`
   in an algorithm is a bug (`.agents/rules/kernel.md`).
@@ -2192,7 +2198,10 @@ it merges, and from both edges of every crossing (from both faces of
 the pair for a section crossing — two section curves of one pair
 crossing each other — and for a closed section curve no hit paves); a section edge is
 `Generated` from both faces of its pair, so `generated_pair(wall, cap)`
-is the hole's rim. The tool of a `cut` keeps nothing: every entity of it
+is the hole's rim. A straight edge whose planar trims recede to the
+same side of another face's plane contributes no interior image there
+(ADR-0095). Any surviving piece of that edge keeps its operand origin.
+The tool of a `cut` keeps nothing: every entity of it
 is `Deleted`, and a piece of it that survives — the hole's wall from the
 tool's wall, the floor of a blind hole from the tool's cap, whole or not
 — is a new entity `Generated` from the tool entity it is a piece of, so
