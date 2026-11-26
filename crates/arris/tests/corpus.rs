@@ -7,6 +7,8 @@
 use arris_debug::corpus::{self, CorpusError};
 use arris_debug::fixtures;
 
+#[path = "corpus/tangent_sketch_cut.rs"]
+mod tangent_sketch_cut;
 #[path = "corpus/tight_bounds.rs"]
 mod tight_bounds;
 
@@ -426,6 +428,8 @@ corpus_tests! {
     /// ruling interior to both: the slit no manifold `Solid` can carry,
     /// `BooleanReason::TangentContact` through the runner's expected-error path.
     boolean_tangent_hole => run "boolean/tangent-hole";
+    /// A through-hole with flush caps whose wall touches the plate's side in one lump.
+    boolean_tangent_sketch_cut_from_bottom => run "boolean/tangent-sketch-cut-from-bottom";
     /// The same solid as `through-hole` in another pose: both operands moved
     /// by one rigid motion before the cut.
     boolean_posed_through_hole => run "boolean/posed-through-hole";
