@@ -322,11 +322,21 @@ above when it wants a fix; the block moves or is deleted then.
 - C13 selection: The same `tangency_prop` assertion returned a dangling edge on 11-22 (chunk 123, f9), 11-23 (chunk 223, f9) and 11-24 (chunk 107, f16). On 11-25, `boolean_prop::a_plane_through_an_apex_or_a_pole_cuts_additively` (chunk 41) returned an arrangement cycle that does not turn once in `common(a, b)`, f1. Replay with `cargo nextest run -p arris-ops --test boolean_prop -E 'test(/a_plane_through_an_apex_or_a_pole_cuts_additively/)'`.
 - Reproduce: `ARRIS_PROPTEST_SEED=fe6225c1ad164429bd7e859f969988ee04d71f0f58f18274bb4ce4fb20077e53 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test split_prop` (shard 6 of the 8-way properties).
 - Evidence: four draws on three nights, each a different face; the backlog's lines on the plane touching a rim and on coincident quadrics under different frames name the same error for other inputs.
-- C13 replay (`fuse-at-profile-vertex` step 4). Run `cargo nextest run -p arris-ops --test tangency_prop -E 'test(a_bar_with_bosses_tangent_to_its_ends_matches_its_closed_forms)'` with `ARRIS_PROPTEST_CASES=5000` and the run's seed and chunk above. The baseline `2c626718` and the candidate `431761bb` report the same shrunk inputs and dangling-edge refusals for all three draws. The traces show two causes outside [ADR-0095](adr/0095-planar-edge-images-read-the-two-trims.md).
+- C13 tangent-boss replay. Run `cargo nextest run -p arris-ops --test tangency_prop -E 'test(a_bar_with_bosses_tangent_to_its_ends_matches_its_closed_forms)'` with `ARRIS_PROPTEST_CASES=5000` and the run's seed and chunk above. The baseline `2c626718` and the candidate `431761bb` report the same shrunk inputs and dangling-edge refusals for all three draws. The traces show two causes outside [ADR-0095](adr/0095-planar-edge-images-read-the-two-trims.md).
   - Chunks 123 and 223 dangle on the bar end `f9`. The plane–plane sections of the end and the two boss caps run from the side–end edge to the tangent ruling. `pave/sections.rs` `along_block` reads those short blocks as pieces of the curved boss rims. The rim images `e27#2` and `e29#2` extend to the tangent seam at nodes with no other incident edge on `f9`. [One unposed boss](../tests/fixtures/regression/fuse-tangent-boss-near-bar-edge/fixture.json) reproduces the fault on `f3`. Its rim arc spans about `1e-4` rad. Open CASCADE gives one 10-face solid with volume `16.7852981625` and area `43.7118889804`.
   - Chunk 107 dangles on the cylinder wall `f16`. The pave has zero images. The bar cap's circular section is paved at the side crossings and the cylinder seam, but discards the short arc from the near crossing to the seam. In the [unposed reduction](../tests/fixtures/regression/fuse-tangent-boss-past-bar-cap/fixture.json) the arc spans about `5e-4` rad. Its midpoint is classified on the cap boundary and both ends are claimed by cap edges, so `inside_block` discards the arc and the side's vertical section ends alone on the cylinder `f7`. Open CASCADE gives one 10-face solid with volume `19.1405926536` and area `47.4217782109`.
 - State: two ignored, oracle-backed tangent-boss fixtures. The split, section and multi-tool reports still need reductions.
 - The fix is: hold curved rim images to the receiving trim and preserve the circular cap section through the side crossing. Shrink and trace the other arrangement reports independently.
+
+### cad-recode-unions-with-dangling-section-edges
+
+- What: Four CAD-Recode programs return typed dangling-section errors after the planar edge image repair.
+- Where: CAD-Recode validation stems `287` (f5), `453` (f16), `476` (f12) and `614` (f20).
+- Seen: Arris `2c626718` and `7e939363`, arris-gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`, with the [C13 candidate wheel evidence](ROADMAP.md#c13--the-harnesss-sketch-contacts).
+- Reproduce: Run the [C13 candidate-wheel recipe](../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate) with `--slice` selecting those four stems.
+- Evidence: The pinned Open CASCADE oracle builds all four. The candidate returns a dangling-section error on the same face as the baseline for each stem.
+- State: measured.
+- The fix is: reduce the failing unions and trace the paves and section endpoints before assigning a shared cause.
 
 ### split-sides-differ-from-the-body-by-1e-8
 

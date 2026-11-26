@@ -1006,7 +1006,8 @@ stages. Touching lumps (ADR-0088 to ADR-0090) landed after 0.11.1, so the
 reductions are re-run on `main` before a row counts as open.*
 
 **Status: open.** The continuous flow pilot (ADR-0094) is active and
-selects bounded plans as slots open. Shared acceptance is pending.
+selects bounded plans as slots open. The profile-vertex fuse is complete
+(ADR-0095). Shared acceptance is pending.
 
 **First selection (2026-11-26).** Built the release wheel from `main`
 `eb2f67e8fb9a37c429909d6859dfc6d4682400bd` with `maturin build --release`
@@ -1031,15 +1032,16 @@ still returns `OpInternalError` for a dangling section edge of f12.
 | `tangent-cut-from-left` | `OpDegenerateError`: two faces of one lump of the result meet at a tangent contact (+f5, +f8). The oracle builds with volume 337.168146928204. The earlier one-coedge internal error did not recur. |
 | `assemble-notched-arc` | `OpProfileError`: loop 0 crosses itself, segments 0 and 3. The oracle builds with volume 339.3646827287006. |
 
-**Selected geometry plan (2026-11-26).**
-[Fuse at a profile vertex](plans/fuse-at-profile-vertex.md) takes the
-first slot. The 0.12.0 CAD-Recode rescore in arris-gym `096137d` built 912
-of 968 programs with 56 typed refusals and zero checker failures. Six of
-those refusals are dangling section edges, including stem `236`, which
-also refuses on the candidate above. The plan traces the first missing
-or extra incidence in the prism reduction, proves a checker-green fuse
-against Open CASCADE, and replays the six stems and the three tangent-boss
-draws in [Findings](BACKLOG.md#findings) to determine which share the cause.
+**First geometry selection (2026-11-26).**
+The profile-vertex fuse took the first slot. The 0.12.0 CAD-Recode
+rescore in arris-gym `096137d` built 912 of 968 programs with 56 typed
+refusals and zero checker failures. Six of those refusals are dangling
+section edges, including stem `236`, which also refused on the
+candidate above. The prism reduction pinpointed
+an extra interior image of the prism's edge on the box wall. The fuse
+passes the full checker and matches Open CASCADE. The six stem replays
+below and the three tangent-boss replays in [Findings](BACKLOG.md#findings)
+identify which share the cause.
 
 The tangent post passes its reduction and the cuts now refuse by type.
 The real-parts nightlies leave the kernel histogram at zero blocked parts
@@ -1065,8 +1067,8 @@ the pinned CadQuery oracle at the scaled `1e-6` tolerance, and the largest
 bounds difference is `2.1e-7` or less. CadQuery's cleaned output has 10
 faces. The raw pytest invocation raises `KeyError: 'area'` because the
 pinned fixture lists only volume and bounds. A temporary pytest extension
-supplied the full oracle measures to the existing comparison on the same
-five sandbox results and passed.
+supplied the full oracle measures to the existing comparison and reran
+the same five inputs successfully.
 
 The six CAD-Recode programs all have pinned Open CASCADE status `ok`.
 The pre-rule wheel from Arris
@@ -1074,12 +1076,14 @@ The pre-rule wheel from Arris
 refusals on the same slice, including f12 for `236` and f6 for `370`.
 [ADR-0095](adr/0095-planar-edge-images-read-the-two-trims.md) is the only
 kernel behavior change between the two wheels. It repairs `236` and
-`370`. The other four programs still refuse on the same faces and need
-separate incidence traces. The candidate run had zero checker failures
-and crashes. The fidelity deltas below are relative for volume and area,
-normalized by the oracle's bounding-box diagonal for centroid and
-absolute for bounds. The face counts reflect Arris's split faces and
-CadQuery's cleaned output.
+`370`. In `370`, both planar trims recede to the same side of the
+first solid's `y = -45` wall. The other four programs still refuse on
+the same faces. Their incidence traces remain open in
+[Findings](BACKLOG.md#cad-recode-unions-with-dangling-section-edges).
+The candidate run had zero checker failures and crashes. The fidelity
+deltas below are relative for volume and area, normalized by the
+oracle's bounding-box diagonal for centroid and absolute for bounds.
+The face counts reflect Arris's split faces and CadQuery's cleaned output.
 
 | Stem | Candidate raw status | Pinned oracle volume | Candidate comparison |
 |---|---|---:|---|
@@ -1108,8 +1112,9 @@ The oracle slice digest is
 - Result shells that touch along an edge or at a vertex (15): touching
   lumps where ADR-0088 to ADR-0090 build them, a named refusal where
   the contact stays within one lump.
-- A slanted prism fused with a taller box at a profile vertex leaves a
-  dangling section edge (6).
+- A slanted prism fuses with a taller box at a profile vertex (ADR-0095).
+  Two of the six baseline dangling-section programs now build, and the
+  other four retain typed refusals.
 - A notched circular segment refused as `SelfIntersecting`, though its
   line lies inside the disc and misses the arc (7).
 

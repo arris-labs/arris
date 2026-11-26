@@ -67,9 +67,9 @@ properties beside it.
 **C13, the harness's sketch contacts**, opened 2026-11-22: the 76 of 968
 CAD-Recode programs Open CASCADE builds that 0.11.1 refused or returned
 checker-red (`docs/ideas/cad-recode-sketch-prism-contacts.md`). C13 selects
-work under the continuous flow pilot (ADR-0094) and retains its shared
-acceptance checkpoint.
-**Next:** `/plan fuse-at-profile-vertex`.
+work under the continuous flow pilot (ADR-0094). The profile-vertex fuse
+builds in Rust and Python (ADR-0095), and shared acceptance is pending.
+**Next:** `/plan tangent-sketch-cut-from-bottom`.
 
 ## Rules that are not derivable from the code
 
