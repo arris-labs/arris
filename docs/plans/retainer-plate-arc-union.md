@@ -81,7 +81,7 @@ robustness or bound needs to be established.
   rigid pose and an equivalent cylinder chart with the seam moved past
   the touch. Keep the genuine crossing and permitted vertex contact
   verdicts in the focused checker run.
-- [ ] Step 4 **[2]** — Replay the 24 original first-union prefixes against
+- [x] Step 4 **[2]** — Replay the 24 original first-union prefixes against
   fresh oracle prefixes, including the seven with four reported loops.
   Use the candidate wheel on the reduction and the 24 full programs.
   Record statuses and digests in C13 and file any downstream first

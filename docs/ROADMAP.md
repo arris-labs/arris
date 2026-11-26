@@ -1162,6 +1162,37 @@ plane–cylinder contacts and two are cylinder–cylinder contacts. The
 stay open with their measured incidence, including `317`'s separate
 vertex-named refusal at the second union.
 
+### Retainer plate arc union replay
+
+The Arris release wheel at `beeac89a1e46a86a50a1b48c843dd49406e66921`
+imports as `0.13.0.dev0`. Its SHA-256 is
+`20ac5abe0b92604241339fd70abf34dbcd630bf4f62177d133ce0afd82294252`.
+The replay uses arris-gym `096137d7005cbac41528f38c62efcf36a0dcc3e7`,
+BenchCAD `5919f578ab09ec283603a082fab07c7639ab56eb`, and CadQuery 2.3.0
+with Open CASCADE 7.9.3.0. Five fresh sandbox runs of the reduction
+passed Full and matched its pinned oracle.
+
+All 24 first unions passed Full and agreed with fresh oracles, including
+the seven that previously reported four intersecting loops. In each
+original program the first union starts on line 4 at byte column 4 and
+ends on line 20 at exclusive byte column 5. Retain the original text
+through that call and append a newline, the closing parenthesis of the
+`result` assignment, and a final newline. Compare those prefixes with
+`Sandbox.run` in the CQ dialect and `oracle_run.run_many`.
+
+All full programs returned `ok` on both sides and agreed within the
+fidelity tolerances. The entries below give the six-digit part of
+`bearing_retainer_cap_<id>_s20260505` for every full-program result.
+
+| Full-program result | BenchCAD ids |
+|---|---|
+| `ok` / oracle `ok`, `agree` (24) | `000183`, `001271`, `002590`, `002809`, `003030`, `003250`, `004154`, `004169`, `004656`, `005195`, `006460`, `006593`, `006881`, `007380`, `007918`, `009827`, `012997`, `013103`, `013380`, `013795`, `015340`, `015370`, `017480`, `017991` |
+
+| Slice | Fidelity table digest | Oracle rows digest |
+|---|---|---|
+| First unions | `adb8a0a720254fecb854c98568cf39c3058d09eef983c8f1a8c014956c2616d2` | `3477a30236b6ae904658fc40154914d940d6ac29b9451124f6c72c61e9580819` |
+| Full programs | `1c3600be3b9d5a0f2c0d7c30a1978f5267fe97b942e373c0f692357f3299d166` | `5f6ac0781d174c31d039c680a1a020e565911a05e474e72331ac39f7ce00f9ff` |
+
 **In**, by the idea's reductions, with row counts from the baseline wheel:
 
 - A circular post tangent to a box's cap fused `Ok` with the cap's loops
