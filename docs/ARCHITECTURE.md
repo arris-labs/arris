@@ -850,14 +850,15 @@ the other's are in, the operation is `Degenerate` with
 side face or a ball in a bore of its radius whose cavity touches the wall.
 The lump's boundary would touch itself (ADR-0004).
 The [through-cut fixture](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md)
-records four coedges on one ruling in one shell. S2 requires two coedges
-per edge in a solid shell. If two shells from one operand contribute
-faces to the same result lump, the
-checker tests those output trims for inherited touches. It subdivides a
-contact curve at its intersections with
-the face trims. For an isolated point, it checks both trims, including any
-seam or pole at the contact. A touch away from shared topology returns the
-same refusal naming the two operand faces. A joining piece that covers
+records four coedges on one ruling in a single Open CASCADE shell. S2
+requires exactly two coedges per non-degenerate edge in a solid shell.
+
+If two shells from one operand contribute faces to the same result lump,
+the checker tests those output trims for inherited touches. It subdivides
+a contact curve at its intersections with the face trims. For an isolated
+point, it checks both trims, including any seam or pole at the contact.
+A touch away from shared topology returns the same refusal naming the
+two operand faces. A joining piece that covers
 the contact can fuse the shells. When the operands touch only at a point
 or along a ruling, a `cut` keeps the target whole and a `common` returns
 `Empty`. Open CASCADE can imprint that contact on the target, as the

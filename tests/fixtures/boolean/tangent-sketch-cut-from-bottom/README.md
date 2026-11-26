@@ -57,9 +57,9 @@ refuses while subtracting a radius-2 disc centered at `(-2, 28)` in the
 sketch after that subtraction and extrude 68 from `x = -34`. The later
 45 × 17 rectangle and the outer union are outside this prefix. Five
 fresh sandbox runs of this prefix and five of the reduction above returned
-`arris_refusal`, `OpDegenerateError`, `TangentContact`, with the wall
-faces `+f2` and `+f8` each time. The full program names `+f8` and `+f14`
-after the left operand has allocated its entities.
+`arris_refusal`, `OpDegenerateError`, `TangentContact`, naming the
+plate side `+f2` and the cylinder wall `+f8` each time. The full program
+names `+f8` and `+f14` after the left operand has allocated its entities.
 
 The pinned oracle passes the prefix with one solid, one shell and nine
 faces. Its volume is `4585.486798223576` (`68 * (80 - 4 * pi)`) and its

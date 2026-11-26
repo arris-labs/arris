@@ -1,8 +1,9 @@
 # Idea: CAD-Recode sketch prism contacts
 
-- Status: Accepted (A) for the prism join. The reduction and stems
-  `236` and `370` build and match the oracle (ADR-0095). The remaining
-  reductions are open for selection under the C13 pilot (ADR-0094).
+- Status: Accepted (A). The prism join builds and matches the oracle
+  (ADR-0095). The [bottom-edge cut](../ROADMAP.md#bottom-edge-cut-replay)
+  has a named refusal and passing offset controls. The remaining
+  reductions are open for selection under ADR-0094.
 - Raised: 2026-11-21 in arris-gym's `lift-sketches` step 7 (ARRIS-GYM ADR-0023).
 - Pin: arris 0.11.1, CAD-Recode validation revision
   `17d554bbc50a23de6cf6a742a3e0ed867f000153` (CC-BY-NC-4.0).
@@ -24,7 +25,6 @@ under `tests/fixtures/regression/` in the same `arris-gym` commit.
 
 | Rows | What the wheel reports | Reproducer |
 |---:|---|---|
-| 36 | Faces touch along a curve interior to both result faces | Stem `119` reduces to a circular cut tangent to the bottom edge (`cq-sketch-tangent-cut-from-bottom`). |
 | 15 | Result shells would touch along an edge or at a vertex | The `cq-sketch-corner-contact` fixture holds the contact class. Stem `14` first refuses at its second union. Determine which of the 15 inputs have two shells with only an edge or a point in common. |
 | 11 | Boolean builder finds a one-coedge edge | Stem `11` reduces to a circular cut tangent to the left edge (`cq-sketch-tangent-cut-from-left`). |
 | 7 | Profile loop crosses itself | Stem `226` reduces to a notched circular segment (`cq-sketch-assemble-notched-arc`). The line the checker names lies within the disc and is disjoint from its arc. |
@@ -65,7 +65,7 @@ to check when triaging each operation.
 
 ### A — Start with the reduced cases
 
-Reproduce the tangent post, the two tangent cuts and the notched arc in
+Reproduce the tangent post, the left-edge cut and the notched arc in
 the kernel's fixtures. The post has a direct wheel reproducer and now
 passes on the candidate recorded in the roadmap. Split the other cases
 by the actual cause after reduction.
@@ -90,7 +90,8 @@ The [bottom-edge replay](../ROADMAP.md#bottom-edge-cut-replay) records
 the exact cut's named refusal, the 36-row wheel comparison and the open
 contacts from that slice.
 
-C13 selected option A for the prism join on 2026-11-26. The
-[roadmap](../ROADMAP.md#c13--the-harnesss-sketch-contacts) records the
-selection and the candidate wheel replay. The remaining reductions
-retain their place in C13's scope and shared acceptance.
+C13 selected option A for the prism join and for the bottom-edge cut on
+2026-11-26. The [roadmap](../ROADMAP.md#c13--the-harnesss-sketch-contacts)
+records the candidate wheel replays and the bottom cut's exact-contact
+decision under ADR-0004 and ADR-0088. The remaining reductions retain
+their place in C13's scope and shared acceptance.

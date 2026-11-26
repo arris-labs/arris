@@ -992,9 +992,9 @@ printed, with no row above C11's close, and no panic.
 ## C13 — the harness's sketch contacts
 
 *Goal: a sketch program the training harness runs, and Open CASCADE builds,
-builds in Arris checker-green, or is refused by name where two result
-shells genuinely touch; never an `Ok` body the checker refuses. Chosen at
-C12's close by ADR-0020's amendment of 2026-11-16, under which measured
+builds in Arris checker-green, or is refused by name for a genuine contact
+outside Arris's manifold solid contract. An `Ok` body passes the checker.
+Chosen at C12's close by ADR-0020's amendment of 2026-11-16, under which measured
 refusals of programs a consumer runs today rank before API a consumer has
 not called yet. On 2026-11-21 the harness lifted all 968 programs of its
 CAD-Recode validation set to sketches. Against 0.11.1, 75 were refused by
@@ -1007,7 +1007,9 @@ reductions are re-run on `main` before a row counts as open.*
 
 **Status: open.** The continuous flow pilot (ADR-0094) is active and
 selects bounded plans as slots open. The profile-vertex fuse is complete
-(ADR-0095). Shared acceptance is pending.
+(ADR-0095). The bottom-edge cut has a named refusal and valid offset
+controls. Seven rows from its slice remain open. Shared acceptance is
+pending.
 
 **First selection (2026-11-26).** Built the release wheel from `main`
 `eb2f67e8fb9a37c429909d6859dfc6d4682400bd` with `maturin build --release`
@@ -1101,6 +1103,29 @@ The pre-rule table digest is
 The oracle slice digest is
 `726f558cbe351ba77ec14eb57ad91f434bf28bf4de43054f079782f984ad5b33`.
 
+**Bottom-edge cut selection (2026-11-26).**
+The bottom-edge cut took one slot. The `7e939363` wheel above replayed
+the 36 programs from the original interior-touch message group. Fifteen
+agree with the oracle, twenty refuse with a tangent contact in one lump, and stem `317`
+has a typed non-manifold refusal. There were zero checker failures,
+internal errors or crashes. The candidate and oracle slice digests are
+`8c17d21710c4eaa19be4795e86cefec7c52be487f4a7eb3c47c7ecec83bfea86`
+and `ee9bfdeb783c92e51ac62f2254a3313c228a78b54e89f7d8ffb8dc74cc368123`.
+The full `119` and its right-hand extrusion alone both refuse. The
+reduction refused in all five sandbox runs. The pinned oracle builds
+the reduction with one shell and one tangent ruling used by four faces,
+which violates S2 for an Arris solid. The corpus pins the named refusal
+and checks valid cuts on both sides of the contact. The replay below
+traces all 21 refusing programs to their first refusal.
+
+The latest completed real-parts artifacts show zero parts blocked by a
+kernel row, and the script corpus baseline is 70 of 71 stages. The
+plugin CAD's asks remain outside C13. BenchCAD's 24 retainer cap
+checker failures remain a separate candidate with a free slot.
+The 11-26 [Nightly](https://github.com/arris-labs/arris/actions/runs/45805317439)
+was still running. The 11-25 run is the latest completed one and the
+11-23 differential evidence gap retains the cursor at `45009073945`.
+
 ### Bottom-edge cut replay
 
 The Arris release wheel at `fccfca953ea72184beb211f30dbd1313e1db7d90`
@@ -1122,10 +1147,16 @@ digests reproduce the selection run:
 - Table: `8c17d21710c4eaa19be4795e86cefec7c52be487f4a7eb3c47c7ecec83bfea86`.
 - Oracle slice: `ee9bfdeb783c92e51ac62f2254a3313c228a78b54e89f7d8ffb8dc74cc368123`.
 
+The release wheel at `301a6247c48e62e74998057acb037fb7f697d8e9`
+reproduces both digests. Its SHA-256 is
+`a10df385f8759fd8af461262fa331a3c6f9ef686f1bdafd2a611552d1d4684cf`.
+Five runs each of the reduction and cut prefix name the plate side and
+cylinder wall in the `OpDegenerateError`.
+
 [The prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit)
-locates the first refusal in every row. The cut in `119` refuses before
-the added rectangle and outer union. Fourteen prefixes, including
-`119`, show a four-use tangent ruling within one shell. Twelve are
+locates the first refusal in all 21 refusing rows. The cut in `119`
+refuses before the added rectangle and outer union. Fourteen prefixes,
+including `119`, show a four-use tangent ruling within one shell. Twelve are
 plane–cylinder contacts and two are cylinder–cylinder contacts. The
 [seven remaining rows](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
 stay open with their measured incidence, including `317`'s separate
@@ -1136,9 +1167,11 @@ vertex-named refusal at the second union.
 - A circular post tangent to a box's cap fused `Ok` with the cap's loops
   intersecting (L5 at `full` and a refusal at read-back). It now passes
   the reduction with volume `31·16·25 + 19·9π` (1).
-- A circular cut tangent to a profile's edge: faces that touch along a
-  curve interior to both result faces (36, cut from the bottom), and a
-  one-coedge edge in the builder (11, cut from the left).
+- A circular cut tangent to a profile's edge: faces touching along a
+  curve interior to both result faces (36, cut from the bottom) and a
+  one-coedge edge in the builder (11, cut from the left). Under ADR-0004
+  and ADR-0088, the exact cut from the bottom retains the typed refusal
+  for a contact within one lump.
 - Result shells that touch along an edge or at a vertex (15): touching
   lumps where ADR-0088 to ADR-0090 build them, a named refusal where
   the contact stays within one lump.
@@ -1158,9 +1191,9 @@ sheet operands of the boolean.
 **Accept:** every reduction is a fixture under `tests/fixtures/` with Open
 CASCADE's values, or its closed form under ADR-0015 where the oracle is
 off. Each one builds checker-green at `full` within its tolerance, or
-returns the typed refusal the idea's decision names for a genuine shell
-contact. None of them is an `OpInternalError` or an `Ok` body the checker
-refuses. The [pinned candidate-wheel run](../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate)
+returns the named typed refusal for a genuine contact outside the
+manifold solid contract. Every `Ok` body passes the full checker, and the
+replay records zero internal errors. The [pinned candidate-wheel run](../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate)
 checks the cycle's wheel on all 968 programs. It requires fewer than 76
 non-`ok` Arris statuses and zero `checker_fail` rows. The histogram
 and the script corpus are re-run and printed, with no row above C12's

@@ -1635,10 +1635,10 @@ test scaffolding that stores a dangling reference as given), the builder
 - A **shell** is a set of face uses. A shell of a solid body is closed and
   its effective face normals point out of the material.
 - A **body** is what operations take and return. `Solid`: every shell
-  closed, every edge used by exactly two coedges, no edge or vertex used by
-  two shells, and the shells nesting into *lumps* — a lump an outer shell,
-  enclosing positive volume, with the void shells whose innermost
-  container it is (B1) — so one solid holds a cavity (a `shell` with no opening: the
+  closed, every non-degenerate edge used by exactly two coedges (S2), no
+  edge or vertex used by two shells, and the shells nesting into *lumps* —
+  a lump an outer shell enclosing positive volume with the void shells
+  whose innermost container it is (B1) — so one solid holds a cavity (a `shell` with no opening: the
   body's faces and the offset's, reversed, ADR-0049), the two halves of a
   split, disjoint pieces, and a piece inside another's cavity (ADR-0006).
   The lumps' interiors are disjoint and their boundaries may touch along

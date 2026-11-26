@@ -233,6 +233,11 @@ the job API identifies no failed step. The failure has no confirmed
 signature. Retain the cursor before that gap. The reviewed evidence from
 later runs still informs selection.
 
+At the bottom-edge cut selection (2026-11-26), the differential artifact
+was still absent and the job log endpoint returned HTTP 404. The 11-26
+run [`45805317439`](https://github.com/arris-labs/arris/actions/runs/45805317439)
+was in progress. The 11-25 run below was the latest completed one.
+
 | Nightly run | Main commit | Property and differential seed |
 |---|---|---|
 | [`45009073945`](https://github.com/arris-labs/arris/actions/runs/45009073945) (11-22) | `f36198c57397c886461f049192a89cb3b52bbf5c` | `df8e31284b7270530f6b0c4ef892509a2228c765cf5c609e4198670a7ed787e0` |
@@ -344,6 +349,8 @@ above when it wants a fix; the block moves or is deleted then.
   [prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit)
   gives the first refusing calls, original program hashes and oracle
   prefix records on the pinned wheel.
+- Reproduce: replay stems `47`, `71`, `317`, `322`, `366`, `394` and
+  `791` using the candidate-wheel recipe and prefix procedure in the audit.
 - `47` and `71` refuse during an interference query for a subtractive
   sketch region. Each oracle shell has a four-use edge whose incident
   normals are nonparallel. `366` refuses in the same query, with two
@@ -357,6 +364,8 @@ above when it wants a fix; the block moves or is deleted then.
   result shell has three three-use edges and one four-use edge around
   the cylinder in the square hole. Trace those contacts through the
   union before assigning the cause of either named vertex.
+- State: measured. The open rows need reductions at their first refusing
+  operations to establish the Arris failure mechanism.
 
 ### split-sides-differ-from-the-body-by-1e-8
 
