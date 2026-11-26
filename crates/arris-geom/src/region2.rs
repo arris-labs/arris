@@ -194,6 +194,8 @@ pub struct Polygon2 {
     points: Vec<Point2>,
     /// Per piece, the first and last point of its walk before dedup.
     junctions: Vec<(Point2, Point2)>,
+    /// Index of the first segment each piece contributes to the ring.
+    piece_starts: Vec<usize>,
     chord_deviation: f64,
 }
 
@@ -222,8 +224,10 @@ pub struct Polygon2 {
 pub fn discretise(pieces: &[Piece<'_>], chord_tolerance: f64) -> Polygon2 {
     let mut points: Vec<Point2> = Vec::new();
     let mut junctions = Vec::with_capacity(pieces.len());
+    let mut piece_starts = Vec::with_capacity(pieces.len());
     let mut deviation: f64 = 0.0;
     for (k, piece) in pieces.iter().enumerate() {
+        piece_starts.push(points.len().saturating_sub(1));
         let segments = piece.segment_count(chord_tolerance);
         deviation = deviation.max(piece.chord_deviation(segments));
         let samples = piece.sample(segments);
@@ -244,6 +248,7 @@ pub fn discretise(pieces: &[Piece<'_>], chord_tolerance: f64) -> Polygon2 {
     Polygon2 {
         points,
         junctions,
+        piece_starts,
         chord_deviation: deviation,
     }
 }
@@ -280,6 +285,7 @@ impl Polygon2 {
         Polygon2 {
             points: ring,
             junctions: Vec::new(),
+            piece_starts: Vec::new(),
             chord_deviation: 0.0,
         }
     }
@@ -287,6 +293,19 @@ impl Polygon2 {
     /// The ring of vertices in walking order, the closing edge implied.
     pub fn points(&self) -> &[Point2] {
         &self.points
+    }
+
+    /// Index of the piece that supplied a segment of a discretised ring.
+    /// A junction starts the segment of the outgoing piece. Returns `None`
+    /// for rings built from points or indices outside the ring.
+    #[doc(hidden)]
+    pub fn segment_piece(&self, segment: usize) -> Option<usize> {
+        if segment >= self.points.len() {
+            return None;
+        }
+        self.piece_starts
+            .partition_point(|&start| start <= segment)
+            .checked_sub(1)
     }
 
     /// The bound on the distance between the pieces and this polygon.

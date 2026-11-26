@@ -1,0 +1,69 @@
+{
+  "description": "Open CASCADE 8.0.1 converts every face and edge of the retainer union to B-splines before writing STEP. The two upper plate loops must pass the Full loop check after import.",
+  "steps": [
+    {
+      "name": "part",
+      "op": "step",
+      "file": "operand.step",
+      "sha256": "b84b4721b9905b1bdeef25d37d21c534be7954a9d6ca991814191af025bb3d94",
+      "id": 15
+    }
+  ],
+  "result": "part",
+  "probes": [
+    {
+      "label": "plate below cylinder, inside the arc",
+      "point": [
+        8,
+        27.03098,
+        -9.8
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "plate below cylinder, outside the arc",
+      "point": [
+        8,
+        27.03121,
+        -9.8
+      ],
+      "expect": "out"
+    },
+    {
+      "label": "cylinder above plate, inside the rim",
+      "point": [
+        -8,
+        27.03098,
+        -3
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "cylinder above plate, outside the rim",
+      "point": [
+        -8,
+        27.03121,
+        -3
+      ],
+      "expect": "out"
+    },
+    {
+      "label": "between rim and arc in the plate",
+      "point": [
+        8,
+        27.03108,
+        -5
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "between rim and arc above the plate",
+      "point": [
+        8,
+        27.03108,
+        -3
+      ],
+      "expect": "out"
+    }
+  ]
+}

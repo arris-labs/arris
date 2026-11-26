@@ -8,6 +8,11 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Fused plates with circular rims tangent to a cylinder can pass the Full
+  check, mesh closed and round-trip through analytic STEP even when the
+  independently sampled rim chords would cross. An edit that adds or
+  removes such a contact can change the mesh samples of a retained face's
+  rim.
 - `fuse` can join an overlapping slanted prism and box when the edge
   through a prism profile vertex lies on the box's outer wall.
 

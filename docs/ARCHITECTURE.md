@@ -1673,6 +1673,12 @@ that constructs it and sees it reported, and a level:
   shared edges, shells nest or only touch (ADR-0088), a solid encloses positive volume. Not
   linear. Runs on demand, in the fixture corpus and in `/close-cycle`.
 
+L5 sweeps the face's loop polygons and resolves candidates between
+internally tangent circular trims on a plane against the two supporting
+circles and their shared trim vertex. The circle comparison is bounded
+by arithmetic rounding and the junction by the vertex's own tolerance
+(ADR-0096).
+
 `arris_check::domain::FaceDomain::of(&model, face, tolerance) ->
 Result<FaceDomain, NotFound>` is the one answer to "where is this (u, v)
 point on this face": a face's loops read once as polygons within a chord
@@ -1883,13 +1889,15 @@ depends on `check`. The mesh guarantees (ADR-0003):
   vertex's point, an edge's curve at a sampled parameter, a surface at
   an interior grid point. Nothing is welded or snapped.
 - A topo vertex is one mesh vertex and an edge's samples are one index
-  run, so a mesh of a `Solid` is closed by construction. Every edge is
-  discretised once, at `n` uniform parameters — the largest of its
+  run, so a mesh of a `Solid` is closed by construction. Every edge starts
+  with `n` uniform segments, the largest count from its
   curve's `chord_segments` at the chord and, per coedge, the count that
   keeps each step's (u, v) travel under its surface's
   `chord_steps_along` the pcurve's own (u, v) box, so the count is a
-  function of the edge and the chord and never of how far a
-  neighbouring face's region reaches (ADR-0052) — and its `EdgeRange` is
+  function of the edge and the chord (ADR-0052). At an internal circular
+  contact on a plane, a sample of the inner trim that reaches outside
+  an outer chord causes an extra sample on the outer trim. Both faces
+  using that edge receive the extra sample (ADR-0096). Its `EdgeRange` is
   the polyline from its start vertex to its end vertex along its curve's
   parameter. A sample inside an end vertex's own tolerance of that
   vertex is skipped: the vertex stands for it (ADR-0077).
@@ -1907,11 +1915,12 @@ depends on `check`. The mesh guarantees (ADR-0003):
   effective orientation against the surface normal.
 - Same body, same chord, same mesh on every platform, with the
   `parallel` feature on or off.
-- `tessellate_faces` meshes a subset of a body's faces. An edge's count
-  is read from every coedge of the edge in the body, outside the subset
-  as well, so each edge's polyline and each face's triangles are those of
-  the whole body's mesh, bit for bit, and a face kept by an operation
-  keeps its mesh (ADR-0052). A face the body lacks is
+- `tessellate_faces` meshes a subset of a body's faces. The sampling
+  reads coedges and circular contacts outside the subset as well, so
+  each edge's polyline and each face's triangles are those of the whole
+  body's mesh, bit for bit. A face kept by an operation keeps its mesh
+  when its edge sampling requirements stay the same (ADR-0052 and
+  ADR-0096). A face the body lacks is
   `MeshError::NotInBody`.
 - `TriMesh::weld` joins such meshes: the samples of an edge in two parts
   become one index run, compared bit for bit, never snapped; a difference

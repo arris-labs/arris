@@ -1239,7 +1239,8 @@ does at the parameters its 3D edges were discretised at. Over the polygon:
 segment, `gaps()` between consecutive pieces (L2), and
 `self_intersections()` / `intersections(&other)` over
 `segments_intersect`, exact through `orient2d` with touching counted
-(L5, S5). `Curve2::speed_bounds(range)` bounds `|du/dt|` and `|dv/dt|`
+(L5, S5). The discretisation records each segment's source piece for
+L5's circular trim comparison (ADR-0096). `Curve2::speed_bounds(range)` bounds `|du/dt|` and `|dv/dt|`
 over a range, exact for a line, the radius (the major radius) for a
 conic, and sampled for a NURBS.
 
@@ -2031,7 +2032,7 @@ reference tree) mapped onto this representation.
 | L2 | The pcurves are continuous in (u, v) at every coedge junction within `parametric_tolerance` scaled to the surface's speed, or jump by exactly one period in a periodic parameter — across a seam edge, and where a closed edge's pcurve wraps the parameter once. Every junction that is neither is reported | Fast |
 | L3 | No edge is used twice in one loop except as a seam (E7); no edge is used by two loops of the same face except as a seam | Fast |
 | L4 | Each loop's signed area in (u, v) is non-zero — its mean width, the area over half its perimeter, is above `parametric_tolerance` — and the loops of a face have exactly one outer loop (positive winding) per connected component of the domain, holes with negative winding inside one of them, asked at the hole's first polygon point clear of the outer loop's polygon, since a hole may meet it at a vertex. Two outer loops are one component exactly when one contains the other; disjoint ones are two. Decided on the coarsest polygons of the loops that answer beyond their deviation — the minimum segment counts, then 10⁶ and 10³ times the chord `parametric_tolerance` makes on the surface — and at that chord otherwise | Fast |
-| L5 | The loops of a face do not intersect each other or themselves in (u, v), as polygons within `parametric_tolerance` of the pcurves; a loop crossing itself at a point within the tolerance of a vertex of the face meets there, its pieces joining at the vertex only to that tolerance, and two loops meeting there meet alike. A crescent whose arcs touch is one loop through the touch vertex twice as the boolean builds it, or an outer loop and a hole through it as Open CASCADE writes it | Full |
+| L5 | The loops of a face do not intersect each other or themselves in (u, v). The sweep uses polygons within `parametric_tolerance` of the pcurves. A crossing within a face vertex's tolerance is a meeting at that vertex. A chord crossing of two planar circular trims that share a vertex at an internal tangent to rounding is a meeting of the trims there (ADR-0096). A crescent whose arcs touch can use one loop through the vertex twice, or an outer loop and a hole through it | Full |
 | F1 | The face has a surface and at least one loop; every pcurve lies within the surface's non-periodic domain bounds, to `parametric_tolerance`; the unwrapped `v` hull of a torus face lies on the regular band (ADR-0080) up to its poles. An endpoint on a pole adjoins a degenerate coedge at the same vertex (ADR-0092). Reported once per face, at the first coedge that leaves these bounds | Fast |
 | F2 | `face.tolerance ≥ Precision::min_tolerance` and ≤ every incident edge's | Fast |
 

@@ -11,11 +11,88 @@
 
 use std::collections::BTreeSet;
 
-use arris_geom::Surface;
 use arris_geom::region2::{Piece, Polygon2, Side, SideIndex, discretise};
-use arris_math::{Aabb, Interval, Point2, Point3, Vec2, is_negligible};
-use arris_topo::entity::{Face, Loop};
+use arris_geom::{Curve2, Surface};
+use arris_math::roots::POLYNOMIAL_ROUNDING;
+use arris_math::{Aabb, Frame, Interval, Point2, Point3, Vec2, is_negligible};
+use arris_topo::entity::{Coedge, Face, Loop};
 use arris_topo::{EdgeId, FaceId, Model, NotFound, Orientation, Shape};
+
+/// The inner and outer coedges of two circular trims on a plane whose
+/// supporting disks are internally tangent to arithmetic and exchange
+/// rounding. Both trims must end at their common contact vertex within
+/// its own tolerance. Errors: a boundary reference does not resolve.
+#[doc(hidden)]
+pub fn nested_circle_contact<'a>(
+    model: &Model,
+    plane: &Frame,
+    mut coedges: [&'a Coedge; 2],
+) -> Result<Option<[&'a Coedge; 2]>, NotFound> {
+    if coedges[0].edge() == coedges[1].edge() {
+        return Ok(None);
+    }
+    let a = model.curve2(coedges[0].pcurve())?;
+    let b = model.curve2(coedges[1].pcurve())?;
+    let (
+        Curve2::Circle {
+            frame: f0,
+            radius: r0,
+        },
+        Curve2::Circle {
+            frame: f1,
+            radius: r1,
+        },
+    ) = (a, b)
+    else {
+        return Ok(None);
+    };
+    let [(inner, inner_curve, r), (outer, outer_curve, big)] = if r0 <= r1 {
+        [(f0, a, *r0), (f1, b, *r1)]
+    } else {
+        coedges.swap(0, 1);
+        [(f1, b, *r1), (f0, a, *r0)]
+    };
+    let delta = inner.origin() - outer.origin();
+    let distance = delta.norm();
+    let rounding = POLYNOMIAL_ROUNDING * big;
+    let deficit = distance - (big - r);
+    if !(0.0 < r && big - r > rounding && distance > rounding && deficit.abs() <= rounding) {
+        return Ok(None);
+    }
+    let axis = delta / distance;
+    let lift = |p: Point2| plane.to_world(Point3::new(p.x, p.y, 0.0));
+    let edges = [
+        model.edge(coedges[0].edge())?,
+        model.edge(coedges[1].edge())?,
+    ];
+    let outer_ends = [
+        (edges[1].start(), edges[1].range().lo()),
+        (edges[1].end(), edges[1].range().hi()),
+    ];
+    for (vertex, t) in [
+        (edges[0].start(), edges[0].range().lo()),
+        (edges[0].end(), edges[0].range().hi()),
+    ] {
+        let v = model.vertex(vertex)?;
+        let p = inner_curve.point(t);
+        let radial = p - inner.origin();
+        // Radial retreat from the farthest point of the inner circle,
+        // factored to avoid subtracting two nearly equal radii at a cusp.
+        let retreat = distance * r * (radial / r - axis).norm_squared()
+            / (distance + r + (delta + radial).norm());
+        let meets = |p: Point2| (lift(p) - v.point()).norm() <= v.tolerance();
+        if retreat <= rounding
+            && deficit <= v.tolerance()
+            && meets(p)
+            && outer_ends
+                .into_iter()
+                .any(|(id, t)| id == vertex && meets(outer_curve.point(t)))
+        {
+            return Ok(Some(coedges));
+        }
+    }
+    Ok(None)
+}
 
 /// A loop's pieces in (u, v), in walking order (`Model::loop_pieces`), or
 /// `None` when the loop has no coedge or a range is not bounded and

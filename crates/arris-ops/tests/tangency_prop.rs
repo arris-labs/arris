@@ -178,9 +178,9 @@ fn boundary_ids(
 /// ([`a_ruling_a_hair_off_the_seams_matches_its_closed_forms`]), and it
 /// keeps out two findings: where the inner seam crosses a cap one to about
 /// sixty tolerances inside the rim, at angles up to about 0.009 as the
-/// radii come together, the crescent's polygons cross near the touch and
-/// `Full` refuses L5 (`regression/fuse-cylinder-tangent-inside-seam-cusp`,
-/// docs/BACKLOG.md, a loop with a cusp at a coarse chord); and from 1e-12
+/// radii come together, the crescent's polygons can cross near the touch.
+/// ADR-0096 repairs the pinned seam cusp's Full and mesh checks. The
+/// rest of the band awaits a replay (docs/BACKLOG.md). From 1e-12
 /// to 1e-7 the touch merged into the seam's vertex faults
 /// (`regression/fuse-cylinder-tangent-inside-seam-hair`).
 fn near_the_seam(case: &TangentInside) -> bool {

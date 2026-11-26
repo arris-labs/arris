@@ -66,7 +66,7 @@ robustness or bound needs to be established.
   Trace each L5 candidate to its coedges, trim ranges, chart and vertex
   tolerances. Compare the exact arcs, sampled chords and the existing
   seam cusp case. Record the first divergent stage on each route.
-- [ ] Step 2 **[3]** — Fix the stage established by step 1. If the
+- [x] Step 2 **[3]** — Fix the stage established by step 1. If the
   curves are sound and the chords cross, resolve the L5 candidate using
   the bounded trimmed curves or a subdivision that certifies their
   order. If the curves cross, correct their construction or
@@ -143,6 +143,14 @@ of their loop fault in the full rows. Record every full-program outcome.
   three routes, as in the seam cusp. The exported circles also carry a
   `2.13e-13` rounding overlap at the tangent. Account for it when
   resolving candidates. The corpus mesh hits the chord crossing too.
-  [Trim, chord and incidence evidence](../../tests/fixtures/regression/retainer-plate-arc-union/README.md).
-- ⚠ OPEN: If the fix needs a new geometric certificate, the step 2 agent
-  establishes its tolerance and work bounds before choosing the rule.
+  [Trim, chord and incidence evidence](../../tests/fixtures/boolean/retainer-plate-arc-union/README.md).
+- **Settled (step 2):** [ADR-0096](../adr/0096-tangent-circular-trims-keep-their-order.md)
+  bounds the radial ambiguity at an internal circular contact and adds
+  shared samples on the outer mesh edge. The fuse, both analytic exports
+  and the Arris STEP read-back pass. The two retainer corpus routes mesh
+  closed at `0.001`. The seam cusp passes Full, mesh and oracle geometry
+  checks in Rust. Its Open CASCADE read-back volume is `7.634061487980539`
+  versus `7.634070148223195` for the closed form, so the full seam fixture
+  stays in `regression/`. The all-NURBS STEP conversion of the retainer
+  still reports L5 and has its own regression. The fresh analytic export
+  is checked explicitly beside the pinned STEP and Arris read-back.

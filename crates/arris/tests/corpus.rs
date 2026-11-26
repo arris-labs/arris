@@ -7,6 +7,8 @@
 use arris_debug::corpus::{self, CorpusError};
 use arris_debug::fixtures;
 
+#[path = "corpus/retainer_plate_arc_union.rs"]
+mod retainer_plate_arc_union;
 #[path = "corpus/tangent_sketch_cut.rs"]
 mod tangent_sketch_cut;
 #[path = "corpus/tight_bounds.rs"]
@@ -354,6 +356,10 @@ corpus_tests! {
     /// has the cylinder's material on both its sides on the arc and the
     /// plate's on both on the wall, so it is no section on either face.
     boolean_fuse_arc_plate_tangent_inside_cylinder => run "boolean/fuse-arc-plate-tangent-inside-cylinder";
+    /// The bearing retainer's plate arc and the cylinder rim touch on two upper plate faces.
+    boolean_retainer_plate_arc_union => run "boolean/retainer-plate-arc-union";
+    /// The independent CadQuery/Open CASCADE STEP of the same union.
+    boolean_retainer_plate_arc_union_occt_step => run "boolean/retainer-plate-arc-union-occt-step";
     /// A bored box with a 1 x 1 column cut through the bore it is tangent
     /// to along four lines: V = 184, genus 1, each column wall whole.
     boolean_cut_bore_tangent_column => run "boolean/cut-bore-tangent-column";
@@ -2130,22 +2136,19 @@ corpus_tests! {
     /// read as a part: two `VERTEX_POINT`s at the touch on the end rim.
     #[ignore = "reader: #15: loop 0 of f0 is open at junction 2, the file's two VERTEX_POINTs at one point, (6, 0, 2), where the loop arrives at one and leaves at the other (docs/BACKLOG.md, the reader's coincident VERTEX_POINTs)"]
     regression_fuse_end_disc_tangent_to_wall_occt_step => run "regression/fuse-end-disc-tangent-to-wall-occt-step";
-    /// The bearing retainer's plate arc and the cylinder rim touch on two upper plate faces.
-    #[ignore = "L5: the sampled plate arc and cylinder rim cross on both upper plate loops"]
-    regression_retainer_plate_arc_union => run "regression/retainer-plate-arc-union";
-    /// The independent CadQuery/Open CASCADE STEP of the same union.
-    #[ignore = "L5: the independently exported STEP reproduces the chord crossings"]
-    regression_retainer_plate_arc_union_occt_step => run "regression/retainer-plate-arc-union-occt-step";
     /// One boss tangent to a bar's end, with the nearby rim arcs in the end's tolerance band.
     #[ignore = "the end face has a dangling image of a near-tangent boss rim (docs/BACKLOG.md, face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)"]
     regression_fuse_tangent_boss_near_bar_edge => run "regression/fuse-tangent-boss-near-bar-edge";
     /// One boss tangent to a bar's end and extending past its top.
     #[ignore = "the cylinder has a dangling section where the bar top's short circular block is dropped (docs/BACKLOG.md, face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)"]
     regression_fuse_tangent_boss_past_bar_cap => run "regression/fuse-tangent-boss-past-bar-cap";
+    /// The retainer union with its analytic surfaces and curves converted to B-splines in Open CASCADE.
+    #[ignore = "L5: the converted B-spline trims cross on both upper plate caps after import"]
+    regression_retainer_plate_arc_union_nurbs_step => run "regression/retainer-plate-arc-union-nurbs-step";
     /// `boolean/fuse-cylinder-tangent-inside-near-seam` with the ruling 1.4e-3
     /// rad off the seams: the inner seam's crossing 2.35e-7 inside the rim,
     /// the section's piece from it to the touch hugging the rim.
-    #[ignore = "checker: L5 f6 loop 0 intersects itself, the rim's chord from the touch crossing the short section piece's polygon near the cusp; the mesher refuses the face too (docs/BACKLOG.md, a loop with a cusp at a coarse chord)"]
+    #[ignore = "Open CASCADE measures the Arris STEP below the closed form after read-back"]
     regression_fuse_cylinder_tangent_inside_seam_cusp => run "regression/fuse-cylinder-tangent-inside-seam-cusp";
     /// `boolean/fuse-cylinder-tangent-inside-near-seam` with the ruling 1e-9
     /// rad off the seams, the touch merged into the outer seam's vertex.

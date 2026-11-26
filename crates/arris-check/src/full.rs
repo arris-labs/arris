@@ -28,7 +28,7 @@ use arris_topo::{Body, EdgeId, EntityId, FaceId, Model, NotFound, Orientation, S
 
 use crate::check::{Checker, coedges};
 use crate::classify::Classifier;
-use crate::domain::{FaceDomain, boundary_entity};
+use crate::domain::{FaceDomain, boundary_entity, nested_circle_contact};
 use crate::flux::face_flux;
 use crate::unchecked::Unchecked;
 use crate::violation::{ShellNestingFault, Violation};
@@ -260,21 +260,21 @@ impl<'m> Checker<'m> {
     /// Two loops meeting inside a vertex's ball meet there alike: a hole
     /// through the vertex where it touches its outer loop, Open
     /// CASCADE's crescent, which Arris writes as one loop through it
-    /// twice.
+    /// twice. For internally tangent planar circles, the sweep's chords
+    /// can cross away from that vertex even though the trims meet only
+    /// at the contact to rounding (ADR-0096).
     fn l5_loops_intersect(&mut self) {
         let model = self.model;
         let mut found = Vec::new();
         for (&face_id, domain) in &self.domains {
             let polygons = domain.polygons();
-            let vertices: BTreeSet<VertexId> = model.face(face_id).map_or_else(
-                |_| BTreeSet::new(),
-                |f| {
-                    coedges(f)
-                        .filter_map(|(_, _, c)| model.edge(c.edge()).ok())
-                        .flat_map(|e| [e.start(), e.end()])
-                        .collect()
-                },
-            );
+            let Ok(face) = model.face(face_id) else {
+                continue;
+            };
+            let vertices: BTreeSet<VertexId> = coedges(face)
+                .filter_map(|(_, _, c)| model.edge(c.edge()).ok())
+                .flat_map(|e| [e.start(), e.end()])
+                .collect();
             let at_a_vertex = |pa: &arris_geom::region2::Polygon2,
                                pb: &arris_geom::region2::Polygon2,
                                (i, j): (usize, usize)| {
@@ -296,11 +296,31 @@ impl<'m> Checker<'m> {
                         .is_ok_and(|vx| (vx.point() - point).norm() <= vx.tolerance())
                 })
             };
+            let arcs_touch = |a: usize, b: usize, (i, j): (usize, usize)| {
+                let Surface::Plane { frame } = domain.surface() else {
+                    return None;
+                };
+                // An unbounded loop has no polygon. Only use these indices
+                // when every loop contributed one, in stored order.
+                let loops = face.loops();
+                if polygons.len() != loops.len() {
+                    return None;
+                }
+                let ca = loops
+                    .get(a)?
+                    .coedges()
+                    .get(polygons.get(a)?.segment_piece(i)?)?;
+                let cb = loops
+                    .get(b)?
+                    .coedges()
+                    .get(polygons.get(b)?.segment_piece(j)?)?;
+                nested_circle_contact(model, frame, [ca, cb]).ok().flatten()
+            };
             for (i, a) in polygons.iter().enumerate() {
                 if !a
                     .self_intersections()
                     .into_iter()
-                    .all(|pair| at_a_vertex(a, a, pair))
+                    .all(|pair| at_a_vertex(a, a, pair) || arcs_touch(i, i, pair).is_some())
                 {
                     found.push(Violation::LoopsIntersect {
                         face: face_id,
@@ -312,7 +332,7 @@ impl<'m> Checker<'m> {
                     if !a
                         .intersections(b)
                         .into_iter()
-                        .all(|pair| at_a_vertex(a, b, pair))
+                        .all(|pair| at_a_vertex(a, b, pair) || arcs_touch(i, j, pair).is_some())
                     {
                         found.push(Violation::LoopsIntersect {
                             face: face_id,

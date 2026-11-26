@@ -1,0 +1,107 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "c38042c758b6721453d4e5644896626fb8f457826e72b4be3eb3866ab85db79b",
+  "results": {
+    "default": {
+      "area": 12099.627664029396,
+      "centroid": [
+        1.1917812012365848e-10,
+        0.006353925030005848,
+        -1.386070456101933
+      ],
+      "counts": {
+        "edges": 35,
+        "faces": 14,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 23
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          12937864.285015937,
+          0.5793706540978536,
+          -4.490673365861039e-05
+        ],
+        [
+          0.5793706540978536,
+          25918974.768890593,
+          3199.2117985984532
+        ],
+        [
+          -4.490673365861039e-05,
+          3199.2117985984532,
+          34904935.972807914
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 35,
+        "faces": 14,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 23
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "plate below cylinder, inside the arc",
+          "point": [
+            8.0,
+            27.03098,
+            -9.8
+          ]
+        },
+        {
+          "class": "out",
+          "label": "plate below cylinder, outside the arc",
+          "point": [
+            8.0,
+            27.03121,
+            -9.8
+          ]
+        },
+        {
+          "class": "in",
+          "label": "cylinder above plate, inside the rim",
+          "point": [
+            -8.0,
+            27.03098,
+            -3.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "cylinder above plate, outside the rim",
+          "point": [
+            -8.0,
+            27.03121,
+            -3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "between rim and arc in the plate",
+          "point": [
+            8.0,
+            27.03108,
+            -5.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "between rim and arc above the plate",
+          "point": [
+            8.0,
+            27.03108,
+            -3.0
+          ]
+        }
+      ],
+      "volume": 59683.57410106266
+    }
+  }
+}

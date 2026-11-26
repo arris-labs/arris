@@ -37,7 +37,7 @@ one shell and one solid. All 35 edges have one forward and one reversed
 effective use. The boundary Euler characteristic is 2, with genus 0.
 The raw Arris result and both Arris reads have the same incidence and counts.
 
-## First divergent stage
+## First divergent stage before ADR-0096
 
 The operands pass Fast and Full. Their bounds and measures agree with
 the CadQuery operands, with 2/3/3/3/1 (cylinder) and 16/24/10/10/1 (plate)
@@ -109,7 +109,7 @@ control in `arris-check/tests/full.rs` must retain its L5 verdict.
 
 ## Seam cusp control
 
-In [the seam cusp](../fuse-cylinder-tangent-inside-seam-cusp/fixture.json),
+In [the seam cusp](../../regression/fuse-cylinder-tangent-inside-seam-cusp/fixture.json),
 f6 is in world XY at `z = 0`. The failing candidate joins coedge 0
 (`-e12`, radius 0.3, trim `[0, 0.0014]`) and coedge 3 (`+e6`,
 radius 1.5, trim `[0, 0.0014]`), with two segments each. Segment 2 on
@@ -120,4 +120,19 @@ mid-sample is `5.88e-8` inside the exact rim. The outer chord still
 crosses the inner walk. This is the same sampling failure with different
 trim lengths. Its fuse measures match the oracle, with a separate
 topology count difference (Arris 8/13/7/7/1 genus 0, oracle
-6/12/8/10/1 genus 1) to reconcile before promotion.
+6/12/8/10/1 genus 1). Both shells have two opposite uses per edge. Open
+CASCADE uses the ruling between two outer wall faces and separate
+outer and inner loops on each cap. Arris omits the ruling and walks
+one cap loop through each touch twice.
+
+## Analytic and converted STEP after ADR-0096
+
+The analytic fuse and both STEP reads pass Full, and the corpus meshes
+close at `0.001`. A fresh analytic Open CASCADE 8 export also reads back
+at Full, with its shared vertex at `x = 0.000030529188` and a radial
+discrepancy of about `2.1e-13`. It falls in the same radial rounding band
+as the pinned export. The [all-NURBS conversion](../../regression/retainer-plate-arc-union-nurbs-step/fixture.json)
+still gives L5 on f1 and f4. The seam cusp passes Full and the in-memory
+geometry and mesh checks. Open CASCADE measures the Arris STEP's volume
+as `7.634061487980539` against the closed form `7.634070148223195` after
+read-back, so its full corpus test stays open.

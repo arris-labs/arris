@@ -7,14 +7,15 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use arris_check::domain::FaceDomain;
 use arris_geom::region2::{MAX_SEGMENTS_PER_PIECE, Polygon2};
-use arris_geom::{Curve2, Surface};
-use arris_math::{Control, Interval, Meter, Point2, UnitVec3, Vec3, wrap_signed};
+use arris_geom::{Curve, Curve2, Surface};
+use arris_math::{Control, Interval, Meter, Point2, Point3, UnitVec3, Vec3, wrap_signed};
 use arris_topo::entity::{Coedge, EdgeGeometry, Loop};
 use arris_topo::{
     Body, Edge, EdgeId, Face, FaceId, Model, NotFound, Orientation, Vertex, VertexId,
 };
 
 use crate::cdt::{self, CdtError, VertexRef};
+use crate::circle_samples;
 use crate::corners::{CornerFace, Corners};
 use crate::{MeshError, TriMesh};
 
@@ -64,8 +65,8 @@ impl MeshRequest {
     }
 }
 
-/// The samples of one edge: `n + 1` parameters over its range and the
-/// mesh index of each, the first and last being the end vertices'.
+/// Parameters of one edge over its range and their mesh indices, the
+/// first and last being the end vertices'.
 struct EdgeSamples {
     params: Vec<f64>,
     indices: Vec<u32>,
@@ -75,16 +76,16 @@ struct EdgeSamples {
 /// of the geometry, as ADR-0003 and `docs/ARCHITECTURE.md`
 /// §Tessellation guarantee.
 ///
-/// Every topo vertex of the body is one mesh vertex. Every edge is
-/// sampled once, at `n` uniform parameters over its range — `n` the
+/// Every topo vertex of the body is one mesh vertex. Every edge starts
+/// with `n` uniform segments over its range, `n` being the
 /// largest of its curve's [`arris_geom::Curve::chord_segments`]
 /// at `chord` and, per coedge, the count that keeps each step's `u`- and
 /// `v`-travel under its surface's
 /// [`arris_geom::Surface::chord_steps_along`] the pcurve's own (u, v)
 /// box, so a triangle standing on the edge is within `chord` of the
-/// surface and the count is a function of the edge and the chord alone
-/// (ADR-0052) — and its
-/// samples are one run of positions, its [`crate::EdgeRange`] the
+/// surface (ADR-0052). An inner circular trim on a planar face can add
+/// samples to the outer edge at a shared tangent vertex (ADR-0096).
+/// The final samples are one run of positions, its [`crate::EdgeRange`] the
 /// polyline from its start vertex to its end vertex along its curve's
 /// parameter; a degenerate edge's range is one index. Every face's loops
 /// are the *same* parameters through each coedge's pcurve, triangulated
@@ -214,11 +215,10 @@ pub fn tessellate_with(
 /// same positions, indices' order and triangles [`tessellate_with`] gives
 /// those faces, so faces meshed at different times meet bit for bit.
 ///
-/// An edge's samples are a pure function of the edge and the chord
-/// (ADR-0052): the count is read from every coedge of the edge in the
-/// *body*, those of faces outside the subset included, so an edge shared
-/// by a face in the subset and one outside it is sampled the same either
-/// way. [`TriMesh::faces`] holds the subset in the body's iteration order,
+/// Sampling reads all coedges and tangent circular trims in the body
+/// that can affect a selected edge (ADR-0052 and ADR-0096). An edge
+/// shared by a face in the subset and one outside it is sampled the
+/// same either way. [`TriMesh::faces`] holds the subset in the body's iteration order,
 /// duplicates collapsed, and [`TriMesh::edges`] every edge the subset's
 /// loops use in the body's order. The positions are the vertices of those
 /// edges, the edges' samples and the faces' interior points: nothing
@@ -293,8 +293,8 @@ fn tessellate_under(
         }
     }
     let mut t = Tessellation::select(m, body, subset, request, control, with_rings)?;
-    let (required, domains) = t.edge_counts()?;
-    let (mut mesh, samples) = t.edge_samples(&required)?;
+    let (sampling, domains) = t.edge_sampling()?;
+    let (mut mesh, samples) = t.edge_samples(sampling)?;
     let (works, mut block) = t.face_works(&mut mesh, &samples, &domains)?;
 
     // Pass four: each face's CDT and the mapping of its triangle corners
@@ -316,6 +316,11 @@ fn tessellate_under(
 
 /// A (u, v) box and the steps that fit a face's chord bound inside it.
 type UvDomain = ([Interval; 2], [f64; 2]);
+
+struct EdgeSampling {
+    counts: BTreeMap<EdgeId, usize>,
+    refined: BTreeMap<EdgeId, Vec<f64>>,
+}
 
 /// One tessellation under way: the model and request, the cancellation
 /// meter, and what the body and the face subset select — the faces of
@@ -411,14 +416,25 @@ impl<'a> Tessellation<'a> {
     /// Pass one: what each face asks of the edges it uses, so a step along
     /// an edge never travels farther in (u, v) than the surface allows,
     /// and the (u, v) box and step each face's interior grid stands on.
-    /// Every face of the body is read for the edges the subset uses, the
-    /// faces outside it included, so an edge's count is the same whichever
-    /// faces are meshed (ADR-0052). Returns the segment count each edge
-    /// needs and the domains of the faces meshed, in their order.
-    fn edge_counts(&mut self) -> Result<(BTreeMap<EdgeId, usize>, Vec<UvDomain>), MeshError> {
-        let m = self.m;
+    /// Every face of the body is read for the edges the subset uses and
+    /// the circular trims they depend on (ADR-0052 and ADR-0096). Returns
+    /// the edge sampling and the domains of the faces meshed, in their
+    /// order.
+    fn edge_sampling(&mut self) -> Result<(EdgeSampling, Vec<UvDomain>), MeshError> {
+        let (m, chord) = (self.m, self.chord);
         let mut required: BTreeMap<EdgeId, usize> = BTreeMap::new();
         let mut domains: Vec<UvDomain> = Vec::new();
+        let mut contacts = Vec::new();
+        // The existing face step is charged below when reading the
+        // domains. Contact discovery charges pairs and refinement samples.
+        for f in &self.all_faces {
+            let face = m.face(f.id)?;
+            if let Surface::Plane { frame } = m.surface(face.surface())? {
+                circle_samples::collect(m, face, frame, &mut contacts, &mut self.meter)?;
+            }
+        }
+        let mut needed = self.used.clone();
+        circle_samples::keep_sources(&mut contacts, &mut needed);
         for f in &self.all_faces {
             self.meter.tick()?;
             let face = m.face(f.id)?;
@@ -432,7 +448,7 @@ impl<'a> Tessellation<'a> {
                 domains.push(whole_domain(m, f.id, surface, self.chord, &mut whole)?);
             }
             for coedge in face.loops().iter().flat_map(|l| l.coedges()) {
-                if !self.used.contains(&coedge.edge()) {
+                if !needed.contains(&coedge.edge()) {
                     continue;
                 }
                 let n = self.coedge_count(f.id, surface, coedge, &mut whole)?;
@@ -440,7 +456,26 @@ impl<'a> Tessellation<'a> {
                 *entry = (*entry).max(n);
             }
         }
-        Ok((required, domains))
+        let refined = circle_samples::refine(
+            m,
+            &contacts,
+            |edge| edge_parameters(m, edge, chord, &required),
+            |edge, t| {
+                let Some((curve, _)) = m.edge(edge)?.curve() else {
+                    return Ok(false);
+                };
+                let p = m.curve(curve)?.point(t);
+                Ok(inside_end(&end_balls(m, edge)?, p))
+            },
+            &mut self.meter,
+        )?;
+        Ok((
+            EdgeSampling {
+                counts: required,
+                refined,
+            },
+            domains,
+        ))
     }
 
     /// The segments `coedge` of `face` asks of its edge: the most any
@@ -498,7 +533,7 @@ impl<'a> Tessellation<'a> {
     /// Returns the mesh so far and each edge's samples.
     fn edge_samples(
         &mut self,
-        required: &BTreeMap<EdgeId, usize>,
+        mut sampling: EdgeSampling,
     ) -> Result<(TriMesh, BTreeMap<EdgeId, EdgeSamples>), MeshError> {
         let (m, chord) = (self.m, self.chord);
         let mut mesh = TriMesh::new();
@@ -512,7 +547,6 @@ impl<'a> Tessellation<'a> {
         for e in &self.edges {
             self.meter.tick()?;
             let edge = m.edge(e.id)?;
-            let range = edge.range();
             let start = *vertex_index
                 .get(&edge.start())
                 .ok_or(NotFound::new(edge.start()))?;
@@ -523,36 +557,36 @@ impl<'a> Tessellation<'a> {
                 EdgeGeometry::Curve { curve, .. } => Some(m.curve(curve)?),
                 EdgeGeometry::Degenerate { .. } => None,
             };
-            let n = curve
-                .map_or(1, |c| c.chord_segments(range, chord))
-                .max(required.get(&e.id).copied().unwrap_or(0))
-                .clamp(1, MAX_SEGMENTS_PER_PIECE);
-            let mut params: Vec<f64> = (0..=n).map(|i| range.lerp(i as f64 / n as f64)).collect();
-            let indices = match curve {
+            let range = edge.range();
+            let params = match sampling.refined.remove(&e.id) {
+                Some(params) => params,
+                None => {
+                    let n = sampling.counts.get(&e.id).copied().unwrap_or(0);
+                    uniform_parameters(curve, range, chord, n)
+                }
+            };
+            let (params, indices) = match curve {
                 Some(c) => {
-                    // A sample inside an end vertex's own tolerance is that
-                    // vertex: the model says the two are one point, and a
-                    // face meshed against it would fan its sliver from the
-                    // vertex over samples a neighbour fans over too.
-                    let (v0, v1) = (m.vertex(edge.start())?, m.vertex(edge.end())?);
-                    let ends = [(v0.point(), v0.tolerance()), (v1.point(), v1.tolerance())];
-                    let mut kept = vec![params[0]];
-                    let mut indices = Vec::with_capacity(n + 1);
+                    let ends = end_balls(m, e.id)?;
+                    let mut kept = vec![range.lerp(0.0)];
+                    let mut indices = Vec::with_capacity(params.len());
                     indices.push(start);
-                    for &t in &params[1..n] {
+                    for &t in params.iter().skip(1).take(params.len().saturating_sub(2)) {
                         let p = c.point(t);
-                        if ends.iter().any(|(q, tol)| (p - *q).norm() <= *tol) {
+                        if inside_end(&ends, p) {
                             continue;
                         }
                         kept.push(t);
                         indices.push(mesh.push_position([p.x, p.y, p.z])?);
                     }
-                    kept.push(params[n]);
-                    params = kept;
+                    kept.push(range.lerp(1.0));
                     indices.push(end);
-                    indices
+                    (kept, indices)
                 }
-                None => vec![start; n + 1],
+                None => {
+                    let indices = vec![start; params.len()];
+                    (params, indices)
+                }
             };
             if curve.is_some() {
                 mesh.push_edge(e.id, &indices)?;
@@ -569,7 +603,7 @@ impl<'a> Tessellation<'a> {
     /// all sequential, since the shared position buffer's indices depend
     /// on push order. What is left, [`triangulate_face`]'s CDT, touches
     /// only its own face's data and runs in parallel behind `parallel`.
-    /// `domains` are [`Self::edge_counts`]'s, in the order of the faces
+    /// `domains` are [`Self::edge_sampling`]'s, in the order of the faces
     /// meshed.
     fn face_works(
         &mut self,
@@ -693,6 +727,51 @@ impl<'a> Tessellation<'a> {
             corners,
         })
     }
+}
+
+/// The uniform parameters a contact can read after skipping samples
+/// represented by an end vertex.
+fn edge_parameters(
+    m: &Model,
+    id: EdgeId,
+    chord: f64,
+    counts: &BTreeMap<EdgeId, usize>,
+) -> Result<Vec<f64>, MeshError> {
+    let edge = m.edge(id)?;
+    let range = edge.range();
+    let curve = edge.curve().map(|(id, _)| m.curve(id)).transpose()?;
+    let n = counts.get(&id).copied().unwrap_or(0);
+    let mut params = uniform_parameters(curve, range, chord, n);
+    if let Some(curve) = curve {
+        let ends = end_balls(m, id)?;
+        // The vertex already stands for samples within its tolerance.
+        params
+            .retain(|&t| t == range.lo() || t == range.hi() || !inside_end(&ends, curve.point(t)));
+    }
+    Ok(params)
+}
+
+fn uniform_parameters(
+    curve: Option<&Curve>,
+    range: Interval,
+    chord: f64,
+    minimum: usize,
+) -> Vec<f64> {
+    let n = curve
+        .map_or(1, |c| c.chord_segments(range, chord))
+        .max(minimum)
+        .clamp(1, MAX_SEGMENTS_PER_PIECE);
+    (0..=n).map(|i| range.lerp(i as f64 / n as f64)).collect()
+}
+
+fn end_balls(m: &Model, id: EdgeId) -> Result<[(Point3, f64); 2], NotFound> {
+    let edge = m.edge(id)?;
+    let (a, b) = (m.vertex(edge.start())?, m.vertex(edge.end())?);
+    Ok([(a.point(), a.tolerance()), (b.point(), b.tolerance())])
+}
+
+fn inside_end(ends: &[(Point3, f64); 2], point: Point3) -> bool {
+    ends.iter().any(|(end, tol)| (point - end).norm() <= *tol)
 }
 
 /// `face`'s whole (u, v) box and its steps, read once into `whole`. The

@@ -17,6 +17,7 @@
     {"name": "result", "op": "fuse", "a": "cylinder", "b": "plate"}
   ],
   "result": "result",
+  "analytic": {"occt_step_unread": "The all-NURBS conversion reproduces L5 on the two caps, tracked in regression/retainer-plate-arc-union-nurbs-step. The separate plain-export test and the pinned analytic STEP fixture check the analytic geometry."},
   "probes": [
     {"label": "plate below cylinder, inside the arc", "point": [8, 27.03098, -9.8], "expect": "in"},
     {"label": "plate below cylinder, outside the arc", "point": [8, 27.03121, -9.8], "expect": "out"},

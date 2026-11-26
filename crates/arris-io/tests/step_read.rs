@@ -325,18 +325,34 @@ fn boolean_fixtures_read_back() {
 
 /// Arris's own STEP of the tangent bearing retainer union must survive Full.
 #[test]
-#[ignore = "L5: both upper plate loops have crossing chords after round trip"]
 fn retainer_plate_arc_union_reads_back() {
-    let dir = fixtures::corpus_root().join("regression/retainer-plate-arc-union");
+    let dir = fixtures::corpus_root().join("boolean/retainer-plate-arc-union");
     let fixture = fixtures::load(&dir).unwrap();
     read_back(&fixture, "default").unwrap();
 }
 
+/// A fresh analytic Open CASCADE export places the common vertex a short
+/// distance along the arc from the tangent. It still reads at Full and
+/// matches the oracle's counts, genus and measures.
+#[test]
+fn retainer_plate_arc_union_fresh_oracle_step_reads_back() {
+    let dir = fixtures::corpus_root().join("boolean/retainer-plate-arc-union");
+    let fixture = fixtures::load(&dir).unwrap();
+    let text = arris_debug::oracle::occt_step(&dir, None, false, "retainer-plate-arc-union-plain")
+        .unwrap();
+    corpus::read_back_stage(
+        &fixture,
+        "default",
+        &text,
+        &fixture.expected.results["default"],
+    )
+    .unwrap();
+}
+
 /// The independent oracle export must read cleanly at Full under either healing setting.
 #[test]
-#[ignore = "L5: both upper plate loops have crossing chords under either healing setting"]
 fn retainer_plate_arc_union_oracle_step_reads_with_or_without_healing() {
-    let dir = fixtures::corpus_root().join("regression/retainer-plate-arc-union-occt-step");
+    let dir = fixtures::corpus_root().join("boolean/retainer-plate-arc-union-occt-step");
     let text = std::fs::read_to_string(dir.join("operand.step")).unwrap();
     let mut failures = Vec::new();
     for heal in [Heal::Off, Heal::GapsAndOrientation] {

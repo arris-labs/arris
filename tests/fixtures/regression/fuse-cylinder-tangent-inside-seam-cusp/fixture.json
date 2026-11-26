@@ -1,5 +1,5 @@
 {
-  "description": "boolean/fuse-cylinder-tangent-inside-near-seam with the touching ruling 1.4e-3 rad off both seams: the inner seam crosses each outer cap 2.35e-7 inside the rim, past its tolerance, 4.2e-4 along it from the touch, and the section circle's piece between the two hugs the rim. The fuse builds the closed form, V = 2.43 pi, but the crescent cap's polygons cross near the touch: the rim's chord from the touch sags past that short piece's sample, so Full refuses L5 (loop 0 intersects itself) and the mesher refuses the face at every chord, the cusp's polygons of docs/BACKLOG.md's loop with a cusp at a coarse chord at the checker's own chord. Between one and about sixty tolerances off the rim, depending on the radii, some angles do this; nearer, the crossing is on the rim and builds green (the retired tangency-faults plan). The desired assertion: it builds Full-green to the closed form",
+  "description": "The touching ruling is 1.4e-3 rad off both seams. The inner seam crosses each outer cap 2.35e-7 inside the rim and 4.2e-4 along it from the touch. The crescent cap joins the tangent arcs at that vertex and the mesh stays closed even though uniform rim chords cross the inner trim samples.",
   "steps": [
     {"name": "outer", "op": "cylinder", "base": [0, 0, 0], "axis": [0, 0, 1], "radius": 1.5, "height": 1},
     {"name": "inner", "op": "cylinder", "base": [1.199998824000192, 0.0016799994512000538, -1], "axis": [0, 0, 1], "radius": 0.3, "height": 3},
@@ -15,6 +15,9 @@
   ],
   "analytic": {
     "volume": "2.43 * pi",
-    "area": "8.7 * pi"
+    "area": "8.7 * pi",
+    "genus": 0,
+    "counts": {"vertices": 8, "edges": 13, "faces": 7, "loops": 7, "shells": 1, "solids": 1},
+    "counts_differ": "Both shells have two opposite uses per edge. Arris writes each crescent cap as one loop through the touch vertex twice, splits the rims at the cap and wall seams, and leaves out the shared ruling. Open CASCADE trims two outer wall faces at the ruling and writes separate outer and inner loops on each cap (6 vertices, 12 edges, 8 faces, 10 loops and genus 1)."
   }
 }
