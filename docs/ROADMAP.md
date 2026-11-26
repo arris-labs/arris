@@ -1031,20 +1031,71 @@ still returns `OpInternalError` for a dangling section edge of f12.
 | `tangent-cut-from-left` | `OpDegenerateError`: two faces of one lump of the result meet at a tangent contact (+f5, +f8). The oracle builds with volume 337.168146928204. The earlier one-coedge internal error did not recur. |
 | `assemble-notched-arc` | `OpProfileError`: loop 0 crosses itself, segments 0 and 3. The oracle builds with volume 339.3646827287006. |
 
-**Recommended geometry plan.** `/plan fuse-at-profile-vertex`.
-Start with the prism fuse at a profile vertex.
-It still returns an internal error on the consumer's program. Three
-nightlies also reported dangling section edges in tangent-boss fuses
-(see [Findings](BACKLOG.md#findings)), with a common cause still to prove.
-Make the prism reduction a kernel fixture, require a full-checker-green
-fuse with Open CASCADE's measures, and replay CAD-Recode stem `236` plus
-the reported tangency cases to establish which reach the same defect.
-The tangent post passes its reduction, and the cuts now refuse by type.
-The real-parts nightlies leave the kernel histogram at zero blocked
-parts, and C12's script corpus baseline remains 70 of 71 stages. The
-11-23 differential evidence gap keeps the Nightly cursor at
-`45009073945` even after reviewing the available 11-24 and 11-25 artifacts.
-The 968-program rerun belongs to shared acceptance below.
+**Selected geometry plan (2026-11-26).**
+[Fuse at a profile vertex](plans/fuse-at-profile-vertex.md) takes the
+first slot. The 0.12.0 CAD-Recode rescore in arris-gym `096137d` built 912
+of 968 programs with 56 typed refusals and zero checker failures. Six of
+those refusals are dangling section edges, including stem `236`, which
+also refuses on the candidate above. The plan traces the first missing
+or extra incidence in the prism reduction, proves a checker-green fuse
+against Open CASCADE, and replays the six stems and the three tangent-boss
+draws in [Findings](BACKLOG.md#findings) to determine which share the cause.
+
+The tangent post passes its reduction and the cuts now refuse by type.
+The real-parts nightlies leave the kernel histogram at zero blocked parts
+and C12's script corpus baseline is 70 of 71 stages. The plugin CAD's
+remaining asks are outside C13. BenchCAD's retainer caps also have a
+measured full-checker failure (`096137d`, `failure-replay.md`, 24 rows).
+That report can be considered separately with the second slot free.
+The latest completed Nightly at selection was the already reviewed
+11-25 run `45602865976`. The 11-23 differential evidence gap still keeps
+the contiguous cursor at `45009073945`. The 968-program rerun belongs
+to shared acceptance below.
+
+**Profile-vertex replay (2026-11-26).** The release wheel of Arris
+`7e939363c7380074cc811f331f3342c43c1d07ab` has SHA-256
+`413e28cdae5785eb20267ade55caca673c6201ce53c0d129135ae90779247ef0`.
+The disposable arris-gym checkout at
+`90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e` imported `0.13.0.dev0` from
+that wheel. All five reduction runs returned `ok` with no checker
+violations, one shell, genus zero and 13 planar faces. Volume
+923.2500000000002, area 720.7705098312488 and centroid
+(-5.9573517465475225, 1.0338478202003791, 9.402518277822908) agree with
+the pinned CadQuery oracle at the scaled `1e-6` tolerance, and the largest
+bounds difference is `2.1e-7` or less. CadQuery's cleaned output has 10
+faces. The raw pytest invocation raises `KeyError: 'area'` because the
+pinned fixture lists only volume and bounds. A temporary pytest extension
+supplied the full oracle measures to the existing comparison on the same
+five sandbox results and passed.
+
+The six CAD-Recode programs all have pinned Open CASCADE status `ok`.
+The pre-rule wheel from Arris
+`2c62671805946eadcbad713ec60e872a04984692` returned six dangling-section
+refusals on the same slice, including f12 for `236` and f6 for `370`.
+[ADR-0095](adr/0095-planar-edge-images-read-the-two-trims.md) is the only
+kernel behavior change between the two wheels. It repairs `236` and
+`370`. The other four programs still refuse on the same faces and need
+separate incidence traces. The candidate run had zero checker failures
+and crashes. The fidelity deltas below are relative for volume and area,
+normalized by the oracle's bounding-box diagonal for centroid and
+absolute for bounds. The face counts reflect Arris's split faces and
+CadQuery's cleaned output.
+
+| Stem | Candidate raw status | Pinned oracle volume | Candidate comparison |
+|---|---|---:|---|
+| `236` | `ok` | 16314.502145562792 | `agree`, 3 shells / 3 solids, 20 / 17 faces. Deltas (volume, area, centroid, bounds) = (`2.23e-16`, `0`, `5.52e-17`, `2.00e-7`). |
+| `287` | `arris_refusal` | 105929.9887317806 | Dangling section on f5, no candidate measures. |
+| `370` | `ok` | 62734.11423757441 | `agree`, 1 shell / 1 solid, 30 / 27 faces. Deltas = (`1.16e-16`, `2.38e-16`, `1.09e-16`, `2.00e-7`). |
+| `453` | `arris_refusal` | 303960.3505787896 | Dangling section on f16, no candidate measures. |
+| `476` | `arris_refusal` | 178186.1860139995 | Dangling section on f12, no candidate measures. |
+| `614` | `arris_refusal` | 239756.90261067485 | Dangling section on f20, no candidate measures. |
+
+The candidate table digest is
+`40291de991db591cd892af58691b443ce0bdf31c76f340680e0e020ce1c1b44f`.
+The pre-rule table digest is
+`7986953a5e4fbaab65a4a565ec4dd11168b0c38a1e7982cc2698f06812bb6e0b`.
+The oracle slice digest is
+`726f558cbe351ba77ec14eb57ad91f434bf28bf4de43054f079782f984ad5b33`.
 
 **In**, by the idea's reductions, with row counts from the baseline wheel:
 

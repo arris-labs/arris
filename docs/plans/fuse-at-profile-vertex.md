@@ -75,7 +75,7 @@ unproven, an algorithm or bound to establish here.
   failing draw to a fixture with an oracle and verify its success.
   If the repair reaches periodic faces, exercise equivalent cylinder
   charts. Record independent causes and replay evidence in §Findings.
-- [ ] Step 5 **[1]** — Build a candidate wheel and replay the reduction
+- [x] Step 5 **[1]** — Build a candidate wheel and replay the reduction
   and the six pinned CAD-Recode stems. Record their statuses and oracle
   comparisons in the roadmap, including which additional stems reach
   the repaired incidence and which need further investigation.
@@ -169,5 +169,12 @@ unproven, an algorithm or bound to establish here.
   section at the bar cap. [Findings](../BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
   holds the two reductions and replay evidence. The planar repair stays
   confined to straight edges between planes.
-- ⚠ OPEN: Which additional CAD-Recode stems reach the repaired incidence?
-  Step 5 records the replay.
+- **Settled in step 5.** Stem `370` also builds and agrees with the
+  pinned oracle after ADR-0095. It had the same dangling-section refusal
+  as stem `236` on the pre-rule wheel. The four other refusals retain
+  their original faces and need their own incidence traces. The raw
+  reduction pytest hits an incomplete pinned fixture expectation after
+  a successful build. Supplying the pinned oracle measures to the
+  existing comparison checks the same five sandbox results.
+  [Roadmap](../ROADMAP.md#c13--the-harnesss-sketch-contacts) records the
+  wheel and slice evidence.
