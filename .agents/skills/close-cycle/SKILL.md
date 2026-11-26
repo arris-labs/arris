@@ -114,11 +114,13 @@ Build the wheel with `maturin build --release` from `crates/arris-py` at
 the pinned Arris checkpoint commit. Record that SHA and the wheel's
 SHA-256. In a disposable shell, set `candidate_wheel` to the absolute path
 of that wheel and `arris_gym_reference` to the path of the local arris-gym
-reference checkout. Run from a fresh checkout of the arris-gym baseline
-commit so its lockfiles and corpus inputs come from the same revision.
+reference checkout. Start the following block from the Arris checkout.
+It runs the replay from a fresh checkout of the arris-gym baseline commit
+so its lockfiles and corpus inputs come from the same revision.
 
 ```sh
 set -eu
+arris_checkout=$(git rev-parse --show-toplevel)
 sha256sum "$candidate_wheel"
 checkpoint_dir=$(mktemp -d)
 git clone --no-checkout --no-hardlinks "$arris_gym_reference" "$checkpoint_dir/gym"
@@ -142,10 +144,22 @@ print(version)
 PY
 )
 
+.venv/bin/python -E -s "$arris_checkout/.agents/skills/close-cycle/replay-reduction.py" \
+  tests/fixtures/regression/cq-sketch-fuse-at-profile-vertex
+
 .venv/bin/python -E -s tools/cq_corpus.py --corpus cadrecode \
   --oracle-rows tests/fixtures/c2/cadrecode/oracle.jsonl.gz \
   --out-dir "$checkpoint_dir/out" --work-dir "$checkpoint_dir/chunks"
 ```
+
+Use the same helper with any measured reduction expected to succeed and
+carrying an `oracle.json` in the pinned checkout. It verifies that the
+oracle belongs to the program and compares volume, area, centroid and
+bounds from five checker-clean sandbox runs at the fixture's comparison
+tolerance. It also handles regression expectations that list only some of
+the geometric measures. When a plan names a reduction, run this command
+once with a locally available wheel as a preflight. A baseline geometry
+refusal can be recorded as evidence.
 
 Use the system Python 3.12 for the separate oracle environment. The pinned
 oracle sandbox can read Open CASCADE's system libraries under that
