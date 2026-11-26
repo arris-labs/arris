@@ -2130,6 +2130,12 @@ corpus_tests! {
     /// read as a part: two `VERTEX_POINT`s at the touch on the end rim.
     #[ignore = "reader: #15: loop 0 of f0 is open at junction 2, the file's two VERTEX_POINTs at one point, (6, 0, 2), where the loop arrives at one and leaves at the other (docs/BACKLOG.md, the reader's coincident VERTEX_POINTs)"]
     regression_fuse_end_disc_tangent_to_wall_occt_step => run "regression/fuse-end-disc-tangent-to-wall-occt-step";
+    /// The bearing retainer's plate arc and the cylinder rim touch on two upper plate faces.
+    #[ignore = "L5: the sampled plate arc and cylinder rim cross on both upper plate loops"]
+    regression_retainer_plate_arc_union => run "regression/retainer-plate-arc-union";
+    /// The independent CadQuery/Open CASCADE STEP of the same union.
+    #[ignore = "L5: the independently exported STEP reproduces the chord crossings"]
+    regression_retainer_plate_arc_union_occt_step => run "regression/retainer-plate-arc-union-occt-step";
     /// One boss tangent to a bar's end, with the nearby rim arcs in the end's tolerance band.
     #[ignore = "the end face has a dangling image of a near-tangent boss rim (docs/BACKLOG.md, face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)"]
     regression_fuse_tangent_boss_near_bar_edge => run "regression/fuse-tangent-boss-near-bar-edge";

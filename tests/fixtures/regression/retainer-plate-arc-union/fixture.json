@@ -1,0 +1,28 @@
+{
+  "description": "BenchCAD's reduced bearing retainer plate fused to its central cylinder. The upper plate arc is tangent inside the cylinder at (0, 28.19) and extends past it on both sides. The two crescent caps must pass Full and agree with Open CASCADE.",
+  "steps": [
+    {"name": "cylinder", "op": "cylinder", "base": [0, 0, -9.575], "axis": [0, 0, 1], "radius": 28.19, "height": 19.15},
+    {"name": "outline", "op": "profile", "plane": {"origin": [0, 0, -10.075], "x": [1, 0, 0], "y": [0, 1, 0]},
+     "outer": {"start": [49.933, -10.446], "segments": [
+       {"line_to": [49.933, 10.446]},
+       {"line_to": [10.437, 26.187]},
+       {"arc_to": [-10.437, 26.187], "via": [0, 28.19]},
+       {"line_to": [-49.933, 10.446]},
+       {"line_to": [-49.933, -10.446]},
+       {"line_to": [-10.437, -26.187]},
+       {"line_to": [10.437, -26.187]},
+       {"line_to": [49.933, -10.446]}
+     ]}},
+    {"name": "plate", "op": "extrude", "profile": "outline", "direction": [0, 0, 1], "length": 6.88},
+    {"name": "result", "op": "fuse", "a": "cylinder", "b": "plate"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "plate below cylinder, inside the arc", "point": [8, 27.03098, -9.8], "expect": "in"},
+    {"label": "plate below cylinder, outside the arc", "point": [8, 27.03121, -9.8], "expect": "out"},
+    {"label": "cylinder above plate, inside the rim", "point": [-8, 27.03098, -3], "expect": "in"},
+    {"label": "cylinder above plate, outside the rim", "point": [-8, 27.03121, -3], "expect": "out"},
+    {"label": "between rim and arc in the plate", "point": [8, 27.03108, -5], "expect": "in"},
+    {"label": "between rim and arc above the plate", "point": [8, 27.03108, -3], "expect": "out"}
+  ]
+}

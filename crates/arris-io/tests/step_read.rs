@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 use arris_check::{Level, check};
 use arris_debug::corpus::{self, Chain, Made};
 use arris_debug::fixtures::{self, DUMPED_AREAS, Fixture};
-use arris_io::step::{self, ReadBody, ReadOptions};
+use arris_io::step::{self, Heal, ReadBody, ReadOptions};
 use arris_topo::builder::{Assembly, Builder, FaceSpec};
 use arris_topo::entity::BodyKind;
 use arris_topo::provenance::{Origin, Relation, Role};
@@ -321,6 +321,41 @@ fn transform_fixtures_read_back() {
 #[test]
 fn boolean_fixtures_read_back() {
     area("boolean");
+}
+
+/// Arris's own STEP of the tangent bearing retainer union must survive Full.
+#[test]
+#[ignore = "L5: both upper plate loops have crossing chords after round trip"]
+fn retainer_plate_arc_union_reads_back() {
+    let dir = fixtures::corpus_root().join("regression/retainer-plate-arc-union");
+    let fixture = fixtures::load(&dir).unwrap();
+    read_back(&fixture, "default").unwrap();
+}
+
+/// The independent oracle export must read cleanly at Full under either healing setting.
+#[test]
+#[ignore = "L5: both upper plate loops have crossing chords under either healing setting"]
+fn retainer_plate_arc_union_oracle_step_reads_with_or_without_healing() {
+    let dir = fixtures::corpus_root().join("regression/retainer-plate-arc-union-occt-step");
+    let text = std::fs::read_to_string(dir.join("operand.step")).unwrap();
+    let mut failures = Vec::new();
+    for heal in [Heal::Off, Heal::GapsAndOrientation] {
+        let mut model = Model::default();
+        let options = ReadOptions {
+            heal,
+            ..ReadOptions::default()
+        };
+        let read = step_read(&mut model, &text, &options).unwrap();
+        let [solid] = read.solids.as_slice() else {
+            panic!("{heal:?}: expected one solid, read {}", read.solids.len());
+        };
+        let body = solid.result.as_ref().unwrap().body;
+        let report = check(&model, body, Level::Full);
+        if !report.is_ok() || !report.unchecked().is_empty() {
+            failures.push(format!("{heal:?}:\n{report}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]
