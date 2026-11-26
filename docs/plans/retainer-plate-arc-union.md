@@ -133,6 +133,8 @@ of their loop fault in the full rows. Record every full-program outcome.
 
 **Retirement review:** The genuine-crossing criterion remains open. The
 focused checker case still fails against the desired L5 verdict.
+Step 4 used the wheel built before the retirement review. Repeat the
+candidate-wheel replay once the reviewed runtime meets the L5 criterion.
 
 ```sh
 cargo test -p arris-check --test full \
@@ -185,5 +187,8 @@ cargo test -p arris-check --test full \
   on each cap, about `0.00067835` from the shared vertex and outside
   the sweep's candidate intervals. The stored circles and loop order
   alone give no evidence that a root is due to rounding or an
-  intentional overlap. Both the retainer verdict and the genuine-crossing
-  criterion still apply.
+  intentional overlap. Splitting the retainer trims at the exact roots
+  changes the incidence pinned by the oracle. Translating a shared
+  analytic support on STEP import would be geometry healing beyond
+  pcurve reconstruction. Both the retainer verdict and the
+  genuine-crossing criterion still apply.
