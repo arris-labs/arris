@@ -847,10 +847,12 @@ along a line is one `Solid` of two touching lumps, each with its own edges
 and vertices (ADR-0088); in one lump, or when a face has pieces in a lump
 the other's are in, the operation is `Degenerate` with
 `BooleanReason::TangentContact` naming the pair — a hole wall tangent to a
-side face (`boolean/tangent-sketch-cut-from-bottom`) or a ball in a bore
-of its radius whose cavity touches the wall — because the lump's material
-would touch itself, which no manifold `Solid` carries (ADR-0004). If two
-shells from one operand contribute faces to the same result lump, the
+side face or a ball in a bore of its radius whose cavity touches the wall.
+The lump's boundary would touch itself (ADR-0004).
+The [through-cut fixture](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md)
+records four coedges on one ruling in one shell. S2 requires two coedges
+per edge in a solid shell. If two shells from one operand contribute
+faces to the same result lump, the
 checker tests those output trims for inherited touches. It subdivides a
 contact curve at its intersections with
 the face trims. For an isolated point, it checks both trims, including any

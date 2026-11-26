@@ -86,6 +86,10 @@ Select the remaining reduced cases (A) or defer them (B)?
 
 ## Decision
 
+The [bottom-edge replay](../ROADMAP.md#bottom-edge-cut-replay) records
+the exact cut's named refusal, the 36-row wheel comparison and the open
+contacts from that slice.
+
 C13 selected option A for the prism join on 2026-11-26. The
 [roadmap](../ROADMAP.md#c13--the-harnesss-sketch-contacts) records the
 selection and the candidate wheel replay. The remaining reductions

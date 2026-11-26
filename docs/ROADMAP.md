@@ -1101,6 +1101,36 @@ The pre-rule table digest is
 The oracle slice digest is
 `726f558cbe351ba77ec14eb57ad91f434bf28bf4de43054f079782f984ad5b33`.
 
+### Bottom-edge cut replay
+
+The Arris release wheel at `fccfca953ea72184beb211f30dbd1313e1db7d90`
+imports as `0.13.0.dev0`. Its SHA-256 is
+`3ef6393d8620c85726c98681e72d9bd4e3b5717fdf4a628d1ded63f3d6f90af1`.
+The pinned arris-gym checkout is
+`90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`, with CAD-Recode validation
+`17d554bbc50a23de6cf6a742a3e0ed867f000153` and the CadQuery 2.3.0 /
+Open CASCADE 7.9.3.0 oracle. The fresh replay selects the original 36
+interior-touch message rows from the baseline table.
+
+The raw Arris statuses are `ok: 15` and `arris_refusal: 21`, with zero
+syntax, runtime, unsupported API, checker, timeout or crash statuses.
+Every refusal is an `OpDegenerateError`. All 36 pinned oracle statuses
+are `ok`. The same fifteen programs pass the checker and agree with the
+oracle within the fidelity tolerances. The table and oracle slice
+digests reproduce the selection run:
+
+- Table: `8c17d21710c4eaa19be4795e86cefec7c52be487f4a7eb3c47c7ecec83bfea86`.
+- Oracle slice: `ee9bfdeb783c92e51ac62f2254a3313c228a78b54e89f7d8ffb8dc74cc368123`.
+
+[The prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit)
+locates the first refusal in every row. The cut in `119` refuses before
+the added rectangle and outer union. Fourteen prefixes, including
+`119`, show a four-use tangent ruling within one shell. Twelve are
+plane–cylinder contacts and two are cylinder–cylinder contacts. The
+[seven remaining rows](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
+stay open with their measured incidence, including `317`'s separate
+vertex-named refusal at the second union.
+
 **In**, by the idea's reductions, with row counts from the baseline wheel:
 
 - A circular post tangent to a box's cap fused `Ok` with the cap's loops

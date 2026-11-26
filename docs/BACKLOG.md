@@ -338,6 +338,26 @@ above when it wants a fix; the block moves or is deleted then.
 - State: measured.
 - The fix is: reduce the failing unions and trace the paves and section endpoints before assigning a shared cause.
 
+### cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit
+
+- Seen: the [C13 bottom-edge slice](ROADMAP.md#bottom-edge-cut-replay). The
+  [prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit)
+  gives the first refusing calls, original program hashes and oracle
+  prefix records on the pinned wheel.
+- `47` and `71` refuse during an interference query for a subtractive
+  sketch region. Each oracle shell has a four-use edge whose incident
+  normals are nonparallel. `366` refuses in the same query, with two
+  uses per edge throughout its oracle shell.
+- `322`, `394` and `791` refuse on a cut, an interference query and a
+  fuse respectively. Each oracle prefix has two shells sharing a
+  ruling with two uses in each shell. Whether Arris can represent those
+  contacts as separate touching lumps remains open.
+- `317` refuses at the second union with `NonManifold` naming `+v44`
+  and `+v45`. Both operands build in isolation. The oracle's larger
+  result shell has three three-use edges and one four-use edge around
+  the cylinder in the square hole. Trace those contacts through the
+  union before assigning the cause of either named vertex.
+
 ### split-sides-differ-from-the-body-by-1e-8
 
 - What: the two sides of a split do not add up to the body (or fused, return it) within the property's bound: volume `137.24890858034738` against `137.24890677390906` (1.3e-8 relative), `92.18650840929413` against `92.18650763835187` (8e-9), and an area `44.072387211050064` against `44.07238750630362` (7e-9).

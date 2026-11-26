@@ -66,7 +66,7 @@ robustness or bound needs to be established.
   `(0, -3.9, 2.5)` the inboard cut keeps material and the outboard cut
   removes it. Reuse the existing blind-hole quarter-tolerance and
   four-tolerance fixtures for the tolerance band.
-- [ ] Step 3 **[2]** — Replay the original 36-row slice against the pinned
+- [x] Step 3 **[2]** — Replay the original 36-row slice against the pinned
   oracle. For `119`, isolate the right-hand sketch's subtractive prism
   before the added rectangle and outer union. Check the refusal and the
   oracle's edge incidence at that prefix. For the other same-lump
@@ -120,7 +120,8 @@ program hash, pinned wheel and oracle record.
 - The parent idea — point its bottom-cut decision to the durable record.
 - AGENTS.md current state — record C13 progress and the next selected work.
 
-## Open questions
+## Settled
 
-- ⚠ OPEN: Which same-lump rows have the cut's four-use tangent ruling?
-  The executing agent records the observed matches and open rows in Step 3.
+- The [prefix audit](../../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit)
+  confirms the four-use tangent ruling in 14 cuts, including `119`.
+  Seven cases remain open in [Findings](../BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit).
