@@ -173,6 +173,12 @@ job's `ARRIS_PROPTEST_CASES`. A nightly failure also prints
 reruns alone on its shard (ADR-0086), the commit body naming seed, cases,
 shard and chunk.
 
+When comparing commits, check out the baseline in a separate worktree with
+`git worktree add --detach <baseline-tree> <sha>`. Run the baseline command
+with `tools/replay-in-worktree.sh <baseline-tree> <command> [args…]`; it
+uses that worktree's `target/replay` even if the shell already sets
+`CARGO_TARGET_DIR`. The verification runners own `target/verify`.
+
 **Differential** (`crates/arris/tests/differential.rs`): prints the case
 already shrunk as a `fixture.json`; commit it under `regression/<slug>/`
 with plain `expected.py`. If the draw keeps hitting it, add a named

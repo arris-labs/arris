@@ -7,7 +7,9 @@
 #
 # The command runs in the tree detached at <sha>, so `tools/…` is that
 # commit's own tool; a path it is given (a log) is best absolute. Its build
-# output is `target/verify`. It holds the verification's lock for its run,
+# output is `target/verify`, reserved for this runner and `verify.sh`.
+# Replays in a separate worktree use `tools/replay-in-worktree.sh`.
+# This runner holds the verification's lock for its run,
 # as `tools/full-gate.sh` does in the checkout: a verification in flight
 # finishes first and a new one queues behind it (ADR-0078 §5), and the
 # command sees ARRIS_VERIFY_LOCKED so the full gate does not take the lock
