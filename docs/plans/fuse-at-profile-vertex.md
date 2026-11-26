@@ -70,7 +70,7 @@ unproven, an algorithm or bound to establish here.
   resolvable distances near the tolerance band, and reversed operands.
   Check attachment of genuine cuts and agreement with the oracle. Run
   the existing covered-join and touching-lump controls.
-- [ ] Step 4 **[2]** — Replay the three pinned tangent-boss draws below
+- [x] Step 4 **[2]** — Replay the three pinned tangent-boss draws below
   against baseline and fix. For the same incidence defect, shrink a
   failing draw to a fixture with an oracle and verify its success.
   If the repair reaches periodic faces, exercise equivalent cylinder
@@ -163,5 +163,11 @@ unproven, an algorithm or bound to establish here.
   to the wall. The outward wall clears the ruling. Both offsets, the
   60-degree diagonal rotation with translation, and the reversed fuse
   retain the three attached cuts on the crossed wall.
-- ⚠ OPEN: Which tangent-boss draws and other stems share the defect?
-  The agent records the traces in steps 4 and 5.
+- **Settled in step 4.** Each pinned tangent draw reports the same
+  dangling-edge refusal on the baseline and candidate. Chunks 123 and 223 place
+  curved rim images on the bar end. Chunk 107 drops a short circular
+  section at the bar cap. [Findings](../BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
+  holds the two reductions and replay evidence. The planar repair stays
+  confined to straight edges between planes.
+- ⚠ OPEN: Which additional CAD-Recode stems reach the repaired incidence?
+  Step 5 records the replay.

@@ -2123,6 +2123,12 @@ corpus_tests! {
     /// read as a part: two `VERTEX_POINT`s at the touch on the end rim.
     #[ignore = "reader: #15: loop 0 of f0 is open at junction 2, the file's two VERTEX_POINTs at one point, (6, 0, 2), where the loop arrives at one and leaves at the other (docs/BACKLOG.md, the reader's coincident VERTEX_POINTs)"]
     regression_fuse_end_disc_tangent_to_wall_occt_step => run "regression/fuse-end-disc-tangent-to-wall-occt-step";
+    /// One boss tangent to a bar's end, with the nearby rim arcs in the end's tolerance band.
+    #[ignore = "the end face has a dangling image of a near-tangent boss rim (docs/BACKLOG.md, face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)"]
+    regression_fuse_tangent_boss_near_bar_edge => run "regression/fuse-tangent-boss-near-bar-edge";
+    /// One boss tangent to a bar's end and extending past its top.
+    #[ignore = "the cylinder has a dangling section where the bar top's short circular block is dropped (docs/BACKLOG.md, face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)"]
+    regression_fuse_tangent_boss_past_bar_cap => run "regression/fuse-tangent-boss-past-bar-cap";
     /// `boolean/fuse-cylinder-tangent-inside-near-seam` with the ruling 1.4e-3
     /// rad off the seams: the inner seam's crossing 2.35e-7 inside the rim,
     /// the section's piece from it to the touch hugging the rim.
