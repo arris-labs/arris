@@ -1,0 +1,28 @@
+{
+  "description": "Displace only the box's outer wall. A wall inside the vertex cuts both incident prism faces, while a wall outside the vertex clears the ruling. Both walls leave the cut at y = 3 attached.",
+  "params": {"wall": -0.000002},
+  "variants": {"outward": {"wall": 0.000002}},
+  "steps": [
+    {"name": "profile", "op": "profile", "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]},
+     "outer": {"start": [-4, 4], "segments": [{"line_to": [-2, 0]}, {"line_to": [0, 1]}, {"line_to": [-2, 5]}, {"line_to": [-4, 4]}]}, "holes": []},
+    {"name": "prism", "op": "extrude", "profile": "profile", "direction": [0, 0, 1], "length": 3},
+    {"name": "box", "op": "box", "min": [-12, -1, 0], "max": ["wall", 3, 19]},
+    {"name": "result", "op": "fuse", "a": "prism", "b": "box"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "inside the box at the ruling", "point": [-0.1, 1, 1.5], "expect": "in"},
+    {"label": "outside the box at the ruling", "point": [0.1, 1, 1.5], "expect": "out"},
+    {"label": "on the outer wall clear of the ruling", "point": ["wall", 2, 1.5], "expect": "on"},
+    {"label": "inside between the wall and the ruling", "point": ["wall / 2", 1, 1.5], "expect": "in"},
+    {"label": "outside beside the same strip", "point": ["wall + 2 * abs(wall)", 1, 1.5], "expect": "out"},
+    {"label": "on the wall at the lower cut when displaced inward", "point": ["wall", "1 + wall / 2", 1.5], "expect": "on"},
+    {"label": "on the wall at the upper cut when displaced inward", "point": ["wall", "1 - 2 * wall", 1.5], "expect": "on"},
+    {"label": "beside the inward overhang or inside the outward wall", "point": ["wall / 2", "1 + wall", 1.5]},
+    {"label": "inside the box below the join", "point": [-2, 2.9, 1.5], "expect": "in"},
+    {"label": "inside the prism past the join", "point": [-2, 3.1, 1.5], "expect": "in"},
+    {"label": "inside the box beside the join", "point": [-0.5, 2.9, 1.5], "expect": "in"},
+    {"label": "outside both beside the join", "point": [-0.5, 3.1, 1.5], "expect": "out"}
+  ],
+  "analytic": {"volume": "(12 + wall) * 4 * 19 + 3 * (3.75 + 1.25 * ((abs(wall) - wall) / 2) ^ 2)", "genus": 0}
+}

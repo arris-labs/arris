@@ -319,6 +319,12 @@ corpus_tests! {
     /// A slanted prism overlaps a box. Its ruling meets one wall without
     /// splitting it, and its faces cut the wall that it extends past.
     boolean_fuse_at_profile_vertex => run "boolean/fuse-at-profile-vertex";
+    /// Both operands move together, keeping the ruling on the oblique outer wall.
+    boolean_fuse_at_profile_vertex_posed => run "boolean/fuse-at-profile-vertex-posed";
+    /// Putting the box first preserves the cut on its crossed wall.
+    boolean_fuse_at_profile_vertex_reversed => run "boolean/fuse-at-profile-vertex-reversed";
+    /// A wall inside the ruling cuts both prism trims. An outward wall clears it.
+    boolean_fuse_at_profile_vertex_offset => run "boolean/fuse-at-profile-vertex-offset";
     /// Three alternating 60-degree wedges, with six face uses around one edge.
     boolean_three_wedges_one_edge_fuse_many => run "boolean/three-wedges-one-edge-fuse-many";
     /// Two lumps with separate vertices where the box touches the frustum's top rim at its seam.

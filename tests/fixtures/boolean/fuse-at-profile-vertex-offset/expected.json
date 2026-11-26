@@ -1,0 +1,316 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "aac7865ce3aa4453a51f471b05e19149d4a25b189fd35afc401d9b0f747655d6",
+  "results": {
+    "default": {
+      "area": 720.7704229558702,
+      "centroid": [
+        -5.957352727340775,
+        1.033847825772942,
+        9.402518261773798
+      ],
+      "counts": {
+        "edges": 38,
+        "faces": 17,
+        "loops": 17,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 23
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          29459.976623671842,
+          -107.88602272939806,
+          311.1617454613879
+        ],
+        [
+          -107.88602272939806,
+          39240.943651429625,
+          246.95369568042952
+        ],
+        [
+          311.1617454613879,
+          246.95369568042952,
+          12389.601133313656
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 38,
+        "faces": 17,
+        "loops": 17,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 23
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "inside the box at the ruling",
+          "point": [
+            -0.1,
+            1.0,
+            1.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside the box at the ruling",
+          "point": [
+            0.1,
+            1.0,
+            1.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "on the outer wall clear of the ruling",
+          "point": [
+            -2e-06,
+            2.0,
+            1.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside between the wall and the ruling",
+          "point": [
+            -1e-06,
+            1.0,
+            1.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside beside the same strip",
+          "point": [
+            2e-06,
+            1.0,
+            1.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "on the wall at the lower cut when displaced inward",
+          "point": [
+            -2e-06,
+            0.999999,
+            1.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "on the wall at the upper cut when displaced inward",
+          "point": [
+            -2e-06,
+            1.000004,
+            1.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "beside the inward overhang or inside the outward wall",
+          "point": [
+            -1e-06,
+            0.999998,
+            1.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside the box below the join",
+          "point": [
+            -2.0,
+            2.9,
+            1.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside the prism past the join",
+          "point": [
+            -2.0,
+            3.1,
+            1.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside the box beside the join",
+          "point": [
+            -0.5,
+            2.9,
+            1.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside both beside the join",
+          "point": [
+            -0.5,
+            3.1,
+            1.5
+          ]
+        }
+      ],
+      "volume": 923.249848000015
+    },
+    "outward": {
+      "area": 720.7706018312484,
+      "centroid": [
+        -5.957350765754163,
+        1.0338478146278172,
+        9.402518293871886
+      ],
+      "counts": {
+        "edges": 28,
+        "faces": 12,
+        "loops": 12,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 18
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          29459.986177574727,
+          -107.88596142981896,
+          311.1615689178798
+        ],
+        [
+          -107.88596142981896,
+          39240.96358862244,
+          246.95369668349667
+        ],
+        [
+          311.1615689178798,
+          246.95369668349667,
+          12389.612327966832
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 28,
+        "faces": 12,
+        "loops": 12,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 18
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "inside the box at the ruling",
+          "point": [
+            -0.1,
+            1.0,
+            1.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside the box at the ruling",
+          "point": [
+            0.1,
+            1.0,
+            1.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "on the outer wall clear of the ruling",
+          "point": [
+            2e-06,
+            2.0,
+            1.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside between the wall and the ruling",
+          "point": [
+            1e-06,
+            1.0,
+            1.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside beside the same strip",
+          "point": [
+            6e-06,
+            1.0,
+            1.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "on the wall at the lower cut when displaced inward",
+          "point": [
+            2e-06,
+            1.000001,
+            1.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "on the wall at the upper cut when displaced inward",
+          "point": [
+            2e-06,
+            0.999996,
+            1.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "beside the inward overhang or inside the outward wall",
+          "point": [
+            1e-06,
+            1.000002,
+            1.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside the box below the join",
+          "point": [
+            -2.0,
+            2.9,
+            1.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside the prism past the join",
+          "point": [
+            -2.0,
+            3.1,
+            1.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside the box beside the join",
+          "point": [
+            -0.5,
+            2.9,
+            1.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside both beside the join",
+          "point": [
+            -0.5,
+            3.1,
+            1.5
+          ]
+        }
+      ],
+      "volume": 923.2501520000001
+    }
+  }
+}

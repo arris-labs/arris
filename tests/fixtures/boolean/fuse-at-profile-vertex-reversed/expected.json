@@ -1,0 +1,116 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "ef55fea6230fd45df7b8b3a5005d9ae38920c3af833c7aaa2b9c2396bdd3c5aa",
+  "results": {
+    "default": {
+      "area": 720.7705098312484,
+      "centroid": [
+        -5.9573517465475225,
+        1.033847820200379,
+        9.402518277822905
+      ],
+      "counts": {
+        "edges": 29,
+        "faces": 13,
+        "loops": 13,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 18
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          29459.981400622826,
+          -107.88599207961033,
+          311.16165718928823
+        ],
+        [
+          -107.88599207961033,
+          39240.953620024404,
+          246.9536961819631
+        ],
+        [
+          311.16165718928823,
+          246.9536961819631,
+          12389.606730639025
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 29,
+        "faces": 13,
+        "loops": 13,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 18
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "inside the box at the ruling",
+          "point": [
+            -0.1,
+            1.0,
+            1.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside the box at the ruling",
+          "point": [
+            0.1,
+            1.0,
+            1.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "ruling on the outer wall",
+          "point": [
+            0.0,
+            1.0,
+            1.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside the box below the join",
+          "point": [
+            -2.0,
+            2.9,
+            1.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside the prism past the join",
+          "point": [
+            -2.0,
+            3.1,
+            1.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside the box beside the join",
+          "point": [
+            -0.5,
+            2.9,
+            1.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside both beside the join",
+          "point": [
+            -0.5,
+            3.1,
+            1.5
+          ]
+        }
+      ],
+      "volume": 923.2500000000001
+    }
+  }
+}

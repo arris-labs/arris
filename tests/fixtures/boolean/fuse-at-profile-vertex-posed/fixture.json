@@ -1,0 +1,23 @@
+{
+  "description": "Rotate the prism and box about a diagonal axis and translate both. The prism's ruling still lies on the outer wall, while its faces cut the crossed wall.",
+  "steps": [
+    {"name": "profile", "op": "profile", "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]},
+     "outer": {"start": [-4, 4], "segments": [{"line_to": [-2, 0]}, {"line_to": [0, 1]}, {"line_to": [-2, 5]}, {"line_to": [-4, 4]}]}, "holes": []},
+    {"name": "prism", "op": "extrude", "profile": "profile", "direction": [0, 0, 1], "length": 3},
+    {"name": "box", "op": "box", "min": [-12, -1, 0], "max": [0, 3, 19]},
+    {"name": "posed_prism", "op": "transform", "of": "prism", "rotate": {"axis": [1, 1, 1], "angle_deg": 60}, "translate": [7, -4, 11]},
+    {"name": "posed_box", "op": "transform", "of": "box", "rotate": {"axis": [1, 1, 1], "angle_deg": 60}, "translate": [7, -4, 11]},
+    {"name": "result", "op": "fuse", "a": "posed_prism", "b": "posed_box"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "inside the box at the ruling", "point": [7.6, -3.9, 12.7], "expect": "in"},
+    {"label": "outside the box at the ruling", "point": [7.73333333333333, -3.76666666666667, 12.63333333333333], "expect": "out"},
+    {"label": "ruling on the outer wall", "point": [7.66666666666667, -3.83333333333333, 12.66666666666667], "expect": "on"},
+    {"label": "inside the box below the join", "point": [5.7, -3.9, 14.6], "expect": "in"},
+    {"label": "inside the prism past the join", "point": [5.63333333333333, -3.76666666666667, 14.73333333333333], "expect": "in"},
+    {"label": "inside the box beside the join", "point": [6.7, -2.9, 14.1], "expect": "in"},
+    {"label": "outside both beside the join", "point": [6.63333333333333, -2.76666666666667, 14.23333333333333], "expect": "out"}
+  ],
+  "analytic": {"volume": "12 * 4 * 19 + 3 * 3.75", "genus": 0}
+}

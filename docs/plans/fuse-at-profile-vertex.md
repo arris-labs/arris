@@ -65,7 +65,7 @@ unproven, an algorithm or bound to establish here.
   the test and bless the dump and cancellation count. Through `fuse`,
   verify full checking, provenance and deterministic rollback at an
   interruption. Add the consumer-visible `Unreleased` entry.
-- [ ] Step 3 **[2]** — Add oracle-backed variants for an exact vertex
+- [x] Step 3 **[2]** — Add oracle-backed variants for an exact vertex
   under a rigid pose, the wall displaced either side of the vertex at
   resolvable distances near the tolerance band, and reversed operands.
   Check attachment of genuine cuts and agreement with the oracle. Run
@@ -156,8 +156,12 @@ unproven, an algorithm or bound to establish here.
   constant along the edge. The repaired reduction has three section edges
   on the crossed wall, no image of the ruling on the outer wall, and a
   70-step fuse budget with or without `parallel`.
-- ⚠ OPEN: Which wall offsets are oracle-resolvable near the tolerance
-  band? The agent checks the oracle records in step 3 before setting
-  the acceptance tolerances.
+- **Settled in step 3.** Open CASCADE resolves both wall offsets at
+  `±2e-6` (20 times the default linear tolerance), using the corpus
+  defaults. The inward wall meets the two prism trims at
+  `y = 0.999999` and `y = 1.000004`, with both vertical cuts attached
+  to the wall. The outward wall clears the ruling. Both offsets, the
+  60-degree diagonal rotation with translation, and the reversed fuse
+  retain the three attached cuts on the crossed wall.
 - ⚠ OPEN: Which tangent-boss draws and other stems share the defect?
   The agent records the traces in steps 4 and 5.
