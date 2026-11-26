@@ -367,6 +367,85 @@ fn l5_nearly_concentric_circular_loops_cross_away_from_their_vertex() {
     }
 }
 
+/// Quarter-circle trims share a vertex yet cross again beyond its ball.
+/// The circle data is dyadic, so the second meeting is present in the
+/// stored geometry independently of sampling or STEP reconstruction.
+#[test]
+#[ignore = "L5 accepts a circular cusp crossing that fits the contact sagitta bound"]
+fn l5_circular_cusp_crosses_away_from_its_vertex() {
+    let mut m = Model::default();
+    let tol = m.precision().default_tolerance;
+    let outer = 32.0;
+    let gap = real::powi(2.0, -11);
+    let overlap = real::powi(2.0, -40);
+    let inner = outer - gap;
+    let centre = gap + overlap;
+    let contact = m
+        .raw()
+        .add_vertex(Vertex::new(Point3::new(outer, 0.0, 0.0), tol));
+    let a_point = Point3::new(0.0, outer, 0.0);
+    let b_point = Point3::new(centre, inner, 0.0);
+    let a = m.raw().add_vertex(Vertex::new(a_point, tol));
+    let b = m.raw().add_vertex(Vertex::new(b_point, tol));
+    let mut arc = |x, radius, end, orientation| {
+        let frame = Frame::new(Point3::new(x, 0.0, 0.0), Vec3::z(), Vec3::x()).unwrap();
+        let curve = m.add_curve(Curve::Circle { frame, radius });
+        let pcurve = m.add_curve2(Curve2::Circle {
+            frame: Frame2::identity().translated(Vec2::new(x, 0.0)),
+            radius,
+        });
+        let range = Interval::new(0.0, PI / 2.0).unwrap();
+        let edge = m.raw().add_edge(Edge::new(
+            EdgeGeometry::Curve { curve, range },
+            contact,
+            end,
+            tol,
+        ));
+        Coedge::new(edge, orientation, pcurve)
+    };
+    let outer_arc = arc(0.0, outer, a, Orientation::Forward);
+    let inner_arc = arc(centre, inner, b, Orientation::Reversed);
+    let link = b_point - a_point;
+    let curve = m.add_curve(Curve::Line {
+        origin: a_point,
+        direction: UnitVec3::new_normalize(link),
+    });
+    let pcurve = m.add_curve2(Curve2::Line {
+        origin: p2(a_point.x, a_point.y),
+        direction: UnitVec2::new_normalize(Vec2::new(link.x, link.y)),
+    });
+    let range = Interval::new(0.0, link.norm()).unwrap();
+    let edge = m
+        .raw()
+        .add_edge(Edge::new(EdgeGeometry::Curve { curve, range }, a, b, tol));
+    let loop_ = Loop::new(vec![
+        outer_arc,
+        Coedge::new(edge, Orientation::Forward, pcurve),
+        inner_arc,
+    ]);
+    let plane = ground(&mut m);
+    let face = m.raw().add_face(Face::new(plane, vec![loop_], tol));
+    let (body, _) = body_of(&mut m, vec![FaceHandle::forward(face)], BodyKind::Sheet);
+
+    // The positive root of the two support circles is in both trims
+    // since its x is to the right of both centres and its y is positive.
+    let drop = overlap * (2.0 * inner - overlap) / (2.0 * centre);
+    let y_squared = drop * (2.0 * outer - drop);
+    assert!(outer - drop > centre && y_squared > tol * tol);
+    assert!(drop + overlap < tol, "crossing sagitta exceeds {tol}");
+    assert!(check(&m, body, Level::Fast).is_ok());
+    let report = check(&m, body, Level::Full);
+    assert_eq!(
+        report.violations(),
+        &[Violation::LoopsIntersect {
+            face,
+            loop_a: 0,
+            loop_b: 0,
+        }],
+        "{report}"
+    );
+}
+
 /// S5: a zero-thickness sheet — the same square as two faces, one on the
 /// plane seen from above and one from below, bounded by the same four
 /// edges. Every row but S5 is satisfied, and the two faces coincide

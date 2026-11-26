@@ -131,6 +131,14 @@ Compare those 24 prefixes in `Sandbox.run` and `oracle_run.run_many`.
 Require 24 checker-clean, oracle-agreeing first unions and no recurrence
 of their loop fault in the full rows. Record every full-program outcome.
 
+**Retirement review:** The genuine-crossing criterion remains open. The
+focused checker case still fails against the desired L5 verdict.
+
+```sh
+cargo test -p arris-check --test full \
+  l5_circular_cusp_crosses_away_from_its_vertex -- --ignored
+```
+
 ## Docs to update on completion
 
 - ARCHITECTURE and DATA-MODEL sections above, where behavior changes.
@@ -163,3 +171,19 @@ of their loop fault in the full rows. Record every full-program outcome.
   The intermediate offsets at `±5e-8`, the split at `+1e-7`, and the
   coarser chord crossings are pinned in separate ignored cases for
   [follow-up](../../tests/fixtures/boolean/retainer-plate-arc-union/README.md#remaining-near-contact-cases).
+- **Open (retirement review):** A planar sheet has one loop of two
+  quarter-circle trims meeting at `(32, 0)` and joined by a line at
+  their far ends. The outer radius is `32`, the inner radius is
+  `32 − 2⁻¹¹`, and the centres are `2⁻¹¹ + 2⁻⁴⁰` apart. The
+  positive root of the two circle equations is inside both trims
+  about `0.00195311` from the shared vertex. Its sagitta is about
+  `5.96e-8`, inside that vertex's `1e-7` tolerance. Full accepts the
+  loop. The sweep compares the first chord of one trim with the
+  second of the other. The first chords bracket the root and are
+  consecutive at the shared vertex. The retainer's positive
+  `1e-12` Arris STEP control likewise has a root inside both trims
+  on each cap, about `0.00067835` from the shared vertex and outside
+  the sweep's candidate intervals. The stored circles and loop order
+  alone give no evidence that a root is due to rounding or an
+  intentional overlap. Both the retainer verdict and the genuine-crossing
+  criterion still apply.
