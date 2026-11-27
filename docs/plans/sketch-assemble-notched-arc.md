@@ -139,9 +139,8 @@ algorithm or its bound must be established. The grade is the tier.
   chord candidate in the prefixes `570` and `656` and downstream in
   `353`. The line and arc in each share an ordinary joint, and the only
   other root is beyond the finite line by `1.882834904`, `0.4` and
-  `0.441860465`, respectively. Certify the portion of the line past the
-  joint neighbourhood against the full supporting circle. This covers
-  every arc parameter and avoids root or angle classification at the
-  common endpoint. The [fixture notes](../../tests/fixtures/sweep/assemble-notched-arc/README.md#consecutive-line-and-arc-in-the-candidate-replay)
+  `0.441860465`, respectively. ADR-0098 certifies the portion of the line
+  past the joint neighbourhood against the full supporting circle. This
+  covers every arc parameter. The [fixture notes](../../tests/fixtures/sweep/assemble-notched-arc/README.md#consecutive-line-and-arc-in-the-candidate-replay)
   record the pairs and roots. The controls hold an additional crossing,
   an endpoint contact, and a clearance below the margin to their refusals.
