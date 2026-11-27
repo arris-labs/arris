@@ -78,7 +78,7 @@ is the execution tier.
   the audited bore-rim vertex in `447`. Assert `NonManifold` on the source
   vertices and on the earlier ruling in `447` exposed by ADR-0103. In each
   case the incident faces are connected through ordinary edges in one lump.
-- [ ] Step 7 **[2]** — Settle the edge refusals (`918`, `987`) using the retained
+- [x] Step 7 **[2]** — Settle the edge refusals (`918`, `987`) using the retained
   coedges and material sectors. Promote or assert each reduction and run
   the corner, edge and bridge controls. Hold the five already agreeing
   programs to their prefix and full-program oracles.
@@ -159,3 +159,9 @@ is the execution tier.
   reduction remains a same-lump refusal. The other three original prefixes
   still name their audited source vertices.
   [Replay](../../tests/fixtures/boolean/cad-recode-edge-vertex-contact/README.md#vertex-refusal-replays)
+- *Settled in step 7.* Both edge refusals name the audited source edge.
+  `918` has two radially paired sectors connected through the cap overlap.
+  `987` has coincident cusp rays and both sectors connect around the ring.
+  The reductions assert the common block and the imaged ruling, and the
+  five building rows agree at both the prefix and the full program.
+  [Replay](../../tests/fixtures/boolean/cad-recode-edge-vertex-contact/README.md#edge-refusal-replays)

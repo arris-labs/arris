@@ -335,9 +335,65 @@ pub(super) fn same_lump_vertex(name: &str, operand: &str, point: [f64; 3]) {
     assert_eq!(entities, [Shape::new(*vertex, Orientation::Forward)]);
 }
 
-/// The refusal names source topology at the audited contact.
-pub(super) fn same_lump(name: &str, contact: [f64; 3]) {
+/// Both cap-and-wall pairs retain the shared block in the fused lump.
+pub(super) fn flush_prong_contact(name: &str) {
     let inputs = inputs(name);
+    let (lower, upper) = inputs.operands().unwrap();
+    let model = &inputs.model;
+    let pave = interferences(model, lower, upper, &Control::NONE).unwrap();
+    let [block] = pave.blocks.as_slice() else {
+        panic!("{name}: expected one common block: {pave}");
+    };
+    let (edge, index) = block.a;
+    assert!(model.closure(lower).unwrap().edges.contains(&edge));
+    assert!(model.closure(upper).unwrap().edges.contains(&block.b.0));
+    assert!(block.reversed);
+
+    let source = model.edge(edge).unwrap();
+    let (curve, range) = source.curve().unwrap();
+    let curve = model.curve(curve).unwrap();
+    let mut parameters = vec![range.lo()];
+    parameters.extend(pave.paves[&edge].iter().map(|pave| pave.t));
+    parameters.push(range.hi());
+    for (&t, point) in parameters[index..=index + 1]
+        .iter()
+        .zip([[-4.0, 19.0, -45.0], [-10.0, 19.0, -45.0]])
+    {
+        assert!((curve.eval(t).point - Point3::from(point)).norm() <= source.tolerance());
+    }
+    assert_edge_refusal(name, &inputs, edge);
+}
+
+/// The notch images its ruling on the bore wall, with two retained trims
+/// along the same tangent ray.
+pub(super) fn annulus_notch_contact(name: &str) {
+    let inputs = inputs(name);
+    let (ring, tool) = inputs.operands().unwrap();
+    let model = &inputs.model;
+    let pave = interferences(model, ring, tool, &Control::NONE).unwrap();
+    let [image] = pave.images.as_slice() else {
+        panic!("{name}: expected one image on the bore wall: {pave}");
+    };
+    assert_eq!((image.operand, image.on), (1, 0));
+    let bore = model.face(pave.pairs[image.pair].a).unwrap();
+    assert!(matches!(
+        model.surface(bore.surface()).unwrap(),
+        Surface::Cylinder { .. }
+    ));
+    assert!(model.closure(tool).unwrap().edges.contains(&image.edge));
+    let source = model.edge(image.edge).unwrap();
+    let (curve, _) = source.curve().unwrap();
+    let curve = model.curve(curve).unwrap();
+    for (t, point) in [image.range.lo(), image.range.hi()]
+        .into_iter()
+        .zip([[3.0, 0.0, 0.0], [3.0, 2.0, 0.0]])
+    {
+        assert!((curve.eval(t).point - Point3::from(point)).norm() <= source.tolerance());
+    }
+    assert_edge_refusal(name, &inputs, image.edge);
+}
+
+fn assert_edge_refusal(name: &str, inputs: &Inputs, edge: EdgeId) {
     let mut model = inputs.model.clone();
     let result = inputs.run_result(&mut model, &Control::NONE);
     let Err(CorpusError::Op {
@@ -349,38 +405,9 @@ pub(super) fn same_lump(name: &str, contact: [f64; 3]) {
         ..
     }) = result
     else {
-        panic!("{name}: expected the same-lump refusal, got {result:?}");
+        panic!("{name}: expected the same-lump edge refusal, got {result:?}");
     };
-    let (a, b) = inputs.operands().unwrap();
-    let sources = [a, b].map(|body| model.closure(body).unwrap());
-    let contact = Point3::from(contact);
-    let at_contact = |id| match id {
-        EntityId::Vertex(id) => {
-            if !sources.iter().any(|s| s.vertices.contains(&id)) {
-                return false;
-            }
-            let vertex = model.vertex(id).unwrap();
-            (vertex.point() - contact).norm() <= vertex.tolerance()
-        }
-        EntityId::Edge(id) => {
-            if !sources.iter().any(|s| s.edges.contains(&id)) {
-                return false;
-            }
-            let edge = model.edge(id).unwrap();
-            let Some((curve, range)) = edge.curve() else {
-                return false;
-            };
-            let curve = model.curve(curve).unwrap();
-            let projection = curve.project(contact).unwrap();
-            let nearest = range.clamp(projection.t);
-            (curve.eval(nearest).point - contact).norm() <= edge.tolerance()
-        }
-        _ => false,
-    };
-    assert!(
-        entities.iter().any(|entity| at_contact(entity.id)),
-        "{name}: no source edge or vertex at {contact} in {entities:?}"
-    );
+    assert_eq!(entities, [Shape::new(edge, Orientation::Forward)]);
 }
 
 /// Check the separated material and both copies of each contact before and

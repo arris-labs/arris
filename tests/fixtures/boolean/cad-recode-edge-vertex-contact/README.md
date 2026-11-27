@@ -361,6 +361,53 @@ Open CASCADE result, all ten faces connect through 22 ordinary pairs.
 The [bore-rim reduction](../cad-recode-edge-vertex-contact-447/fixture.json)
 still isolates the later vertex contact recorded in the original audit.
 
+#### Edge refusal replays
+
+The Rust operations and the pinned step 3 wheel reproduce both
+`NonManifold` refusals. The two operands at each deciding call pass Full
+with zero unchecked pairs. Fresh CadQuery/Open CASCADE reproduces the
+prefix STEP digests and four-use edges in the audit.
+
+- **918.** The cap pair `f0` and `f27` makes a reversed common block
+  between `e8#1` and `e38#1`. It spans `x = -10…-4` at
+  `(y, z) = (19, -45)`. The selected caps and walls retain two
+  forward uses and two reversed uses. Viewed in a section normal to
+  the edge, one sector occupies `y < 19, z < -45` and the other
+  `y > 19, z > -45`. The face pieces of both sectors are connected
+  through ordinary edges, via the overlap across the caps at the arc
+  trough. Both radial pairs fall in one shell, so the fuse names
+  `+e8` under [ADR-0090](../../../../docs/adr/0090-a-shared-contact-is-copied-per-shell.md).
+- **987.** Paves at the annulus caps bound the image of the notch ruling
+  `e29#1` on the inner cylinder `f14` for `y = 8…49`. The image
+  retains both sides of the cylinder and both notch walls, with two
+  forward and two reversed uses. The cylinder and the plane on
+  `x = -32` bound a cusp toward `z > -16`. The cylinder and the
+  plane on `z = -16` bound the other sector toward `z < -16`.
+  The cusp gives two trims the same ray at the ruling, so ADR-0090's
+  radial order refuses the edge. Ordinary edges already connect the
+  four pieces around the annulus. The full call names `+e29`. The
+  isolated prefix names the same extended tool ruling as `+e17`.
+
+| Reduction | Source contact in the Rust assertion | Open CASCADE faces connected by opposed pairs |
+|---|---|---|
+| [918](../cad-recode-edge-vertex-contact-918/fixture.json) | Lower prism edge carrying the reversed common block | All 16 faces, 40 pairs |
+| [987](../cad-recode-edge-vertex-contact-987/fixture.json) | Tool ruling imaged on the bore over `y = 0…2` | All 9 faces, 19 pairs |
+
+Each Open CASCADE 8.0.1 reduction has one solid, one shell and exactly
+one four-use edge with two coedges in each orientation. The corresponding
+fresh prefix shells connect all 25 faces of `918` through 67 ordinary
+opposed pairs, and all 9 faces of `987` through 19 pairs. The Rust
+assertions require the exact source edge of the block or image.
+
+The corner reduction matched its oracle on five candidate sandbox runs.
+Each native result has two shells, with distinct edges and four vertex
+ids on the common ruling `(0.5, 0.5, 0…2)`. Each copy has two opposed
+coedges. Analytic STEP with healing off gives two independently Full
+solid roots of volume 2, each with its own contact edge and endpoints.
+The Rust edge-contact controls exercised both outcomes of a bridge.
+Covering the contact joins the lumps. An exposed part of the ruling
+gives a typed same-lump refusal.
+
 ### Originally refusing operations that build
 
 The original 0.11.1 contact call defines each of these prefixes. On the
@@ -380,6 +427,33 @@ fresh oracle has ordinary two-use incidence in each shell.
   piece on `y = 24`.
 - **925.** The first union has one solid. Arris has eight additional
   coplanar pieces on the mating plane `x = -6`.
+
+#### Fresh prefix and full-program comparisons
+
+On the step 3 wheel, all ten runs agree with fresh CadQuery/Open CASCADE
+at the pinned fidelity tolerances. Full reports zero unchecked pairs
+before STEP and for each analytic STEP root with healing off. The roots
+match the oracle's shell partition, genus, witness membership, volume,
+area, centroid and bounds. The shared-edge witnesses in `461` and
+`899` are on both contacting solids after read-back. All oracle shell
+edges have two opposed uses, including the two coedges of a seam.
+
+| Stem | Prefix volumes by solid | Full-program volumes by solid | Genus by full-program solid |
+|---|---|---|---|
+| `461` | 14742, 1782.773186, 5808 | 14742, 1782.773186, 5808 | 0, 1, 0 |
+| `487` | 32544.578241 | 8601.344998, 32544.578241 | 1, 0 |
+| `899` | 308942.618458, 5544 | 308942.618458, 5544 | 0, 0 |
+| `923` | 101029.136408 | 101029.136408 | 0 |
+| `925` | 116147.608026 | 128107.651258 | 1 |
+
+The full programs `461`, `899` and `923` give the same normalized
+oracle STEP digests as their prefixes. In `487` a disjoint curved prism
+with a through-bore adds five faces and genus 1 in both kernels. Its full-program
+normalized oracle STEP SHA-256 is
+`1df343156fa8e14eb44cf942ccbf88c072365deda364363d8e1e0018521d2594`.
+The last union in `925` leaves one genus-1 solid, with an eight-face
+difference as in the prefix. Its full-program normalized oracle STEP SHA-256 is
+`11b2c3e8299239dda69f0a9d13c744c2d993d044054a6235dcc4218a9f06a17a`.
 
 ## Reproduce the audit
 
@@ -405,6 +479,12 @@ identities with `TopTools_IndexedMapOfShape`. For vertex fans, join
 incident faces across the edges at the vertex. For a four-use edge,
 check connectivity with that edge excluded. Classify witnesses against
 each `TopoDS_Solid` separately with `BRepClass3d_SolidClassifier`.
+For the five built rows, run both the prefix and the unmodified program
+through `run_many`. Repeat the shell and probe checks on the full output.
+Read the sandbox result's native body, write analytic STEP and read it
+back with healing off. Match each root to the oracle solid by its probe
+membership vector, then compare genus and measures at arris-gym's
+fidelity tolerances.
 The repository reduction expectations are regenerated with
 `uv run --project tools/oracle tools/oracle/expected.py <fixture-dir>`.
 

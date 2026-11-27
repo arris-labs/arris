@@ -382,10 +382,10 @@ corpus_tests! {
         |name| cad_recode_edge_vertex_contact::same_lump_vertex(name, "cap", [-7.0, 25.0, -8.0]);
     /// An exposed edge survives the face-area join of the two prisms.
     boolean_cad_recode_edge_vertex_contact_918 => custom "boolean/cad-recode-edge-vertex-contact-918",
-        |name| cad_recode_edge_vertex_contact::same_lump(name, [-7.0, 19.0, -45.0]);
+        cad_recode_edge_vertex_contact::flush_prong_contact;
     /// A rectangular notch in a ring ends at an edge of four uses.
     boolean_cad_recode_edge_vertex_contact_987 => custom "boolean/cad-recode-edge-vertex-contact-987",
-        |name| cad_recode_edge_vertex_contact::same_lump(name, [3.0, 1.0, 0.0]);
+        cad_recode_edge_vertex_contact::annulus_notch_contact;
     /// A slanted prism overlaps a box. Its ruling meets one wall without
     /// splitting it, and its faces cut the wall that it extends past.
     boolean_fuse_at_profile_vertex => run "boolean/fuse-at-profile-vertex";
