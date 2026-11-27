@@ -2209,6 +2209,10 @@ corpus_tests! {
     /// as a part: its blend walked round the rim as a B-spline surface.
     #[ignore = "reader: not finished after 11 minutes on Open CASCADE's walked blend surface (docs/BACKLOG.md, a walked blend's file)"]
     regression_nurbs_cap_cylinder_rim_fillet_occt_step => run "regression/nurbs-cap-cylinder-rim-fillet-occt-step";
+    /// An exact through-bore separates a plate into two touching lumps after
+    /// both operands undergo the same rotation and large translation.
+    #[ignore = "a cycle of f10's arrangement does not turn once"]
+    regression_tangent_through_bore_far_pose => run "regression/tangent-through-bore-far-pose";
     /// Open CASCADE's own STEP of `boolean/fuse-end-disc-tangent-to-wall`,
     /// read as a part: two `VERTEX_POINT`s at the touch on the end rim.
     #[ignore = "reader: #15: loop 0 of f0 is open at junction 2, the file's two VERTEX_POINTs at one point, (6, 0, 2), where the loop arrives at one and leaves at the other (docs/BACKLOG.md, the reader's coincident VERTEX_POINTs)"]

@@ -1,0 +1,145 @@
+{
+  "description": "A through bore touching both side walls separates a plate into two touching lumps after a shared 90-degree rotation about [1, 2, 3] and a translation by [10000, 0, 0].",
+  "steps": [
+    {
+      "name": "plate",
+      "op": "box",
+      "min": [
+        -1,
+        -3,
+        0
+      ],
+      "max": [
+        1,
+        3,
+        2
+      ]
+    },
+    {
+      "name": "bore",
+      "op": "cylinder",
+      "base": [
+        0,
+        0,
+        -1
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "radius": 1,
+      "height": 4
+    },
+    {
+      "name": "posed_plate",
+      "op": "transform",
+      "of": "plate",
+      "rotate": {
+        "axis": [
+          1,
+          2,
+          3
+        ],
+        "angle_deg": 90
+      },
+      "translate": [
+        10000,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "posed_bore",
+      "op": "transform",
+      "of": "bore",
+      "rotate": {
+        "axis": [
+          1,
+          2,
+          3
+        ],
+        "angle_deg": 90
+      },
+      "translate": [
+        10000,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "result",
+      "op": "cut",
+      "target": "posed_plate",
+      "tool": "posed_bore"
+    }
+  ],
+  "result": "result",
+  "probes": [
+    {
+      "label": "lower lump",
+      "point": [
+        10002.066661363871,
+        -0.41011838476956725,
+        -0.7488081981105631
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "upper lump",
+      "point": [
+        9999.43095503235,
+        0.7327387580875756,
+        2.0345224838248486
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "bore",
+      "point": [
+        10000.74880819811,
+        0.16131018665900415,
+        0.6428571428571428
+      ],
+      "expect": "out"
+    },
+    {
+      "label": "left contact",
+      "point": [
+        10000.677379626683,
+        -0.7833306819354119,
+        0.9630939123962774
+      ],
+      "expect": "on"
+    },
+    {
+      "label": "right contact",
+      "point": [
+        10000.82023676954,
+        1.1059510552534202,
+        0.3226203733180083
+      ],
+      "expect": "on"
+    }
+  ],
+  "analytic": {
+    "volume": "24 - 2 * pi",
+    "area": "56 + 2 * pi",
+    "centroid": [
+      10000.74880819811,
+      0.16131018665900415,
+      0.6428571428571428
+    ],
+    "counts_differ": "Open CASCADE counts both contact rulings and their endpoints once across the two solids. Arris uses a separate copy per shell.",
+    "occt_step_counts_differ": "Open CASCADE writes a copy of each contact per solid in STEP. The two solids have 16 vertices and 24 edges in total.",
+    "counts": {
+      "vertices": 16,
+      "edges": 24,
+      "faces": 12,
+      "loops": 12,
+      "shells": 2,
+      "solids": 2
+    },
+    "genus": 0
+  }
+}
