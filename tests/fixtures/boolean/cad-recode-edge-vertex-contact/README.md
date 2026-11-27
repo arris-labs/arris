@@ -116,8 +116,9 @@ has genus 2. Fresh CadQuery/Open CASCADE agrees on the two solid volumes
 `(-7.8269064074, 11.6735823815, -14.2120705303)`, bounds and all six probes.
 The normalized oracle STEP digest remains
 `a67336baca6ebcc72e583766d27b47111bbe21491a51ffee80af4bb113ff8c3b`.
-The original Python prefix also builds in the pinned arris-gym sandbox
-with the step 2 wheel. Its native body and both STEP roots give the same
+The same Python prefix built in the pinned arris-gym sandbox with the
+step 2 wheel. The final candidate stops at an earlier cut in that
+program. [Earlier refusal](#earlier-refusal-in-670) Its native body and both STEP roots give the same
 Full, probe and partition verdicts.
 
 | Shell | Arris vertices / edges / faces / loops | Oracle vertices / edges / faces / wires |
@@ -455,6 +456,115 @@ The last union in `925` leaves one genus-1 solid, with an eight-face
 difference as in the prefix. Its full-program normalized oracle STEP SHA-256 is
 `11b2c3e8299239dda69f0a9d13c744c2d993d044054a6235dcc4218a9f06a17a`.
 
+## Pinned candidate acceptance
+
+Arris `44ff37a68d8c4a298977f7afa7057eb225ce7236`
+(`0.13.0.dev0`) was built with `maturin build --release` and installed
+in a fresh arris-gym checkout at `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`.
+The fifteen-program `--slice` returned seven agreements and eight
+`arris_refusal` rows against the frozen oracle. All fifteen oracle
+rows were `ok`. There were zero internal errors, checker failures,
+timeouts or crashes. Independent CadQuery 2.3.0 / Open CASCADE 7.9.3.0
+replays reproduced the full-program oracle measures and normalized
+STEP digests for all fifteen rows.
+
+| Artifact | Digest |
+|---|---|
+| Candidate wheel SHA-256 | `1cfbe397decd1e30a00b4fb682a37c3607bb2154f991c6644b6c61ec9efee317` |
+| Fidelity table digest | `79d595037f97420a93119a06085ff3331c57cf39b00983d35d6973b808ef3a55` |
+| Fidelity gzip SHA-256 | `54b7eaeb0c7a4dac2d691b3750bf3b4064889ab37c12094add45382ed73fe723` |
+| Oracle slice digest | `3c0ed9cb5036466b9a62a1a47c9210f832abe06cedf80afe8420361ebd1f3b8d` |
+| Oracle slice gzip SHA-256 | `321a9d4781c90424076b37c770debbac055a011d1b88970ad4390cdbac927b30` |
+| Frozen oracle input gzip SHA-256 | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| Corner oracle JSON SHA-256 | `ca7b9949312c8acada3b517c01dbaf1107ef38809754e44e1759eeb99c1f0b18` |
+
+The independently evidenced verdicts below use fresh decisive-prefix
+and full-program oracles. Every built prefix and full program passed
+native Full and analytic STEP read-back with healing off, with zero
+unchecked pairs in each root. The root count and genera are listed in
+oracle solid order. Each root agrees on volume, area, centroid, bounds
+and probe membership. Each refusal names the contact on its source
+operand. The affected operations have Full operands and produce no
+Arris result body to check or export.
+
+| Stem | Frozen full-program outcome | Fresh evidence for the candidate | Prefix STEP root genera | Full STEP root genera |
+|---|---|---|---|---|
+| `14` | Disagree, `+v50` | Same-lump bore-rim fan | — | — |
+| `167` | Agree | Two lumps across the cut. The full program adds a separate prism of volume `15585.441154459`. | 0, 0 | 0, 0, 0 |
+| `337` | Disagree, `+e48` | Same-lump through-rhombus ruling, `+e21` in the isolated prefix | — | — |
+| `384` | Disagree, `+v26` | Same-lump bore-rim fan | — | — |
+| `447` | Disagree, `+e44` | Earlier same-lump through-triangle ruling, `+e32` in the isolated prefix | — | — |
+| `461` | Agree | Two solids share a ruling. The third is disjoint. | 0, 1, 0 | 0, 1, 0 |
+| `487` | Agree | The full program adds a separate through-bored prism. | 0 | 1, 0 |
+| `565` | Agree | Two rulings are each copied once per shell. | 1, 0 | 1, 0 |
+| `670` | Disagree, `+e33` | Earlier same-lump through-diamond ruling in the thin prism | — | — |
+| `691` | Disagree, `+v20` | Same-lump fan at the box and arc lens | — | — |
+| `899` | Agree | Two solids share one edge. | 0, 0 | 0, 0 |
+| `918` | Disagree, `+e8` | Same-lump reversed common block | — | — |
+| `923` | Agree | One solid with an extra coplanar face in Arris | 0 | 0 |
+| `925` | Agree | One solid and a through-hole added by the continuation | 0 | 1 |
+| `987` | Disagree, `+e29` | Same-lump notch ruling, `+e17` in the isolated prefix | — | — |
+
+The full `167` oracle STEP SHA-256 is
+`d9e2febf74db7cc1dab1cd72e818356aab720cdc1c21c187a5e49562c23eda9e`.
+Its three root volumes are `15585.441154459`, `58615.956195841` and
+`5587`. The contact witness at `(-34, 1.5, -10)` is on both cut
+lumps and outside the new prism. The full `565` oracle STEP digest
+matches its prefix.
+
+The historical `337` frozen disagreement compared the built final
+union with Open CASCADE's default integration. Fresh default
+integration reproduces the frozen values and adaptive integration on
+that same boundary resolves the discrepancy, as does the direct
+boundary integral. The covered-notch final-union fixture agrees with
+direct Open CASCADE 8.0.1 and passes Full and STEP. In the original
+program the current refusal occurs earlier, within the insert sketch,
+and the fresh prefix confirms the four-use ruling. The fidelity
+disagreement for this candidate records that refusal.
+[Historical final-union measurements](#historical-final-union)
+
+The candidate corner reduction matched its pinned oracle on five
+sandbox runs. Five additional topology replays confirmed two genus-0
+lumps at Full with zero unchecked pairs. The common ruling has two
+edge ids and four endpoint ids, with two opposed coedges per edge.
+Analytic STEP with healing off gives two separate Full solid roots of
+volume `2`, each owning its contact edge and endpoints. The pinned
+combined volume is `4`, area `20`, centroid `(0.5, 0.5, 1)` and
+bounds `[(-0.5, -0.5, 0), (1.5, 1.5, 2)]`.
+
+### Earlier refusal in `670`
+
+The original program first refuses in `face` at `4:2–300`, while
+validating the third sketch region by a unit-thickness cut. The first
+subtractive diamond touches the thin prism's outer wall at
+`(10, 15)`. The extended tool ruling `+e33` runs from `z = -1` to
+`2`, with image from `z = 0` to `1`. Both operands pass Full with
+zero unchecked pairs.
+
+The unit-thickness deciding prefix has program SHA-256
+`e10dd5359be97fedf5c758b16101b51338388d5fae04d415015bb26f39059631` and
+fresh normalized oracle STEP SHA-256
+`29c5fe36c3db7d936580c0ce287e94fa0c4b9a0ae1e30bbb0273153054cd6844`.
+Open CASCADE gives two solids. The affected prism has volume `67`,
+area `191.65685424949237` and four coedges on four faces at the ruling,
+two in each orientation. Its eleven faces connect through 25 ordinary
+opposed pairs, including through material beyond the diamond. The
+large rectangle's prism is separate. The reduction uses the exact
+unit-thickness thin prism and diamond, and its direct Open CASCADE
+8.0.1 oracle reproduces that shell. The Rust corpus asserts the
+imaged interval and `NonManifold` on the source tool edge.
+[Thin prism reduction](../cad-recode-edge-vertex-contact-670-prefix/fixture.json)
+
+The audited later fuse still builds from its captured operands and
+exercises the independent cap arrangement fix. Its detached prism is
+the same part with both subtractive diamonds applied and extruded to
+`z = -46…-16` in the historical oracle, with a four-use ruling at
+each diamond. [Later fuse](#resolved-prefix-670)
+
+The Rust acceptance filter and corpus lint passed all 38 tests,
+including the reduced `670` prefix. The cylinder–box touching-lump
+property passed, as did all 16 Python tangency tests.
+
 ## Reproduce the audit
 
 Use the pinned environment in the
@@ -466,8 +576,10 @@ a union, write `r=` followed by the indicated call and a line feed.
 For an extrusion with a listed region, count region calls along the
 sketch receiver chain (excluding calls inside arguments). Truncate that
 chain after the indicated region and append `.finalize().extrude(distance)`
-with the original distance. The hash identifies the resulting text with
-one trailing line feed.
+with the original distance. For `670`'s earlier `face` call, use
+the selected expression beginning with `cq.Workplane("XY").sketch()`
+and append `.finalize().extrude(1)`. The hash identifies the resulting
+text with one trailing line feed.
 
 For the Arris trace, check the actual target and extended tool at the
 exiting `_fold` or `_combined` frame. Use the result of the arrangement
@@ -479,7 +591,7 @@ identities with `TopTools_IndexedMapOfShape`. For vertex fans, join
 incident faces across the edges at the vertex. For a four-use edge,
 check connectivity with that edge excluded. Classify witnesses against
 each `TopoDS_Solid` separately with `BRepClass3d_SolidClassifier`.
-For the five built rows, run both the prefix and the unmodified program
+For each built row, run both the prefix and the unmodified program
 through `run_many`. Repeat the shell and probe checks on the full output.
 Read the sandbox result's native body, write analytic STEP and read it
 back with healing off. Match each root to the oracle solid by its probe

@@ -359,6 +359,9 @@ corpus_tests! {
     /// The fused cap has no dangling coedge from the two arc walls' ruling.
     boolean_cad_recode_edge_vertex_contact_670 => custom "boolean/cad-recode-edge-vertex-contact-670",
         cad_recode_edge_vertex_contact::covered_ruling;
+    /// The first diamond in stem 670 pinches the thin prism along a wall ruling.
+    boolean_cad_recode_edge_vertex_contact_670_prefix => custom "boolean/cad-recode-edge-vertex-contact-670-prefix",
+        |name| cad_recode_edge_vertex_contact::same_lump_ruling(name, [[10.0, 15.0, 0.0], [10.0, 15.0, 1.0]]);
     /// A through-cut in a triangular prism leaves two lumps with an edge contact.
     boolean_cad_recode_edge_vertex_contact_167 => custom "boolean/cad-recode-edge-vertex-contact-167",
         cad_recode_edge_vertex_contact::planar_corner_cut;

@@ -82,10 +82,11 @@ is the execution tier.
   coedges and material sectors. Promote or assert each reduction and run
   the corner, edge and bridge controls. Hold the five already agreeing
   programs to their prefix and full-program oracles.
-- [ ] Step 8 **[1]** — Run Rust and Python acceptance and the pinned
+- [x] Step 8 **[1]** — Run Rust and Python acceptance and the pinned
   15-program wheel replay. Record each verdict with the prefix oracle,
   Full and STEP results, wheel and fidelity digests, and any supported
   explanation for a frozen-oracle disagreement.
+  [Pinned candidate evidence](../../tests/fixtures/boolean/cad-recode-edge-vertex-contact/README.md#pinned-candidate-acceptance)
 
 ## Acceptance
 
@@ -139,8 +140,9 @@ is the execution tier.
   leave the cap into the plate. [ADR-0102](../adr/0102-axial-trims-decide-planar-ruling-images.md)
   omits that image. The source ruling survives beyond the plate, and
   the covered portion lies in the cap's interior. The reduction builds
-  one shell and the original prefix builds two lumps. `167` still has
-  no image or section block at its boundary ruling and remains step 3.
+  one shell and the later fuse builds two lumps from captured operands.
+  Step 8 pins the original program's earlier same-lump refusal on the
+  thin prism's tool ruling under ADR-0103.
 - *Settled in step 1.* The six contact refusals have incidence within
   one lump at each named contact. The reductions assert those locations
   and typed reasons.

@@ -1,0 +1,23 @@
+{
+  "description": "The first subtractive diamond of CAD-Recode 670 reaches the thin prism wall along one ruling. Material beyond the diamond connects both sectors inside the same lump.",
+  "steps": [
+    {"name": "plate", "op": "box", "min": [8, 15, 0], "max": [31, 18, 1]},
+    {
+      "name": "notch",
+      "op": "profile",
+      "plane": {"origin": [0, 0, -1], "x": [1, 0, 0], "y": [0, 1, 0]},
+      "outer": {"start": [9, 16], "segments": [{"line_to": [10, 15]}, {"line_to": [11, 16]}, {"line_to": [10, 17]}, {"line_to": [9, 16]}]}
+    },
+    {"name": "tool", "op": "extrude", "profile": "notch", "direction": [0, 0, 1], "length": 3},
+    {"name": "result", "op": "cut", "target": "plate", "tool": "tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "contact", "point": [10, 15, 0.5], "expect": "on"},
+    {"label": "notch", "point": [10, 16, 0.5], "expect": "out"},
+    {"label": "left-of-notch", "point": [9, 15.25, 0.5], "expect": "in"},
+    {"label": "right-of-notch", "point": [11, 15.25, 0.5], "expect": "in"},
+    {"label": "bridge-behind-notch", "point": [10, 17.5, 0.5], "expect": "in"}
+  ],
+  "analytic": {"expect_error": "non-manifold"}
+}
