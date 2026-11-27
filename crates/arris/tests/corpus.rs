@@ -475,6 +475,9 @@ corpus_tests! {
     /// A major-arc tool for a through-cut of a rectangular prism.
     boolean_sketch_left_edge_cut_272 => left_edge_cut "boolean/sketch-left-edge-cut-272",
         147.04962081609756, [[-39.0, 23.0, 25.0], [-12.0, 25.0, 44.0]];
+    /// A rectangular through-cut reached by rays through a major-arc wall.
+    boolean_sketch_left_edge_cut_629 => left_edge_cut "boolean/sketch-left-edge-cut-629",
+        19880.0, [[-50.44236016870565, -36.0, -38.1156556232511], [50.0, 35.0, 38.34292835052384]];
     /// The same solid as `through-hole` in another pose: both operands moved
     /// by one rigid motion before the cut.
     boolean_posed_through_hole => run "boolean/posed-through-hole";
@@ -596,10 +599,6 @@ corpus_tests! {
     /// read-back of Open CASCADE's own STEP of it.
     #[ignore = "read-back: #773 on face #769: the pcurve fit still deviates by 2.4 with 3673 spans, the most it may use, on a strip of Open CASCADE's STEP of the blend (the seam edge of #139 reads since the 2026-10-04 reader fix; the differential's counts disagreement on this recipe is Open CASCADE's convention, not Arris's)"]
     regression_turned_dome_three_rim_fillet => run "regression/turned-dome-three-rim-fillet";
-    /// A rectangular through-cut reached by rays through a major-arc wall.
-    #[ignore = "the overlap builder loses a coedge after classifying a periodic face hit outside"]
-    regression_sketch_left_edge_cut_629 => left_edge_cut "regression/sketch-left-edge-cut-629",
-        19880.0, [[-50.44236016870565, -36.0, -38.1156556232511], [50.0, 35.0, 38.34292835052384]];
     /// A two-arc through-cut with the tool inside both cap outlines.
     #[ignore = "the overlap builder loses a coedge after classifying a periodic face hit outside"]
     regression_sketch_left_edge_cut_637 => left_edge_cut "regression/sketch-left-edge-cut-637",

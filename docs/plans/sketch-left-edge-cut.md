@@ -63,7 +63,7 @@ is the execution tier.
 - [x] Step 3 **[3]** — Resolve `272` using its traced cause and promote its
   regression. A row already fixed by an earlier step still gets its own
   enabled corpus assertion and prefix comparison.
-- [ ] Step 4 **[3]** — Resolve `629` and promote its regression using the same
+- [x] Step 4 **[3]** — Resolve `629` and promote its regression using the same
   public-operation and prefix checks.
 - [ ] Step 5 **[3]** — Resolve `637` and promote its regression using the same
   public-operation and prefix checks. Retarget the audit links in steps 2–5
