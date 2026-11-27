@@ -206,11 +206,8 @@ fn bounds_and_step(fixture: &fixtures::Fixture, chain: &corpus::Chain, bounds: [
     );
 }
 
-/// Both signed offsets match their own oracle. The surviving left strip
-/// distinguishes the one-lump through-hole from the one-lump open notch.
-#[test]
-fn boolean_sketch_left_edge_cut_signed_offsets() {
-    let dir = fixtures::corpus_root().join("boolean/tangent-sketch-cut-from-left-offsets");
+pub(super) fn assert_signed_offsets(name: &str) {
+    let dir = fixtures::corpus_root().join(name);
     let fixture = fixtures::load(&dir).unwrap();
     let bounds = [[-5.0, -4.0, 0.0], [5.0, 4.0, 5.0]];
     for (variant, genus) in [("default", 1), ("outboard", 0)] {

@@ -23,11 +23,7 @@ fn boolean_tangent_sketch_cut_from_bottom_reports_source_faces() {
     );
 }
 
-/// The tangent ruling would have four uses within a single lump. The
-/// refusal names the source faces whether the bore seam is on or off it.
-#[test]
-fn boolean_sketch_left_edge_cut_refuses_at_the_source_faces() {
-    let name = "boolean/tangent-sketch-cut-from-left";
+pub(super) fn assert_left_cut_refusal(name: &str) {
     corpus::run(&fixtures::corpus_root().join(name), "default").unwrap();
     assert_flush_tangent_cut(
         name,

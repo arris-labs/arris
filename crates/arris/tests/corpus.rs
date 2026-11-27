@@ -74,10 +74,11 @@ fn run_variant(name: &str, variant: &str) {
 
 /// The corpus as a table: one row per test, `name => how "area/dir"`.
 /// `run` runs every variant of the recipe, `variant` one of them, `part`
-/// a part fixture, `query` a query fixture. Doc comments and `#[ignore = …]` on a row carry to its
-/// test, whose name stays the row's (`tools/gate.sh` and the nextest
-/// profiles select by name prefix). `TABLE` lists every row's directory
-/// for `every_fixture_directory_has_a_corpus_test`.
+/// a part fixture, `query` a query fixture, and `custom` passes the fixture
+/// name to a supplied test function. Doc comments and `#[ignore = …]` on a
+/// row carry to its test, whose name stays the row's (`tools/gate.sh` and
+/// the nextest profiles select by name prefix). `TABLE` lists every row's
+/// directory for `every_fixture_directory_has_a_corpus_test`.
 macro_rules! corpus_tests {
     ($($(#[$meta:meta])* $name:ident => $how:ident $dir:literal $(, $arg:expr)*;)*) => {
         $(
@@ -97,6 +98,7 @@ macro_rules! corpus_tests {
     (@call tangent_lumps $dir:literal, $rulings:expr, $bounds:expr, $seam:expr) => {
         sketch_left_edge_cut::tangent_lumps($dir, $rulings, $bounds, $seam)
     };
+    (@call custom $dir:literal, $check:expr) => { ($check)($dir) };
     (@call run $dir:literal) => { run($dir) };
     (@call part $dir:literal) => { run_part($dir) };
     (@call query $dir:literal) => { run_query($dir) };
@@ -472,6 +474,14 @@ corpus_tests! {
     /// The inboard offset leaves an enclosed through-hole. The outboard
     /// offset opens a notch. Each result has one lump.
     boolean_tangent_sketch_cut_from_bottom_offsets => run "boolean/tangent-sketch-cut-from-bottom-offsets";
+    /// The tangent ruling would have four uses within a single lump. The
+    /// refusal names the source faces whether the bore seam is on or off it.
+    boolean_sketch_left_edge_cut_refuses_at_the_source_faces => custom "boolean/tangent-sketch-cut-from-left",
+        tangent_sketch_cut::assert_left_cut_refusal;
+    /// Both signed offsets match their own oracle. The surviving left strip
+    /// distinguishes the one-lump through-hole from the one-lump open notch.
+    boolean_sketch_left_edge_cut_signed_offsets => custom "boolean/tangent-sketch-cut-from-left-offsets",
+        sketch_left_edge_cut::assert_signed_offsets;
     /// A quadrilateral through-cut of a prism with a major-arc wall.
     boolean_sketch_left_edge_cut_229 => left_edge_cut "boolean/sketch-left-edge-cut-229",
         6.0, [[-34.69843424456918, -51.271121469239034, 13.0], [34.63235494941507, 36.0, 15.0]];
