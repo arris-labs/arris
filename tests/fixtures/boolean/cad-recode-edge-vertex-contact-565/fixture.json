@@ -40,5 +40,11 @@
     {"label": "cut-out", "point": [0, 1, 1], "expect": "out"},
     {"label": "low-ruling", "point": [-5, 1, 1], "expect": "on"},
     {"label": "high-ruling", "point": [5, 1, 1], "expect": "on"}
-  ]
+  ],
+  "analytic": {
+    "counts": {"vertices": 20, "edges": 30, "faces": 14, "loops": 14, "shells": 2, "solids": 2},
+    "genus": 0,
+    "counts_differ": "Open CASCADE shares the two contact edges and their four endpoints across solids. Each Arris shell owns its copies.",
+    "occt_step_counts_differ": "Open CASCADE writes both contact edges and their endpoints once per solid in STEP."
+  }
 }

@@ -359,6 +359,9 @@ corpus_tests! {
     /// A through-cut in a triangular prism leaves two lumps with an edge contact.
     boolean_cad_recode_edge_vertex_contact_167 => custom "boolean/cad-recode-edge-vertex-contact-167",
         cad_recode_edge_vertex_contact::planar_corner_cut;
+    /// A slanted through-cut leaves two lumps touching on opposite side walls.
+    boolean_cad_recode_edge_vertex_contact_565 => custom "boolean/cad-recode-edge-vertex-contact-565",
+        |name| cad_recode_edge_vertex_contact::separate_lumps(name, 80.0, [[-5.0, 0.0, -10.0], [5.0, 2.0, 10.0]], [180.0, 140.0]);
     /// A tangent bore rim is pinched by the flush join of a box and a curved prism.
     boolean_cad_recode_edge_vertex_contact_14 => custom "boolean/cad-recode-edge-vertex-contact-14",
         |name| cad_recode_edge_vertex_contact::same_lump(name, [5.0, 11.0, -2.0]);
@@ -670,10 +673,6 @@ corpus_tests! {
     #[ignore = "the half-tolerance offsets leave selection on the plane and tool ruling"]
     regression_cad_recode_edge_vertex_contact_167_near_wall => custom "regression/cad-recode-edge-vertex-contact-167-near-wall",
         cad_recode_edge_vertex_contact::near_planar_corner_cut;
-    /// A slanted through-cut leaves two lumps touching on opposite side walls.
-    #[ignore = "both boundary rulings are absent from the arrangement and the result has one shell"]
-    regression_cad_recode_edge_vertex_contact_565 => custom "regression/cad-recode-edge-vertex-contact-565",
-        |name| cad_recode_edge_vertex_contact::separate_lumps(name, 80.0, [[-5.0, 0.0, -10.0], [5.0, 2.0, 10.0]]);
     /// A cube split by a plane that touches it along one vertical edge
     /// only: refused as no crossing, as a plane that misses is.
     #[ignore = "kernel bug: Fault::Split Dangling on the half-space's near face, the edge contact leaves a section edge nothing else reaches; the planar section faults with it (docs/BACKLOG.md, a plane touching a body along an edge)"]

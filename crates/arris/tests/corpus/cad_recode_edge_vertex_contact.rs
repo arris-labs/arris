@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::f64::consts::{FRAC_PI_3, TAU};
 
 use arris::Control;
@@ -10,9 +11,9 @@ use arris::ops::measure::mass_properties;
 use arris::ops::query::{Interference, interference, tight_bounds};
 use arris::ops::{InputReason, OpError, Reason, cut, fuse, transform};
 use arris::topo::entity::{self, Coedge, Loop, Shell};
-use arris::topo::{Body, EntityId, EntityKind, Model, Orientation, Shape};
+use arris::topo::{Body, EdgeId, EntityId, EntityKind, Model, Orientation, Shape};
 use arris_debug::corpus::{self, CorpusError, Inputs};
-use arris_debug::fixtures::{self, Class};
+use arris_debug::fixtures::{self, Class, ProbeResult};
 
 fn inputs(name: &str) -> Inputs {
     let dir = fixtures::corpus_root().join(name);
@@ -164,9 +165,12 @@ fn translate_cylinder_charts(model: &mut Model, body: Body) -> Body {
 
 /// The cut copies the corner ruling and endpoints for each material sector.
 pub(super) fn planar_corner_cut(name: &str) {
-    let dir = fixtures::corpus_root().join(name);
-    corpus::run(&dir, "default").unwrap();
-    separate_lumps(name, 0.45, [[-3.0, 0.0, -2.0], [2.0, 2.0, 2.0]]);
+    separate_lumps(
+        name,
+        0.45,
+        [[-3.0, 0.0, -2.0], [2.0, 2.0, 2.0]],
+        [4.8, 0.75],
+    );
 
     let inputs = inputs(name);
     let (plate, tool) = inputs.operands().unwrap();
@@ -314,10 +318,16 @@ pub(super) fn same_lump(name: &str, contact: [f64; 3]) {
     );
 }
 
-/// A through-cut that separates the material keeps one closed shell per
-/// lump. Check each STEP root separately when the contact is copied.
-pub(super) fn separate_lumps(name: &str, removed_volume: f64, bounds: [[f64; 3]; 2]) {
+/// Check the separated material and both copies of each contact before and
+/// after STEP. The oracle's solid volumes are in interior witness order.
+pub(super) fn separate_lumps(
+    name: &str,
+    removed_volume: f64,
+    bounds: [[f64; 3]; 2],
+    solid_volumes: [f64; 2],
+) {
     let dir = fixtures::corpus_root().join(name);
+    corpus::run(&dir, "default").unwrap();
     let fixture = fixtures::load(&dir).unwrap();
     let want = &fixture.expected.results["default"];
     let tolerance = fixture.recipe.tolerances;
@@ -342,29 +352,54 @@ pub(super) fn separate_lumps(name: &str, removed_volume: f64, bounds: [[f64; 3];
     assert_eq!(model.shells(result.body).unwrap().len(), want.counts.shells);
     assert_eq!(report.euler().unwrap().genus, 0);
 
-    let properties = mass_properties(&model, result.body, &Control::NONE).unwrap();
-    let volume = want.volume.unwrap();
-    let area = want.area.unwrap();
-    assert!((properties.volume - volume).abs() <= volume * tolerance.volume_rel);
-    assert!((properties.area - area).abs() <= area * tolerance.area_rel);
-    assert!(
-        (properties.centroid - Point3::from(want.centroid.unwrap())).norm()
-            <= tolerance.centroid_abs
-    );
     let actual = tight_bounds(&model, result.body.id.into(), &Control::NONE)
         .unwrap()
         .unwrap();
     for (actual, expected) in [actual.min, actual.max].into_iter().zip(bounds) {
         assert!((Point3::from(actual) - Point3::from(expected)).norm() <= tolerance.probe);
     }
-    for probe in &want.probes {
-        let class = classify_point(&model, result.body, Point3::from(probe.point)).unwrap();
-        let actual = match class {
-            Classification::Inside => Class::In,
-            Classification::Outside => Class::Out,
-            Classification::On(_) => Class::On,
+    let [first, second] = partition.as_slice() else {
+        panic!("{name}: expected two lumps");
+    };
+    let native = [first, second].map(|lump| {
+        assert!(lump.voids.is_empty());
+        let id = model.raw().add_body(entity::Body::solid(vec![lump.outer]));
+        Body::new(id, Orientation::Forward)
+    });
+    let mut contacts = lump_contacts(
+        &model,
+        native,
+        &want.probes,
+        solid_volumes,
+        tolerance.volume_rel,
+    );
+    let pave = interferences(&model, a, b, &Control::NONE).unwrap();
+    assert_eq!(pave.images.len(), contacts.len());
+    for image in pave.images {
+        let source = Shape::new(image.edge, Orientation::Forward);
+        let generated = result.provenance.generated_from(source);
+        let edges: Vec<_> = generated
+            .iter()
+            .filter_map(|copy| match copy.id {
+                EntityId::Edge(id) => Some(id),
+                _ => None,
+            })
+            .collect();
+        let [first, second] = edges.as_slice() else {
+            panic!("{source:?}: expected two copies, got {generated:?}");
         };
-        assert_eq!(actual, probe.class, "{name}: {}", probe.label);
+        let mut copies = [*first, *second];
+        copies.sort_unstable();
+        assert!(
+            contacts.remove(&copies),
+            "{source:?}: copies must lie on the two shells"
+        );
+        for copy in copies {
+            let edge = model.edge(copy).unwrap();
+            for vertex in [edge.start(), edge.end()] {
+                assert!(generated.contains(&Shape::new(vertex, Orientation::Forward)));
+            }
+        }
     }
 
     let text = step::write(&model, &[result.body]).unwrap();
@@ -374,10 +409,75 @@ pub(super) fn separate_lumps(name: &str, removed_volume: f64, bounds: [[f64; 3];
         ..Default::default()
     };
     let back = step::read(&mut back_model, &text, &options, &Control::NONE).unwrap();
-    assert_eq!(back.solids.len(), partition.len());
-    for root in back.solids {
-        let body = root.result.unwrap().body;
-        full(&back_model, body);
-        assert_eq!(lumps(&back_model, body).unwrap().len(), 1);
+    let [first, second] = back.solids.as_slice() else {
+        panic!("{name}: expected two STEP roots, got {}", back.solids.len());
+    };
+    let roots = [first, second].map(|root| root.result.as_ref().unwrap().body);
+    lump_contacts(
+        &back_model,
+        roots,
+        &want.probes,
+        solid_volumes,
+        tolerance.volume_rel,
+    );
+}
+
+fn lump_contacts(
+    model: &Model,
+    bodies: [Body; 2],
+    probes: &[ProbeResult],
+    solid_volumes: [f64; 2],
+    volume_rel: f64,
+) -> BTreeSet<[EdgeId; 2]> {
+    let volumes = bodies.map(|body| {
+        let line = full(model, body).euler().unwrap();
+        assert_eq!(line.shells, 1);
+        assert_eq!(line.genus, 0);
+        mass_properties(model, body, &Control::NONE).unwrap().volume
+    });
+    let mut expected_volumes = solid_volumes.into_iter();
+    let mut witnessed = [false; 2];
+    let mut contacts = BTreeSet::new();
+    let mut vertices = BTreeSet::new();
+    for probe in probes {
+        use Classification::{Inside, On, Outside};
+        let classes =
+            bodies.map(|body| classify_point(model, body, Point3::from(probe.point)).unwrap());
+        match (probe.class, classes) {
+            (Class::In, [Inside, Outside] | [Outside, Inside]) => {
+                let index = usize::from(classes[0] == Outside);
+                assert!(
+                    !witnessed[index],
+                    "{}: repeated interior witness",
+                    probe.label
+                );
+                witnessed[index] = true;
+                let expected = expected_volumes.next().unwrap();
+                assert!((volumes[index] - expected).abs() <= expected * volume_rel);
+            }
+            (Class::On, [On(left), On(right)]) => {
+                let [EntityId::Edge(left), EntityId::Edge(right)] = [left.id, right.id] else {
+                    panic!(
+                        "{}: expected an edge on each shell, got {classes:?}",
+                        probe.label
+                    );
+                };
+                let mut pair = [left, right];
+                pair.sort_unstable();
+                assert!(contacts.insert(pair));
+                for id in pair {
+                    let edge = model.edge(id).unwrap();
+                    assert!(vertices.insert(edge.start()));
+                    assert!(vertices.insert(edge.end()));
+                }
+            }
+            (Class::Out, [Outside, Outside]) => {}
+            _ => panic!(
+                "{}: expected {:?}, got {classes:?}",
+                probe.label, probe.class
+            ),
+        }
     }
+    assert_eq!(witnessed, [true, true]);
+    contacts
 }

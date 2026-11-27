@@ -65,7 +65,7 @@ is the execution tier.
   operation. Promote its reduction and compare its prefix with the fresh
   oracle. Any retained contact refusal needs the audited source entities
   and same-lump evidence.
-- [ ] Step 4 **[3]** — Pin the two lumps `565` now builds under ADR-0103
+- [x] Step 4 **[3]** — Pin the two lumps `565` now builds under ADR-0103
   against the deciding prefix and oracle incidence. Promote its reduction,
   with membership probes and a STEP read-back of the shell partition.
 - [ ] Step 5 **[2]** — Pin `337`'s earlier same-lump refusal with source
@@ -132,8 +132,10 @@ is the execution tier.
   The two surviving sectors belong to separate lumps, with independent
   edges and vertices. The same rule gives `565` two lumps and makes `337`
   refuse its audited shared edge, `e101` at `(-6, -22, z)`, in one lump.
-  Steps 4 and 5 pin these dispositions. The later measurement comparison
-  for `337` uses the existing reduced recipe that omits the covered notch.
+  Step 4 pins the two `565` lumps. Step 5 pins the `337` refusal and uses the
+  existing reduced recipe that omits the covered notch for the later
+  measurement comparison.
+  [Step 4 replay](../../tests/fixtures/boolean/cad-recode-edge-vertex-contact/README.md#resolved-prefix-565)
 - *Settled in step 2.* Both trims at `670`'s dangling coincident image
   leave the cap into the plate. [ADR-0102](../adr/0102-axial-trims-decide-planar-ruling-images.md)
   omits that image. The source ruling survives beyond the plate, and
@@ -145,7 +147,8 @@ is the execution tier.
   and typed reasons.
 - *Settled in step 1.* `565`'s through-cut separates two open interior
   regions. Its two contact rulings have opposite pairs in each oracle
-  shell. The checker-approved Arris shell lacks the wall subdivisions.
+  shell. The checker-approved baseline Arris shell lacked the wall
+  subdivisions.
 - ⚠ OPEN: On the pre-step-3 replay of `337`, the last union is the first measurement divergence
   from the frozen CadQuery verdict. Direct Open CASCADE 8.0.1 agrees with
   Arris on the reduction. Step 5 locates the cause and checks it against

@@ -21,9 +21,9 @@ Interior witness probes and contact probes use a tolerance of `1e-7`.
 ## Deciding operations
 
 Every operand in the table passed Full with zero unchecked pairs. The
-seven prefixes Arris builds also passed Full after analytic STEP read-back
-with healing off. All sampled point classes agree for those seven, including
-`565`, whose two interior witnesses still return in the same Arris lump.
+seven prefixes the baseline built also passed Full after analytic STEP
+read-back with healing off. All sampled point classes agreed for those
+seven. The baseline put both of `565`'s interior witnesses in one lump.
 
 | Stem | Source call and span | Arris operand shells | Oracle solids / shells | Oracle volume | Oracle area |
 |---|---|---:|---:|---:|---:|
@@ -71,7 +71,7 @@ with healing off. All sampled point classes agree for those seven, including
   and two coedges per shell on the common ruling from `y = -17` to
   `20`. The [triangle reduction](../cad-recode-edge-vertex-contact-167/fixture.json)
   keeps the ruling and reproduced both errors.
-- **565.** The third region cuts a quadrilateral across the entire width
+- **565 baseline.** The third region cuts a quadrilateral across the entire width
   of the section. Its opposite vertices land at `(x, z) = (-40, 7)` and
   `(40, 10)`, at each level from `y = -32` to `32`. The cut spans
   both caps and both of these side walls, separating the two open
@@ -82,7 +82,7 @@ with healing off. All sampled point classes agree for those seven, including
   pave has two endpoint hits per ruling and no retained block or image on
   either side wall. Both walls span the cap contacts in the result,
   joining the sectors into one genus-2 shell. The
-  [box reduction](../../regression/cad-recode-edge-vertex-contact-565/fixture.json)
+  [box reduction](../cad-recode-edge-vertex-contact-565/fixture.json)
   removes the earlier hole and the stepped outline and keeps this
   discrepancy. The reduction's two solids each have genus 0.
 - **337.** The historical contact occurs in the right sketch's second
@@ -185,11 +185,57 @@ Moving it four tolerances outward opens a gap between two lumps. The
 lie in the coincidence band without an exact corner. Their plane–line
 selection refusal remains a separate regression.
 
-The same planar split gives the audited `565` prefix two lumps with
-volumes `155904` and `122240`. The `337` prefix now reaches the
-`NonManifold` refusal at tool `e101`. Its paves bound the shared ruling
-at `(-6, -22, z)` for `z = -42…15`, where the oracle's four coedges
-belong to the same shell. Steps 4 and 5 hold those cases to their oracles.
+The `337` prefix now reaches the `NonManifold` refusal at tool `e101`.
+Its paves bound the shared ruling at `(-6, -22, z)` for `z = -42…15`,
+where the oracle's four coedges belong to the same shell. Step 5 holds
+that case to its oracle.
+
+### Resolved prefix `565`
+
+The cut paves the tool rulings `e57` and `e59` at `y = -32` and
+`32`. Each end meets a target cap edge and two crossing sections from
+the tool trims. The planar corner rule images the bounded blocks onto
+`f4` and `f6`. The overlap query gives `180480`. The cut pairs the
+surviving coedges into two shells.
+[ADR-0103](../../../../docs/adr/0103-a-planar-corner-can-span-a-wall.md),
+[ADR-0090](../../../../docs/adr/0090-a-shared-contact-is-copied-per-shell.md)
+
+At `(x, z) = (-40, 7)`, tool `e57` generates `e88` and `e89`. At
+`(40, 10)`, tool `e59` generates `e92` and `e93`. Each copy has one
+forward and one reversed use in its own shell. Each source edge's
+provenance also lists the four endpoints of its two copies.
+
+The public Rust cut and the original Python prefix in the pinned sandbox
+agree with fresh CadQuery/Open CASCADE on volume `278144`, area
+`46920.32560985958`, centroid `(-0.2420616659, 0, 2.4194661758)` and
+tight bounds `[(-40, -32, -50), (40, 32, 50)]`. The normalized oracle
+STEP digest remains
+`161ae49ee23bed3a99488993f9d7c3c715992fedb14a63d08700f6d850b1c82f`.
+Both native results and all their analytic STEP roots pass Full with
+zero unchecked pairs. Each STEP root read with healing off agrees with
+its oracle solid on volume, area, centroid, bounds, incidence and probes.
+The Python replay used the step 3 wheel with SHA-256
+`4ee6b6ab7c93f91b9f5365323e3bc245df045f6ee18ec9013fd48890ad6f0e8d`.
+
+| Shell | Volume | Vertices / edges / faces / loops | Genus | Interior witness |
+|---|---:|---:|---:|---|
+| Lower, with the earlier through-hole | 155904 | 26 / 39 / 15 / 17 | 1 | `(-3.634, 0, -23.959)` |
+| Upper | 122240 | 10 / 15 / 7 / 7 | 0 | `(4.084, 0, 36.063)` |
+
+Each witness is outside the other shell. The two ruling midpoints
+`(-40, 0, 7)` and `(40, 0, 10)` lie on each shell, and
+`(41, 33, 51)` is outside both. Open CASCADE shares the two rulings
+and their four endpoints across its solids. The Arris result owns
+36 vertices and 54 edges, with the same per-shell counts as the oracle.
+
+The promoted box reduction retains both contacts. Open CASCADE 8.0.1
+gives two genus-0 shells with volumes `180` and `140`. Its compound-wide
+counts combine the shared
+edges and endpoints. The corpus holds both shell volumes to their own
+interior witnesses, checks that both ruling probes lie on distinct edge
+copies in the native result and the STEP roots, and checks the source
+provenance of the edge and endpoint copies.
+[Box reduction](../cad-recode-edge-vertex-contact-565/fixture.json)
 
 ### Contact refusals
 
