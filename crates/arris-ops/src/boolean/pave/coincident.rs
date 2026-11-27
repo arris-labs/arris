@@ -4,13 +4,21 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use arris_geom::region2::Side;
 use arris_geom::{Curve, Curve2, MeetKind, Surface, SurfaceIntersection};
-use arris_math::{Frame, Point3, is_negligible, real};
+use arris_math::{Frame, Point3, Vec3, is_negligible, real};
 use arris_topo::{EdgeId, FaceId};
 
 use super::{Block, Build, End, g_face_of, geometry};
 use crate::boolean::faces::{EdgeInfo, FaceInfo};
 use crate::boolean::{CommonBlock, EdgeImage, Pave, meet_curves};
 use crate::error::{Fault, OpError};
+
+enum TrimSides {
+    /// Ordinary image placement applies.
+    Unclassified,
+    SameSide,
+    /// Both rays of a convex planar corner enter the receiving solid.
+    InteriorCorner,
+}
 
 impl<'m, 'c> Build<'m, 'c> {
     /// Every edge of a face of a `Coincident` pair paved by every section
@@ -236,27 +244,27 @@ impl<'m, 'c> Build<'m, 'c> {
         })
     }
 
-    /// Two trims leaving a straight edge strictly to the same side of the
-    /// other plane cannot split its face. On a plane or a cylinder's axial
-    /// isoparameter the direction into the trim is constant along the edge.
-    /// It is the natural normal crossed with the stored coedge tangent.
-    /// Both factors would flip for a reversed face use.
-    fn trims_on_same_side(
+    /// On a plane or a cylinder's axial isoparameter the direction into
+    /// the trim is constant along the straight edge. It is the natural
+    /// normal crossed with the stored coedge tangent. An inward convex
+    /// planar corner can bound two cut sectors if its block spans the wall.
+    fn trim_sides(
         &self,
         edge: &EdgeInfo<'m>,
         other: &FaceInfo<'m>,
         owners: &[(&FaceInfo<'m>, Option<usize>)],
-    ) -> Result<bool, OpError> {
+    ) -> Result<TrimSides, OpError> {
         let (Curve::Line { direction, .. }, Surface::Plane { frame }) = (edge.curve, other.surface)
         else {
-            return Ok(false);
+            return Ok(TrimSides::Unclassified);
         };
         let [(a, _), (b, _)] = owners else {
-            return Ok(false);
+            return Ok(TrimSides::Unclassified);
         };
         let plane_normal = frame.z();
         let mut angles = [0.0; 2];
-        for (owner, angle) in [a, b].into_iter().zip(&mut angles) {
+        let mut into_trims = [Vec3::zeros(); 2];
+        for (i, owner) in [a, b].into_iter().enumerate() {
             let face = self.m.face(owner.id)?;
             let mut uses = face
                 .loops()
@@ -269,7 +277,7 @@ impl<'m, 'c> Build<'m, 'c> {
                 }));
             };
             if uses.next().is_some() {
-                return Ok(false);
+                return Ok(TrimSides::Unclassified);
             }
             let (normal, tangent, axial_pcurve) = match owner.surface {
                 Surface::Plane { frame } => (frame.z(), direction.into_inner(), None),
@@ -279,14 +287,14 @@ impl<'m, 'c> Build<'m, 'c> {
                     self.tick()?;
                     let pcurve = self.m.curve2(coedge.pcurve())?;
                     let Curve2::Line { origin, direction } = pcurve else {
-                        return Ok(false);
+                        return Ok(TrimSides::Unclassified);
                     };
                     if direction.x != 0.0 {
-                        return Ok(false);
+                        return Ok(TrimSides::Unclassified);
                     }
                     let axis = cylinder.z().into_inner();
                     let Some(normal) = owner.surface.normal(origin.x, origin.y) else {
-                        return Ok(false);
+                        return Ok(TrimSides::Unclassified);
                     };
                     (normal, axis * direction.y, Some(pcurve))
                 }
@@ -294,7 +302,7 @@ impl<'m, 'c> Build<'m, 'c> {
                 | Surface::Cone { .. }
                 | Surface::Sphere { .. }
                 | Surface::Torus { .. }
-                | Surface::Nurbs(_) => return Ok(false),
+                | Surface::Nurbs(_) => return Ok(TrimSides::Unclassified),
             };
             let into_trim = normal.cross(&(tangent * coedge.orientation().sign()));
             let signed = plane_normal.dot(&into_trim);
@@ -306,15 +314,104 @@ impl<'m, 'c> Build<'m, 'c> {
                         .into_iter()
                         .any(|point| leaves_toward_plane(point, signed, frame))
                     {
-                        return Ok(false);
+                        return Ok(TrimSides::Unclassified);
                     }
                 }
             }
-            *angle = real::atan2(signed, plane_normal.cross(&into_trim).norm());
+            into_trims[i] = into_trim;
+            angles[i] = signed_angle(plane_normal.into_inner(), into_trim);
         }
-        let [a, b] = angles;
         let threshold = self.precision.angular_tolerance;
-        Ok((a > threshold && b > threshold) || (a < -threshold && b < -threshold))
+        let [first, second] = angles;
+        if !((first > threshold && second > threshold)
+            || (first < -threshold && second < -threshold))
+        {
+            return Ok(TrimSides::Unclassified);
+        }
+        if angles
+            .iter()
+            .all(|angle| angle * other.orientation.sign() < -threshold)
+            && let (Surface::Plane { frame: fa }, Surface::Plane { frame: fb }) =
+                (a.surface, b.surface)
+            && signed_angle(fa.z().into_inner() * a.orientation.sign(), into_trims[1]) < -threshold
+            && signed_angle(fb.z().into_inner() * b.orientation.sign(), into_trims[0]) < -threshold
+        {
+            return Ok(TrimSides::InteriorCorner);
+        }
+        Ok(TrimSides::SameSide)
+    }
+
+    /// The straight corner spans the receiving face. Its two ends are
+    /// already on the boundary and on crossing sections of both incident
+    /// faces. Coincidence of the three planes' line is checked to rounding
+    /// at both ends, independently of the pave's entity tolerance.
+    fn spans_wall(
+        &self,
+        edge: &EdgeInfo<'m>,
+        block: &Block,
+        wall: &FaceInfo<'m>,
+        wall_side: usize,
+        owners: &[(&FaceInfo<'m>, Option<usize>)],
+    ) -> Result<bool, OpError> {
+        let [End::Section(start), End::Section(end)] =
+            [block.start, block.end].map(|end| self.canonical(end))
+        else {
+            return Ok(false);
+        };
+        if start == end {
+            return Ok(false);
+        }
+        let Curve::Line { direction, .. } = edge.curve else {
+            return Ok(false);
+        };
+        self.tick()?;
+        let points = [block.range.lo(), block.range.hi()].map(|t| edge.curve.point(t));
+        for face in std::iter::once(wall).chain(owners.iter().map(|&(face, _)| face)) {
+            let Surface::Plane { frame } = face.surface else {
+                return Ok(false);
+            };
+            if !is_negligible(frame.z().dot(direction), 1.0)
+                || !points.into_iter().all(|point| {
+                    let (distance, scale) = plane_distance(point, frame);
+                    scale.is_finite() && is_negligible(distance, scale)
+                })
+            {
+                return Ok(false);
+            }
+        }
+        let mid = edge.curve.point(block.range.midpoint());
+        let uv = wall
+            .surface
+            .project(mid)
+            .map_err(|err| geometry(err, edge.shape(), wall.shape()))?
+            .uv;
+        if wall.domain.side(uv).0 != Side::Inside
+            || !self.ends_on_boundary(wall_side, wall, [start, end])?
+        {
+            return Ok(false);
+        }
+        let mut joins = [[false; 2]; 2];
+        for section in &self.sections {
+            self.tick()?;
+            let curve = &self.curves[section.curve];
+            let pair = &self.pairs[curve.pair];
+            if !pair.operands.contains(&wall_side)
+                || pair.intersection.curves()[curve.index].kind != MeetKind::Crossing
+            {
+                continue;
+            }
+            for ((owner, _), joined) in owners.iter().zip(&mut joins) {
+                if pair.a == owner.id || pair.b == owner.id {
+                    for (vertex, found) in [start, end].into_iter().zip(joined) {
+                        *found |= section.start == vertex || section.end == vertex;
+                    }
+                }
+            }
+            if joins == [[true; 2]; 2] {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     /// Every piece of every edge of both faces of each `Coincident` pair
@@ -430,7 +527,7 @@ impl<'m, 'c> Build<'m, 'c> {
             if owners.iter().all(|&(_, pi)| pi.is_some_and(touches_along)) {
                 continue;
             }
-            let same_side = self.trims_on_same_side(e, other, &owners)?;
+            let trims = self.trim_sides(e, other, &owners)?;
             for block in self.blocks_of(e) {
                 // A piece along the other face's boundary is that face's
                 // edge, not a curve inside it — a pipe's cap circle on the
@@ -451,9 +548,17 @@ impl<'m, 'c> Build<'m, 'c> {
                     }
                     continue;
                 }
-                // A one-sided edge can still meet the boundary, but it
-                // cannot separate two regions in the interior.
-                if same_side || self.held(&images, e.id, block.index, other.id) {
+                if self.held(&images, e.id, block.index, other.id) {
+                    continue;
+                }
+                let place = match trims {
+                    TrimSides::Unclassified => true,
+                    TrimSides::SameSide => false,
+                    TrimSides::InteriorCorner => {
+                        self.spans_wall(e, &block, other, other_side, &owners)?
+                    }
+                };
+                if !place {
                     continue;
                 }
                 if let Some(image) = self.image(pi, side, e, f, other, &block)? {
@@ -580,12 +685,20 @@ impl<'m, 'c> Build<'m, 'c> {
 /// A ruling may lie in the plane's tolerance band with the trim leaving
 /// toward the plane. Its crossing can be distinct from the ruling.
 fn leaves_toward_plane(point: Point3, signed_direction: f64, plane: &Frame) -> bool {
+    let (distance, scale) = plane_distance(point, plane);
+    !scale.is_finite() || (distance * signed_direction < 0.0 && !is_negligible(distance, scale))
+}
+
+fn plane_distance(point: Point3, plane: &Frame) -> (f64, f64) {
     let normal = plane.z();
     let offset = point - plane.origin();
     let scale = offset.norm()
         + normal
             .abs()
             .dot(&(point.coords.abs() + plane.origin().coords.abs()));
-    let distance = normal.dot(&offset);
-    !scale.is_finite() || (distance * signed_direction < 0.0 && !is_negligible(distance, scale))
+    (normal.dot(&offset), scale)
+}
+
+fn signed_angle(normal: Vec3, into: Vec3) -> f64 {
+    real::atan2(normal.dot(&into), normal.cross(&into).norm())
 }

@@ -356,6 +356,9 @@ corpus_tests! {
     /// The fused cap has no dangling coedge from the two arc walls' ruling.
     boolean_cad_recode_edge_vertex_contact_670 => custom "boolean/cad-recode-edge-vertex-contact-670",
         cad_recode_edge_vertex_contact::covered_ruling;
+    /// A through-cut in a triangular prism leaves two lumps with an edge contact.
+    boolean_cad_recode_edge_vertex_contact_167 => custom "boolean/cad-recode-edge-vertex-contact-167",
+        cad_recode_edge_vertex_contact::planar_corner_cut;
     /// A tangent bore rim is pinched by the flush join of a box and a curved prism.
     boolean_cad_recode_edge_vertex_contact_14 => custom "boolean/cad-recode-edge-vertex-contact-14",
         |name| cad_recode_edge_vertex_contact::same_lump(name, [5.0, 11.0, -2.0]);
@@ -663,10 +666,10 @@ corpus_tests! {
     /// Two new arc-wall crossings lie near the ruling when the cap is just below it.
     #[ignore = "the near-cap crossing arrangement reports TangentContact"]
     regression_cad_recode_edge_vertex_contact_670_near_cap => run "regression/cad-recode-edge-vertex-contact-670-near-cap";
-    /// A cut in a triangular prism leaves two lumps with an edge contact.
-    #[ignore = "the overlap query and cut fail in selection at the plane and tool ruling"]
-    regression_cad_recode_edge_vertex_contact_167 => custom "regression/cad-recode-edge-vertex-contact-167",
-        |name| cad_recode_edge_vertex_contact::separate_lumps(name, 0.45, [[-3.0, 0.0, -2.0], [2.0, 2.0, 2.0]]);
+    /// A nonzero offset leaves material clearance or opens a gap at the tool corner.
+    #[ignore = "the half-tolerance offsets leave selection on the plane and tool ruling"]
+    regression_cad_recode_edge_vertex_contact_167_near_wall => custom "regression/cad-recode-edge-vertex-contact-167-near-wall",
+        cad_recode_edge_vertex_contact::near_planar_corner_cut;
     /// A slanted through-cut leaves two lumps touching on opposite side walls.
     #[ignore = "both boundary rulings are absent from the arrangement and the result has one shell"]
     regression_cad_recode_edge_vertex_contact_565 => custom "regression/cad-recode-edge-vertex-contact-565",

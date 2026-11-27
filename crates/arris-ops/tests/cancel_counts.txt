@@ -26,6 +26,7 @@ boolean/boss-flush: 23
 boolean/boss-flush-band-ends: 23
 boolean/boss-flush-four-into: 22
 boolean/cad-recode-edge-vertex-contact-14: refused
+boolean/cad-recode-edge-vertex-contact-167: 84
 boolean/cad-recode-edge-vertex-contact-337: 54951
 boolean/cad-recode-edge-vertex-contact-384: refused
 boolean/cad-recode-edge-vertex-contact-447: refused
@@ -86,10 +87,10 @@ boolean/frustum-oblique-cut: 3180
 boolean/frustum-slot-cut: 1113
 boolean/frustum-stub-cut-then-fuse: 3390
 boolean/fuse-arc-plate-tangent-inside-cylinder: 53
-boolean/fuse-at-profile-vertex: 70
+boolean/fuse-at-profile-vertex: 76
 boolean/fuse-at-profile-vertex-offset: 73
-boolean/fuse-at-profile-vertex-posed: 123
-boolean/fuse-at-profile-vertex-reversed: 70
+boolean/fuse-at-profile-vertex-posed: 129
+boolean/fuse-at-profile-vertex-reversed: 76
 boolean/fuse-bar-end-bosses-tangent: 113
 boolean/fuse-box-cylinder-tangent-side: 35
 boolean/fuse-cylinder-tangent-inside: 26

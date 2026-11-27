@@ -756,6 +756,44 @@ impl<'m, 'c> Build<'m, 'c> {
         }
     }
 
+    /// Both section vertices pave or end edges of the receiving face.
+    fn ends_on_boundary(
+        &self,
+        side: usize,
+        face: &FaceInfo<'_>,
+        [start, end]: [usize; 2],
+    ) -> Result<bool, OpError> {
+        let mut on_boundary = [false, false];
+        for &edge in face.edges() {
+            self.tick()?;
+            let Some(info) = self.edge_info(side, edge) else {
+                continue;
+            };
+            for (k, vertex) in [start, end].into_iter().enumerate() {
+                on_boundary[k] |= info
+                    .ends
+                    .iter()
+                    .any(|(id, _, _)| self.at_section_vertex(End::Operand(*id), vertex));
+            }
+            for pave in self.paves.get(&edge).into_iter().flatten() {
+                self.tick()?;
+                on_boundary[0] |= pave.vertex == start;
+                on_boundary[1] |= pave.vertex == end;
+            }
+            if on_boundary == [true, true] {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    fn at_section_vertex(&self, end: End, vertex: usize) -> bool {
+        match end {
+            End::Section(k) => k == vertex,
+            End::Operand(id) => self.vertices[vertex].existing.contains(&id),
+        }
+    }
+
     /// `t`, placed in `e`'s range, strictly inside `range` by more than
     /// the edge's tolerance converted to the parameter there.
     fn strictly_inside(e: &EdgeInfo<'m>, range: Interval, t: f64) -> bool {

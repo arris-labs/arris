@@ -1,5 +1,7 @@
 {
-  "description": "A rectangular through-cut splits a triangular prism into two lumps touching along one ruling.",
+  "description": "The rectangular tool's corner lies half a model tolerance to either side of the slanted prism wall.",
+  "params": {"offset": -0.00000005},
+  "variants": {"outboard": {"offset": 0.00000005}},
   "steps": [
     {
       "name": "plate_profile",
@@ -30,14 +32,14 @@
       }
     },
     {"name": "tool", "op": "extrude", "profile": "tool_profile", "direction": [0, 1, 0], "length": 6},
-    {"name": "result", "op": "cut", "target": "plate", "tool": "tool"}
+    {"name": "shifted_tool", "op": "transform", "of": "tool", "translate": [0, 0, "offset"]},
+    {"name": "result", "op": "cut", "target": "plate", "tool": "shifted_tool"}
   ],
   "result": "result",
   "probes": [
     {"label": "lower", "point": [-2, 1, -0.5], "expect": "in"},
     {"label": "upper", "point": [1.5, 1, 1.7], "expect": "in"},
-    {"label": "contact", "point": [0, 1, 1], "expect": "on"},
     {"label": "cut-out", "point": [0.25, 1, 0.85], "expect": "out"}
   ],
-  "analytic": {"occt_odd_euler": "Open CASCADE shares the contact edge and its two vertices between the two solids."}
+  "analytic": {"occt_odd_euler": "Open CASCADE treats both offsets as a shared contact at its confusion precision."}
 }

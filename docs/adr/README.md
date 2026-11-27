@@ -113,3 +113,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0100](0100-period-translates-reach-the-written-trim.md) | A periodic face tests whole-period shifts bounded by its written trim (amends ADR-0004) | accepted |
 | [0101](0101-a-bounded-tangent-ruling-can-separate-cut-lumps.md) | An exact bounded ruling can separate the result of a one-tool cut into touching lumps with separate contact topology (amends ADR-0004, ADR-0088 and ADR-0090) | accepted |
 | [0102](0102-axial-trims-decide-planar-ruling-images.md) | Straight axial trims extend the two-trim test for planar ruling images (extends ADR-0095) | accepted |
+| [0103](0103-a-planar-corner-can-span-a-wall.md) | A bounded convex planar corner can split a wall at a cut contact (amends ADR-0095) | accepted |

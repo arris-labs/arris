@@ -8,6 +8,10 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- A through-cut can separate a prism into touching pieces when the tool's
+  straight corner spans the target wall. Each piece has its own contact
+  edge and vertices. If the material reconnects around the edge, `cut`
+  reports `NonManifold` and names the tool edge.
 - `fuse` can join a plate and an overlapping prism when two circular walls
   meet along a ruling on the plate cap and both walls leave it into the
   plate. The result keeps the portion of the ruling beyond the cap.

@@ -61,18 +61,19 @@ is the execution tier.
 - [x] Step 2 **[3]** — Resolve `670`'s dangling section at its first cause.
   Promote the reduction and compare the original prefix through the public
   operation. Check whether the result also covers the audited `167` case.
-- [ ] Step 3 **[3]** — Resolve `167`'s plane–line `Unsupported` at the deciding
+- [x] Step 3 **[3]** — Resolve `167`'s plane–line `Unsupported` at the deciding
   operation. Promote its reduction and compare its prefix with the fresh
   oracle. Any retained contact refusal needs the audited source entities
   and same-lump evidence.
-- [ ] Step 4 **[3]** — Resolve the lump discrepancy at `565` using the deciding
-  prefix and oracle incidence. Pin the separate-interior or connected result
-  with membership probes and a STEP read-back of its shell partition.
-- [ ] Step 5 **[2]** — Locate `337`'s first measurement divergence. Compare
-  fresh Open CASCADE measures and an independent boundary integral where
-  applicable, using arris-gym's `sketch_boundary.py` from `0fc0547`.
-  Hold the distinguishing geometry to its fixture and retain the frozen
-  oracle values under [ADR-0015](../adr/0015-a-fixture-may-declare-the-oracle-wrong.md).
+- [ ] Step 4 **[3]** — Pin the two lumps `565` now builds under ADR-0103
+  against the deciding prefix and oracle incidence. Promote its reduction,
+  with membership probes and a STEP read-back of the shell partition.
+- [ ] Step 5 **[2]** — Pin `337`'s earlier same-lump refusal with source
+  topology and oracle incidence. Reconcile the historical final-union
+  measurement divergence using fresh Open CASCADE and an independent boundary
+  integral where applicable, using arris-gym's `sketch_boundary.py` from
+  `0fc0547`. Hold the distinguishing geometry to its fixture and retain the
+  frozen oracle values under [ADR-0015](../adr/0015-a-fixture-may-declare-the-oracle-wrong.md).
 - [ ] Step 6 **[3]** — Settle the three vertex refusals (`14`, `384`, `691`)
   and the vertex now named by `447`. Build manifold shells with separate
   identities wherever the material can be partitioned into distinct lumps.
@@ -126,6 +127,13 @@ is the execution tier.
 
 ## Open questions
 
+- *Settled in step 3.* The exact planar corner at `167` spans the target
+  wall and images onto it under [ADR-0103](../adr/0103-a-planar-corner-can-span-a-wall.md).
+  The two surviving sectors belong to separate lumps, with independent
+  edges and vertices. The same rule gives `565` two lumps and makes `337`
+  refuse its audited shared edge, `e101` at `(-6, -22, z)`, in one lump.
+  Steps 4 and 5 pin these dispositions. The later measurement comparison
+  for `337` uses the existing reduced recipe that omits the covered notch.
 - *Settled in step 2.* Both trims at `670`'s dangling coincident image
   leave the cap into the plate. [ADR-0102](../adr/0102-axial-trims-decide-planar-ruling-images.md)
   omits that image. The source ruling survives beyond the plate, and
@@ -138,7 +146,7 @@ is the execution tier.
 - *Settled in step 1.* `565`'s through-cut separates two open interior
   regions. Its two contact rulings have opposite pairs in each oracle
   shell. The checker-approved Arris shell lacks the wall subdivisions.
-- ⚠ OPEN: At `337` the last union is the first measurement divergence
+- ⚠ OPEN: On the pre-step-3 replay of `337`, the last union is the first measurement divergence
   from the frozen CadQuery verdict. Direct Open CASCADE 8.0.1 agrees with
   Arris on the reduction. Step 5 locates the cause and checks it against
   an independent boundary integral.

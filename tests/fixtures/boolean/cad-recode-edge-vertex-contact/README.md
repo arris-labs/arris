@@ -59,7 +59,7 @@ with healing off. All sampled point classes agree for those seven, including
   the detached thin prism with two four-use rulings. The
   [two-arc reduction](../cad-recode-edge-vertex-contact-670/fixture.json)
   drops the thin prism and the remote arcs and reproduced the fault.
-- **167.** The second region, a subtractive rectangle, first fails in
+- **167 baseline.** The second region, a subtractive rectangle, first fails in
   `interference` before its cut. A direct cut reaches the same selection
   error. The extended tool's `e24` lies in the oblique target plane
   `f6` along `(x, z) = (-34, -10)`. The pave records the two in-range
@@ -69,8 +69,8 @@ with healing off. All sampled point classes agree for those seven, including
   section on `f6` to choose a side. The fresh oracle cut leaves two solids
   with distinct interiors, opposite pairs on every edge in each shell,
   and two coedges per shell on the common ruling from `y = -17` to
-  `20`. The [triangle reduction](../../regression/cad-recode-edge-vertex-contact-167/fixture.json)
-  keeps the ruling and fails in both public operations.
+  `20`. The [triangle reduction](../cad-recode-edge-vertex-contact-167/fixture.json)
+  keeps the ruling and reproduced both errors.
 - **565.** The third region cuts a quadrilateral across the entire width
   of the section. Its opposite vertices land at `(x, z) = (-40, 7)` and
   `(40, 10)`, at each level from `y = -32` to `32`. The cut spans
@@ -148,8 +148,48 @@ closed result lumps.
 The [near-cap regression](../../regression/cad-recode-edge-vertex-contact-670-near-cap/fixture.json)
 places the cap half a tolerance below the ruling. The trims head toward
 the cap there, and the baseline `TangentContact` refusal still reproduces.
-Both `interference` and `cut` on the audited `167` prefix still name its
-plane `f6` and tool ruling `e24`.
+
+### Resolved prefix `167`
+
+The two planar trims bound a convex corner inside the target wall. The
+cut paves `e24` at `v0` and `v3`, on the target cap edges `e4` and `e8`.
+Two crossing sections, one from each tool trim, reach each end. The
+coincident pass now places this block on `f6` under
+[ADR-0103](../../../../docs/adr/0103-a-planar-corner-can-span-a-wall.md).
+The overlap query measures `3252.9166666666674`. The cut retains two
+separate lumps. The dump shows `e35` and `e36`, each used in opposite
+directions in one shell, with disjoint endpoint ids `v18, v22` and
+`v19, v23`.
+
+The fresh CadQuery/Open CASCADE oracle agrees on volume `64202.9561958413`,
+area `12364.025915588862`, centroid `(-2.3047492090154575, 1.5, -1.8207466389938598)`
+and bounds `[(-50, -17, -22), (24.440009921303954, 20, 22.072267985820105)]`.
+Its normalized STEP digest remains
+`d0b9f9857208025e30120ed6caca2985d345e58fc93dfc1f3ef6cb5518c01e8f`.
+The Rust cut and the original Python prefix in the pinned sandbox both
+pass Full with zero unchecked pairs. Each of their two analytic STEP
+roots passes Full with healing off and zero unchecked pairs. Both roots
+have 10 vertices, 15 edges, 7 faces, 7 loops and genus 0, as in the
+oracle's per-shell incidence. One root has volume `5587` and contains only
+the left interior witness. The other has volume `58615.9561958413` and
+contains only the right interior witness. The contact probe lies on an
+edge of each root and the exterior probe lies outside both. Open CASCADE
+shares the two contact vertices and edge between its solids. Arris's
+copies account for the global counts of 20 vertices and 30 edges.
+
+The triangle reduction preserves both contact edge copies and all four
+endpoint ids in the tool edge's provenance, including after rigid motion.
+Displacing the tool four tolerances inward leaves one connected lump.
+Moving it four tolerances outward opens a gap between two lumps. The
+[half-tolerance offsets](../../regression/cad-recode-edge-vertex-contact-167-near-wall/fixture.json)
+lie in the coincidence band without an exact corner. Their plane–line
+selection refusal remains a separate regression.
+
+The same planar split gives the audited `565` prefix two lumps with
+volumes `155904` and `122240`. The `337` prefix now reaches the
+`NonManifold` refusal at tool `e101`. Its paves bound the shared ruling
+at `(-6, -22, z)` for `z = -42…15`, where the oracle's four coedges
+belong to the same shell. Steps 4 and 5 hold those cases to their oracles.
 
 ### Contact refusals
 

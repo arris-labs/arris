@@ -7,7 +7,7 @@ use arris_geom::{Curve, MeetKind, Surface};
 use arris_math::{Point3, RELATIVE_ROUNDING, is_negligible, real};
 use arris_topo::{EdgeId, FaceId};
 
-use super::{Along, Block, Build, CutContacts, End};
+use super::{Along, Block, Build, CutContacts};
 use crate::boolean::faces::FaceInfo;
 use crate::boolean::{Pave, SectionCurve};
 use crate::error::OpError;
@@ -153,35 +153,9 @@ impl Build<'_, '_> {
         if start == end {
             return Ok(None);
         }
-        let mut on_plane = [false, false];
-        for &edge in plane.edges() {
-            self.tick()?;
-            let Some(info) = self.edge_info(0, edge) else {
-                continue;
-            };
-            for (k, vertex) in [start, end].into_iter().enumerate() {
-                on_plane[k] |= info
-                    .ends
-                    .iter()
-                    .any(|(id, _, _)| self.at_section_vertex(End::Operand(*id), vertex));
-            }
-            for pave in self.paves.get(&edge).into_iter().flatten() {
-                self.tick()?;
-                on_plane[0] |= pave.vertex == start;
-                on_plane[1] |= pave.vertex == end;
-            }
-            if on_plane == [true, true] {
-                return Ok(Some([start, end]));
-            }
-        }
-        Ok(None)
-    }
-
-    fn at_section_vertex(&self, end: End, vertex: usize) -> bool {
-        match end {
-            End::Section(k) => k == vertex,
-            End::Operand(id) => self.vertices[vertex].existing.contains(&id),
-        }
+        Ok(self
+            .ends_on_boundary(0, plane, [start, end])?
+            .then_some([start, end]))
     }
 
     /// Locate the block of a written seam that is the entire ruling.

@@ -8,7 +8,7 @@ use arris::math::{Isometry, Point3, UnitVec3, Vec2, Vec3, nalgebra::UnitQuaterni
 use arris::ops::boolean::interferences;
 use arris::ops::measure::mass_properties;
 use arris::ops::query::{Interference, interference, tight_bounds};
-use arris::ops::{InputReason, OpError, Reason, fuse, transform};
+use arris::ops::{InputReason, OpError, Reason, cut, fuse, transform};
 use arris::topo::entity::{self, Coedge, Loop, Shell};
 use arris::topo::{Body, EntityId, EntityKind, Model, Orientation, Shape};
 use arris_debug::corpus::{self, CorpusError, Inputs};
@@ -160,6 +160,110 @@ fn translate_cylinder_charts(model: &mut Model, body: Body) -> Body {
             shell.orientation,
         )]));
     Body::new(id, body.orientation)
+}
+
+/// The cut copies the corner ruling and endpoints for each material sector.
+pub(super) fn planar_corner_cut(name: &str) {
+    let dir = fixtures::corpus_root().join(name);
+    corpus::run(&dir, "default").unwrap();
+    separate_lumps(name, 0.45, [[-3.0, 0.0, -2.0], [2.0, 2.0, 2.0]]);
+
+    let inputs = inputs(name);
+    let (plate, tool) = inputs.operands().unwrap();
+    let mut model = inputs.model;
+    let pose = Isometry::new(
+        UnitQuaternion::from_axis_angle(&UnitVec3::new_normalize(Vec3::repeat(1.0)), FRAC_PI_3),
+        Vec3::new(7.0, -4.0, 11.0),
+    );
+    let (posed_plate, _) = transform(&mut model, plate, &pose, &Control::NONE).unwrap();
+    let (posed_tool, _) = transform(&mut model, tool, &pose, &Control::NONE).unwrap();
+    for (plate, tool, pose) in [
+        (plate, tool, Isometry::identity()),
+        (posed_plate, posed_tool, pose),
+    ] {
+        full(&model, plate);
+        full(&model, tool);
+        let pave = interferences(&model, plate, tool, &Control::NONE).unwrap();
+        let [image] = pave.images.as_slice() else {
+            panic!("expected one corner image:\n{pave}");
+        };
+        let (body, provenance) = cut(&mut model, plate, tool, &Control::NONE).unwrap();
+        assert_eq!(full(&model, body).euler().unwrap().genus, 0);
+        let source = Shape::new(image.edge, Orientation::Forward);
+        let generated = provenance.generated_from(source);
+        let copies: Vec<_> = generated
+            .iter()
+            .filter(|copy| copy.id.kind() == EntityKind::Edge)
+            .collect();
+        assert_eq!(copies.len(), 2);
+        assert_ne!(copies[0].id, copies[1].id);
+        assert_eq!(lumps(&model, body).unwrap().len(), 2);
+        let mut vertices = Vec::new();
+        for copy in copies {
+            let EntityId::Edge(id) = copy.id else {
+                panic!("expected a copied edge, got {copy:?}");
+            };
+            let edge = model.edge(id).unwrap();
+            let ends = [edge.start(), edge.end()];
+            for (vertex, y) in ends.into_iter().zip([0.0, 2.0]) {
+                assert!(generated.contains(&Shape::new(vertex, Orientation::Forward)));
+                let vertex = model.vertex(vertex).unwrap();
+                assert!(
+                    (vertex.point() - pose.apply(Point3::new(0.0, y, 1.0))).norm()
+                        <= vertex.tolerance()
+                );
+            }
+            vertices.extend(ends);
+        }
+        vertices.sort_unstable();
+        vertices.dedup();
+        assert_eq!(vertices.len(), 4);
+    }
+
+    // A displacement inside the coincidence band does not certify an
+    // exact contact. Beyond the band, classify the clearance and opening.
+    let tolerance = model.precision().default_tolerance;
+    for (offset, expected_lumps) in [(-4.0, Some(1)), (-0.5, None), (0.5, None), (4.0, Some(2))] {
+        let shift = Isometry::from_translation(Vec3::z() * (offset * tolerance));
+        let (moved, _) = transform(&mut model, tool, &shift, &Control::NONE).unwrap();
+        full(&model, moved);
+        let pave = interferences(&model, plate, moved, &Control::NONE).unwrap();
+        assert_eq!(!pave.coincident.is_empty(), expected_lumps.is_none());
+        assert!(pave.images.is_empty(), "offset {offset}: {pave}");
+        if let Some(count) = expected_lumps {
+            let (body, _) = cut(&mut model, plate, moved, &Control::NONE).unwrap();
+            let report = full(&model, body);
+            assert_eq!(report.euler().unwrap().genus, 0);
+            assert_eq!(lumps(&model, body).unwrap().len(), count, "offset {offset}");
+        }
+    }
+}
+
+/// The nonzero clearance connects the material on the inboard side. The
+/// outboard gap separates it. Open CASCADE coalesces both offsets at its
+/// confusion precision, so its measures are compared independently.
+pub(super) fn near_planar_corner_cut(name: &str) {
+    let dir = fixtures::corpus_root().join(name);
+    let fixture = fixtures::load(&dir).unwrap();
+    for (variant, count) in [("default", 1), ("outboard", 2)] {
+        let inputs = corpus::inputs(&dir, variant).unwrap();
+        let (plate, tool) = inputs.operands().unwrap();
+        full(&inputs.model, plate);
+        full(&inputs.model, tool);
+        let mut model = inputs.model.clone();
+        let result = inputs.run_result(&mut model, &Control::NONE).unwrap();
+        let body = result.body;
+        assert_eq!(full(&model, body).euler().unwrap().genus, 0);
+        assert_eq!(lumps(&model, body).unwrap().len(), count);
+        let expected = &fixture.expected.results[variant];
+        let properties = mass_properties(&model, body, &Control::NONE).unwrap();
+        let volume = expected.volume.unwrap();
+        let area = expected.area.unwrap();
+        assert!(
+            (properties.volume - volume).abs() <= volume * fixture.recipe.tolerances.volume_rel
+        );
+        assert!((properties.area - area).abs() <= area * fixture.recipe.tolerances.area_rel);
+    }
 }
 
 /// The refusal names source topology at the audited contact.

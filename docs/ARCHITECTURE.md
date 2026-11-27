@@ -641,8 +641,15 @@ when both incident trims leave that plane strictly on the same side
 (ADR-0095 and ADR-0102). The directions come from the coedges on
 planes and on circular cylinders with straight axial pcurves. At both ends
 of a cylindrical ruling, the spatial edge and its pcurve image must be in
-the plane to rounding or on the side the trim enters. A piece running
-along the face's own boundary, a pipe's cap
+the plane to rounding or on the side the trim enters. An inward convex
+planar corner can still divide a target wall when an exact straight edge
+block spans its interior. Both ends must pave or end the wall's boundary
+edges and join the crossing sections of both faces of the corner
+([ADR-0103](adr/0103-a-planar-corner-can-span-a-wall.md)). The pave places the
+source block as an image. After a cut, the usual material-sector pairing
+copies the edge and endpoints per shell of distinct lumps, or returns
+`NonManifold` naming the source edge if the sectors reconnect in one lump.
+A piece running along the face's own boundary, a pipe's cap
 circle on the bend it joins, keeps the common block held by the
 coincident caps. A section vertex nothing ends at — two traced
 branches crossing on the faces' boundary and leaving both — paves no
@@ -1649,6 +1656,10 @@ involved, so the message a consumer shows — or the agent reads — says
 | `Rejected` | `build` refuses the consumer's topology as a solid: `Builder::finish` refused it (`Rejection::Builder`), a slot is an entity `assemble` kept from another body (`Rejection::Kept`), or the finished body fails the checker at `Full`, in every build profile (`Rejection::Checker`). The input's fault, never `Internal` | a `Rejection` — the `BuildError`, the `BuildSlot` or the `Report` |
 | `Interrupted` | the consumer's `Control` stopped the operation: its poll answered true (`Stop::Poll`) or its budget of steps ran out (`Stop::Budget`), ADR-0030 | the `Interrupted` value: the cause and the steps taken |
 | `Internal` | a kernel bug the operation caught: the checker rejected its own output, the builder refused a step of its fixed sequence, a frame could not be placed from inputs it had validated, a point it had to classify could not be, a geometry query failed on validated input for a reason other than a missing closed form, a section edge crossed a seam the seam's own hit should have paved, a piece of a coincident face pair's edge matched no piece of the edge it lies along, the (u, v) arrangement of a face was not the subdivision the pave model promised (`SplitFault`: a dangling section edge, a cycle not turning once, a hole inside no piece, a piece with no interior point, a pave at an edge's end), the shells a boolean kept did not nest into lumps, an operation's own fixed sequence broke an invariant it should have kept — an internal lookup by index or key, never a model id, found nothing (`Fault::Invariant { what }`), a sweep's own later step needed an entity its earlier step did not make for a segment (`Fault::Unmade { segment }`), a surface had no normal at a point on a face an operation needed one at, every partial derivative degenerate where the checker's own tolerances should have ruled that out (`Fault::NoNormal { face }`), or a profile edge's curve was not one of the kinds `Profile::edges` makes (`Fault::ProfileCurve(GeomError)`) | a `Fault` — the `Report`, the `BuildError`, the `FrameError`, the `ClassifyError`, the `GeomError`, the two faces of the seam crossing, the edge and face of the unmatched common block, the `SplitFault` naming the face, the `LumpError`, or one of the four bookkeeping variants above |
+
+A planar corner imaged across a wall by ADR-0103 can put four retained
+coedges on a source edge. `NonManifold` names that tool edge when the
+paired material sectors belong to one lump.
 
 The STEP reader's failures are its own and never an `OpError`: a file
 that is not Part 21 is `ReadError::Parse(Part21Error)`, naming the line,

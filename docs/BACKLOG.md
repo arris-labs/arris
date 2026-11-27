@@ -355,6 +355,17 @@ above when it wants a fix; the block moves or is deleted then.
   Resolve the nearby crossing blocks independently of the one-sided
   ruling image rule in [ADR-0102](adr/0102-axial-trims-decide-planar-ruling-images.md).
 
+### near-wall-planar-corner-refuses-cut
+
+- A rectangular through-cut whose corner is displaced half a model
+  tolerance from a slanted prism wall still reports plane–line
+  `Unsupported`. At four tolerances the inward offset leaves connected
+  material and the outward offset separates it. Open CASCADE 8.0.1
+  treats both half-tolerance offsets as a shared edge contact.
+- State: [ignored reduction](../tests/fixtures/regression/cad-recode-edge-vertex-contact-167-near-wall/fixture.json).
+  Resolve the offset crossings in the coincidence band independently of
+  the exact planar split in [ADR-0103](adr/0103-a-planar-corner-can-span-a-wall.md).
+
 ### cad-recode-one-coedge-builder-faults
 
 - What: Four of the eleven programs grouped by a one-coedge edge on
