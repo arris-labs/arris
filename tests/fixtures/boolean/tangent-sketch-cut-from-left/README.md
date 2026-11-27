@@ -20,6 +20,34 @@ plate side `+f5` and the bore wall `+f8`. The wheel was built from
 `af306aec7d43acdc9b7dc276b6598f4149152996` (Arris `0.13.0.dev0`,
 SHA-256 `d8f478bd159d635d696f6472fd9716a641eee730dbaf862bf9fa5af279bfec90`).
 
+## Flush-cap reduction and signed offsets
+
+The [boolean fixture](fixture.json) cuts a 10 × 8 × 5 plate through its
+flush caps with a radius-2 cylinder centered at `(-3, 0)`.
+[Open CASCADE 8.0.1.0.0](expected.json) reproduces the nine faces and
+four-use ruling. Counting edge occurrences on each face wire gives
+19 edges with two opposite uses and one with four uses. On the ruling
+at `(-5, 0, z)`, each surface kind has one forward and one reversed
+use, with the plane normal along `−X` and the bore wall normal along
+`+X`. The two material sectors join at every interior height. In the
+sketch section, follow `(-4.9, -1)` to `(-4.9, -3)`, then
+`(0, -3)`, `(0, 3)`, `(-4.9, 3)` and `(-4.9, 1)`.
+The entire path stays in the plate interior and outside the bore.
+The Rust public cut names the source plate side and bore wall in
+`TangentContact` in the original pose, in an oblique pose, and with
+the tool seam placed on the ruling. Native bytes agree before and
+after refusal and after budget interruption.
+
+The [signed offsets](../tangent-sketch-cut-from-left-offsets/fixture.json)
+move the center by 0.25 in either direction. Open CASCADE reports
+one shell and opposite coedge orientations on every edge. The inboard
+cut has genus one and 15 edges. The outboard cut has genus zero and
+21 edges. Both retain the plate's tight bounds, and the probe at
+`(-4.9, 0, 2.5)` is inside the inboard cut and outside the outboard
+cut. Rust and Python check both results at Full and read their analytic
+STEP with healing off. The signed cases have independent
+[oracle measures and probes](../tangent-sketch-cut-from-left-offsets/expected.json).
+
 ## CAD-Recode prefix audit
 
 The [selection replay](../../../../docs/ROADMAP.md#left-edge-cut-selection-2026-11-27)

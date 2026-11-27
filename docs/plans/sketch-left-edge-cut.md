@@ -75,7 +75,7 @@ is the execution tier.
   per shell. Check the public cut and each original prefix against the
   audited incidence and measures. Run the contact controls after each
   geometry change in steps 2–6.
-- [ ] Step 7 **[2]** — Pin stem `11`'s left-edge reduction and signed offsets
+- [x] Step 7 **[2]** — Pin stem `11`'s left-edge reduction and signed offsets
   in the boolean corpus. Assert source faces via `cut`, including a rigid
   pose, equivalent cylinder charts and rollback on refusal and interruption.
   Cover the same named refusal and both successful offsets through the

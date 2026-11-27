@@ -1,0 +1,15 @@
+{
+  "description": "A 10 by 8 by 5 plate with a radius-2 through-cut centered at (-3, 0), both tool caps flush. The cylinder touches the left side along (-5, 0, z). The ruling would have four uses in one lump, so the cut refuses with TangentContact.",
+  "steps": [
+    {"name": "plate", "op": "box", "min": [-5, -4, 0], "max": [5, 4, 5]},
+    {"name": "bore", "op": "cylinder", "base": [-3, 0, 0], "axis": [0, 0, 1], "radius": 2, "height": 5},
+    {"name": "result", "op": "cut", "target": "plate", "tool": "bore"}
+  ],
+  "result": "result",
+  "probes": [],
+  "analytic": {
+    "expect_error": "tangent-contact",
+    "volume": "400 - 20 * pi",
+    "area": "340 + 12 * pi"
+  }
+}

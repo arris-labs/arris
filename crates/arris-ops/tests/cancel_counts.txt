@@ -185,6 +185,8 @@ boolean/tangent-outside-cut-band-ends: 29
 boolean/tangent-seam-on-face-cut: 25
 boolean/tangent-sketch-cut-from-bottom: refused
 boolean/tangent-sketch-cut-from-bottom-offsets: 28
+boolean/tangent-sketch-cut-from-left: refused
+boolean/tangent-sketch-cut-from-left-offsets: 28
 boolean/tee-fuse: 3008
 boolean/tee-unequal-common: 18822
 boolean/tee-unequal-cut: 18822

@@ -1,0 +1,19 @@
+{
+  "description": "Move the flush bore in tangent-sketch-cut-from-left by +0.25 for an enclosed hole with a strip of material at the left wall, or by -0.25 for an open notch. Each cut leaves one lump. The through-hole has genus one and the open notch has genus zero.",
+  "params": {"dx": 0.25},
+  "variants": {
+    "outboard": {"dx": -0.25}
+  },
+  "steps": [
+    {"name": "plate", "op": "box", "min": [-5, -4, 0], "max": [5, 4, 5]},
+    {"name": "bore", "op": "cylinder", "base": ["-3 + dx", 0, 0], "axis": [0, 0, 1], "radius": 2, "height": 5},
+    {"name": "result", "op": "cut", "target": "plate", "tool": "bore"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "left_strip", "point": [-4.9, 0, 2.5]},
+    {"label": "bore", "point": [-3, 0, 2.5], "expect": "out"},
+    {"label": "plate", "point": [0.5, 0, 2.5], "expect": "in"},
+    {"label": "left_side_away_from_bore", "point": [-5, 3, 2.5], "expect": "on"}
+  ]
+}

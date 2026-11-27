@@ -173,8 +173,8 @@ fn bounds_and_step(fixture: &fixtures::Fixture, chain: &corpus::Chain, bounds: [
         assert!((actual.max[axis] - max).abs() <= tolerance);
     }
     let text = step::write(&chain.model, &[result]).unwrap();
-    let expected = &fixture.expected.results["default"];
-    corpus::read_back_stage(fixture, "default", &text, expected).unwrap();
+    let expected = &fixture.expected.results[&chain.variant];
+    corpus::read_back_stage(fixture, &chain.variant, &text, expected).unwrap();
     let mut imported = Model::default();
     let options = step::ReadOptions {
         heal: step::Heal::Off,
@@ -204,6 +204,29 @@ fn bounds_and_step(fixture: &fixtures::Fixture, chain: &corpus::Chain, bounds: [
         Some(counts),
         check(&chain.model, result, Level::Full).euler()
     );
+}
+
+/// Both signed offsets match their own oracle. The surviving left strip
+/// distinguishes the one-lump through-hole from the one-lump open notch.
+#[test]
+fn boolean_sketch_left_edge_cut_signed_offsets() {
+    let dir = fixtures::corpus_root().join("boolean/tangent-sketch-cut-from-left-offsets");
+    let fixture = fixtures::load(&dir).unwrap();
+    let bounds = [[-5.0, -4.0, 0.0], [5.0, 4.0, 5.0]];
+    for (variant, genus) in [("default", 1), ("outboard", 0)] {
+        corpus::run(&dir, variant).unwrap();
+        let chain = corpus::chain(&dir, variant).unwrap();
+        let body = chain.result().unwrap();
+        for operand in [chain.steps["plate"].body, chain.steps["bore"].body] {
+            let report = check(&chain.model, operand, Level::Full);
+            assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+        }
+        assert_eq!(lumps(&chain.model, body).unwrap().len(), 1);
+        let report = check(&chain.model, body, Level::Full);
+        assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+        assert_eq!(report.euler().unwrap().genus, genus);
+        bounds_and_step(&fixture, &chain, bounds);
+    }
 }
 
 #[test]

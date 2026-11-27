@@ -3,7 +3,8 @@ that build, each held to its closed form, its probes and the checker at
 `full`, and the four refused by name. Each is its fixture's recipe
 (`tests/fixtures/boolean/` and `blend/`, read for the programs and closed
 forms in `fixture.json`) run on the raw binding. The two touching-lump
-fuses use the build layer."""
+fuses use the build layer. C13's flush left-edge bore and both signed
+offsets also exercise the raw binding."""
 
 import math
 
@@ -168,6 +169,98 @@ def test_a_bore_cut_by_a_column_tangent_to_it_cuts_to_its_closed_form():
             ("in the hole's corner", (0.45, 0.45, 0), "out"),
         ],
     )
+
+
+def left_edge_cut_operands(dx):
+    model = arris.Model()
+    plate, _ = model.primitive_box((-5, -4, 0), (5, 4, 5))
+    bore, _ = model.primitive_cylinder((-3 + dx, 0, 0), (0, 0, 1), 2, 5)
+    for body in (plate, bore):
+        report = model.check(body, "full")
+        assert report.ok, report.violations
+        assert not report.unchecked
+    return model, plate, bore
+
+
+def test_a_flush_bore_tangent_to_the_left_side_refuses_with_its_source_faces():
+    model, plate, bore = left_edge_cut_operands(0)
+    [side] = [
+        face for face in model.faces(plate) if model.surface(face).normal == (-1, 0, 0)
+    ]
+    [wall] = [face for face in model.faces(bore) if model.surface(face).kind == "cylinder"]
+    before = model.to_native()
+    with pytest.raises(arris.OpDegenerateError) as raised:
+        model.cut(plate, bore)
+    assert raised.value.reason == (
+        "two faces of one lump of the result meet at a tangent contact"
+    )
+    assert raised.value.entities == [side, wall]
+    assert model.to_native() == before
+
+
+@pytest.mark.parametrize(
+    "dx, volume, area, centroid_x, genus, counts, strip",
+    [
+        (
+            0.25, 337.168146928204, 377.699111843078, 0.512467139976,
+            1, (10, 15, 7, 9, 1), "in",
+        ),
+        (
+            -0.25, 338.803206064058, 358.563466926217, 0.578104954578,
+            0, (14, 21, 9, 9, 1), "out",
+        ),
+    ],
+    ids=["clearance", "opening"],
+)
+def test_a_flush_bore_offset_from_the_left_side_matches_its_oracle(
+    dx, volume, area, centroid_x, genus, counts, strip
+):
+    """The signed controls in `tangent-sketch-cut-from-left-offsets`."""
+    model, plate, bore = left_edge_cut_operands(dx)
+    body, provenance = model.cut(plate, bore)
+    [tool_wall] = [
+        face for face in model.faces(bore) if model.surface(face).kind == "cylinder"
+    ]
+    bore_walls = [
+        face for face in model.faces(body) if model.surface(face).kind == "cylinder"
+    ]
+    assert bore_walls
+    assert all(wall.reversed for wall in bore_walls)
+    # Provenance records the face itself. The body uses it in reverse for the bore.
+    assert {(face.index, face.generation) for face in bore_walls} == {
+        (face.index, face.generation)
+        for face in provenance.generated_from(tool_wall)
+        if isinstance(face, arris.Face)
+    }
+
+    read_model = arris.Model()
+    [solid] = read_model.read_step(model.write_step([body]), heal=False).solids
+    assert solid.ok, solid.refusal
+    assert solid.body is not None
+    probes = [
+        ("left strip", (-4.9, 0, 2.5), strip),
+        ("bore", (-3, 0, 2.5), "out"),
+        ("plate", (0.5, 0, 2.5), "in"),
+        ("side away from the bore", (-5, 3, 2.5), "on"),
+    ]
+    for checked_model, checked_body in ((model, body), (read_model, solid.body)):
+        hold(
+            checked_model,
+            checked_body,
+            volume=volume,
+            area=area,
+            centroid=(centroid_x, 0, 2.5),
+            genus=genus,
+            counts=counts,
+            probes=probes,
+        )
+        kinds = {
+            checked_model.surface(face).kind for face in checked_model.faces(checked_body)
+        }
+        assert kinds == {"plane", "cylinder"}
+        lo, hi = checked_model.tight_bounds(checked_body)
+        assert lo == pytest.approx((-5, -4, 0), abs=CENTROID_ABS, rel=0)
+        assert hi == pytest.approx((5, 4, 5), abs=CENTROID_ABS, rel=0)
 
 
 def test_an_end_disc_tangent_to_a_wall_fuses_to_its_closed_form():
