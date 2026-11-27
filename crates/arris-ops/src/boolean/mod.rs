@@ -345,13 +345,13 @@ pub struct SharedSection {
 /// is a contact; on a closed curve the last block wraps round to the
 /// first pave, and a closed curve with none is one block of a whole
 /// period. A third operand's boundary can add paves for selection.
-/// A contact contributes no section edge. The boolean applies the
-/// curvature rule at the midpoint to decide whether each face piece
-/// there would survive. When both
-/// would, the two result faces touch along the curve: touching lumps
-/// where they lie in different lumps (ADR-0088), and where they lie in
-/// one it refuses with [`crate::BooleanReason::TangentContact`] — the slit
-/// no manifold lump can carry (ADR-0004).
+/// The public decomposition records the contact separately from its
+/// crossing sections. In a one-tool cut an exact bounded ruling can
+/// also split the two contacted walls. The boolean applies the curvature
+/// rule at the midpoint to decide whether each face piece there would
+/// survive. If both survive, their contact can lie between two lumps
+/// (ADR-0088). A contact that stays in one lump gives
+/// [`crate::BooleanReason::TangentContact`] (ADR-0004).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Contact {
     /// The pair, an index into [`Interferences::pairs`].
@@ -684,14 +684,19 @@ pub fn interferences_many(
 /// (`docs/ARCHITECTURE.md` §Operations, the selection table). A face
 /// of the target tangent to a face of the tool along a curve — a plane
 /// and a cylinder, or two parallel cylinders, touching along a ruling, a
-/// sphere and a cylinder along a circle — is the other named case: the
-/// curve is no section edge and splits nothing, a piece whose interior
-/// point lies on it is classified by the curvature rule (it lies inside
-/// the other operand exactly when its surface's normal curvature across
+/// sphere and a cylinder along a circle — is the other named case. A
+/// piece whose interior point lies on such a curve is classified by
+/// the curvature rule. It lies inside the other operand exactly when
+/// its surface's normal curvature across
 /// the curve, signed against the other face's outward
-/// normal, is below the other surface's). A tool touching from outside
+/// normal, is below the other surface's. A tool touching from outside
 /// along such a curve or at an isolated point, such as a ball at an
 /// end disc, leaves the target whole.
+/// An outward circular tool wall exactly tangent to a plane of the
+/// target can split both walls along a ruling bounded by crossing
+/// sections. The cut builds when the ruling's two material sectors
+/// belong to separate lumps and reports `TangentContact` when they
+/// belong to one lump.
 /// When separate result lumps meet at a shared edge or vertex, each
 /// shell gets its own copy of that topology (ADR-0090).
 ///
@@ -709,7 +714,7 @@ pub fn interferences_many(
 /// when a shared edge or vertex, including copies inherited from an
 /// operand, would leave one lump touching itself, or a shell would gain
 /// coincident vertices, [`crate::BooleanReason::TangentContact`] when two faces of
-/// one lump retain a curve contact interior to both or an isolated
+/// one lump retain a curve contact or an isolated
 /// contact away from shared topology (a cavity tangent to a wall), or
 /// a section edge is tangent to a loop edge at a vertex (ADR-0088,
 /// ADR-0089);
@@ -754,14 +759,17 @@ pub fn cut(
 /// boolean difference of a solid and several, whose faces lie on planes
 /// and cylinders (ADR-0050).
 ///
-/// Guarantees. [`cut`]'s, for each tool: the result is the solid the
-/// chain of two-operand cuts gives — the same volume, area and counts —
+/// Guarantees. For transverse and flush intersections the result has
+/// the volume, area and counts of a chain of two-operand cuts,
 /// but made by one General Fuse (ADR-0004) over the target and every
 /// tool, so every section vertex is made once and shared, every face is
 /// split once by every section on it, and each piece is classified
 /// against every other operand whose box holds a point of it and kept by
 /// the selection table: a piece of the target outside every tool, a piece
 /// of a tool inside the target and outside every other tool, reversed.
+/// The exact tangent-ruling subdivision described by [`cut`] applies
+/// to a one-tool cut. With several tools, tangent contact uses the
+/// surviving-face rule.
 /// Every entity of the target no tool touched keeps its id. The
 /// provenance is one record naming each tool: the result's body is
 /// `Modified` from the target's; every entity of every tool is `Deleted`
@@ -905,9 +913,14 @@ fn many(
     m.transaction(|m| {
         let apart = shared::apart(m, operands, control)?;
         let mut meter = Meter::new(control);
-        let made = pave::build(m, &apart.operands, &mut meter)
-            .and_then(|i| result::boolean(m, &i, op, &mut meter))
-            .and_then(|(body, made)| Ok((body, apart.restore(m, body, made)?)));
+        let made = if op == result::Op::Cut && apart.operands.len() == 2 {
+            pave::build_cut(m, &apart.operands, &mut meter)
+                .and_then(|(i, contacts)| result::cut(m, &i, &contacts, &mut meter))
+        } else {
+            pave::build(m, &apart.operands, &mut meter)
+                .and_then(|i| result::boolean(m, &i, op, &mut meter))
+        }
+        .and_then(|(body, made)| Ok((body, apart.restore(m, body, made)?)));
         let (body, made) = made.map_err(|e| apart.error(e))?;
         apart.discard(m, body, operands)?;
         Ok((body, made))

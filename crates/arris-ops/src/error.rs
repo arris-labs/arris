@@ -314,8 +314,10 @@ pub enum BooleanReason {
     /// cavity tangent to an outer wall or a join that leaves an operand's
     /// contact exposed. Also used when a section curve
     /// is tangent to a loop edge at a vertex, or the surviving pieces
-    /// of a curve contact cannot be separated by lump. Contacts between
-    /// distinct lumps can build (ADR-0088, ADR-0089).
+    /// of a curve contact cannot be separated by lump. This includes a
+    /// bounded tangent ruling whose two material sectors reconnect in
+    /// one cut lump. Contacts between distinct lumps can build
+    /// (ADR-0088, ADR-0089, ADR-0101).
     TangentContact,
     /// A section curve passes a face's singular point — a cone's apex, a
     /// sphere's pole — without running through it, nearer than the face's

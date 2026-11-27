@@ -68,7 +68,7 @@ is the execution tier.
 - [x] Step 5 **[3]** — Resolve `637` and promote its regression using the same
   public-operation and prefix checks. Retarget the audit links in steps 2–5
   as the fixtures move.
-- [ ] Step 6 **[3]** — Build the two touching lumps reached by each of
+- [x] Step 6 **[3]** — Build the two touching lumps reached by each of
   `87`, `205` and `645`, using their distinct material sectors and
   bounded tangent rulings. Keep the same-lump refusals. Give each build
   an oracle-backed fixture and keep contact edges and vertices separate
@@ -142,3 +142,12 @@ is the execution tier.
   their separate interiors because the classifier correction leaves
   their refusals intact. The audit gives both rulings and the separator
   through each bore.
+
+## Settled by step 6
+
+- [ADR-0101](../adr/0101-a-bounded-tangent-ruling-can-separate-cut-lumps.md)
+  splits an exact, bounded plane–cylinder contact in a one-tool cut.
+  Pair the two surviving coedges on each tangent ray. Ordinary shell
+  connectivity separates the two sectors for `87`, `205` and `645`.
+  Each shell keeps its own contact topology, with the same-lump case
+  retaining the source-face refusal.

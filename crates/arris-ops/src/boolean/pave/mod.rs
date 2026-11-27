@@ -24,10 +24,15 @@ use super::{
     SectionCrossing, SectionCurve, SectionEdge, SectionVertex, TriplePoint, VertexSource,
 };
 use crate::error::OpError;
+use crate::rebuild::ERef;
 
 mod coincident;
+mod cut;
 mod hits;
 mod sections;
+
+/// Each certified tangent split, by edge reference and contact index.
+pub(super) type CutContacts = BTreeMap<ERef, usize>;
 
 /// A section vertex while hits are still being merged into it.
 struct VertexBuild {
@@ -234,6 +239,24 @@ pub(super) fn build<'c>(
     operands: &[Body],
     meter: &mut Meter<'c>,
 ) -> Result<Interferences, OpError> {
+    Ok(decompose(m, operands, meter, false)?.0)
+}
+
+/// Decompose a one-tool cut including the bounded tangent ruling splits.
+pub(super) fn build_cut(
+    m: &Model,
+    operands: &[Body],
+    meter: &mut Meter<'_>,
+) -> Result<(Interferences, CutContacts), OpError> {
+    decompose(m, operands, meter, operands.len() == 2)
+}
+
+fn decompose<'c>(
+    m: &Model,
+    operands: &[Body],
+    meter: &mut Meter<'c>,
+    split_contacts: bool,
+) -> Result<(Interferences, CutContacts), OpError> {
     let faces = operands
         .iter()
         .map(|&b| FaceInfo::of_body(m, b))
@@ -262,23 +285,26 @@ pub(super) fn build<'c>(
     }
     if operands.len() < 2 {
         // Nothing to decompose: an operand against none.
-        return Ok(Interferences {
-            operands: operands.to_vec(),
-            bounds: operand_bounds(&faces),
-            pairs: Vec::new(),
-            hits: Vec::new(),
-            section_crossings: Vec::new(),
-            triple_points: Vec::new(),
-            vertices: Vec::new(),
-            paves: BTreeMap::new(),
-            curves: Vec::new(),
-            sections: Vec::new(),
-            contacts: Vec::new(),
-            coincident: Vec::new(),
-            crossings: Vec::new(),
-            images: Vec::new(),
-            blocks: Vec::new(),
-        });
+        return Ok((
+            Interferences {
+                operands: operands.to_vec(),
+                bounds: operand_bounds(&faces),
+                pairs: Vec::new(),
+                hits: Vec::new(),
+                section_crossings: Vec::new(),
+                triple_points: Vec::new(),
+                vertices: Vec::new(),
+                paves: BTreeMap::new(),
+                curves: Vec::new(),
+                sections: Vec::new(),
+                contacts: Vec::new(),
+                coincident: Vec::new(),
+                crossings: Vec::new(),
+                images: Vec::new(),
+                blocks: Vec::new(),
+            },
+            CutContacts::new(),
+        ));
     }
     let mut build = Build {
         m,
@@ -322,9 +348,14 @@ pub(super) fn build<'c>(
     build.pave_coincident_edges();
     build.pave_singular_edges()?;
     build.contacts()?;
+    let cut_contacts = if split_contacts {
+        build.split_cut_contacts()?
+    } else {
+        CutContacts::new()
+    };
     build.coincident()?;
     *meter = build.meter.lock().map_or_else(|e| *e.into_inner(), |g| *g);
-    Ok(build.finish())
+    Ok((build.finish(), cut_contacts))
 }
 
 /// The region every face pair of two operands is intersected in: the

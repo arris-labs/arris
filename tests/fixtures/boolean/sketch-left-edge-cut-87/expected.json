@@ -1,0 +1,98 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "259931770fed97c813405274deead6d12adbb57025479b4062a55a5b1953a53c",
+  "results": {
+    "default": {
+      "area": 1275.0442269800037,
+      "centroid": [
+        29.999999999999986,
+        -22.35208334713205,
+        17.253472245220085
+      ],
+      "counts": {
+        "edges": 25,
+        "faces": 13,
+        "loops": 13,
+        "shells": 2,
+        "solids": 2,
+        "vertices": 14
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 1,
+      "inertia": [
+        [
+          7397.029367509182,
+          5.820766091346741e-10,
+          -5.820766091346741e-10
+        ],
+        [
+          5.820766091346741e-10,
+          174733.9094459233,
+          -517.7082850377192
+        ],
+        [
+          -5.820766091346741e-10,
+          -517.7082850377192,
+          172486.1316166299
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 25,
+        "faces": 13,
+        "loops": 13,
+        "shells": 2,
+        "solids": 2,
+        "vertices": 14
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "corner lump",
+          "point": [
+            30.0,
+            -24.8,
+            20.8
+          ]
+        },
+        {
+          "class": "in",
+          "label": "main lump",
+          "point": [
+            30.0,
+            -22.0,
+            16.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "bore",
+          "point": [
+            30.0,
+            -24.0,
+            20.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "side contact",
+          "point": [
+            30.0,
+            -25.0,
+            20.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "top contact",
+          "point": [
+            30.0,
+            -24.0,
+            21.0
+          ]
+        }
+      ],
+      "volume": 1274.3362938564082
+    }
+  }
+}

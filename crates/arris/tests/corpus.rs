@@ -94,6 +94,9 @@ macro_rules! corpus_tests {
     (@call left_edge_cut $dir:literal, $volume:expr, $bounds:expr) => {
         sketch_left_edge_cut::run($dir, $volume, $bounds)
     };
+    (@call tangent_lumps $dir:literal, $rulings:expr, $bounds:expr, $seam:expr) => {
+        sketch_left_edge_cut::tangent_lumps($dir, $rulings, $bounds, $seam)
+    };
     (@call run $dir:literal) => { run($dir) };
     (@call part $dir:literal) => { run_part($dir) };
     (@call query $dir:literal) => { run_query($dir) };
@@ -481,6 +484,18 @@ corpus_tests! {
     /// A two-arc through-cut with the tool inside both cap outlines.
     boolean_sketch_left_edge_cut_637 => left_edge_cut "boolean/sketch-left-edge-cut-637",
         112491.06193096496, [[-50.0, -40.0, -41.0], [50.0, 40.0, 41.0]];
+    /// Two adjacent plate walls meeting the tool at its corner cut.
+    boolean_sketch_left_edge_cut_87 => tangent_lumps "boolean/sketch-left-edge-cut-87",
+        [[[10.0, -25.0, 20.0], [50.0, -25.0, 20.0]], [[10.0, -24.0, 21.0], [50.0, -24.0, 21.0]]],
+        [[10.0, -25.0, 14.0], [50.0, -20.0, 21.0]], None;
+    /// Two opposite plate walls meeting the tool, one along its seam.
+    boolean_sketch_left_edge_cut_205 => tangent_lumps "boolean/sketch-left-edge-cut-205",
+        [[[-29.0, 46.0, -9.0], [-3.0, 46.0, -9.0]], [[-29.0, 50.0, -9.0], [-3.0, 50.0, -9.0]]],
+        [[-29.0, 46.0, -33.0], [-3.0, 50.0, 14.0]], Some(1);
+    /// Two opposite plate walls meeting the tool on a different sweep axis.
+    boolean_sketch_left_edge_cut_645 => tangent_lumps "boolean/sketch-left-edge-cut-645",
+        [[[-50.0, 12.0, -39.0], [-50.0, 12.0, -17.0]], [[-48.0, 12.0, -39.0], [-48.0, 12.0, -17.0]]],
+        [[-50.0, 6.0, -39.0], [-48.0, 19.0, -17.0]], Some(1);
     /// The same solid as `through-hole` in another pose: both operands moved
     /// by one rigid motion before the cut.
     boolean_posed_through_hole => run "boolean/posed-through-hole";

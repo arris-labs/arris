@@ -1,0 +1,98 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "ccea58d5cac60834ab65f0aca2ffcc791cc37cd4c80fcee4a5feda5a665591f1",
+  "results": {
+    "default": {
+      "area": 3329.5928947446196,
+      "centroid": [
+        -16.0,
+        48.00000000000001,
+        -9.535815170267997
+      ],
+      "counts": {
+        "edges": 22,
+        "faces": 12,
+        "loops": 12,
+        "shells": 2,
+        "solids": 2,
+        "vertices": 12
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 1,
+      "inertia": [
+        [
+          905575.6831185818,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1156336.864594727,
+          6.984919309616089e-10
+        ],
+        [
+          0.0,
+          6.984919309616089e-10,
+          263142.39687086083
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 22,
+        "faces": 12,
+        "loops": 12,
+        "shells": 2,
+        "solids": 2,
+        "vertices": 12
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "lower lump",
+          "point": [
+            -16.0,
+            48.0,
+            -12.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "upper lump",
+          "point": [
+            -16.0,
+            48.0,
+            -6.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "bore",
+          "point": [
+            -16.0,
+            48.0,
+            -9.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "near contact",
+          "point": [
+            -16.0,
+            46.0,
+            -9.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "far contact",
+          "point": [
+            -16.0,
+            50.0,
+            -9.0
+          ]
+        }
+      ],
+      "volume": 4561.274364026661
+    }
+  }
+}

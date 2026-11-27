@@ -1,0 +1,37 @@
+{
+  "description": "A vertical through bore touching opposite sides separates the two ends of a prism. The cylinder seam lies on a contact.",
+  "steps": [
+    {"op": "profile", "name": "target-section",
+    "plane": {"origin": [0, 0, -17], "x": [1, 0, 0], "y": [0, 1, 0]},
+    "outer": {"start": [-50.0, 6.0], "segments": [
+      {"line_to": [-48.0, 6.0]},
+      {"line_to": [-48.0, 19.0]},
+      {"line_to": [-50.0, 19.0]},
+      {"line_to": [-50.0, 6.0]}
+    ]}
+    },
+    {"op": "extrude", "name": "target", "profile": "target-section", "direction": [0, 0, -1], "length": 22},
+    {"op": "profile", "name": "tool-section",
+    "plane": {"origin": [0, 0, 5], "x": [1, 0, 0], "y": [0, 1, 0]},
+    "outer": {"circle": {"center": [-49, 12], "radius": 1}}
+    },
+    {"op": "extrude", "name": "tool", "profile": "tool-section", "direction": [0, 0, -1], "length": 66},
+    {"op": "cut", "name": "result", "target": "target", "tool": "tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "lower lump", "point": [-49, 10, -28], "expect": "in"},
+    {"label": "upper lump", "point": [-49, 14, -28], "expect": "in"},
+    {"label": "bore", "point": [-49, 12, -28], "expect": "out"},
+    {"label": "left contact", "point": [-50, 12, -28], "expect": "on"},
+    {"label": "right contact", "point": [-48, 12, -28], "expect": "on"}
+  ],
+  "analytic": {
+    "counts_differ": "Open CASCADE counts both contact rulings and their endpoints once across the two solids. Arris uses a separate copy per shell.",
+    "occt_step_counts_differ": "Open CASCADE writes a copy of each contact per solid in STEP. The two solids have 16 vertices and 24 edges in total.",
+    "genus": 0,
+    "counts": {"vertices": 16, "edges": 24, "faces": 12, "loops": 12, "shells": 2, "solids": 2},
+    "volume": "22 * (26 - 1 * pi)",
+    "area": "2 * (26 - 1 * pi) + 22 * (30 + 2 * pi)"
+  }
+}

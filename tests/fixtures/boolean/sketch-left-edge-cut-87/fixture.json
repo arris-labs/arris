@@ -1,0 +1,37 @@
+{
+  "description": "A through bore touches two adjacent sides of the prism and separates its corner into a second lump.",
+  "steps": [
+    {"op": "profile", "name": "target-section",
+    "plane": {"origin": [10, 0, 0], "x": [0, 1, 0], "y": [0, 0, 1]},
+    "outer": {"start": [-25.0, 14.0], "segments": [
+      {"line_to": [-20.0, 14.0]},
+      {"line_to": [-20.0, 21.0]},
+      {"line_to": [-25.0, 21.0]},
+      {"line_to": [-25.0, 14.0]}
+    ]}
+    },
+    {"op": "extrude", "name": "target", "profile": "target-section", "direction": [1, 0, 0], "length": 40},
+    {"op": "profile", "name": "tool-section",
+    "plane": {"origin": [-30, 0, 0], "x": [0, 1, 0], "y": [0, 0, 1]},
+    "outer": {"circle": {"center": [-24, 20], "radius": 1}}
+    },
+    {"op": "extrude", "name": "tool", "profile": "tool-section", "direction": [1, 0, 0], "length": 120},
+    {"op": "cut", "name": "result", "target": "target", "tool": "tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "corner lump", "point": [30, -24.8, 20.8], "expect": "in"},
+    {"label": "main lump", "point": [30, -22, 16], "expect": "in"},
+    {"label": "bore", "point": [30, -24, 20], "expect": "out"},
+    {"label": "side contact", "point": [30, -25, 20], "expect": "on"},
+    {"label": "top contact", "point": [30, -24, 21], "expect": "on"}
+  ],
+  "analytic": {
+    "counts_differ": "Open CASCADE counts both contact rulings and their endpoints once across the two solids. Arris uses a separate copy per shell.",
+    "occt_step_counts_differ": "Open CASCADE writes a copy of each contact per solid in STEP. The two solids have 18 vertices and 27 edges in total.",
+    "genus": 0,
+    "counts": {"vertices": 18, "edges": 27, "faces": 13, "loops": 13, "shells": 2, "solids": 2},
+    "volume": "40 * (35 - 1 * pi)",
+    "area": "2 * (35 - 1 * pi) + 40 * (24 + 2 * pi)"
+  }
+}

@@ -27,6 +27,7 @@ use arris_topo::{
     Provenance, Shape, ShellId, VertexId,
 };
 
+use super::pave::CutContacts;
 use super::pieces::{Alias, EdgeOnFace, FacePiece, SplitFace, split_face};
 use super::{EdgeImage, Interferences, VertexSource, meet_curves};
 use crate::error::{BooleanReason, Fault, InputReason, OpError, Reason, SplitFault};
@@ -307,6 +308,9 @@ struct Build<'m> {
     /// touch along a curve interior to both ([`Build::contacts`]), decided
     /// once the kept pieces are grouped into shells ([`Build::shells`]).
     slits: Vec<Slit>,
+    /// Tangent rulings split into candidate edges in a binary cut, by
+    /// edge reference and the corresponding contact's index.
+    cut_contacts: &'m CutContacts,
     /// `true` once a piece lying on the other operand was dropped: what
     /// distinguishes a result with no thickness from one with no
     /// material.
@@ -985,7 +989,11 @@ impl<'m> Build<'m> {
     /// shell, and are refused by name (ADR-0004).
     fn contacts(&self) -> Result<Vec<Slit>, OpError> {
         let mut slits = Vec::new();
-        for c in &self.i.contacts {
+        let split: BTreeSet<_> = self.cut_contacts.values().copied().collect();
+        for (index, c) in self.i.contacts.iter().enumerate() {
+            if split.contains(&index) {
+                continue;
+            }
             let pair = self
                 .i
                 .pairs
@@ -1366,7 +1374,7 @@ impl<'m> Build<'m> {
     /// each shell its pieces' indices into `kept`, ascending, and the
     /// shells in the order of their first piece. No piece at all is the
     /// typed refusal of a result with no material.
-    fn shells(&self) -> Result<Vec<Vec<usize>>, OpError> {
+    fn shells(&self, meter: &mut Meter<'_>) -> Result<Vec<Vec<usize>>, OpError> {
         let entities = || {
             self.bodies
                 .iter()
@@ -1383,7 +1391,7 @@ impl<'m> Build<'m> {
                 },
             });
         }
-        let (shells, contact_edges) = self.shell_components()?;
+        let (shells, contact_edges) = self.shell_components(meter)?;
         if !contact_edges.is_empty() {
             self.check_shared_contacts(&shells, None)?;
         }
@@ -1424,7 +1432,9 @@ impl<'m> Build<'m> {
                         .and_then(|lumps| lumps.get(shell))
                         .is_some_and(|lump| !lumps.insert(lump))
                 {
-                    return Err(non_manifold(self.edge_entities(edge)));
+                    return Err(self
+                        .cut_contact_error(edge)
+                        .unwrap_or_else(|| non_manifold(self.edge_entities(edge))));
                 }
                 if lump_of.is_some() {
                     for v in self.edge_ends(edge).into_iter().flatten() {
@@ -1458,7 +1468,10 @@ impl<'m> Build<'m> {
 
     /// Connect face pieces across shared edges, pairing uses across material
     /// at contact edges (ADR-0090). Also return the edges that need copies.
-    fn shell_components(&self) -> Result<(Vec<Vec<usize>>, Vec<ERef>), OpError> {
+    fn shell_components(
+        &self,
+        meter: &mut Meter<'_>,
+    ) -> Result<(Vec<Vec<usize>>, Vec<ERef>), OpError> {
         let mut uses: BTreeMap<ERef, Vec<(usize, &PieceUse)>> = BTreeMap::new();
         for (k, piece) in self.kept.iter().enumerate() {
             for u in piece.loops.iter().flatten() {
@@ -1467,6 +1480,12 @@ impl<'m> Build<'m> {
         }
         let mut sets = DisjointSets::new(self.kept.len());
         let mut contacts = Vec::new();
+        for (&edge, &index) in self.cut_contacts {
+            meter.tick()?;
+            if !uses.get(&edge).is_some_and(|u| u.len() == 4) {
+                return Err(self.tangent_contact_error(index));
+            }
+        }
         for (edge, uses) in uses {
             match uses.as_slice() {
                 [] | [_] => {}
@@ -1508,9 +1527,12 @@ impl<'m> Build<'m> {
         edge: ERef,
         uses: &[(usize, &PieceUse)],
     ) -> Result<Vec<[usize; 2]>, OpError> {
-        let ambiguous = || OpError::Degenerate {
-            entities: self.edge_entities(edge),
-            reason: Reason::Input(InputReason::NonManifold),
+        let ambiguous = || {
+            self.cut_contact_error(edge)
+                .unwrap_or_else(|| OpError::Degenerate {
+                    entities: self.edge_entities(edge),
+                    reason: Reason::Input(InputReason::NonManifold),
+                })
         };
         let (curve, range) = self.edge_curve(edge)?.ok_or_else(ambiguous)?;
         let t = range.midpoint();
@@ -1534,6 +1556,9 @@ impl<'m> Build<'m> {
             }
             radial.push((real::atan2(y, x), orientation.is_reversed(), k));
         }
+        if let Some(&contact) = self.cut_contacts.get(&edge) {
+            return self.cut_contact_pairs(contact, &radial);
+        }
         radial.sort_by(|a, b| a.0.total_cmp(&b.0));
 
         let mut pairs = Vec::with_capacity(uses.len() / 2);
@@ -1549,6 +1574,60 @@ impl<'m> Build<'m> {
             }
         }
         Ok(pairs)
+    }
+
+    /// At a certified ruling the plane and tool wall bound a cusp on
+    /// each tangent ray. Match the opposite coedges along each ray.
+    fn cut_contact_pairs(
+        &self,
+        contact: usize,
+        radial: &[(f64, bool, usize)],
+    ) -> Result<Vec<[usize; 2]>, OpError> {
+        let pair = &self.i.pairs[self.i.contacts[contact].pair];
+        let refusal = || self.tangent_contact_error(contact);
+        let mut pairs = Vec::with_capacity(2);
+        for &(angle, reversed, plane) in radial {
+            if self.kept[plane].face.id != pair.a {
+                continue;
+            }
+            let mut partners = radial.iter().filter(|&&(other, rev, cylinder)| {
+                let gap = (other - angle).abs();
+                self.kept[cylinder].face.id == pair.b
+                    && reversed != rev
+                    && gap.min(std::f64::consts::TAU - gap) <= self.precision.angular_tolerance
+            });
+            let Some(&(_, _, cylinder)) = partners.next() else {
+                return Err(refusal());
+            };
+            if partners.next().is_some() || pairs.iter().any(|p: &[usize; 2]| p[1] == cylinder) {
+                return Err(refusal());
+            }
+            pairs.push([plane, cylinder]);
+        }
+        if pairs.len() != 2 {
+            return Err(refusal());
+        }
+        Ok(pairs)
+    }
+
+    fn cut_contact_error(&self, edge: ERef) -> Option<OpError> {
+        self.cut_contacts
+            .get(&edge)
+            .map(|&index| self.tangent_contact_error(index))
+    }
+
+    fn tangent_contact_error(&self, index: usize) -> OpError {
+        let pair = &self.i.pairs[self.i.contacts[index].pair];
+        let entities = [pair.a, pair.b]
+            .into_iter()
+            .zip(pair.operands)
+            .filter_map(|(id, operand)| self.faces[operand].iter().find(|f| f.id == id))
+            .map(|h| Shape::new(h.id, h.orientation))
+            .collect();
+        OpError::Degenerate {
+            entities,
+            reason: Reason::Boolean(BooleanReason::TangentContact),
+        }
     }
 
     /// The 3D curve and range of an edge piece. A degenerate edge has no
@@ -1789,6 +1868,20 @@ pub(super) fn boolean(
     }))
 }
 
+/// Assemble a one-tool cut with the certified tangent ruling splits.
+pub(super) fn cut(
+    m: &mut Model,
+    i: &Interferences,
+    contacts: &CutContacts,
+    meter: &mut Meter<'_>,
+) -> Result<(Body, Provenance), OpError> {
+    let operands = Operands::read(m, i.operands.clone())?;
+    m.transaction(|m| {
+        one_result(m, i, Op::Cut, &operands, contacts, meter)
+            .map(|(body, provenance, _)| (body, provenance))
+    })
+}
+
 /// One result per selection of `ops` over the one decomposition `i`, in
 /// order: each a body of its own, assembled from its own copy of the
 /// section geometry, its own section vertices and edges and its own cap
@@ -1949,6 +2042,7 @@ impl<'m> Build<'m> {
         op: Op,
         operands: &Operands,
         geometry: SectionGeometry,
+        cut_contacts: &'m CutContacts,
     ) -> Self {
         Build {
             m,
@@ -1975,6 +2069,7 @@ impl<'m> Build<'m> {
             kept: Vec::new(),
             face_pieces: BTreeMap::new(),
             slits: Vec::new(),
+            cut_contacts,
             dropped_on: false,
             outside: vec![false; operands.bodies.len()],
         }
@@ -1993,7 +2088,7 @@ impl<'m> Build<'m> {
     /// Order the shells of the selected pieces and plan their assembly.
     fn select_and_plan(&mut self, meter: &mut Meter<'_>) -> Result<Selected, OpError> {
         self.select_pieces(meter)?;
-        let mut shells = self.shells()?;
+        let mut shells = self.shells(meter)?;
         let mut lump_of = vec![0; shells.len()];
         if shells.len() > 1 {
             (shells, lump_of) = self.lump_order(shells)?;
@@ -2021,10 +2116,11 @@ pub(super) fn boolean_each_witnessed(
     meter: &mut Meter<'_>,
 ) -> Result<Vec<(Body, Provenance, Vec<bool>)>, OpError> {
     let operands = Operands::read(m, i.operands.clone())?;
+    let contacts = CutContacts::new();
     m.transaction(|m| {
         let mut results = Vec::with_capacity(ops.len());
         for &op in ops {
-            results.push(one_result(m, i, op, &operands, meter)?);
+            results.push(one_result(m, i, op, &operands, &contacts, meter)?);
         }
         Ok(results)
     })
@@ -2038,11 +2134,12 @@ fn one_result(
     i: &Interferences,
     op: Op,
     operands: &Operands,
+    contacts: &CutContacts,
     meter: &mut Meter<'_>,
 ) -> Result<(Body, Provenance, Vec<bool>), OpError> {
     let precision = m.precision();
     let geometry = SectionGeometry::add(m, i);
-    let mut b = Build::new(m, i, op, operands, geometry);
+    let mut b = Build::new(m, i, op, operands, geometry, contacts);
     let Selected {
         shells,
         lump_of,
@@ -2611,6 +2708,8 @@ impl Build<'_> {
 
 #[cfg(test)]
 mod tests {
+    static EMPTY_CONTACTS: super::CutContacts = super::CutContacts::new();
+
     use arris_debug::{corpus, fixtures, sample};
     use arris_geom::Curve;
     use arris_math::{Axis, Control, Frame, Meter, Point3, Vec3};
@@ -2625,7 +2724,7 @@ mod tests {
     fn selected<'m>(m: &'m mut Model, i: &'m Interferences, op: Op) -> Build<'m> {
         let operands = Operands::read(m, i.operands.clone()).unwrap();
         let geometry = SectionGeometry::add(m, i);
-        let mut build = Build::new(m, i, op, &operands, geometry);
+        let mut build = Build::new(m, i, op, &operands, geometry, &EMPTY_CONTACTS);
         build
             .select_pieces(&mut Meter::new(&Control::NONE))
             .unwrap();
@@ -2652,7 +2751,9 @@ mod tests {
         let mut m = inputs.model;
         let i = pave::build(&m, &[a, b], &mut Meter::new(&Control::NONE)).unwrap();
         let build = selected(&mut m, &i, Op::Fuse);
-        let (shells, contacts) = build.shell_components().unwrap();
+        let (shells, contacts) = build
+            .shell_components(&mut Meter::new(&Control::NONE))
+            .unwrap();
         assert_eq!(shells.len(), 2);
         for (side, shell) in shells.iter().enumerate() {
             assert_eq!(shell.len(), 6);
@@ -2661,7 +2762,10 @@ mod tests {
         let [edge] = contacts[..] else {
             panic!("one contact edge: {contacts:?}");
         };
-        assert_eq!(build.shells().unwrap(), shells);
+        assert_eq!(
+            build.shells(&mut Meter::new(&Control::NONE)).unwrap(),
+            shells
+        );
         // The same shell partition is forbidden if both shells are
         // assigned to one lump (as with a touching outer and void).
         let error = build
@@ -2679,7 +2783,9 @@ mod tests {
             primitive_box(&mut m, corner, Point3::new(2.0, 2.0, 2.0), &Control::NONE).unwrap();
         let i = pave::build(&m, &[a, b], &mut Meter::new(&Control::NONE)).unwrap();
         let build = selected(&mut m, &i, Op::Fuse);
-        let (shells, contacts) = build.shell_components().unwrap();
+        let (shells, contacts) = build
+            .shell_components(&mut Meter::new(&Control::NONE))
+            .unwrap();
         assert_eq!(shells.len(), 2);
         assert!(contacts.is_empty());
         let point = i.vertices.iter().position(|v| v.point == corner).unwrap();
@@ -2703,7 +2809,9 @@ mod tests {
         let bodies = core::iter::once(plate).chain(tools).collect::<Vec<_>>();
         let i = pave::build(&m, &bodies, &mut Meter::new(&Control::NONE)).unwrap();
         let build = selected(&mut m, &i, Op::Cut);
-        let (shells, contacts) = build.shell_components().unwrap();
+        let (shells, contacts) = build
+            .shell_components(&mut Meter::new(&Control::NONE))
+            .unwrap();
         assert_eq!(shells, vec![(0..build.kept.len()).collect::<Vec<_>>()]);
         let [edge] = contacts[..] else {
             panic!("one contact edge: {contacts:?}");
@@ -2722,7 +2830,11 @@ mod tests {
             sides.sort();
             assert_eq!(sides, [1, 2]);
         }
-        names_contact(&build, edge, build.shells().unwrap_err());
+        names_contact(
+            &build,
+            edge,
+            build.shells(&mut Meter::new(&Control::NONE)).unwrap_err(),
+        );
     }
 
     #[test]
@@ -2765,7 +2877,13 @@ mod tests {
         {
             u.edge = a_seam;
         }
-        names_contact(&build, a_seam, build.shell_components().unwrap_err());
+        names_contact(
+            &build,
+            a_seam,
+            build
+                .shell_components(&mut Meter::new(&Control::NONE))
+                .unwrap_err(),
+        );
     }
 
     /// A target and a tool, built the same way in whatever model is given.

@@ -1,0 +1,98 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "06749eede23e24d46da518ab1f6406bd4a21f18a14a1ab7b61f38e5e669751c7",
+  "results": {
+    "default": {
+      "area": 843.9468914507712,
+      "centroid": [
+        -48.99999999999999,
+        12.568718537691188,
+        -28.0
+      ],
+      "counts": {
+        "edges": 22,
+        "faces": 12,
+        "loops": 12,
+        "shells": 2,
+        "solids": 2,
+        "vertices": 12
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 1,
+      "inertia": [
+        [
+          28301.76119067351,
+          1.7462298274040222e-10,
+          -1.1641532182693481e-10
+        ],
+        [
+          1.7462298274040222e-10,
+          20456.414692453807,
+          5.820766091346741e-11
+        ],
+        [
+          -1.1641532182693481e-10,
+          5.820766091346741e-11,
+          8192.122312364867
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 22,
+        "faces": 12,
+        "loops": 12,
+        "shells": 2,
+        "solids": 2,
+        "vertices": 12
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "lower lump",
+          "point": [
+            -49.0,
+            10.0,
+            -28.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "upper lump",
+          "point": [
+            -49.0,
+            14.0,
+            -28.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "bore",
+          "point": [
+            -49.0,
+            12.0,
+            -28.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "left contact",
+          "point": [
+            -50.0,
+            12.0,
+            -28.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "right contact",
+          "point": [
+            -48.0,
+            12.0,
+            -28.0
+          ]
+        }
+      ],
+      "volume": 502.8849616210246
+    }
+  }
+}

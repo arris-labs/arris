@@ -147,7 +147,8 @@ are shared between operands, never matched (ADR-0004).
 
 **Pave model**:
 `boolean::interferences`, the decomposition every boolean selects from:
-face pairs, section edges, paves and common blocks.
+face pairs, section edges, paves and common blocks. A one-tool cut can
+add a bounded tangent ruling to its face arrangements (ADR-0101).
 _Avoid_: intersection graph
 
 **Section edge**:

@@ -270,3 +270,33 @@ The reduction checks partial overlap of volume `112491.06193096496`
 through public interference and checks the cut's provenance. The prefix
 comparison table's digest is
 `c72ce9c43527c891ea7fff2f8adde893b5ab7fdcfbf0aee11ae141cbfbf365c9`.
+
+### Bounded tangent rulings
+
+[ADR-0101](../../../../docs/adr/0101-a-bounded-tangent-ruling-can-separate-cut-lumps.md)
+admits both rulings on each of the three cuts proven to have disjoint
+interiors. The [87](../sketch-left-edge-cut-87/fixture.json),
+[205](../sketch-left-edge-cut-205/fixture.json) and
+[645](../sketch-left-edge-cut-645/fixture.json) reductions check the
+audited ruling coordinates, a plane and a cylinder coedge of opposite
+orientation in each shell, and separate edge and vertex identities
+across shells. The created ruling edges come from both source faces
+through provenance. The copies of the on-ruling seams in `205` and
+`645` come from the corresponding tool seam.
+
+The three original prefixes agree with fresh Open CASCADE 7.9.3.0
+oracles on volume, area, centroid and tight bounds using a release
+wheel with digest
+`b5da3e4c9d62c1b2ff03e7e5b14944322eed3452099a0782ee002ad5bbb62434`.
+The prefix comparison table digest is
+`46f9a2b17fd71f0b6748700e074d46b4854f5b23940a6d924e23a1985e195e79`.
+Each result has two genus-zero lumps and two copies of each contact
+ruling and its vertices. The result and both solids read from its
+analytic STEP file pass Full with zero unchecked pairs and match the
+reduction's inside, outside and boundary probes.
+
+| Stem | Arris V/E/F/L/S | Reason for difference from the prefix oracle |
+| --- | --- | --- |
+| `87` | 18 / 27 / 13 / 13 / 2 | Separate rulings and endpoints. Arris also keeps the seam through the large lump's cylindrical wall, adding a face, a seam edge and two arc subdivisions. |
+| `205` | 16 / 24 / 12 / 12 / 2 | Separate rulings and endpoints. |
+| `645` | 16 / 24 / 12 / 12 / 2 | Separate rulings and endpoints. |
