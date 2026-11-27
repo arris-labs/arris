@@ -65,7 +65,7 @@ is the execution tier.
   enabled corpus assertion and prefix comparison.
 - [x] Step 4 **[3]** — Resolve `629` and promote its regression using the same
   public-operation and prefix checks.
-- [ ] Step 5 **[3]** — Resolve `637` and promote its regression using the same
+- [x] Step 5 **[3]** — Resolve `637` and promote its regression using the same
   public-operation and prefix checks. Retarget the audit links in steps 2–5
   as the fixtures move.
 - [ ] Step 6 **[3]** — Build the two touching lumps reached by each of

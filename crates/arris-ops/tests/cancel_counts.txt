@@ -157,6 +157,7 @@ boolean/short-cross-cylinders-fuse: 5699
 boolean/sketch-left-edge-cut-229: 70
 boolean/sketch-left-edge-cut-272: 58
 boolean/sketch-left-edge-cut-629: 76
+boolean/sketch-left-edge-cut-637: 34
 boolean/skew-bore-cut: 21563
 boolean/skew-hole-cut: 12807
 boolean/sliver-common: 29
