@@ -9,9 +9,10 @@ into its version (ADR-0027).
 ## Unreleased
 
 - A through-cut by a circular tool can separate a plate into touching
-  pieces when straight sides of the plate meet the bore exactly. Each
-  piece has its own edges and vertices at the contact. A bore that
-  leaves a single piece touching itself still reports `TangentContact`.
+  pieces when straight sides of the plate meet the bore exactly. The
+  contact test accounts for rounding when both operands are moved
+  together. Each piece has its own edges and vertices at the contact.
+  A bore that leaves a single piece touching itself reports `TangentContact`.
 - Booleans and point classification find periodic faces whose trims
   lie several periods from the projected point. This fixes a failed
   quadrilateral through-cut of a prism with a major-arc wall.

@@ -4,7 +4,7 @@ use arris::Control;
 use arris::check::{Level, check, lumps};
 use arris::geom::{Curve, Surface};
 use arris::io::step;
-use arris::math::Point3;
+use arris::math::{Isometry, Point3, UnitVec3, Vec3, nalgebra::UnitQuaternion};
 use arris::ops::query::{Interference, interference, tight_bounds};
 use arris::topo::euler::EulerLine;
 use arris::topo::{EntityId, Model, Orientation, Origin, Relation, Shape};
@@ -47,10 +47,20 @@ pub(super) fn tangent_lumps(
     bounds: [[f64; 3]; 2],
     seam_contact: Option<usize>,
 ) {
+    tangent_lumps_in_variant(name, "default", rulings, bounds, seam_contact);
+}
+
+fn tangent_lumps_in_variant(
+    name: &str,
+    variant: &str,
+    rulings: [[[f64; 3]; 2]; 2],
+    bounds: [[f64; 3]; 2],
+    seam_contact: Option<usize>,
+) {
     let dir = fixtures::corpus_root().join(name);
     let fixture = fixtures::load(&dir).unwrap();
-    corpus::run(&dir, "default").unwrap();
-    let chain = corpus::chain(&dir, "default").unwrap();
+    corpus::run(&dir, variant).unwrap();
+    let chain = corpus::chain(&dir, variant).unwrap();
     let result = chain.result().unwrap();
     let model = &chain.model;
     let target = chain.steps["target"].body;
@@ -161,6 +171,35 @@ pub(super) fn tangent_lumps(
     bounds_and_step(&fixture, &chain, bounds);
 }
 
+pub(super) fn assert_posed_tangent_lumps(name: &str) {
+    for (variant, shift) in [("rotation-only", 0.0), ("default", 35.0)] {
+        let pose = bore_pose(shift);
+        let apply = |p| <[f64; 3]>::from(pose.apply(Point3::from(p)).coords);
+        let rulings = [-1.0, 1.0].map(|x| [apply([x, 0.0, 0.0]), apply([x, 0.0, 2.0])]);
+        let mut min = [f64::INFINITY; 3];
+        let mut max = [f64::NEG_INFINITY; 3];
+        for x in [-1.0, 1.0] {
+            for y in [-3.0, 3.0] {
+                for z in [0.0, 2.0] {
+                    for (axis, coordinate) in apply([x, y, z]).into_iter().enumerate() {
+                        min[axis] = min[axis].min(coordinate);
+                        max[axis] = max[axis].max(coordinate);
+                    }
+                }
+            }
+        }
+        tangent_lumps_in_variant(name, variant, rulings, [min, max], Some(1));
+    }
+}
+
+fn bore_pose(shift: f64) -> Isometry {
+    let rotation = UnitQuaternion::from_axis_angle(
+        &UnitVec3::new_normalize(Vec3::new(1.0, 1.0, 1.0)),
+        std::f64::consts::FRAC_PI_4,
+    );
+    Isometry::new(rotation, Vec3::repeat(shift))
+}
+
 fn bounds_and_step(fixture: &fixtures::Fixture, chain: &corpus::Chain, bounds: [[f64; 3]; 2]) {
     let result = chain.result().unwrap();
     let actual = tight_bounds(&chain.model, result.id.into(), &Control::NONE)
@@ -229,7 +268,7 @@ pub(super) fn assert_signed_offsets(name: &str) {
 #[test]
 fn sketch_left_edge_cut_contact_band() {
     use arris::io::native;
-    use arris::math::{Axis, Isometry, Vec3, nalgebra::UnitQuaternion};
+    use arris::math::Axis;
     use arris::ops::boolean::interferences;
     use arris::ops::{
         BooleanReason, OpError, Reason, cut, primitive_box, primitive_cylinder, transform,
@@ -251,10 +290,11 @@ fn sketch_left_edge_cut_contact_band() {
         (-4.0, Some(1)),
         (4.0, Some(2)),
     ];
-    for (seam_angle, tool_start) in [
-        (0.0, -1.0),
-        (std::f64::consts::FRAC_PI_4, -1.0),
-        (0.0, -100_000_000.0),
+    for (seam_angle, tool_start, pose) in [
+        (0.0, -1.0, None),
+        (std::f64::consts::FRAC_PI_4, -1.0, None),
+        (0.0, -100_000_000.0, None),
+        (0.0, -1.0, Some(bore_pose(35.0))),
     ] {
         for (ratio, expected_lumps) in controls {
             let mut model = base.clone();
@@ -272,6 +312,18 @@ fn sketch_left_edge_cut_contact_band() {
                 seam_angle,
             ));
             let (tool, _) = transform(&mut model, tool, &turn, &Control::NONE).unwrap();
+            let (plate, tool) = if let Some(motion) = pose {
+                (
+                    transform(&mut model, plate, &motion, &Control::NONE)
+                        .unwrap()
+                        .0,
+                    transform(&mut model, tool, &motion, &Control::NONE)
+                        .unwrap()
+                        .0,
+                )
+            } else {
+                (plate, tool)
+            };
             let pave = interferences(&model, plate, tool, &Control::NONE).unwrap();
             let in_band = (radius - 1.0).abs() <= tolerance;
             assert_eq!(pave.contacts.len(), if in_band { 2 } else { 0 });

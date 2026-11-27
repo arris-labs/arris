@@ -161,6 +161,7 @@ boolean/sketch-left-edge-cut-629: 76
 boolean/sketch-left-edge-cut-637: 34
 boolean/sketch-left-edge-cut-645: 70
 boolean/sketch-left-edge-cut-87: 70
+boolean/sketch-left-edge-cut-posed: 89
 boolean/skew-bore-cut: 21563
 boolean/skew-hole-cut: 12807
 boolean/sliver-common: 29

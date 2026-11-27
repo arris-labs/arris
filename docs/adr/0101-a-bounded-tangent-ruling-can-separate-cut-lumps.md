@@ -24,10 +24,13 @@ tool wall along an interior contact ruling when the cylinder axis is on
 the material side of the plane. Require the plane normal and cylinder
 axis to be perpendicular to rounding at unit scale. The absolute signed
 distance from the cylinder frame's origin to the plane must equal
-the radius to rounding at the scale of the frame-origin difference
-projected term by term onto the plane normal, plus the radius. The
-surface intersector's contact verdict uses the
-entity tolerances and is insufficient for this subdivision.
+the radius to rounding. Bound the distance arithmetic at the scale of
+the frame-origin difference projected term by term onto the plane normal,
+plus the radius. Add half an ulp per stored origin coordinate, projected
+term by term onto the plane normal. A shared translation rounds the two
+frame origins independently before the subtraction. The surface
+intersector's contact verdict uses the entity tolerances and is
+insufficient for this subdivision.
 
 Use the contact block only when its two ends each coincide to rounding
 with a unique section vertex of a crossing on the tool wall. Both

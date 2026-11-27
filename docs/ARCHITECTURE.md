@@ -861,8 +861,9 @@ In a one-tool cut an interior contact can split both walls along an
 exact ruling of an outward circular tool wall tangent from inside to a
 planar target face ([ADR-0101](adr/0101-a-bounded-tangent-ruling-can-separate-cut-lumps.md)).
 The cylinder axis must be parallel to the plane at the radius to
-rounding. Both ruling ends must be existing crossing-section vertices
-of the cylinder that also pave or end target wall edges. When the
+rounding, including the rounding of each stored frame origin along the
+plane normal. Both ruling ends must be existing crossing-section
+vertices of the cylinder that also pave or end target wall edges. When the
 ruling coincides with a written cylinder seam, its seam block is
 imaged on the plane. The two material sectors are bounded by opposite
 plane and cylinder coedges that point into their pieces along the same

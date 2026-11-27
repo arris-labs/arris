@@ -506,6 +506,9 @@ corpus_tests! {
     boolean_sketch_left_edge_cut_645 => tangent_lumps "boolean/sketch-left-edge-cut-645",
         [[[-50.0, 12.0, -39.0], [-50.0, 12.0, -17.0]], [[-48.0, 12.0, -39.0], [-48.0, 12.0, -17.0]]],
         [[-50.0, 6.0, -39.0], [-48.0, 19.0, -17.0]], Some(1);
+    /// Exact opposite contacts before and after translating both rotated operands.
+    boolean_sketch_left_edge_cut_posed => custom "boolean/sketch-left-edge-cut-posed",
+        sketch_left_edge_cut::assert_posed_tangent_lumps;
     /// The same solid as `through-hole` in another pose: both operands moved
     /// by one rigid motion before the cut.
     boolean_posed_through_hole => run "boolean/posed-through-hole";
