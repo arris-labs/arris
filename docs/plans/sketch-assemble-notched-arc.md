@@ -72,7 +72,7 @@ algorithm or its bound must be established. The grade is the tier.
   Guard the first real crossing after a cleared candidate. Record the
   rule in an ADR, move the fixture to `sweep/`, bless its dump and
   cancellation counts, and add the Unreleased fix bullet.
-- [ ] Step 3 **[2]** — Exercise the existing Python `Model.extrude` and
+- [x] Step 3 **[2]** — Exercise the existing Python `Model.extrude` and
   `Model.planar_face` on the reduced and genuinely crossing profiles.
   Check Full, extrusion measures and sketch provenance on success, and
   the existing typed refusal with model rollback on failure. Run the

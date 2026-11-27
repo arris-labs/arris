@@ -4,8 +4,31 @@ import arris
 import pytest
 
 
+# Open CASCADE record for tests/fixtures/sweep/assemble-notched-arc.
+NOTCHED_ARC_DEPTH = 5
+NOTCHED_ARC_VOLUME = 339.3646827287006
+NOTCHED_ARC_AREA = 374.65796470781663
+NOTCHED_ARC_CENTROID = (32.55601619926087, 17.77625149218885, 2.5)
+
+
 def square(size=10.0):
     return arris.Loop.polygon([(0, 0), (size, 0), (size, size), (0, size)])
+
+
+def notched_arc():
+    return arris.Profile(
+        arris.Loop.path(
+            (28, 9),
+            [
+                arris.Segment.arc((28, 26), (36, 17)),
+                arris.Segment.line((28, 25)),
+                arris.Segment.line((30, 25)),
+                arris.Segment.line((31, 10)),
+                arris.Segment.line((28, 10)),
+                arris.Segment.line((28, 9)),
+            ],
+        )
+    )
 
 
 def role(part, *fields):
@@ -127,6 +150,81 @@ def test_an_invalid_sketch_is_a_profile_error_when_it_is_swept():
     assert raised.value.detail
     with pytest.raises(arris.OpProfileError):
         open_path.area_and_centroid(model)
+
+
+def test_notched_arc_extrudes_to_the_oracle_prism():
+    model = arris.Model()
+    body, record = model.extrude(notched_arc(), (0, 0, 1), NOTCHED_ARC_DEPTH)
+    assert model.body_kind(body) == "solid"
+    report = model.check(body, "full")
+    assert report.ok and not report.unchecked, report
+    props = model.mass_properties(body)
+    assert props.volume == pytest.approx(NOTCHED_ARC_VOLUME, rel=1e-9)
+    assert props.area == pytest.approx(NOTCHED_ARC_AREA, rel=1e-9)
+    assert props.centroid == pytest.approx(NOTCHED_ARC_CENTROID, rel=1e-9)
+
+    start, = record.generated_from(role("StartCap"))
+    end, = record.generated_from(role("EndCap"))
+    sketch_faces = {start, end}
+    for segment in range(6):
+        side, = record.generated_from(role("Side", 0, segment))
+        assert model.surface(side).kind == ("cylinder" if segment == 0 else "plane")
+        sketch_faces.add(side)
+    assert len(sketch_faces) == 8
+    assert sketch_faces == set(model.faces(body))
+
+
+def test_notched_arc_makes_a_planar_face_with_the_written_edges():
+    model = arris.Model()
+    sheet, record = model.planar_face(notched_arc())
+    assert model.body_kind(sheet) == "sheet"
+    report = model.check(sheet, "full")
+    assert report.ok and not report.unchecked, report
+    props = model.surface_properties(sheet)
+    assert props.area == pytest.approx(NOTCHED_ARC_VOLUME / NOTCHED_ARC_DEPTH, rel=1e-9)
+    u, v, _ = NOTCHED_ARC_CENTROID
+    assert props.centroid == pytest.approx((u, v, 0), rel=1e-9)
+
+    face, = record.generated_from(arris.Role("planar_face", "StartCap"))
+    assert model.faces(sheet) == [face]
+    sketch_edges = set()
+    for segment in range(6):
+        edge, = record.generated_from(arris.Role("planar_face", "StartEdge", 0, segment))
+        assert model.curve(edge).kind == ("circle" if segment == 0 else "line")
+        sketch_edges.add(edge)
+    assert len(sketch_edges) == 6
+    assert sketch_edges == set(model.edges(sheet))
+
+
+@pytest.mark.parametrize("operation", ["extrude", "planar_face"])
+def test_a_line_crossing_the_arc_is_refused_without_changing_the_model(operation):
+    # The line at x = 4.9 crosses the radius-five arc at y = ±√0.99.
+    start = (0, -5)
+    profile = arris.Profile(
+        arris.Loop.path(
+            start,
+            [
+                arris.Segment.arc((0, 5), (5, 0)),
+                arris.Segment.line((6, 6)),
+                arris.Segment.line((6, 1)),
+                arris.Segment.line((4.9, 1)),
+                arris.Segment.line((4.9, -1)),
+                arris.Segment.line((6, -1)),
+                arris.Segment.line((6, -6)),
+                arris.Segment.line(start),
+            ],
+        )
+    )
+    model = arris.Model()
+    model.primitive_box((0, 0, 0), (1, 1, 1))
+    before = model.to_native()
+    with pytest.raises(arris.OpProfileError) as raised:
+        if operation == "extrude":
+            model.extrude(profile, (0, 0, 1), 5)
+        else:
+            model.planar_face(profile)
+    assert raised.value.detail == "loop 0 crosses itself: segments 0 and 4"
+    assert model.to_native() == before
 
 
 def test_arguments_the_kernel_refuses_are_degenerate_errors():
