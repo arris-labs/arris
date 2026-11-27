@@ -376,7 +376,8 @@ above when it wants a fix; the block moves or is deleted then.
 - Where: CAD-Recode validation stem `380`, program SHA-256
   `ab67e1a7621aa0ed7dd60e4a40d27629d67f90989dd614f6e1a84242a6c407d1`.
 - Seen: the [notched arc replay](ROADMAP.md#notched-arc-replay) at Arris
-  `a48dea105995808ff34d93588776ecfc894b8dbc` and arris-gym
+  `a48dea105995808ff34d93588776ecfc894b8dbc` and confirmed at
+  `af306aec7d43acdc9b7dc276b6598f4149152996` with arris-gym
   `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`.
 - Reproduce: Run the [C13 candidate-wheel recipe](../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate)
   with a slice containing `380`. Read the program with

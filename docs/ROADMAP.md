@@ -1010,7 +1010,9 @@ selects bounded plans as slots open. The profile-vertex fuse is complete
 (ADR-0095). The bottom-edge cut has a named refusal and valid offset
 controls. Seven rows from its slice remain open. The retainer plate arc
 union is complete (ADR-0096). All 24 BenchCAD programs in its slice
-complete and agree with the oracle. Shared acceptance is pending.
+complete and agree with the oracle. The notched circular segment builds
+and all seven profile-refusal programs pass Full. Shared acceptance is
+pending.
 
 **First selection (2026-11-26).** Built the release wheel from `main`
 `eb2f67e8fb9a37c429909d6859dfc6d4682400bd` with `maturin build --release`
@@ -1194,10 +1196,36 @@ fidelity tolerances. The entries below give the six-digit part of
 | First unions | `adb8a0a720254fecb854c98568cf39c3058d09eef983c8f1a8c014956c2616d2` | `3477a30236b6ae904658fc40154914d940d6ac29b9451124f6c72c61e9580819` |
 | Full programs | `1c3600be3b9d5a0f2c0d7c30a1978f5267fe97b942e373c0f692357f3299d166` | `5f6ac0781d174c31d039c680a1a020e565911a05e474e72331ac39f7ce00f9ff` |
 
+### Notched arc selection (2026-11-27)
+
+The notched arc took one slot. Its [candidate replay](#notched-arc-replay)
+records the result. The training harness's 0.12.0 rescore still reports
+the seven `OpProfileError` rows from 0.11.1. The retainer plate wheel
+above, replayed against the pinned CAD-Recode corpus and oracle from
+arris-gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`, reproduces all seven
+(`226`, `252`, `353`, `380`, `570`, `656`, `751`). The same wheel refuses
+the stem `226` reduction in five fresh sandbox runs at loop 0, segments
+0 and 3. Its notch edge crosses one of the arc's four sampled chords
+and stays at least 0.238 units inside the disc. The plan checks the
+actual segments, preserves refusals for genuine contacts and replays
+the failing prefixes as well as the full programs.
+
+The baseline table digest is
+`490b190e2ef572ff8756196d73d1bae017b1484832a33a70b5360581467bf782`
+and the oracle slice digest is
+`78272ac25ae535744afbd4dfb46d9fc728597f452f14e85498803cc9cdd1885b`.
+All seven oracle statuses are `ok`. Under ADR-0020 and ADR-0094 this
+reproduced refusal in a consumer's current programs takes the slot.
+The plugin CAD has no new report, the kernel histogram still blocks
+0 of 38 real parts and the script baseline is 70 of 71 stages. The
+11-26 Nightly remains the latest completed run and the 11-23
+differential gap still holds the reviewed marker at `45009073945`.
+The second plan slot is free.
+
 ### Notched arc replay
 
-Arris release wheel `a48dea105995808ff34d93588776ecfc894b8dbc`
-(SHA-256 `c567800ff0936d38b57106cdc14162ae8df9c4cac8a0f8f4720a038055988896`)
+The reviewed Arris release wheel at `af306aec7d43acdc9b7dc276b6598f4149152996`
+(SHA-256 `d8f478bd159d635d696f6472fd9716a641eee730dbaf862bf9fa5af279bfec90`)
 replayed arris-gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`.
 The [stem 226 reduction][notched-arc-reduction] passed five of five
 Full-checked sandbox runs at its stored tolerance. The seven folded
@@ -1247,8 +1275,9 @@ and replay.
 - A slanted prism fuses with a taller box at a profile vertex (ADR-0095).
   Two of the six baseline dangling-section programs now build, and the
   other four retain typed refusals.
-- A notched circular segment refused as `SelfIntersecting`, though its
-  line lies inside the disc and misses the arc (7).
+- The notched circular segment passes Full and analytic STEP. All seven
+  baseline profile refusals build after line and circular arc confirmation
+  (ADR-0097 through ADR-0099).
 - The curved plate and cylinder in the bearing retainer cap now fuse
   and round-trip through analytic STEP. The 24 first unions and full
   programs agree with Open CASCADE (ADR-0096).

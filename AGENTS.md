@@ -71,8 +71,9 @@ work under the continuous flow pilot (ADR-0094). The profile-vertex fuse
 builds in Rust and Python (ADR-0095), and the bottom-edge cut has a named
 same-lump refusal with seven open replay rows. The retainer plate arc union
 passes Full and analytic STEP, and all 24 BenchCAD rows agree with the
-oracle (ADR-0096).
-**Next:** `/plan sketch-assemble-notched-arc`.
+oracle (ADR-0096). The notched arc passes Full and analytic STEP, and all
+seven CAD-Recode rows build (ADR-0097 through ADR-0099).
+**Next:** `/plan sketch-left-edge-cut`.
 
 ## Rules that are not derivable from the code
 
