@@ -1894,8 +1894,8 @@ depends on `check`. The mesh guarantees (ADR-0003):
   with `n` uniform segments, the largest count from its
   curve's `chord_segments` at the chord and, per coedge, the count that
   keeps each step's (u, v) travel under its surface's
-  `chord_steps_along` the pcurve's own (u, v) box, so the count is a
-  function of the edge and the chord (ADR-0052). At an internal circular
+  `chord_steps_along` the pcurve's own (u, v) box, so the base count is
+  a function of the edge and the chord (ADR-0052). At an internal circular
   contact on a plane, a sample of the inner trim that reaches outside
   an outer chord causes an extra sample on the outer trim. Both faces
   using that edge receive the extra sample (ADR-0096). Its `EdgeRange` is
@@ -2197,7 +2197,9 @@ B-Rep).
   edition-3 sections; a faceted B-rep stands where a solid would and is
   counted as refused. A `SHELL_BASED_SURFACE_MODEL` or
   `FACE_BASED_SURFACE_MODEL` reads into a `Sheet` body in the same list
-  (ADR-0057).
+  (ADR-0057). Arris and Open CASCADE's analytic retainer cap exports
+  retain their circular supports at import. The caps pass a separate
+  Full check under ADR-0096. The all-NURBS conversion reports L5.
 - **Cancellation of the readers** (ADR-0030): `step::read` runs in one
   `Model::transaction`, ticking per solid placement and, inside a solid,
   per file edge, face and pcurve fitted; a stop is

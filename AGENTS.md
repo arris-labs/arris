@@ -69,8 +69,10 @@ CAD-Recode programs Open CASCADE builds that 0.11.1 refused or returned
 checker-red (`docs/ideas/cad-recode-sketch-prism-contacts.md`). C13 selects
 work under the continuous flow pilot (ADR-0094). The profile-vertex fuse
 builds in Rust and Python (ADR-0095), and the bottom-edge cut has a named
-same-lump refusal with passing offset controls and seven open replay rows.
-**Next:** `/plan retainer-plate-arc-union`.
+same-lump refusal with seven open replay rows. The retainer plate arc union
+passes Full and analytic STEP, and all 24 BenchCAD rows agree with the
+oracle (ADR-0096).
+**Next:** `/plan sketch-assemble-notched-arc`.
 
 ## Rules that are not derivable from the code
 

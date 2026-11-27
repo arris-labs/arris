@@ -369,6 +369,25 @@ above when it wants a fix; the block moves or is deleted then.
 - State: measured. The open rows need reductions at their first refusing
   operations to establish the Arris failure mechanism.
 
+### benchcad-retainer-cap-near-contacts
+
+- What: Full reports L5 on signed plate offsets of `±5e-8`. At `+1e-7`
+  the cylinder face split has a dangling edge. At a mesh chord of `0.001`,
+  the `±1e-5` offsets and a cylinder seam at 100° leave cap chords crossing.
+- Where: the retainer near-contact and seam-mesh corpus regressions.
+- Seen: the [C13 retainer plate replay](ROADMAP.md#retainer-plate-arc-union-replay)
+  closes the 24 original programs. The offset and seam controls expose
+  these separate failures at `b85a5ad0`.
+- Reproduce: `cargo nextest run -p arris --test corpus --run-ignored only
+  -E 'test(/regression_retainer_plate_arc_union_(near|offset|separated|intersecting|seam)/)'`.
+- Evidence: Open CASCADE builds the intermediate offsets as one genus-zero
+  solid. The finer `1e-5` chord closes the mesh for the `±1e-5` offsets.
+  See the [near-contact cases](../tests/fixtures/boolean/retainer-plate-arc-union/README.md#remaining-near-contact-cases).
+- State: fixture. The near offset variants and coarse meshes have
+  separate ignored cases.
+- The fix is: reconstruct and split the near circular intersections and
+  keep the valid cap boundaries ordered at coarse chords.
+
 ### split-sides-differ-from-the-body-by-1e-8
 
 - What: the two sides of a split do not add up to the body (or fused, return it) within the property's bound: volume `137.24890858034738` against `137.24890677390906` (1.3e-8 relative), `92.18650840929413` against `92.18650763835187` (8e-9), and an area `44.072387211050064` against `44.07238750630362` (7e-9).

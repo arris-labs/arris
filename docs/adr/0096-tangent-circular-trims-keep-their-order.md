@@ -1,7 +1,7 @@
 # ADR-0096 — Tangent circular trims keep their order
 
 - Status: accepted (2026-11-27)
-- Plan: `retainer-plate-arc-union` step 2
+- Implementation: `beeac89a` and `0a0d5308`
 - Amends: ADR-0003 and ADR-0052 for mesh samples at an internal circular contact
 
 ## Context

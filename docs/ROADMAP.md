@@ -1008,8 +1008,9 @@ reductions are re-run on `main` before a row counts as open.*
 **Status: open.** The continuous flow pilot (ADR-0094) is active and
 selects bounded plans as slots open. The profile-vertex fuse is complete
 (ADR-0095). The bottom-edge cut has a named refusal and valid offset
-controls. Seven rows from its slice remain open. Shared acceptance is
-pending.
+controls. Seven rows from its slice remain open. The retainer plate arc
+union is complete (ADR-0096). All 24 BenchCAD programs in its slice
+complete and agree with the oracle. Shared acceptance is pending.
 
 **First selection (2026-11-26).** Built the release wheel from `main`
 `eb2f67e8fb9a37c429909d6859dfc6d4682400bd` with `maturin build --release`
@@ -1164,9 +1165,9 @@ vertex-named refusal at the second union.
 
 ### Retainer plate arc union replay
 
-The Arris release wheel at `beeac89a1e46a86a50a1b48c843dd49406e66921`
+The reviewed Arris release wheel at `4d9316d7e82418f40dbb246ab47db101348df001`
 imports as `0.13.0.dev0`. Its SHA-256 is
-`20ac5abe0b92604241339fd70abf34dbcd630bf4f62177d133ce0afd82294252`.
+`0dfb5031155401919e62a86a78759d741536dd8a3eeb085eb738092cceae8a6e`.
 The replay uses arris-gym `096137d7005cbac41528f38c62efcf36a0dcc3e7`,
 BenchCAD `5919f578ab09ec283603a082fab07c7639ab56eb`, and CadQuery 2.3.0
 with Open CASCADE 7.9.3.0. Five fresh sandbox runs of the reduction
@@ -1211,6 +1212,9 @@ fidelity tolerances. The entries below give the six-digit part of
   other four retain typed refusals.
 - A notched circular segment refused as `SelfIntersecting`, though its
   line lies inside the disc and misses the arc (7).
+- The curved plate and cylinder in the bearing retainer cap now fuse
+  and round-trip through analytic STEP. The 24 first unions and full
+  programs agree with Open CASCADE (ADR-0096).
 
 **Out:** draft, thicken and `region2` (the plugin CAD's remaining asks);
 the backlog's flush-top `fuse_many` refusals unless a reduction lands on
