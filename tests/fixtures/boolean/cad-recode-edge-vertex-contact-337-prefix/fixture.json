@@ -1,0 +1,21 @@
+{
+  "description": "The second region of CAD-Recode 337 cuts a through rhombus whose corner meets the rectangle wall along a ruling. The material connects around the other three sides of the notch.",
+  "steps": [
+    {"name": "target", "op": "box", "min": [-28, -22, -42], "max": [2, 22, 15]},
+    {
+      "name": "notch",
+      "op": "profile",
+      "plane": {"origin": [0, 0, 72], "x": [1, 0, 0], "y": [0, 1, 0]},
+      "outer": {"start": [-7, -21], "segments": [{"line_to": [-6, -22]}, {"line_to": [-4, -20]}, {"line_to": [-5, -19]}, {"line_to": [-7, -21]}]}
+    },
+    {"name": "tool", "op": "extrude", "profile": "notch", "direction": [0, 0, -1], "length": 171},
+    {"name": "result", "op": "cut", "target": "target", "tool": "tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "contact", "point": [-6, -22, -13.5], "expect": "on"},
+    {"label": "notch", "point": [-5.5, -20.5, -13.5], "expect": "out"},
+    {"label": "bridge-behind-notch", "point": [-5.5, -18, -13.5], "expect": "in"}
+  ],
+  "analytic": {"expect_error": "non-manifold"}
+}

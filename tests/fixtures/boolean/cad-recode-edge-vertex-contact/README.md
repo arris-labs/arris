@@ -85,28 +85,16 @@ seven. The baseline put both of `565`'s interior witnesses in one lump.
   [box reduction](../cad-recode-edge-vertex-contact-565/fixture.json)
   removes the earlier hole and the stepped outline and keeps this
   discrepancy. The reduction's two solids each have genus 0.
-- **337.** The historical contact occurs in the right sketch's second
+- **337 baseline.** The historical contact occurs in the insert sketch's second
   region, a subtractive rhombus with one corner on the rectangle's side
   at `(-6, -22)`. Its four-use ruling is within one shell. The Arris
   prefix agrees on volume, area, centroid, bounds and probes. The pave
   marks the ruling coincident with the rectangular wall and emits no
   image. Arris leaves that wall undivided and reports genus 1. The first
   union covers the notch. Both operands of the last fuse and the result of
-  the first fuse also agree. The first geometric measurement delta is at that last
-  fuse (`union` `4:2–470`). Fresh and frozen CadQuery agree on volume
-  `253656.0879278194`, area `29129.905986308473` and centroid
-  `(-3.1047300135054674, -2.9469246526653476, -2.3388635796553783)`.
-  The full Arris result passes Full after analytic STEP read-back with
-  healing off.
-  The fresh normalized STEP digest is
-  `9d490ceef4ed86df70ec1113de0bf8811ec8f8c78f63ec8b9d272bf5b5707977`.
-  With `clean=False` in that last union, CadQuery gives volume
-  `253656.09069993373` and the same area. Arris gives volume
-  `253655.9926304772` and area `29129.89643655333`. The
-  [recipe without the covered corner notch](../cad-recode-edge-vertex-contact-337/fixture.json)
-  preserves the Arris result and agrees with the direct Open CASCADE
-  8.0.1 oracle. The independent boundary integral and the cause of the
-  CadQuery discrepancy remain open.
+  the first fuse also agree. The first geometric measurement delta is
+  at that last fuse (`union` `4:2–470`). [The measurement replay](#historical-final-union)
+  traces the delta to integration over the trimmed cylindrical faces.
 
 ### Resolved prefix `670`
 
@@ -185,11 +173,6 @@ Moving it four tolerances outward opens a gap between two lumps. The
 lie in the coincidence band without an exact corner. Their plane–line
 selection refusal remains a separate regression.
 
-The `337` prefix now reaches the `NonManifold` refusal at tool `e101`.
-Its paves bound the shared ruling at `(-6, -22, z)` for `z = -42…15`,
-where the oracle's four coedges belong to the same shell. Step 5 holds
-that case to its oracle.
-
 ### Resolved prefix `565`
 
 The cut paves the tool rulings `e57` and `e59` at `y = -32` and
@@ -236,6 +219,86 @@ interior witnesses, checks that both ruling probes lie on distinct edge
 copies in the native result and the STEP roots, and checks the source
 provenance of the edge and endpoint copies.
 [Box reduction](../cad-recode-edge-vertex-contact-565/fixture.json)
+
+### Resolved prefix `337`
+
+The operands pass Full with zero unchecked pairs. In the original
+operation trace, tool ruling `e101` runs from `z = 72` to `-99` at
+`(x, y) = (-6, -22)`. Paves on target cap edges `e80` and `e84`
+bound the image on wall `f40` from `z = 15` to `-42`. The cut returns
+`Reason::Input(InputReason::NonManifold)` naming the tool ruling under
+ADR-0090 and ADR-0103. The original Python prefix also refuses on that
+ruling as `+e21` in its own arena.
+
+Fresh CadQuery/Open CASCADE 7.9.3 on the original prefix and direct Open
+CASCADE 8.0.1 on the [cut fixture](../cad-recode-edge-vertex-contact-337-prefix/fixture.json)
+each give one solid and one shell. The contact has four coedges on four
+faces, two in each orientation. Excluding that edge leaves all eleven
+faces connected through 25 opposed pairs. The shell has Euler
+characteristic `-1`, so it has no manifold genus. The cut fixture
+checks the image endpoints and the exact source edge in the refusal.
+Its [oracle record](../cad-recode-edge-vertex-contact-337-prefix/expected.json)
+preserves the contact, void and material probes.
+
+#### Historical final union
+
+The notch's XY footprint is within radius 28 of `(-13, 0)`, lies clear
+of the channel `x = -17…-9`, and is covered through its entire height
+by the first prism. Omitting it leaves the final material set invariant.
+The [final-union fixture](../cad-recode-edge-vertex-contact-337/fixture.json)
+exercises the two crossing cylindrical walls and their trims with the
+covered notch omitted. It passes the corpus at default tolerances,
+including Full, the blessed dump and analytic STEP read-back.
+
+| Measurement of the final union | Volume | Area |
+|---|---:|---:|
+| Frozen and fresh CadQuery 2.3.0 / Open CASCADE 7.9.3 | 253656.0879278194 | 29129.905986308473 |
+| Same final union with `clean=False`, default integration | 253656.09069993373 | 29129.905986308473 |
+| Fresh 7.9.3, adaptive integration on the original result | 253655.99263285924 | 29129.896436741143 |
+| Boundary integral, 128 subdivisions | 253655.9926614038 | 29129.896438260224 |
+| Boundary integral, 256 subdivisions | 253655.99259378004 | 29129.896434450213 |
+| Direct Open CASCADE 8.0.1, final-union fixture | 253655.9926349281 | 29129.896437008523 |
+| Historical Arris replay, before the cut refusal | 253655.9926304772 | 29129.89643655333 |
+
+The frozen centroid is
+`(-3.1047300135054674, -2.9469246526653476, -2.3388635796553783)`.
+The frozen bounds are
+`[(-43.20016296601751, -28.0000001, -50.0000001), (44.00757401921918, 28.0000001, 50)]`.
+The frozen result has one solid and 25 faces. The fixture's Arris STEP
+reads back with healing off as one genus-1 shell with 28 faces and
+zero unchecked pairs, with bounds
+`[(-43.20016286601751, -28, -50), (44.00757401921918, 28, 50)]`.
+Adaptive integration gives
+`(-3.1047273969370552, -2.9469405337568646, -2.338862261083267)`.
+At 256 subdivisions the boundary integral gives
+`(-3.1047273920025633, -2.9469405334919063, -2.338862260900195)`.
+The fresh normalized final STEP digest is
+`9d490ceef4ed86df70ec1113de0bf8811ec8f8c78f63ec8b9d272bf5b5707977`.
+
+On the same pre-export B-Rep, switching the two `BRepGProp` calls
+from their default overloads to the adaptive overloads closes the
+measurement gap. Measuring individual faces localizes the change to four
+trimmed cylindrical faces on the two crossing supports. The two boundary
+integrals agree within the fixture tolerances and give the same values
+with or without the notch and with or without the final cleanup. Under
+[ADR-0015](../../../../docs/adr/0015-a-fixture-may-declare-the-oracle-wrong.md),
+the frozen figures are evidence of the historical measurement error.
+Fresh direct Open CASCADE agrees with the independent integral on the
+fixture, so the fixture uses its ordinary `expected.json` comparison.
+
+To reproduce, run the original with CadQuery 2.3.0 and Open CASCADE
+7.9.3 in the pinned oracle worker. Use the shape from
+`cq.Compound.makeCompound(r.vals())` before STEP export. Compare
+`BRepGProp.VolumeProperties_s` and `SurfaceProperties_s` on that same
+shape with their default overloads and with `Eps = 1e-11`. For the
+independent measurement, append `tools/oracle/sketch_boundary.py` from
+arris-gym commit `0fc0547` to the program, followed by
+`report_sketch_boundary(r, nodes, subdivisions=(128, 256))` with
+`nodes` the 16 node-weight pairs from `numpy.polynomial.legendre.leggauss(16)`.
+The integral uses the oriented planar and cylindrical trim curves
+directly, so it also works on the program with only the subtractive
+rhombus removed. Regenerate the direct 8.0.1 fixture record with
+`expected.py` as below.
 
 ### Contact refusals
 

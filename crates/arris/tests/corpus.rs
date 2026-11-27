@@ -353,6 +353,9 @@ corpus_tests! {
     boolean_edge_touching_exposed_join => run "boolean/edge-touching-exposed-join";
     /// Direct Open CASCADE reference for the final crossed-prism fuse in stem 337.
     boolean_cad_recode_edge_vertex_contact_337 => run "boolean/cad-recode-edge-vertex-contact-337";
+    /// The through-rhombus cut names the tool ruling where one lump touches itself.
+    boolean_cad_recode_edge_vertex_contact_337_prefix => custom "boolean/cad-recode-edge-vertex-contact-337-prefix",
+        cad_recode_edge_vertex_contact::same_lump_ruling;
     /// The fused cap has no dangling coedge from the two arc walls' ruling.
     boolean_cad_recode_edge_vertex_contact_670 => custom "boolean/cad-recode-edge-vertex-contact-670",
         cad_recode_edge_vertex_contact::covered_ruling;

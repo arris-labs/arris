@@ -270,6 +270,40 @@ pub(super) fn near_planar_corner_cut(name: &str) {
     }
 }
 
+/// The through-rhombus cut images its tool ruling across the full target wall
+/// and refuses on that source edge because the material wraps around the notch.
+pub(super) fn same_lump_ruling(name: &str) {
+    let inputs = inputs(name);
+    let (target, tool) = inputs.operands().unwrap();
+    let mut model = inputs.model;
+    let pave = interferences(&model, target, tool, &Control::NONE).unwrap();
+    let [image] = pave.images.as_slice() else {
+        panic!("expected one ruling image across the wall:\n{pave}");
+    };
+    assert_eq!(image.operand, 1);
+    assert_eq!(image.on, 0);
+    assert!(model.closure(tool).unwrap().edges.contains(&image.edge));
+    let edge = model.edge(image.edge).unwrap();
+    let (curve, _) = edge.curve().unwrap();
+    let curve = model.curve(curve).unwrap();
+    for (parameter, z) in [image.range.lo(), image.range.hi()]
+        .into_iter()
+        .zip([15.0, -42.0])
+    {
+        let point = curve.eval(parameter).point;
+        assert!((point - Point3::new(-6.0, -22.0, z)).norm() <= edge.tolerance());
+    }
+    let result = cut(&mut model, target, tool, &Control::NONE);
+    let Err(OpError::Degenerate {
+        reason: Reason::Input(InputReason::NonManifold),
+        entities,
+    }) = result
+    else {
+        panic!("{name}: expected the same-lump ruling refusal, got {result:?}");
+    };
+    assert_eq!(entities, [Shape::new(image.edge, Orientation::Forward)]);
+}
+
 /// The refusal names source topology at the audited contact.
 pub(super) fn same_lump(name: &str, contact: [f64; 3]) {
     let inputs = inputs(name);
