@@ -791,7 +791,10 @@ where it touches the face's rim about 1e-7 rad off the rim's direction,
 which the angular tolerance reads as a crossing
 (`boolean/fuse-end-disc-tangent-to-wall`). Each piece is classified at `region2::interior_point`
 carried to 3D by `classify_point` against the other operand, and the
-table decides. A ray crosses a NURBS face as it crosses an analytic one
+table decides. The ray tests its hits against each face's written trim
+through `FaceDomain`. A periodic hit can reach that trim by several whole
+periods, as on the major-arc wall of an extruded sketch (ADR-0100).
+A ray crosses a NURBS face as it crosses an analytic one
 (data-model §Curves, a line against a `Nurbs` surface); were a piece's
 ray to reach a pair the table has no form for, it would be
 `OpError::Unsupported` naming the piece's face and the first NURBS face
@@ -1690,15 +1693,17 @@ tangent line (ADR-0096).
 Result<FaceDomain, NotFound>` is the one answer to "where is this (u, v)
 point on this face": a face's loops read once as polygons within a chord
 of their pcurves, its (u, v) and 3D boxes, and `FaceDomain::side(uv) ->
-(Side, Vec2)`, which tries every period translate of the surface
-(`domain::shifts`) before answering `Outside`, each try answered by the
-domain's `region2::SideIndex` in the segments near the point rather than
-a walk over tens of thousands of them, so a periodic face's loops
-need only be written in one translate and S5, B1, the boolean and
-tessellation can never disagree about a point past a period —
-`FaceDomain::winds_around` and `FaceDomain::boundary_entity` resolve a
-point on the boundary to its vertex, else its edge, the same way, also
-trying periods on a closed edge; the free `domain::boundary_entity(model,
+(Side, Vec2)`, which tests the whole-period translates that can reach
+the (u, v) box grown by the boundary band. The box gives the integer
+shift range independently on each periodic axis. The domain's
+`region2::SideIndex` answers each candidate using the segments near the
+point. Across candidates, inside wins over boundary and boundary wins
+over outside. The result carries the first shift with that side in
+axis order, nearest zero on each axis and positive first at equal
+distance (ADR-0100). `FaceDomain::winds_around` uses the same search with
+zero padding to decide a boundary point that no vertex or edge claims.
+`FaceDomain::boundary_entity` checks the entity tolerances, trying periods
+on a closed edge. The free `domain::boundary_entity(model,
 edges, point)` does the same over a whole body's edges, which the
 classifier below asks of one. It is the only definition of a face's
 (u, v) domain: the checker, the classifier, the boolean's `FaceInfo` and

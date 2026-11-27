@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Booleans and point classification find periodic faces whose trims
+  lie several periods from the projected point. This fixes a failed
+  quadrilateral through-cut of a prism with a major-arc wall.
 - Sketch operations accept notches whose line segments cross a sampled
   arc chord while staying clear of the arc away from a shared endpoint.
   The curves determine the direction of a loop with a cleared crossing.

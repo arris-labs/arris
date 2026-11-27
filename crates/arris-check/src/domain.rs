@@ -14,7 +14,7 @@ use std::collections::BTreeSet;
 use arris_geom::region2::{Piece, Polygon2, Side, SideIndex, discretise};
 use arris_geom::{Curve2, Surface};
 use arris_math::roots::POLYNOMIAL_ROUNDING;
-use arris_math::{Aabb, Frame, Interval, Point2, Point3, Vec2, is_negligible};
+use arris_math::{Aabb, Frame, Interval, Point2, Point3, Vec2, is_negligible, real};
 use arris_topo::entity::{Coedge, Face, Loop};
 use arris_topo::{EdgeId, FaceId, Model, NotFound, Orientation, Shape};
 
@@ -127,6 +127,51 @@ pub(crate) fn bounded_pieces<'m>(
 pub fn shifts(period: Option<f64>) -> impl Iterator<Item = f64> {
     let p = period.unwrap_or(0.0);
     [0.0, p, -p].into_iter().take(if p == 0.0 { 1 } else { 3 })
+}
+
+/// Whole-period shifts whose translated coordinate can meet the padded
+/// trim interval. Visit the closest shifts first, positive before negative
+/// at equal distance.
+fn trim_shifts(
+    range: Interval,
+    t: f64,
+    period: Option<f64>,
+    near: f64,
+) -> impl Iterator<Item = f64> {
+    let (lo, hi) = if let Some(p) = period {
+        let lower = |bound: f64, t: f64| {
+            // Round out at the padded bound and at its difference from t,
+            // allowing also for rounding when forming t + k * p.
+            let bound = real::next_down(real::next_down(bound - near));
+            let shift = real::next_down(real::next_down(bound - t));
+            real::next_down(shift / p).ceil()
+        };
+        (lower(range.lo(), t), -lower(-range.hi(), -t))
+    } else {
+        (0.0, 0.0)
+    };
+    let mut positive = lo.max(0.0);
+    let mut negative = (-hi).max(1.0);
+    // Above the limit of unit spacing, advance to the next representable
+    // whole turn. This also prevents an unresolvable shift from stalling.
+    let advance = |k: f64| (k + 1.0).max(-real::next_down(-k));
+    std::iter::from_fn(move || {
+        if !lo.is_finite() || !hi.is_finite() {
+            return None;
+        }
+        let k = if positive <= hi && (negative > -lo || positive <= negative) {
+            let k = positive;
+            positive = advance(positive);
+            k
+        } else if negative <= -lo {
+            let k = -negative;
+            negative = advance(negative);
+            k
+        } else {
+            return None;
+        };
+        Some(k * period.unwrap_or(0.0))
+    })
 }
 
 /// How far a (u, v) step may be in each direction and still be within
@@ -406,25 +451,23 @@ impl<'m> FaceDomain<'m> {
     /// Where `uv` lies with respect to the loops, with the whole periods
     /// added to `uv` that put it in the translate they are written in:
     /// `Inside` wins over `Boundary` over `Outside` across the translates,
-    /// and the shift returned is the first that gave the answer. The
+    /// and the shift returned is the first that gave the answer, trying
+    /// each axis in increasing distance from zero, positive before
+    /// negative at equal distance, with `u` as the outer axis. The
     /// boundary band is the domain's tolerance converted at `uv`
     /// ([`band`]).
     pub fn side(&self, uv: Point2) -> (Side, Vec2) {
         let near = band(self.surface, uv, self.tolerance);
-        let periods = self.surface.period();
         let mut best = (Side::Outside, Vec2::zeros());
-        for du in shifts(periods[0]) {
-            for dv in shifts(periods[1]) {
-                let shift = Vec2::new(du, dv);
-                match self.index.side(uv + shift, near) {
-                    Side::Inside => return (Side::Inside, shift),
-                    Side::Boundary => {
-                        if best.0 == Side::Outside {
-                            best = (Side::Boundary, shift);
-                        }
+        for shift in self.trim_shifts(uv, near) {
+            match self.index.side(uv + shift, near) {
+                Side::Inside => return (Side::Inside, shift),
+                Side::Boundary => {
+                    if best.0 == Side::Outside {
+                        best = (Side::Boundary, shift);
                     }
-                    Side::Outside => {}
                 }
+                Side::Outside => {}
             }
         }
         best
@@ -434,17 +477,22 @@ impl<'m> FaceDomain<'m> {
     /// answer without a boundary band, for a point [`FaceDomain::side`]
     /// called `Boundary` that no edge or vertex of the face claims.
     pub fn winds_around(&self, uv: Point2) -> bool {
-        let periods = self.surface.period();
-        for du in shifts(periods[0]) {
-            for dv in shifts(periods[1]) {
-                let p = uv + Vec2::new(du, dv);
-                let winding: i32 = self.polygons.iter().map(|g| g.winding_number(p)).sum();
-                if winding != 0 {
-                    return true;
-                }
-            }
-        }
-        false
+        self.trim_shifts(uv, 0.0).any(|shift| {
+            let winding: i32 = self
+                .polygons
+                .iter()
+                .map(|g| g.winding_number(uv + shift))
+                .sum();
+            winding != 0
+        })
+    }
+
+    fn trim_shifts(&self, uv: Point2, near: f64) -> impl Iterator<Item = Vec2> {
+        let [pu, pv] = self.surface.period();
+        self.uv_box.into_iter().flat_map(move |[u, v]| {
+            trim_shifts(u, uv.x, pu, near)
+                .flat_map(move |du| trim_shifts(v, uv.y, pv, near).map(move |dv| Vec2::new(du, dv)))
+        })
     }
 
     /// The vertex, else the edge, of the face that `point` is on

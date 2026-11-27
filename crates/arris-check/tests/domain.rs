@@ -5,7 +5,7 @@
 use arris_math::real;
 use core::f64::consts::TAU;
 
-use arris_check::domain::{FaceDomain, band, shifts};
+use arris_check::domain::{FaceDomain, band};
 use arris_debug::prop::finite_f64;
 use arris_geom::region2::{Side, point_side};
 use arris_geom::{Curve, Curve2, Surface};
@@ -127,10 +127,10 @@ fn patch(m: &mut Model, torus: bool, [u0, du, v0, dv]: [f64; 4], shift: Vec2) ->
 
 arris_debug::prop_shards! {
     /// A point inside a patch written in the first translate is inside the
-    /// same patch written a period along in `u`, in `v` on the torus, or
-    /// both; `side` returns the shift that takes it into the loops'
+    /// same patch translated by whole periods in `u`, in `v` on the
+    /// torus, or both; `side` returns the shift that takes it into the loops'
     /// translate, and the loops wind around it either way.
-    a_face_a_period_along_answers_alike [shard_0 shard_1 shard_2 shard_3]
+    a_face_translated_by_periods_answers_alike [shard_0 shard_1 shard_2 shard_3]
         ((torus, u0, du, v0, dv, s, t, ku, kv)) = (
             any::<bool>(),
             finite_f64(0.0..=TAU),
@@ -139,8 +139,8 @@ arris_debug::prop_shards! {
             finite_f64(0.1..=3.0),
             finite_f64(0.05..=0.95),
             finite_f64(0.05..=0.95),
-            -1i32..=1,
-            -1i32..=1,
+            -8i32..=8,
+            -8i32..=8,
         ) => {
             let tolerance = Model::default().precision().parametric_tolerance;
             let rect = [u0, du, v0, dv];
@@ -158,17 +158,23 @@ arris_debug::prop_shards! {
             let moved_face = patch(&mut moved, torus, rect, along);
             let b = FaceDomain::of(&moved, moved_face, tolerance).map_err(fail)?;
             prop_assert_eq!(a.side(uv), (Side::Inside, Vec2::zeros()), "{:?}", rect);
-            prop_assert_eq!(b.side(uv), (Side::Inside, along), "{:?} a period along {:?}", rect, along);
+            prop_assert_eq!(b.side(uv), (Side::Inside, along), "{:?} translated by {:?}", rect, along);
             prop_assert!(a.winds_around(uv) && b.winds_around(uv), "{:?}", rect);
             Ok(())
         }
 }
 
-/// What `FaceDomain::side` answered before it read an index: the walk
-/// over every segment in every translate, `point_side` at the band.
+/// A walk over every segment in every translate within the property
+/// generator's range, independent of the domain's index and box.
 fn walk(d: &FaceDomain, uv: Point2) -> (Side, Vec2) {
     let near = band(d.surface(), uv, d.tolerance());
     let periods = d.surface().period();
+    let shifts = |period: Option<f64>| {
+        [0, 1, -1, 2, -2, 3, -3, 4, -4]
+            .into_iter()
+            .take(if period.is_some() { 9 } else { 1 })
+            .map(move |k| f64::from(k) * period.unwrap_or(0.0))
+    };
     let mut best = (Side::Outside, Vec2::zeros());
     for du in shifts(periods[0]) {
         for dv in shifts(periods[1]) {
@@ -193,18 +199,22 @@ arris_debug::prop_shards! {
     /// at points across and around its (u, v) box and on its loops'
     /// vertices (docs/ARCHITECTURE.md §The checker).
     the_indexed_side_is_the_walk [shard_0 shard_1 shard_2 shard_3]
-        ((torus, u0, du, v0, dv, k, spots)) = (
+        ((torus, u0, du, v0, dv, ku, kv, spots)) = (
             any::<bool>(),
             finite_f64(0.0..=TAU),
             finite_f64(0.1..=3.0),
             finite_f64(-3.0..=3.0),
             finite_f64(0.1..=3.0),
-            -1i32..=1,
+            -3i32..=3,
+            -3i32..=3,
             proptest::collection::vec((finite_f64(-0.2..=1.2), finite_f64(-0.2..=1.2)), 16),
         ) => {
             let tolerance = Model::default().precision().parametric_tolerance;
             let mut m = Model::default();
-            let along = Vec2::new(f64::from(k) * TAU, 0.0);
+            let along = Vec2::new(
+                f64::from(ku) * TAU,
+                if torus { f64::from(kv) * TAU } else { 0.0 },
+            );
             let face = patch(&mut m, torus, [u0, du, v0, dv], along);
             let d = FaceDomain::of(&m, face, tolerance)
                 .map_err(|e| TestCaseError::fail(e.to_string()))?;
@@ -223,4 +233,48 @@ arris_debug::prop_shards! {
             }
             Ok(())
         }
+}
+
+#[test]
+fn translated_torus_trim_keeps_its_boundary_band_on_both_axes() {
+    let mut m = Model::default();
+    let tolerance = m.precision().parametric_tolerance;
+    let along = Vec2::new(-7.0 * TAU, 9.0 * TAU);
+    let face = patch(&mut m, true, [0.0, 4.0, 0.0, 4.0], along);
+    let domain = FaceDomain::of(&m, face, tolerance).unwrap();
+    for seam in [Point2::new(0.0, 2.0), Point2::new(2.0, 0.0)] {
+        let near = band(domain.surface(), seam, tolerance);
+        let inward = if seam.x == 0.0 { Vec2::x() } else { Vec2::y() };
+        assert_eq!(domain.side(seam), (Side::Boundary, along));
+        let near_inside = seam + inward * (0.5 * near);
+        assert_eq!(domain.side(near_inside), (Side::Boundary, along));
+        assert!(domain.winds_around(near_inside));
+        let near_outside = seam - inward * (0.5 * near);
+        assert_eq!(domain.side(near_outside), (Side::Boundary, along));
+        assert!(!domain.winds_around(near_outside));
+        assert_eq!(
+            domain.side(seam + inward * (2.0 * near)),
+            (Side::Inside, along)
+        );
+        assert_eq!(domain.side(seam - inward * (2.0 * near)).0, Side::Outside);
+    }
+}
+
+#[test]
+fn either_copy_of_a_cylinder_seam_has_the_same_side() {
+    let mut m = Model::default();
+    let body = arris_debug::sample::cylinder(&mut m, MINOR, 4.0).unwrap();
+    let wall = m.faces(body).unwrap()[0].id;
+    let domain = FaceDomain::of(&m, wall, m.precision().parametric_tolerance).unwrap();
+    for (u, shift) in [
+        (-4.0 * TAU, 4.0 * TAU),
+        (0.0, 0.0),
+        (TAU, 0.0),
+        (5.0 * TAU, -4.0 * TAU),
+    ] {
+        assert_eq!(
+            domain.side(Point2::new(u, 2.0)),
+            (Side::Boundary, Vec2::new(shift, 0.0))
+        );
+    }
 }

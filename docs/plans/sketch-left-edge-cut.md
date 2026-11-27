@@ -56,7 +56,7 @@ is the execution tier.
   with desired assertions and ignored red tests. Record source spans, hashes,
   operand validity and oracle incidence for each row in the
   [prefix audit](../../tests/fixtures/boolean/tangent-sketch-cut-from-left/README.md#cad-recode-prefix-audit).
-- [ ] Step 2 **[3]** — Fix periodic face membership in the trim
+- [x] Step 2 **[3]** — Fix periodic face membership in the trim
   chart reached by `229` and promote its regression into the boolean corpus.
   Check the first public operation and its original prefix against the
   oracle decision from step 1.
@@ -134,7 +134,8 @@ is the execution tier.
 
 - The four one-coedge faults start at the same missed periodic ray hit.
   All four pave models supply the needed split regions before selection.
-  Step 2 corrects the classifier. Steps 3–5 hold its independent
+  [ADR-0100](../adr/0100-period-translates-reach-the-written-trim.md)
+  records the classifier correction. Steps 3–5 hold its independent
   results to their own oracles.
 - `11`, `280`, `408` and `935` require a same-lump refusal at the
   deciding cut. `87`, `205` and `645` should build. Step 6 covers

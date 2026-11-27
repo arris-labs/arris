@@ -184,7 +184,7 @@ labels in this table refer to the two-operand Rust recipes.
 
 | Stem | Paves and section edges | First wrong selection in the common | Effect at assembly |
 |---|---|---|---|
-| [`229`](../../regression/sketch-left-edge-cut-229/fixture.json) | Four tool rulings `e20..e23` each have two paves. Four section segments per cap, `s0..s3` and `s4..s7`. | Both cap pieces kept. The bounded piece of tool face `-f9` at `(1, 12.5, 14)` is classified outside the target and dropped. | Section segments `s1` and `s5` lose the tool coedge. The builder first finds the one-use ruling piece `e21/1` in slot `e0`. |
+| [`229`](../sketch-left-edge-cut-229/fixture.json) | Four tool rulings `e20..e23` each have two paves. Four section segments per cap, `s0..s3` and `s4..s7`. | Both cap pieces kept. The bounded piece of tool face `-f9` at `(1, 12.5, 14)` is classified outside the target and dropped. | Section segments `s1` and `s5` lose the tool coedge. The builder first finds the one-use ruling piece `e21/1` in slot `e0`. |
 | [`272`](../../regression/sketch-left-edge-cut-272/fixture.json) | Five tool rulings `e22..e26` each have two paves. Five section edges per cap, including arcs `s1` and `s6`. | Five wall strips kept. Both clipped cap pieces at `(x, z) ≈ (-27.59998, 30.66667)` are classified outside the tool and dropped. | All ten section edges have a single use. The first is `s0` in slot `e5`. |
 | [`629`](../../regression/sketch-left-edge-cut-629/fixture.json) | Four tool rulings `e29..e32` each have two paves. Four section segments per cap. | Both cap pieces kept. The middle strips of tool faces `-f11`, `-f12` and `-f13` are classified outside the target at `(-17, -0.5, 0)`, `(-12, -0.5, 14)` and `(-7, -0.5, 0)`. | Only wall `-f14` remains, and it uses `s3` and `s7`. The first missing coedge is on `e29/1` in slot `e0`. |
 | [`637`](../../regression/sketch-left-edge-cut-637/fixture.json) | The two tool rulings `e16` and `e17` each have two paves. Two section arcs per cap. | Both wall strips kept. Both clipped cap pieces at `(x, y) ≈ (-0.79673, 0.43718)` are classified outside the tool and dropped. | All four section arcs have a single use. The first is `s0` in slot `e2`. |
@@ -228,3 +228,14 @@ explains the first wrong classification and all four one-use edges.
 | `637` | `002bd1b4175328e9f04a8eb494a2da5342906ed6bcbc1f66a44cf0c93dc4c0a0` | `5329db85da6e52cd4d39c926ac7b9ee4af6115888c7438978682452dea4c728a` |
 | `645` | `71ada4e0b2236738f40383e08cd56de828964addd2bb984ef81227c6c1df0adb` | `71ff8a950dfa45b35ef3952a0e30d24beee03fc9b1ee7e6ebac82d80ca8e7825` |
 | `935` | `25d6257247d4480c1cb3db61b04de34b8e69bd4d51775b8d3f86aee252ecd566` | `a6378f0522cd42e05430be704ec626eb3c8dc997d592070f3c620586b992afca` |
+
+### Classifier correction
+
+With [ADR-0100](../../../../docs/adr/0100-period-translates-reach-the-written-trim.md),
+stem `229`'s release-wheel prefix builds one genus-1 lump with 16
+vertices, 24 edges and 10 faces. It agrees with a fresh oracle run
+on volume, area, centroid and tight bounds. Both the result and its
+analytic STEP read-back pass Full with zero unchecked pairs and match
+the [reduction's inside, outside and boundary probes](../sketch-left-edge-cut-229/expected.json).
+The reduction also checks the public interference query's partial
+overlap of volume `6` and the cut's provenance.

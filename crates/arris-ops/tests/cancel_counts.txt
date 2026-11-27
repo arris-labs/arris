@@ -154,6 +154,7 @@ boolean/seam-a-tolerance-from-crossing-fuse: 6991
 boolean/seam-beside-crossing-fuse: 7578
 boolean/seam-through-crossing-common: 6991
 boolean/short-cross-cylinders-fuse: 5699
+boolean/sketch-left-edge-cut-229: 70
 boolean/skew-bore-cut: 21563
 boolean/skew-hole-cut: 12807
 boolean/sliver-common: 29

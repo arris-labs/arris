@@ -1,0 +1,150 @@
+precision default 0.0000001 min 0.000000000001 max 0.01 angular 0.000000000001 parametric 0.0000001 samples 23
+body +b2 solid
+  shell +s2
+    face +f12 S0 tol 0.0000001
+      surface plane origin (0, 0, 15) x (1, 0, 0) y (0, 1, 0) z (0, 0, 1)
+      loop 0
+        coedge +e28 p48 line origin (5.846153846154, 8.769230769231) direction (-0.832050294338, 0.554700196225)
+        coedge +e31 p54 line origin (-2, 0) direction (0, 1)
+        coedge +e30 p52 line origin (6.307692307692, 9.461538461538) direction (0.832050294338, -0.554700196225)
+        coedge +e29 p50 line origin (1, 0) direction (0, -1)
+      loop 1
+        coedge +e0 p0 circle origin (-0.033039647577, -16.605726872247) x (0.05864752648, 0.998278752472) y (-0.998278752472, 0.05864752648) radius 34.665394596992
+        coedge +e1 p1 line origin (18, 13) direction (0.229039333726, 0.973417168334)
+        coedge +e2 p2 line origin (22, 30) direction (-0.928476690885, 0.371390676354)
+        coedge +e3 p3 line origin (7, 36) direction (-0.267643863786, -0.96351790963)
+    face -f13 S1 tol 0.0000001
+      surface plane origin (0, 0, 13) x (1, 0, 0) y (0, 1, 0) z (0, 0, 1)
+      loop 0
+        coedge -e35 p62 line origin (-2, 0) direction (0, 1)
+        coedge -e34 p60 line origin (6.307692307692, 9.461538461538) direction (0.832050294338, -0.554700196225)
+        coedge -e33 p58 line origin (1, 0) direction (0, -1)
+        coedge -e32 p56 line origin (5.846153846154, 8.769230769231) direction (-0.832050294338, 0.554700196225)
+      loop 1
+        coedge -e5 p5 line origin (18, 13) direction (0.229039333726, 0.973417168334)
+        coedge -e6 p6 line origin (22, 30) direction (-0.928476690885, 0.371390676354)
+        coedge -e7 p7 line origin (7, 36) direction (-0.267643863786, -0.96351790963)
+        coedge -e4 p4 circle origin (-0.033039647577, -16.605726872247) x (0.05864752648, 0.998278752472) y (-0.998278752472, 0.05864752648) radius 34.665394596992
+    face +f2 S2 tol 0.0000001
+      surface cylinder origin (-0.033039647577, -16.605726872247, 15) x (1, 0, 0) y (0, -1, 0) z (0, 0, -1) radius 34.665394596992
+      loop 0
+        coedge -e0 p11 line origin (-1.51211512816, 0) direction (-1, 0)
+        coedge +e8 p8 line origin (-1.51211512816, 0) direction (0, 1)
+        coedge +e4 p9 line origin (-1.51211512816, 2) direction (-1, 0)
+        coedge -e9 p10 line origin (-7.306893095859, 0) direction (0, 1)
+    face -f3 S3 tol 0.0000001
+      surface plane origin (18, 13, 15) x (0.229039333726, 0.973417168334, 0) y (0, 0, -1) z (-0.973417168334, 0.229039333726, 0)
+      loop 0
+        coedge -e10 p14 line origin (17.464249196573, 0) direction (0, 1)
+        coedge +e5 p13 line origin (0, 2) direction (1, 0)
+        coedge +e9 p12 line origin (0, 0) direction (0, 1)
+        coedge -e1 p15 line origin (0, 0) direction (1, 0)
+    face -f4 S4 tol 0.0000001
+      surface plane origin (22, 30, 15) x (-0.928476690885, 0.371390676354, 0) y (0, 0, -1) z (-0.371390676354, -0.928476690885, 0)
+      loop 0
+        coedge -e11 p18 line origin (16.155494421404, 0) direction (0, 1)
+        coedge +e6 p17 line origin (0, 2) direction (1, 0)
+        coedge +e10 p16 line origin (0, 0) direction (0, 1)
+        coedge -e2 p19 line origin (0, 0) direction (1, 0)
+    face -f5 S5 tol 0.0000001
+      surface plane origin (7, 36, 15) x (-0.267643863786, -0.96351790963, 0) y (0, 0, -1) z (0.96351790963, -0.267643863786, 0)
+      loop 0
+        coedge -e8 p22 line origin (18.681541692269, 0) direction (0, 1)
+        coedge +e7 p21 line origin (0, 2) direction (1, 0)
+        coedge +e11 p20 line origin (0, 0) direction (0, 1)
+        coedge -e3 p23 line origin (0, 0) direction (1, 0)
+    face +f14 S8 tol 0.0000001
+      surface plane origin (-2, 14, 17) x (0.832050294338, -0.554700196225, 0) y (0, 0, -1) z (0.554700196225, 0.832050294338, 0)
+      loop 0
+        coedge +e24 p34 line origin (3.605551275464, 0) direction (0, 1)
+        coedge +e32 p57 line origin (9.429903335829, 4) direction (-1, 0)
+        coedge -e25 p32 line origin (0, 0) direction (0, 1)
+        coedge -e28 p49 line origin (9.429903335829, 2) direction (-1, 0)
+    face +f15 S9 tol 0.0000001
+      surface plane origin (1, 12, 17) x (0, 1, 0) y (0, 0, -1) z (-1, 0, 0)
+      loop 0
+        coedge -e24 p36 line origin (0, 0) direction (0, 1)
+        coedge -e29 p51 line origin (-12, 2) direction (-1, 0)
+        coedge +e26 p38 line origin (1, 0) direction (0, 1)
+        coedge +e33 p59 line origin (-12, 4) direction (-1, 0)
+    face +f16 S10 tol 0.0000001
+      surface plane origin (1, 13, 17) x (-0.832050294338, 0.554700196225, 0) y (0, 0, -1) z (-0.554700196225, -0.832050294338, 0)
+      loop 0
+        coedge -e26 p40 line origin (0, 0) direction (0, 1)
+        coedge -e30 p53 line origin (-6.37905225659, 2) direction (-1, 0)
+        coedge +e27 p42 line origin (3.605551275464, 0) direction (0, 1)
+        coedge +e34 p61 line origin (-6.37905225659, 4) direction (-1, 0)
+    face +f17 S11 tol 0.0000001
+      surface plane origin (-2, 15, 17) x (0, -1, 0) y (0, 0, -1) z (1, 0, 0)
+      loop 0
+        coedge +e25 p46 line origin (1, 0) direction (0, 1)
+        coedge +e35 p63 line origin (15, 4) direction (-1, 0)
+        coedge -e27 p44 line origin (0, 0) direction (0, 1)
+        coedge -e31 p55 line origin (15, 2) direction (-1, 0)
+edges
+  +e28 v18 -> v16 c24 [5.824352060365, 9.429903335829] tol 0.0000001
+    curve line origin (5.846153846154, 8.769230769231, 15) direction (-0.832050294338, 0.554700196225, 0)
+  +e31 v16 -> v22 c27 [14, 15] tol 0.0000001
+    curve line origin (-2, 0, 15) direction (0, 1, 0)
+  +e30 v22 -> v20 c26 [-9.984603532054, -6.37905225659] tol 0.0000001
+    curve line origin (6.307692307692, 9.461538461538, 15) direction (0.832050294338, -0.554700196225, 0)
+  +e29 v20 -> v18 c25 [-13, -12] tol 0.0000001
+    curve line origin (1, 0, 15) direction (0, -1, 0)
+  +e0 v0 -> v1 c0 [0, 5.794777967699] tol 0.0000001
+    curve circle origin (-0.033039647577, -16.605726872247, 15) x (0.05864752648, 0.998278752472, 0) y (-0.998278752472, 0.05864752648, 0) z (0, 0, 1) radius 34.665394596992
+  +e1 v1 -> v2 c1 [0, 17.464249196573] tol 0.0000001
+    curve line origin (18, 13, 15) direction (0.229039333726, 0.973417168334, 0)
+  +e2 v2 -> v3 c2 [0, 16.155494421404] tol 0.0000001
+    curve line origin (22, 30, 15) direction (-0.928476690885, 0.371390676354, 0)
+  +e3 v3 -> v0 c3 [0, 18.681541692269] tol 0.0000001
+    curve line origin (7, 36, 15) direction (-0.267643863786, -0.96351790963, 0)
+  -e35 v17 -> v23 c31 [14, 15] tol 0.0000001
+    curve line origin (-2, 0, 13) direction (0, 1, 0)
+  -e34 v23 -> v21 c30 [-9.984603532054, -6.37905225659] tol 0.0000001
+    curve line origin (6.307692307692, 9.461538461538, 13) direction (0.832050294338, -0.554700196225, 0)
+  -e33 v21 -> v19 c29 [-13, -12] tol 0.0000001
+    curve line origin (1, 0, 13) direction (0, -1, 0)
+  -e32 v19 -> v17 c28 [5.824352060365, 9.429903335829] tol 0.0000001
+    curve line origin (5.846153846154, 8.769230769231, 13) direction (-0.832050294338, 0.554700196225, 0)
+  -e5 v5 -> v6 c5 [0, 17.464249196573] tol 0.0000001
+    curve line origin (18, 13, 13) direction (0.229039333726, 0.973417168334, 0)
+  -e6 v6 -> v7 c6 [0, 16.155494421404] tol 0.0000001
+    curve line origin (22, 30, 13) direction (-0.928476690885, 0.371390676354, 0)
+  -e7 v7 -> v4 c7 [0, 18.681541692269] tol 0.0000001
+    curve line origin (7, 36, 13) direction (-0.267643863786, -0.96351790963, 0)
+  -e4 v4 -> v5 c4 [0, 5.794777967699] tol 0.0000001
+    curve circle origin (-0.033039647577, -16.605726872247, 13) x (0.05864752648, 0.998278752472, 0) y (-0.998278752472, 0.05864752648, 0) z (0, 0, 1) radius 34.665394596992
+  +e8 v0 -> v4 c8 [0, 2] tol 0.0000001
+    curve line origin (2, 18, 15) direction (0, 0, -1)
+  -e9 v1 -> v5 c9 [0, 2] tol 0.0000001
+    curve line origin (18, 13, 15) direction (0, 0, -1)
+  -e10 v2 -> v6 c10 [0, 2] tol 0.0000001
+    curve line origin (22, 30, 15) direction (0, 0, -1)
+  -e11 v3 -> v7 c11 [0, 2] tol 0.0000001
+    curve line origin (7, 36, 15) direction (0, 0, -1)
+  +e24 v18 -> v19 c21 [2, 4] tol 0.0000001
+    curve line origin (1, 12, 17) direction (0, 0, -1)
+  -e25 v16 -> v17 c20 [2, 4] tol 0.0000001
+    curve line origin (-2, 14, 17) direction (0, 0, -1)
+  +e26 v20 -> v21 c22 [2, 4] tol 0.0000001
+    curve line origin (1, 13, 17) direction (0, 0, -1)
+  +e27 v22 -> v23 c23 [2, 4] tol 0.0000001
+    curve line origin (-2, 15, 17) direction (0, 0, -1)
+vertices
+  v18 (1, 12, 15) tol 0.0000001
+  v16 (-2, 14, 15) tol 0.0000001
+  v22 (-2, 15, 15) tol 0.0000001
+  v20 (1, 13, 15) tol 0.0000001
+  v0 (2, 18, 15) tol 0.0000001
+  v1 (18, 13, 15) tol 0.0000001
+  v2 (22, 30, 15) tol 0.0000001
+  v3 (7, 36, 15) tol 0.0000001
+  v23 (-2, 15, 13) tol 0.0000001
+  v17 (-2, 14, 13) tol 0.0000001
+  v21 (1, 13, 13) tol 0.0000001
+  v19 (1, 12, 13) tol 0.0000001
+  v6 (22, 30, 13) tol 0.0000001
+  v5 (18, 13, 13) tol 0.0000001
+  v7 (7, 36, 13) tol 0.0000001
+  v4 (2, 18, 13) tol 0.0000001
+euler 16/24/10/12/1 g1 = 0

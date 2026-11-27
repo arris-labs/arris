@@ -110,3 +110,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0097](0097-a-line-inside-a-disc-clears-the-arc-chord.md) | A line inside a disc clears the arc chord (amended by ADR-0098 and ADR-0099) | accepted |
 | [0098](0098-a-line-inside-a-disc-may-share-the-arcs-end.md) | A line inside a disc may share the arc's end (amends ADR-0097) | accepted |
 | [0099](0099-curves-decide-the-turn-after-a-chord-crossing-clears.md) | Curves decide the turn after a chord crossing clears, and separated chord bounds certify containment (amends ADR-0097) | accepted |
+| [0100](0100-period-translates-reach-the-written-trim.md) | A periodic face tests whole-period shifts bounded by its written trim (amends ADR-0004) | accepted |
