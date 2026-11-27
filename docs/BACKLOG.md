@@ -345,6 +345,16 @@ above when it wants a fix; the block moves or is deleted then.
 - State: measured.
 - The fix is: reduce the failing unions and trace the paves and section endpoints before assigning a shared cause.
 
+### near-cap-arc-wall-crossings-refuse-fuse
+
+- A plate cap half a model tolerance below the ruling between two
+  circular prism walls leaves short crossings near that ruling. The
+  arrangement returns `TangentContact` on the cap. Open CASCADE gives
+  one shell of genus 1 and volume `75516.38824`.
+- State: [ignored reduction](../tests/fixtures/regression/cad-recode-edge-vertex-contact-670-near-cap/fixture.json).
+  Resolve the nearby crossing blocks independently of the one-sided
+  ruling image rule in [ADR-0102](adr/0102-axial-trims-decide-planar-ruling-images.md).
+
 ### cad-recode-one-coedge-builder-faults
 
 - What: Four of the eleven programs grouped by a one-coedge edge on

@@ -1,6 +1,6 @@
 {
   "occt": "8.0.1.0.0",
-  "recipe_sha256": "d26cbd404db888c85c6523c49a15796219e0fca1cf55b812e4bf11e37db84e6f",
+  "recipe_sha256": "4f459b0ff50863eb1754c85c198b5fa739bbc746af97de27964b982937b43dcc",
   "results": {
     "default": {
       "area": 12768.27319970888,
@@ -37,7 +37,43 @@
           36132207.96459578
         ]
       ],
-      "probes": [],
+      "nurbs_counts": {
+        "edges": 46,
+        "faces": 16,
+        "loops": 16,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 30
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "plate under the ruling",
+          "point": [
+            -24.0,
+            25.0,
+            -16.001
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap on the ruling",
+          "point": [
+            -24.0,
+            25.0,
+            -16.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "clear above the ruling",
+          "point": [
+            -24.0,
+            25.0,
+            -15.999
+          ]
+        }
+      ],
       "volume": 75516.38834662469
     }
   }

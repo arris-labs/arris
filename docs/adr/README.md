@@ -112,3 +112,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0099](0099-curves-decide-the-turn-after-a-chord-crossing-clears.md) | Curves decide the turn after a chord crossing clears, and separated chord bounds certify containment (amends ADR-0097) | accepted |
 | [0100](0100-period-translates-reach-the-written-trim.md) | A periodic face tests whole-period shifts bounded by its written trim (amends ADR-0004) | accepted |
 | [0101](0101-a-bounded-tangent-ruling-can-separate-cut-lumps.md) | An exact bounded ruling can separate the result of a one-tool cut into touching lumps with separate contact topology (amends ADR-0004, ADR-0088 and ADR-0090) | accepted |
+| [0102](0102-axial-trims-decide-planar-ruling-images.md) | Straight axial trims extend the two-trim test for planar ruling images (extends ADR-0095) | accepted |

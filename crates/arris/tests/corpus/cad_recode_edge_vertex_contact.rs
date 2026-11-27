@@ -1,10 +1,16 @@
+use std::f64::consts::{FRAC_PI_3, TAU};
+
+use arris::Control;
 use arris::check::{Classification, Level, Report, check, classify_point, lumps};
+use arris::geom::Surface;
 use arris::io::step;
-use arris::math::Point3;
+use arris::math::{Isometry, Point3, UnitVec3, Vec2, Vec3, nalgebra::UnitQuaternion};
+use arris::ops::boolean::interferences;
 use arris::ops::measure::mass_properties;
 use arris::ops::query::{Interference, interference, tight_bounds};
-use arris::ops::{Control, InputReason, OpError, Reason};
-use arris::topo::{Body, EntityId, Model};
+use arris::ops::{InputReason, OpError, Reason, fuse, transform};
+use arris::topo::entity::{self, Coedge, Loop, Shell};
+use arris::topo::{Body, EntityId, EntityKind, Model, Orientation, Shape};
 use arris_debug::corpus::{self, CorpusError, Inputs};
 use arris_debug::fixtures::{self, Class};
 
@@ -21,6 +27,139 @@ fn full(model: &Model, body: Body) -> Report {
     let report = check(model, body, Level::Full);
     assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
     report
+}
+
+/// The ruling remains a source edge outside the plate. Its covered part
+/// lies on the result cap's interior, including in equivalent charts.
+pub(super) fn covered_ruling(name: &str) {
+    let dir = fixtures::corpus_root().join(name);
+    corpus::run(&dir, "default").unwrap();
+    let inputs = inputs(name);
+    let (plate, tool) = inputs.operands().unwrap();
+    let mut model = inputs.model;
+    let ruling = Point3::new(-24.0, 25.0, -16.0);
+    let exposed = Point3::new(-24.0, 31.0, -16.0);
+    let pose = Isometry::new(
+        UnitQuaternion::from_axis_angle(&UnitVec3::new_normalize(Vec3::repeat(1.0)), FRAC_PI_3),
+        Vec3::new(7.0, -4.0, 11.0),
+    );
+    let (posed_plate, _) = transform(&mut model, plate, &pose, &Control::NONE).unwrap();
+    let (posed_tool, _) = transform(&mut model, tool, &pose, &Control::NONE).unwrap();
+    let recharted_tool = translate_cylinder_charts(&mut model, tool);
+    for (plate, tool, pose) in [
+        (plate, tool, Isometry::identity()),
+        (posed_plate, posed_tool, pose),
+        (plate, recharted_tool, Isometry::identity()),
+    ] {
+        full(&model, plate);
+        full(&model, tool);
+        let pave = interferences(&model, plate, tool, &Control::NONE).unwrap();
+        let [(edge, _)] = pave.coincident.as_slice() else {
+            panic!("expected one coincident ruling:\n{pave}");
+        };
+        assert!(pave.images.iter().all(|image| image.edge != *edge));
+        let (body, provenance) = fuse(&mut model, plate, tool, &Control::NONE).unwrap();
+        assert_eq!(full(&model, body).euler().unwrap().genus, 1);
+        assert_eq!(lumps(&model, body).unwrap().len(), 1);
+        let Classification::On(exposed_edge) =
+            classify_point(&model, body, pose.apply(exposed)).unwrap()
+        else {
+            panic!("the arc walls' ruling must survive beyond the plate");
+        };
+        assert_eq!(
+            provenance.modified_from(Shape::new(*edge, Orientation::Forward)),
+            &[exposed_edge]
+        );
+        assert!(matches!(
+            classify_point(&model, body, pose.apply(ruling)).unwrap(),
+            Classification::On(Shape {
+                id: EntityId::Face(_),
+                ..
+            })
+        ));
+
+        let text = step::write(&model, &[body]).unwrap();
+        let mut read = Model::default();
+        let options = step::ReadOptions {
+            heal: step::Heal::Off,
+            ..Default::default()
+        };
+        let back = step::read(&mut read, &text, &options, &Control::NONE).unwrap();
+        assert_eq!(back.solids.len(), 1);
+        let body = back.solids[0].result.as_ref().unwrap().body;
+        assert_eq!(full(&read, body).euler().unwrap().genus, 1);
+    }
+
+    // Displace the cap through the tolerance band on the covered side,
+    // and outside it in both directions. The prism and plate still join.
+    let tolerance = model.precision().default_tolerance;
+    for (offset, coincident, boundary) in [
+        (-4.0, false, Some(EntityKind::Edge)),
+        (0.5, true, Some(EntityKind::Face)),
+        (4.0, false, None),
+    ] {
+        let shift = Isometry::from_translation(Vec3::z() * (offset * tolerance));
+        let (moved, _) = transform(&mut model, plate, &shift, &Control::NONE).unwrap();
+        full(&model, moved);
+        let pave = interferences(&model, moved, tool, &Control::NONE).unwrap();
+        assert_eq!(!pave.coincident.is_empty(), coincident, "offset {offset}");
+        let (body, _) = fuse(&mut model, moved, tool, &Control::NONE).unwrap();
+        assert_eq!(full(&model, body).euler().unwrap().genus, 1);
+        let found = match classify_point(&model, body, ruling).unwrap() {
+            Classification::Inside => None,
+            Classification::On(entity) => Some(entity.id.kind()),
+            Classification::Outside => panic!("offset {offset}: ruling escaped the fuse"),
+        };
+        assert_eq!(found, boundary, "offset {offset}");
+    }
+}
+
+fn translate_cylinder_charts(model: &mut Model, body: Body) -> Body {
+    let shell = model.shells(body).unwrap()[0];
+    let mut faces = model.shell(shell.id).unwrap().faces().to_vec();
+    for face_use in &mut faces {
+        let face = model.face(face_use.id).unwrap().clone();
+        if !matches!(
+            model.surface(face.surface()).unwrap(),
+            Surface::Cylinder { .. }
+        ) {
+            continue;
+        }
+        let loops = face
+            .loops()
+            .iter()
+            .map(|ring| {
+                Loop::new(
+                    ring.coedges()
+                        .iter()
+                        .map(|coedge| {
+                            let curve = model
+                                .curve2(coedge.pcurve())
+                                .unwrap()
+                                .translated(Vec2::new(TAU, 0.0));
+                            Coedge::new(
+                                coedge.edge(),
+                                coedge.orientation(),
+                                model.add_curve2(curve),
+                            )
+                        })
+                        .collect(),
+                )
+            })
+            .collect();
+        face_use.id =
+            model
+                .raw()
+                .add_face(entity::Face::new(face.surface(), loops, face.tolerance()));
+    }
+    let shell_id = model.raw().add_shell(Shell::new(faces));
+    let id = model
+        .raw()
+        .add_body(entity::Body::solid(vec![arris::topo::Shell::new(
+            shell_id,
+            shell.orientation,
+        )]));
+    Body::new(id, body.orientation)
 }
 
 /// The refusal names source topology at the audited contact.

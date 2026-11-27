@@ -3,8 +3,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use arris_geom::region2::Side;
-use arris_geom::{Curve, MeetKind, Surface, SurfaceIntersection};
-use arris_math::real;
+use arris_geom::{Curve, Curve2, MeetKind, Surface, SurfaceIntersection};
+use arris_math::{Frame, Point3, is_negligible, real};
 use arris_topo::{EdgeId, FaceId};
 
 use super::{Block, Build, End, g_face_of, geometry};
@@ -236,11 +236,12 @@ impl<'m, 'c> Build<'m, 'c> {
         })
     }
 
-    /// A straight edge whose two planar trims leave the other plane on the
-    /// same side cannot split that plane's face (ADR-0095). The direction
-    /// into a trim is the natural normal crossed with its stored coedge
-    /// tangent. Both factors would flip for a reversed face use.
-    fn planar_trims_on_same_side(
+    /// Two trims leaving a straight edge strictly to the same side of the
+    /// other plane cannot split its face. On a plane or a cylinder's axial
+    /// isoparameter the direction into the trim is constant along the edge.
+    /// It is the natural normal crossed with the stored coedge tangent.
+    /// Both factors would flip for a reversed face use.
+    fn trims_on_same_side(
         &self,
         edge: &EdgeInfo<'m>,
         other: &FaceInfo<'m>,
@@ -253,26 +254,63 @@ impl<'m, 'c> Build<'m, 'c> {
         let [(a, _), (b, _)] = owners else {
             return Ok(false);
         };
-        let normal = frame.z();
+        let plane_normal = frame.z();
         let mut angles = [0.0; 2];
         for (owner, angle) in [a, b].into_iter().zip(&mut angles) {
-            let Surface::Plane { frame } = owner.surface else {
-                return Ok(false);
-            };
             let face = self.m.face(owner.id)?;
-            let Some(coedge) = face
+            let mut uses = face
                 .loops()
                 .iter()
                 .flat_map(|l| l.coedges())
-                .find(|c| c.edge() == edge.id)
-            else {
+                .filter(|c| c.edge() == edge.id);
+            let Some(coedge) = uses.next() else {
                 return Err(OpError::Internal(Fault::Invariant {
                     what: "an incident face's coedge for a coincident edge",
                 }));
             };
-            let tangent = direction.into_inner() * coedge.orientation().sign();
-            let into_trim = frame.z().cross(&tangent);
-            *angle = real::atan2(normal.dot(&into_trim), normal.cross(&into_trim).norm());
+            if uses.next().is_some() {
+                return Ok(false);
+            }
+            let (normal, tangent, axial_pcurve) = match owner.surface {
+                Surface::Plane { frame } => (frame.z(), direction.into_inner(), None),
+                Surface::Cylinder {
+                    frame: cylinder, ..
+                } => {
+                    self.tick()?;
+                    let pcurve = self.m.curve2(coedge.pcurve())?;
+                    let Curve2::Line { origin, direction } = pcurve else {
+                        return Ok(false);
+                    };
+                    if direction.x != 0.0 {
+                        return Ok(false);
+                    }
+                    let axis = cylinder.z().into_inner();
+                    let Some(normal) = owner.surface.normal(origin.x, origin.y) else {
+                        return Ok(false);
+                    };
+                    (normal, axis * direction.y, Some(pcurve))
+                }
+                Surface::EllipticCylinder { .. }
+                | Surface::Cone { .. }
+                | Surface::Sphere { .. }
+                | Surface::Torus { .. }
+                | Surface::Nurbs(_) => return Ok(false),
+            };
+            let into_trim = normal.cross(&(tangent * coedge.orientation().sign()));
+            let signed = plane_normal.dot(&into_trim);
+            if let Some(pcurve) = axial_pcurve {
+                for t in [edge.range.lo(), edge.range.hi()] {
+                    let uv = pcurve.point(t);
+                    let trim = owner.surface.point(uv.x, uv.y);
+                    if [edge.curve.point(t), trim]
+                        .into_iter()
+                        .any(|point| leaves_toward_plane(point, signed, frame))
+                    {
+                        return Ok(false);
+                    }
+                }
+            }
+            *angle = real::atan2(signed, plane_normal.cross(&into_trim).norm());
         }
         let [a, b] = angles;
         let threshold = self.precision.angular_tolerance;
@@ -392,7 +430,7 @@ impl<'m, 'c> Build<'m, 'c> {
             if owners.iter().all(|&(_, pi)| pi.is_some_and(touches_along)) {
                 continue;
             }
-            let same_side = self.planar_trims_on_same_side(e, other, &owners)?;
+            let same_side = self.trims_on_same_side(e, other, &owners)?;
             for block in self.blocks_of(e) {
                 // A piece along the other face's boundary is that face's
                 // edge, not a curve inside it — a pipe's cap circle on the
@@ -537,4 +575,17 @@ impl<'m, 'c> Build<'m, 'c> {
             tolerance,
         ))
     }
+}
+
+/// A ruling may lie in the plane's tolerance band with the trim leaving
+/// toward the plane. Its crossing can be distinct from the ruling.
+fn leaves_toward_plane(point: Point3, signed_direction: f64, plane: &Frame) -> bool {
+    let normal = plane.z();
+    let offset = point - plane.origin();
+    let scale = offset.norm()
+        + normal
+            .abs()
+            .dot(&(point.coords.abs() + plane.origin().coords.abs()));
+    let distance = normal.dot(&offset);
+    !scale.is_finite() || (distance * signed_direction < 0.0 && !is_negligible(distance, scale))
 }

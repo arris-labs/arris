@@ -45,7 +45,7 @@ with healing off. All sampled point classes agree for those seven, including
 
 ### Section construction and selection
 
-- **670.** The final fuse first faults in the arrangement of the large
+- **670 baseline.** The final fuse first faults in the arrangement of the large
   box's top cap `f0` at `z = -16`. The right prism's arc walls `f42` and
   `f43` meet along `e103` at `(x, z) = (-24, -16)`. Its portion from
   `y = 22` to `30` lies in the cap. The pave has both endpoints
@@ -57,10 +57,8 @@ with healing off. All sampled point classes agree for those seven, including
   from `(-24, 30, -16)` to `(-24, 22, -16)` on the joined cap. The
   joined material connects around the ruling. The other oracle solid is
   the detached thin prism with two four-use rulings. The
-  [two-arc reduction](../../regression/cad-recode-edge-vertex-contact-670/fixture.json)
-  drops the thin prism and the remote arcs and preserves the fault and
-  the same-lump contact. Replacing the two local arcs with chords reaches
-  a typed contact refusal.
+  [two-arc reduction](../cad-recode-edge-vertex-contact-670/fixture.json)
+  drops the thin prism and the remote arcs and reproduced the fault.
 - **167.** The second region, a subtractive rectangle, first fails in
   `interference` before its cut. A direct cut reaches the same selection
   error. The extended tool's `e24` lies in the oblique target plane
@@ -109,6 +107,49 @@ with healing off. All sampled point classes agree for those seven, including
   preserves the Arris result and agrees with the direct Open CASCADE
   8.0.1 oracle. The independent boundary integral and the cause of the
   CadQuery discrepancy remain open.
+
+### Resolved prefix `670`
+
+The two trimmed circular walls leave the ruling into the plate. The
+section paves already describe the crossing contours, and the direct
+coincident edge pass omits the interior image (ADR-0102). Selection removes
+both arc-wall pieces along `y = 22…30`. The point on the ruling at `y = 26`
+lies in the interior of the surviving plate cap. The source ruling from
+`y = 30` to `32` is an ordinary two-use edge with source provenance. The
+reduction gives one shell of genus 1 and agrees with Open CASCADE 8.0.1
+on counts, measures and probes. The corpus checks the exposed ruling after
+a rigid motion and a whole-period shift of the cylindrical pcurves.
+
+The deciding fuse of the audited prefix operands gives two lumps at Full
+with zero unchecked pairs. On analytic STEP read-back with healing off,
+each solid independently passes Full with zero unchecked pairs, and each
+has genus 2. Fresh CadQuery/Open CASCADE agrees on the two solid volumes
+(`125002.3547340773` and `1980`), total area `27139.8190148679`, centroid
+`(-7.8269064074, 11.6735823815, -14.2120705303)`, bounds and all six probes.
+The normalized oracle STEP digest remains
+`a67336baca6ebcc72e583766d27b47111bbe21491a51ffee80af4bb113ff8c3b`.
+The original Python prefix also builds in the pinned arris-gym sandbox
+with the step 2 wheel. Its native body and both STEP roots give the same
+Full, probe and partition verdicts.
+
+| Shell | Arris vertices / edges / faces / loops | Oracle vertices / edges / faces / wires |
+|---|---:|---:|
+| Joined plate and prism | 38 / 58 / 20 / 22 | 39 / 59 / 20 / 23 |
+| Thin prism | 24 / 40 / 14 / 14 | 24 / 40 / 16 / 20 |
+
+The oracle's free-ended coedge accounts for the extra vertex, edge and
+wire on the joined cap. The detached Arris prism carries through its two
+rulings at `(10, 15, z)` and `(27, 15, z)` with two opposed uses each.
+The oracle has extra planar face and wire uses there, including both
+four-use rulings. Its incidence does not give a manifold genus for either
+shell. The STEP partition and the interior probes distinguish the two
+closed result lumps.
+
+The [near-cap regression](../../regression/cad-recode-edge-vertex-contact-670-near-cap/fixture.json)
+places the cap half a tolerance below the ruling. The trims head toward
+the cap there, and the baseline `TangentContact` refusal still reproduces.
+Both `interference` and `cut` on the audited `167` prefix still name its
+plane `f6` and tool ruling `e24`.
 
 ### Contact refusals
 

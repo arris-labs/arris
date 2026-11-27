@@ -1,0 +1,71 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "13fc9cc82bec4713d8f1d056d11c8dc1f3dd94afe877e3f5dbbc19a6ac329115",
+  "results": {
+    "default": {
+      "area": 12768.273198148256,
+      "centroid": [
+        -13.2211498928418,
+        1.4890536636011737,
+        -28.966346187820772
+      ],
+      "counts": {
+        "edges": 46,
+        "faces": 16,
+        "loops": 16,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 30
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          35434207.76620683,
+          1391418.6743517031,
+          1152096.2883918695
+        ],
+        [
+          1391418.6743517031,
+          17745904.62991549,
+          -3924037.652343584
+        ],
+        [
+          1152096.2883918695,
+          -3924037.652343584,
+          36132207.91985488
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 46,
+        "faces": 16,
+        "loops": 16,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 30
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "plate under the ruling",
+          "point": [
+            -24.0,
+            25.0,
+            -16.001
+          ]
+        },
+        {
+          "class": "out",
+          "label": "clear above the ruling",
+          "point": [
+            -24.0,
+            25.0,
+            -15.999
+          ]
+        }
+      ],
+      "volume": 75516.3882406447
+    }
+  }
+}

@@ -58,7 +58,7 @@ is the execution tier.
   for rows already agreeing. Pin oracle-backed reductions and register
   desired assertions under `regression/` for red cases. Record the audit
   in the contact fixture README.
-- [ ] Step 2 **[3]** — Resolve `670`'s dangling section at its first cause.
+- [x] Step 2 **[3]** — Resolve `670`'s dangling section at its first cause.
   Promote the reduction and compare the original prefix through the public
   operation. Check whether the result also covers the audited `167` case.
 - [ ] Step 3 **[3]** — Resolve `167`'s plane–line `Unsupported` at the deciding
@@ -126,12 +126,15 @@ is the execution tier.
 
 ## Open questions
 
-- *Settled in step 1.* [The prefix audit](../../tests/fixtures/boolean/cad-recode-edge-vertex-contact/README.md)
-  finds a dangling coincident image at a same-lump ruling in `670`. In
-  `167` the boundary ruling has no image or section block, leaving an
-  undecidable face piece even though the cut separates two interiors.
-  The six contact refusals have incidence within one lump at each
-  named contact. The reductions assert those locations and typed reasons.
+- *Settled in step 2.* Both trims at `670`'s dangling coincident image
+  leave the cap into the plate. [ADR-0102](../adr/0102-axial-trims-decide-planar-ruling-images.md)
+  omits that image. The source ruling survives beyond the plate, and
+  the covered portion lies in the cap's interior. The reduction builds
+  one shell and the original prefix builds two lumps. `167` still has
+  no image or section block at its boundary ruling and remains step 3.
+- *Settled in step 1.* The six contact refusals have incidence within
+  one lump at each named contact. The reductions assert those locations
+  and typed reasons.
 - *Settled in step 1.* `565`'s through-cut separates two open interior
   regions. Its two contact rulings have opposite pairs in each oracle
   shell. The checker-approved Arris shell lacks the wall subdivisions.

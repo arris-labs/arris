@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `fuse` can join a plate and an overlapping prism when two circular walls
+  meet along a ruling on the plate cap and both walls leave it into the
+  plate. The result keeps the portion of the ruling beyond the cap.
 - A through-cut by a circular tool can separate a plate into touching
   pieces when straight sides of the plate meet the bore exactly. The
   contact test accounts for rounding when both operands are moved

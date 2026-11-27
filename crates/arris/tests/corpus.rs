@@ -353,6 +353,9 @@ corpus_tests! {
     boolean_edge_touching_exposed_join => run "boolean/edge-touching-exposed-join";
     /// Direct Open CASCADE reference for the final crossed-prism fuse in stem 337.
     boolean_cad_recode_edge_vertex_contact_337 => run "boolean/cad-recode-edge-vertex-contact-337";
+    /// The fused cap has no dangling coedge from the two arc walls' ruling.
+    boolean_cad_recode_edge_vertex_contact_670 => custom "boolean/cad-recode-edge-vertex-contact-670",
+        cad_recode_edge_vertex_contact::covered_ruling;
     /// A tangent bore rim is pinched by the flush join of a box and a curved prism.
     boolean_cad_recode_edge_vertex_contact_14 => custom "boolean/cad-recode-edge-vertex-contact-14",
         |name| cad_recode_edge_vertex_contact::same_lump(name, [5.0, 11.0, -2.0]);
@@ -657,10 +660,9 @@ corpus_tests! {
     /// name rather than built.
     #[ignore = "Reason::BesideSingularity, a section passes the sphere's pole without running through it, nearer than the face's (u, v) resolves (docs/BACKLOG.md, polygons by span and chords in length)"]
     regression_ball_beside_pole_slice_cut => run "regression/ball-beside-pole-slice-cut";
-    /// Two arc walls meet the plate cap along an exposed same-lump ruling.
-    #[ignore = "the face arrangement faults on a dangling section image"]
-    regression_cad_recode_edge_vertex_contact_670 => custom "regression/cad-recode-edge-vertex-contact-670",
-        |name| cad_recode_edge_vertex_contact::same_lump(name, [-24.0, 25.0, -16.0]);
+    /// Two new arc-wall crossings lie near the ruling when the cap is just below it.
+    #[ignore = "the near-cap crossing arrangement reports TangentContact"]
+    regression_cad_recode_edge_vertex_contact_670_near_cap => run "regression/cad-recode-edge-vertex-contact-670-near-cap";
     /// A cut in a triangular prism leaves two lumps with an edge contact.
     #[ignore = "the overlap query and cut fail in selection at the plane and tool ruling"]
     regression_cad_recode_edge_vertex_contact_167 => custom "regression/cad-recode-edge-vertex-contact-167",

@@ -1,5 +1,5 @@
 {
-  "description": "A transverse prism has two arc walls meeting on the plate cap, away from the area where the solids overlap.",
+  "description": "Two arc walls of a transverse prism meet along a ruling on the plate cap. Both leave the cap into plate material, and only the ruling outside the plate survives the fuse.",
   "steps": [
     {"name": "plate", "op": "box", "min": [-31, -32, -46], "max": [6, 30, -16]},
     {
@@ -23,6 +23,9 @@
     {"name": "result", "op": "fuse", "a": "plate", "b": "tool"}
   ],
   "result": "result",
-  "probes": [],
-  "analytic": {"expect_error": "non-manifold"}
+  "probes": [
+    {"label": "plate under the ruling", "point": [-24, 25, -16.001], "expect": "in"},
+    {"label": "cap on the ruling", "point": [-24, 25, -16], "expect": "on"},
+    {"label": "clear above the ruling", "point": [-24, 25, -15.999], "expect": "out"}
+  ]
 }
