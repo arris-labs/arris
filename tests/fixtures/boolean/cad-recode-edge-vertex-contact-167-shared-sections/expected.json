@@ -1,0 +1,89 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "942a89db00febe8b13b7c1775971e9a5ab8904828f1beab091daffe3a29be639",
+  "results": {
+    "default": {
+      "area": 162.05171906863455,
+      "centroid": [
+        -0.536749482401656,
+        1.0,
+        0.04637681159420289
+      ],
+      "counts": {
+        "edges": 39,
+        "faces": 15,
+        "loops": 17,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 26
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          266.29117391304345,
+          2.1316282072803006e-14,
+          1.6008967391304418
+        ],
+        [
+          2.1316282072803006e-14,
+          570.310515916149,
+          -6.661338147750939e-15
+        ],
+        [
+          1.6008967391304418,
+          -6.661338147750939e-15,
+          352.31934200310553
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 39,
+        "faces": 15,
+        "loops": 17,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 26
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "outside_tools",
+          "point": [
+            2.5,
+            1.0,
+            2.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "prism_only",
+          "point": [
+            -2.0,
+            1.0,
+            -0.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "contact",
+          "point": [
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "tool_only",
+          "point": [
+            0.75,
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 72.45
+    }
+  }
+}

@@ -6,10 +6,10 @@ use arris::check::{Classification, Level, Report, check, classify_point, lumps};
 use arris::geom::Surface;
 use arris::io::step;
 use arris::math::{Isometry, Point3, UnitVec3, Vec2, Vec3, nalgebra::UnitQuaternion};
-use arris::ops::boolean::interferences;
+use arris::ops::boolean::{interferences, interferences_many};
 use arris::ops::measure::mass_properties;
 use arris::ops::query::{Interference, interference, tight_bounds};
-use arris::ops::{InputReason, OpError, Reason, cut, fuse, transform};
+use arris::ops::{InputReason, OpError, Reason, cut, cut_many, fuse, transform};
 use arris::topo::entity::{self, Coedge, Loop, Shell};
 use arris::topo::{Body, EdgeId, EntityId, EntityKind, Model, Orientation, Shape};
 use arris_debug::corpus::{self, CorpusError, Inputs};
@@ -241,6 +241,100 @@ pub(super) fn planar_corner_cut(name: &str) {
             assert_eq!(lumps(&model, body).unwrap().len(), count, "offset {offset}");
         }
     }
+}
+
+/// The box caps hold the sections that attach the corner to the prism wall.
+pub(super) fn shared_corner_sections(name: &str) {
+    let dir = fixtures::corpus_root().join(name);
+    let inputs = corpus::inputs(&dir, "default").unwrap();
+    let (target, tools) = inputs.cut_operands().unwrap();
+    let [plate, tool] = tools.as_slice() else {
+        panic!("expected the prism and rectangular tool");
+    };
+    let model = &inputs.model;
+    for operand in [target, *plate, *tool] {
+        full(model, operand);
+    }
+    let pave = interferences_many(model, &[target, *plate, *tool], &Control::NONE).unwrap();
+    let plate_faces = model.closure(*plate).unwrap().faces;
+    let tool_edges = model.closure(*tool).unwrap().edges;
+    let contacts: Vec<_> = pave
+        .coincident
+        .iter()
+        .filter(|(edge, face)| tool_edges.contains(edge) && plate_faces.contains(face))
+        .copied()
+        .collect();
+    let [(corner, wall)] = contacts.as_slice() else {
+        panic!("expected the corner on the prism wall:\n{pave}");
+    };
+    let owners: BTreeSet<_> = model
+        .faces(*tool)
+        .unwrap()
+        .into_iter()
+        .filter(|face| {
+            model
+                .face(face.id)
+                .unwrap()
+                .loops()
+                .iter()
+                .flat_map(|ring| ring.coedges())
+                .any(|use_| use_.edge() == *corner)
+        })
+        .map(|face| face.id)
+        .collect();
+    assert_eq!(owners.len(), 2);
+
+    for end in [Point3::new(0.0, 0.0, 1.0), Point3::new(0.0, 2.0, 1.0)] {
+        let shared_owners: BTreeSet<_> = pave
+            .sections
+            .iter()
+            .filter(|section| {
+                let primary = &pave.pairs[pave.curves[section.curve].pair];
+                primary.operands == [0, 2]
+                    && [section.start, section.end].into_iter().any(|index| {
+                        let vertex = &pave.vertices[index];
+                        (vertex.point - end).norm() <= vertex.tolerance
+                    })
+            })
+            .flat_map(|section| &section.shared)
+            .map(|shared| &pave.pairs[shared.pair])
+            .filter(|pair| pair.operands == [1, 2])
+            .map(|pair| pair.b)
+            .collect();
+        assert_eq!(shared_owners, owners, "attachments at {end:?}");
+    }
+    assert!(
+        pave.images.iter().any(|image| {
+            image.edge == *corner
+                && (image.operand, image.on) == (2, 1)
+                && pave.pairs[image.pair].a == *wall
+        }),
+        "expected the corner image on the prism wall:\n{pave}"
+    );
+
+    let mut model = inputs.model;
+    let (body, _) = cut_many(&mut model, target, &tools, &Control::NONE).unwrap();
+    let euler = full(&model, body).euler().unwrap();
+    let actual = tight_bounds(&model, body.id.into(), &Control::NONE)
+        .unwrap()
+        .unwrap();
+    let expected = tight_bounds(&model, target.id.into(), &Control::NONE)
+        .unwrap()
+        .unwrap();
+    assert_eq!(actual, expected);
+    let text = step::write(&model, &[body]).unwrap();
+    let mut read = Model::default();
+    let options = step::ReadOptions {
+        heal: step::Heal::Off,
+        ..Default::default()
+    };
+    let back = step::read(&mut read, &text, &options, &Control::NONE).unwrap();
+    let [root] = back.solids.as_slice() else {
+        panic!("expected one solid in the analytic STEP");
+    };
+    let body = root.result.as_ref().unwrap().body;
+    assert_eq!(full(&read, body).euler().unwrap(), euler);
+    corpus::run(&dir, "default").unwrap();
 }
 
 /// The nonzero clearance connects the material on the inboard side. The

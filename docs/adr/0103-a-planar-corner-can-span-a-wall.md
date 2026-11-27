@@ -30,7 +30,9 @@ plane's signed distance are affine in the edge parameter. Both ends must
 already be distinct section vertices that pave or end a receiving wall
 edge and join crossing sections of each of the two corner faces against
 the receiving operand. The test scans the existing boundary paves and
-sections under the operation's meter.
+sections under the operation's meter. A crossing section first stored
+against a third operand counts through its shared use for the receiving
+operand's pair (ADR-0050). Each pair use examined consumes one step.
 
 Common blocks still take precedence. A one-sided corner missing either
 boundary attachment keeps ADR-0095's image rule. An offset larger than

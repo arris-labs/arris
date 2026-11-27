@@ -365,6 +365,9 @@ corpus_tests! {
     /// A through-cut in a triangular prism leaves two lumps with an edge contact.
     boolean_cad_recode_edge_vertex_contact_167 => custom "boolean/cad-recode-edge-vertex-contact-167",
         cad_recode_edge_vertex_contact::planar_corner_cut;
+    /// A third operand owns the crossing sections shared by both wall attachments.
+    boolean_cad_recode_edge_vertex_contact_167_shared_sections => custom "boolean/cad-recode-edge-vertex-contact-167-shared-sections",
+        cad_recode_edge_vertex_contact::shared_corner_sections;
     /// A slanted through-cut leaves two lumps touching on opposite side walls.
     boolean_cad_recode_edge_vertex_contact_565 => custom "boolean/cad-recode-edge-vertex-contact-565",
         |name| cad_recode_edge_vertex_contact::separate_lumps(name, 80.0, [[-5.0, 0.0, -10.0], [5.0, 2.0, 10.0]], [180.0, 140.0]);

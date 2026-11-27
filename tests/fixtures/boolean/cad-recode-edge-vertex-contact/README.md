@@ -174,6 +174,15 @@ Moving it four tolerances outward opens a gap between two lumps. The
 lie in the coincidence band without an exact corner. Their plane–line
 selection refusal remains a separate regression.
 
+The [three-operand reduction](../cad-recode-edge-vertex-contact-167-shared-sections/fixture.json)
+cuts the triangular prism and rectangular tool out of a box. The box
+and prism caps coincide. All four crossings that attach the tool corner
+to the prism wall are stored first against the box and used again
+against the prism. The corner image lets the cut build one solid of
+genus 1 with volume `72.45` and area `162.05171906863455`, matching Open
+CASCADE 8.0.1. The result keeps the box bounds and passes Full with
+analytic STEP read back with healing off.
+
 ### Resolved prefix `565`
 
 The cut paves the tool rulings `e57` and `e59` at `y = -32` and

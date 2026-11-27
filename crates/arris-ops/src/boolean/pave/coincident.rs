@@ -392,23 +392,29 @@ impl<'m, 'c> Build<'m, 'c> {
         }
         let mut joins = [[false; 2]; 2];
         for section in &self.sections {
-            self.tick()?;
             let curve = &self.curves[section.curve];
-            let pair = &self.pairs[curve.pair];
-            if !pair.operands.contains(&wall_side)
-                || pair.intersection.curves()[curve.index].kind != MeetKind::Crossing
-            {
-                continue;
-            }
-            for ((owner, _), joined) in owners.iter().zip(&mut joins) {
-                if pair.a == owner.id || pair.b == owner.id {
-                    for (vertex, found) in [start, end].into_iter().zip(joined) {
-                        *found |= section.start == vertex || section.end == vertex;
+            let crossing = self.pairs[curve.pair].intersection.curves()[curve.index].kind
+                == MeetKind::Crossing;
+            // A cap section may have been stored under a third operand's
+            // pair first. Shared uses are added only by crossing curves.
+            let uses = std::iter::once((curve.pair, crossing))
+                .chain(section.shared.iter().map(|use_| (use_.pair, true)));
+            for (pair, crossing) in uses {
+                self.tick()?;
+                let pair = &self.pairs[pair];
+                if !crossing || !pair.operands.contains(&wall_side) {
+                    continue;
+                }
+                for ((owner, _), joined) in owners.iter().zip(&mut joins) {
+                    if pair.a == owner.id || pair.b == owner.id {
+                        for (vertex, found) in [start, end].into_iter().zip(joined) {
+                            *found |= section.start == vertex || section.end == vertex;
+                        }
                     }
                 }
-            }
-            if joins == [[true; 2]; 2] {
-                return Ok(true);
+                if joins == [[true; 2]; 2] {
+                    return Ok(true);
+                }
             }
         }
         Ok(false)

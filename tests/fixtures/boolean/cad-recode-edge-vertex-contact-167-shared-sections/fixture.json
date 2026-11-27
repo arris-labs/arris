@@ -1,0 +1,43 @@
+{
+  "description": "Cut a triangular prism and rectangular tool from a box whose caps coincide with the prism's. The prism wall's corner image relies on crossing sections first stored against the box caps.",
+  "steps": [
+    {"name": "box", "op": "box", "min": [-4, 0, -3], "max": [3, 2, 3]},
+    {
+      "name": "plate_profile",
+      "op": "profile",
+      "plane": {"origin": [0, 0, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [-2, -3],
+        "segments": [
+          {"line_to": [0, -2]},
+          {"line_to": [2, 2]},
+          {"line_to": [-2, -3]}
+        ]
+      }
+    },
+    {"name": "plate", "op": "extrude", "profile": "plate_profile", "direction": [0, 1, 0], "length": 2},
+    {
+      "name": "tool_profile",
+      "op": "profile",
+      "plane": {"origin": [0, -2, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [-2, 0],
+        "segments": [
+          {"line_to": [1, 0]},
+          {"line_to": [1, 1]},
+          {"line_to": [-2, 1]},
+          {"line_to": [-2, 0]}
+        ]
+      }
+    },
+    {"name": "tool", "op": "extrude", "profile": "tool_profile", "direction": [0, 1, 0], "length": 6},
+    {"name": "result", "op": "cut", "target": "box", "tools": ["plate", "tool"]}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "outside_tools", "point": [2.5, 1, 2.5], "expect": "in"},
+    {"label": "prism_only", "point": [-2, 1, -0.5], "expect": "out"},
+    {"label": "contact", "point": [0, 1, 1], "expect": "on"},
+    {"label": "tool_only", "point": [0.75, 1, 0], "expect": "out"}
+  ]
+}

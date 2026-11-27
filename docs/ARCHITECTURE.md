@@ -644,9 +644,10 @@ of a cylindrical ruling, the spatial edge and its pcurve image must be in
 the plane to rounding or on the side the trim enters. An inward convex
 planar corner can still divide a target wall when an exact straight edge
 block spans its interior. Both ends must pave or end the wall's boundary
-edges and join the crossing sections of both faces of the corner
-([ADR-0103](adr/0103-a-planar-corner-can-span-a-wall.md)). The pave places the
-source block as an image. After a cut, the usual material-sector pairing
+edges and join the crossing sections of both faces of the corner,
+including shared section uses for pairs with the target operand
+([ADR-0103](adr/0103-a-planar-corner-can-span-a-wall.md)). The pave places
+the source block as an image. After a cut, the usual material-sector pairing
 copies the edge and endpoints per shell of distinct lumps, or returns
 `NonManifold` naming the source edge if the sectors reconnect in one lump.
 A piece running along the face's own boundary, a pipe's cap
