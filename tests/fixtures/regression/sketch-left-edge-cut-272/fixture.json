@@ -1,0 +1,43 @@
+{
+  "description": "CAD-Recode validation stem 272, reduced to the first subtractive sketch fold. A rectangular prism pierced by a tool with a major circular arc.",
+  "steps": [
+    {
+      "name": "target-section",
+      "op": "profile",
+      "plane": {"origin": [0, 25, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [25, -39],
+        "segments": [
+          {"line_to": [44, -39]},
+          {"line_to": [44, -12]},
+          {"line_to": [25, -12]},
+          {"line_to": [25, -39]}
+        ]
+      }
+    },
+    {"name": "target", "op": "extrude", "profile": "target-section", "direction": [0, -1, 0], "length": 2},
+    {
+      "name": "tool-section",
+      "op": "profile",
+      "plane": {"origin": [0, 27, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [26, -26],
+        "segments": [
+          {"line_to": [27, -27]},
+          {"arc_to": [28, -26], "via": [32, -34]},
+          {"line_to": [30, -22]},
+          {"line_to": [29, -21]},
+          {"line_to": [26, -26]}
+        ]
+      }
+    },
+    {"name": "tool", "op": "extrude", "profile": "tool-section", "direction": [0, -1, 0], "length": 6},
+    {"name": "result", "op": "cut", "target": "target", "tool": "tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "plate", "point": [-16, 24, 40], "expect": "in"},
+    {"label": "arc-pocket", "point": [-30, 24, 29], "expect": "out"},
+    {"label": "tool-wall", "point": [-24, 24, 29], "expect": "on"}
+  ]
+}

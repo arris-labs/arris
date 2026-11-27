@@ -1,0 +1,42 @@
+{
+  "description": "CAD-Recode validation stem 229, reduced to the first subtractive sketch fold. An arc-sided prism cut by an interior quadrilateral.",
+  "steps": [
+    {
+      "name": "target-section",
+      "op": "profile",
+      "plane": {"origin": [0, 0, 15], "x": [1, 0, 0], "y": [0, 1, 0]},
+      "outer": {
+        "start": [2, 18],
+        "segments": [
+          {"arc_to": [18, 13], "via": [-21, 11]},
+          {"line_to": [22, 30]},
+          {"line_to": [7, 36]},
+          {"line_to": [2, 18]}
+        ]
+      }
+    },
+    {"name": "target", "op": "extrude", "profile": "target-section", "direction": [0, 0, -1], "length": 2},
+    {
+      "name": "tool-section",
+      "op": "profile",
+      "plane": {"origin": [0, 0, 17], "x": [1, 0, 0], "y": [0, 1, 0]},
+      "outer": {
+        "start": [-2, 14],
+        "segments": [
+          {"line_to": [1, 12]},
+          {"line_to": [1, 13]},
+          {"line_to": [-2, 15]},
+          {"line_to": [-2, 14]}
+        ]
+      }
+    },
+    {"name": "tool", "op": "extrude", "profile": "tool-section", "direction": [0, 0, -1], "length": 6},
+    {"name": "result", "op": "cut", "target": "target", "tool": "tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "plate", "point": [14, 24, 14], "expect": "in"},
+    {"label": "cut-out", "point": [-0.5, 13.5, 14], "expect": "out"},
+    {"label": "tool-wall", "point": [-0.5, 13, 14], "expect": "on"}
+  ]
+}

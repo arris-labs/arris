@@ -11,6 +11,8 @@ use arris_debug::fixtures;
 mod notched_arc;
 #[path = "corpus/retainer_plate_arc_union.rs"]
 mod retainer_plate_arc_union;
+#[path = "corpus/sketch_left_edge_cut.rs"]
+mod sketch_left_edge_cut;
 #[path = "corpus/tangent_sketch_cut.rs"]
 mod tangent_sketch_cut;
 #[path = "corpus/tight_bounds.rs"]
@@ -77,17 +79,20 @@ fn run_variant(name: &str, variant: &str) {
 /// profiles select by name prefix). `TABLE` lists every row's directory
 /// for `every_fixture_directory_has_a_corpus_test`.
 macro_rules! corpus_tests {
-    ($($(#[$meta:meta])* $name:ident => $how:ident $dir:literal $(, $variant:literal)?;)*) => {
+    ($($(#[$meta:meta])* $name:ident => $how:ident $dir:literal $(, $arg:expr)*;)*) => {
         $(
             #[test]
             $(#[$meta])*
             fn $name() {
-                corpus_tests!(@call $how $dir $(, $variant)?);
+                corpus_tests!(@call $how $dir $(, $arg)*);
             }
         )*
 
         /// The directory of every row, in table order.
         const TABLE: &[&str] = &[$($dir),*];
+    };
+    (@call left_edge_cut $dir:literal, $volume:expr, $bounds:expr) => {
+        sketch_left_edge_cut::run($dir, $volume, $bounds)
     };
     (@call run $dir:literal) => { run($dir) };
     (@call part $dir:literal) => { run_part($dir) };
@@ -585,6 +590,22 @@ corpus_tests! {
     /// read-back of Open CASCADE's own STEP of it.
     #[ignore = "read-back: #773 on face #769: the pcurve fit still deviates by 2.4 with 3673 spans, the most it may use, on a strip of Open CASCADE's STEP of the blend (the seam edge of #139 reads since the 2026-10-04 reader fix; the differential's counts disagreement on this recipe is Open CASCADE's convention, not Arris's)"]
     regression_turned_dome_three_rim_fillet => run "regression/turned-dome-three-rim-fillet";
+    /// A quadrilateral through-cut of a prism with a major-arc wall.
+    #[ignore = "the overlap builder loses a coedge after classifying a periodic face hit outside"]
+    regression_sketch_left_edge_cut_229 => left_edge_cut "regression/sketch-left-edge-cut-229",
+        6.0, [[-34.69843424456918, -51.271121469239034, 13.0], [34.63235494941507, 36.0, 15.0]];
+    /// A major-arc tool for a through-cut of a rectangular prism.
+    #[ignore = "the overlap builder loses a coedge after classifying a periodic face hit outside"]
+    regression_sketch_left_edge_cut_272 => left_edge_cut "regression/sketch-left-edge-cut-272",
+        147.04962081609756, [[-39.0, 23.0, 25.0], [-12.0, 25.0, 44.0]];
+    /// A rectangular through-cut reached by rays through a major-arc wall.
+    #[ignore = "the overlap builder loses a coedge after classifying a periodic face hit outside"]
+    regression_sketch_left_edge_cut_629 => left_edge_cut "regression/sketch-left-edge-cut-629",
+        19880.0, [[-50.44236016870565, -36.0, -38.1156556232511], [50.0, 35.0, 38.34292835052384]];
+    /// A two-arc through-cut with the tool inside both cap outlines.
+    #[ignore = "the overlap builder loses a coedge after classifying a periodic face hit outside"]
+    regression_sketch_left_edge_cut_637 => left_edge_cut "regression/sketch-left-edge-cut-637",
+        112491.06193096496, [[-50.0, -40.0, -41.0], [50.0, 40.0, 41.0]];
     /// A ball sliced by a face 3.7e-7 from its pole: not through the singular
     /// point and nearer than the sphere's (u, v) polygons resolve, refused by
     /// name rather than built.

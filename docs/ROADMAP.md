@@ -1259,6 +1259,41 @@ and replay.
 [notched-arc-prefixes]: ../tests/fixtures/sweep/assemble-notched-arc/README.md#cad-recode-prefix-audit
 [notched-arc-380]: BACKLOG.md#cad-recode-380-oracle-mass-properties-at-the-second-union
 
+### Left-edge cut selection (2026-11-27)
+
+The [left-edge cut plan](plans/sketch-left-edge-cut.md) takes one slot.
+The 0.12.0 rescore in arris-gym `096137d` still shows four builder
+faults in the eleven programs originally grouped by a one-coedge edge.
+The reviewed `af306aec` wheel above reproduces the same split against
+the pinned corpus at `90051d8c`. The reduction of stem `11` reports
+`OpDegenerateError` for the plate side and bore wall (`+f5`, `+f8`) in
+five fresh sandbox runs. Open CASCADE builds it with volume
+`337.168146928204`, area `377.6991118430775` and nine faces in one solid.
+
+| Current result on the 11-program slice | Stems |
+|---|---|
+| `OpInternalError`, one coedge | `229`, `272`, `629`, `637` |
+| `OpDegenerateError`, reports tangent contact in one lump | `11`, `87`, `205`, `280`, `408`, `645`, `935` |
+
+All eleven pinned oracle rows are `ok`. The fidelity table digest is
+`9e77c266b8368309b8c7d6ed48df2c2d8e766f183f1c30c5c0731bfe5731d819`.
+The oracle slice digest is
+`2ee6caea7741daa22816a41b679a8ba8b623a2476a18d70e97604b3c66a28315`.
+The [prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-left/README.md#cad-recode-prefix-audit)
+traces the four builder faults to periodic face membership. Four cuts
+have a tangent ruling within one lump. The other three cut prefixes
+have two disjoint interiors that touch along two rulings. The plan
+pins the exact left cut and its clearance and opening controls and
+targets zero internal errors across the slice.
+
+Under ADR-0020 and ADR-0094 these four reproducible faults in current
+consumer programs take priority over additional typed-refusal slices.
+The plugin CAD has no new report, the latest real-parts artifact has
+zero parts blocked by kernel rows, and the recorded script corpus
+baseline is 70 of 71 stages. The 11-27 Nightly is in progress and
+the [11-23 evidence gap](BACKLOG.md#findings) still holds the reviewed
+marker at `45009073945`. One plan slot remains available.
+
 **In**, by the idea's reductions, with row counts from the baseline wheel:
 
 - A circular post tangent to a box's cap fused `Ok` with the cap's loops

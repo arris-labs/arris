@@ -1,0 +1,45 @@
+{
+  "description": "CAD-Recode validation stem 629, reduced to the first subtractive sketch fold. A rectangular through-hole in a prism with a major circular arc.",
+  "steps": [
+    {
+      "name": "target-section",
+      "op": "profile",
+      "plane": {"origin": [0, 35, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [-31, 10],
+        "segments": [
+          {"arc_to": [-1, 26], "via": [18, -46]},
+          {"line_to": [-1, 31]},
+          {"line_to": [1, 33]},
+          {"line_to": [-1, 34]},
+          {"line_to": [-1, 50]},
+          {"line_to": [-31, 50]},
+          {"line_to": [-31, 10]}
+        ]
+      }
+    },
+    {"name": "target", "op": "extrude", "profile": "target-section", "direction": [0, -1, 0], "length": 71},
+    {
+      "name": "tool-section",
+      "op": "profile",
+      "plane": {"origin": [0, 106, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [-14, -17],
+        "segments": [
+          {"line_to": [14, -17]},
+          {"line_to": [14, -7]},
+          {"line_to": [-14, -7]},
+          {"line_to": [-14, -17]}
+        ]
+      }
+    },
+    {"name": "tool", "op": "extrude", "profile": "tool-section", "direction": [0, -1, 0], "length": 213},
+    {"name": "result", "op": "cut", "target": "target", "tool": "tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "plate", "point": [10, -0.5, 0], "expect": "in"},
+    {"label": "cut-out", "point": [-12, -0.5, 0], "expect": "out"},
+    {"label": "tool-wall", "point": [-7, -0.5, 0], "expect": "on"}
+  ]
+}

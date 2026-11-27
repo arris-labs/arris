@@ -1,0 +1,80 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "c7b00d868ee94fd53aeef891b65dff96506153a65c76c1f138aeff4bcb788d9d",
+  "results": {
+    "default": {
+      "area": 53565.17512778495,
+      "centroid": [
+        0.15781121700374937,
+        -0.06038291174632919,
+        -1.1708662736299475e-15
+      ],
+      "counts": {
+        "edges": 18,
+        "faces": 8,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          642000073.4818599,
+          46400.45531090558,
+          -1.0688449583821325e-09
+        ],
+        [
+          46400.45531090558,
+          838965057.7003341,
+          9.596946479591732e-10
+        ],
+        [
+          -1.0688449583821325e-09,
+          9.596946479591732e-10,
+          871872781.2528285
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 18,
+        "faces": 8,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "plate",
+          "point": [
+            -40.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "cut-out",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "arc-junction",
+          "point": [
+            0.0,
+            21.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 543508.938069035
+    }
+  }
+}
