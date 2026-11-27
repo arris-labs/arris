@@ -1,0 +1,28 @@
+{
+  "description": "A transverse prism has two arc walls meeting on the plate cap, away from the area where the solids overlap.",
+  "steps": [
+    {"name": "plate", "op": "box", "min": [-31, -32, -46], "max": [6, 30, -16]},
+    {
+      "name": "tool_profile",
+      "op": "profile",
+      "plane": {"origin": [0, 32, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [-14, -33],
+        "segments": [
+          {"arc_to": [-16, -24], "via": [-16, -29]},
+          {"arc_to": [-14, -34], "via": [-21, -30]},
+          {"line_to": [-14, -42]},
+          {"line_to": [0, -42]},
+          {"line_to": [0, 0]},
+          {"line_to": [-19, 0]},
+          {"line_to": [-14, -33]}
+        ]
+      }
+    },
+    {"name": "tool", "op": "extrude", "profile": "tool_profile", "direction": [0, -1, 0], "length": 10},
+    {"name": "result", "op": "fuse", "a": "plate", "b": "tool"}
+  ],
+  "result": "result",
+  "probes": [],
+  "analytic": {"expect_error": "non-manifold"}
+}

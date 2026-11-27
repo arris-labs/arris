@@ -1,0 +1,98 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "2ee886dd0887e70471ae7106ebee318d6e25ccc0247208b881202cb451b5c629",
+  "results": {
+    "default": {
+      "area": 493.66563145999487,
+      "centroid": [
+        -8.881784197001253e-17,
+        1.0,
+        -0.25000000000000017
+      ],
+      "counts": {
+        "edges": 28,
+        "faces": 14,
+        "loops": 14,
+        "shells": 2,
+        "solids": 2,
+        "vertices": 16
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 1,
+      "inertia": [
+        [
+          13126.666666666666,
+          -1.4210854715202004e-14,
+          -160.00000000000034
+        ],
+        [
+          -1.4210854715202004e-14,
+          15900.000000000004,
+          -1.1368683772161603e-13
+        ],
+        [
+          -160.00000000000034,
+          -1.1368683772161603e-13,
+          2986.6666666666665
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 28,
+        "faces": 14,
+        "loops": 14,
+        "shells": 2,
+        "solids": 2,
+        "vertices": 16
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "left",
+          "point": [
+            0.0,
+            1.0,
+            -8.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "right",
+          "point": [
+            0.0,
+            1.0,
+            8.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "cut-out",
+          "point": [
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "low-ruling",
+          "point": [
+            -5.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "high-ruling",
+          "point": [
+            5.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "volume": 320.0
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "description": "A prong of one prism touches the other along an edge, beside the overlap across their flush caps at the arc trough.",
+  "steps": [
+    {
+      "name": "lower_profile",
+      "op": "profile",
+      "plane": {"origin": [0, 0, -45], "x": [1, 0, 0], "y": [0, 1, 0]},
+      "outer": {
+        "start": [-29, -28],
+        "segments": [
+          {"line_to": [20, -28]},
+          {"line_to": [20, 19]},
+          {"line_to": [-10, 19]},
+          {"line_to": [-10, 14]},
+          {"line_to": [-29, 14]},
+          {"line_to": [-29, -28]}
+        ]
+      }
+    },
+    {"name": "lower", "op": "extrude", "profile": "lower_profile", "direction": [0, 0, -1], "length": 5},
+    {
+      "name": "upper_profile",
+      "op": "profile",
+      "plane": {"origin": [0, 0, -45], "x": [1, 0, 0], "y": [0, 1, 0]},
+      "outer": {
+        "start": [-40, 19],
+        "segments": [
+          {"line_to": [-31, 19]},
+          {"arc_to": [-12, 19], "via": [-22, 14]},
+          {"line_to": [-4, 19]},
+          {"line_to": [-4, 33]},
+          {"line_to": [-40, 33]},
+          {"line_to": [-40, 19]}
+        ]
+      }
+    },
+    {"name": "upper", "op": "extrude", "profile": "upper_profile", "direction": [0, 0, 1], "length": 12},
+    {"name": "result", "op": "fuse", "a": "lower", "b": "upper"}
+  ],
+  "result": "result",
+  "probes": [],
+  "analytic": {"expect_error": "non-manifold"}
+}

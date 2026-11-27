@@ -1,0 +1,26 @@
+{
+  "description": "A rectangular notch in an annulus reaches the inner cylinder along one ruling.",
+  "steps": [
+    {"name": "ring_profile", "op": "profile", "plane": {"origin": [0, 0, 0], "x": [0, 0, 1], "y": [1, 0, 0]}, "outer": {"circle": {"center": [0, 0], "radius": 5}}, "holes": [{"circle": {"center": [0, 0], "radius": 3}}]},
+    {"name": "ring", "op": "extrude", "profile": "ring_profile", "direction": [0, 1, 0], "length": 2},
+    {
+      "name": "tool_profile",
+      "op": "profile",
+      "plane": {"origin": [0, -2, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [0, 3],
+        "segments": [
+          {"line_to": [2, 3]},
+          {"line_to": [2, 4]},
+          {"line_to": [0, 4]},
+          {"line_to": [0, 3]}
+        ]
+      }
+    },
+    {"name": "tool", "op": "extrude", "profile": "tool_profile", "direction": [0, 1, 0], "length": 6},
+    {"name": "result", "op": "cut", "target": "ring", "tool": "tool"}
+  ],
+  "result": "result",
+  "probes": [],
+  "analytic": {"expect_error": "non-manifold"}
+}

@@ -1,0 +1,26 @@
+{
+  "description": "A strip covers part of a drilled plate, with the edge of the strip tangent to the bore rim.",
+  "steps": [
+    {
+      "name": "plate_profile",
+      "op": "profile",
+      "plane": {"origin": [0, 0, 12], "x": [1, 0, 0], "y": [0, 1, 0]},
+      "outer": {
+        "start": [-29, -5],
+        "segments": [
+          {"line_to": [29, -5]},
+          {"line_to": [29, 21]},
+          {"line_to": [-29, 21]},
+          {"line_to": [-29, -5]}
+        ]
+      },
+      "holes": [{"circle": {"center": [12, 15], "radius": 3}}]
+    },
+    {"name": "plate", "op": "extrude", "profile": "plate_profile", "direction": [0, 0, -1], "length": 62},
+    {"name": "cap", "op": "box", "min": [-15, -5, 12], "max": [15, 22, 13]},
+    {"name": "result", "op": "fuse", "a": "plate", "b": "cap"}
+  ],
+  "result": "result",
+  "probes": [],
+  "analytic": {"expect_error": "non-manifold"}
+}

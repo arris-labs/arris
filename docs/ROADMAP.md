@@ -1322,6 +1322,59 @@ The [fixture audit](../tests/fixtures/boolean/tangent-sketch-cut-from-left/READM
 records the initial wheel's prefix and full-program decisions. The
 reviewed wheel reproduces its prefix agreement and fresh oracle digests.
 
+### Edge and vertex contact selection (2026-11-27)
+
+The 0.11.1 baseline grouped fifteen rows by the edge or vertex contact
+diagnostic. The same program hashes in the 0.12.0 rescore gave four
+agreements and eleven contact refusals. The sketch lift in arris-gym
+ADR-0023 surfaced the original refusals. C13 selected the prefix audit
+against the touching-lump contract in ADR-0088 through ADR-0090.
+The CAD-Recode validation pin is `17d554bbc50a23de6cf6a742a3e0ed867f000153`
+(CC-BY-NC-4.0), with CadQuery 2.3.0 and Open CASCADE 7.9.3.0 as the oracle.
+
+The reviewed `48ca1f4c` wheel from the left-edge replay has the same
+kernel and binding sources as `18d3a811`. On arris-gym `90051d8c`, the
+corner reduction of two prisms touching along one vertical edge passed
+five fresh sandbox runs and matched its pinned oracle. The full-program
+slice has fifteen `ok` oracle rows.
+
+| Current replay result | Stems |
+|---|---|
+| Builds and agrees | `461`, `487`, `899`, `923`, `925` |
+| Builds with measure discrepancies | `337` |
+| Builds with one Arris shell and two Open CASCADE solids | `565` |
+| `OpInternalError`, dangling section of f0 | `670` |
+| `OpUnsupportedError`, plane f6 against line e24 | `167` |
+| `OpDegenerateError`, names a vertex | `14`, `384`, `447`, `691` |
+| `OpDegenerateError`, names an edge | `918`, `987` |
+
+The fidelity table digest is
+`38fb445e369f4bff52bbd976929ce9445da8189f056735ef8dd974569cfcbc8a`.
+The oracle slice digest is
+`3c0ed9cb5036466b9a62a1a47c9210f832abe06cedf80afe8420361ebd1f3b8d`.
+The replay produced zero checker failures, timeouts or crashes. At `337`,
+the relative volume and area deltas are `3.76e-7` and `3.28e-7`, and the
+centroid delta scaled by the bounds diagonal is `1.12e-7`. At `565`,
+all four geometric measures agree. The audited material connectivity will
+decide the solid count. Both bodies passed Full with zero unchecked pairs
+after native read-back. Stem `167` agreed on 0.12.0. Stem `14` first
+refuses at its second union on 0.11.1. The
+[prefix audit](../tests/fixtures/boolean/cad-recode-edge-vertex-contact/README.md)
+records the deciding operation and incidence for each candidate result.
+
+The reproducible internal fault at `670` and the unresolved solid
+partition at `565` give this slice priority under ADR-0020 and ADR-0094.
+The plugin CAD has no newer report. The BenchCAD bounds, loft and blend
+findings remain candidates for a separate slot. The script corpus baseline
+is 70 of 71 stages. The 11-27 Nightly histogram has zero parts blocked by
+kernel rows, and its [findings](BACKLOG.md#findings) include recurring
+split-side checker failures and a tangent-boss arrangement fault. The
+11-23 differential evidence gap holds the cursor at `45009073945`. One
+plan slot remains available after selecting
+[cad-recode-edge-vertex-contact](plans/cad-recode-edge-vertex-contact.md).
+
+[cad-recode-sketch-baseline]: https://github.com/arris-labs/arris-gym/blob/90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e/tests/fixtures/c2/cadrecode/arris-report.md
+
 **In**, by the idea's reductions, with row counts from the baseline wheel:
 
 - A circular post tangent to a box's cap fused `Ok` with the cap's loops

@@ -7,6 +7,8 @@
 use arris_debug::corpus::{self, CorpusError};
 use arris_debug::fixtures;
 
+#[path = "corpus/cad_recode_edge_vertex_contact.rs"]
+mod cad_recode_edge_vertex_contact;
 #[path = "corpus/notched_arc.rs"]
 mod notched_arc;
 #[path = "corpus/retainer_plate_arc_union.rs"]
@@ -349,6 +351,26 @@ corpus_tests! {
     boolean_edge_touching_covered_join => run "boolean/edge-touching-covered-join";
     /// A bridge leaving part of the edge exposed would make one lump touch itself.
     boolean_edge_touching_exposed_join => run "boolean/edge-touching-exposed-join";
+    /// Direct Open CASCADE reference for the final crossed-prism fuse in stem 337.
+    boolean_cad_recode_edge_vertex_contact_337 => run "boolean/cad-recode-edge-vertex-contact-337";
+    /// A tangent bore rim is pinched by the flush join of a box and a curved prism.
+    boolean_cad_recode_edge_vertex_contact_14 => custom "boolean/cad-recode-edge-vertex-contact-14",
+        |name| cad_recode_edge_vertex_contact::same_lump(name, [5.0, 11.0, -2.0]);
+    /// A strip across a drilled plate pinches its bore rim.
+    boolean_cad_recode_edge_vertex_contact_384 => custom "boolean/cad-recode-edge-vertex-contact-384",
+        |name| cad_recode_edge_vertex_contact::same_lump(name, [15.0, 15.0, 12.0]);
+    /// Opposite sides of a box each touch the rim of the bore they partly cap.
+    boolean_cad_recode_edge_vertex_contact_447 => custom "boolean/cad-recode-edge-vertex-contact-447",
+        |name| cad_recode_edge_vertex_contact::same_lump(name, [19.0, 28.0, 1.0]);
+    /// A box meeting a lens across its cap leaves a pinched corner.
+    boolean_cad_recode_edge_vertex_contact_691 => custom "boolean/cad-recode-edge-vertex-contact-691",
+        |name| cad_recode_edge_vertex_contact::same_lump(name, [-7.0, 25.0, -8.0]);
+    /// An exposed edge survives the face-area join of the two prisms.
+    boolean_cad_recode_edge_vertex_contact_918 => custom "boolean/cad-recode-edge-vertex-contact-918",
+        |name| cad_recode_edge_vertex_contact::same_lump(name, [-7.0, 19.0, -45.0]);
+    /// A rectangular notch in a ring ends at an edge of four uses.
+    boolean_cad_recode_edge_vertex_contact_987 => custom "boolean/cad-recode-edge-vertex-contact-987",
+        |name| cad_recode_edge_vertex_contact::same_lump(name, [3.0, 1.0, 0.0]);
     /// A slanted prism overlaps a box. Its ruling meets one wall without
     /// splitting it, and its faces cut the wall that it extends past.
     boolean_fuse_at_profile_vertex => run "boolean/fuse-at-profile-vertex";
@@ -635,6 +657,18 @@ corpus_tests! {
     /// name rather than built.
     #[ignore = "Reason::BesideSingularity, a section passes the sphere's pole without running through it, nearer than the face's (u, v) resolves (docs/BACKLOG.md, polygons by span and chords in length)"]
     regression_ball_beside_pole_slice_cut => run "regression/ball-beside-pole-slice-cut";
+    /// Two arc walls meet the plate cap along an exposed same-lump ruling.
+    #[ignore = "the face arrangement faults on a dangling section image"]
+    regression_cad_recode_edge_vertex_contact_670 => custom "regression/cad-recode-edge-vertex-contact-670",
+        |name| cad_recode_edge_vertex_contact::same_lump(name, [-24.0, 25.0, -16.0]);
+    /// A cut in a triangular prism leaves two lumps with an edge contact.
+    #[ignore = "the overlap query and cut fail in selection at the plane and tool ruling"]
+    regression_cad_recode_edge_vertex_contact_167 => custom "regression/cad-recode-edge-vertex-contact-167",
+        |name| cad_recode_edge_vertex_contact::separate_lumps(name, 0.45, [[-3.0, 0.0, -2.0], [2.0, 2.0, 2.0]]);
+    /// A slanted through-cut leaves two lumps touching on opposite side walls.
+    #[ignore = "both boundary rulings are absent from the arrangement and the result has one shell"]
+    regression_cad_recode_edge_vertex_contact_565 => custom "regression/cad-recode-edge-vertex-contact-565",
+        |name| cad_recode_edge_vertex_contact::separate_lumps(name, 80.0, [[-5.0, 0.0, -10.0], [5.0, 2.0, 10.0]]);
     /// A cube split by a plane that touches it along one vertical edge
     /// only: refused as no crossing, as a plane that misses is.
     #[ignore = "kernel bug: Fault::Split Dangling on the half-space's near face, the edge contact leaves a section edge nothing else reaches; the planar section faults with it (docs/BACKLOG.md, a plane touching a body along an edge)"]

@@ -1,0 +1,44 @@
+{
+  "description": "A slanted quadrilateral through-cut reaches both lateral faces of a rectangular prism at opposite vertices.",
+  "steps": [
+    {
+      "name": "plate_profile",
+      "op": "profile",
+      "plane": {"origin": [0, 0, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [-10, -5],
+        "segments": [
+          {"line_to": [10, -5]},
+          {"line_to": [10, 5]},
+          {"line_to": [-10, 5]},
+          {"line_to": [-10, -5]}
+        ]
+      }
+    },
+    {"name": "plate", "op": "extrude", "profile": "plate_profile", "direction": [0, 1, 0], "length": 2},
+    {
+      "name": "tool_profile",
+      "op": "profile",
+      "plane": {"origin": [0, -2, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [-3, 3],
+        "segments": [
+          {"line_to": [1, -5]},
+          {"line_to": [5, -3]},
+          {"line_to": [1, 5]},
+          {"line_to": [-3, 3]}
+        ]
+      }
+    },
+    {"name": "tool", "op": "extrude", "profile": "tool_profile", "direction": [0, 1, 0], "length": 6},
+    {"name": "result", "op": "cut", "target": "plate", "tool": "tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "left", "point": [0, 1, -8], "expect": "in"},
+    {"label": "right", "point": [0, 1, 8], "expect": "in"},
+    {"label": "cut-out", "point": [0, 1, 1], "expect": "out"},
+    {"label": "low-ruling", "point": [-5, 1, 1], "expect": "on"},
+    {"label": "high-ruling", "point": [5, 1, 1], "expect": "on"}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "description": "A box joins a two-arc prism at their common cap and touches its corner at the side of the joined patch.",
+  "steps": [
+    {"name": "base", "op": "box", "min": [-21, 19, -18], "max": [-7, 37, -8]},
+    {
+      "name": "cap_profile",
+      "op": "profile",
+      "plane": {"origin": [0, 0, -8], "x": [1, 0, 0], "y": [0, 1, 0]},
+      "outer": {
+        "start": [-7, 25],
+        "segments": [
+          {"arc_to": [9, 17], "via": [-4, 11]},
+          {"arc_to": [-7, 25], "via": [8, 36]}
+        ]
+      }
+    },
+    {"name": "cap", "op": "extrude", "profile": "cap_profile", "direction": [0, 0, 1], "length": 26},
+    {"name": "result", "op": "fuse", "a": "base", "b": "cap"}
+  ],
+  "result": "result",
+  "probes": [],
+  "analytic": {"expect_error": "non-manifold"}
+}

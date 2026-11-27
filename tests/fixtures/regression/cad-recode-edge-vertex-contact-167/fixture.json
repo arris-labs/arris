@@ -1,0 +1,43 @@
+{
+  "description": "A rectangular through-cut splits a triangular prism into two lumps touching along one ruling.",
+  "steps": [
+    {
+      "name": "plate_profile",
+      "op": "profile",
+      "plane": {"origin": [0, 0, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [-2, -3],
+        "segments": [
+          {"line_to": [0, -2]},
+          {"line_to": [2, 2]},
+          {"line_to": [-2, -3]}
+        ]
+      }
+    },
+    {"name": "plate", "op": "extrude", "profile": "plate_profile", "direction": [0, 1, 0], "length": 2},
+    {
+      "name": "tool_profile",
+      "op": "profile",
+      "plane": {"origin": [0, -2, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [-2, 0],
+        "segments": [
+          {"line_to": [1, 0]},
+          {"line_to": [1, 1]},
+          {"line_to": [-2, 1]},
+          {"line_to": [-2, 0]}
+        ]
+      }
+    },
+    {"name": "tool", "op": "extrude", "profile": "tool_profile", "direction": [0, 1, 0], "length": 6},
+    {"name": "result", "op": "cut", "target": "plate", "tool": "tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "lower", "point": [-2, 1, -0.5], "expect": "in"},
+    {"label": "upper", "point": [1.5, 1, 1.7], "expect": "in"},
+    {"label": "contact", "point": [0, 1, 1], "expect": "on"},
+    {"label": "cut-out", "point": [0.25, 1, 0.85], "expect": "out"}
+  ],
+  "analytic": {"occt_odd_euler": "Open CASCADE shares the contact edge and its two vertices between the two solids."}
+}

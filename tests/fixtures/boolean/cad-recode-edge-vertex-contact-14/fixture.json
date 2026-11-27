@@ -1,0 +1,27 @@
+{
+  "description": "A box joins an arc prism at a flush cap. The tangent bore meets the rim of the join at one point.",
+  "steps": [
+    {"name": "base", "op": "box", "min": [0, -40, -25], "max": [42, 11, -2]},
+    {
+      "name": "plate_profile",
+      "op": "profile",
+      "plane": {"origin": [0, 11, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [-28, 1],
+        "segments": [
+          {"line_to": [-9, 1]},
+          {"arc_to": [-21, 41], "via": [22, 32]},
+          {"line_to": [-28, 41]},
+          {"line_to": [-28, 1]}
+        ]
+      }
+    },
+    {"name": "plate", "op": "extrude", "profile": "plate_profile", "direction": [0, 1, 0], "length": 30},
+    {"name": "bore", "op": "cylinder", "base": [5, -19, -6], "axis": [0, 1, 0], "radius": 4, "height": 90},
+    {"name": "pierced", "op": "cut", "target": "plate", "tool": "bore"},
+    {"name": "result", "op": "fuse", "a": "base", "b": "pierced"}
+  ],
+  "result": "result",
+  "probes": [],
+  "analytic": {"expect_error": "non-manifold"}
+}

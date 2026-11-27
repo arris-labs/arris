@@ -1,0 +1,36 @@
+{
+  "description": "A transverse arc prism fuses to a circular prism with a rectangular channel and a partial insert.",
+  "steps": [
+    {"name": "negative", "op": "box", "min": [-17, -25, -115], "max": [-9, 25, 80]},
+    {"name": "round_profile", "op": "profile", "plane": {"origin": [0, 0, 15], "x": [1, 0, 0], "y": [0, 1, 0]}, "outer": {"circle": {"center": [-13, 0], "radius": 28}}, "holes": []},
+    {"name": "round", "op": "extrude", "profile": "round_profile", "direction": [0, 0, -1], "length": 65},
+    {"name": "channel", "op": "cut", "target": "round", "tool": "negative"},
+    {"name": "post", "op": "box", "min": [-28, -22, -42], "max": [2, 22, 15]},
+    {"name": "left", "op": "fuse", "a": "channel", "b": "post"},
+    {
+      "name": "right_profile",
+      "op": "profile",
+      "plane": {"origin": [0, 12, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [-7, 17],
+        "segments": [
+          {"arc_to": [26, 6], "via": [-7, -42]},
+          {"arc_to": [31, 8], "via": [29, 7]},
+          {"line_to": [50, 8]},
+          {"line_to": [50, 41]},
+          {"line_to": [31, 41]},
+          {"arc_to": [12, 41], "via": [22, 44]},
+          {"line_to": [-7, 41]},
+          {"line_to": [-7, 17]}
+        ]
+      }
+    },
+    {"name": "right", "op": "extrude", "profile": "right_profile", "direction": [0, -1, 0], "length": 37},
+    {"name": "result", "op": "fuse", "a": "left", "b": "right"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "round-wall-material", "point": [-33, 0, -28], "expect": "in"},
+    {"label": "open-channel", "point": [-13, 23, -46], "expect": "out"}
+  ]
+}

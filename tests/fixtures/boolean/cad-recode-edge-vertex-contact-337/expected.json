@@ -1,0 +1,71 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "02a44ecf88eae36fb22c454dc22ce3b707a355b91510616c3684d4d66081182c",
+  "results": {
+    "default": {
+      "area": 29129.896437008523,
+      "centroid": [
+        -3.1047273969043796,
+        -2.946940533783622,
+        -2.338862261186788
+      ],
+      "counts": {
+        "edges": 78,
+        "faces": 28,
+        "loops": 30,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 52
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          205511384.4070159,
+          8953021.06512861,
+          -62802424.25442868
+        ],
+        [
+          8953021.06512861,
+          281574089.15754384,
+          14602495.863272484
+        ],
+        [
+          -62802424.25442868,
+          14602495.863272484,
+          165383052.61519653
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 78,
+        "faces": 28,
+        "loops": 30,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 52
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "round-wall-material",
+          "point": [
+            -33.0,
+            0.0,
+            -28.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "open-channel",
+          "point": [
+            -13.0,
+            23.0,
+            -46.0
+          ]
+        }
+      ],
+      "volume": 253655.9926349281
+    }
+  }
+}

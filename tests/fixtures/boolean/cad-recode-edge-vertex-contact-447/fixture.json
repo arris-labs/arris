@@ -1,0 +1,26 @@
+{
+  "description": "A box caps part of a cylindrical bore. The two opposite sides of the box each touch the circular rim at one point.",
+  "steps": [
+    {"name": "base", "op": "box", "min": [-1, 23, -25], "max": [19, 34, 1]},
+    {
+      "name": "plate_profile",
+      "op": "profile",
+      "plane": {"origin": [0, 0, 1], "x": [1, 0, 0], "y": [0, 1, 0]},
+      "outer": {
+        "start": [-22, 7],
+        "segments": [
+          {"line_to": [40, 7]},
+          {"line_to": [40, 50]},
+          {"line_to": [-22, 50]},
+          {"line_to": [-22, 7]}
+        ]
+      },
+      "holes": [{"circle": {"center": [9, 28], "radius": 10}}]
+    },
+    {"name": "plate", "op": "extrude", "profile": "plate_profile", "direction": [0, 0, 1], "length": 12},
+    {"name": "result", "op": "fuse", "a": "base", "b": "plate"}
+  ],
+  "result": "result",
+  "probes": [],
+  "analytic": {"expect_error": "non-manifold"}
+}

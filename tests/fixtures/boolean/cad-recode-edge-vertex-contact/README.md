@@ -1,0 +1,183 @@
+# CAD-Recode edge and vertex contact audit
+
+The [C13 selection](../../../../docs/ROADMAP.md#edge-and-vertex-contact-selection-2026-11-27)
+pins the fifteen programs and the full-program replay. The prefix audit uses
+CAD-Recode validation `17d554bbc50a23de6cf6a742a3e0ed867f000153`
+(CC-BY-NC-4.0), arris-gym `90051d8c`, and the reviewed Arris `48ca1f4c`
+wheel (SHA-256
+`4b72392d0832a8fe49f9f1f87174708b43c31069e3fbc38f9768871035b6a87c`).
+The prefix oracle is CadQuery 2.3.0 with Open CASCADE 7.9.3.0. The reduced
+Rust recipes use the repository's Open CASCADE 8.0.1.0.0 oracle.
+
+[Prefix records](prefixes.jsonl) give the original and prefix program
+SHA-256, normalized oracle STEP SHA-256, operand Full checks and measures,
+and the oracle measures and incidence before export. Each shell has its own
+Euler characteristic and coedge histogram, with both uses of a seam counted.
+A shell with ordinary incidence has genus `1 − χ/2`. A pinched shell can
+have an odd Euler characteristic or a disconnected fan. The component sizes
+count connected faces through two-use edges, excluding any four-use edge.
+Interior witness probes and contact probes use a tolerance of `1e-7`.
+
+## Deciding operations
+
+Every operand in the table passed Full with zero unchecked pairs. The
+seven prefixes Arris builds also passed Full after analytic STEP read-back
+with healing off. All sampled point classes agree for those seven, including
+`565`, whose two interior witnesses still return in the same Arris lump.
+
+| Stem | Source call and span | Arris operand shells | Oracle solids / shells | Oracle volume | Oracle area |
+|---|---|---:|---:|---:|---:|
+| `670` | `union` `4:2–619` | 2 / 1 | 2 / 2 | 126982.35473 | 27139.819015 |
+| `167` | `extrude` `3:64–228` | 1 / 1 | 2 / 2 | 64202.956196 | 12364.025916 |
+| `565` | `extrude` `3:2–345` | 1 / 1 | 2 / 2 | 278144 | 46920.32561 |
+| `337` | `extrude` `4:91–271` | 1 / 1 | 1 / 1 | 75012 | 11551.661038 |
+| `14` | `union` `4:2–557` | 2 / 1 | 2 / 2 | 171089.49801 | 26959.715838 |
+| `384` | `union` `3:2–265` | 1 / 1 | 1 / 1 | 90816.991299 | 16138.486077 |
+| `447` | `union` `3:2–293` | 1 / 1 | 1 / 1 | 33779.292368 | 10187.291055 |
+| `691` | `union` `3:2–595` | 1 / 3 | 3 / 3 | 56080.845834 | 14288.462691 |
+| `918` | `union` `4:2–502` | 1 / 1 | 1 / 1 | 23433.409317 | 10188.308147 |
+| `987` | `extrude` `4:62–182` | 1 / 1 | 1 / 1 | 1978.8847808 | 2403.4157457 |
+| `461` | `union` `3:2–477` | 2 / 1 | 3 / 3 | 22332.773186 | 11271.219656 |
+| `487` | `union` `3:2–377` | 1 / 1 | 1 / 1 | 32544.578241 | 7382.187067 |
+| `899` | `union` `3:2–513` | 2 / 1 | 2 / 2 | 314486.61846 | 35215.584703 |
+| `923` | `union` `3:2–277` | 1 / 1 | 1 / 1 | 101029.13641 | 23249.580946 |
+| `925` | `union` `3:2–394` | 1 / 1 | 1 / 1 | 116147.60803 | 22015.323238 |
+
+### Section construction and selection
+
+- **670.** The final fuse first faults in the arrangement of the large
+  box's top cap `f0` at `z = -16`. The right prism's arc walls `f42` and
+  `f43` meet along `e103` at `(x, z) = (-24, -16)`. Its portion from
+  `y = 22` to `30` lies in the cap. The pave has both endpoints
+  (`v9` and `v2`). The wall/cap intersections `c3` and `c5` carry no
+  section block there, while coincident image `i0` injects the ruling
+  into the cap's split. The cap/cap line `c0` also has `v9` but retains
+  only the intervals at `x = [-31, -29]` and `[-9, 6]`, so `i0` is the
+  only arrangement edge at `v9`. The oracle keeps a free-ended coedge
+  from `(-24, 30, -16)` to `(-24, 22, -16)` on the joined cap. The
+  joined material connects around the ruling. The other oracle solid is
+  the detached thin prism with two four-use rulings. The
+  [two-arc reduction](../../regression/cad-recode-edge-vertex-contact-670/fixture.json)
+  drops the thin prism and the remote arcs and preserves the fault and
+  the same-lump contact. Replacing the two local arcs with chords reaches
+  a typed contact refusal.
+- **167.** The second region, a subtractive rectangle, first fails in
+  `interference` before its cut. A direct cut reaches the same selection
+  error. The extended tool's `e24` lies in the oblique target plane
+  `f6` along `(x, z) = (-34, -10)`. The pave records the two in-range
+  hits and lists `e24` as coincident with `f6`. It emits zero images, and
+  neither of the two boundary section curves `c8` and `c9` emits a block.
+  Selection classifies the unsplit piece on `e24` and has no transversal
+  section on `f6` to choose a side. The fresh oracle cut leaves two solids
+  with distinct interiors, opposite pairs on every edge in each shell,
+  and two coedges per shell on the common ruling from `y = -17` to
+  `20`. The [triangle reduction](../../regression/cad-recode-edge-vertex-contact-167/fixture.json)
+  keeps the ruling and fails in both public operations.
+- **565.** The third region cuts a quadrilateral across the entire width
+  of the section. Its opposite vertices land at `(x, z) = (-40, 7)` and
+  `(40, 10)`, at each level from `y = -32` to `32`. The cut spans
+  both caps and both of these side walls, separating the two open
+  interior regions. The oracle solids have volumes `155904` and
+  `122240`, genus 1 and 0 respectively, and share the two rulings,
+  each with one forward and one reversed use in each shell. The shared
+  identity in Open CASCADE explains the global Euler count. Arris's
+  pave has two endpoint hits per ruling and no retained block or image on
+  either side wall. Both walls span the cap contacts in the result,
+  joining the sectors into one genus-2 shell. The
+  [box reduction](../../regression/cad-recode-edge-vertex-contact-565/fixture.json)
+  removes the earlier hole and the stepped outline and keeps this
+  discrepancy. The reduction's two solids each have genus 0.
+- **337.** The historical contact occurs in the right sketch's second
+  region, a subtractive rhombus with one corner on the rectangle's side
+  at `(-6, -22)`. Its four-use ruling is within one shell. The Arris
+  prefix agrees on volume, area, centroid, bounds and probes. The pave
+  marks the ruling coincident with the rectangular wall and emits no
+  image. Arris leaves that wall undivided and reports genus 1. The first
+  union covers the notch. Both operands of the last fuse and the result of
+  the first fuse also agree. The first geometric measurement delta is at that last
+  fuse (`union` `4:2–470`). Fresh and frozen CadQuery agree on volume
+  `253656.0879278194`, area `29129.905986308473` and centroid
+  `(-3.1047300135054674, -2.9469246526653476, -2.3388635796553783)`.
+  The full Arris result passes Full after analytic STEP read-back with
+  healing off.
+  The fresh normalized STEP digest is
+  `9d490ceef4ed86df70ec1113de0bf8811ec8f8c78f63ec8b9d272bf5b5707977`.
+  With `clean=False` in that last union, CadQuery gives volume
+  `253656.09069993373` and the same area. Arris gives volume
+  `253655.9926304772` and area `29129.89643655333`. The
+  [recipe without the covered corner notch](../cad-recode-edge-vertex-contact-337/fixture.json)
+  preserves the Arris result and agrees with the direct Open CASCADE
+  8.0.1 oracle. The independent boundary integral and the cause of the
+  CadQuery discrepancy remain open.
+
+### Contact refusals
+
+For all six refusals the named entity maps to the contact in the table.
+Each contact's incident faces are connected elsewhere through ordinary
+two-use edges of the same oracle shell. Where the oracle has additional
+solids, they are separate from the refused contact. The reductions
+isolate the contact and require `InputReason::NonManifold` with a source
+vertex or edge at the audited location.
+
+| Stem | Arris source entity | Incidence and connection away from the contact |
+|---|---|---|
+| [`14`](../cad-recode-edge-vertex-contact-14/fixture.json) | `+v50` | Two two-face fans at `(5, 11, -2)` in the 16-face shell. The bore rim touches the box's cap edge, and the box and prism join through the adjacent cap area. The other 18-face shell is separate. |
+| [`384`](../cad-recode-edge-vertex-contact-384/fixture.json) | `+v26` | Two two-face fans at `(15, 15, 12)` in the 19-face shell. The cover strip joins the plate over the top cap, with its edge tangent to the bore. |
+| [`447`](../cad-recode-edge-vertex-contact-447/fixture.json) | `+v18` | Two two-face fans at each of `(-1, 28, 1)` and `(19, 28, 1)`. The box joins both sides of the bore over cap area. The same shell has a separate four-use ruling at `(20, 50, z)` with `z = 1…13`. The reduction isolates the bore contact. |
+| [`691`](../cad-recode-edge-vertex-contact-691/fixture.json) | `+v20` | Fans of two and three faces at `(-7, 25, -8)` in the 10-face shell. The arc lens and box join elsewhere over cap area. The other two shells have ordinary incidence. |
+| [`918`](../cad-recode-edge-vertex-contact-918/fixture.json) | `+e8` | Four coedges in the 25-face shell on `(-10, 19, -45) → (-4, 19, -45)`, two in each orientation. The footprints overlap where the arc trough extends past `y = 14`, joining the prisms across their common cap. |
+| [`987`](../cad-recode-edge-vertex-contact-987/fixture.json) | `+e29` | Four coedges in the nine-face shell on `(-32, 8, -16) → (-32, 49, -16)`, two in each orientation. The third region, a subtractive rectangle, clips the ring along one inner ruling. Material around the rest of the ring connects the sectors. |
+
+### Originally refusing operations that build
+
+The original 0.11.1 contact call defines each of these prefixes. On the
+candidate they agree on geometric measures, solid count and probes. The
+fresh oracle has ordinary two-use incidence in each shell.
+
+- **461.** Three solids. Two share the ruling `(3, 41, -6) → (3, 41, 11)`;
+  the third is disjoint. Open CASCADE splits the wall on `x = 3` at the
+  contact, and Arris keeps an extra partition on `y = 42`. Both have
+  27 faces overall.
+- **487.** The first union has one solid; Arris has two additional
+  coplanar pieces on `z = 12`.
+- **899.** The final union leaves two solids that share
+  `(-17, 23, -6) → (4, 23, -6)` in the oracle. Arris has two
+  additional coplanar pieces on `x = 35`.
+- **923.** The union has one solid. Arris has one additional coplanar
+  piece on `y = 24`.
+- **925.** The first union has one solid. Arris has eight additional
+  coplanar pieces on the mating plane `x = -6`.
+
+## Reproduce the audit
+
+Use the pinned environment in the
+[candidate-wheel recipe](../../../../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate).
+Run each original with `Sandbox.run(..., dialect="cq")`. The source span
+selects the call expression with one-based lines and zero-based UTF-8 byte
+columns, end exclusive. Keep the source text before that statement. For
+a union, write `r=` followed by the indicated call and a line feed.
+For an extrusion with a listed region, count region calls along the
+sketch receiver chain (excluding calls inside arguments). Truncate that
+chain after the indicated region and append `.finalize().extrude(distance)`
+with the original distance. The hash identifies the resulting text with
+one trailing line feed.
+
+For the Arris trace, check the actual target and extended tool at the
+exiting `_fold` or `_combined` frame. Use the result of the arrangement
+inspection in [inspect](../../../../.agents/skills/inspect/SKILL.md#where-does-a-boolean-go-wrong--the-pave-model).
+For the oracle, pass the programs to arris-gym `tools/oracle_run.py`
+`run_many`. Inspect the pre-export result by walking each shell's faces
+and wires with `TopExp_Explorer(…, TopAbs_EDGE)`; group edge and vertex
+identities with `TopTools_IndexedMapOfShape`. For vertex fans, join
+incident faces across the edges at the vertex. For a four-use edge,
+check connectivity with that edge excluded. Classify witnesses against
+each `TopoDS_Solid` separately with `BRepClass3d_SolidClassifier`.
+The repository reduction expectations are regenerated with
+`uv run --project tools/oracle tools/oracle/expected.py <fixture-dir>`.
+
+```sh
+ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast -p arris --test corpus \
+  -E 'test(/^boolean_cad_recode_edge_vertex_contact_/)'
+ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast -p arris --test corpus \
+  -E 'test(/^regression_cad_recode_edge_vertex_contact_/)' --run-ignored only --no-fail-fast
+```

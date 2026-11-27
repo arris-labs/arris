@@ -1,0 +1,141 @@
+# Plan: cad-recode-edge-vertex-contact
+
+- Started 2026-11-27
+- Milestone C13, [the harness's sketch contacts](../ROADMAP.md#c13--the-harnesss-sketch-contacts)
+- Idea absorbed in full, option A of `docs/ideas/cad-recode-sketch-prism-contacts.md`
+- Baseline and stems in the [edge and vertex contact selection](../ROADMAP.md#edge-and-vertex-contact-selection-2026-11-27)
+
+## Goal
+
+Resolve all fifteen CAD-Recode programs originally refused for shell contact
+along an edge or at a vertex. Each program builds at Full and agrees with
+Open CASCADE, or stops at a typed refusal whose source entities and audited
+incidence show a contact within one lump. The corner reduction and valid
+touching-lump results keep distinct contact topology and provenance.
+
+## Non-goals
+
+- `General` or sheet booleans, checker exemptions, tolerance nudges, and
+  general same-domain face merging.
+- The seven open bottom-edge rows, unrelated BenchCAD and Nightly findings,
+  and the 968-program C13 checkpoint.
+
+## Design deltas
+
+- Apply [ADR-0088](../adr/0088-lumps-of-one-solid-may-touch.md) through
+  [ADR-0090](../adr/0090-a-shared-contact-is-copied-per-shell.md). Trace each
+  deciding operation through its paves, selected face pieces, edge-use
+  pairing, vertex fans and connectivity away from the contact. Distinct
+  lump interiors may touch. Each shell owns its contact edge and vertex
+  ids. A shared edge or pinched vertex within one lump returns
+  `Reason::Input(InputReason::NonManifold)`. Two surviving trims touching
+  away from shared topology within one lump return
+  `Reason::Boolean(BooleanReason::TangentContact)`. Both name source
+  entities. A bridge covering the whole contact may join the lumps.
+- Cite Architecture §Operations (General Fuse) and §Errors for any change
+  to section construction, selection or shell grouping. Use Data Model
+  §Invariants (including V4, S2, S4, S5 and B1) and §Provenance to check
+  closure, distinct contact ids and the mapping of every copy. Record a
+  new geometric decision and its limits in an ADR with the fixing step.
+- Kernel changes start in `arris-ops` at the stage shown by the trace.
+  Use existing `arris-check` trim and lump queries and `arris-topo` assembly.
+  Use entity tolerances, deterministic traversal and the operation's
+  `Control` and model transaction. The public contract is the existing
+  `Result<(Body, Provenance), OpError>` and its Python exception mapping.
+  Crate dependencies follow the existing layer rule.
+
+## Steps
+
+**[1]** routine, specified design and mechanical checks. **[2]** careful,
+a geometric or numeric case within a given design. **[3]** unproven, an
+algorithm whose robustness or bound must be established here. The grade
+is the execution tier.
+
+- [x] Step 1 **[3]** — Audit the deciding prefixes with `inspect`, starting
+  with `670`, `167` and `565`. Record the first bad operation, source span,
+  original and prefix hashes, Full on the operands, and fresh oracle
+  incidence and measures. Use the original contact operation as the prefix
+  for rows already agreeing. Pin oracle-backed reductions and register
+  desired assertions under `regression/` for red cases. Record the audit
+  in the contact fixture README.
+- [ ] Step 2 **[3]** — Resolve `670`'s dangling section at its first cause.
+  Promote the reduction and compare the original prefix through the public
+  operation. Check whether the result also covers the audited `167` case.
+- [ ] Step 3 **[3]** — Resolve `167`'s plane–line `Unsupported` at the deciding
+  operation. Promote its reduction and compare its prefix with the fresh
+  oracle. Any retained contact refusal needs the audited source entities
+  and same-lump evidence.
+- [ ] Step 4 **[3]** — Resolve the lump discrepancy at `565` using the deciding
+  prefix and oracle incidence. Pin the separate-interior or connected result
+  with membership probes and a STEP read-back of its shell partition.
+- [ ] Step 5 **[2]** — Locate `337`'s first measurement divergence. Compare
+  fresh Open CASCADE measures and an independent boundary integral where
+  applicable, using arris-gym's `sketch_boundary.py` from `0fc0547`.
+  Hold the distinguishing geometry to its fixture and retain the frozen
+  oracle values under [ADR-0015](../adr/0015-a-fixture-may-declare-the-oracle-wrong.md).
+- [ ] Step 6 **[3]** — Settle the three vertex refusals (`14`, `384`, `691`)
+  and the vertex now named by `447`. Build manifold shells with separate
+  identities wherever the material can be partitioned into distinct lumps.
+  Assert the typed refusal and source entities for proven same-lump cases.
+- [ ] Step 7 **[2]** — Settle the edge refusals (`918`, `987`) using the retained
+  coedges and material sectors. Promote or assert each reduction and run
+  the corner, edge and bridge controls. Hold the five already agreeing
+  programs to their prefix and full-program oracles.
+- [ ] Step 8 **[1]** — Run Rust and Python acceptance and the pinned
+  15-program wheel replay. Record each verdict with the prefix oracle,
+  Full and STEP results, wheel and fidelity digests, and any supported
+  explanation for a frozen-oracle disagreement.
+
+## Acceptance
+
+- Use the [prefix audit procedure](../../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit).
+  Compare volume, area, centroid, bounds, point probes, shell and lump count
+  and genus at the documented corpus tolerances. Count coedge occurrences
+  per shell, including both seam uses, and follow each disputed vertex fan
+  or paired edge to the shells it connects. Explain representation-driven
+  entity count differences. Each successful analytic fixture passes Full
+  with zero unchecked pairs and survives analytic STEP read-back with
+  healing off. Check each solid separately if STEP writes several roots.
+  An internal error or generic unsupported-pair diagnostic fails acceptance.
+- Register new tests with `cad_recode_edge_vertex_contact` in the name. Run
+  `cargo nextest run -p arris --test corpus -E 'test(/cad_recode_edge_vertex_contact|boolean_edge_touching|pockets_touching_edge_cut_many|torus_box_point_fuse|frustum_box_rim_point/)'`
+  and `cargo nextest run -p arris-ops --test boolean_prop -E 'test(a_cylinder_tangent_to_a_box_face_fuses_to_touching_lumps)'`.
+  Keep clearance, overlap, covered and exposed joins as controls. For any
+  new geometric certificate, add checker-valid cases across the tolerance
+  band, under rigid motion and in equivalent periodic charts where
+  applicable. Check the stopping bound and rollback on interruption
+  through the first public operation using `Control`.
+- Run `tools/py-test.sh tests/test_tangency.py`. Use the
+  [candidate-wheel recipe](../../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate)
+  with `--slice stems.txt` for the fifteen listed stems, one per line.
+  Replay `cq-sketch-corner-contact` five times with the recipe's helper
+  and assert two lumps with separate topology along the common edge.
+  Its oracle gives volume 4, area 20, centroid `(0.5, 0.5, 1)` and
+  bounds `[(-0.5, -0.5, 0), (1.5, 1.5, 2)]`. Require zero internal errors,
+  checker failures, timeouts or crashes across the slice. Resolve any
+  disagreement with fresh prefix and full-program evidence and report
+  both the frozen and independently evidenced verdicts.
+
+## Docs to update on completion
+
+- `docs/ARCHITECTURE.md` §Operations and §Errors for any changed rule.
+  Record any new ADR in `docs/adr/README.md`.
+- `CHANGELOG.md` Unreleased in each consumer-visible fixing commit.
+- `docs/ROADMAP.md` C13 replay, `docs/BACKLOG.md` §Findings and `AGENTS.md`
+  current state. Preserve the audit and replay commands with the fixtures.
+
+## Open questions
+
+- *Settled in step 1.* [The prefix audit](../../tests/fixtures/boolean/cad-recode-edge-vertex-contact/README.md)
+  finds a dangling coincident image at a same-lump ruling in `670`. In
+  `167` the boundary ruling has no image or section block, leaving an
+  undecidable face piece even though the cut separates two interiors.
+  The six contact refusals have incidence within one lump at each
+  named contact. The reductions assert those locations and typed reasons.
+- *Settled in step 1.* `565`'s through-cut separates two open interior
+  regions. Its two contact rulings have opposite pairs in each oracle
+  shell. The checker-approved Arris shell lacks the wall subdivisions.
+- ⚠ OPEN: At `337` the last union is the first measurement divergence
+  from the frozen CadQuery verdict. Direct Open CASCADE 8.0.1 agrees with
+  Arris on the reduction. Step 5 locates the cause and checks it against
+  an independent boundary integral.
