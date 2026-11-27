@@ -1549,7 +1549,8 @@ plane, so its front is the plane's normal — assembled by
 the face, `Shell`, `Body`). Both operations use `Profile::edges` to
 validate and orient the sketch before building the cap. A line and
 circular arc in one loop can pass validation when only their sampled
-chord geometry crosses and the finite line is certified clear (ADR-0097).
+chord geometry crosses and the finite line is certified clear away from
+any ordinary shared joint (ADR-0097).
 
 `ops::sweep(m, &profile, &path, law, control)` carries a placed `Profile`
 along a `geom::Path` under a `FrameLaw` (ADR-0063). The profile is taken

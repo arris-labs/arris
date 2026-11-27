@@ -9,8 +9,9 @@ into its version (ADR-0027).
 ## Unreleased
 
 - Sketch operations accept notches whose line segments cross a sampled
-  arc chord while staying clear of the circular arc. A retained crossing
-  or touch still reports the two written segment indices.
+  arc chord while staying clear of the arc away from a shared endpoint.
+  A retained crossing or touch still reports the two written segment
+  indices.
 - Fused plates with circular rims tangent to a cylinder can pass the Full
   check, mesh closed and round-trip through analytic STEP even when the
   independently sampled rim chords would cross. An edit that adds or

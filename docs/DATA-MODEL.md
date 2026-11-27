@@ -1430,8 +1430,10 @@ loop's polygon at `region2`'s *minimum* segment counts, whose arcs are
 their chords. The same polygons supply the self-intersection candidates.
 Within one loop, a candidate between a line and a circular arc clears
 when both line ends are inside the supporting disc by more than the
-linear tolerance and the rounding allowance (ADR-0097). The first
-remaining candidate reports `SelfIntersecting`. The polygon sweep still
+linear tolerance and the rounding allowance. Consecutive segments can
+also pass when the line is certified inside the disc beyond their
+shared vertex's tolerance neighbourhood (ADR-0097). The first
+remaining candidate reports `SelfIntersecting`. The polygon sweep
 determines which pairs are examined. `GeomError` reaches the caller as
 `ProfileError::Geometry` for an inconsistent tolerance or a failure to
 place a curve on the profile's plane.

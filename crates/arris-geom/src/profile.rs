@@ -345,10 +345,10 @@ impl Profile {
     /// `tol.linear` and no retained self-intersection candidate; no two
     /// loop polygons meet; every hole is inside the outer loop and
     /// outside every other hole, by winding number. A candidate between
-    /// a line and a circular arc of the same loop clears only when the
-    /// entire line has more than `tol.linear` of certified clearance
-    /// inside the arc's supporting disc. The minimal polygons use arc
-    /// chords, so a contact missed by their segments remains undetected.
+    /// a line and a circular arc of the same loop clears when the line
+    /// is certified inside the arc's supporting disc, allowing a single
+    /// shared joint between consecutive segments. The minimal polygons
+    /// use arc chords, so a contact missed by their segments remains undetected.
     ///
     /// ```
     /// use arris_geom::profile::{Profile, ProfileLoop, ProfileSegment};
@@ -407,8 +407,8 @@ impl Profile {
             };
             for (a, b) in polygon.self_intersections() {
                 let (mut s, mut t) = (owner[a], owner[b]);
-                if line_inside_arc_disc(segments, edges, s, t, tol.linear)
-                    || line_inside_arc_disc(segments, edges, t, s, tol.linear)
+                if line_arc_clears_candidate(segments, edges, s, t, tol.linear)
+                    || line_arc_clears_candidate(segments, edges, t, s, tol.linear)
                 {
                     continue;
                 }
@@ -784,10 +784,9 @@ impl Profile {
     }
 }
 
-/// A chord candidate is disjoint if both ends of the finite line clear
-/// the arc's supporting circle on the inside. Convexity of the disc of
-/// radius `radius - margin` then bounds the whole line.
-fn line_inside_arc_disc(
+/// A chord candidate clears if the finite line stays inside the disc,
+/// allowing contact only at a shared joint between consecutive segments.
+fn line_arc_clears_candidate(
     segments: &[ProfileSegment],
     edges: &[ProfileEdge],
     line_index: usize,
@@ -812,21 +811,54 @@ fn line_inside_arc_disc(
     let lo = line.range.lo();
     let hi = line.range.hi();
     let scale = radius + center.coords.amax() + origin.coords.amax() + lo.abs().max(hi.abs());
+    let written = [line.start, line.end];
+    let evaluated = [line.pcurve.point(lo), line.pcurve.point(hi)];
+    let clearance = |point: Point2| {
+        let d = point - center;
+        radius - real::hypot(d.x, d.y)
+    };
     // Check both the written vertices and the evaluated trim ends. The
     // scale bounds the operands of the line evaluation, coordinate
     // subtraction and distance, plus the radial rounding of the circle.
-    [
-        line.start,
-        line.end,
-        line.pcurve.point(lo),
-        line.pcurve.point(hi),
-    ]
-    .into_iter()
-    .all(|end| {
-        let d = end - center;
-        let rounding = RELATIVE_ROUNDING * (scale + end.coords.amax());
-        radius - real::hypot(d.x, d.y) > linear + rounding
-    })
+    if written
+        .into_iter()
+        .chain(evaluated)
+        .all(|end| clearance(end) > linear + RELATIVE_ROUNDING * (scale + end.coords.amax()))
+    {
+        return true;
+    }
+
+    let offset = linear / 2.0;
+    let (joint, other, arc_joint, arc_joint_t, line_inward_t) =
+        if (arc_index + 1) % segments.len() == line_index {
+            (0, 1, arc.end, arc.range.hi(), lo + offset)
+        } else if (line_index + 1) % segments.len() == arc_index {
+            (1, 0, arc.start, arc.range.lo(), hi - offset)
+        } else {
+            return false;
+        };
+    // Consecutive edges share a stored vertex. Confirm that both
+    // pcurves reach it to rounding before treating it as a joint.
+    let rounding =
+        RELATIVE_ROUNDING * (scale + written[joint].coords.amax() + written[other].coords.amax());
+    if !(written[joint] == arc_joint
+        && offset + 2.0 * rounding < linear
+        && (evaluated[joint] - arc_joint).norm() <= rounding
+        && (arc.pcurve.point(arc_joint_t) - arc_joint).norm() <= rounding)
+    {
+        return false;
+    }
+
+    // From half a tolerance past the joint to the far end, convexity
+    // excludes every root of the full circle, hence every arc angle.
+    // The remaining start of the line is within the joint's tolerance.
+    let written_inward = written[joint] + (written[other] - written[joint]) * (offset / (hi - lo));
+    [written[other], evaluated[other]]
+        .into_iter()
+        .all(|end| clearance(end) > linear + rounding)
+        && [written_inward, line.pcurve.point(line_inward_t)]
+            .into_iter()
+            .all(|point| clearance(point) > rounding)
 }
 
 /// The minimal polygon of one loop's edges and, per polygon segment, the

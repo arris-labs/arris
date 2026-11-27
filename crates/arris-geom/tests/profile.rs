@@ -50,6 +50,29 @@ fn semicircle_with_return(vertices: impl IntoIterator<Item = Point2>) -> Profile
     }
 }
 
+fn reverse_path(profile: &Profile) -> Profile {
+    let ProfileLoop::Path { start, segments } = &profile.outer else {
+        panic!("the profile is a path");
+    };
+    let starts = core::iter::once(*start).chain(segments.iter().map(ProfileSegment::end));
+    let backwards = segments
+        .iter()
+        .zip(starts)
+        .map(|(segment, to)| match segment {
+            ProfileSegment::LineTo(_) => ProfileSegment::LineTo(to),
+            ProfileSegment::ArcTo { via, .. } => ProfileSegment::ArcTo { via: *via, to },
+            ProfileSegment::EllipseTo { .. } => panic!("the path has a circular arc"),
+        })
+        .collect::<Vec<_>>();
+    Profile {
+        outer: ProfileLoop::Path {
+            start: *start,
+            segments: backwards.into_iter().rev().collect(),
+        },
+        ..profile.clone()
+    }
+}
+
 #[test]
 fn a_chord_crossing_clears_only_with_radial_clearance() {
     let sketch = |gap: f64| {
@@ -77,32 +100,74 @@ fn a_chord_crossing_clears_only_with_radial_clearance() {
     }
     assert!(sketch(2.0 * tol().linear).edges(tol()).is_ok());
 
-    let ProfileLoop::Path { start, segments } = clear.outer else {
-        panic!("the semicircle is a path");
-    };
-    let starts = core::iter::once(start).chain(segments.iter().map(ProfileSegment::end));
-    let backwards = segments
-        .iter()
-        .zip(starts)
-        .map(|(segment, to)| match segment {
-            ProfileSegment::LineTo(_) => ProfileSegment::LineTo(to),
-            ProfileSegment::ArcTo { via, .. } => ProfileSegment::ArcTo { via: *via, to },
-            ProfileSegment::EllipseTo { .. } => panic!("the path has a circular arc"),
-        })
-        .collect::<Vec<_>>();
-    let backwards = Profile {
-        outer: ProfileLoop::Path {
-            start,
-            segments: backwards.into_iter().rev().collect(),
-        },
-        ..clear
-    };
-    let reversed = backwards.edges(tol()).unwrap();
+    let reversed = reverse_path(&clear).edges(tol()).unwrap();
     for (a, b) in loops[0].iter().zip(&reversed[0]) {
         assert_eq!((a.start, a.end), (b.start, b.end));
         assert_eq!(a.segment + b.segment, 5);
         assert_ne!(a.reversed, b.reversed);
     }
+}
+
+fn return_to_arc_start(line_end_y: f64) -> Profile {
+    let start = p(13.0, -23.0);
+    Profile {
+        plane: Frame::world(),
+        outer: ProfileLoop::Path {
+            start,
+            segments: vec![
+                ProfileSegment::ArcTo {
+                    via: p(17.0, -17.0),
+                    to: p(14.0, -24.0),
+                },
+                ProfileSegment::LineTo(p(15.0, -24.0)),
+                ProfileSegment::LineTo(p(15.0, line_end_y)),
+                ProfileSegment::LineTo(p(13.0, line_end_y)),
+                ProfileSegment::LineTo(start),
+            ],
+        },
+        holes: Vec::new(),
+    }
+}
+
+#[test]
+fn an_adjacent_line_and_arc_may_share_only_the_loop_joint() {
+    // CAD-Recode 656: the circle centre is (81/5, -104/5). At x = 13
+    // its roots are y = -23 and -93/5, and both are on the major arc.
+    // The line ends at y = -19, 0.4 short of the second root.
+    let sketch = return_to_arc_start(-19.0);
+    let forward = sketch.edges(tol()).unwrap();
+    let backward = reverse_path(&sketch).edges(tol()).unwrap();
+    assert!(!polygon(&forward[0]).self_intersections().is_empty());
+    for (a, b) in forward[0].iter().zip(&backward[0]) {
+        assert_eq!((a.start, a.end), (b.start, b.end));
+        assert_eq!(a.segment + b.segment, 4);
+        assert_ne!(a.reversed, b.reversed);
+    }
+}
+
+#[test]
+fn an_adjacent_line_and_arc_keep_other_contacts_and_uncertain_clearance() {
+    // At y = -93/5 the radial slope is 2.2/√15.08, so a gap along the
+    // line of one linear tolerance gives ~0.57 of that radial clearance.
+    let root = -93.0 / 5.0;
+    let refusal = ProfileError::SelfIntersecting {
+        loop_index: 0,
+        segments: [0, 4],
+    };
+    // The reversed path visits the closing line before the return edge,
+    // so the candidate with the shared joint is considered first.
+    for line_end_y in [root + 0.1, root, root - tol().linear] {
+        let sketch = reverse_path(&return_to_arc_start(line_end_y));
+        assert_eq!(
+            sketch.edges(tol()).unwrap_err(),
+            refusal,
+            "line end y = {line_end_y}"
+        );
+    }
+    // Two linear tolerances along the line give ~1.13 radially.
+    let clear = return_to_arc_start(root - 2.0 * tol().linear);
+    assert!(clear.edges(tol()).is_ok());
+    assert!(reverse_path(&clear).edges(tol()).is_ok());
 }
 
 #[test]

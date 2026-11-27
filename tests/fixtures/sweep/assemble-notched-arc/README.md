@@ -77,6 +77,21 @@ of CadQuery's result after cleanup.
 | `252` | `3:183–290` | `53237f18a64e7f71105c5c692a546e6be718d765f57461e70d0899eb9c304783` | 1 / 6 | 45040.353373025224 |
 | `656` | `3:420–536` | `8e17af26a33c7d16a50f70493b0ebec10afc45ce16b8294ce3faf53b6fb96fd6` | 1 / 7 | 869.719840111765 |
 
+### Consecutive line and arc in the candidate replay
+
+The first candidate with the full-disc clearance check reached a further
+line–arc candidate in the `570` and `656` prefixes and downstream in
+`353` at source span `4:217–348`. For each pair, parameterize the line
+with `t = 0` at the shared vertex and `t = 1` at the far end. The arc
+passes through the shared vertex and the other circle root is on the
+arc's angular interval. The root lies past the finite line in every case.
+
+| Stem | Segments and types | Shared vertex | Far end | Second root `t` | Gap along the line |
+|---|---|---|---|---:|---:|
+| `570` | 2 line, 3 arc | `(-48, 14)` | `(45, 14)` | `77203/75671` | `1.882834904` |
+| `656` | 0 arc, 4 line | `(13, -23)` | `(13, -19)` | `11/10` | `0.4` |
+| `353` | 2 arc, 3 line | `(28, 19)` | `(10, 19)` | `793/774` | `0.441860465` |
+
 Adapted from CAD-Recode validation by Danila Rukhovich, Elona Dupont,
 Dimitrios Mallis, Kseniya Cherenkova, Anis Kacem and Djamila Aouada.
 [CC-BY-NC-4.0](https://creativecommons.org/licenses/by-nc/4.0/).

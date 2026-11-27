@@ -11,8 +11,9 @@ The notched circular segment reduced from CAD-Recode stem `226` passes
 `Profile::edges` and extrudes to one valid solid with the oracle's
 measures. When a straight segment of a sketch appears to cross a sampled
 chord of a circular arc in its own loop, validation clears the candidate
-only if the original segments are proved disjoint. Genuine crossings
-and touches retain the typed refusal with the written segment indices.
+only when the original segments are certified clear away from an ordinary
+joint. Other crossings and touches retain the typed refusal with the
+written segment indices.
 The seven original CAD-Recode rows have recorded prefix and full-program
 verdicts.
 
@@ -36,13 +37,13 @@ verdicts.
   boundary clearance is 0.2382, and the convex disc contains the entire
   segment. This is a sufficient disjointness test even for the full circle.
 - Use a conservative bound in the profile plane with the supplied linear
-  tolerance and arithmetic roundoff. A supporting-curve hit alone
-  cannot decide a trimmed pair. If the replay calls for a clipped
-  intersection, evaluate the whole line segment and the arc's parameter
-  interval, including endpoints and equivalent periodic parameters.
-  Inspect every hit before clearing a candidate, and retain the existing
-  refusal when the evidence is inconclusive. This is a confirmation
-  stage for polygon candidates. It adds no search for missed candidates.
+  tolerance and arithmetic roundoff. At a shared joint of consecutive
+  segments, allow the pcurves to meet at their common stored vertex to
+  rounding. Bound the rest of the finite line by the interior of the
+  supporting disc, except for the portion within one linear tolerance of
+  that vertex. This excludes every additional circle hit regardless of
+  the arc's angular representative. Keep the refusal when the bound is
+  inconclusive. The polygon sweep supplies the candidates.
 - No Rust or Python public type or signature changes, new crate edges,
   or new glossary terms. `Profile::edges(&self, tol: Tolerance) ->
   Result<Vec<Vec<ProfileEdge>>, ProfileError>` and
@@ -133,5 +134,14 @@ algorithm or its bound must be established. The grade is the tier.
   full-program outcomes.
 - **Settled in Step 2.** The seven pairs traced in Step 1 have a minimum
   endpoint clearance of `0.187680983`, which exceeds the linear tolerance
-  and roundoff margin. ADR-0097 bounds the entire line inside the disc.
-  These pairs require no clipped intersection.
+  and roundoff margin. ADR-0097 bounds each entire line inside its disc.
+- **Settled in the Step 2 rework.** The first wheel replay reached another
+  chord candidate in the prefixes `570` and `656` and downstream in
+  `353`. The line and arc in each share an ordinary joint, and the only
+  other root is beyond the finite line by `1.882834904`, `0.4` and
+  `0.441860465`, respectively. Certify the portion of the line past the
+  joint neighbourhood against the full supporting circle. This covers
+  every arc parameter and avoids root or angle classification at the
+  common endpoint. The [fixture notes](../../tests/fixtures/sweep/assemble-notched-arc/README.md#consecutive-line-and-arc-in-the-candidate-replay)
+  record the pairs and roots. The controls hold an additional crossing,
+  an endpoint contact, and a clearance below the margin to their refusals.
