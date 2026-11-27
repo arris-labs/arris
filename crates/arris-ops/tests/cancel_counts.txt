@@ -27,6 +27,7 @@ boolean/boss-flush-band-ends: 23
 boolean/boss-flush-four-into: 22
 boolean/cad-recode-edge-vertex-contact-14: refused
 boolean/cad-recode-edge-vertex-contact-167: 84
+boolean/cad-recode-edge-vertex-contact-167-far-wall: refused
 boolean/cad-recode-edge-vertex-contact-167-shared-sections: 171
 boolean/cad-recode-edge-vertex-contact-337: 54951
 boolean/cad-recode-edge-vertex-contact-337-prefix: refused

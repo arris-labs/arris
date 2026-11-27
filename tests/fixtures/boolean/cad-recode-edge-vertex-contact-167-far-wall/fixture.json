@@ -1,0 +1,49 @@
+{
+  "description": "A distant rectangular through-cut has a signed tool-corner offset distinguishable from coordinate rounding.",
+  "params": {"shift": 10000000, "offset": -0.00000005},
+  "variants": {"outboard": {"shift": 100000000, "offset": 0.00000005}},
+  "steps": [
+    {
+      "name": "plate_profile",
+      "op": "profile",
+      "plane": {"origin": [0, 0, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [-2, -3],
+        "segments": [
+          {"line_to": [0, -2]},
+          {"line_to": [2, 2]},
+          {"line_to": [-2, -3]}
+        ]
+      }
+    },
+    {"name": "plate", "op": "extrude", "profile": "plate_profile", "direction": [0, 1, 0], "length": 2},
+    {
+      "name": "tool_profile",
+      "op": "profile",
+      "plane": {"origin": [0, -2, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+      "outer": {
+        "start": [-2, 0],
+        "segments": [
+          {"line_to": [1, 0]},
+          {"line_to": [1, 1]},
+          {"line_to": [-2, 1]},
+          {"line_to": [-2, 0]}
+        ]
+      }
+    },
+    {"name": "tool", "op": "extrude", "profile": "tool_profile", "direction": [0, 1, 0], "length": 6},
+    {"name": "posed_plate", "op": "transform", "of": "plate", "translate": ["shift", 0, "shift"]},
+    {"name": "posed_tool", "op": "transform", "of": "tool", "translate": ["shift", 0, "shift + offset"]},
+    {"name": "result", "op": "cut", "target": "posed_plate", "tool": "posed_tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "lower", "point": ["shift - 2", 1, "shift - 0.5"], "expect": "in"},
+    {"label": "upper", "point": ["shift + 1.5", 1, "shift + 1.7"], "expect": "in"},
+    {"label": "cut-out", "point": ["shift + 0.25", 1, "shift + 0.85"], "expect": "out"}
+  ],
+  "analytic": {
+    "expect_error": "unsupported",
+    "occt_odd_euler": "Open CASCADE treats both offsets as a shared contact at its confusion precision."
+  }
+}

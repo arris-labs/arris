@@ -4,10 +4,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use arris_geom::region2::Side;
 use arris_geom::{Curve, Curve2, MeetKind, Surface, SurfaceIntersection};
-use arris_math::{Frame, Point3, Vec3, is_negligible, real};
+use arris_math::{Frame, Point3, RELATIVE_ROUNDING, Vec3, is_negligible, real};
 use arris_topo::{EdgeId, FaceId};
 
-use super::{Block, Build, End, g_face_of, geometry};
+use super::{Block, Build, End, g_face_of, geometry, projected_origin_rounding};
 use crate::boolean::faces::{EdgeInfo, FaceInfo};
 use crate::boolean::{CommonBlock, EdgeImage, Pave, meet_curves};
 use crate::error::{Fault, OpError};
@@ -254,7 +254,8 @@ impl<'m, 'c> Build<'m, 'c> {
         other: &FaceInfo<'m>,
         owners: &[(&FaceInfo<'m>, Option<usize>)],
     ) -> Result<TrimSides, OpError> {
-        let (Curve::Line { direction, .. }, Surface::Plane { frame }) = (edge.curve, other.surface)
+        let (Curve::Line { origin, direction }, Surface::Plane { frame }) =
+            (edge.curve, other.surface)
         else {
             return Ok(TrimSides::Unclassified);
         };
@@ -282,7 +283,8 @@ impl<'m, 'c> Build<'m, 'c> {
             let (normal, tangent, axial_pcurve) = match owner.surface {
                 Surface::Plane { frame } => (frame.z(), direction.into_inner(), None),
                 Surface::Cylinder {
-                    frame: cylinder, ..
+                    frame: cylinder,
+                    radius,
                 } => {
                     self.tick()?;
                     let pcurve = self.m.curve2(coedge.pcurve())?;
@@ -296,7 +298,7 @@ impl<'m, 'c> Build<'m, 'c> {
                     let Some(normal) = owner.surface.normal(origin.x, origin.y) else {
                         return Ok(TrimSides::Unclassified);
                     };
-                    (normal, axis * direction.y, Some(pcurve))
+                    (normal, axis * direction.y, Some((pcurve, cylinder, radius)))
                 }
                 Surface::EllipticCylinder { .. }
                 | Surface::Cone { .. }
@@ -306,13 +308,19 @@ impl<'m, 'c> Build<'m, 'c> {
             };
             let into_trim = normal.cross(&(tangent * coedge.orientation().sign()));
             let signed = plane_normal.dot(&into_trim);
-            if let Some(pcurve) = axial_pcurve {
+            if let Some((pcurve, cylinder, radius)) = axial_pcurve {
                 for t in [edge.range.lo(), edge.range.hi()] {
-                    let uv = pcurve.point(t);
-                    let trim = owner.surface.point(uv.x, uv.y);
-                    if [edge.curve.point(t), trim]
+                    let v = pcurve.point(t).y;
+                    // At constant u the radial normal is the ruling's
+                    // radial direction, and v is its axial displacement.
+                    let trim = *radius * normal.into_inner() + v * cylinder.z().into_inner();
+                    let distances = [
+                        plane_distance(*origin, t * direction.into_inner(), t.abs(), frame),
+                        plane_distance(cylinder.origin(), trim, *radius + v.abs(), frame),
+                    ];
+                    if distances
                         .into_iter()
-                        .any(|point| leaves_toward_plane(point, signed, frame))
+                        .any(|distance| leaves_toward_plane(distance, signed))
                     {
                         return Ok(TrimSides::Unclassified);
                     }
@@ -361,19 +369,20 @@ impl<'m, 'c> Build<'m, 'c> {
         if start == end {
             return Ok(false);
         }
-        let Curve::Line { direction, .. } = edge.curve else {
+        let Curve::Line { origin, direction } = edge.curve else {
             return Ok(false);
         };
         self.tick()?;
-        let points = [block.range.lo(), block.range.hi()].map(|t| edge.curve.point(t));
+        let ends = [block.range.lo(), block.range.hi()];
         for face in std::iter::once(wall).chain(owners.iter().map(|&(face, _)| face)) {
             let Surface::Plane { frame } = face.surface else {
                 return Ok(false);
             };
             if !is_negligible(frame.z().dot(direction), 1.0)
-                || !points.into_iter().all(|point| {
-                    let (distance, scale) = plane_distance(point, frame);
-                    scale.is_finite() && is_negligible(distance, scale)
+                || !ends.into_iter().all(|t| {
+                    let (distance, rounding) =
+                        plane_distance(*origin, t * direction.into_inner(), t.abs(), frame);
+                    rounding.is_finite() && distance.abs() <= rounding
                 })
             {
                 return Ok(false);
@@ -690,19 +699,26 @@ impl<'m, 'c> Build<'m, 'c> {
 
 /// A ruling may lie in the plane's tolerance band with the trim leaving
 /// toward the plane. Its crossing can be distinct from the ruling.
-fn leaves_toward_plane(point: Point3, signed_direction: f64, plane: &Frame) -> bool {
-    let (distance, scale) = plane_distance(point, plane);
-    !scale.is_finite() || (distance * signed_direction < 0.0 && !is_negligible(distance, scale))
+fn leaves_toward_plane((distance, rounding): (f64, f64), signed_direction: f64) -> bool {
+    !distance.is_finite()
+        || !rounding.is_finite()
+        || (distance * signed_direction < 0.0 && distance.abs() > rounding)
 }
 
-fn plane_distance(point: Point3, plane: &Frame) -> (f64, f64) {
+fn plane_distance(
+    origin: Point3,
+    displacement: Vec3,
+    displacement_scale: f64,
+    plane: &Frame,
+) -> (f64, f64) {
     let normal = plane.z();
-    let offset = point - plane.origin();
-    let scale = offset.norm()
-        + normal
-            .abs()
-            .dot(&(point.coords.abs() + plane.origin().coords.abs()));
-    (normal.dot(&offset), scale)
+    let offset = origin - plane.origin();
+    // Evaluate the ruling before adding a world-coordinate origin.
+    // Include the local lengths before cancellation to account for
+    // rounding of the ruling direction and the plane normal.
+    let rounding = RELATIVE_ROUNDING * (offset.norm() + displacement_scale)
+        + projected_origin_rounding(normal.into_inner(), origin, plane.origin());
+    (normal.dot(&(offset + displacement)), rounding)
 }
 
 fn signed_angle(normal: Vec3, into: Vec3) -> f64 {

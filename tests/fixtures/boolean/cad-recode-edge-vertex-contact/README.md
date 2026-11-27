@@ -174,6 +174,15 @@ Moving it four tolerances outward opens a gap between two lumps. The
 lie in the coincidence band without an exact corner. Their plane–line
 selection refusal remains a separate regression.
 
+The exact corner still builds after a shared rotation and translation by
+`(1e8, 0, 1e8)`. In the [translated offset reduction](../cad-recode-edge-vertex-contact-167-far-wall/fixture.json),
+the inward offset at `1e7` spans 27 coordinate ULPs and the outward
+offset at `1e8` spans three. Both operands pass Full with zero unchecked
+pairs in each case. Neither offset places a ruling image, so the overlap
+query and cut report plane–line `Unsupported` on the wall and tool edge.
+The Open CASCADE record merges both offsets into a contact at its
+confusion precision.
+
 The [three-operand reduction](../cad-recode-edge-vertex-contact-167-shared-sections/fixture.json)
 cuts the triangular prism and rectangular tool out of a box. The box
 and prism caps coincide. All four crossings that attach the tool corner

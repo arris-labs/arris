@@ -201,7 +201,13 @@ fn a_budget_stops_every_operation_at_the_same_step_and_leaves_the_model_as_it_wa
 #[test]
 fn interferences_stops_at_its_budget() {
     let root = fixtures::corpus_root().join("boolean");
-    for name in ["boss", "through-hole", "coaxial-cut"] {
+    for name in [
+        "boss",
+        "through-hole",
+        "coaxial-cut",
+        "cad-recode-edge-vertex-contact-167",
+        "cad-recode-edge-vertex-contact-670",
+    ] {
         let inputs = corpus::inputs(&root.join(name), "default").unwrap();
         let (a, b) = inputs.operands().unwrap();
         let m = &inputs.model;

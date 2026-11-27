@@ -15,7 +15,9 @@ use std::sync::{Mutex, PoisonError};
 
 use arris_geom::region2::Side;
 use arris_geom::{Curve, GeomError, Surface};
-use arris_math::{Aabb, DisjointSets, Interval, Meter, Point2, Point3, Precision, Tolerance, Vec2};
+use arris_math::{
+    Aabb, DisjointSets, Interval, Meter, Point2, Point3, Precision, Tolerance, Vec2, Vec3,
+};
 use arris_topo::{Body, EdgeId, FaceId, Model, Shape, VertexId};
 
 use super::faces::{EdgeInfo, FaceInfo};
@@ -33,6 +35,18 @@ mod sections;
 
 /// Each certified tangent split, by edge reference and contact index.
 pub(super) type CutContacts = BTreeMap<ERef, usize>;
+
+/// A common translation rounds each stored origin before subtraction.
+/// Project the maximum rounding of those coordinates onto the normal.
+fn projected_origin_rounding(normal: Vec3, a: Point3, b: Point3) -> f64 {
+    let half_ulp = |x: f64| {
+        let x = x.abs();
+        (-real::next_down(-x) - x) * 0.5
+    };
+    normal
+        .abs()
+        .dot(&(a.coords.map(half_ulp) + b.coords.map(half_ulp)))
+}
 
 /// A section vertex while hits are still being merged into it.
 struct VertexBuild {

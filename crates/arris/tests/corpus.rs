@@ -365,6 +365,9 @@ corpus_tests! {
     /// A through-cut in a triangular prism leaves two lumps with an edge contact.
     boolean_cad_recode_edge_vertex_contact_167 => custom "boolean/cad-recode-edge-vertex-contact-167",
         cad_recode_edge_vertex_contact::planar_corner_cut;
+    /// A far translation preserves both signed offsets from the planar wall.
+    boolean_cad_recode_edge_vertex_contact_167_far_wall => custom "boolean/cad-recode-edge-vertex-contact-167-far-wall",
+        cad_recode_edge_vertex_contact::far_planar_corner_offsets;
     /// A third operand owns the crossing sections shared by both wall attachments.
     boolean_cad_recode_edge_vertex_contact_167_shared_sections => custom "boolean/cad-recode-edge-vertex-contact-167-shared-sections",
         cad_recode_edge_vertex_contact::shared_corner_sections;

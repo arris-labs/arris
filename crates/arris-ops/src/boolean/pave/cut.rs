@@ -4,10 +4,10 @@ use std::collections::BTreeSet;
 
 use arris_geom::region2::Side;
 use arris_geom::{Curve, MeetKind, Surface};
-use arris_math::{Point3, RELATIVE_ROUNDING, is_negligible, real};
+use arris_math::{Point3, RELATIVE_ROUNDING, is_negligible};
 use arris_topo::{EdgeId, FaceId};
 
-use super::{Along, Block, Build, CutContacts};
+use super::{Along, Block, Build, CutContacts, projected_origin_rounding};
 use crate::boolean::faces::FaceInfo;
 use crate::boolean::{Pave, SectionCurve};
 use crate::error::OpError;
@@ -31,16 +31,8 @@ impl Build<'_, '_> {
             let normal = p.z().into_inner();
             let signed_distance = normal.dot(&offset);
             let distance_scale = normal.abs().dot(&offset.abs()) + radius;
-            // A common translation can round each stored origin before
-            // subtraction. Project those rounding errors along the normal
-            // as well as allowing for the local distance arithmetic.
-            let half_ulp = |x: f64| {
-                let x = x.abs();
-                (-real::next_down(-x) - x) * 0.5
-            };
-            let origin_rounding = p.origin().coords.map(half_ulp) + c.origin().coords.map(half_ulp);
-            let distance_rounding =
-                RELATIVE_ROUNDING * distance_scale + normal.abs().dot(&origin_rounding);
+            let distance_rounding = RELATIVE_ROUNDING * distance_scale
+                + projected_origin_rounding(normal, p.origin(), c.origin());
             // Both operand faces survive locally when the cylinder is the
             // tool's outer wall and its axis lies inside the target.
             if cylinder.orientation.is_reversed()

@@ -3,7 +3,7 @@ use std::f64::consts::{FRAC_PI_3, TAU};
 
 use arris::Control;
 use arris::check::{Classification, Level, Report, check, classify_point, lumps};
-use arris::geom::Surface;
+use arris::geom::{CurveKind, GeomKind, Surface, SurfaceKind};
 use arris::io::step;
 use arris::math::{Isometry, Point3, UnitVec3, Vec2, Vec3, nalgebra::UnitQuaternion};
 use arris::ops::boolean::{interferences, interferences_many};
@@ -46,10 +46,14 @@ pub(super) fn covered_ruling(name: &str) {
     );
     let (posed_plate, _) = transform(&mut model, plate, &pose, &Control::NONE).unwrap();
     let (posed_tool, _) = transform(&mut model, tool, &pose, &Control::NONE).unwrap();
+    let far_pose = Isometry::new(pose.rotation(), Vec3::new(1e8, 0.0, 1e8));
+    let (far_plate, _) = transform(&mut model, plate, &far_pose, &Control::NONE).unwrap();
+    let (far_tool, _) = transform(&mut model, tool, &far_pose, &Control::NONE).unwrap();
     let recharted_tool = translate_cylinder_charts(&mut model, tool);
     for (plate, tool, pose) in [
         (plate, tool, Isometry::identity()),
         (posed_plate, posed_tool, pose),
+        (far_plate, far_tool, far_pose),
         (plate, recharted_tool, Isometry::identity()),
     ] {
         full(&model, plate);
@@ -181,9 +185,13 @@ pub(super) fn planar_corner_cut(name: &str) {
     );
     let (posed_plate, _) = transform(&mut model, plate, &pose, &Control::NONE).unwrap();
     let (posed_tool, _) = transform(&mut model, tool, &pose, &Control::NONE).unwrap();
+    let far_pose = Isometry::new(pose.rotation(), Vec3::new(1e8, 0.0, 1e8));
+    let (far_plate, _) = transform(&mut model, plate, &far_pose, &Control::NONE).unwrap();
+    let (far_tool, _) = transform(&mut model, tool, &far_pose, &Control::NONE).unwrap();
     for (plate, tool, pose) in [
         (plate, tool, Isometry::identity()),
         (posed_plate, posed_tool, pose),
+        (far_plate, far_tool, far_pose),
     ] {
         full(&model, plate);
         full(&model, tool);
@@ -335,6 +343,39 @@ pub(super) fn shared_corner_sections(name: &str) {
     let body = root.result.as_ref().unwrap().body;
     assert_eq!(full(&read, body).euler().unwrap(), euler);
     corpus::run(&dir, "default").unwrap();
+}
+
+/// Both offsets are in the coincidence band but distinguishable from
+/// exact contact, even at these translated coordinates.
+pub(super) fn far_planar_corner_offsets(name: &str) {
+    let dir = fixtures::corpus_root().join(name);
+    for variant in ["default", "outboard"] {
+        corpus::run(&dir, variant).unwrap();
+        let inputs = corpus::inputs(&dir, variant).unwrap();
+        let (plate, tool) = inputs.operands().unwrap();
+        let mut model = inputs.model;
+        full(&model, plate);
+        full(&model, tool);
+        let pave = interferences(&model, plate, tool, &Control::NONE).unwrap();
+        let [(ruling, wall)] = pave.coincident.as_slice() else {
+            panic!("{variant}: expected one coincident ruling:\n{pave}");
+        };
+        assert!(pave.images.is_empty(), "{variant}: {pave}");
+        let query = interference(&model, plate, tool, &Control::NONE).unwrap_err();
+        let cut = cut(&mut model, plate, tool, &Control::NONE).unwrap_err();
+        for error in [query, cut] {
+            assert!(
+                matches!(
+                    error,
+                    OpError::Unsupported {
+                        a: (GeomKind::Surface(SurfaceKind::Plane), face),
+                        b: (GeomKind::Curve(CurveKind::Line), edge),
+                    } if face.id == (*wall).into() && edge.id == (*ruling).into()
+                ),
+                "{variant}: {error:?}"
+            );
+        }
+    }
 }
 
 /// The nonzero clearance connects the material on the inboard side. The

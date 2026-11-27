@@ -26,13 +26,19 @@ corner. All four angles must clear the model's angular tolerance.
 Place a block of this edge as an image when its line lies in all three
 planes to coordinate rounding and its midpoint is inside the receiving
 trim. Check the direction and both ends of the block. The line and each
-plane's signed distance are affine in the edge parameter. Both ends must
-already be distinct section vertices that pave or end a receiving wall
-edge and join crossing sections of each of the two corner faces against
-the receiving operand. The test scans the existing boundary paves and
-sections under the operation's meter. A crossing section first stored
-against a third operand counts through its shared use for the receiving
-operand's pair (ADR-0050). Each pair use examined consumes one step.
+plane's signed distance are affine in the edge parameter. Evaluate the
+line relative to the plane's origin before adding the displacement along
+the line. Allow rounding at the scale of these local terms and project
+the half-ULPs of the stored origins onto the plane normal. The
+cylindrical trim test in ADR-0102 uses the same local distance bound.
+
+Both ends must already be distinct section vertices that pave or end a
+receiving wall edge and join crossing sections of each of the two corner
+faces against the receiving operand. The test scans the existing boundary
+paves and sections under the operation's meter. A crossing section first
+stored against a third operand counts through its shared use for the
+receiving operand's pair (ADR-0050). Each pair use examined consumes one
+step.
 
 Common blocks still take precedence. A one-sided corner missing either
 boundary attachment keeps ADR-0095's image rule. An offset larger than
