@@ -1,0 +1,80 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "1106f2ba1cf0b083c363a3eccc93b6b717b4c1681ffa77d39b510de8983931d9",
+  "results": {
+    "default": {
+      "area": 374.65796470781663,
+      "centroid": [
+        32.55601619926087,
+        17.776251492188848,
+        2.4999999999999996
+      ],
+      "counts": {
+        "edges": 18,
+        "faces": 8,
+        "loops": 8,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          6459.023136083168,
+          192.75151868071407,
+          3.637978807091713e-12
+        ],
+        [
+          192.75151868071407,
+          1658.1822515772074,
+          -3.637978807091713e-12
+        ],
+        [
+          3.637978807091713e-12,
+          -3.637978807091713e-12,
+          6703.185876290838
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 18,
+        "faces": 8,
+        "loops": 8,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "material",
+          "point": [
+            33.0,
+            18.0,
+            2.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "notch",
+          "point": [
+            29.0,
+            18.0,
+            2.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "notch_boundary",
+          "point": [
+            29.0,
+            25.0,
+            2.5
+          ]
+        }
+      ],
+      "volume": 339.3646827287006
+    }
+  }
+}

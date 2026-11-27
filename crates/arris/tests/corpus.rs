@@ -1555,6 +1555,10 @@ corpus_tests! {
     /// valid face. The desired mesh is closed and within the inscribed bound.
     #[ignore = "MeshError::Face: at the fewest segments per turn the polygons of the hole's two tangent arcs cross near the cusp (docs/BACKLOG.md, a loop with a cusp at a coarse chord)"]
     regression_crescent_hole_coarse_mesh => run "regression/crescent-hole-coarse-mesh";
+    /// A notched circular profile whose sampled arc chord crosses the sloped
+    /// side of the notch. The desired body is the valid analytic prism.
+    #[ignore = "ProfileError::SelfIntersecting: loop 0, segments 0 and 3 (arc and line)"]
+    regression_assemble_notched_arc => run "regression/assemble-notched-arc";
     /// A crescent profile whose small radius is not half the big one: its
     /// minimal polygon's chords from the cusp cross, and the profile is refused
     /// as self-intersecting. The desired body is Open CASCADE's prism.

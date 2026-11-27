@@ -1,0 +1,27 @@
+{
+  "description": "a notched circular segment extruded five units, reduced from CAD-Recode validation stem 226",
+  "steps": [
+    {
+      "name": "section", "op": "profile",
+      "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]},
+      "outer": {
+        "start": [28, 9],
+        "segments": [
+          {"arc_to": [28, 26], "via": [36, 17]},
+          {"line_to": [28, 25]},
+          {"line_to": [30, 25]},
+          {"line_to": [31, 10]},
+          {"line_to": [28, 10]},
+          {"line_to": [28, 9]}
+        ]
+      }
+    },
+    {"name": "result", "op": "extrude", "profile": "section", "direction": [0, 0, 1], "length": 5}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "material", "point": [33, 18, 2.5], "expect": "in"},
+    {"label": "notch", "point": [29, 18, 2.5], "expect": "out"},
+    {"label": "notch_boundary", "point": [29, 25, 2.5], "expect": "on"}
+  ]
+}
