@@ -74,10 +74,10 @@ is the execution tier.
   integral where applicable, using arris-gym's `sketch_boundary.py` from
   `0fc0547`. Hold the distinguishing geometry to its fixture and retain the
   frozen oracle values under [ADR-0015](../adr/0015-a-fixture-may-declare-the-oracle-wrong.md).
-- [ ] Step 6 **[3]** — Settle the three vertex refusals (`14`, `384`, `691`)
-  and the vertex now named by `447`. Build manifold shells with separate
-  identities wherever the material can be partitioned into distinct lumps.
-  Assert the typed refusal and source entities for proven same-lump cases.
+- [x] Step 6 **[3]** — Settle the vertex refusals in `14`, `384`, `691` and
+  the audited bore-rim vertex in `447`. Assert `NonManifold` on the source
+  vertices and on the earlier ruling in `447` exposed by ADR-0103. In each
+  case the incident faces are connected through ordinary edges in one lump.
 - [ ] Step 7 **[2]** — Settle the edge refusals (`918`, `987`) using the retained
   coedges and material sectors. Promote or assert each reduction and run
   the corner, edge and bridge controls. Hold the five already agreeing
@@ -154,3 +154,8 @@ is the execution tier.
   integration agree with the direct 8.0.1 fixture. The covered notch
   leaves the final material set invariant.
   [Evidence and replay](../../tests/fixtures/boolean/cad-recode-edge-vertex-contact/README.md#historical-final-union)
+- *Settled in step 6.* `447` first refuses its subtractive triangle under
+  ADR-0103, at the tool ruling `e44` in one lump. The separate rim-vertex
+  reduction remains a same-lump refusal. The other three original prefixes
+  still name their audited source vertices.
+  [Replay](../../tests/fixtures/boolean/cad-recode-edge-vertex-contact/README.md#vertex-refusal-replays)

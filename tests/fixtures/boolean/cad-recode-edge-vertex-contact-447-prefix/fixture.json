@@ -1,0 +1,23 @@
+{
+  "description": "The fourth region of CAD-Recode 447 cuts a through triangle whose corner shares a ruling with the plate wall. Material behind the triangle connects both sides.",
+  "steps": [
+    {"name": "plate", "op": "box", "min": [18, 46, 1], "max": [22, 50, 13]},
+    {
+      "name": "notch",
+      "op": "profile",
+      "plane": {"origin": [0, 0, -11], "x": [1, 0, 0], "y": [0, 1, 0]},
+      "outer": {"start": [20, 48], "segments": [{"line_to": [21, 49]}, {"line_to": [20, 50]}, {"line_to": [20, 48]}]}
+    },
+    {"name": "tool", "op": "extrude", "profile": "notch", "direction": [0, 0, 1], "length": 36},
+    {"name": "result", "op": "cut", "target": "plate", "tool": "tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "contact", "point": [20, 50, 7], "expect": "on"},
+    {"label": "notch", "point": [20.25, 49, 7], "expect": "out"},
+    {"label": "left-of-notch", "point": [19, 49, 7], "expect": "in"},
+    {"label": "right-of-notch", "point": [21, 49.5, 7], "expect": "in"},
+    {"label": "bridge-behind-notch", "point": [20, 47, 7], "expect": "in"}
+  ],
+  "analytic": {"expect_error": "non-manifold"}
+}

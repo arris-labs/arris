@@ -355,7 +355,7 @@ corpus_tests! {
     boolean_cad_recode_edge_vertex_contact_337 => run "boolean/cad-recode-edge-vertex-contact-337";
     /// The through-rhombus cut names the tool ruling where one lump touches itself.
     boolean_cad_recode_edge_vertex_contact_337_prefix => custom "boolean/cad-recode-edge-vertex-contact-337-prefix",
-        cad_recode_edge_vertex_contact::same_lump_ruling;
+        |name| cad_recode_edge_vertex_contact::same_lump_ruling(name, [[-6.0, -22.0, 15.0], [-6.0, -22.0, -42.0]]);
     /// The fused cap has no dangling coedge from the two arc walls' ruling.
     boolean_cad_recode_edge_vertex_contact_670 => custom "boolean/cad-recode-edge-vertex-contact-670",
         cad_recode_edge_vertex_contact::covered_ruling;
@@ -367,16 +367,19 @@ corpus_tests! {
         |name| cad_recode_edge_vertex_contact::separate_lumps(name, 80.0, [[-5.0, 0.0, -10.0], [5.0, 2.0, 10.0]], [180.0, 140.0]);
     /// A tangent bore rim is pinched by the flush join of a box and a curved prism.
     boolean_cad_recode_edge_vertex_contact_14 => custom "boolean/cad-recode-edge-vertex-contact-14",
-        |name| cad_recode_edge_vertex_contact::same_lump(name, [5.0, 11.0, -2.0]);
+        |name| cad_recode_edge_vertex_contact::same_lump_vertex(name, "pierced", [5.0, 11.0, -2.0]);
     /// A strip across a drilled plate pinches its bore rim.
     boolean_cad_recode_edge_vertex_contact_384 => custom "boolean/cad-recode-edge-vertex-contact-384",
-        |name| cad_recode_edge_vertex_contact::same_lump(name, [15.0, 15.0, 12.0]);
+        |name| cad_recode_edge_vertex_contact::same_lump_vertex(name, "plate", [15.0, 15.0, 12.0]);
     /// Opposite sides of a box each touch the rim of the bore they partly cap.
     boolean_cad_recode_edge_vertex_contact_447 => custom "boolean/cad-recode-edge-vertex-contact-447",
-        |name| cad_recode_edge_vertex_contact::same_lump(name, [19.0, 28.0, 1.0]);
+        |name| cad_recode_edge_vertex_contact::same_lump_vertex(name, "plate", [19.0, 28.0, 1.0]);
+    /// An earlier through-triangle cut names the tool ruling in one lump.
+    boolean_cad_recode_edge_vertex_contact_447_prefix => custom "boolean/cad-recode-edge-vertex-contact-447-prefix",
+        |name| cad_recode_edge_vertex_contact::same_lump_ruling(name, [[20.0, 50.0, 1.0], [20.0, 50.0, 13.0]]);
     /// A box meeting a lens across its cap leaves a pinched corner.
     boolean_cad_recode_edge_vertex_contact_691 => custom "boolean/cad-recode-edge-vertex-contact-691",
-        |name| cad_recode_edge_vertex_contact::same_lump(name, [-7.0, 25.0, -8.0]);
+        |name| cad_recode_edge_vertex_contact::same_lump_vertex(name, "cap", [-7.0, 25.0, -8.0]);
     /// An exposed edge survives the face-area join of the two prisms.
     boolean_cad_recode_edge_vertex_contact_918 => custom "boolean/cad-recode-edge-vertex-contact-918",
         |name| cad_recode_edge_vertex_contact::same_lump(name, [-7.0, 19.0, -45.0]);

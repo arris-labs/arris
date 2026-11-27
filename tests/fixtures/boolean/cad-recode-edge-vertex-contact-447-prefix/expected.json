@@ -1,0 +1,90 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "66777396e3f5bcb7e59f6f93c43e0b934c87418fad8999b3358feb556ae30e54",
+  "results": {
+    "default": {
+      "area": 279.9411254969543,
+      "centroid": [
+        19.977777777777774,
+        47.93333333333333,
+        7.0
+      ],
+      "counts": {
+        "edges": 23,
+        "faces": 10,
+        "loops": 12,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 14
+      },
+      "degenerate": false,
+      "euler_characteristic": -1,
+      "genus": null,
+      "inertia": [
+        [
+          2401.20000000007,
+          4.266666666662786,
+          0.0
+        ],
+        [
+          4.266666666662786,
+          2413.9111111111415,
+          -7.275957614183426e-12
+        ],
+        [
+          0.0,
+          -7.275957614183426e-12,
+          495.11111111124046
+        ]
+      ],
+      "probes": [
+        {
+          "class": "on",
+          "label": "contact",
+          "point": [
+            20.0,
+            50.0,
+            7.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "notch",
+          "point": [
+            20.25,
+            49.0,
+            7.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "left-of-notch",
+          "point": [
+            19.0,
+            49.0,
+            7.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "right-of-notch",
+          "point": [
+            21.0,
+            49.5,
+            7.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "bridge-behind-notch",
+          "point": [
+            20.0,
+            47.0,
+            7.0
+          ]
+        }
+      ],
+      "volume": 180.0
+    }
+  }
+}

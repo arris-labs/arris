@@ -270,9 +270,11 @@ pub(super) fn near_planar_corner_cut(name: &str) {
     }
 }
 
-/// The through-rhombus cut images its tool ruling across the full target wall
-/// and refuses on that source edge because the material wraps around the notch.
-pub(super) fn same_lump_ruling(name: &str) {
+/// The cut images its tool ruling across the full target wall and refuses
+/// on that source edge because the material wraps around the notch.
+pub(super) fn same_lump_ruling(name: &str, ends: [[f64; 3]; 2]) {
+    let dir = fixtures::corpus_root().join(name);
+    corpus::run(&dir, "default").unwrap();
     let inputs = inputs(name);
     let (target, tool) = inputs.operands().unwrap();
     let mut model = inputs.model;
@@ -286,12 +288,9 @@ pub(super) fn same_lump_ruling(name: &str) {
     let edge = model.edge(image.edge).unwrap();
     let (curve, _) = edge.curve().unwrap();
     let curve = model.curve(curve).unwrap();
-    for (parameter, z) in [image.range.lo(), image.range.hi()]
-        .into_iter()
-        .zip([15.0, -42.0])
-    {
+    for (parameter, end) in [image.range.lo(), image.range.hi()].into_iter().zip(ends) {
         let point = curve.eval(parameter).point;
-        assert!((point - Point3::new(-6.0, -22.0, z)).norm() <= edge.tolerance());
+        assert!((point - Point3::from(end)).norm() <= edge.tolerance());
     }
     let result = cut(&mut model, target, tool, &Control::NONE);
     let Err(OpError::Degenerate {
@@ -302,6 +301,38 @@ pub(super) fn same_lump_ruling(name: &str) {
         panic!("{name}: expected the same-lump ruling refusal, got {result:?}");
     };
     assert_eq!(entities, [Shape::new(image.edge, Orientation::Forward)]);
+}
+
+/// A pinched fan in one lump names the exact source vertex at the contact.
+pub(super) fn same_lump_vertex(name: &str, operand: &str, point: [f64; 3]) {
+    let inputs = inputs(name);
+    let (a, b) = inputs.operands().unwrap();
+    let source = inputs.bodies[operand];
+    assert!([a, b].contains(&source));
+    let mut model = inputs.model;
+    let point = Point3::from(point);
+    let vertices: Vec<_> = model
+        .closure(source)
+        .unwrap()
+        .vertices
+        .into_iter()
+        .filter(|&id| {
+            let vertex = model.vertex(id).unwrap();
+            (vertex.point() - point).norm() <= vertex.tolerance()
+        })
+        .collect();
+    let [vertex] = vertices.as_slice() else {
+        panic!("{name}: expected one {operand} vertex at {point:?}, got {vertices:?}");
+    };
+    let result = fuse(&mut model, a, b, &Control::NONE);
+    let Err(OpError::Degenerate {
+        reason: Reason::Input(InputReason::NonManifold),
+        entities,
+    }) = result
+    else {
+        panic!("{name}: expected the pinched vertex refusal, got {result:?}");
+    };
+    assert_eq!(entities, [Shape::new(*vertex, Orientation::Forward)]);
 }
 
 /// The refusal names source topology at the audited contact.

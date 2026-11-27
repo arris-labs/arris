@@ -31,6 +31,7 @@ boolean/cad-recode-edge-vertex-contact-337: 54951
 boolean/cad-recode-edge-vertex-contact-337-prefix: refused
 boolean/cad-recode-edge-vertex-contact-384: refused
 boolean/cad-recode-edge-vertex-contact-447: refused
+boolean/cad-recode-edge-vertex-contact-447-prefix: refused
 boolean/cad-recode-edge-vertex-contact-565: 94
 boolean/cad-recode-edge-vertex-contact-670: 82
 boolean/cad-recode-edge-vertex-contact-691: refused

@@ -318,6 +318,49 @@ vertex or edge at the audited location.
 | [`918`](../cad-recode-edge-vertex-contact-918/fixture.json) | `+e8` | Four coedges in the 25-face shell on `(-10, 19, -45) → (-4, 19, -45)`, two in each orientation. The footprints overlap where the arc trough extends past `y = 14`, joining the prisms across their common cap. |
 | [`987`](../cad-recode-edge-vertex-contact-987/fixture.json) | `+e29` | Four coedges in the nine-face shell on `(-32, 8, -16) → (-32, 49, -16)`, two in each orientation. The third region, a subtractive rectangle, clips the ring along one inner ruling. Material around the rest of the ring connects the sectors. |
 
+#### Vertex refusal replays
+
+The public Rust fuses and the pinned Python sandbox still refuse the
+original deciding prefixes `14`, `384` and `691` on `+v50`, `+v26` and
+`+v20`, respectively. Both operands of each fuse pass Full with zero
+unchecked pairs. Fresh CadQuery/Open CASCADE gives the same prefix STEP
+digests and fan incidence as the audit. Each reduced fuse checks the
+exact source vertex on the named operand at the audited point. Direct
+Open CASCADE 8.0.1 gives one solid and one shell in each reduction.
+
+| Stem | Operand supplying the vertex in the reduction | Faces connected by opposed edge pairs |
+|---|---|---|
+| `14` | Pierced prism | 16 faces, 36 pairs |
+| `384` | Drilled plate | 15 faces, 33 pairs |
+| `447` | Drilled plate with the rim exposed at both contacts | 13 faces, 38 pairs |
+| `691` | Two-arc prism | 10 faces, 23 pairs |
+
+The original `447` now stops at the cut of the fourth sketch region in
+`extrude` `3:64–292`. Its through-triangle tool reaches the plate wall
+`f10` on `e44`, running from `(20, 50, -11)` to `(20, 50, 25)`. Both
+operands pass Full with zero unchecked pairs. The paves on cap edges
+`e14` and `e18` bound the wall image at `z = 1…13` under ADR-0103.
+The public Rust cut and the pinned Python replay both refuse on `+e44`.
+The replay used the same step 3 wheel as `565` above.
+
+The `447` program truncated at the `extrude` call has SHA-256
+`eae88f38bd0d633df7403e2a4be15916ac0e5c67b63ea666c85fde204e7de89c`.
+The isolated call names the same tool ruling as `+e32` in its arena.
+Fresh CadQuery/Open CASCADE 7.9.3 gives one solid and one shell, volume
+`28059.29236831994`, area `8159.268537784137`, centroid
+`(9.0005273279, 28.6470848559, 7)` and bounds
+`[(-22, 7, 1), (40, 50, 13)]`. Its normalized STEP SHA-256 is
+`d34f2c24b61e9beed70b931e513e2f6861a89facd7fd6c3edc61c0f10145dd50`.
+Four faces use the contact ruling, twice in each orientation. All 12
+faces connect through the other 28 opposed pairs. The material witness
+`(9, 17.75, 7)` is inside, `(20, 50, 7)` is on the ruling and
+`(41, 51, 14)` is outside. The
+[triangle reduction](../cad-recode-edge-vertex-contact-447-prefix/fixture.json)
+asserts the imaged interval and the exact ruling in the refusal. In its
+Open CASCADE result, all ten faces connect through 22 ordinary pairs.
+The [bore-rim reduction](../cad-recode-edge-vertex-contact-447/fixture.json)
+still isolates the later vertex contact recorded in the original audit.
+
 ### Originally refusing operations that build
 
 The original 0.11.1 contact call defines each of these prefixes. On the
