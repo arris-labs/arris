@@ -209,6 +209,8 @@ sweep/extrude-oblique-slot: 8268
 sweep/extrude-plate-elliptic-hole: 20
 sweep/extrude-plate-with-hole: 20
 sweep/extrude-slot: 20
+sweep/notched-arc-hole: 36
+sweep/notched-arc-orientation: 32
 sweep/probe-revolve-onto-axis-m: 20
 sweep/revolve-barrel: 20
 sweep/revolve-ellipse: refused

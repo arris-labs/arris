@@ -1,0 +1,98 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "7b3ba8493d22ceb3983508e27317b847344b9e5d791e1b750eaa9f886dfaba96",
+  "results": {
+    "default": {
+      "area": 56.91702998894657,
+      "centroid": [
+        3.272705991343276,
+        -1.3490475173723144,
+        0.5000000000000001
+      ],
+      "counts": {
+        "edges": 27,
+        "faces": 11,
+        "loops": 13,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 18
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          38.95560498908158,
+          -5.440522756998902,
+          7.105427357601002e-15
+        ],
+        [
+          -5.440522756998902,
+          11.182290775059187,
+          -3.552713678800501e-15
+        ],
+        [
+          7.105427357601002e-15,
+          -3.552713678800501e-15,
+          48.07374882720313
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 27,
+        "faces": 11,
+        "loops": 13,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 18
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "outside_hole_center",
+          "point": [
+            4.4,
+            1.65,
+            0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside_hole_right",
+          "point": [
+            4.44,
+            1.65,
+            0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "inside_hole",
+          "point": [
+            4.66,
+            1.65,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material",
+          "point": [
+            4.61,
+            1.65,
+            0.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "return",
+          "point": [
+            4.6,
+            1.65,
+            0.5
+          ]
+        }
+      ],
+      "volume": 12.38488162162667
+    }
+  }
+}

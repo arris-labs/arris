@@ -20,7 +20,7 @@ use arris_math::{
 
 use crate::integrate::{Grid, region_integral};
 use crate::project::{ellipse_distance, ellipse_nearest};
-use crate::region2::{Piece, Polygon2};
+use crate::region2::{Piece, Polygon2, discretise};
 use crate::{Curve, Curve2, GeomError, Surface, pcurve_on};
 
 /// A sketch: the plane it is drawn in, an outer loop and its holes, in
@@ -264,7 +264,8 @@ pub enum ProfileError {
         /// The loop.
         loop_index: usize,
     },
-    /// A loop crosses or touches itself.
+    /// The polygon detects a self-crossing or touch that validation cannot
+    /// clear.
     #[error("loop {loop_index} crosses itself: segments {} and {}", .segments[0], .segments[1])]
     SelfIntersecting {
         /// The loop.
@@ -345,10 +346,12 @@ impl Profile {
     /// `tol.linear` and no retained self-intersection candidate; no two
     /// loop polygons meet; every hole is inside the outer loop and
     /// outside every other hole, by winding number. A candidate between
-    /// a line and a circular arc of the same loop clears when the line
+    /// a line and a circular arc of the same loop can clear when the line
     /// is certified inside the arc's supporting disc, allowing a single
-    /// shared joint between consecutive segments. The minimal polygons
-    /// use arc chords, so a contact missed by their segments remains undetected.
+    /// shared joint between consecutive segments. For a loop with a cleared
+    /// candidate, the curves decide orientation and certify the mean width.
+    /// Containment involving such a loop requires separated bounds on the
+    /// curves of both loops. Other contact checks use the minimum polygons.
     ///
     /// ```
     /// use arris_geom::profile::{Profile, ProfileLoop, ProfileSegment};
@@ -393,6 +396,8 @@ impl Profile {
         // Each loop's minimal polygon, with the consumer's segment index
         // of every polygon segment: area, thinness and self-intersection.
         let mut polygons: Vec<Polygon2> = Vec::with_capacity(written.len());
+        let mut orientations = Vec::with_capacity(written.len());
+        let mut cleared_candidates = Vec::with_capacity(written.len());
         for (i, (lp, edges)) in loops.iter().zip(&written).enumerate() {
             let (polygon, owner) = polygon_of(edges);
             let area = polygon.signed_area();
@@ -405,22 +410,30 @@ impl Profile {
                 ProfileLoop::Path { segments, .. } => segments.as_slice(),
                 ProfileLoop::Circle { .. } | ProfileLoop::Ellipse { .. } => &[],
             };
+            let mut first_cleared = None;
             for (a, b) in polygon.self_intersections() {
-                let (mut s, mut t) = (owner[a], owner[b]);
+                let (s, t) = (owner[a], owner[b]);
+                let candidate = ProfileError::SelfIntersecting {
+                    loop_index: i,
+                    segments: [s.min(t), s.max(t)],
+                };
                 if line_arc_clears_candidate(segments, edges, s, t, tol.linear)
                     || line_arc_clears_candidate(segments, edges, t, s, tol.linear)
                 {
+                    first_cleared.get_or_insert(candidate);
                     continue;
                 }
-                if s > t {
-                    core::mem::swap(&mut s, &mut t);
-                }
-                return Err(ProfileError::SelfIntersecting {
-                    loop_index: i,
-                    segments: [s, t],
-                });
+                return Err(candidate);
             }
+            let ccw = if first_cleared.is_some() {
+                analytic_orientation(edges, tol.linear)
+                    .ok_or(ProfileError::ZeroArea { loop_index: i })?
+            } else {
+                area > 0.0
+            };
             polygons.push(polygon);
+            orientations.push(ccw);
+            cleared_candidates.push(first_cleared);
         }
         for i in 0..polygons.len() {
             for j in i + 1..polygons.len() {
@@ -431,18 +444,28 @@ impl Profile {
         }
         // No two loops meet, so one point of a loop decides where the
         // whole loop lies with respect to another.
-        let inside = |a: usize, b: usize| polygons[a].winding_number(polygons[b].points()[0]) != 0;
+        let inside = |a: usize, b: usize| {
+            if let Some(candidate) = cleared_candidates[a]
+                .as_ref()
+                .or(cleared_candidates[b].as_ref())
+            {
+                certified_inside(&written[a], &written[b], tol.linear)
+                    .ok_or_else(|| candidate.clone())
+            } else {
+                Ok(polygons[a].winding_number(polygons[b].points()[0]) != 0)
+            }
+        };
         for h in 1..polygons.len() {
-            if !inside(0, h) {
+            if !inside(0, h)? {
                 return Err(ProfileError::HoleOutside { hole: h });
             }
         }
         for i in 1..polygons.len() {
             for j in i + 1..polygons.len() {
-                if inside(i, j) {
+                if inside(i, j)? {
                     return Err(ProfileError::NestedHoles { holes: [i, j] });
                 }
-                if inside(j, i) {
+                if inside(j, i)? {
                     return Err(ProfileError::NestedHoles { holes: [j, i] });
                 }
             }
@@ -451,7 +474,7 @@ impl Profile {
         let mut oriented = Vec::with_capacity(written.len());
         for (i, edges) in written.into_iter().enumerate() {
             let wants_ccw = i == 0;
-            if (polygons[i].signed_area() > 0.0) == wants_ccw {
+            if orientations[i] == wants_ccw {
                 oriented.push(edges);
             } else {
                 oriented.push(self.loop_edges(&surface, tol, i, loops[i], true)?);
@@ -861,6 +884,110 @@ fn line_arc_clears_candidate(
             .all(|point| clearance(point) > rounding)
 }
 
+/// A cleared intersection makes the minimum polygon unsuitable for
+/// deciding orientation. Use twice the area of the endpoint chords and
+/// their signed conic segments. Join the evaluated ends across any gaps.
+fn analytic_orientation(edges: &[ProfileEdge], linear: f64) -> Option<bool> {
+    let anchor = edges.first()?.start;
+    let mut twice_area = 0.0;
+    let mut perimeter = 0.0;
+    let mut scale = anchor.coords.amax();
+    for (edge, next) in edges.iter().zip(edges.iter().cycle().skip(1)) {
+        let start = edge.pcurve.point(edge.range.lo());
+        let end = edge.pcurve.point(edge.range.hi());
+        let next = next.pcurve.point(next.range.lo());
+        let span = edge.range.length();
+        let (speed_bound, segment_area, edge_scale) = match &edge.pcurve {
+            Curve2::Line { origin, .. } => (1.0, 0.0, origin.coords.amax() + span),
+            Curve2::Circle { frame, radius } => (
+                *radius,
+                frame.x().perp(&frame.y()) * radius * radius * (span - real::sin(span)),
+                frame.origin().coords.amax() + radius,
+            ),
+            Curve2::Ellipse {
+                frame,
+                major_radius,
+                minor_radius,
+            } => (
+                *major_radius,
+                frame.x().perp(&frame.y()) * major_radius * minor_radius * (span - real::sin(span)),
+                frame.origin().coords.amax() + major_radius,
+            ),
+            Curve2::Nurbs(_) => return None,
+        };
+        twice_area += (start - anchor).perp(&(end - anchor))
+            + segment_area
+            + (end - anchor).perp(&(next - anchor));
+        perimeter += speed_bound * span + (next - end).norm();
+        scale = scale.max(edge_scale);
+    }
+    // Each boundary integral is bounded in magnitude by the coordinate
+    // scale times its length. Include the sum's rounding over all edges.
+    let rounding = RELATIVE_ROUNDING * scale * (edges.len() as f64);
+    let width = twice_area.abs() / perimeter;
+    (width.is_finite() && width > linear + rounding).then_some(twice_area > 0.0)
+}
+
+/// A point and both loop boundaries may move from the polygons back to
+/// the curves without changing winding if their chord neighbourhoods
+/// are separated. Refine down to the linear tolerance when necessary.
+fn certified_inside(boundary: &[ProfileEdge], probe: &[ProfileEdge], linear: f64) -> Option<bool> {
+    let boundary: Vec<_> = profile_pieces(boundary).collect();
+    let probe: Vec<_> = profile_pieces(probe).collect();
+    let polygon_with_reach = |pieces: &[Piece<'_>], chord: f64| {
+        let polygon = discretise(pieces, chord);
+        let gap = polygon.gaps().into_iter().fold(0.0, f64::max);
+        let scale = pieces
+            .iter()
+            .map(|piece| match piece.curve {
+                Curve2::Line { origin, .. } => {
+                    origin.coords.amax() + piece.range.lo().abs().max(piece.range.hi().abs())
+                }
+                Curve2::Circle { frame, radius } => frame.origin().coords.amax() + radius,
+                Curve2::Ellipse {
+                    frame,
+                    major_radius,
+                    ..
+                } => frame.origin().coords.amax() + major_radius,
+                Curve2::Nurbs(_) => f64::INFINITY,
+            })
+            .fold(0.0, f64::max);
+        let reach = polygon.chord_deviation() + gap + RELATIVE_ROUNDING * scale;
+        (polygon, reach)
+    };
+    let mut chord = f64::INFINITY;
+    loop {
+        let (boundary_polygon, boundary_reach) = polygon_with_reach(&boundary, chord);
+        let (probe_polygon, probe_reach) = polygon_with_reach(&probe, chord);
+        let required = linear + boundary_reach + probe_reach;
+        if !required.is_finite()
+            || [&boundary_polygon, &probe_polygon]
+                .into_iter()
+                .any(|polygon| {
+                    polygon.points().len() < 3
+                        || polygon
+                            .points()
+                            .iter()
+                            .any(|p| !p.x.is_finite() || !p.y.is_finite())
+                })
+        {
+            return None;
+        }
+        if boundary_polygon.separated_from(&probe_polygon, required) {
+            return Some(boundary_polygon.winding_number(*probe_polygon.points().first()?) != 0);
+        }
+        if chord <= linear {
+            return None;
+        }
+        // The second-derivative chord bound falls quadratically with the
+        // parameter step, so this approximately doubles the sample counts.
+        let deviation = boundary_polygon
+            .chord_deviation()
+            .max(probe_polygon.chord_deviation());
+        chord = (chord.min(deviation) / 4.0).max(linear);
+    }
+}
+
 /// The minimal polygon of one loop's edges and, per polygon segment, the
 /// consumer's index of the profile segment it came from.
 fn polygon_of(edges: &[ProfileEdge]) -> (Polygon2, Vec<usize>) {
@@ -885,6 +1012,10 @@ fn polygon_of(edges: &[ProfileEdge]) -> (Polygon2, Vec<usize>) {
     (Polygon2::from_points(points), owner)
 }
 
+fn profile_pieces(edges: &[ProfileEdge]) -> impl Iterator<Item = Piece<'_>> {
+    edges.iter().map(|e| Piece::along(&e.pcurve, e.range))
+}
+
 /// The area and (u, v) centroid of the region the oriented loops bound.
 /// A plane's (u, v) is affine, so the integrands here are polynomials the
 /// quadrature is exact for and the inner integral is taken in one
@@ -892,8 +1023,7 @@ fn polygon_of(edges: &[ProfileEdge]) -> (Polygon2, Vec<usize>) {
 fn area_and_centroid_of(loops: &[Vec<ProfileEdge>]) -> (f64, Point2) {
     let pieces: Vec<Piece<'_>> = loops
         .iter()
-        .flatten()
-        .map(|e| Piece::along(&e.pcurve, e.range))
+        .flat_map(|edges| profile_pieces(edges))
         .collect();
     let step = &Grid::NONE;
     let area = region_integral(&pieces, step, |_, _| 1.0);

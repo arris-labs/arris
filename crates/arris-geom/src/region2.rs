@@ -367,7 +367,7 @@ impl Polygon2 {
     pub fn self_intersections(&self) -> Vec<(usize, usize)> {
         let segments: Vec<_> = self.segments().collect();
         let n = segments.len();
-        sweep(&segments, &segments, |i, j| {
+        sweep(&segments, &segments, 0.0, |i, j| {
             i < j && !(j == i + 1 || (i == 0 && j == n - 1))
         })
     }
@@ -378,7 +378,14 @@ impl Polygon2 {
     pub fn intersections(&self, other: &Polygon2) -> Vec<(usize, usize)> {
         let mine: Vec<_> = self.segments().collect();
         let theirs: Vec<_> = other.segments().collect();
-        sweep(&mine, &theirs, |_, _| true)
+        sweep(&mine, &theirs, 0.0, |_, _| true)
+    }
+
+    /// Whether the rings stay strictly farther apart than `distance`.
+    pub(crate) fn separated_from(&self, other: &Polygon2, distance: f64) -> bool {
+        let mine: Vec<_> = self.segments().collect();
+        let theirs: Vec<_> = other.segments().collect();
+        sweep(&mine, &theirs, distance, |_, _| true).is_empty()
     }
 }
 
@@ -706,6 +713,7 @@ pub(crate) fn point_segment_distance(a: Point2, b: Point2, p: Point2) -> f64 {
 fn sweep(
     a: &[(Point2, Point2)],
     b: &[(Point2, Point2)],
+    distance: f64,
     keep: impl Fn(usize, usize) -> bool,
 ) -> Vec<(usize, usize)> {
     let span = |s: &(Point2, Point2)| (s.0.x.min(s.1.x), s.0.x.max(s.1.x));
@@ -738,9 +746,9 @@ fn sweep(
             let i = order_a[ia];
             ia += 1;
             let lo = span(&a[i]).0;
-            active_b.retain(|&j| span(&b[j]).1 >= lo);
+            active_b.retain(|&j| span(&b[j]).1 + distance >= lo);
             for &j in &active_b {
-                if keep(i, j) && segments_intersect(a[i].0, a[i].1, b[j].0, b[j].1) {
+                if keep(i, j) && segments_within(a[i], b[j], distance) {
                     hits.push((i, j));
                 }
             }
@@ -749,9 +757,9 @@ fn sweep(
             let j = order_b[ib];
             ib += 1;
             let lo = span(&b[j]).0;
-            active_a.retain(|&i| span(&a[i]).1 >= lo);
+            active_a.retain(|&i| span(&a[i]).1 + distance >= lo);
             for &i in &active_a {
-                if keep(i, j) && segments_intersect(a[i].0, a[i].1, b[j].0, b[j].1) {
+                if keep(i, j) && segments_within(a[i], b[j], distance) {
                     hits.push((i, j));
                 }
             }
@@ -761,6 +769,25 @@ fn sweep(
     hits.sort_unstable();
     hits.dedup();
     hits
+}
+
+fn segments_within((a0, a1): (Point2, Point2), (b0, b1): (Point2, Point2), distance: f64) -> bool {
+    // For disjoint planar segments, a closest pair includes an endpoint.
+    if distance == 0.0 {
+        return segments_intersect(a0, a1, b0, b1);
+    }
+    if a0.y.max(a1.y) + distance < b0.y.min(b1.y) || b0.y.max(b1.y) + distance < a0.y.min(a1.y) {
+        return false;
+    }
+    segments_intersect(a0, a1, b0, b1)
+        || ![
+            point_segment_distance(a0, a1, b0),
+            point_segment_distance(a0, a1, b1),
+            point_segment_distance(b0, b1, a0),
+            point_segment_distance(b0, b1, a1),
+        ]
+        .into_iter()
+        .all(|gap| gap > distance)
 }
 
 /// `true` when `p` lies on the closed segment `ab`, exactly: collinear by

@@ -1,0 +1,31 @@
+{
+  "description": "a narrow semicircular profile whose minimum-chord polygon turns opposite to the curves",
+  "tolerances": {"mesh_chord": 0.0002},
+  "steps": [
+    {
+      "name": "section", "op": "profile",
+      "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]},
+      "outer": {
+        "start": [0, -5],
+        "segments": [
+          {"arc_to": [0, 5], "via": [5, 0]},
+          {"line_to": [1.9, 4.6]},
+          {"line_to": [3.5, 3.5]},
+          {"line_to": [4.6, 1.9]},
+          {"line_to": [4.6, -1.9]},
+          {"line_to": [3.5, -3.5]},
+          {"line_to": [1.9, -4.6]},
+          {"line_to": [0, -5]}
+        ]
+      }
+    },
+    {"name": "result", "op": "extrude", "profile": "section", "direction": [0, 0, 1], "length": 1}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "material", "point": [4.8, 0, 0.5], "expect": "in"},
+    {"label": "notch", "point": [4.5, 0, 0.5], "expect": "out"},
+    {"label": "arc", "point": [5, 0, 0.5], "expect": "on"}
+  ],
+  "analytic": {"volume": "25 * pi / 2 - 37.14"}
+}

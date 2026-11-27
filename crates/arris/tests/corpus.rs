@@ -7,6 +7,8 @@
 use arris_debug::corpus::{self, CorpusError};
 use arris_debug::fixtures;
 
+#[path = "corpus/notched_arc.rs"]
+mod notched_arc;
 #[path = "corpus/retainer_plate_arc_union.rs"]
 mod retainer_plate_arc_union;
 #[path = "corpus/tangent_sketch_cut.rs"]
@@ -963,6 +965,10 @@ corpus_tests! {
     /// A notched circular profile whose sampled arc chord crosses the sloped
     /// notch. The analytic prism keeps the notch and has eight faces.
     sweep_assemble_notched_arc => run "sweep/assemble-notched-arc";
+    /// The coarse polygon turns opposite to the curves of this thin prism.
+    sweep_notched_arc_orientation => run "sweep/notched-arc-orientation";
+    /// The valid hole lies entirely beyond the sampled arc chords.
+    sweep_notched_arc_hole => run "sweep/notched-arc-hole";
     /// A rectangle with a circular hole extruded: `boolean/through-hole`'s
     /// solid and numbers by the other path.
     sweep_extrude_plate_with_hole => run "sweep/extrude-plate-with-hole";

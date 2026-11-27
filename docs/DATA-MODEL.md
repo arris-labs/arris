@@ -1416,7 +1416,7 @@ from `1` — in walking order:
 | an ellipse's `major` and `minor_radius` are finite and each above `tol.linear` | `DegenerateEllipse { loop_index, segment }` |
 | an elliptic segment's start and `to` each lie within `tol.linear` of its ellipse | `OffEllipse { loop_index, segment, distance }` |
 | a loop's mean width — twice its area over its perimeter: the width of a long thin rectangle, the radius of a disc — is above `tol.linear` | `ZeroArea { loop_index }` |
-| a loop does not meet itself | `SelfIntersecting { loop_index, segments }` |
+| a loop has no retained self-intersection candidate | `SelfIntersecting { loop_index, segments }` |
 | no two loops meet | `Crossing { loops }` |
 | every hole is inside the outer loop | `HoleOutside { hole }` |
 | no hole is inside another | `NestedHoles { holes }` |
@@ -1425,16 +1425,21 @@ Each loop's structural checks — the first six rows — run before the next
 loop's, then each loop's area and self-intersection, then the checks
 between loops, so the error reported is the first fault in that order;
 each names its loop or loops, and the segment where one is at fault, by
-the indices the consumer wrote. The area and containment checks use each
-loop's polygon at `region2`'s *minimum* segment counts, whose arcs are
-their chords. The same polygons supply the self-intersection candidates.
+the indices the consumer wrote. Each loop's polygon at `region2`'s
+*minimum* segment counts supplies the initial area and self-intersection
+checks, the inter-loop crossing check, and by default the orientation and
+containment decisions. Its arcs are their chords.
 Within one loop, a candidate between a line and a circular arc clears
 when both line ends are inside the supporting disc by more than the
 linear tolerance and the rounding allowance (ADR-0097). Consecutive
 segments can also pass when the line is certified inside the disc beyond
 their shared vertex's tolerance neighbourhood (ADR-0098). The first
-remaining candidate reports `SelfIntersecting`. The polygon sweep
-determines which pairs are examined. `GeomError` reaches the caller as
+remaining candidate reports `SelfIntersecting`. When a loop has a cleared
+candidate, the curves' signed area determines orientation and must confirm
+the mean width. For containment involving that loop, the polygons can
+be refined until their deviations and the linear tolerance fit between
+the boundaries. The first cleared candidate is retained if the refinement
+cannot certify that separation (ADR-0099). `GeomError` reaches the caller as
 `ProfileError::Geometry` for an inconsistent tolerance or a failure to
 place a curve on the profile's plane.
 

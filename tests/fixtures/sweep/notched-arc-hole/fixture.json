@@ -1,0 +1,32 @@
+{
+  "description": "a semicircular profile with a hole between the arc and its straight return; the minimum chords cross the return and wind around a point outside the true profile",
+  "steps": [
+    {
+      "name": "section", "op": "profile",
+      "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]},
+      "outer": {
+        "start": [0, -5],
+        "segments": [
+          {"arc_to": [0, 5], "via": [5, 0]},
+          {"line_to": [1.9, 4.6]},
+          {"line_to": [3.5, 3.5]},
+          {"line_to": [4.6, 1.9]},
+          {"line_to": [4.6, 0.8]},
+          {"line_to": [2, 0]},
+          {"line_to": [1.9, -4.6]},
+          {"line_to": [0, -5]}
+        ]
+      },
+      "holes": [{"circle": {"center": [4.66, 1.65], "radius": 0.04}}]
+    },
+    {"name": "result", "op": "extrude", "profile": "section", "direction": [0, 0, 1], "length": 1}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "outside_hole_center", "point": [4.4, 1.65, 0.5], "expect": "out"},
+    {"label": "outside_hole_right", "point": [4.44, 1.65, 0.5], "expect": "out"},
+    {"label": "inside_hole", "point": [4.66, 1.65, 0.5], "expect": "out"},
+    {"label": "material", "point": [4.61, 1.65, 0.5], "expect": "in"},
+    {"label": "return", "point": [4.6, 1.65, 0.5], "expect": "on"}
+  ]
+}

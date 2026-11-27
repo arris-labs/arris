@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 
 use arris_debug::fixtures::{self, Step, geom::build_profile};
 use arris_debug::prop::check;
+use arris_geom::integrate::{Grid, region_integral};
 use arris_geom::profile::{Profile, ProfileEdge, ProfileError, ProfileLoop, ProfileSegment};
 use arris_geom::region2::{Piece, Polygon2};
 use arris_math::{Frame, Point2, Point3, RELATIVE_ROUNDING};
@@ -606,7 +607,14 @@ fn every_sweep_recipe_loads_into_a_profile() {
                     .edges(tol())
                     .unwrap_or_else(|e| panic!("{}: step {name}: {e}", fixture.name));
                 assert_eq!(loops.len(), 1 + profile.holes.len());
-                assert!(polygon(&loops[0]).signed_area() > 0.0);
+                for (i, edges) in loops.iter().enumerate() {
+                    let pieces: Vec<_> = edges
+                        .iter()
+                        .map(|e| Piece::along(&e.pcurve, e.range))
+                        .collect();
+                    let area = region_integral(&pieces, &Grid::NONE, |_, _| 1.0);
+                    assert_eq!(area > 0.0, i == 0, "{}: {name}, loop {i}", fixture.name);
+                }
                 let (area, _) = profile
                     .area_and_centroid(tol())
                     .unwrap_or_else(|e| panic!("{}: step {name}: {e}", fixture.name));
