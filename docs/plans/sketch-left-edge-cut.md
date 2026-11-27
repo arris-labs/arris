@@ -60,7 +60,7 @@ is the execution tier.
   chart reached by `229` and promote its regression into the boolean corpus.
   Check the first public operation and its original prefix against the
   oracle decision from step 1.
-- [ ] Step 3 **[3]** — Resolve `272` using its traced cause and promote its
+- [x] Step 3 **[3]** — Resolve `272` using its traced cause and promote its
   regression. A row already fixed by an earlier step still gets its own
   enabled corpus assertion and prefix comparison.
 - [ ] Step 4 **[3]** — Resolve `629` and promote its regression using the same
