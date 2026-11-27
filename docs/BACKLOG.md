@@ -369,6 +369,41 @@ above when it wants a fix; the block moves or is deleted then.
 - State: measured. The open rows need reductions at their first refusing
   operations to establish the Arris failure mechanism.
 
+### cad-recode-380-oracle-mass-properties-at-the-second-union
+
+- What: The pinned Open CASCADE measurement differs from Arris after
+  the second union. Both results build with 32 faces and two pieces.
+- Where: CAD-Recode validation stem `380`, program SHA-256
+  `ab67e1a7621aa0ed7dd60e4a40d27629d67f90989dd614f6e1a84242a6c407d1`.
+- Seen: the [notched arc replay](ROADMAP.md#notched-arc-replay) at Arris
+  `a48dea105995808ff34d93588776ecfc894b8dbc` and arris-gym
+  `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`.
+- Reproduce: Run the [C13 candidate-wheel recipe](../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate)
+  with a slice containing `380`. Read the program with
+  `arris_gym.census.cadrecode.read()`. Replay the first union (omit the
+  last `.union(...)`) and the last union's cylinder argument separately
+  with the sandbox and `tools/oracle_run.py`'s `run_many`. Both operands
+  agree. The mismatch survives removing the intermediate union with the
+  disjoint rectangular prism and the `.push([(-1,13)]).circle(1,mode='s')`
+  bore from the prism sketch. That two-operand program (using `r = ` and
+  a final LF) has SHA-256
+  `976d63da1e196bb69a6865010dc38019fb2d471e679931321b7c6302a1ffc085`.
+- Evidence: The full result measures volume `76583.00599186412` and area
+  `19670.05692438963` in Arris and `76583.02304399748` and
+  `19670.0594658019` in the pinned oracle. In the oracle environment,
+  measure the CadQuery result shape with the adaptive overloads of
+  `BRepGProp.VolumeProperties_s` and `SurfaceProperties_s`, passing
+  `1e-10` as the third argument. They return volume
+  `76583.00599080056` and area `19670.05692407572`. The relative
+  differences from Arris are `1.39e-11` (volume), `1.60e-11` (area)
+  and `1.77e-12` (centroid normalized by the bounds diagonal), within the
+  existing `1e-9` limits. The adaptive results agree across requested
+  precisions `1e-8`, `1e-10` and `1e-12`. Reading the oracle's fresh
+  STEP back into Open CASCADE and repeating those measurements also agrees.
+- State: measured. The frozen oracle row remains `unclassified`.
+- The fix is: validate adaptive integration on the consumer oracle and
+  regenerate the affected reference measures.
+
 ### benchcad-retainer-cap-near-contacts
 
 - What: Full reports L5 on signed plate offsets of `±5e-8`. At `+1e-7`

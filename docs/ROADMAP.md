@@ -1194,6 +1194,43 @@ fidelity tolerances. The entries below give the six-digit part of
 | First unions | `adb8a0a720254fecb854c98568cf39c3058d09eef983c8f1a8c014956c2616d2` | `3477a30236b6ae904658fc40154914d940d6ac29b9451124f6c72c61e9580819` |
 | Full programs | `1c3600be3b9d5a0f2c0d7c30a1978f5267fe97b942e373c0f692357f3299d166` | `5f6ac0781d174c31d039c680a1a020e565911a05e474e72331ac39f7ce00f9ff` |
 
+### Notched arc replay
+
+Arris release wheel `a48dea105995808ff34d93588776ecfc894b8dbc`
+(SHA-256 `c567800ff0936d38b57106cdc14162ae8df9c4cac8a0f8f4720a038055988896`)
+replayed arris-gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`.
+The [stem 226 reduction][notched-arc-reduction] passed five of five
+Full-checked sandbox runs at its stored tolerance. The seven folded
+prefixes and three isolated sketches in the [prefix audit][notched-arc-prefixes]
+all agreed with their fresh Open CASCADE records. The full slice had
+seven Arris `ok` and seven oracle `ok` rows, with zero checker failures,
+internal errors or crashes.
+
+| Stem | Folded prefix | Isolated sketch | Full program against pinned oracle |
+|---|---|---|---|
+| `226` | Agrees | Agrees | Agrees |
+| `252` | Agrees | Agrees | Agrees |
+| `353` | Agrees | | Agrees, including the downstream sketch |
+| `380` | Agrees | | Checker-clean, `unclassified` at the second union |
+| `570` | Agrees | | Agrees |
+| `656` | Agrees | Agrees | Agrees |
+| `751` | Agrees | | Agrees |
+
+| Replay | Fidelity table digest | Oracle rows digest |
+|---|---|---|
+| Prefixes | `2982076535c19fac60802c2ca21b2fce74f522a677671e434aaa2892a81e062f` | `bf8a15b8fdd8a280d18d4f8308282985de359af1e7062769c82d59d07800522c` |
+| Full programs | `c4d07bf6cb6984d96024de2576ca4f37729a8ad6823384ae0c62e19a30cd6d5e` | `78272ac25ae535744afbd4dfb46d9fc728597f452f14e85498803cc9cdd1885b` |
+
+The pinned `380` row differs in volume, area and centroid. An adaptive
+remeasurement of the same Open CASCADE result agrees with Arris at the
+existing tolerances. The frozen row retains its `unclassified` verdict.
+The [oracle measurement finding][notched-arc-380] records the discrepancy
+and replay.
+
+[notched-arc-reduction]: https://github.com/arris-labs/arris-gym/tree/90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e/tests/fixtures/regression/cq-sketch-assemble-notched-arc
+[notched-arc-prefixes]: ../tests/fixtures/sweep/assemble-notched-arc/README.md#cad-recode-prefix-audit
+[notched-arc-380]: BACKLOG.md#cad-recode-380-oracle-mass-properties-at-the-second-union
+
 **In**, by the idea's reductions, with row counts from the baseline wheel:
 
 - A circular post tangent to a box's cap fused `Ok` with the cap's loops

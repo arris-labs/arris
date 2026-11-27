@@ -78,7 +78,7 @@ algorithm or its bound must be established. The grade is the tier.
   Check Full, extrusion measures and sketch provenance on success, and
   the existing typed refusal with model rollback on failure. Run the
   profile, extrusion and planar-face Rust coverage below.
-- [ ] Step 4 **[2]** — Build a release wheel and run the pinned reduction,
+- [x] Step 4 **[2]** — Build a release wheel and run the pinned reduction,
   the seven original programs and the failing prefixes. Record the
   per-row outcome, failing operation if any, wheel SHA-256 and replay
   digests in the roadmap. File distinct open failures with replay
