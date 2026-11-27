@@ -28,8 +28,11 @@ the same checks. A full-program replay measures how many now complete.
   to 9.575. The plate arc through `(0, 28.19)` has radius about 28.1934543.
   It is tangent to the cylinder's circle at that point and its endpoints
   are about 0.00024544 outside the circle. Preserve the distinct trims
-  and their order at the touch. L5 must still report a genuine crossing
-  outside the tolerance of a face vertex.
+  and their order at the touch. Preserve L5's ordinary vertex-ball
+  check. For planar circular trims with a common vertex, allow the
+  rounded contact only when it meets both the radial and normal-sagitta
+  bounds in ADR-0096. Keep reporting candidates outside those bounds
+  when they also fail the ordinary vertex-ball check.
 - The current wheel reads the independent oracle STEP with healing off
   or on. A separate Full check reports L5 on f1 and f4 in both cases.
   Open CASCADE reads the same STEP as one 14-face shell with 35 edges,
@@ -131,14 +134,15 @@ Compare those 24 prefixes in `Sandbox.run` and `oracle_run.run_many`.
 Require 24 checker-clean, oracle-agreeing first unions and no recurrence
 of their loop fault in the full rows. Record every full-program outcome.
 
-**Retirement review:** The genuine-crossing criterion remains open. The
-focused checker case still fails against the desired L5 verdict.
-Step 4 used the wheel built before the retirement review. Repeat the
-candidate-wheel replay once the reviewed runtime meets the L5 criterion.
+**Retirement review:** Verify a circular cusp whose exact root lies
+outside its vertex ball but inside the rounded contact cap. Verify that
+the nearly concentric circular loops with a root outside that cap still
+report L5. Step 4 used the wheel built before the retirement review.
+Repeat the candidate-wheel replay on the reviewed runtime.
 
 ```sh
-cargo test -p arris-check --test full \
-  l5_circular_cusp_crosses_away_from_its_vertex -- --ignored
+cargo nextest run -p arris-check --test full \
+  -E 'test(l5_accepts_a_circular_cusp_inside_the_rounding_cap) | test(l5_nearly_concentric_circular_loops_cross_away_from_their_vertex)'
 ```
 
 ## Docs to update on completion
@@ -173,7 +177,7 @@ cargo test -p arris-check --test full \
   The intermediate offsets at `±5e-8`, the split at `+1e-7`, and the
   coarser chord crossings are pinned in separate ignored cases for
   [follow-up](../../tests/fixtures/boolean/retainer-plate-arc-union/README.md#remaining-near-contact-cases).
-- **Open (retirement review):** A planar sheet has one loop of two
+- **Settled (retirement review):** A planar sheet has one loop of two
   quarter-circle trims meeting at `(32, 0)` and joined by a line at
   their far ends. The outer radius is `32`, the inner radius is
   `32 − 2⁻¹¹`, and the centres are `2⁻¹¹ + 2⁻⁴⁰` apart. The
@@ -190,5 +194,8 @@ cargo test -p arris-check --test full \
   intentional overlap. Splitting the retainer trims at the exact roots
   changes the incidence pinned by the oracle. Translating a shared
   analytic support on STEP import would be geometry healing beyond
-  pcurve reconstruction. Both the retainer verdict and the
-  genuine-crossing criterion still apply.
+  pcurve reconstruction. ADR-0096 treats these shared-vertex
+  intersections as rounded contact within both bounds. This preserves
+  the stored STEP supports and the pinned incidence. A second dyadic
+  control with gap `2⁻¹⁷` and the same overlap puts the roots about
+  `0.015625` from the vertex with a sagitta of `3.81e-6`. Full reports L5.

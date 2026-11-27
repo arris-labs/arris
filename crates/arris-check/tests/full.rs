@@ -367,12 +367,10 @@ fn l5_nearly_concentric_circular_loops_cross_away_from_their_vertex() {
     }
 }
 
-/// Quarter-circle trims share a vertex yet cross again beyond its ball.
-/// The circle data is dyadic, so the second meeting is present in the
-/// stored geometry independently of sampling or STEP reconstruction.
+/// The exact root of two quarter-circle trims lies outside their shared
+/// vertex ball but inside the rounded contact cap (ADR-0096).
 #[test]
-#[ignore = "L5 accepts a circular cusp crossing that fits the contact sagitta bound"]
-fn l5_circular_cusp_crosses_away_from_its_vertex() {
+fn l5_accepts_a_circular_cusp_inside_the_rounding_cap() {
     let mut m = Model::default();
     let tol = m.precision().default_tolerance;
     let outer = 32.0;
@@ -431,19 +429,14 @@ fn l5_circular_cusp_crosses_away_from_its_vertex() {
     // since its x is to the right of both centres and its y is positive.
     let drop = overlap * (2.0 * inner - overlap) / (2.0 * centre);
     let y_squared = drop * (2.0 * outer - drop);
-    assert!(outer - drop > centre && y_squared > tol * tol);
-    assert!(drop + overlap < tol, "crossing sagitta exceeds {tol}");
+    let sagitta = drop + overlap;
+    assert!(outer - drop > centre && y_squared > 0.0);
+    assert!(drop * drop + y_squared > tol * tol);
+    assert!(overlap < arris_math::roots::POLYNOMIAL_ROUNDING * outer);
+    assert!(sagitta > 0.0 && sagitta < tol, "crossing sagitta {sagitta}");
     assert!(check(&m, body, Level::Fast).is_ok());
     let report = check(&m, body, Level::Full);
-    assert_eq!(
-        report.violations(),
-        &[Violation::LoopsIntersect {
-            face,
-            loop_a: 0,
-            loop_b: 0,
-        }],
-        "{report}"
-    );
+    assert!(report.is_ok(), "{report}");
 }
 
 /// S5: a zero-thickness sheet — the same square as two faces, one on the

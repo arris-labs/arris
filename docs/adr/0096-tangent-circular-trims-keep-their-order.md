@@ -108,4 +108,8 @@ normal bound permits intersections inside the circular segment even
 when they lie outside the vertex's tolerance ball. For example, with
 `r = 32 − 2⁻¹¹` and `d = 2⁻¹¹ + 2⁻⁴⁰` the intersections lie at
 `|y| ≈ 0.00195311` with a sagitta of `5.96e-8`, within the contact
-bound. The sweep continues to select which coedge pairs L5 examines.
+bound. This is a rounded shared-vertex contact under L5. The positive
+retainer control likewise has a root inside both trims and outside the
+vertex ball. Keeping the contact preserves the pinned incidence and
+the imported supports with `Heal::Off`. The sweep continues to select
+which coedge pairs L5 examines.
