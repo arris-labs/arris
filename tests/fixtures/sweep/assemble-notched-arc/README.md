@@ -14,9 +14,11 @@ The [fresh Open CASCADE 8.0.1 record](expected.json) agrees with the
 The three probes lie in the material, in the notch and on the notch's
 upper boundary.
 
-The analytic and all-NURBS oracle STEP reads both pass Full in Arris
-and mesh closed at the fixture's default chord of `0.001`. The intentionally
-coarse first pass of the visualization mesher reports a crossing on a cap.
+The Arris prism passes Full, round-trips through analytic STEP, agrees
+with the oracle and meshes closed at the fixture's chord of `0.001`.
+The analytic and all-NURBS oracle STEP reads also pass Full in Arris
+and mesh closed at that chord. The coarse first pass of the visualization
+mesher reports a crossing on a cap.
 
 ## CAD-Recode prefix audit
 

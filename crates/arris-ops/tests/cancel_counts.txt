@@ -201,6 +201,7 @@ boolean/torus-pole-rivet-fuse: 25
 boolean/touching-cylinders-short-slit: refused
 boolean/touching-cylinders-short-slit-many: refused
 boolean/tripod-fuse-many: 16109
+sweep/assemble-notched-arc: 24
 sweep/extrude-downward: 20
 sweep/extrude-ellipse: 4
 sweep/extrude-elliptic-slot: 16

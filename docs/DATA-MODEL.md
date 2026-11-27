@@ -1425,11 +1425,16 @@ Each loop's structural checks — the first six rows — run before the next
 loop's, then each loop's area and self-intersection, then the checks
 between loops, so the error reported is the first fault in that order;
 each names its loop or loops, and the segment where one is at fault, by
-the indices the consumer wrote. The area, self-intersection and containment
-checks are made on each loop's polygon at `region2`'s *minimum* segment
-counts, whose arcs are their chords. `GeomError` reaches the caller as
-`ProfileError::Geometry` — an inconsistent tolerance, and the curve-in-its-
-own-plane case that cannot happen, carried rather than unwrapped.
+the indices the consumer wrote. The area and containment checks use each
+loop's polygon at `region2`'s *minimum* segment counts, whose arcs are
+their chords. The same polygons supply the self-intersection candidates.
+Within one loop, a candidate between a line and a circular arc clears
+when both line ends are inside the supporting disc by more than the
+linear tolerance and the rounding allowance (ADR-0097). The first
+remaining candidate reports `SelfIntersecting`. The polygon sweep still
+determines which pairs are examined. `GeomError` reaches the caller as
+`ProfileError::Geometry` for an inconsistent tolerance or a failure to
+place a curve on the profile's plane.
 
 The outer loop comes back counter-clockwise about the plane's normal and
 every hole clockwise, reversed from the consumer's order where needed. A

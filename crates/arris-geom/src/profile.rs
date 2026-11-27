@@ -14,8 +14,8 @@
 
 use arris_math::real;
 use arris_math::{
-    Frame, Interval, Meter, Point2, Point3, Tolerance, UnitVec3, Vec2, Vec3, is_negligible,
-    wrap_angle,
+    Frame, Interval, Meter, Point2, Point3, RELATIVE_ROUNDING, Tolerance, UnitVec3, Vec2, Vec3,
+    is_negligible, wrap_angle,
 };
 
 use crate::integrate::{Grid, region_integral};
@@ -341,13 +341,14 @@ impl Profile {
     /// segments, no segment is shorter than `tol.linear`, no arc's
     /// `via` is on its chord, every ellipse has radii above `tol.linear`
     /// and every elliptic segment's ends are within `tol.linear` of its
-    /// ellipse; each loop, discretised at `region2`'s
-    /// minimum segment counts, has a mean width above `tol.linear` and
-    /// does not meet itself; no two loops meet; every hole is inside the
-    /// outer loop and outside every other hole, by winding number. The
-    /// containment tests are made on those minimal polygons, whose arcs
-    /// are their chords: a hole whose *arc* pokes out of the outer loop by
-    /// less than the sagitta of a minimal chord is not caught here.
+    /// ellipse; each loop's minimal polygon has a mean width above
+    /// `tol.linear` and no retained self-intersection candidate; no two
+    /// loop polygons meet; every hole is inside the outer loop and
+    /// outside every other hole, by winding number. A candidate between
+    /// a line and a circular arc of the same loop clears only when the
+    /// entire line has more than `tol.linear` of certified clearance
+    /// inside the arc's supporting disc. The minimal polygons use arc
+    /// chords, so a contact missed by their segments remains undetected.
     ///
     /// ```
     /// use arris_geom::profile::{Profile, ProfileLoop, ProfileSegment};
@@ -392,7 +393,7 @@ impl Profile {
         // Each loop's minimal polygon, with the consumer's segment index
         // of every polygon segment: area, thinness and self-intersection.
         let mut polygons: Vec<Polygon2> = Vec::with_capacity(written.len());
-        for (i, edges) in written.iter().enumerate() {
+        for (i, (lp, edges)) in loops.iter().zip(&written).enumerate() {
             let (polygon, owner) = polygon_of(edges);
             let area = polygon.signed_area();
             let perimeter: f64 = polygon.segments().map(|(a, b)| (b - a).norm()).sum();
@@ -400,8 +401,17 @@ impl Profile {
             if mean_width.is_nan() || mean_width <= tol.linear {
                 return Err(ProfileError::ZeroArea { loop_index: i });
             }
-            if let Some(&(a, b)) = polygon.self_intersections().first() {
+            let segments = match lp {
+                ProfileLoop::Path { segments, .. } => segments.as_slice(),
+                ProfileLoop::Circle { .. } | ProfileLoop::Ellipse { .. } => &[],
+            };
+            for (a, b) in polygon.self_intersections() {
                 let (mut s, mut t) = (owner[a], owner[b]);
+                if line_inside_arc_disc(segments, edges, s, t, tol.linear)
+                    || line_inside_arc_disc(segments, edges, t, s, tol.linear)
+                {
+                    continue;
+                }
                 if s > t {
                     core::mem::swap(&mut s, &mut t);
                 }
@@ -772,6 +782,51 @@ impl Profile {
             reversed,
         })
     }
+}
+
+/// A chord candidate is disjoint if both ends of the finite line clear
+/// the arc's supporting circle on the inside. Convexity of the disc of
+/// radius `radius - margin` then bounds the whole line.
+fn line_inside_arc_disc(
+    segments: &[ProfileSegment],
+    edges: &[ProfileEdge],
+    line_index: usize,
+    arc_index: usize,
+    linear: f64,
+) -> bool {
+    let (Some(ProfileSegment::LineTo(_)), Some(ProfileSegment::ArcTo { .. })) =
+        (segments.get(line_index), segments.get(arc_index))
+    else {
+        return false;
+    };
+    let (Some(line), Some(arc)) = (edges.get(line_index), edges.get(arc_index)) else {
+        return false;
+    };
+    let (Curve2::Line { origin, .. }, Curve2::Circle { frame, radius }) =
+        (&line.pcurve, &arc.pcurve)
+    else {
+        return false;
+    };
+
+    let center = frame.origin();
+    let lo = line.range.lo();
+    let hi = line.range.hi();
+    let scale = radius + center.coords.amax() + origin.coords.amax() + lo.abs().max(hi.abs());
+    // Check both the written vertices and the evaluated trim ends. The
+    // scale bounds the operands of the line evaluation, coordinate
+    // subtraction and distance, plus the radial rounding of the circle.
+    [
+        line.start,
+        line.end,
+        line.pcurve.point(lo),
+        line.pcurve.point(hi),
+    ]
+    .into_iter()
+    .all(|end| {
+        let d = end - center;
+        let rounding = RELATIVE_ROUNDING * (scale + end.coords.amax());
+        radius - real::hypot(d.x, d.y) > linear + rounding
+    })
 }
 
 /// The minimal polygon of one loop's edges and, per polygon segment, the

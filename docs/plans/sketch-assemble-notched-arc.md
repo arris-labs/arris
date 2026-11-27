@@ -64,7 +64,7 @@ algorithm or its bound must be established. The grade is the tier.
   0, segments 0 and 3. Trace the original seven refusals to the first
   failing profile, identifying the pair types and an oracle prefix for
   each. Record program hashes and prefix boundaries in the fixture notes.
-- [ ] Step 2 **[3]** — Prove and implement the bounded line–arc
+- [x] Step 2 **[3]** — Prove and implement the bounded line–arc
   confirmation. In `crates/arris-geom/tests/profile.rs`, exercise
   `Profile::edges` on a chord-only candidate, a genuine crossing, a
   touch away from a joint, reversal and gaps bracketing the proof's
@@ -131,6 +131,7 @@ algorithm or its bound must be established. The grade is the tier.
   inside its supporting disc. The fixture notes record the clearances
   and prefix boundaries. Step 4 checks the corresponding prefix and
   full-program outcomes.
-- ⚠ OPEN: Does the inside-disc proof cover the evidenced line–arc
-  cases? Step 2 decides from the prefix traces and only extends to
-  clipped intersection where a measured case and controls justify it.
+- **Settled in Step 2.** The seven pairs traced in Step 1 have a minimum
+  endpoint clearance of `0.187680983`, which exceeds the linear tolerance
+  and roundoff margin. ADR-0097 bounds the entire line inside the disc.
+  These pairs require no clipped intersection.

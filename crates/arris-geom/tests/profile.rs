@@ -11,9 +11,9 @@ use std::collections::BTreeMap;
 
 use arris_debug::fixtures::{self, Step, geom::build_profile};
 use arris_debug::prop::check;
-use arris_geom::profile::{Profile, ProfileEdge, ProfileLoop, ProfileSegment};
+use arris_geom::profile::{Profile, ProfileEdge, ProfileError, ProfileLoop, ProfileSegment};
 use arris_geom::region2::{Piece, Polygon2};
-use arris_math::{Frame, Point2, Point3};
+use arris_math::{Frame, Point2, Point3, RELATIVE_ROUNDING};
 use core::f64::consts::PI;
 use proptest::prelude::*;
 
@@ -31,6 +31,125 @@ fn polygon(edges: &[ProfileEdge]) -> Polygon2 {
         .map(|e| Piece::along(&e.pcurve, e.range))
         .collect();
     arris_geom::region2::discretise(&pieces, f64::INFINITY)
+}
+
+fn semicircle_with_return(vertices: impl IntoIterator<Item = Point2>) -> Profile {
+    let start = p(0.0, -5.0);
+    let arc = ProfileSegment::ArcTo {
+        via: p(5.0, 0.0),
+        to: p(0.0, 5.0),
+    };
+    let segments = core::iter::once(arc)
+        .chain(vertices.into_iter().map(ProfileSegment::LineTo))
+        .chain(core::iter::once(ProfileSegment::LineTo(start)))
+        .collect();
+    Profile {
+        plane: Frame::world(),
+        outer: ProfileLoop::Path { start, segments },
+        holes: Vec::new(),
+    }
+}
+
+#[test]
+fn a_chord_crossing_clears_only_with_radial_clearance() {
+    let sketch = |gap: f64| {
+        // (4, -3) is on the circle of radius 5. The tip moves radially
+        // inward by `gap`, and still lies past the arc chord at y ≈ -3.
+        let tip = p(4.0, -3.0) * (1.0 - gap / 5.0);
+        semicircle_with_return([p(0.0, 4.0), p(1.0, 4.0), tip, p(0.0, -3.0)])
+    };
+    let clear = sketch(0.125);
+    let loops = clear.edges(tol()).unwrap();
+    assert_eq!(loops[0].len(), 6);
+    assert!(!polygon(&loops[0]).self_intersections().is_empty());
+    assert!(clear.area_and_centroid(tol()).unwrap().0 > 0.0);
+
+    // The certified margin exceeds the supplied linear tolerance, so a
+    // disjoint pair half a tolerance apart keeps the polygon's refusal.
+    for gap in [tol().linear / 2.0, tol().linear + RELATIVE_ROUNDING] {
+        assert_eq!(
+            sketch(gap).edges(tol()).unwrap_err(),
+            ProfileError::SelfIntersecting {
+                loop_index: 0,
+                segments: [0, 3],
+            }
+        );
+    }
+    assert!(sketch(2.0 * tol().linear).edges(tol()).is_ok());
+
+    let ProfileLoop::Path { start, segments } = clear.outer else {
+        panic!("the semicircle is a path");
+    };
+    let starts = core::iter::once(start).chain(segments.iter().map(ProfileSegment::end));
+    let backwards = segments
+        .iter()
+        .zip(starts)
+        .map(|(segment, to)| match segment {
+            ProfileSegment::LineTo(_) => ProfileSegment::LineTo(to),
+            ProfileSegment::ArcTo { via, .. } => ProfileSegment::ArcTo { via: *via, to },
+            ProfileSegment::EllipseTo { .. } => panic!("the path has a circular arc"),
+        })
+        .collect::<Vec<_>>();
+    let backwards = Profile {
+        outer: ProfileLoop::Path {
+            start,
+            segments: backwards.into_iter().rev().collect(),
+        },
+        ..clear
+    };
+    let reversed = backwards.edges(tol()).unwrap();
+    for (a, b) in loops[0].iter().zip(&reversed[0]) {
+        assert_eq!((a.start, a.end), (b.start, b.end));
+        assert_eq!(a.segment + b.segment, 5);
+        assert_ne!(a.reversed, b.reversed);
+    }
+}
+
+#[test]
+fn a_line_crossing_or_touching_the_arc_away_from_a_joint_is_refused() {
+    // The line x = 5 touches the arc at (5, 0). Moving it to x = 4.9
+    // gives two crossings at y = ±√0.99. Both lie inside the line.
+    for x in [5.0, 4.9] {
+        let sketch = semicircle_with_return([
+            p(6.0, 6.0),
+            p(6.0, 1.0),
+            p(x, 1.0),
+            p(x, -1.0),
+            p(6.0, -1.0),
+            p(6.0, -6.0),
+        ]);
+        assert_eq!(
+            sketch.edges(tol()).unwrap_err(),
+            ProfileError::SelfIntersecting {
+                loop_index: 0,
+                segments: [0, 4],
+            },
+            "line at x = {x}"
+        );
+    }
+}
+
+#[test]
+fn the_first_real_crossing_after_a_chord_only_candidate_is_reported() {
+    // The lower tip (2.94, -3.92) clears the circle by 0.1. Its chord
+    // candidate precedes the upper horizontal line's crossing at
+    // (√(25 - 3.5²), 3.5) in the polygon sweep's pair order.
+    let sketch = semicircle_with_return([
+        p(0.0, 4.5),
+        p(2.0, 3.5),
+        p(4.0, 3.5),
+        p(0.0, 2.0),
+        p(0.0, -2.0),
+        p(2.94, -3.92),
+        p(0.0, -4.0),
+    ]);
+    assert_eq!(
+        sketch.edges(tol()).unwrap_err(),
+        ProfileError::SelfIntersecting {
+            loop_index: 0,
+            segments: [0, 3],
+        }
+    );
 }
 
 #[test]

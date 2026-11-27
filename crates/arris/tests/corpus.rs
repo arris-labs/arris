@@ -24,6 +24,23 @@ fn run(name: &str) {
     }
 }
 
+/// Read Arris's own analytic STEP for the notched prism and compare the
+/// reconstructed solid at Full against the fixture's oracle and counts.
+#[test]
+fn sweep_assemble_notched_arc_round_trips_analytic_step() {
+    let dir = fixtures::corpus_root().join("sweep/assemble-notched-arc");
+    let fixture = fixtures::load(&dir).unwrap();
+    let chain = corpus::chain(&dir, "default").unwrap();
+    let text = arris_io::step::write(&chain.model, &[chain.result().unwrap()]).unwrap();
+    corpus::read_back_stage(
+        &fixture,
+        "default",
+        &text,
+        &fixture.expected.results["default"],
+    )
+    .unwrap();
+}
+
 /// A part fixture (ADR-0026): every solid of its file read and held to
 /// its recorded outcome.
 fn run_part(name: &str) {
@@ -943,6 +960,9 @@ corpus_tests! {
     /// A cone in common with a ball through its apex on its axis: a circle
     /// and a point in one `Meets`.
     boolean_ball_on_apex_common => run "boolean/ball-on-apex-common";
+    /// A notched circular profile whose sampled arc chord crosses the sloped
+    /// notch. The analytic prism keeps the notch and has eight faces.
+    sweep_assemble_notched_arc => run "sweep/assemble-notched-arc";
     /// A rectangle with a circular hole extruded: `boolean/through-hole`'s
     /// solid and numbers by the other path.
     sweep_extrude_plate_with_hole => run "sweep/extrude-plate-with-hole";
@@ -1555,10 +1575,6 @@ corpus_tests! {
     /// valid face. The desired mesh is closed and within the inscribed bound.
     #[ignore = "MeshError::Face: at the fewest segments per turn the polygons of the hole's two tangent arcs cross near the cusp (docs/BACKLOG.md, a loop with a cusp at a coarse chord)"]
     regression_crescent_hole_coarse_mesh => run "regression/crescent-hole-coarse-mesh";
-    /// A notched circular profile whose sampled arc chord crosses the sloped
-    /// side of the notch. The desired body is the valid analytic prism.
-    #[ignore = "ProfileError::SelfIntersecting: loop 0, segments 0 and 3 (arc and line)"]
-    regression_assemble_notched_arc => run "regression/assemble-notched-arc";
     /// A crescent profile whose small radius is not half the big one: its
     /// minimal polygon's chords from the cusp cross, and the profile is refused
     /// as self-intersecting. The desired body is Open CASCADE's prism.

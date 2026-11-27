@@ -107,3 +107,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0094](0094-pick-the-next-plan-from-current-evidence.md) | [Plan selection, nightly reconciliation and shared acceptance](0094-pick-the-next-plan-from-current-evidence.md#decision) amend ADR-0020 §§2–3. [The active changelog-led release clause](0094-pick-the-next-plan-from-current-evidence.md#activation-and-context-correction) amends ADR-0027 Decision 3. | active for the C13 pilot |
 | [0095](0095-planar-edge-images-read-the-two-trims.md) | Planar edge images read the two trims (amends ADR-0004) | accepted |
 | [0096](0096-tangent-circular-trims-keep-their-order.md) | Tangent circular trims keep their order (amends ADR-0003 and ADR-0052) | accepted |
+| [0097](0097-a-line-inside-a-disc-clears-the-arc-chord.md) | A line inside a disc clears the arc chord | accepted |
