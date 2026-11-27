@@ -1011,8 +1011,10 @@ selects bounded plans as slots open. The profile-vertex fuse is complete
 controls. Seven rows from its slice remain open. The retainer plate arc
 union is complete (ADR-0096). All 24 BenchCAD programs in its slice
 complete and agree with the oracle. The notched circular segment builds
-and all seven profile-refusal programs pass Full. Shared acceptance is
-pending.
+and all seven profile-refusal programs pass Full. In the eleven-row
+left-edge slice, seven programs agree with the oracle and four name
+same-lump tangent contacts (ADR-0100 and ADR-0101). Shared acceptance
+is pending.
 
 **First selection (2026-11-26).** Built the release wheel from `main`
 `eb2f67e8fb9a37c429909d6859dfc6d4682400bd` with `maturin build --release`
@@ -1261,7 +1263,6 @@ and replay.
 
 ### Left-edge cut selection (2026-11-27)
 
-The [left-edge cut plan](plans/sketch-left-edge-cut.md) takes one slot.
 The 0.12.0 rescore in arris-gym `096137d` still shows four builder
 faults in the eleven programs originally grouped by a one-coedge edge.
 The reviewed `af306aec` wheel above reproduces the same split against
@@ -1282,9 +1283,9 @@ The oracle slice digest is
 The [prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-left/README.md#cad-recode-prefix-audit)
 traces the four builder faults to periodic face membership. Four cuts
 have a tangent ruling within one lump. The other three cut prefixes
-have two disjoint interiors that touch along two rulings. The plan
-pins the exact left cut and its clearance and opening controls and
-targets zero internal errors across the slice.
+have two disjoint interiors that touch along two rulings. These findings
+set the scope of the [eleven-row replay](#left-edge-cut-replay), including
+the exact left cut and its clearance and opening controls.
 
 Under ADR-0020 and ADR-0094 these four reproducible faults in current
 consumer programs take priority over additional typed-refusal slices.
@@ -1292,12 +1293,12 @@ The plugin CAD has no new report, the latest real-parts artifact has
 zero parts blocked by kernel rows, and the recorded script corpus
 baseline is 70 of 71 stages. The 11-27 Nightly is in progress and
 the [11-23 evidence gap](BACKLOG.md#findings) still holds the reviewed
-marker at `45009073945`. One plan slot remains available.
+marker at `45009073945`. One plan slot was available at selection.
 
 ### Left-edge cut replay
 
-The release wheel at `9846df1b8f501fe579025498ac0f06e67e0c3904`
-(SHA-256 `4b99509e5b1cc0442f8f922d32f7d7584573af198be999989dfd6d1c46b45dbe`)
+The reviewed release wheel at `48ca1f4c56606250965e37263b443c3a039d43f3`
+(SHA-256 `4b72392d0832a8fe49f9f1f87174708b43c31069e3fbc38f9768871035b6a87c`)
 replayed all eleven CAD-Recode programs at arris-gym `90051d8c`.
 Seven pass sandbox Full and agree with the pinned Open CASCADE oracles.
 Their original prefixes pass Full and analytic STEP read-back with zero
@@ -1318,8 +1319,8 @@ All eleven oracle rows are `ok`. The full-program table digest is
 The pinned oracle slice digest is
 `2ee6caea7741daa22816a41b679a8ba8b623a2476a18d70e97604b3c66a28315`.
 The [fixture audit](../tests/fixtures/boolean/tangent-sketch-cut-from-left/README.md#release-wheel-replay)
-records the prefix and full-program decisions and the fresh prefix oracle
-and comparison digests.
+records the initial wheel's prefix and full-program decisions. The
+reviewed wheel reproduces its prefix agreement and fresh oracle digests.
 
 **In**, by the idea's reductions, with row counts from the baseline wheel:
 
@@ -1330,7 +1331,8 @@ and comparison digests.
   curve interior to both result faces (36, cut from the bottom) and a
   one-coedge edge in the builder (11, cut from the left). Under ADR-0004
   and ADR-0088, the exact cut from the bottom retains the typed refusal
-  for a contact within one lump.
+  for a contact within one lump. The left-edge replay covers all eleven
+  of its rows with seven builds and four named same-lump refusals.
 - Result shells that touch along an edge or at a vertex (15): touching
   lumps where ADR-0088 to ADR-0090 build them, a named refusal where
   the contact stays within one lump.

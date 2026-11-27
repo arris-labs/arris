@@ -1,59 +1,25 @@
 # Idea: CAD-Recode sketch prism contacts
 
-- Status: Accepted (A). The prism join builds and matches the oracle
-  (ADR-0095). The [bottom-edge cut](../ROADMAP.md#bottom-edge-cut-replay)
-  has a named refusal and passing offset controls. The notched circular
-  segment passes the [notched arc replay](../ROADMAP.md#notched-arc-replay).
-  The remaining reductions are open for selection under ADR-0094.
+- Status: Accepted (A). The [left-edge cut replay](../ROADMAP.md#left-edge-cut-replay)
+  resolves all eleven rows as builds or named same-lump refusals.
+  The edge and vertex contact replay remains open under ADR-0094.
 - Raised: 2026-11-21 in arris-gym's `lift-sketches` step 7 (ARRIS-GYM ADR-0023).
 - Pin: arris 0.11.1, CAD-Recode validation revision
   `17d554bbc50a23de6cf6a742a3e0ed867f000153` (CC-BY-NC-4.0).
 
 ## Problem
 
-The arris-gym sketch lift reaches all 968 validation programs. On the
-pinned wheel 75 produce typed refusals and one returns a body that the
-full checker rejects. The oracle builds each. The profile-vertex fuse
-repair resolves two of the six dangling-section rows. The
-[other four need incidence traces](../BACKLOG.md#cad-recode-unions-with-dangling-section-edges).
-In `arris-gym` at commit
-`90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`, the generated report
-`tests/fixtures/c2/cadrecode/arris-report.md` keeps the refusal messages
-and the checker row's program hash. The reductions below include a desired
-result by construction and a report for the exact fixture on CadQuery 2.3.0
-and Open CASCADE 7.9.3.0. Fixture names in the table refer to directories
-under `tests/fixtures/regression/` in the same `arris-gym` commit.
+The 0.11.1 baseline grouped 15 CAD-Recode programs by the edge or vertex
+contact message. Open CASCADE builds all fifteen. Stem `14` first refuses
+at its second union. The `cq-sketch-corner-contact` reduction now builds
+two touching lumps and agrees with its oracle. The original slice needs
+a current-wheel replay to identify which results build and which first
+contacts stay within one lump.
 
-| Rows | What the wheel reports | Reproducer |
-|---:|---|---|
-| 15 | Result shells would touch along an edge or at a vertex | The `cq-sketch-corner-contact` fixture holds the contact class. Stem `14` first refuses at its second union. Determine which of the 15 inputs have two shells with only an edge or a point in common. |
-| 11 | Boolean builder finds a one-coedge edge | Stem `11` reduces to a circular cut tangent to the left edge (`cq-sketch-tangent-cut-from-left`). |
-| 1 | Full checker reports intersecting cap loops | Stem `239` reduces to a circular post on a cap (`cq-sketch-post-tangent-to-cap`). |
-
-The counts group the recorded outcomes by message. They do not establish
-that each message has a single cause.
-
-The post case reproduces directly with the wheel:
-
-```python
-import arris
-from arris.build import Workplane
-
-m = arris.Model()
-xy = Workplane.XY()
-base = xy.rect(31, 16, center=(-7.5, 5)).extrude(-25, model=m)
-post = xy.circle(3, center=(-7, 0)).extrude(19, model=m)
-fused = base.fuse(post)
-print([str(v) for v in m.check(fused.body, level="full").violations])
-# ['L5 f9: loops 0 and 1 intersect']
-arris.Model().read_body(m.write_body(fused.body, fused.provenance))
-# BodyRejectedError: the body read is not valid:
-# L5 f7: loops 0 and 1 intersect
-```
-
-The post footprint is tangent at `(-7, -3, 0)`. The desired volume is
-`31 * 16 * 25 + 19 * 9 * pi`, and the post's side wall is the net addition
-to the box's surface area.
+The baseline report and reduction are under `tests/fixtures/c2/cadrecode/`
+and `tests/fixtures/regression/cq-sketch-corner-contact/` in arris-gym
+`90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`. The reduction's oracle is
+CadQuery 2.3.0 and Open CASCADE 7.9.3.0.
 
 ## Constraints
 
@@ -65,15 +31,14 @@ to check when triaging each operation.
 
 ### A — Start with the reduced cases
 
-Reproduce the tangent post and the left-edge cut in the kernel's
-fixtures. The post has a direct wheel reproducer and now
-passes on the candidate recorded in the roadmap. Split the other cases
-by the actual cause after reduction.
+Replay the edge and vertex contact slice on the candidate wheel and
+trace each remaining refusal to its first failing prefix. Use the
+reduction as a control and classify the prefixes by their actual incidence.
 
 ### B — Defer the cases
 
-The corpus retains the typed refusals and the checker failure. They
-continue to count in its all-program figures.
+The fifteen rows stay unclassified on the current candidate wheel and
+continue to count in the all-program figures.
 
 ## Recommendation
 
@@ -82,18 +47,13 @@ rows to verify each remaining reduction and fix.
 
 ## Decision for the human
 
-Select the remaining reduced cases (A) or defer them (B)?
+Select the remaining edge and vertex contact replay when supported by
+the current C13 evidence, or defer it.
 
 ## Decision
 
-The [bottom-edge replay](../ROADMAP.md#bottom-edge-cut-replay) records
-the exact cut's named refusal, the 36-row wheel comparison and the open
-contacts from that slice.
-
-C13 selected option A for the prism join and for the bottom-edge cut on
-2026-11-26. The [roadmap](../ROADMAP.md#c13--the-harnesss-sketch-contacts)
-records the candidate wheel replays and the bottom cut's exact-contact
-decision under ADR-0004 and ADR-0088. C13 selected the notched circular
-segment on 2026-11-27 from the [seven-row replay](../ROADMAP.md#notched-arc-selection-2026-11-27).
-The remaining reductions retain their place in C13's scope and shared
-acceptance.
+C13 accepted option A for the reductions. The
+[roadmap](../ROADMAP.md#c13--the-harnesss-sketch-contacts) records the
+completed replays and the [left-edge selection](../ROADMAP.md#left-edge-cut-selection-2026-11-27).
+ADR-0088 through ADR-0090 define which contacts a solid of distinct
+touching lumps can carry.

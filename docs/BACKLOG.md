@@ -345,6 +345,36 @@ above when it wants a fix; the block moves or is deleted then.
 - State: measured.
 - The fix is: reduce the failing unions and trace the paves and section endpoints before assigning a shared cause.
 
+### cad-recode-one-coedge-builder-faults
+
+- What: Four of the eleven programs grouped by a one-coedge edge on
+  0.11.1 report `OpInternalError` for that builder fault at selection.
+- Where: CAD-Recode validation stems `229` and `629` (e0), `272` (e5),
+  and `637` (e2). These are builder edge ids.
+- Seen: arris-gym `096137d` with Arris 0.12.0 and the
+  [C13 selection replay](ROADMAP.md#left-edge-cut-selection-2026-11-27)
+  with Arris `af306aec`.
+- Reproduce: use the [candidate-wheel recipe](../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate)
+  with the stems from the [left-edge replay](ROADMAP.md#left-edge-cut-replay).
+- Evidence: in the C13 replay, `229`, `272`, `629` and `637` build after
+  the periodic trim fix (ADR-0100), and `87`, `205` and `645` build with
+  two touching lumps at the deciding cut (ADR-0101). All seven agree
+  with Open CASCADE. `11`, `280`, `408` and `935` name the source faces
+  of same-lump tangent contacts. The [prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-left/README.md#cad-recode-prefix-audit)
+  records the shell incidence behind each result.
+- State: closed. The eleven-row slice has seven builds and four named
+  refusals, with zero internal errors, checker failures, timeouts or crashes.
+
+### tangent-through-bore-far-pose-arrangement
+
+- A cut whose bore touches two side walls fails at f10 because the face
+  arrangement has a cycle that does not turn once. Both operands pass
+  Full after a shared 90° rotation about `(1, 2, 3)` and translation by
+  `(10000, 0, 0)`. The [ignored fixture](../tests/fixtures/regression/tangent-through-bore-far-pose/fixture.json)
+  reproduces the fault before and after ADR-0101. Open CASCADE builds
+  two solids with combined volume `17.71681469281793` and area
+  `62.28318530716295`.
+
 ### cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit
 
 - Seen: the [C13 bottom-edge slice](ROADMAP.md#bottom-edge-cut-replay). The
