@@ -1294,6 +1294,33 @@ baseline is 70 of 71 stages. The 11-27 Nightly is in progress and
 the [11-23 evidence gap](BACKLOG.md#findings) still holds the reviewed
 marker at `45009073945`. One plan slot remains available.
 
+### Left-edge cut replay
+
+The release wheel at `9846df1b8f501fe579025498ac0f06e67e0c3904`
+(SHA-256 `4b99509e5b1cc0442f8f922d32f7d7584573af198be999989dfd6d1c46b45dbe`)
+replayed all eleven CAD-Recode programs at arris-gym `90051d8c`.
+Seven pass sandbox Full and agree with the pinned Open CASCADE oracles.
+Their original prefixes pass Full and analytic STEP read-back with zero
+unchecked pairs, match the fixture probes, and agree with fresh oracles.
+The other four programs name the audited faces of a same-lump tangent
+contact. The exact reduction and stem `11` prefix each name the plate
+side and bore wall in five fresh sandbox executions.
+
+| Slice outcome | Stems |
+|---|---|
+| Build after periodic face membership correction (ADR-0100) | `229`, `272`, `629`, `637` |
+| Build after separating the touching lumps at the deciding cut (ADR-0101) | `87`, `205`, `645` |
+| Named same-lump tangent refusal | `11`, `280`, `408`, `935` |
+
+The slice has zero internal errors, checker failures, timeouts or crashes.
+All eleven oracle rows are `ok`. The full-program table digest is
+`1209a27d44325336bd69e2b638caaebc0b94568979f804d8dd2f305b9f02e7e9`.
+The pinned oracle slice digest is
+`2ee6caea7741daa22816a41b679a8ba8b623a2476a18d70e97604b3c66a28315`.
+The [fixture audit](../tests/fixtures/boolean/tangent-sketch-cut-from-left/README.md#release-wheel-replay)
+records the prefix and full-program decisions and the fresh prefix oracle
+and comparison digests.
+
 **In**, by the idea's reductions, with row counts from the baseline wheel:
 
 - A circular post tangent to a box's cap fused `Ok` with the cap's loops

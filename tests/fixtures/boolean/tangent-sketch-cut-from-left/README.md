@@ -328,3 +328,49 @@ reduction's inside, outside and boundary probes.
 | `87` | 18 / 27 / 13 / 13 / 2 | Separate rulings and endpoints. Arris also keeps the seam through the large lump's cylindrical wall, adding a face, a seam edge and two arc subdivisions. |
 | `205` | 16 / 24 / 12 / 12 / 2 | Separate rulings and endpoints. |
 | `645` | 16 / 24 / 12 / 12 / 2 | Separate rulings and endpoints. |
+
+### Release-wheel replay
+
+Arris commit `9846df1b8f501fe579025498ac0f06e67e0c3904` was built as a
+fresh release wheel and installed in a detached, lockfile-synced
+arris-gym checkout at `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`.
+The replay reconstructed all eleven prefixes and verified both source
+hashes for each row. Fresh CadQuery 2.3.0 / Open CASCADE 7.9.3.0 prefix
+results reproduced the pinned prefix measurements. The full programs
+used the pinned oracle rows, all eleven of which report `ok`.
+
+| Stem | Prefix | Full program |
+| --- | --- | --- |
+| `11` | Same-lump `TangentContact`, `+f5`, `+f8` | Same-lump `TangentContact`, `+f14`, `+f17` |
+| `87` | Two touching lumps | Agrees with oracle |
+| `205` | Two touching lumps | Agrees with oracle |
+| `229` | One lump | Agrees with oracle |
+| `272` | One lump | Agrees with oracle |
+| `280` | Same-lump `TangentContact`, `+f5`, `+f8` | Same-lump `TangentContact`, `+f14`, `+f17` |
+| `408` | Same-lump `TangentContact`, `-f5`, `+f8` | Same-lump `TangentContact`, `-f5`, `+f8` |
+| `629` | One lump | Agrees with oracle |
+| `637` | One lump | Agrees with oracle |
+| `645` | Two touching lumps | Agrees with oracle |
+| `935` | Same-lump `TangentContact`, `+f2`, `+f5` | Same-lump `TangentContact`, `+f2`, `+f5` |
+
+The exact reduction and the stem `11` prefix each returned
+`OpDegenerateError` with the audited same-lump reason and the plate side
+and bore wall in five fresh sandbox executions. The other three
+refusals name the audited faces at the four-use rulings.
+
+All seven successful prefixes agree with their fresh oracles on volume,
+area, centroid and tight bounds. Their native bodies and analytic STEP
+read-backs with healing off pass Full with zero unchecked pairs and
+match the fixture probes. The three two-lump prefixes retain two edges
+and four vertices at each audited ruling. All seven successful full
+programs pass sandbox Full and agree with their pinned oracle rows on
+volume, area, centroid and bounds. The slice has zero internal errors,
+checker failures, timeouts or crashes.
+
+| Artifact | Digest |
+| --- | --- |
+| Arris wheel SHA-256 | `4b99509e5b1cc0442f8f922d32f7d7584573af198be999989dfd6d1c46b45dbe` |
+| Prefix agreement table | `06fa660ac92345e6aebe65343ecd8dddcd0b9e094db4f2a62ff028b44a17b023` |
+| Fresh prefix oracle JSONL SHA-256 | `ec244b0f221376b03d7da8206eeaaeee2f3648c05f4d532718e779c9f6acc599` |
+| Full-program table | `1209a27d44325336bd69e2b638caaebc0b94568979f804d8dd2f305b9f02e7e9` |
+| Pinned full-program oracle slice | `2ee6caea7741daa22816a41b679a8ba8b623a2476a18d70e97604b3c66a28315` |

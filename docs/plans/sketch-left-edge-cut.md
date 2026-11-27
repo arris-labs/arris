@@ -80,7 +80,7 @@ is the execution tier.
   pose, equivalent cylinder charts and rollback on refusal and interruption.
   Cover the same named refusal and both successful offsets through the
   Python binding in `tests/test_tangency.py` under `crates/arris-py`.
-- [ ] Step 8 **[1]** — Replay the prefixes, reduction and eleven full programs
+- [x] Step 8 **[1]** — Replay the prefixes, reduction and eleven full programs
   on a pinned release wheel. Record the row decisions, wheel and table
   digests and checker outcomes in the fixture audit and C13 roadmap.
 
