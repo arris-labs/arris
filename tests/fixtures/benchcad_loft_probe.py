@@ -6,6 +6,8 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
 from time import perf_counter
 
 
@@ -56,6 +58,7 @@ def stages(source, control):
     return {
         "arris": arris.__version__,
         "program_sha256": sha256(source.encode()).hexdigest(),
+        "body_sha256": sha256(data).hexdigest(),
         "seconds": seconds,
         "report": {
             "ok": report.ok,
@@ -80,10 +83,34 @@ def stages(source, control):
 
 
 def worker(source, control):
-    import arris_gym
+    # arris_gym.run caches successful results in a process-wide sandbox.
+    child = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            """
+import json
+import sys
 
-    result = arris_gym.run(source, dialect="cq" if control else "arris", timeout=30)
-    return result.model_dump(mode="json", exclude={"body"})
+import arris_gym
+
+source = sys.stdin.read()
+if sys.argv[1] == "cq":
+    result = arris_gym.run(source, dialect="cq", timeout=30)
+else:
+    result = arris_gym.run(source, dialect="arris", timeout=30)
+record = result.model_dump(mode="json", exclude={"body"})
+record["body_sha256"] = result.body.sha256 if result.body else None
+print(json.dumps(record))
+""",
+            "cq" if control else "arris",
+        ],
+        input=source,
+        text=True,
+        stdout=subprocess.PIPE,
+        check=True,
+    )
+    return json.loads(child.stdout)
 
 
 def main():
@@ -117,7 +144,11 @@ def main():
                 failed |= not result["report"]["ok"]
             else:
                 result = worker(source, args.control)
-                failed |= result["status"] != "ok" or result["seconds"] > 30
+                failed |= (
+                    result["status"] != "ok"
+                    or result["seconds"] >= 30
+                    or bool(result["violations"])
+                )
             print(json.dumps({"path": str(fixture), **result}), flush=True)
     return int(failed)
 

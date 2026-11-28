@@ -64,5 +64,5 @@ predicates. The quadrature test keeps a transverse crossing exactly on
 one of the search samples for both a line and a NURBS trim. The mass
 query's budget test also runs on a NURBS box.
 
-The [BenchCAD replay](../../tests/fixtures/regression/benchcad-loft-body-check.md)
+The [BenchCAD replay](../../tests/fixtures/loft/benchcad-loft-body-check.md)
 compares the three Full reports, measures and provenance to the baseline.

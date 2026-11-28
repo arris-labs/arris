@@ -100,58 +100,82 @@ integral in `mass_properties`. That stage alone leaves around 2 s of
 the deadline on the largest baseline, so the worker replay will show
 whether S5 changes suffice.
 
-## Step 2 replay
+## Optimized release timings
 
-The cached S5 cover and the equivalent work reductions in the section
-solver and quadrature are recorded in ADR-0105. These are single release
-observations with concurrent test work on the same machine.
+The replay used a release wheel built from Arris
+`26d722502c18855341997fbda34e86a9f588e832` and arris-gym
+`62c42779cc5125c6642d2b059882f8e2e0da8557`. The arris-gym package source
+matches the baseline revision's. Stage timings are single runs in
+seconds on the same machine as the baseline, with other test work active.
+[ADR-0105](../../../docs/adr/0105-s5-reuses-bounds-of-spline-trim-cells.md)
 
-| Fixture | Read body (s) | Explicit Full (s) | Mass properties (s) | Sandbox (s) |
+| Fixture | Build | Write bytes | Read body | Explicit Full | Mass properties | Bounds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bevel 012513 | 0.028 | 0.0015 | 3.38 | 4.22 | 1.47 | 0.0033 |
+| Helical 009003 | 0.025 | 0.0014 | 6.37 | 5.99 | 1.41 | 0.0039 |
+| Helical 004294 | 0.037 | 0.0019 | 9.58 | 8.74 | 1.85 | 0.0029 |
+| Twisted polygon, 48 NURBS side faces | 0.162 | 0.0005 | 1.55 | 1.08 | 0.30 | 0.0007 |
+
+The twisted polygon control also returned `ok` in 4.18 s through the
+sandbox.
+
+The diagnostic Full reports match the saved baseline reports, including
+Euler counts and zero violations and unchecked rows. Native body bytes,
+loft provenance fingerprints, face kinds, bounds and solid counts also
+match. The table measures changes against the Arris baseline. Inertia
+uses the maximum absolute component change.
+
+| Fixture | Volume delta | Area delta | Centroid distance | Inertia delta |
 | --- | ---: | ---: | ---: | ---: |
-| Bevel 012513 | 3.07 | 4.22 | 1.50 | 10.54 |
-| Helical 009003 | 5.25 | 5.71 | 1.99 | 17.74 |
-| Helical 004294 | 7.88 | 8.53 | 2.49 | 24.82 |
+| Bevel 012513 | 0 | +2.27e-13 | 3.24e-16 | 1.14e-13 |
+| Helical 009003 | −9.09e-13 | 0 | 5.21e-16 | 5.82e-11 |
+| Helical 004294 | 0 | +8.50e-10 | 6.81e-16 | 4.66e-10 |
 
-All three returned `ok` with the default sandbox limits. The twisted
-polygon control returned `ok` in 6.05 s. Each diagnostic Full report,
-including Euler counts and unchecked rows, matches its baseline. Fresh
-processes also produced identical native body bytes and provenance
-fingerprints with the baseline and optimized wheels. Bounds and solid
-counts are identical. The largest absolute changes across all three were
-`9.10e-13` in volume, `8.51e-10` in area, `6.81e-16` in centroid distance
-and `4.66e-10` in any inertia component.
+All 15 fresh sandbox runs returned `ok` within 30 s. Each returned zero
+violations and a native body digest matching its diagnostic run, which
+also checks for unchecked rows. The worker counts and measurements
+match those same diagnostic results.
+
+| Fixture | Run 1 (s) | Run 2 (s) | Run 3 (s) | Run 4 (s) | Run 5 (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bevel 012513 | 8.69 | 8.91 | 8.08 | 7.93 | 8.69 |
+| Helical 009003 | 9.45 | 9.47 | 9.45 | 9.38 | 9.41 |
+| Helical 004294 | 23.51 | 21.11 | 20.41 | 17.38 | 17.35 |
 
 ## Replay
 
-From the workspace, use a Python environment with both arris-gym and the
-release wheel under test installed. arris-gym starts the child interpreter
-with a fresh environment, so the interpreter itself must resolve that
-wheel in its installed packages.
+From the workspace, build a release wheel and install it in the Python
+environment that has arris-gym. The sandbox starts its workers with a
+fresh environment, so the interpreter must resolve that wheel from its
+installed packages.
 
 ```sh
-python tests/fixtures/benchcad_loft_probe.py tests/fixtures/regression/benchcad-*-gear-*
-for fixture in tests/fixtures/regression/benchcad-*-gear-*; do
+maturin build --release --locked --manifest-path crates/arris-py/Cargo.toml --out target/benchcad-wheel
+uv pip install --python "$(command -v python)" --reinstall --no-deps target/benchcad-wheel/arris-*.whl
+python tests/fixtures/benchcad_loft_probe.py --repeat 5 tests/fixtures/loft/benchcad-*-gear-*
+for fixture in tests/fixtures/loft/benchcad-*-gear-*; do
   python tests/fixtures/benchcad_loft_probe.py --stages "$fixture"
 done
-python tests/fixtures/benchcad_loft_probe.py --discard tests/fixtures/regression/benchcad-*-gear-*
+python tests/fixtures/benchcad_loft_probe.py --discard tests/fixtures/loft/benchcad-*-gear-*
 python tests/fixtures/benchcad_loft_probe.py --control ../arris-gym/tests/fixtures/lofts/runtime-contexts.json
-cargo test --release -p arris --test corpus regression_benchcad_ -- --ignored
+cargo test --release -p arris --test corpus loft_benchcad_
 ```
 
+Each worker repeat calls `arris_gym.run(source, dialect="arris", timeout=30)`
+from a fresh Python process to avoid the sandbox's in-process cache.
+The sandbox uses its default limit of 512 MiB per worker.
 The per-fixture diagnostic process keeps the default Arris build model
 empty at the start of each program. A shared process would accumulate
 entities and change the arena indices in the provenance fingerprint.
 
-On the baseline, the first command fails the deadline. The ignored corpus
-run reached the unblessed dump for all three after passing the geometry
-and both STEP read-backs. To regenerate the pinned prefix oracle
-reports, run from the arris-gym checkout.
+The baseline release times out on all three lofts. To regenerate the
+pinned prefix oracle reports, run from the arris-gym checkout.
 
 ```sh
 python tools/oracle_run.py --workers 1 --out prefix-reports.jsonl \
-  ../arris/tests/fixtures/regression/benchcad-*-gear-*/oracle.py
+  ../arris/tests/fixtures/loft/benchcad-*-gear-*/oracle.py
 ```
 
 Regenerate workspace expectations with
-`uv run --project tools/oracle tools/oracle/expected.py tests/fixtures/regression/benchcad-*-gear-*`
+`uv run --project tools/oracle tools/oracle/expected.py tests/fixtures/loft/benchcad-*-gear-*`
 from Arris.

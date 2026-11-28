@@ -75,7 +75,7 @@ Each step is one commit.
   shortcut in S5 if the B1 controls disagree under its different meeting
   rule. If the proof fails on a fold, contact or tolerance case, retain the
   original path for that case.
-- [ ] Step 3 **[2]** — Promote the passing regression fixtures to
+- [x] Step 3 **[2]** — Promote the passing regression fixtures to
   `tests/fixtures/loft/`, bless the corpus dumps and run the release wheel
   through five fresh one-worker sandbox runs per prefix. Publish the replay
   command, before/after stage timings, Full report comparison and measure
@@ -137,7 +137,7 @@ Run the first loft of each pinned BenchCAD `code_gen` program at
   pairs, particularly on the three-section loft. Start with that cost.
   Mass properties also take 19–28 s, so measure the whole worker again
   before deciding whether the quadrature needs equivalent work reduction.
-  The [baseline profile](../../tests/fixtures/regression/benchcad-loft-body-check.md)
+  The [baseline profile](../../tests/fixtures/loft/benchcad-loft-body-check.md)
   records the attribution and the fidelity gaps.
 - Settled in Step 2. The first trim-cell cover and quadrature change
   still left the three-section gear over the deadline. Keep the cover
