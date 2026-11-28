@@ -2211,9 +2211,12 @@ it merges, and from both edges of every crossing (from both faces of
 the pair for a section crossing — two section curves of one pair
 crossing each other — and for a closed section curve no hit paves); a section edge is
 `Generated` from both faces of its pair, so `generated_pair(wall, cap)`
-is the hole's rim. A straight edge whose planar trims recede to the
-same side of another face's plane contributes no interior image there
-(ADR-0095). Any surviving piece of that edge keeps its operand origin.
+is the hole's rim. At a tangent cylinder rim, the retained section
+edges come from both walls and the two rim pieces are `Modified` from
+the source rim edge (ADR-0104). A straight edge whose planar trims
+recede to the same side of another face's plane contributes no interior
+image there (ADR-0095). Any surviving piece of that edge keeps its
+operand origin.
 The tool of a `cut` keeps nothing: every entity of it
 is `Deleted`, and a piece of it that survives — the hole's wall from the
 tool's wall, the floor of a blind hole from the tool's cap, whole or not

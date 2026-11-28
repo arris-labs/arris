@@ -1,0 +1,518 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "4349517cfa9aacc749dd7596cb7ad9bad00d3b0b40bc0354209776d300a6b5f4",
+  "results": {
+    "clearance": {
+      "area": 291.4357582177819,
+      "centroid": [
+        1.1921040604141319e-11,
+        -4.9297714251387506,
+        0.9599764908830991
+      ],
+      "counts": {
+        "edges": 12,
+        "faces": 6,
+        "loops": 6,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 8
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          2520.0884589532334,
+          -5.5997753138610033e-08,
+          -1.379806584659827e-09
+        ],
+        [
+          -5.5997753138610033e-08,
+          2417.7695301565045,
+          51.23787270630464
+        ],
+        [
+          -1.379806584659827e-09,
+          51.23787270630464,
+          4040.6158288300285
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 12,
+        "faces": 6,
+        "loops": 6,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 8
+      },
+      "probes": [
+        {
+          "class": "on",
+          "label": "cap left of ruling",
+          "point": [
+            -0.1,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap on ruling",
+          "point": [
+            0.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap right of ruling",
+          "point": [
+            0.1,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material under left cap",
+          "point": [
+            -0.1,
+            -0.001,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material under right cap",
+          "point": [
+            0.1,
+            -0.001,
+            0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside above left cap",
+          "point": [
+            -0.1,
+            0.001,
+            0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside above right cap",
+          "point": [
+            0.1,
+            0.001,
+            0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "exposed tool ruling",
+          "point": [
+            0.0,
+            0.0,
+            2.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside beside exposed ruling",
+          "point": [
+            0.1,
+            0.0,
+            2.5
+          ]
+        }
+      ],
+      "volume": 320.29567189648856
+    },
+    "default": {
+      "area": 291.3173413978693,
+      "centroid": [
+        1.2045290338818092e-11,
+        -4.921479795776477,
+        0.9601714006904252
+      ],
+      "counts": {
+        "edges": 14,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 9
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          2517.148127000314,
+          -6.061984418698191e-08,
+          -6.024373778369084e-10
+        ],
+        [
+          -6.061984418698191e-08,
+          2417.5579892143073,
+          50.81396544040763
+        ],
+        [
+          -6.024373778369084e-10,
+          50.81396544040763,
+          4037.6675246994364
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 14,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 9
+      },
+      "probes": [
+        {
+          "class": "on",
+          "label": "cap left of ruling",
+          "point": [
+            -0.1,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap on ruling",
+          "point": [
+            0.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap right of ruling",
+          "point": [
+            0.1,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material under left cap",
+          "point": [
+            -0.1,
+            -0.001,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material under right cap",
+          "point": [
+            0.1,
+            -0.001,
+            0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside above left cap",
+          "point": [
+            -0.1,
+            0.001,
+            0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside above right cap",
+          "point": [
+            0.1,
+            0.001,
+            0.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "exposed tool ruling",
+          "point": [
+            0.0,
+            0.0,
+            2.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside beside exposed ruling",
+          "point": [
+            0.1,
+            0.0,
+            2.5
+          ]
+        }
+      ],
+      "volume": 320.19457558590494
+    },
+    "overlap": {
+      "area": 291.2086243288401,
+      "centroid": [
+        -2.1674358808780455e-12,
+        -4.912992165524697,
+        0.9603481792916937
+      ],
+      "counts": {
+        "edges": 18,
+        "faces": 8,
+        "loops": 8,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          2514.534203895041,
+          -4.501745024752311e-08,
+          -3.33960045160619e-10
+        ],
+        [
+          -4.501745024752311e-08,
+          2417.3588170255657,
+          50.41920082930096
+        ],
+        [
+          -3.33960045160619e-10,
+          50.41920082930096,
+          4035.0337642632076
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 18,
+        "faces": 8,
+        "loops": 8,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "cap left of ruling",
+          "point": [
+            -0.1,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "cap on ruling",
+          "point": [
+            0.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "cap right of ruling",
+          "point": [
+            0.1,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material under left cap",
+          "point": [
+            -0.1,
+            -0.001,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material under right cap",
+          "point": [
+            0.1,
+            -0.001,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "outside above left cap",
+          "point": [
+            -0.1,
+            0.001,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "outside above right cap",
+          "point": [
+            0.1,
+            0.001,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "exposed tool ruling",
+          "point": [
+            0.0,
+            0.0,
+            2.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "outside beside exposed ruling",
+          "point": [
+            0.1,
+            0.0,
+            2.5
+          ]
+        }
+      ],
+      "volume": 320.10610346262337
+    },
+    "posed": {
+      "area": 291.31734139786954,
+      "centroid": [
+        11.000000000012045,
+        -11.508314100623828,
+        27.805006499085657
+      ],
+      "counts": {
+        "edges": 14,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 9
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          2517.1481270003133,
+          -4.805770004168153e-08,
+          -3.6961864680051804e-08
+        ],
+        [
+          -4.805770004168153e-08,
+          2955.4858841127716,
+          -764.6683927705744
+        ],
+        [
+          -3.6961864680051804e-08,
+          -764.6683927705744,
+          3499.7396298009844
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 14,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 9
+      },
+      "probes": [
+        {
+          "class": "on",
+          "label": "cap left of ruling",
+          "point": [
+            10.9,
+            -7.300907511576024,
+            30.399317755023645
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap on ruling",
+          "point": [
+            11.0,
+            -7.300907511576024,
+            30.399317755023645
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap right of ruling",
+          "point": [
+            11.1,
+            -7.300907511576024,
+            30.399317755023645
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material under left cap",
+          "point": [
+            10.9,
+            -7.301706147086071,
+            30.398715940000493
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material under right cap",
+          "point": [
+            11.1,
+            -7.301706147086071,
+            30.398715940000493
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside above left cap",
+          "point": [
+            10.9,
+            -7.300108876065977,
+            30.399919570046798
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside above right cap",
+          "point": [
+            11.1,
+            -7.300108876065977,
+            30.399919570046798
+          ]
+        },
+        {
+          "class": "on",
+          "label": "exposed tool ruling",
+          "point": [
+            11.0,
+            -8.50453755788012,
+            31.996588775118234
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside beside exposed ruling",
+          "point": [
+            11.1,
+            -8.50453755788012,
+            31.996588775118234
+          ]
+        }
+      ],
+      "volume": 320.19457558590517
+    }
+  }
+}

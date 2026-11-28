@@ -114,3 +114,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0101](0101-a-bounded-tangent-ruling-can-separate-cut-lumps.md) | An exact bounded ruling can separate the result of a one-tool cut into touching lumps with separate contact topology (amends ADR-0004, ADR-0088 and ADR-0090) | accepted |
 | [0102](0102-axial-trims-decide-planar-ruling-images.md) | Straight axial trims extend the two-trim test for planar ruling images (extends ADR-0095) | accepted |
 | [0103](0103-a-planar-corner-can-span-a-wall.md) | A bounded convex planar corner can split a wall at a cut contact (amends ADR-0095) | accepted |
+| [0104](0104-cylinder-supports-order-a-fitted-rim-crossing.md) | Cylinder supports order a fitted rim crossing (amends ADR-0004) | accepted |

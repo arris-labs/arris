@@ -1,0 +1,15 @@
+{
+  "description": "A bar and a tangent boss have coplanar caps. The boss rim meets a bar edge just inside its corner and the crossing merges into the corner.",
+  "steps": [
+    {"name": "bar", "op": "box", "min": [-2, -1, -1], "max": [2, 1, 1]},
+    {"name": "boss", "op": "cylinder", "base": [-1, -0.99985, -1], "axis": [0, 0, 1], "radius": 1, "height": 2},
+    {"name": "result", "op": "fuse", "a": "bar", "b": "boss"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "tangent ruling", "point": [-2, -0.99985, 0], "expect": "on"},
+    {"label": "inside across tangent ruling", "point": [-1.999, -0.99985, 0], "expect": "in"},
+    {"label": "outside across tangent ruling", "point": [-2.001, -0.99985, 0], "expect": "out"},
+    {"label": "exposed boss", "point": [-1, -1.5, 0], "expect": "in"}
+  ]
+}

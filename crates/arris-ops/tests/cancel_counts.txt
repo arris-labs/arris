@@ -25,6 +25,7 @@ boolean/boss: 22
 boolean/boss-flush: 23
 boolean/boss-flush-band-ends: 23
 boolean/boss-flush-four-into: 22
+boolean/cad-recode-dangling-section-union-614: 11229
 boolean/cad-recode-edge-vertex-contact-14: refused
 boolean/cad-recode-edge-vertex-contact-167: 84
 boolean/cad-recode-edge-vertex-contact-167-far-wall: refused

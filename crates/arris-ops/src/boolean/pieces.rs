@@ -24,7 +24,8 @@
 //! direction, more than the angular tolerance that decides the tie. Only
 //! where the surface is singular, or the edge has no analytic 3D curve —
 //! a NURBS one is fitted as its pcurve is — is the pcurve's own tangent
-//! read.
+//! read. At a fitted crossing's tangent rim pave, the cylindrical
+//! supports supply its tangent and curvature (ADR-0104).
 
 use arris_math::real;
 use core::f64::consts::{PI, TAU};
@@ -33,15 +34,17 @@ use std::collections::{BTreeMap, BTreeSet};
 use arris_geom::region2::{Piece as Walk, Polygon2, Side, SideIndex, discretise, interior_point};
 use arris_geom::{Curve, Curve2, CurveEval, Surface};
 use arris_math::{
-    ISOLATED_TOUCH_RETRY_DIVISORS, Interval, Point2, Point3, Precision, Vec2, Vec3, is_negligible,
-    wrap_angle,
+    ISOLATED_TOUCH_RETRY_DIVISORS, Interval, Point2, Point3, Precision, RELATIVE_ROUNDING, Vec2,
+    Vec3, is_negligible, wrap_angle,
 };
-use arris_topo::{Curve2Id, EdgeId, FaceId, Model, Orientation, Shape};
+use arris_topo::{Curve2Id, EdgeId, EntityId, FaceId, Model, Orientation, Shape};
 
 use arris_check::domain::{band, chord};
 
 use crate::error::{BooleanReason, Fault, OpError, Reason, SplitFault};
 use crate::rebuild::{ERef, PieceUse, SubEdge, VRef};
+
+use super::pave::projected_origin_rounding;
 
 /// An edge that splits a face without being part of its loops, as that
 /// face sees it: a section edge of one of its pairs, or a piece of an
@@ -536,6 +539,138 @@ impl<'m> Arrangement<'m> {
         }
     }
 
+    /// A circular rim is a constant-v line in the cylinder chart.
+    /// When the other cylinder is exactly tangent to the rim plane,
+    /// its axis lies on the side the crossing bends toward. At the
+    /// ruling the spatial normal is ±the receiving axis. Implicitly
+    /// differentiating half the squared distance to the other axis
+    /// gives v' = 0 and |v''| = |S_u × axis|² / radius, with u as
+    /// parameter. A resolved bend orders the two rays against the rim.
+    fn rim_bend(&self, uv: Point2, other: FaceId) -> Result<Option<f64>, OpError> {
+        let (face, other) = (self.m.face(self.face)?, self.m.face(other)?);
+        let (
+            Surface::Cylinder {
+                frame,
+                radius: rim_radius,
+            },
+            Surface::Cylinder {
+                frame: tool,
+                radius: tool_radius,
+            },
+        ) = (self.surface, self.m.surface(other.surface())?)
+        else {
+            return Ok(None);
+        };
+        let axis = frame.z().into_inner();
+        let offset = tool.origin() - frame.origin();
+        let distance = axis.dot(&offset) - uv.y;
+        let scale = axis.abs().dot(&offset.abs()) + uv.y.abs() + tool_radius;
+        let rounding = RELATIVE_ROUNDING * scale
+            + projected_origin_rounding(axis, frame.origin(), tool.origin());
+        let tool_axis = tool.z().into_inner();
+        if !is_negligible(axis.dot(&tool_axis), 1.0)
+            || !rounding.is_finite()
+            || (distance.abs() - tool_radius).abs() > rounding
+        {
+            return Ok(None);
+        }
+        let s = self.surface.eval(uv.x, uv.y);
+        let across = axis.cross(&tool_axis);
+        let lateral = across.dot(&offset);
+        // -S_uu points from the rim centre to the written rim point.
+        let ruling_gap = across.dot(&(-s.duu)) - lateral;
+        // The ruling must cut the rim circle in two distinct points.
+        // At either one, |S_u × axis|² is the squared half-chord.
+        let reach = rim_radius - lateral.abs();
+        let rounding = RELATIVE_ROUNDING * (across.abs().dot(&offset.abs()) + rim_radius)
+            + projected_origin_rounding(across, frame.origin(), tool.origin());
+        if !rounding.is_finite()
+            || reach <= rounding
+            || ruling_gap.abs() > face.tolerance().max(other.tolerance())
+        {
+            return Ok(None);
+        }
+        let half_chord_squared = reach * (rim_radius + lateral.abs());
+        Ok(Some(half_chord_squared.copysign(distance) / tool_radius))
+    }
+
+    /// Replace the directions at an interior pave of one circular rim
+    /// where exactly one fitted section continues through the node.
+    /// The loop pieces precede the section halves in `entries`.
+    /// Keep the pcurve's sense of traversal and update both twins' views
+    /// of each ray. Unresolved bends keep the ordinary angular order.
+    fn tangent_rim(&mut self, node: usize, entries: &[Entry]) -> Result<(), OpError> {
+        let [rim_a, rim_b, Entry::Out(a), Entry::Out(b)] = *entries else {
+            return Ok(());
+        };
+        let (out, back) = match (rim_a, rim_b) {
+            (Entry::Out(out), Entry::Stub(back)) | (Entry::Stub(back), Entry::Out(out)) => {
+                (out, back)
+            }
+            _ => return Ok(()),
+        };
+        let (out, back) = (&self.halves[out], &self.halves[back]);
+        let (first, second) = (&self.halves[a], &self.halves[b]);
+        let (ERef::Sub { edge, .. }, ERef::Sub { edge: previous, .. }) = (out.edge, back.edge)
+        else {
+            return Ok(());
+        };
+        let (ERef::Section(i), ERef::Section(j)) = (first.edge, second.edge) else {
+            return Ok(());
+        };
+        let (Some(twin_a), Some(twin_b), EntityId::Face(other)) =
+            (first.twin, second.twin, first.named.id)
+        else {
+            return Ok(());
+        };
+        let (along, against) = if first.reversed {
+            (second, first)
+        } else {
+            (first, second)
+        };
+        if edge != previous
+            || out.pcurve != back.pcurve
+            || first.named != second.named
+            || along.reversed == against.reversed
+            || along.range.lo() != against.range.hi()
+            || i == j
+            || !matches!((self.section_curves.get(i), self.section_curves.get(j)),
+                (Some(x @ Curve::Nurbs(_)), Some(y)) if core::ptr::eq(*x, *y))
+            || !matches!(self.curve_of(out.edge)?, Some(Curve::Circle { .. }))
+            || !matches!(self.m.curve2(out.pcurve)?, Curve2::Line { direction, .. }
+                if is_negligible(direction.y, 1.0))
+        {
+            return Ok(());
+        }
+        let a_positive = real::cos(first.start.angle) > 0.0;
+        let b_positive = real::cos(second.start.angle) > 0.0;
+        if a_positive == b_positive {
+            return Ok(());
+        }
+        let Some(bend) = self.rim_bend(self.nodes[node].uv, other)? else {
+            return Ok(());
+        };
+        if !bend.is_finite() || bend * real::cos(out.start.angle) <= 0.0 {
+            return Ok(());
+        }
+        for (ray, twin, positive) in [(a, twin_a, a_positive), (b, twin_b, b_positive)] {
+            let dir = if positive {
+                Dir {
+                    angle: 0.0,
+                    curvature: bend,
+                }
+            } else {
+                Dir {
+                    angle: PI,
+                    curvature: -bend,
+                }
+            };
+            self.halves[ray].start = dir;
+            self.halves[twin].back = dir;
+        }
+        Ok(())
+    }
+
     /// The angular order at every node: ascending by angle, a run of
     /// angles within the angular tolerance ordered by curvature, the
     /// list rotated to start after its widest gap so no run straddles
@@ -550,7 +685,8 @@ impl<'m> Arrangement<'m> {
             }
         }
         let mut order = Vec::with_capacity(at.len());
-        for list in at {
+        for (node, list) in at.into_iter().enumerate() {
+            self.tangent_rim(node, &list)?;
             order.push(self.sorted(list)?);
         }
         self.order = order;

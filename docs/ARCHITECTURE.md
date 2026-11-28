@@ -802,7 +802,13 @@ the 3D curve is a NURBS, fitted itself: a fitted pcurve is held to its curve in 
 direction, and a section ellipse fitted on a cylinder leaves the point
 where it touches the face's rim about 1e-7 rad off the rim's direction,
 which the angular tolerance reads as a crossing
-(`boolean/fuse-end-disc-tangent-to-wall`). Each piece is classified at `region2::interior_point`
+(`boolean/fuse-end-disc-tangent-to-wall`). At a pave on a circular
+cylinder rim, two fitted section blocks of the same crossing can meet
+from inside the wall. When the other cylindrical support is tangent
+to the rim plane to rounding and the pave lies on its ruling within
+the face tolerances, the supports give the crossing's tangent and
+signed curvature for the walk (ADR-0104).
+Each piece is classified at `region2::interior_point`
 carried to 3D by `classify_point` against the other operand, and the
 table decides. The ray tests its hits against each face's written trim
 through `FaceDomain`. A periodic hit can reach that trim by several whole

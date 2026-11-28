@@ -58,7 +58,7 @@ is the execution tier.
   on each side. Compare the reduced and original operations with fresh
   oracle results. Register the smallest red case with its desired
   assertion and oracle under `tests/fixtures/regression/`.
-- [ ] Step 2 **[3]** — Correct the first incorrect decision and promote
+- [x] Step 2 **[3]** — Correct the first incorrect decision and promote
   the `614` reduction. Prove the rule through the public Rust operation at
   exact contact, clearance and overlap, and under a rigid pose or
   equivalent periodic chart when relevant. Check finite work and
@@ -127,7 +127,11 @@ is the execution tier.
   clockwise predecessor a boundary stub. The oracle's internal wire
   lies within the ordinary cap, with connected material below it.
   [Arrangement and oracle audit](../../tests/fixtures/boolean/cad-recode-dangling-section-unions/README.md#stem-614-baseline).
-- ⚠ OPEN: Does the deciding rule also explain a tangent-boss replay?
-  The agent compares the failing incidence by step 2 using the
-  [recorded chunks](../BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
-  and leaves independent causes in Findings.
+- Settled in step 2. ADR-0104 uses the analytic supports only where
+  the exact ruling meets the same written rim node within the face
+  tolerances. A reduction whose resolved pave exceeds those tolerances
+  keeps its separate regression for hit placement.
+- Settled in step 2. The [tangent-boss replays](../BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
+  retain their own faults. Chunk 233 fails on a planar cap with two
+  circular rim images, after the near crossing merges into a bar corner.
+  The other chunks dangle before the angular order can walk a cycle.

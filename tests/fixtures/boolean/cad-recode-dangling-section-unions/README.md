@@ -62,7 +62,7 @@ points on the same plane are outside.
 
 ### Two-cylinder reduction
 
-The [regression recipe](../../regression/cad-recode-dangling-section-union-614/fixture.json)
+The [two-cylinder recipe](../cad-recode-dangling-section-union-614/fixture.json)
 uses two cylinders, each with one wall and two caps. The radius-2
 cylinder runs along `−Y` from `y = 0` to `−2`. The radius-5
 tool runs along `+Z` from `z = −1` to `3` and is tangent to
@@ -94,6 +94,34 @@ The default oracle values remain in the prefix record.
 | Open CASCADE adaptive, epsilon `1e-11` | 239756.90876871324 | 31490.982618895585 |
 | Arris diagnostic result | 239756.90879592297 | 31490.982621003997 |
 
+## Resolved prefix 614
+
+[ADR-0104](../../../../docs/adr/0104-cylinder-supports-order-a-fitted-rim-crossing.md)
+uses the cylindrical supports to order the two fitted rays at the rim.
+The candidate prefix gives one shell and one lump with ordinary counts
+`69/107/40/40/1`, genus 0, native Full and analytic STEP Full with healing
+off and zero unchecked pairs. Its volume `239756.90879592297` and area
+`31490.982621003997` match the adaptive verdict above. The prefix retains
+the pinned default oracle measurements alongside that comparison.
+
+The promoted reduction passes Full, provenance accounting and analytic
+STEP with healing off. Its exact vertex fan contains two section edges
+generated from both walls and two rim pieces modified from the original
+rim. All four have two coedge uses. The covered ruling lies in a face
+interior. The clearance and overlap variants shift the tool by `0.01`
+in opposite directions. Their shell counts are `8/12/6/6/1` and
+`12/18/8/8/1`. A common rotation of `37°` about X and translation by
+`(11, −7, 30)` preserves the exact case's counts and genus.
+The default fuse completes in `11229` metered steps. Six smaller
+budgets stop at the requested step with byte-identical input models.
+
+The [off-centre reduction](../../regression/fuse-cylinder-rim-pave-off-ruling/fixture.json)
+keeps the same support tangency and shifts the receiving cylinder along X.
+The resolved rim pave there is about `1.37e-7` from the ruling, outside
+both faces' `1e-7` tolerances. It still returns `SplitFault::Turn` on
+the cylinder wall. Open CASCADE builds one genus-0 shell with the same
+ordinary incidence and volume `321.294142`.
+
 ## Reproduce the audit
 
 Use the pinned environments and source span procedure in the
@@ -111,5 +139,5 @@ pass the same shape to the epsilon overloads of
 
 ```sh
 cargo nextest run --profile fast -p arris --test corpus \
-  -E 'test(=regression_cad_recode_dangling_section_union_614)' --run-ignored only
+  -E 'test(=boolean_cad_recode_dangling_section_union_614)'
 ```

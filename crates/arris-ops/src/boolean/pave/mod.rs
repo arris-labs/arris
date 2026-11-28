@@ -38,7 +38,7 @@ pub(super) type CutContacts = BTreeMap<ERef, usize>;
 
 /// A common translation rounds each stored origin before subtraction.
 /// Project the maximum rounding of those coordinates onto the normal.
-fn projected_origin_rounding(normal: Vec3, a: Point3, b: Point3) -> f64 {
+pub(super) fn projected_origin_rounding(normal: Vec3, a: Point3, b: Point3) -> f64 {
     let half_ulp = |x: f64| {
         let x = x.abs();
         (-real::next_down(-x) - x) * 0.5

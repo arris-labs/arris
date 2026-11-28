@@ -1,0 +1,24 @@
+{
+  "description": "A transverse cylinder meets a cap along a covered tangent ruling. Its crossing with the adjoining cylinder wall touches the cap rim from the inside.",
+  "params": {"gap": 0, "angle": 0, "tx": 0, "ty": 0, "tz": 0},
+  "variants": {"clearance": {"gap": 0.01}, "overlap": {"gap": -0.01}, "posed": {"angle": 37, "tx": 11, "ty": -7, "tz": 30}},
+  "steps": [
+    {"name": "target", "op": "cylinder", "base": [0, 0, 0], "axis": [0, -1, 0], "radius": 2, "height": 2},
+    {"name": "tool", "op": "cylinder", "base": [0, "-5 - gap", -1], "axis": [0, 0, 1], "radius": 5, "height": 4},
+    {"name": "target_posed", "op": "transform", "of": "target", "translate": ["tx", "ty", "tz"], "rotate": {"axis": [1, 0, 0], "origin": [0, 0, 0], "angle_deg": "angle"}},
+    {"name": "tool_posed", "op": "transform", "of": "tool", "translate": ["tx", "ty", "tz"], "rotate": {"axis": [1, 0, 0], "origin": [0, 0, 0], "angle_deg": "angle"}},
+    {"name": "result", "op": "fuse", "a": "target_posed", "b": "tool_posed"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "cap left of ruling", "point": ["tx - 0.1", "ty - 0.5 * sin(radians(angle))", "tz + 0.5 * cos(radians(angle))"]},
+    {"label": "cap on ruling", "point": ["tx", "ty - 0.5 * sin(radians(angle))", "tz + 0.5 * cos(radians(angle))"]},
+    {"label": "cap right of ruling", "point": ["tx + 0.1", "ty - 0.5 * sin(radians(angle))", "tz + 0.5 * cos(radians(angle))"]},
+    {"label": "material under left cap", "point": ["tx - 0.1", "ty - 0.001 * cos(radians(angle)) - 0.5 * sin(radians(angle))", "tz - 0.001 * sin(radians(angle)) + 0.5 * cos(radians(angle))"], "expect": "in"},
+    {"label": "material under right cap", "point": ["tx + 0.1", "ty - 0.001 * cos(radians(angle)) - 0.5 * sin(radians(angle))", "tz - 0.001 * sin(radians(angle)) + 0.5 * cos(radians(angle))"], "expect": "in"},
+    {"label": "outside above left cap", "point": ["tx - 0.1", "ty + 0.001 * cos(radians(angle)) - 0.5 * sin(radians(angle))", "tz + 0.001 * sin(radians(angle)) + 0.5 * cos(radians(angle))"]},
+    {"label": "outside above right cap", "point": ["tx + 0.1", "ty + 0.001 * cos(radians(angle)) - 0.5 * sin(radians(angle))", "tz + 0.001 * sin(radians(angle)) + 0.5 * cos(radians(angle))"]},
+    {"label": "exposed tool ruling", "point": ["tx", "ty - 2.5 * sin(radians(angle))", "tz + 2.5 * cos(radians(angle))"]},
+    {"label": "outside beside exposed ruling", "point": ["tx + 0.1", "ty - 2.5 * sin(radians(angle))", "tz + 2.5 * cos(radians(angle))"]}
+  ]
+}

@@ -7,6 +7,8 @@
 use arris_debug::corpus::{self, CorpusError};
 use arris_debug::fixtures;
 
+#[path = "corpus/cad_recode_dangling_section_union.rs"]
+mod cad_recode_dangling_section_union;
 #[path = "corpus/cad_recode_edge_vertex_contact.rs"]
 mod cad_recode_edge_vertex_contact;
 #[path = "corpus/notched_arc.rs"]
@@ -351,6 +353,9 @@ corpus_tests! {
     boolean_edge_touching_covered_join => run "boolean/edge-touching-covered-join";
     /// A bridge leaving part of the edge exposed would make one lump touch itself.
     boolean_edge_touching_exposed_join => run "boolean/edge-touching-exposed-join";
+    /// One ordinary cap and one vertex fan at the tangent rim of a cylinder crossing.
+    boolean_cad_recode_dangling_section_union_614 => custom "boolean/cad-recode-dangling-section-union-614",
+        cad_recode_dangling_section_union::tangent_rim;
     /// Direct Open CASCADE reference for the final crossed-prism fuse in stem 337.
     boolean_cad_recode_edge_vertex_contact_337 => run "boolean/cad-recode-edge-vertex-contact-337";
     /// The through-rhombus cut names the tool ruling where one lump touches itself.
@@ -681,9 +686,6 @@ corpus_tests! {
     /// name rather than built.
     #[ignore = "Reason::BesideSingularity, a section passes the sphere's pole without running through it, nearer than the face's (u, v) resolves (docs/BACKLOG.md, polygons by span and chords in length)"]
     regression_ball_beside_pole_slice_cut => run "regression/ball-beside-pole-slice-cut";
-    /// The cylinder crossing turns into the wall on either side of its tangent rim pave.
-    #[ignore = "the fitted section tangents put both rays outside the trim at the rim pave, causing SplitFault::Turn on f1"]
-    regression_cad_recode_dangling_section_union_614 => run "regression/cad-recode-dangling-section-union-614";
     /// Two new arc-wall crossings lie near the ruling when the cap is just below it.
     #[ignore = "the near-cap crossing arrangement reports TangentContact"]
     regression_cad_recode_edge_vertex_contact_670_near_cap => run "regression/cad-recode-edge-vertex-contact-670-near-cap";
@@ -2279,6 +2281,12 @@ corpus_tests! {
     /// One boss tangent to a bar's end and extending past its top.
     #[ignore = "the cylinder has a dangling section where the bar top's short circular block is dropped (docs/BACKLOG.md, face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)"]
     regression_fuse_tangent_boss_past_bar_cap => run "regression/fuse-tangent-boss-past-bar-cap";
+    /// A boss rim on a coplanar bar cap has a crossing that merges into the bar's corner.
+    #[ignore = "coplanar rim images make the planar cap arrangement fail with SplitFault::Turn"]
+    regression_fuse_tangent_boss_coplanar_cap_corner => run "regression/fuse-tangent-boss-coplanar-cap-corner";
+    /// An off-centre section fit moves the resolved rim pave past the ruling's face tolerances.
+    #[ignore = "the resolved rim pave is beyond either face tolerance of the ruling; SplitFault::Turn"]
+    regression_fuse_cylinder_rim_pave_off_ruling => run "regression/fuse-cylinder-rim-pave-off-ruling";
     /// The retainer union with its analytic surfaces and curves converted to B-splines in Open CASCADE.
     #[ignore = "L5: the converted B-spline trims cross on both upper plate caps after import"]
     regression_retainer_plate_arc_union_nurbs_step => run "regression/retainer-plate-arc-union-nurbs-step";

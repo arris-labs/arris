@@ -1,0 +1,89 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "e64c3f3fc0260242caddad0fd6194063acca4e6911b34f43daacad7b36592555",
+  "results": {
+    "default": {
+      "area": 45.423577983272864,
+      "centroid": [
+        -0.16409768837542058,
+        -0.23373159748416925,
+        0.0
+      ],
+      "counts": {
+        "edges": 21,
+        "faces": 11,
+        "loops": 11,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          17.25969815352074,
+          -3.739705558118153,
+          5.551115123125783e-17
+        ],
+        [
+          -3.739705558118153,
+          31.124425390642127,
+          -1.3877787807814457e-16
+        ],
+        [
+          5.551115123125783e-17,
+          -1.3877787807814457e-16,
+          35.62346177681498
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 21,
+        "faces": 11,
+        "loops": 11,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "probes": [
+        {
+          "class": "on",
+          "label": "tangent ruling",
+          "point": [
+            -2.0,
+            -0.99985,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside across tangent ruling",
+          "point": [
+            -1.999,
+            -0.99985,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside across tangent ruling",
+          "point": [
+            -2.001,
+            -0.99985,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "exposed boss",
+          "point": [
+            -1.0,
+            -1.5,
+            0.0
+          ]
+        }
+      ],
+      "volume": 19.14099264930829
+    }
+  }
+}

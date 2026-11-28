@@ -1,0 +1,14 @@
+{
+  "description": "At an off-centre tangent rim the resolved edge-face hit misses the exact ruling by more than either face tolerance.",
+  "steps": [
+    {"name": "target", "op": "cylinder", "base": [1, 0, 0], "axis": [0, -1, 0], "radius": 2, "height": 2},
+    {"name": "tool", "op": "cylinder", "base": [0, -5, -1], "axis": [0, 0, 1], "radius": 5, "height": 4},
+    {"name": "result", "op": "fuse", "a": "target", "b": "tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "covered ruling", "point": [0, 0, 0.5], "expect": "on"},
+    {"label": "material below cap", "point": [0, -0.001, 0.5], "expect": "in"},
+    {"label": "exposed ruling", "point": [0, 0, 2.5], "expect": "on"}
+  ]
+}

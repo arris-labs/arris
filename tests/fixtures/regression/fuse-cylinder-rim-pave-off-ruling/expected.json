@@ -1,0 +1,80 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "91f74f7219b4257e294fd7b39197ade8dbee367cf775a92a59adab57852f48cd",
+  "results": {
+    "default": {
+      "area": 292.4311375663908,
+      "centroid": [
+        0.029528338883356226,
+        -4.906015843417688,
+        0.9580185052914455
+      ],
+      "counts": {
+        "edges": 14,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 9
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          2540.6728504998364,
+          -40.28056160805754,
+          15.005688644060982
+        ],
+        [
+          -40.28056160805754,
+          2431.505641165037,
+          53.87039390314908
+        ],
+        [
+          15.005688644060982,
+          53.87039390314908,
+          4072.9185192817167
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 14,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 9
+      },
+      "probes": [
+        {
+          "class": "on",
+          "label": "covered ruling",
+          "point": [
+            0.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material below cap",
+          "point": [
+            0.0,
+            -0.001,
+            0.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "exposed ruling",
+          "point": [
+            0.0,
+            0.0,
+            2.5
+          ]
+        }
+      ],
+      "volume": 321.2941420024998
+    }
+  }
+}
