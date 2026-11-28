@@ -64,15 +64,16 @@ lumps, torus-pole revolves, tight bounds and per-face surface properties.
 The cycle status lines are in `docs/ROADMAP.md`.
 **C13, the harness's sketch contacts**, opened 2026-11-22: the 76 of 968
 CAD-Recode programs Open CASCADE builds that 0.11.1 refused or returned
-checker-red (`docs/ideas/cad-recode-sketch-prism-contacts.md`). C13 selects
+checker-red (see the C13 roadmap). C13 selects
 work under the continuous flow pilot (ADR-0094). The profile-vertex fuse
 builds in Rust and Python (ADR-0095), and the bottom-edge cut has a named
 same-lump refusal with seven open replay rows. The retainer plate arc union
 passes Full and analytic STEP, and all 24 BenchCAD rows agree with the
 oracle (ADR-0096). All seven notched-arc programs build (ADR-0097 through
 ADR-0099). The left-edge slice has seven builds and four named same-lump
-refusals (ADR-0100 and ADR-0101).
-**Next:** `/plan cad-recode-edge-vertex-contact`.
+refusals (ADR-0100 and ADR-0101). The edge and vertex contact slice
+has seven builds and eight named same-lump refusals (ADR-0102 and ADR-0103).
+**Next:** `/plan cad-recode-dangling-section-unions`.
 
 ## Rules that are not derivable from the code
 

@@ -641,9 +641,11 @@ when both incident trims leave that plane strictly on the same side
 (ADR-0095 and ADR-0102). The directions come from the coedges on
 planes and on circular cylinders with straight axial pcurves. At both ends
 of a cylindrical ruling, the spatial edge and its pcurve image must be in
-the plane to rounding or on the side the trim enters. An inward convex
-planar corner can still divide a target wall when an exact straight edge
-block spans its interior. Both ends must pave or end the wall's boundary
+the plane to rounding or on the side the trim enters. The distance is
+evaluated relative to the plane's origin. Its bound accounts for local
+arithmetic and the projected rounding of the stored origins. An inward
+convex planar corner can still divide a target wall when an exact
+straight edge block spans its interior. Both ends must pave or end the wall's boundary
 edges and join the crossing sections of both faces of the corner,
 including shared section uses for pairs with the target operand
 ([ADR-0103](adr/0103-a-planar-corner-can-span-a-wall.md)). The pave places

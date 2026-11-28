@@ -520,7 +520,7 @@ Arris result body to check or export.
 | `899` | Agree | Two solids share one edge. | 0, 0 | 0, 0 |
 | `918` | Disagree, `+e8` | Same-lump reversed common block | — | — |
 | `923` | Agree | One solid with an extra coplanar face in Arris | 0 | 0 |
-| `925` | Agree | One solid and a through-hole added by the continuation | 0 | 1 |
+| `925` | Agree | The continuation retains one genus-1 solid | 1 | 1 |
 | `987` | Disagree, `+e29` | Same-lump notch ruling, `+e17` in the isolated prefix | — | — |
 
 The full `167` oracle STEP SHA-256 is
@@ -582,6 +582,27 @@ each diamond. [Later fuse](#resolved-prefix-670)
 The Rust acceptance filter and corpus lint passed all 38 tests,
 including the reduced `670` prefix. The cylinder–box touching-lump
 property passed, as did all 16 Python tangency tests.
+
+## Reviewed candidate replay
+
+Arris `42821c1878322e6e471c2266fcbef09d4424e2af` builds the release wheel with
+SHA-256 `16a4db1a301aa2ec36d94ac92e944ac08a6a32631c7d9126c4d3bec05406aa56`.
+The frozen and fresh full-program replay tables both give seven
+agreements and eight named same-lump refusals, with zero internal
+errors, checker failures, timeouts or crashes. The tables share the
+fidelity digest `79d595037f97420a93119a06085ff3331c57cf39b00983d35d6973b808ef3a55`.
+Fresh Open CASCADE reproduces the pinned normalized STEP digests
+for all fifteen audit prefixes and the two earlier deciding prefixes.
+Fresh measures and digests also agree for all fifteen full programs.
+Direct Open CASCADE reproduces all seventeen pinned fixture records.
+The seven successful prefixes and full programs pass Full natively
+and on every analytic STEP root with
+healing off, with the oracle solid volumes and genera. Five corner
+replays match the oracle measures and confirm two distinct edge ids
+and four endpoint ids along the common ruling before and after STEP.
+The Rust corpus and touching-lump property, public-operation budget
+tests, Python tangency slice, workspace full gate and parallel-feature
+`arris-ops` suite pass on this tip.
 
 ## Reproduce the audit
 

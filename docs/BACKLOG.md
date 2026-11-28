@@ -335,6 +335,24 @@ above when it wants a fix; the block moves or is deleted then.
 - State: two ignored, oracle-backed tangent-boss fixtures. The split, section and multi-tool reports still need reductions.
 - The fix is: hold curved rim images to the receiving trim and preserve the circular cap section through the side crossing. Shrink and trace the other arrangement reports independently.
 
+### cad-recode-edge-and-vertex-contact-replay
+
+- What: The 15-row edge and vertex contact replay found a dangling section,
+  a plane–line refusal, six named contact refusals and two oracle discrepancies.
+- Seen: Reviewed Arris wheel `48ca1f4c` and arris-gym `90051d8c`, with the
+  [C13 selection replay](ROADMAP.md#edge-and-vertex-contact-selection-2026-11-27).
+- Reproduce: Use the [candidate-wheel recipe](../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate)
+  and select the fifteen stems listed in the roadmap.
+- Evidence at selection: `670` dangled on f0 and `167` named plane f6
+  and line e24. The volume and area of `337` differed by `3.76e-7` and
+  `3.28e-7` relative. `565` had one Full-clean Arris shell of genus two
+  and two oracle solids. Its volume, area, centroid and bounds agreed
+  under the corpus tolerances.
+- State: closed. Seven programs build and agree with Open CASCADE.
+  Eight first refuse with `NonManifold` at audited source edges or
+  vertices within one lump. The [reviewed replay](ROADMAP.md#edge-and-vertex-contact-replay)
+  records the checked shell counts and the frozen oracle disagreements.
+
 ### cad-recode-unions-with-dangling-section-edges
 
 - What: Four CAD-Recode programs return typed dangling-section errors after the planar edge image repair.
@@ -365,6 +383,8 @@ above when it wants a fix; the block moves or is deleted then.
 - State: [ignored reduction](../tests/fixtures/regression/cad-recode-edge-vertex-contact-167-near-wall/fixture.json).
   Resolve the offset crossings in the coincidence band independently of
   the exact planar split in [ADR-0103](adr/0103-a-planar-corner-can-span-a-wall.md).
+  The [translated reduction](../tests/fixtures/boolean/cad-recode-edge-vertex-contact-167-far-wall/fixture.json)
+  pins `Unsupported` for both signs after a common translation.
 
 ### cad-recode-one-coedge-builder-faults
 

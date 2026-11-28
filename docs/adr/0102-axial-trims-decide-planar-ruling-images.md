@@ -1,7 +1,6 @@
 # ADR-0102 — Axial trims decide planar ruling images
 
 - Status: accepted (2026-11-28)
-- Plan: `cad-recode-edge-vertex-contact` step 2
 - Extends: ADR-0095, the two-trim test for a straight edge on a plane
 
 ## Context
@@ -25,9 +24,12 @@ plane must clear the angular tolerance on the same side.
 For a cylindrical trim, check the spatial edge and the surface image of
 its pcurve at both ends of the edge. Each follows a straight line, so
 the signed distance to the plane is affine in the edge parameter. Each
-end must lie in the plane to coordinate rounding or in the half-space
-the trim enters. This handles a ruling in the coincidence band when its
-trim heads farther from the plane. A trim heading toward the plane can
+end's signed distance is evaluated before adding the world-coordinate
+origin. The bound combines local arithmetic and projected rounding of
+the two stored origins, as in ADR-0103. Each end must lie in the plane
+to coordinate rounding or in the half-space the trim enters. This
+handles a ruling in the coincidence band when its trim heads farther
+from the plane. A trim heading toward the plane can
 cross it away from the ruling and needs the ordinary section and image
 rules. Common blocks on the receiving boundary take precedence.
 

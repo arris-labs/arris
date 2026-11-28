@@ -998,8 +998,8 @@ Chosen at C12's close by ADR-0020's amendment of 2026-11-16, under which measure
 refusals of programs a consumer runs today rank before API a consumer has
 not called yet. On 2026-11-21 the harness lifted all 968 programs of its
 CAD-Recode validation set to sketches. Against 0.11.1, 75 were refused by
-type and one returned a body the full checker refuses, and Open CASCADE
-builds every one of the 76 (`docs/ideas/cad-recode-sketch-prism-contacts.md`).
+type and one returned a body the full checker refuses. Open CASCADE
+builds all 76 in the [pinned baseline report][cad-recode-sketch-baseline].
 The plugin CAD has reported nothing since its asks. The histogram's kernel
 rows block 0 of 38 real parts, and the script corpus builds 70 of 71
 stages. Touching lumps (ADR-0088 to ADR-0090) landed after 0.11.1, so the
@@ -1013,8 +1013,10 @@ union is complete (ADR-0096). All 24 BenchCAD programs in its slice
 complete and agree with the oracle. The notched circular segment builds
 and all seven profile-refusal programs pass Full. In the eleven-row
 left-edge slice, seven programs agree with the oracle and four name
-same-lump tangent contacts (ADR-0100 and ADR-0101). Shared acceptance
-is pending.
+same-lump tangent contacts (ADR-0100 and ADR-0101). In the fifteen-row
+edge and vertex contact slice, seven builds agree with the oracle and
+eight name same-lump contacts (ADR-0102 and ADR-0103). Shared
+acceptance is pending.
 
 **First selection (2026-11-26).** Built the release wheel from `main`
 `eb2f67e8fb9a37c429909d6859dfc6d4682400bd` with `maturin build --release`
@@ -1338,7 +1340,7 @@ corner reduction of two prisms touching along one vertical edge passed
 five fresh sandbox runs and matched its pinned oracle. The full-program
 slice has fifteen `ok` oracle rows.
 
-| Current replay result | Stems |
+| Selection replay result | Stems |
 |---|---|
 | Builds and agrees | `461`, `487`, `899`, `923`, `925` |
 | Builds with measure discrepancies | `337` |
@@ -1369,13 +1371,31 @@ findings remain candidates for a separate slot. The script corpus baseline
 is 70 of 71 stages. The 11-27 Nightly histogram has zero parts blocked by
 kernel rows, and its [findings](BACKLOG.md#findings) include recurring
 split-side checker failures and a tangent-boss arrangement fault. The
-11-23 differential evidence gap holds the cursor at `45009073945`. One
-plan slot remains available after selecting
-[cad-recode-edge-vertex-contact](plans/cad-recode-edge-vertex-contact.md).
+11-23 differential evidence gap holds the cursor at `45009073945`.
+
+### Edge and vertex contact replay
+
+The reviewed candidate wheel at `42821c1878322e6e471c2266fcbef09d4424e2af`
+replays the fifteen programs on arris-gym `90051d8c`.
+
+| Candidate outcome | Stems |
+|---|---|
+| Builds and agrees with Open CASCADE | `167`, `461`, `487`, `565`, `899`, `923`, `925` |
+| Names a same-lump contact with `NonManifold` | `14`, `337`, `384`, `447`, `670`, `691`, `918`, `987` |
+
+The slice has zero internal errors, checker failures, timeouts or
+crashes. Every successful prefix and full program passes Full and
+analytic STEP read-back with healing off. The corner reduction yields
+two lumps that own distinct contact edges and vertices. The frozen
+oracle builds all fifteen. Fresh prefix oracles confirm that each
+refusal names a contact within a lump. The
+[fixture audit](../tests/fixtures/boolean/cad-recode-edge-vertex-contact/README.md#reviewed-candidate-replay)
+records the wheel, replay digests, and source incidence for each result.
+The 968-program C13 checkpoint remains ahead.
 
 [cad-recode-sketch-baseline]: https://github.com/arris-labs/arris-gym/blob/90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e/tests/fixtures/c2/cadrecode/arris-report.md
 
-**In**, by the idea's reductions, with row counts from the baseline wheel:
+**In**, by reduction, with row counts from the baseline wheel:
 
 - A circular post tangent to a box's cap fused `Ok` with the cap's loops
   intersecting (L5 at `full` and a refusal at read-back). It now passes
@@ -1386,9 +1406,9 @@ plan slot remains available after selecting
   and ADR-0088, the exact cut from the bottom retains the typed refusal
   for a contact within one lump. The left-edge replay covers all eleven
   of its rows with seven builds and four named same-lump refusals.
-- Result shells that touch along an edge or at a vertex (15): touching
-  lumps where ADR-0088 to ADR-0090 build them, a named refusal where
-  the contact stays within one lump.
+- Result shells that touch along an edge or at a vertex (15): seven
+  builds agree with Open CASCADE. Eight name contacts within one lump
+  (ADR-0088 through ADR-0090, ADR-0102 and ADR-0103).
 - A slanted prism fuses with a taller box at a profile vertex (ADR-0095).
   Two of the six baseline dangling-section programs now build, and the
   other four retain typed refusals.
