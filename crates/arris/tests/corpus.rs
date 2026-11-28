@@ -681,6 +681,9 @@ corpus_tests! {
     /// name rather than built.
     #[ignore = "Reason::BesideSingularity, a section passes the sphere's pole without running through it, nearer than the face's (u, v) resolves (docs/BACKLOG.md, polygons by span and chords in length)"]
     regression_ball_beside_pole_slice_cut => run "regression/ball-beside-pole-slice-cut";
+    /// The cylinder crossing turns into the wall on either side of its tangent rim pave.
+    #[ignore = "the fitted section tangents put both rays outside the trim at the rim pave, causing SplitFault::Turn on f1"]
+    regression_cad_recode_dangling_section_union_614 => run "regression/cad-recode-dangling-section-union-614";
     /// Two new arc-wall crossings lie near the ruling when the cap is just below it.
     #[ignore = "the near-cap crossing arrangement reports TangentContact"]
     regression_cad_recode_edge_vertex_contact_670_near_cap => run "regression/cad-recode-edge-vertex-contact-670-near-cap";
