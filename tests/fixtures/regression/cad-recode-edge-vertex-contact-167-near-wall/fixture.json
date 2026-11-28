@@ -41,5 +41,8 @@
     {"label": "upper", "point": [1.5, 1, 1.7], "expect": "in"},
     {"label": "cut-out", "point": [0.25, 1, 0.85], "expect": "out"}
   ],
-  "analytic": {"occt_odd_euler": "Open CASCADE treats both offsets as a shared contact at its confusion precision."}
+  "analytic": {
+    "occt_odd_euler": "Open CASCADE treats both offsets as a shared contact at its confusion precision.",
+    "occt_step_counts_differ": "For both offsets, the Open CASCADE STEP round trip gives each solid its own copy of the contact edge and endpoints, yielding 14 vertices and 21 edges instead of 12 and 20 in memory."
+  }
 }
