@@ -1802,9 +1802,11 @@ B2 and the per-shell volume use the flux of `P/3`, whose divergence is
 one. The volume and moments in `ops::measure::mass_properties` use
 the same integral with fields for each quantity. Area and surface properties
 integrate the surface area element over the same trimmed regions.
-The quadrature splits panels where a pcurve crosses a grid line. A line
-or NURBS pcurve with one exactly constant coordinate needs only the
-crossings in its other coordinate (ADR-0105).
+The quadrature splits panels at grid crossings and at samples that land
+on a grid line, including along a trim that follows the line. A line or
+NURBS pcurve contributes zero when its `v` is constant or its `u` is
+constant and equals the inner integral's origin. These pieces bypass
+quadrature (ADR-0105).
 
 `arris_check::lumps(&model, body) -> Result<Vec<Lump>, LumpError>` is
 B1's nesting as a value (ADR-0006): each outer shell of a solid with the

@@ -66,3 +66,34 @@ query's budget test also runs on a NURBS box.
 
 The [BenchCAD replay](../../tests/fixtures/loft/benchcad-loft-body-check.md)
 compares the three Full reports, measures and provenance to the baseline.
+
+## Amendment — retain panels on nonzero Green integrals
+
+Retirement review found that dropping panels along an exactly constant
+coordinate could under-resolve the boundary integrand. A bilinear NURBS
+with u-major weights `[1, 100, 1, 100]` maps the unit square onto itself
+by `P(u, v) = (u, 100v / (1 + 99v), 0)`. Its area is exactly one. A
+single panel gives 0.9746586252915901. Uniform weights also require
+resolution for nonlinear patches. The polynomial strip
+`P(u, v) = (u, v, 30(v − 1/2)²)` has area density
+`√(1 + (60(v − 1/2))²)`. Its two degree-based panels leave an area error
+of about `7.87e-7` against the closed form
+`√901 / 2 + asinh(30) / 60`.
+
+Retain the previous panels on every contributing piece, including the
+break at each crossing sample that lies on a grid line. Evaluate each
+crossing sample once. Skip only pieces whose Green term vanishes
+identically. If `v` is constant, `dv = 0`. If `u` equals the fixed
+inner origin `u₀` throughout the piece, the inner strip has width zero.
+Test line direction components and spline control point coordinates
+exactly. The rational basis is a partition of unity for any allowed
+weights. This supersedes the grid-crossing shortcut above.
+
+Public measurement tests build both pieces as sheets with exact
+isoparametric edges. The rational square passes Full and its area,
+centroid and inertia match the closed forms through face and body
+queries. The polynomial strip checks area through the body query.
+Open CASCADE 8.0.1.0 also validates both faces and measures their areas
+as 1.0000000000000004 and 15.076574723542477 with adaptive surface
+integration. Its square centroid is `(1/2, 1/2, 0)` and its centroidal
+tensor is `diag(1/12, 1/12, 1/6)` to rounding.

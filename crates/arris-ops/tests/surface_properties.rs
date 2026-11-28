@@ -11,8 +11,8 @@ use arris_debug::unmetered::{
     cut, face_surface_properties, mass_properties, revolve, split, surface_properties,
 };
 use arris_debug::{corpus, fixtures, oracle, prop, prop_shards, sample};
-use arris_geom::{Profile, ProfileLoop, ProfileSegment, SurfaceKind};
-use arris_math::{Axis, Frame, Matrix3, Point2, Point3, Vec3};
+use arris_geom::{NurbsSurface, Profile, ProfileLoop, ProfileSegment, Surface, SurfaceKind};
+use arris_math::{Axis, Frame, Interval, Matrix3, Point2, Point3, Vec3, real};
 use arris_ops::OpError;
 use arris_topo::{Body, Face, FaceId, Model};
 use core::f64::consts::TAU;
@@ -84,6 +84,79 @@ fn a_torus_is_the_closed_form() {
         "{}",
         p.inertia[(1, 1)]
     );
+}
+
+#[test]
+fn a_rationally_reparametrized_square_keeps_its_surface_properties() {
+    let mut m = Model::default();
+    // P(u, v) = (u, 100v / (1 + 99v), 0) maps the unit square onto
+    // itself. The area integral is exactly [100v / (1 + 99v)]₀¹,
+    // but its density is concentrated close to v = 0.
+    let surface = NurbsSurface::new(
+        [1, 1],
+        [vec![0.0, 0.0, 1.0, 1.0], vec![0.0, 0.0, 1.0, 1.0]],
+        vec![
+            Point3::new(0.0, 0.0, 0.0),
+            Point3::new(0.0, 1.0, 0.0),
+            Point3::new(1.0, 0.0, 0.0),
+            Point3::new(1.0, 1.0, 0.0),
+        ],
+        vec![1.0, 100.0, 1.0, 100.0],
+    )
+    .unwrap();
+    let body = sample::patch(
+        &mut m,
+        Surface::Nurbs(surface),
+        Interval::UNIT,
+        Interval::UNIT,
+    )
+    .unwrap();
+    let report = arris_check::check(&m, body, arris_check::Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    let face = m.faces(body).unwrap()[0];
+    for p in [
+        face_surface_properties(&m, face).unwrap(),
+        surface_properties(&m, body).unwrap(),
+    ] {
+        assert!(close(p.area, 1.0, 1e-10), "area: {}", p.area);
+        assert!((p.centroid - Point3::new(0.5, 0.5, 0.0)).norm() < 1e-10);
+        let want = Matrix3::from_diagonal(&Vec3::new(1.0 / 12.0, 1.0 / 12.0, 1.0 / 6.0));
+        assert!((p.inertia - want).norm() < 1e-10);
+    }
+}
+
+#[test]
+fn a_polynomial_patch_keeps_resolution_for_its_nonpolynomial_area_density() {
+    let mut m = Model::default();
+    let bend = 30.0;
+    let surface = NurbsSurface::new(
+        [1, 2],
+        [vec![0.0, 0.0, 1.0, 1.0], vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0]],
+        [0.0, 1.0]
+            .into_iter()
+            .flat_map(|u| {
+                [
+                    Point3::new(u, 0.0, bend / 4.0),
+                    Point3::new(u, 0.5, -bend / 4.0),
+                    Point3::new(u, 1.0, bend / 4.0),
+                ]
+            })
+            .collect(),
+        vec![1.0; 6],
+    )
+    .unwrap();
+    // P(u, v) = (u, v, bend (v - 1/2)²) is a width-one parabolic strip.
+    // Its area is ∫ sqrt(1 + (2 bend (v - 1/2))²) dv.
+    let body = sample::patch(
+        &mut m,
+        Surface::Nurbs(surface),
+        Interval::UNIT,
+        Interval::UNIT,
+    )
+    .unwrap();
+    let p = surface_properties(&m, body).unwrap();
+    let exact = (1.0 + bend * bend).sqrt() / 2.0 + real::asinh(bend) / (2.0 * bend);
+    assert!(close(p.area, exact, 1e-10), "{} vs {exact}", p.area);
 }
 
 /// Solid fixtures whose faces are planes, quadrics and tori: the area is

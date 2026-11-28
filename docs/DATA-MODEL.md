@@ -1337,8 +1337,11 @@ quadrics have at every arc's end, and which a grid of its smallest span
 anchored at zero put inside an interval, off by `1e-5` of a volume — and
 `Grid::NONE` (one interval, exact for a polynomial `f`) on a plane. On
 a NURBS the grid's `outer` breaks, its knots in `u` and `v`, also split
-each boundary piece where it crosses one, where the boundary integrand
-kinks for the same reason.
+boundary panels at crossings and at search samples exactly on a grid
+line. The sample breaks also preserve resolution for nonpolynomial
+densities along trims that follow a grid line. A line or NURBS piece
+with constant `v` gives `dv = 0`. A piece with constant `u = u₀` gives
+`G = 0`. Both contribute zero and bypass the quadrature (ADR-0105).
 
 `project_to_plane(curve, plane)` is the orthogonal projection onto a plane
 for a consumer's sketch (architecture §How a consumer's kernel facade maps on): a point-set projection

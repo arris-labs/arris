@@ -135,9 +135,9 @@ impl Breaks {
 
 /// Where [`region_integral`] splits its integrals over a region of a
 /// surface: the inner integral in `u` at `inner`, and each boundary piece
-/// where its `u` crosses `outer[0]` or its `v` crosses `outer[1]` — a
-/// NURBS surface's knots, across which the integrand's derivatives jump,
-/// so that the boundary integrand's kink there is an interval's end.
+/// where its `u` meets `outer[0]` or its `v` meets `outer[1]` at or
+/// between crossing samples — a NURBS surface's knots, across which the
+/// integrand's derivatives jump, so a kink is an interval's end.
 ///
 /// Guarantees: [`Grid::NONE`] splits nowhere, which is exact for an
 /// integrand polynomial in (u, v) of degree below `2 · GAUSS_ORDER`.
@@ -154,7 +154,7 @@ pub struct Grid {
     /// Where the inner integral is split in `u`.
     pub inner: Breaks,
     /// Where a boundary piece is split as its `u` (first) or `v` (second)
-    /// crosses a value.
+    /// meets a value at or between crossing samples.
     pub outer: [Breaks; 2],
 }
 
@@ -339,61 +339,41 @@ fn gauss_split(
 const CROSSING_SAMPLES: usize = 32;
 
 /// `breaks` of `piece` (ascending, strictly inside its range) with the
-/// parameters where its `u` crosses `outer[0]` or its `v` crosses
-/// `outer[1]` added, each found by bisection between two samples.
+/// parameters where its `u` meets `outer[0]` or its `v` meets
+/// `outer[1]`, at a sample or by bisection between two samples.
 fn crossings(piece: &Piece<'_>, breaks: Vec<f64>, outer: &[Breaks; 2]) -> Vec<f64> {
-    // A piece lying along a grid line does not cross it. This includes
-    // spline rails of isoparametric trims whose control points all have
-    // the same coordinate: the rational basis is a partition of unity.
-    let can_cross = [0, 1].map(|axis| {
-        outer[axis] != Breaks::NONE
-            && match piece.curve {
-                crate::Curve2::Line { direction, .. } => direction[axis] != 0.0,
-                crate::Curve2::Nurbs(spline) => {
-                    spline.control_points().first().is_some_and(|first| {
-                        spline
-                            .control_points()
-                            .iter()
-                            .any(|p| p[axis] != first[axis])
-                    })
-                }
-                crate::Curve2::Circle { .. } | crate::Curve2::Ellipse { .. } => true,
-            }
-    });
-    if can_cross == [false; 2] {
+    if outer.iter().all(|b| *b == Breaks::NONE) {
         return breaks;
     }
     let (lo, hi) = (piece.range.lo(), piece.range.hi());
     let mut knots = vec![lo];
     knots.extend(breaks.iter().copied());
     knots.push(hi);
+    let at = |t: f64| piece.curve.point(t);
     let mut samples = Vec::new();
     for w in knots.windows(2) {
         for i in 0..CROSSING_SAMPLES {
-            samples.push(w[0] + (w[1] - w[0]) * i as f64 / CROSSING_SAMPLES as f64);
+            let t = w[0] + (w[1] - w[0]) * i as f64 / CROSSING_SAMPLES as f64;
+            samples.push((t, at(t)));
         }
     }
-    samples.push(hi);
-    let at = |t: f64| piece.curve.point(t);
+    samples.push((hi, at(hi)));
     let mut out = breaks;
     // A sample exactly on a grid line: the windows on either side of it
-    // are open there and both miss it.
-    for &t in &samples {
-        let p = at(t);
-        if lo < t && t < hi && (0..2).any(|k| can_cross[k] && outer[k].hits(p[k])) {
+    // are open there and both miss it. Preserve these panel breaks even
+    // along a grid line, where a nonpolynomial density can need them.
+    for &(t, p) in &samples {
+        if lo < t && t < hi && (0..2).any(|k| outer[k].hits(p[k])) {
             out.push(t);
         }
     }
     for w in samples.windows(2) {
-        let (a, b) = (at(w[0]), at(w[1]));
+        let [(start, a), (end, b)] = [w[0], w[1]];
         for (k, grid) in outer.iter().enumerate() {
-            if !can_cross[k] {
-                continue;
-            }
             let (x, y) = (a[k].min(b[k]), a[k].max(b[k]));
             for value in grid.breaks_in(x, y) {
                 // The side of `value` the sample at `lo` is on, kept.
-                let (mut s, mut e) = (w[0], w[1]);
+                let (mut s, mut e) = (start, end);
                 let below = a[k] < value;
                 for _ in 0..64 {
                     let m = 0.5 * (s + e);
@@ -416,6 +396,24 @@ fn crossings(piece: &Piece<'_>, breaks: Vec<f64>, outer: &[Breaks; 2]) -> Vec<f6
     out.sort_by(f64::total_cmp);
     out.dedup();
     out
+}
+
+/// A coordinate that is exactly constant by construction. The positive
+/// rational basis is a partition of unity, so equal spline control
+/// coordinates give a constant coordinate even for nonuniform weights.
+fn constant_coordinate(curve: &crate::Curve2, axis: usize) -> Option<f64> {
+    match curve {
+        crate::Curve2::Line { origin, direction } => {
+            (direction[axis] == 0.0).then_some(origin[axis])
+        }
+        crate::Curve2::Nurbs(spline) => {
+            let (first, rest) = spline.control_points().split_first()?;
+            rest.iter()
+                .all(|p| p[axis] == first[axis])
+                .then_some(first[axis])
+        }
+        crate::Curve2::Circle { .. } | crate::Curve2::Ellipse { .. } => None,
+    }
 }
 
 /// Where a piece's parameter range is cut before quadrature: a conic at
@@ -450,8 +448,10 @@ fn breaks_of(piece: &Piece<'_>) -> Vec<f64> {
 /// defined over the region's bounding box in `u`. The inner integral is
 /// itself split at every break of `grid.inner` it crosses — the surface's
 /// own quarter turns or knots ([`surface_grid`]), and each piece where it
-/// crosses `grid.outer`, so an integrand's feature
-/// there is an interval's end and never its middle — at most
+/// meets `grid.outer` at or between crossing samples. A line or spline
+/// piece contributes exactly zero when its `v` is constant or its `u`
+/// is constant and equal to the inner integral's origin. The inner
+/// quadrature has at most
 /// [`MAX_INNER_INTERVALS`] intervals, beyond which it falls back to that
 /// many equal ones: [`Grid::NONE`] takes it in one, which is exact
 /// for an `f` polynomial in `u` of degree below `2 · GAUSS_ORDER`, and
@@ -510,6 +510,13 @@ pub fn region_integral(pieces: &[Piece<'_>], grid: &Grid, f: impl Fn(f64, f64) -
     };
     let mut total = 0.0;
     for piece in pieces {
+        // The Green term vanishes on a horizontal piece (dv = 0) or
+        // when the inner strip has zero width (u = u₀).
+        if constant_coordinate(piece.curve, 1).is_some()
+            || constant_coordinate(piece.curve, 0) == Some(u0)
+        {
+            continue;
+        }
         let breaks = crossings(piece, breaks_of(piece), &grid.outer);
         let along = gauss_split(piece.range.lo(), piece.range.hi(), &breaks, &table, |t| {
             let e = piece.curve.eval(t);
@@ -572,10 +579,10 @@ mod tests {
         assert!((got - 0.3125).abs() <= 1e-15, "{got}");
     }
 
-    /// A trim following one grid line still splits where it crosses the
-    /// transverse grid line, both as a line and as a spline rail.
+    /// A trim following one grid line keeps its sampled splits, including
+    /// a transverse crossing between samples, as a line or spline rail.
     #[test]
-    fn a_piece_along_a_grid_line_only_splits_at_transverse_crossings() {
+    fn a_piece_along_a_grid_line_keeps_its_panels_and_transverse_crossings() {
         let line = Curve2::along_v(1.0);
         let spline = Curve2::Nurbs(
             NurbsCurve2::new(
@@ -586,10 +593,13 @@ mod tests {
             )
             .unwrap(),
         );
-        let grid = [Breaks::at(vec![1.0]), Breaks::at(vec![0.25])];
+        let transverse = 0.234375;
+        let grid = [Breaks::at(vec![1.0]), Breaks::at(vec![transverse])];
         for curve in [&line, &spline] {
             let piece = Piece::along(curve, Interval::UNIT);
-            assert_eq!(crossings(&piece, breaks_of(&piece), &grid), vec![0.25]);
+            let breaks = crossings(&piece, breaks_of(&piece), &grid);
+            assert_eq!(breaks.len(), CROSSING_SAMPLES);
+            assert!(breaks.contains(&transverse));
         }
     }
 

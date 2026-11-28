@@ -121,6 +121,8 @@ Run the first loft of each pinned BenchCAD `code_gen` program at
   `cargo test -p arris-io --test body --test cancel`. If the optimized path
   is metered, exercise cancellation and work limits through the affected
   public read or query with the new path active. A stopped read rolls back.
+- Run `cargo test -p arris-ops --test surface_properties` with the rational
+  square and polynomial strip controls for active trims on grid lines.
 
 ## Docs to update on completion
 
@@ -142,8 +144,6 @@ Run the first loft of each pinned BenchCAD `code_gen` program at
 - Settled in Step 2. The first trim-cell cover and quadrature change
   still left the three-section gear over the deadline. Keep the cover
   local to S5, refine it further along the rails and reduce allocation
-  and copying within the existing Bernstein tracer. In measurement,
-  a trim that runs along a grid line does not cross it. The quadrature
-  keeps the same Gauss order and transverse breaks. The combined
-  release replay passed all three deadlines with the baseline reports
-  and body bytes (ADR-0105).
+  and copying within the existing Bernstein tracer. Retirement review
+  restored sampled grid-line panels on contributing boundary pieces and
+  made the quadrature bypass only the exactly zero Green terms (ADR-0105).
