@@ -122,18 +122,81 @@ both faces' `1e-7` tolerances. It still returns `SplitFault::Turn` on
 the cylinder wall. Open CASCADE builds one genus-0 shell with the same
 ordinary incidence and volume `321.294142`.
 
+## Deciding union replays
+
+The historical Arris wheel at `7e939363` (SHA-256
+`413e28cdae5785eb20267ade55caca673c6201ce53c0d129135ae90779247ef0`)
+reproduces the original dangling-section faults in `287`, `453` and
+`476` at the spans below. The wheel at `2c626718` (SHA-256
+`0dbbebb41f5088ddd1567333776bbc1b01c9f5cd048050dc9eecca715f3f8f92`)
+reproduces the two earlier faults in `236` and `370`. Both operands of
+each deciding union pass Full with zero unchecked pairs. The original
+and its deciding prefix return the same fault in each historical replay.
+The `236` and `370` prefixes build on `7e939363` under
+[ADR-0095](../../../../docs/adr/0095-planar-edge-images-read-the-two-trims.md).
+Both still build on the ADR-0104 wheel at `22c84bcc` (SHA-256
+`d3b29e9d6764fc1fbf74db3a252c8445ff36ee7829b412f0626609587156c0fa`).
+
+| Stem | Union and source span | Historical dangling face | Oracle prefix solid volumes in ascending order | Genus by solid |
+|---|---|---|---|---|
+| `236` | First, `3:2–276` | `f12` | 1592.787475, 2148.849375, 12572.865295 | 0, 0, 1 |
+| `287` | First, `3:2–328` | `f5` | 95751.228534 | 0 |
+| `370` | First, `3:2–534` | `f6` | 62734.114238 | 1 |
+| `453` | First, `4:2–276` | `f16` | 303960.346503 (adaptive) | 2 |
+| `476` | Third, `4:2–500` | `f12` | 82400, 95786.186014 | 1, 1 |
+
+All five prefixes pass native Full and Full on every analytic STEP root
+with healing off and zero unchecked pairs. Each root has one shell and
+matches its fresh oracle solid on genus, volume, area, centroid and
+bounds at the pinned fidelity tolerances. The recorded interior,
+boundary and exterior probes agree on the native body and distinguish
+the imported roots by per-solid membership. The `287` continuation
+adds a separate solid. Its full-program oracle digest differs from the
+prefix digest. The other four original programs reproduce their
+prefixes' normalized oracle STEP digests. Fresh full-program oracle
+measures and digests agree exactly with the five frozen rows.
+
+Each ordinary oracle edge has two opposed uses, including seams. The
+genus counts for the controls omit the planar `INTERNAL` line and its
+wire in each oracle. The `236` line runs from `(16, -9, -4)` to
+`(16, -6, -4)` in the largest solid. In `370` it runs from
+`(16, -45, 16)` to `(12, -45, 16)` on the wall where both planar trims
+recede to the same side.
+
+### Stem 453 integration
+
+The deciding prefix and the original both reproduce the pinned default
+measurements. On the same pre-export Open CASCADE boundary, the
+`BRepGProp` epsilon overloads give the adaptive rows below. The
+partition, genus-2 shell, probe membership and tight bounds agree for
+both tolerances. At `1e-11` the relative volume and area differences
+against Arris are `1.39e-12` and `1.01e-12`, and the centroid
+difference is `5.07e-13` of the box diagonal.
+
+| Integration | Volume | Area | Prefix fidelity verdict |
+|---|---:|---:|---|
+| Open CASCADE default | 303960.3505787896 | 38556.11060675511 | `unclassified` |
+| Open CASCADE adaptive, epsilon `1e-9` | 303960.3465033584 | 38556.110216019915 | `agree` |
+| Open CASCADE adaptive, epsilon `1e-11` | 303960.34650337097 | 38556.11021601991 | `agree` |
+| Arris | 303960.346503792 | 38556.11021598082 | — |
+
 ## Reproduce the audit
 
 Use the pinned environments and source span procedure in the
 [edge and vertex contact audit](../cad-recode-edge-vertex-contact/README.md#reproduce-the-audit).
-Capture the actual `base` and `new` bodies from the failing
-`_combined` frame. Dump both with `arris_debug::dump_text`, and
+For each historical union, capture the actual `base` and `new` bodies
+from the failing `_combined` frame in a fresh process. For `614`, dump
+both with `arris_debug::dump_text` and
 run `arris_ops::boolean::interferences` on that pair. Trace the
 angular order and clockwise predecessor at `f20`'s node for `v11`.
 For the oracle incidence, count orientations from the pre-export
 Open CASCADE face and wire traversal, including the `INTERNAL` use
-and both uses of any seam. Classify the recorded positions against
-the individual solid at tolerance `1e-7`. For the adaptive measures,
+and both uses of any seam. Derive each ordinary shell's Euler
+characteristic from vertices, edges, faces and wires as
+`V − E + 2F − W`. Classify the recorded positions against each solid at
+tolerance `1e-7`, in ascending volume order for the deciding union
+replays. Match the imported roots by the recorded membership vectors.
+For the adaptive measures,
 pass the same shape to the epsilon overloads of
 `BRepGProp.VolumeProperties_s` and `BRepGProp.SurfaceProperties_s`.
 

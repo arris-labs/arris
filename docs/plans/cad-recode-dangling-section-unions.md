@@ -64,7 +64,7 @@ is the execution tier.
   equivalent periodic chart when relevant. Check finite work and
   rollback with `Control`, verify provenance, and replay `614` and the
   existing `670` covered ruling and `167` bounded corner as controls.
-- [ ] Step 3 **[2]** — Pin deciding prefixes for `287`, `453` and `476`
+- [x] Step 3 **[2]** — Pin deciding prefixes for `287`, `453` and `476`
   against the `7e939363` fault and current oracle. Preserve the pinned
   `453` measurements and reproduce the adaptive comparison on the same
   pre-export shape using `BRepGProp` volume and surface properties with
