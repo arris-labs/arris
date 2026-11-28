@@ -1730,13 +1730,17 @@ by arithmetic rounding. The vertex's tolerance bounds the junction's
 location and the contact region's depth behind the inner circle's
 tangent line (ADR-0096).
 
-S5 first tests each pair's face boxes. For two small nonperiodic NURBS
-faces, it also tests a per-face hierarchy of boxes clipped to cells of
-the trim's (u, v) rectangle. Cells must be separated by more than twice
-the larger face tolerance before they can rule the pair out. Overlapping
-leaf boxes, periodic charts and missing bounds go through the ordinary
-tracer and its subdivision fallback. B1 and the boolean's inherited
-contact search use their original pair predicates (ADR-0105).
+S5 first tests each pair's face boxes. For two unit-weight NURBS
+faces of degree one or two in each direction over a single unit span,
+it also tests a per-face hierarchy of dyadic cells that reach the
+trim's (u, v) rectangle. Outward-rounded de Casteljau splits enclose
+the surface, and arithmetic allowances cover the rounded evaluator
+and projection distance. Cells must be separated by more than twice
+the larger face tolerance plus those allowances to rule the pair out.
+Overlapping leaf boxes, ineligible surfaces and missing bounds go
+through the ordinary trace and its subdivision fallback. B1 and the
+boolean's inherited contact search use their usual pair predicates
+(ADR-0105).
 
 `arris_check::domain::FaceDomain::of(&model, face_id, tolerance) ->
 Result<FaceDomain, NotFound>` is the one answer to "where is this (u, v)

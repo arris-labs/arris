@@ -15,32 +15,57 @@ along grid lines that the quadrature sampled as if they crossed them.
 
 ## Decision
 
-S5 may build a cover of a nonperiodic NURBS face with at most sixteen
-control points. Intersect the rectangle of `FaceDomain::uv_box` with
-the spline's domain on both axes. The trim rectangle includes the
-pcurves' chord deviation. The nonperiodic surface clamps evaluation at
-its domain ends, and an interior projection used by S5 lies in the
-rectangle. Split the rectangle eight times along `v` and once along
-`u`. Every leaf uses `Surface::bounds` on its own rectangle. This is
-the hull box of the clipped control net or of the active spans. Positive
-spline weights keep the surface in that hull. The inner nodes are unions
-of their children's boxes. The cover keeps boundary cells and cells
-across holes, so the leaf union contains the whole trimmed image.
+S5 may build a cover for a nonperiodic unit-weight Bézier surface of
+degree one or two in each direction, clamped on the unit square. The
+two-section BenchCAD lofts have degree `[2, 1]` side surfaces and the
+three-section loft has degree `[2, 2]` sides. S5 uses the existing
+face boxes first and then tests the cover when both faces have one.
+A missing box or cover and overlap at the stopping depth leave the
+pair to the ordinary trace and its post-refusal subdivision. B1 and
+the boolean's inherited contact search use their usual pair predicates.
+
+Split the unit square eight times along `v` and once along `u` using
+exact dyadic parameter endpoints. Keep every cell intersecting
+`FaceDomain::uv_box`, which includes the pcurves' chord deviation.
+An S5 witness on these surfaces projects to the unit domain and must
+wind inside the nonperiodic trim polygon to count. Retaining every
+intersecting closed cell also covers trim boundaries and holes.
+Split the control net by de Casteljau at each midpoint. Each new pole
+is a midpoint with both operations rounded out, so each interval
+contains its exact pole. The convex hull property then encloses the
+exact surface over each retained cell. Inner nodes take the union of
+their children's boxes.
+
+An S5 test uses the rounded projection point. A plain clipped control
+hull need not enclose it. Let `ε` be `f64::EPSILON` and `M` the maximum
+absolute input coordinate, with a floor of 1. Require finite coordinates
+and `M ≤ sqrt(f64::MAX)/8` for headroom in coordinate differences
+and their squared norm. On a unit-domain span the recurrence for
+each basis axis uses `x` and the rounded complement `1−x`.
+Their rounded sum is exactly 1. The exact complement is rounded by
+at most `ε/4` in absolute value. In degree at most two, the resulting
+Bernstein coefficients are in `[0, 1]` and each differs from the exact
+coefficient by at most `2ε`. For a row with entries bounded by `B ≥ 1`,
+the error from at most three such coefficients, three products and
+three partial sums is bounded by `16εB`. The first tensor pass then
+has magnitude at most `2B`, so the error after the second pass is at
+most `48εB`, including propagation of the first pass through the exact
+basis. Apply this with `B = M` to each numerator and `B = 1` to the
+denominator, whose exact value is 1. The final division puts the
+coordinate error below `256εM`, including underflow in the bounded sums.
+Expand each leaf outward by that amount.
 
 For a pair, let `t` be the larger face tolerance. Both S5 section tests
-require the candidate point to project inside both trims within `t`
-of each surface. The projections can then be at most `2t` apart.
-Compare boxes with one grown outward by `2t` on every axis. If all
-leaf pairs are disjoint after that expansion, no such projection pair
-exists. The shared edge and vertex tolerances can admit a meeting and
-do not create one. For a coincident pair the interiors cannot overlap
-when these bounds are disjoint.
-
-Use the existing face boxes first. Missing bounds, periodic charts,
-invalid ranges and overlapping cells at the stopping depth use the
-ordinary trace and the existing post-refusal subdivision. Shared edges,
-shared vertices and tangent contacts can keep boxes overlapping. The
-cover has no special verdict for these cases. Only S5 uses the cover.
+require the candidate to project inside both trims with measured distance
+at most `t` to each projection. Tolerances below `sqrt(f64::MIN_POSITIVE)`
+use the ordinary path so a component of magnitude greater than `t`
+has a normal square. For the remaining tolerances, rounded subtraction,
+squaring and square root imply a per-coordinate gap of at most
+`t(1 + 8ε)` to each projection. The norm sums nonnegative terms and
+is at least the square root of each rounded square. Grow one cell
+outward by twice that bound on every axis. If all leaf pairs are
+disjoint after expansion, the pair cannot supply an S5 witness.
+Shared edge and vertex tolerances can excuse a meeting during tracing.
 
 Keep the section solver's coefficient order, split values and work
 meter. Reuse scratch space across the fibres of a tensor Bernstein
@@ -56,13 +81,21 @@ Gauss order still set its quadrature panels.
 
 ## Evidence
 
-The tests compare S5 with and without covers for overlapping whole-face
-boxes, unequal tolerances, gaps on both sides of the pair tolerance,
-shared boundaries and a cross-through. The folded-loft, tangent-pair,
-periodic-chart and loose B1 wall controls exercise the existing
-predicates. The quadrature test keeps a transverse crossing exactly on
-one of the search samples for both a line and a NURBS trim. The mass
-query's budget test also runs on a NURBS box.
+A translated constant-height polynomial patch checks the exact height
+from partition of unity and the rounded evaluator against each leaf.
+The review's rational bicubic had a constant exact height of
+`100000000000.3`. At one sample, its plain clipped box missed the
+rounded height by four ulps, exceeding the original separation margin
+at the default tolerance. Rational patches use the ordinary path.
+
+The pair tests compare S5 with and without covers for overlapping
+whole-face boxes, unequal tolerances, gaps on both sides of the
+two-tolerance cutoff, shared edge and vertex ids and a cross-through.
+A periodic spline crossed in two equivalent charts exercises the
+ordinary tracer in both charts. The folded loft, tangent pair and
+loose B1 wall also retain their controls. The quadrature test keeps a
+transverse crossing exactly on one of the search samples for both a line
+and a NURBS trim. The mass query's budget test also runs on a NURBS box.
 
 The [BenchCAD replay](../../tests/fixtures/loft/benchcad-loft-body-check.md)
 compares the three Full reports, measures and provenance to the baseline.

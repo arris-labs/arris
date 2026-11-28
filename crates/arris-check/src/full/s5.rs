@@ -1,18 +1,61 @@
-//! Reusable covers of compact nonperiodic NURBS faces for the S5 shell sweep.
+//! Reusable covers of compact polynomial NURBS faces for the S5 shell sweep.
 
 use arris_geom::Surface;
-use arris_math::{Aabb, Interval, real};
+use arris_math::roots::POLYNOMIAL_ROUNDING;
+use arris_math::{Aabb, Interval, RELATIVE_ROUNDING, real};
 
 use crate::domain::FaceDomain;
-
-/// Bound the cost of clipping a cover. Broad or periodic spline nets
-/// still go through the original face-pair box and trace.
-const MAX_CONTROL_POINTS: usize = 16;
 
 /// Depth of a cover, split first along v and then along u. For a loft v
 /// follows the rails, so it is the direction in which a narrow side can
 /// travel far from its trim's box at another station.
 const SPLITS_PER_AXIS: [usize; 2] = [1, 8];
+
+/// A cover uses unit-domain Bézier patches of degree at most two in
+/// each direction, so at most nine control points.
+type Net = [Aabb; 9];
+
+/// Outward interval arithmetic for the convex combinations in a
+/// de Casteljau split at 1/2. The poles have ample overflow headroom.
+fn midpoint(a: Aabb, b: Aabb) -> Aabb {
+    let low = |x, y| real::next_down(0.5 * real::next_down(x + y));
+    Aabb {
+        min: core::array::from_fn(|k| low(a.min[k], b.min[k])),
+        max: core::array::from_fn(|k| -low(-a.max[k], -b.max[k])),
+    }
+}
+
+fn split(net: Net, counts: [usize; 2], axis: usize) -> [Net; 2] {
+    let [n, m] = counts;
+    let (lines, stride, step) = if axis == 0 { (m, 1, m) } else { (n, m, 1) };
+    let (mut left, mut right) = (net, net);
+    for line in 0..lines {
+        let a = line * stride;
+        let b = a + step;
+        let ab = midpoint(net[a], net[b]);
+        if counts[axis] == 2 {
+            left[b] = ab;
+            right[a] = ab;
+        } else {
+            let c = b + step;
+            let bc = midpoint(net[b], net[c]);
+            let mid = midpoint(ab, bc);
+            left[b] = ab;
+            left[c] = mid;
+            right[a] = mid;
+            right[b] = bc;
+        }
+    }
+    [left, right]
+}
+
+fn grown(bounds: Aabb, margin: f64) -> Aabb {
+    let lower = |x: f64| real::next_down((x - margin).max(-f64::MAX));
+    Aabb {
+        min: bounds.min.map(lower),
+        max: bounds.max.map(|x| -lower(-x)),
+    }
+}
 
 struct Cell {
     bounds: Aabb,
@@ -20,42 +63,49 @@ struct Cell {
 }
 
 impl Cell {
-    fn new(surface: &Surface, uv: [Interval; 2], depth: usize) -> Option<Self> {
-        if depth == 0 {
-            let bounds = surface.bounds(uv)?;
-            if !bounds.min.into_iter().chain(bounds.max).all(f64::is_finite) {
+    fn new(
+        net: Net,
+        counts: [usize; 2],
+        uv: [Interval; 2],
+        trim: [Interval; 2],
+        depth: usize,
+        allowance: f64,
+    ) -> Option<Self> {
+        for (cell, range) in uv.into_iter().zip(trim) {
+            if !cell.overlaps(&range) {
                 return None;
             }
+        }
+        if depth == 0 {
+            let [n, m] = counts;
+            let hull = net.into_iter().take(n * m).reduce(Aabb::union)?;
             return Some(Self {
-                bounds,
+                bounds: grown(hull, allowance),
                 halves: None,
             });
         }
+
         let axis = usize::from(depth > SPLITS_PER_AXIS[0]);
         let range = uv[axis];
-        let mid = range.lerp(0.5);
-        if !(range.lo() < mid && mid < range.hi()) {
-            return None;
-        }
-        let child = |lo, hi| {
+        let mid = range.midpoint();
+        let [a, b] = split(net, counts, axis);
+        let child = |net, lo, hi| {
             let mut uv = uv;
             uv[axis] = Interval::new(lo, hi).ok()?;
-            Self::new(surface, uv, depth - 1)
+            Self::new(net, counts, uv, trim, depth - 1, allowance)
         };
-        let [a, b] = [child(range.lo(), mid)?, child(mid, range.hi())?];
-        Some(Self {
-            bounds: a.bounds.union(b.bounds),
-            halves: Some(Box::new([a, b])),
-        })
+        match [child(a, range.lo(), mid), child(b, mid, range.hi())] {
+            [Some(a), Some(b)] => Some(Self {
+                bounds: a.bounds.union(b.bounds),
+                halves: Some(Box::new([a, b])),
+            }),
+            [Some(cell), None] | [None, Some(cell)] => Some(cell),
+            [None, None] => None,
+        }
     }
 
     fn apart(&self, other: &Self, margin: f64) -> bool {
-        let lower = |x: f64| real::next_down((x - margin).max(-f64::MAX));
-        let grown = Aabb {
-            min: self.bounds.min.map(lower),
-            max: self.bounds.max.map(|x| -lower(-x)),
-        };
-        if !grown.intersects(&other.bounds) {
+        if !grown(self.bounds, margin).intersects(&other.bounds) {
             return true;
         }
         match (&self.halves, &other.halves) {
@@ -73,36 +123,84 @@ pub(super) struct Cover {
 }
 
 impl Cover {
-    /// The trim rectangle, intersected with the nonperiodic surface domain,
-    /// contains every parameter of the trimmed face. Every cell in that
-    /// rectangle gets its own control-hull box. A missing bound keeps the
-    /// whole cover from deciding any pair.
+    /// A unit-weight, clamped single-span patch of degree at most two in
+    /// each direction admits certified de Casteljau half splits. Keep the
+    /// cells that reach the nonperiodic trim rectangle. Expand their
+    /// control hulls to cover the result of the floating-point evaluator.
     pub(super) fn new(domain: &FaceDomain<'_>, tolerance: f64) -> Option<Self> {
+        // Below this floor a distance of order tolerance could be lost
+        // when the projection squares it.
+        if !tolerance.is_finite() || tolerance < f64::MIN_POSITIVE.sqrt() {
+            return None;
+        }
         let surface = domain.surface();
         let Surface::Nurbs(spline) = surface else {
             return None;
         };
+        let counts = spline.counts();
         if surface.period().iter().any(Option::is_some)
-            || spline.control_points().len() > MAX_CONTROL_POINTS
-            || !tolerance.is_finite()
-            || tolerance <= 0.0
+            || spline.weights().iter().any(|&w| w != 1.0)
+            || spline
+                .degree()
+                .into_iter()
+                .zip(spline.knots())
+                .any(|(degree, knots)| {
+                    let n = degree + 1;
+                    degree > 2
+                        || knots.len() != 2 * n
+                        || knots[..n].iter().any(|&x| x != 0.0)
+                        || knots[n..].iter().any(|&x| x != 1.0)
+                })
         {
             return None;
         }
-        let [u, v] = domain.uv_box()?;
-        let [du, dv] = spline.domain();
-        let trim = [u.intersection(&du)?, v.intersection(&dv)?];
-        let root = Cell::new(surface, trim, SPLITS_PER_AXIS.iter().sum())?;
+
+        let points = spline.control_points();
+        let scale = points
+            .iter()
+            .flat_map(|p| p.coords.iter())
+            .try_fold(1.0_f64, |scale, x| {
+                x.is_finite().then(|| scale.max(x.abs()))
+            })?;
+        // Keep differences of covered points and their squared norms finite.
+        if scale > f64::MAX.sqrt() / 8.0 {
+            return None;
+        }
+        let mut net = [Aabb {
+            min: [0.0; 3],
+            max: [0.0; 3],
+        }; 9];
+        for (slot, point) in net.iter_mut().zip(points) {
+            let xyz = [point.x, point.y, point.z];
+            *slot = Aabb { min: xyz, max: xyz };
+        }
+
+        // ADR-0105 bounds each coordinate's absolute evaluation error by
+        // 256 epsilon times the largest input magnitude (at least one).
+        let allowance = POLYNOMIAL_ROUNDING * scale;
+        let trim = domain.uv_box()?;
+        if trim.iter().any(|range| !range.is_bounded()) {
+            return None;
+        }
+        let root = Cell::new(
+            net,
+            counts,
+            [Interval::UNIT; 2],
+            trim,
+            SPLITS_PER_AXIS.iter().sum(),
+            allowance,
+        )?;
         Some(Self { root, tolerance })
     }
 
     /// A point admitted by S5 is within the larger face tolerance of both
-    /// surfaces, so the two projections can be at most twice that distance
-    /// apart. Grow one cell by that entire margin with outward rounding.
-    /// Shared edge and vertex tolerances only excuse meetings downstream.
+    /// projections. Grow one cell by twice that distance, with allowance
+    /// for rounding of the distance computation and outward rounding of
+    /// the box. Shared topology can excuse a meeting during tracing.
     pub(super) fn apart(&self, other: &Self) -> bool {
-        let margin = 2.0 * self.tolerance.max(other.tolerance);
-        margin.is_finite() && self.root.apart(&other.root, margin)
+        let tolerance = self.tolerance.max(other.tolerance);
+        let margin = (2.0 * (1.0 + RELATIVE_ROUNDING)) * tolerance;
+        margin.is_finite() && self.root.apart(&other.root, -real::next_down(-margin))
     }
 }
 
@@ -110,18 +208,32 @@ impl Cover {
 mod tests {
     use arris_debug::sample;
     use arris_geom::NurbsSurface;
-    use arris_math::{Point3, Vec3};
-    use arris_topo::entity::{Body as BodyEntity, BodyKind, Face, Shell};
-    use arris_topo::{Body, FaceId, Model, Shell as ShellUse};
+    use arris_math::{Frame, Point3, Vec3};
+    use arris_topo::entity::{Body as BodyEntity, BodyKind, Coedge, Edge, Face, Loop, Shell};
+    use arris_topo::{Body, FaceId, Model, Shell as ShellUse, VertexId};
 
     use super::*;
     use crate::Report;
     use crate::check::Checker;
 
+    fn bezier(degree: [usize; 2], points: Vec<Point3>, weights: Vec<f64>) -> Surface {
+        let knots = degree.map(|d| {
+            [0.0, 1.0]
+                .into_iter()
+                .flat_map(|k| core::iter::repeat_n(k, d + 1))
+                .collect()
+        });
+        Surface::Nurbs(NurbsSurface::new(degree, knots, points, weights).unwrap())
+    }
+
+    fn sample_face(model: &mut Model, surface: Surface, uv: [Interval; 2]) -> FaceId {
+        let body = sample::patch(model, surface, uv[0], uv[1]).unwrap();
+        model.faces(body).unwrap()[0].id
+    }
+
     fn patch(model: &mut Model, shift: Vec3, slope: f64, tolerance: f64) -> FaceId {
-        let surface = NurbsSurface::new(
+        let surface = bezier(
             [1, 1],
-            [vec![0.0, 0.0, 1.0, 1.0], vec![0.0, 0.0, 1.0, 1.0]],
             [
                 Point3::new(0.0, 0.0, 0.0),
                 Point3::new(1.0, 0.0, slope),
@@ -131,16 +243,9 @@ mod tests {
             .map(|p| p + shift)
             .to_vec(),
             vec![1.0; 4],
-        )
-        .unwrap();
-        let patch = sample::patch(
-            model,
-            Surface::Nurbs(surface),
-            Interval::UNIT,
-            Interval::UNIT,
-        )
-        .unwrap();
-        let face = model.face(model.faces(patch).unwrap()[0].id).unwrap();
+        );
+        let face = sample_face(model, surface, [Interval::UNIT; 2]);
+        let face = model.face(face).unwrap();
         let copy = Face::new(face.surface(), face.loops().to_vec(), tolerance);
         model.raw().add_face(copy)
     }
@@ -160,32 +265,93 @@ mod tests {
         )))
     }
 
-    #[test]
-    fn s5_cover_defers_when_a_cell_cannot_be_split() {
-        let surface = Surface::Plane {
-            frame: arris_math::Frame::world(),
-        };
-        let cell = Interval::new(real::next_down(1.0), 1.0).unwrap();
-        assert!(Cell::new(&surface, [cell, Interval::UNIT], 1).is_none());
+    fn compared_reports(mut original: Checker<'_>, model: &Model, body: Body) -> Report {
+        original.s5_pairs_with_covers(&Default::default());
+        let mut optimized = Checker::new(model, body).unwrap();
+        optimized.discretise_faces();
+        optimized.s5_face_pairs();
+        let original = report(original);
+        assert_eq!(original, report(optimized));
+        original
     }
 
-    /// The whole face boxes overlap. Cells separate the wide gap but
-    /// keep both near gaps (on opposite sides of the pair tolerance),
-    /// the shared geometric boundary and the cross-through for tracing.
+    #[test]
+    fn s5_cover_encloses_the_rounded_evaluation_of_a_translated_plane() {
+        // Partition of unity gives this exact z over the entire rectangle.
+        // The rounded tensor sum and division can move an evaluated point.
+        let z = 100_000_000_000.3;
+        let points = (0..3)
+            .flat_map(|i| (0..3).map(move |j| Point3::new(i as f64 / 2.0, j as f64 / 2.0, z)))
+            .collect();
+        let surface = bezier([2, 2], points, vec![1.0; 9]);
+        let mut model = Model::default();
+        let face = sample_face(&mut model, surface.clone(), [Interval::UNIT; 2]);
+        let tolerance = model.precision().default_tolerance;
+        let domain = FaceDomain::of(&model, face, tolerance).unwrap();
+        let cover = Cover::new(&domain, tolerance).unwrap();
+
+        let mut differs = false;
+        for v_cell in 0..256 {
+            for u_cell in 0..2 {
+                let mut leaf = &cover.root;
+                for bit in (0..8).rev() {
+                    leaf = &leaf.halves.as_ref().unwrap()[(v_cell >> bit) & 1];
+                }
+                leaf = &leaf.halves.as_ref().unwrap()[u_cell];
+                assert!(leaf.bounds.min[2] <= z && z <= leaf.bounds.max[2]);
+                for (du, dv) in [(0.0, 0.0), (0.25, 0.75), (0.625, 0.375), (1.0, 1.0)] {
+                    let u = (u_cell as f64 + du) / 2.0;
+                    let v = (v_cell as f64 + dv) / 256.0;
+                    let p = surface.point(u, v);
+                    differs |= p.z != z;
+                    for (axis, x) in p.coords.iter().enumerate() {
+                        assert!(leaf.bounds.min[axis] <= *x && *x <= leaf.bounds.max[axis]);
+                    }
+                }
+            }
+        }
+        assert!(differs);
+    }
+
+    #[test]
+    fn s5_cover_defers_for_rational_weights() {
+        let mut model = Model::default();
+        let face = sample_face(
+            &mut model,
+            bezier(
+                [1, 1],
+                [
+                    Point3::origin(),
+                    Point3::new(1.0, 0.0, 0.0),
+                    Point3::new(0.0, 1.0, 0.0),
+                    Point3::new(1.0, 1.0, 0.0),
+                ]
+                .to_vec(),
+                vec![1.0, 2.0, 1.0, 1.0],
+            ),
+            [Interval::UNIT; 2],
+        );
+        let tolerance = model.precision().default_tolerance;
+        let domain = FaceDomain::of(&model, face, tolerance).unwrap();
+        assert!(Cover::new(&domain, tolerance).is_none());
+    }
+
+    /// A shallow slope gives overlapping whole-face boxes on both sides
+    /// of the cover's two-tolerance cutoff, even with 256 bins across v.
     #[test]
     fn s5_covers_preserve_reports_with_unequal_face_tolerances() {
         let tolerance = Model::default().precision().default_tolerance;
-        for (shift, slope, pruned) in [
-            (Vec3::new(0.0, 0.0, 0.25), 1.0, true),
-            (Vec3::new(0.0, 0.0, 3.0 * tolerance), 1.0, false),
-            (Vec3::new(0.0, 0.0, tolerance / 2.0), 1.0, false),
-            (Vec3::new(1.0, 0.0, 1.0), 1.0, false),
-            (Vec3::new(1.0, 1.0, 1.0), 1.0, false),
-            (Vec3::new(0.0, 0.0, -0.4), 2.0, false),
+        let shallow = 4.0 * tolerance;
+        for (height, a_slope, b_slope, pruned) in [
+            (0.25, 1.0, 1.0, true),
+            (tolerance / 2.0, shallow, shallow, false),
+            (1.875 * tolerance, shallow, shallow, false),
+            (2.125 * tolerance, shallow, shallow, true),
+            (-0.4, 1.0, 2.0, false),
         ] {
             let mut model = Model::default();
-            let a = patch(&mut model, Vec3::zeros(), 1.0, tolerance / 2.0);
-            let b = patch(&mut model, shift, slope, tolerance);
+            let a = patch(&mut model, Vec3::zeros(), a_slope, tolerance / 2.0);
+            let b = patch(&mut model, Vec3::new(0.0, 0.0, height), b_slope, tolerance);
             let body = shell_of(&mut model, [a, b]);
             let mut original = Checker::new(&model, body).unwrap();
             original.discretise_faces();
@@ -193,56 +359,153 @@ mod tests {
             assert!(da.bounds().unwrap().intersects(&db.bounds().unwrap()));
             let ca = Cover::new(da, tolerance / 2.0).unwrap();
             let cb = Cover::new(db, tolerance).unwrap();
-            assert_eq!(ca.apart(&cb), pruned, "shift {shift:?}, slope {slope}");
-            assert_eq!(cb.apart(&ca), pruned, "shift {shift:?}, slope {slope}");
-            original.s5_pairs_with_covers(&Default::default());
-            if slope == 2.0 {
+            assert_eq!(ca.apart(&cb), pruned, "height {height}, slope {b_slope}");
+            assert_eq!(cb.apart(&ca), pruned, "height {height}, slope {b_slope}");
+            let report = compared_reports(original, &model, body);
+            if b_slope == 2.0 {
                 assert!(
-                    original
-                        .violations
+                    report
+                        .violations()
                         .iter()
                         .any(|v| matches!(v, crate::Violation::FacesIntersect { .. }))
                 );
             }
+        }
+    }
 
-            let mut optimized = Checker::new(&model, body).unwrap();
-            optimized.discretise_faces();
-            optimized.s5_face_pairs();
+    fn attach(
+        model: &mut Model,
+        face: FaceId,
+        shared_edge: Option<arris_topo::EdgeId>,
+        shared_vertices: &[(VertexId, VertexId)],
+    ) -> FaceId {
+        let face = model.face(face).unwrap().clone();
+        let vertex = |id| {
+            shared_vertices
+                .iter()
+                .find_map(|&(from, to)| (id == from).then_some(to))
+                .unwrap_or(id)
+        };
+        let coedges = face.loops()[0]
+            .coedges()
+            .iter()
+            .enumerate()
+            .map(|(i, c)| {
+                let id = if i == 0
+                    && let Some(edge) = shared_edge
+                {
+                    edge
+                } else {
+                    let edge = *model.edge(c.edge()).unwrap();
+                    model.raw().add_edge(Edge::new(
+                        edge.geometry(),
+                        vertex(edge.start()),
+                        vertex(edge.end()),
+                        edge.tolerance(),
+                    ))
+                };
+                Coedge::new(id, c.orientation(), c.pcurve())
+            })
+            .collect();
+        model.raw().add_face(Face::new(
+            face.surface(),
+            vec![Loop::new(coedges)],
+            face.tolerance(),
+        ))
+    }
+
+    #[test]
+    fn s5_covers_leave_shared_nurbs_edges_and_vertices_to_the_tracer() {
+        for with_edge in [true, false] {
+            let mut model = Model::default();
+            let tolerance = model.precision().default_tolerance;
+            let a = patch(&mut model, Vec3::zeros(), 1.0, tolerance);
+            let shift = Vec3::new(1.0, if with_edge { 0.0 } else { 1.0 }, 1.0);
+            let b = patch(&mut model, shift, 1.0, tolerance);
+            // The last v boundary of a is the first v boundary of b,
+            // or meets it at its far endpoint when b is shifted along u.
+            let a_edge_id = model.face(a).unwrap().loops()[0].coedges()[2].edge();
+            let b_edge_id = model.face(b).unwrap().loops()[0].coedges()[0].edge();
+            let a_edge = *model.edge(a_edge_id).unwrap();
+            let b_edge = *model.edge(b_edge_id).unwrap();
+            let b = if with_edge {
+                attach(
+                    &mut model,
+                    b,
+                    Some(a_edge_id),
+                    &[
+                        (b_edge.start(), a_edge.start()),
+                        (b_edge.end(), a_edge.end()),
+                    ],
+                )
+            } else {
+                attach(&mut model, b, None, &[(b_edge.start(), a_edge.end())])
+            };
+            let body = shell_of(&mut model, [a, b]);
+            let mut original = Checker::new(&model, body).unwrap();
+            original.discretise_faces();
+            assert_eq!(original.shared_edges(a, b).len(), usize::from(with_edge));
             assert_eq!(
-                report(original),
-                report(optimized),
-                "shift {shift:?}, slope {slope}"
+                original.shared_vertices(a, b).len(),
+                1 + usize::from(with_edge)
             );
+            let ca = Cover::new(&original.domains[&a], tolerance).unwrap();
+            let cb = Cover::new(&original.domains[&b], tolerance).unwrap();
+            assert!(!ca.apart(&cb));
+            assert!(!cb.apart(&ca));
+            let report = compared_reports(original, &model, body);
+            assert!(report.violations().is_empty(), "{report}");
         }
     }
 
     #[test]
-    fn s5_cover_leaves_equivalent_periodic_charts_to_the_tracer() {
+    fn s5_cover_leaves_equivalent_periodic_nurbs_charts_to_the_tracer() {
         let mut model = Model::default();
-        let cylinder = Surface::Cylinder {
-            frame: arris_math::Frame::world(),
-            radius: 2.0,
-        };
-        let period = cylinder.period()[0].unwrap();
-        let faces = [0.0, period].map(|shift| {
-            let u = Interval::new(0.2 + shift, 0.8 + shift).unwrap();
-            let body = sample::patch(&mut model, cylinder.clone(), u, Interval::UNIT).unwrap();
-            model.faces(body).unwrap()[0].id
-        });
-        let body = shell_of(&mut model, faces);
-        let mut original = Checker::new(&model, body).unwrap();
-        original.discretise_faces();
-        original.s5_pairs_with_covers(&Default::default());
-        assert!(
-            original
-                .violations
-                .iter()
-                .any(|v| matches!(v, crate::Violation::FacesIntersect { .. }))
-        );
-
-        let mut optimized = Checker::new(&model, body).unwrap();
-        optimized.discretise_faces();
-        optimized.s5_face_pairs();
-        assert_eq!(report(original), report(optimized));
+        let tolerance = model.precision().default_tolerance;
+        let first = Point3::origin();
+        let net = [
+            first,
+            Point3::new(1.0, 0.0, 0.0),
+            Point3::new(0.0, 0.0, 1.0),
+            first,
+        ]
+        .into_iter()
+        .flat_map(|p| [p, p + Vec3::y()])
+        .collect();
+        let nurbs = NurbsSurface::new(
+            [1, 1],
+            [(0..6).map(f64::from).collect(), vec![0.0, 0.0, 1.0, 1.0]],
+            net,
+            vec![1.0; 8],
+        )
+        .unwrap();
+        let period = nurbs.period()[0].unwrap();
+        let surface = model.add_surface(Surface::Nurbs(nurbs));
+        let crossing = patch(&mut model, Vec3::new(0.0, 0.0, -0.5), 1.0, tolerance);
+        for shift in [0.0, period] {
+            // The span [1, 2] of the spline is P(u, v) = (u-1, v, 0).
+            // Its four straight trim edges also suit this periodic chart.
+            let range = Interval::new(1.25 + shift, 1.75 + shift).unwrap();
+            let plane = Surface::Plane {
+                frame: Frame::world().with_origin(Point3::new(-1.0 - shift, 0.0, 0.0)),
+            };
+            let flat = sample_face(&mut model, plane, [range, Interval::UNIT]);
+            let face = model.face(flat).unwrap();
+            let copy = Face::new(surface, face.loops().to_vec(), tolerance);
+            let flat = model.raw().add_face(copy);
+            let body = shell_of(&mut model, [flat, crossing]);
+            let mut original = Checker::new(&model, body).unwrap();
+            original.discretise_faces();
+            assert!(Cover::new(&original.domains[&flat], tolerance).is_none());
+            assert!(Cover::new(&original.domains[&crossing], tolerance).is_some());
+            let report = compared_reports(original, &model, body);
+            assert!(
+                report
+                    .violations()
+                    .iter()
+                    .any(|v| matches!(v, crate::Violation::FacesIntersect { .. })),
+                "{report}"
+            );
+        }
     }
 }
