@@ -515,6 +515,17 @@ def _profile(step: dict, params: dict[str, float]) -> TopoDS_Shape:
     return fix.Face()
 
 
+def _drawn_polygon(step: dict, params: dict[str, float]) -> list[gp_Pnt]:
+    plane = _Plane(step["plane"], params)
+    loop = step["outer"]
+    segments = loop.get("segments", [])
+    if step.get("holes") or not segments or any("line_to" not in seg for seg in segments):
+        raise OracleError("loft: drawn_polygon only supports straight outer loops")
+    points = [vector(loop["start"], params, 2)]
+    points.extend(vector(seg["line_to"], params, 2) for seg in segments[:-1])
+    return [plane.to3d(p) for p in points]
+
+
 def _polyhedron(step: dict, params: dict[str, float]) -> TopoDS_Shape:
     points = [vector(p, params) for p in step["points"]]
     faces = step["faces"]
@@ -630,6 +641,7 @@ def build(
             raise OracleError(f"step refers to {name!r}, which is not built yet")
         return shapes[name]
 
+    profiles: dict[str, dict] = {}
     for i, step in enumerate(expand_patterns(fixture.get("steps", []))):
         name = step.get("name")
         op = step.get("op")
@@ -645,8 +657,22 @@ def build(
                 shapes[f"{name}.positive"] = sides["positive"]
                 shapes[f"{name}.negative"] = sides["negative"]
                 shapes[f"{name}.half_space"] = sides[f"{side}_box"]
+            elif op == "loft" and step.get("oracle") == "drawn_polygon":
+                names = step["sections"]
+                if (
+                    step.get("closed")
+                    or step["kind"] != "smooth"
+                    or not isinstance(names, list)
+                    or len(names) not in (2, 3)
+                ):
+                    raise OracleError("loft: drawn_polygon needs an open smooth loft of two or three profiles")
+                caps = [ref(n) for n in names]
+                rings = [_drawn_polygon(profiles[n], params) for n in names]
+                shapes[name] = loft.drawn_polygon(rings, [caps[0], caps[-1]])
             else:
                 shapes[name] = _build_step(step, op, params, ref, probe, base, dropped)
+                if op == "profile":
+                    profiles[name] = step
         except KeyError as e:
             raise OracleError(f"step {name!r} ({op}): missing field {e}") from e
         except OracleError as e:

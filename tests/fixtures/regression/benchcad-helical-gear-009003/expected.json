@@ -1,0 +1,80 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "ddefa2c23204bdf0b1f056b14ed94a9e28efa01d38acbe682116dc6a3099dac1",
+  "results": {
+    "default": {
+      "area": 2832.7914357495333,
+      "centroid": [
+        -4.131929080634786e-16,
+        -9.970011765645413,
+        4.076983215200813e-16
+      ],
+      "counts": {
+        "edges": 588,
+        "faces": 198,
+        "loops": 198,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 392
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          396485.2273740473,
+          3.527648874440583e-11,
+          0.5478871170471962
+        ],
+        [
+          3.527648874440583e-11,
+          344908.32934752567,
+          -2.969268823743539e-11
+        ],
+        [
+          0.5478871170471962,
+          -2.969268823743539e-11,
+          396486.9528750096
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 588,
+        "faces": 198,
+        "loops": 198,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 392
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "axis_inside",
+          "point": [
+            0.0,
+            -9.97,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "past_last_cap",
+          "point": [
+            0.0,
+            -20.94,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "first_cap",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 6465.8435184166665
+    }
+  }
+}

@@ -15,16 +15,27 @@ lofts the first edge of each (one face, no solid). The compatible-wires
 pass it then runs re-starts a wire at the vertex nearest the previous
 section's start and cuts the wire with fewer edges where the other's
 vertices project onto it (ADR-0065), so fixtures place
-their start points where that pass keeps them.
+their start points where that pass keeps them. The drawing-order oracle
+builds exact Bézier sides directly for corresponding polygons.
 """
 
+import math
+
 from OCP.BRep import BRep_Builder
-from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeSolid, BRepBuilderAPI_Sewing
+from OCP.BRepBuilderAPI import (
+    BRepBuilderAPI_MakeFace,
+    BRepBuilderAPI_MakeSolid,
+    BRepBuilderAPI_Sewing,
+)
+from OCP.BRepCheck import BRepCheck_Analyzer
 from OCP.BRepOffsetAPI import BRepOffsetAPI_ThruSections
+from OCP.Geom import Geom_BezierSurface
 from OCP.ShapeFix import ShapeFix_Solid
 from OCP.TopAbs import TopAbs_SHELL
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS, TopoDS_Compound, TopoDS_Shape
+from OCP.collections import Array2_gp_Pnt
+from OCP.gp import gp_Pnt
 
 from . import OracleError
 from .sweep import _wires
@@ -50,6 +61,70 @@ def _nothing() -> TopoDS_Shape:
     empty = TopoDS_Compound()
     BRep_Builder().MakeCompound(empty)
     return empty
+
+
+def _sewn_solid(pieces: list[TopoDS_Shape]) -> TopoDS_Shape:
+    sewing = BRepBuilderAPI_Sewing(1e-6)
+    for piece in pieces:
+        sewing.Add(piece)
+    sewing.Perform()
+    found = []
+    explorer = TopExp_Explorer(sewing.SewedShape(), TopAbs_SHELL)
+    while explorer.More():
+        found.append(explorer.Current())
+        explorer.Next()
+    if len(found) != 1:
+        raise OracleError(f"loft: the sewn pieces make {len(found)} shells, not one")
+    solid = BRepBuilderAPI_MakeSolid(TopoDS.Shell(found[0])).Solid()
+    fix = ShapeFix_Solid(solid)
+    fix.Perform()
+    return fix.Solid()
+
+
+def _quadratic_middle(a: gp_Pnt, b: gp_Pnt, c: gp_Pnt, t: float) -> gp_Pnt:
+    """The middle Bézier pole of a quadratic through b at parameter t."""
+    return gp_Pnt(*[
+        (y - (1 - t) ** 2 * x - t**2 * z) / (2 * t * (1 - t))
+        for x, y, z in zip(a.Coord(), b.Coord(), c.Coord())
+    ])
+
+
+def drawn_polygon(sections: list[list[gp_Pnt]], caps: list[TopoDS_Shape]) -> TopoDS_Shape:
+    """Sew caps and exact Bézier sides for two or three corresponding polygons.
+
+    The vertices start at the drawing start without repeating it. The
+    middle section is placed at its fraction of the summed vertex chords.
+    """
+    count = len(sections[0]) if sections else 0
+    if len(sections) not in (2, 3) or count < 3 or any(len(s) != count for s in sections):
+        raise OracleError("loft: drawn_polygon needs two or three equal-edge polygons")
+
+    rails = list(zip(*sections))
+    if len(sections) == 3:
+        ab, bc = [
+            math.fsum(p.Distance(q) for p, q in zip(a, b))
+            for a, b in zip(sections, sections[1:])
+        ]
+        if ab == 0 or bc == 0:
+            raise OracleError("loft: drawn_polygon has coincident consecutive sections")
+        t = ab / (ab + bc)
+        rails = [(a, _quadratic_middle(a, b, c, t), c) for a, b, c in rails]
+
+    faces = list(caps)
+    for i, first in enumerate(rails):
+        second = rails[(i + 1) % count]
+        poles = Array2_gp_Pnt(1, 2, 1, len(sections))
+        for j, (p, q) in enumerate(zip(first, second), start=1):
+            poles.SetValue(1, j, p)
+            poles.SetValue(2, j, q)
+        face = BRepBuilderAPI_MakeFace(Geom_BezierSurface(poles), 1e-7)
+        if not face.IsDone():
+            raise OracleError(f"loft: drawn_polygon side {i} did not build")
+        faces.append(face.Face())
+    solid = _sewn_solid(faces)
+    if not BRepCheck_Analyzer(solid).IsValid():
+        raise OracleError("loft: drawn_polygon sewing did not make a valid solid")
+    return solid
 
 
 def through(sections: list[TopoDS_Shape], kind: str, closed: bool) -> TopoDS_Shape:
@@ -81,20 +156,7 @@ def through(sections: list[TopoDS_Shape], kind: str, closed: bool) -> TopoDS_Sha
             raise OracleError("loft: a closed loft with a holed section is not a fixture the oracle builds")
         solid = BRepBuilderAPI_MakeSolid(TopoDS.Shell(shells[0])).Solid()
     else:
-        sewing = BRepBuilderAPI_Sewing(1e-6)
-        for shell in shells:
-            sewing.Add(shell)
-        sewing.Add(sections[0])
-        sewing.Add(sections[-1])
-        sewing.Perform()
-        found = []
-        explorer = TopExp_Explorer(sewing.SewedShape(), TopAbs_SHELL)
-        while explorer.More():
-            found.append(TopoDS.Shell(explorer.Current()))
-            explorer.Next()
-        if len(found) != 1:
-            raise OracleError(f"loft: the sewn pieces make {len(found)} shells, not one")
-        solid = BRepBuilderAPI_MakeSolid(found[0]).Solid()
+        return _sewn_solid([*shells, sections[0], sections[-1]])
     fix = ShapeFix_Solid(solid)
     fix.Perform()
     return fix.Solid()

@@ -710,6 +710,16 @@ corpus_tests! {
     /// against each other. The desired run checks it green in seconds.
     #[ignore = "slow: the checker's Full S5 marches the swept thread's NURBS x NURBS face pairs for minutes (spline_nurbs::isolate under Marcher::boundary_seeds), past the fast profile's 8 min on a shared machine (docs/BACKLOG.md, check-full-of-a-swept-thread-takes-minutes)"]
     regression_swept_thread_full_check_slow => run "regression/swept-thread-full-check-slow";
+
+    /// The first BenchCAD bevel gear loft, with the original XY sections.
+    #[ignore = "two Full checks and worker measures exceed the 30 s body deadline"]
+    regression_benchcad_bevel_gear_012513 => run "regression/benchcad-bevel-gear-012513";
+    /// Two drawn helical gear sections on XZ planes, connected by ruled sides.
+    #[ignore = "two Full checks and worker measures exceed the 30 s body deadline"]
+    regression_benchcad_helical_gear_009003 => run "regression/benchcad-helical-gear-009003";
+    /// Three drawn helical gear sections through one quadratic loft span.
+    #[ignore = "transactional Full check alone exceeds the 30 s body deadline"]
+    regression_benchcad_helical_gear_004294 => run "regression/benchcad-helical-gear-004294";
     /// flush-union's second box a tolerance off the shared face: moved away, into the first, or turned about the face's middle line.
     #[ignore = "Fault::Split EmptySubEdge, Fault::CommonBlock, Fault::Split Turn, and plane against plane Unsupported a hair off parallel (docs/BACKLOG.md, ADR-0022)"]
     regression_flush_union_a_tolerance_off => run "regression/flush-union-a-tolerance-off";
