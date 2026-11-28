@@ -1,0 +1,20 @@
+{
+  "description": "A box trims the exposed end of a transverse cylinder after its fuse to a tangent cap. The cut preserves the adjacent cylinder wall and its fitted rim cusp.",
+  "params": {"gap": 0},
+  "variants": {"clearance": {"gap": 0.01}, "overlap": {"gap": -0.01}},
+  "steps": [
+    {"name": "target", "op": "cylinder", "base": [0, 0, 0], "axis": [0, -1, 0], "radius": 2, "height": 2},
+    {"name": "tool", "op": "cylinder", "base": [0, "-5 - gap", -1], "axis": [0, 0, 1], "radius": 5, "height": 4},
+    {"name": "union", "op": "fuse", "a": "target", "b": "tool"},
+    {"name": "cutter", "op": "box", "min": [-6, -11, 2.5], "max": [6, 1, 4]},
+    {"name": "result", "op": "cut", "target": "union", "tool": "cutter"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "ruling on retained cap", "point": [0, 0, 0.5]},
+    {"label": "material under retained cap", "point": [0.1, -0.02, 0.5], "expect": "in"},
+    {"label": "new cap centre", "point": [0, "-5 - gap", 2.5], "expect": "on"},
+    {"label": "material below new cap", "point": [0, "-5 - gap", 2.49], "expect": "in"},
+    {"label": "removed end", "point": [0, "-5 - gap", 2.51], "expect": "out"}
+  ]
+}

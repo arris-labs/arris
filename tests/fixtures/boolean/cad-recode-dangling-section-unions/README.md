@@ -122,6 +122,22 @@ both faces' `1e-7` tolerances. It still returns `SplitFault::Turn` on
 the cylinder wall. Open CASCADE builds one genus-0 shell with the same
 ordinary incidence and volume `321.294142`.
 
+### Cut after the tangent-rim fuse
+
+The [follow-on cut](../cad-recode-dangling-section-union-614-cut/fixture.json)
+trims the tool above `z = 2.5`, clear of the two receiving wall pieces.
+Rewalking the fitted cusp on either wall could reverse its turn and
+return `SplitFault::Turn`. Both wall pieces keep their face IDs. The
+cut also builds after an analytic STEP round trip of the union with
+healing off. Common and plane split at the same height produce Full
+results with zero unchecked pairs.
+
+Direct Open CASCADE 8.0.1 gives one genus-0 shell in all three cases.
+The exact case measures volume `280.9246674` and area `275.6093781`,
+with counts `9/14/7/7/1`. Shifting the tool along Y by `−0.01` gives
+`8/12/6/6/1` and `+0.01` gives `12/18/8/8/1`. Both shifts keep the
+new cap at the cut plane. The default cut takes 158 metered steps.
+
 ## Deciding union replays
 
 The historical Arris wheel at `7e939363` (SHA-256

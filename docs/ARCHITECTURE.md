@@ -780,9 +780,9 @@ placed on a face once, whichever pair of faces meets it (two coplanar faces
 of one operand share an edge inside one face of the other), and a section
 block along an edge already imaged there, of any operand, is that edge. A contact
 between two tools is read against every other operand along its length,
-so two tools touching inside a cut's target are `TangentContact`. Every
-face of both operands is split in its own (u, v): the pieces of its
-loops between consecutive paves and the section edges on it make a
+so two tools touching inside a cut's target are `TangentContact`. The
+boolean subdivides a face in its own (u, v). The pieces of its loops
+between consecutive paves and the section edges on it make a
 planar arrangement — half-edges ordered around each node by their
 tangent angle in (u, v), a tie within the angular tolerance by the signed
 curvature, a tie of both `BooleanReason::TangentContact` — unless the two
@@ -808,6 +808,10 @@ from inside the wall. When the other cylindrical support is tangent
 to the rim plane to rounding and the pave lies on its ruling within
 the face tolerances, the supports give the crossing's tangent and
 signed curvature for the walk (ADR-0104).
+A face with one positively wound loop and no sections, images, or
+touched edges uses its stored coedge order and finds a sample in that
+loop's interior. This preserves a fitted cusp in an operand when the
+new operation leaves its face untouched (ADR-0104).
 Each piece is classified at `region2::interior_point`
 carried to 3D by `classify_point` against the other operand, and the
 table decides. The ray tests its hits against each face's written trim

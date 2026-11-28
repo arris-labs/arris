@@ -356,6 +356,9 @@ corpus_tests! {
     /// One ordinary cap and one vertex fan at the tangent rim of a cylinder crossing.
     boolean_cad_recode_dangling_section_union_614 => custom "boolean/cad-recode-dangling-section-union-614",
         cad_recode_dangling_section_union::tangent_rim;
+    /// A follow-on cut preserves the fitted rim cusp of the prior fuse.
+    boolean_cad_recode_dangling_section_union_614_cut => custom "boolean/cad-recode-dangling-section-union-614-cut",
+        cad_recode_dangling_section_union::retained_rim;
     /// Direct Open CASCADE reference for the final crossed-prism fuse in stem 337.
     boolean_cad_recode_edge_vertex_contact_337 => run "boolean/cad-recode-edge-vertex-contact-337";
     /// The through-rhombus cut names the tool ruling where one lump touches itself.

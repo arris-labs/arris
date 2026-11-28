@@ -1,0 +1,282 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "954e92d3857342e884e68e33b83384095bdaa650ef627c56a8e30d1434976051",
+  "results": {
+    "clearance": {
+      "area": 275.72779494983286,
+      "centroid": [
+        1.395159290864604e-11,
+        -4.918560464528412,
+        0.7098426316503322
+      ],
+      "counts": {
+        "edges": 12,
+        "faces": 6,
+        "loops": 6,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 8
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          2130.134381195505,
+          -5.1377592796524254e-08,
+          -2.3502345702434425e-09
+        ],
+        [
+          -5.1377592796524254e-08,
+          2028.1035389467422,
+          44.81021662037074
+        ],
+        [
+          -2.3502345702434425e-09,
+          44.81021662037074,
+          3549.4538901631577
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 12,
+        "faces": 6,
+        "loops": 6,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 8
+      },
+      "probes": [
+        {
+          "class": "on",
+          "label": "ruling on retained cap",
+          "point": [
+            0.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material under retained cap",
+          "point": [
+            0.1,
+            -0.02,
+            0.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "new cap centre",
+          "point": [
+            0.0,
+            -5.01,
+            2.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material below new cap",
+          "point": [
+            0.0,
+            -5.01,
+            2.49
+          ]
+        },
+        {
+          "class": "out",
+          "label": "removed end",
+          "point": [
+            0.0,
+            -5.01,
+            2.51
+          ]
+        }
+      ],
+      "volume": 281.0257637266694
+    },
+    "default": {
+      "area": 275.6093781299204,
+      "centroid": [
+        1.4023045728041802e-11,
+        -4.910503610459993,
+        0.7099747718892663
+      ],
+      "counts": {
+        "edges": 14,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 9
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          2127.231078563026,
+          -5.5316100526608175e-08,
+          -1.5823889545889747e-09
+        ],
+        [
+          -5.5316100526608175e-08,
+          2027.9169012152458,
+          44.52358598246121
+        ],
+        [
+          -1.5823889545889747e-09,
+          44.52358598246121,
+          3546.517712141508
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 14,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 9
+      },
+      "probes": [
+        {
+          "class": "on",
+          "label": "ruling on retained cap",
+          "point": [
+            0.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material under retained cap",
+          "point": [
+            0.1,
+            -0.02,
+            0.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "new cap centre",
+          "point": [
+            0.0,
+            -5.0,
+            2.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material below new cap",
+          "point": [
+            0.0,
+            -5.0,
+            2.49
+          ]
+        },
+        {
+          "class": "out",
+          "label": "removed end",
+          "point": [
+            0.0,
+            -5.0,
+            2.51
+          ]
+        }
+      ],
+      "volume": 280.92466741607666
+    },
+    "overlap": {
+      "area": 275.50066106089116,
+      "centroid": [
+        -2.616499520017085e-12,
+        -4.90222400017472,
+        0.71009745010081
+      ],
+      "counts": {
+        "edges": 18,
+        "faces": 8,
+        "loops": 8,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          2124.65045708908,
+          -3.866182755289978e-08,
+          -1.8323282661594413e-10
+        ],
+        [
+          -3.866182755289978e-08,
+          2027.7405128020207,
+          44.25035072712171
+        ],
+        [
+          -1.8323282661594413e-10,
+          44.25035072712171,
+          3543.8944695600676
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 18,
+        "faces": 8,
+        "loops": 8,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "ruling on retained cap",
+          "point": [
+            0.0,
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material under retained cap",
+          "point": [
+            0.1,
+            -0.02,
+            0.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "new cap centre",
+          "point": [
+            0.0,
+            -4.99,
+            2.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material below new cap",
+          "point": [
+            0.0,
+            -4.99,
+            2.49
+          ]
+        },
+        {
+          "class": "out",
+          "label": "removed end",
+          "point": [
+            0.0,
+            -4.99,
+            2.51
+          ]
+        }
+      ],
+      "volume": 280.8361952925218
+    }
+  }
+}

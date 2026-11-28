@@ -41,6 +41,14 @@ receiving trim. Use the resulting signed curvature with the ray's
 written sense of traversal. This constant work per node runs in the
 existing metered face pass.
 
+A subsequent operation can inherit this cusp as a single boundary
+loop. When a face has one positively wound loop and the new pave
+pass supplies no sections or images and touches none of its edges,
+take the piece's boundary from its stored coedges. The pcurve polygon
+supplies the interior point, so derivatives of the fitted edges are
+unneeded at the cusp. Faces with changed boundaries, sections, images,
+or multiple loops follow the arrangement and its subdivision checks.
+
 ## Consequences
 
 The existing angle and curvature order walks ordinary regions around
@@ -54,7 +62,9 @@ edge origin. The walk passes the subdivision checks in ADR-0004.
 The [reduction and prefix audit](../../tests/fixtures/boolean/cad-recode-dangling-section-unions/README.md)
 records the ordinary shell, cap membership and oracle measurements.
 The reduction exercises an exact tangent, clearance, overlap and a
-common rigid pose.
+common rigid pose. A follow-on cut above the tangent rim preserves both
+receiving wall pieces by id. The same cut works after an analytic STEP
+round trip with healing off. Common and plane split also build.
 
 ## Alternatives considered
 

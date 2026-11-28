@@ -2,6 +2,8 @@
 //! pieces of its loops and the section edges on it, walked into regions.
 //! Each region is a piece of the face with a point strictly inside it,
 //! which the boolean carries to 3D and classifies against the other body.
+//! A face with one untouched loop already has its boundary in walking
+//! order and takes its interior point from that loop.
 //!
 //! The arrangement is a planar subdivision: nodes at every vertex image
 //! (a seam vertex has two), half-edges for every loop piece — one-sided,
@@ -975,10 +977,10 @@ fn a_key(e: Entry) -> (usize, usize) {
 /// cut at their paves into `sub_edges` with the pieces in `alias`
 /// replaced, and of `sections` — the section edges and images on it. A
 /// face with no section edge or image and none of its edges in
-/// `touched` is untouched and has one piece, itself, still with its
-/// interior point. `section_curves` holds the 3D curve of each section
-/// edge by its index, which the order at a node reads its directions
-/// from.
+/// `touched` is untouched. When it has a single positively wound loop,
+/// that loop already bounds the piece. `section_curves` holds the 3D
+/// curve of each section edge by its index, which the order at a node
+/// reads its directions from.
 ///
 /// Errors: [`OpError::Degenerate`] with [`BooleanReason::TangentContact`] for a
 /// tie at a node between two curves; [`OpError::Internal`] with
@@ -1004,12 +1006,44 @@ pub(super) fn split_face(
             .iter()
             .flat_map(|l| l.coedges())
             .any(|c| touched.contains(&c.edge()));
+    let chord = chord(m, entity, surface, entity.tolerance());
+    // The existing coedges already give the order and the winding. A
+    // fitted cusp can give the wrong turn sign if we re-read its tangents.
+    if untouched && let [ring] = entity.loops() {
+        let polygon = discretise(&m.loop_pieces(ring)?, chord);
+        if polygon.signed_area() > 0.0 {
+            let uv = interior_point(core::slice::from_ref(&polygon), polygon.chord_deviation())
+                .ok_or(OpError::Internal(Fault::Split(SplitFault::NoInterior {
+                    face,
+                })))?;
+            let uses = ring
+                .coedges()
+                .iter()
+                .map(|c| PieceUse {
+                    edge: ERef::Sub {
+                        edge: c.edge(),
+                        index: 0,
+                    },
+                    orientation: c.orientation(),
+                    pcurve: c.pcurve(),
+                })
+                .collect();
+            return Ok(SplitFace {
+                untouched,
+                pieces: vec![FacePiece {
+                    loops: vec![uses],
+                    interior: surface.point(uv.x, uv.y),
+                    uv,
+                }],
+            });
+        }
+    }
     let mut a = Arrangement {
         m,
         face,
         surface,
         section_curves,
-        chord: chord(m, entity, surface, entity.tolerance()),
+        chord,
         angular: precision.angular_tolerance,
         distinct: precision.min_tolerance,
         nodes: Vec::new(),

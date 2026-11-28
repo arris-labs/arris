@@ -11,6 +11,8 @@ into its version (ADR-0027).
 - `fuse` can join two transverse cylinders where their wall crossing
   touches a circular rim and the cylinders overlap below the cap. The
   covered portion of the tangent ruling lies in the cap interior.
+  A later cut or plane split can trim the exposed cylinder above that
+  rim and preserve the tangent boundary in the lower piece.
 - A through-cut can separate a prism into touching pieces when the tool's
   straight corner spans the target wall. Each piece has its own contact
   edge and vertices. If the material reconnects around the edge, `cut`
