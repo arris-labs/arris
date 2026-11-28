@@ -9,7 +9,7 @@
   <a href="https://crates.io/crates/arris"><img src="https://img.shields.io/crates/v/arris.svg" alt="crates.io"></a>
   <a href="https://pypi.org/project/arris/"><img src="https://img.shields.io/pypi/v/arris.svg" alt="PyPI"></a>
   <a href="#licence"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="License: MIT OR Apache-2.0"></a>
-  <img src="https://img.shields.io/badge/rustc-1.85%2B-orange.svg" alt="rustc 1.85+">
+  <img src="https://img.shields.io/badge/rustc-stable-orange.svg" alt="rustc stable">
 </p>
 
 <p align="center">
@@ -154,23 +154,23 @@ body, _ = model.chamfer(body, [lip], 1.5)
 |---|---|
 | **Modelling** | Primitives, rigid transforms and mirroring; extrude (in any direction) and revolve of profiles of lines, arcs and elliptic arcs, including the horn and spindle tori an arc clear of the axis or ending on it makes; offset faces, shell to a wall, split by a plane; a profile as a one-face sheet body |
 | **Sweep and loft** | Sweep a profile along lines, arcs, helix arcs and B-spline curves, with rotation-minimising or fixed-binormal frames; loft through two or more profiles, ruled or smooth |
-| **Booleans** | Cut, fuse and common, one tool or many in one call, in any pose, over planes, cylinders, elliptic cylinders, cones, spheres, tori and NURBS faces — free-form against analytic and free-form against free-form; results with cavities, split pieces, disjoint shells and touching lumps (solids that meet along a curve or at a point, each lump keeping its own contact edges and vertices); operands tangent to each other |
-| **Fillet and chamfer** | Constant radius along chains of edges, with miters, corners, steps, hole rims, seam crossings (square or slanted) and tangent cusps; a ball as large as the wall it rolls on (horn and spindle tori), and a fillet too wide for its face, rounded over the face's edge or a hole's rim; on free-form faces and between two of them, the blend a NURBS surface within your tolerance of the exact one |
-| **Queries** | Ray hits, exact point classification in a batch (inside, outside, on), minimum distance, interference with the shared volume, clash screening of an assembly, the planar section of a body; volume, area, centroid and inertia of a body or of one face; a tight world-axis-aligned box of any entity; face frames and plane projection. None of them changes the body |
-| **Meshing** | Tessellation to a chord tolerance, per face or whole, faces meshed at different times welded together; NumPy arrays from Python |
+| **Booleans** | Cut, fuse and common, one tool or many in one call, in any pose, over planes, cylinders, elliptic cylinders, cones, spheres, tori and NURBS faces — free-form against analytic and free-form against free-form. Results can have cavities, split pieces and disjoint shells. Fuses and through-cuts can produce touching lumps, each keeping its own contact edges and vertices. |
+| **Fillet and chamfer** | Constant-radius fillets and single-distance chamfers along chains of edges, with miters, corners, steps, hole rims, seam crossings (square or slanted) and tangent cusps. A fillet can use a ball as large as the wall it rolls on (horn and spindle tori) or roll over the face's edge or a hole's rim. Blends on free-form faces use fitted NURBS surfaces. |
+| **Queries** | Ray hits, exact point classification in a batch (inside, outside, on or undecided), minimum distance, interference with the shared volume, clash screening of an assembly and planar sections. Volume, centroid and inertia for a solid, and area, centroid and surface inertia for a body or face. A tight world-axis-aligned box of any entity, face frames and plane projection. |
+| **Meshing** | Tessellation to a chord tolerance, per face or for the whole body. Meshes from the same body's faces weld along their shared edges. NumPy arrays from Python. |
 | **STEP** | Every solid or surface model in a file read as a checked body (horn and spindle tori included) or a typed refusal naming why; small gaps closed and reversed faces turned back, each repair named on the body; assemblies; AP214 export in the unit you choose |
 | **Other formats** | STL and OBJ export; a deterministic native format in JSON and bytes, which every later release reads |
 
 ## Not yet
 
-Each of these is a typed refusal today, never a wrong answer:
-
-- variable-radius fillets and chamfers;
-- fillets at the corners and tangent chains the blend's closed forms do not cover (two straight edges meeting tangent, a vertex where four edges meet, flush pieces on a curved surface), and a ball too large for its face on an elliptic edge or a walked blend;
-- offset and shell of elliptic-cylinder and NURBS faces;
-- a NURBS face lying flush against another face over an area;
-- sewing the faces of a STEP file that share no edge;
-- non-manifold bodies (a shared edge or vertex within one lump; touching lumps are allowed).
+- Blends take one radius or distance along the chain. Some corners,
+  tangent chains and oversized blends return `VertexBlend`,
+  `TangentChain` or `BlendTooLarge`.
+- Offset and shell refuse elliptic-cylinder and NURBS faces.
+- Booleans refuse NURBS faces that lie flush against another face over an
+  area, and report `NonManifold` or `TangentContact` for contacts that
+  would leave a single lump touching itself.
+- The STEP reader refuses surface models whose faces need sewing.
 
 Arris is narrower than Open CASCADE and is not aiming for feature parity.
 [docs/COMPARISON.md](docs/COMPARISON.md) sets out what each does today and
@@ -180,11 +180,11 @@ for each face kind.
 
 ## How it is tested
 
-- **An oracle for every fixture.** Each fixture in the test corpus carries
-  values computed by Open CASCADE — volume, area, centroid, counts, point
-  classifications — that Arris must match within the fixture's tolerance.
-  Open CASCADE runs as the oracle through Python and is never a build or
-  runtime dependency ([PROVENANCE.md](PROVENANCE.md)).
+- **An oracle for every fixture.** The corpus records Open CASCADE's
+  measurements, counts and point classifications. Where its measurements
+  disagree with a verified closed form or second oracle, the fixture uses
+  that reference. Open CASCADE runs through Python in the test tools.
+  [PROVENANCE.md](PROVENANCE.md)
 - **A checker after every operation.** Every result passes the invariant
   checker, which runs after every operation in debug builds.
 - **Properties over random operands.** Volume additivity, cut-then-fuse,

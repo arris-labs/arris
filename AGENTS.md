@@ -62,12 +62,12 @@ cargo install cargo-fuzz --locked
 batched point classification, flat-edge and tangency fixes, touching
 lumps, torus-pole revolves, tight bounds and per-face surface properties.
 The cycle status lines are in `docs/ROADMAP.md`.
-**C13 done 2026-11-28.** The CAD-Recode checkpoint builds 938 of 968
-programs with 30 typed degeneracy refusals and zero checker failures or
+**C13 done and released (2026-11-28).** The CAD-Recode checkpoint builds
+938 of 968 programs with 30 typed degeneracy refusals and zero checker failures or
 internal errors. All 24 BenchCAD retainer programs agree with Open CASCADE.
 ADR-0094 through ADR-0104 record the pilot and its geometry decisions.
-**Next:** The maintainer decides whether to continue the pilot and whether
-to run `/release`. Opening the next cycle takes a separate decision.
+**Next:** The maintainer decides whether to continue the pilot. Opening the
+next cycle takes a separate decision.
 
 ## Rules that are not derivable from the code
 

@@ -18,7 +18,7 @@ not the latest.
 |---|---|---|
 | Surfaces | Plane, cylinder, cone, sphere, torus, NURBS, offsets, and more | Plane, cylinder, elliptic cylinder, cone, sphere, torus; NURBS surfaces read, checked, sectioned against analytic surfaces and against each other (ADR-0061, ADR-0068), and swept/lofted (ADR-0063, ADR-0065) |
 | Curves | Lines, circles, ellipses, parabolas, hyperbolas, NURBS | Lines, circles, ellipses, NURBS (for sections, extrema, sweep paths, and lofts) |
-| Booleans (cut, fuse, common) | Over all of the above, NURBS included | Over every analytic face in any pose, multi-tool in one call; NURBS against analytic surfaces (ADR-0061) and against NURBS (ADR-0068); a NURBS face flush with another over an area is refused; solids that touch along a curve or at a point fuse as touching lumps of one solid |
+| Booleans (cut, fuse, common) | Over all of the above, NURBS included | Multi-tool operations over analytic faces in any pose, NURBS against analytic surfaces (ADR-0061) and NURBS against NURBS (ADR-0068). A NURBS face flush with another over an area is refused. A fuse or through-cut can produce touching lumps of one solid, with separate contact edges and vertices. |
 | Sections | Full general sections | Exact for conic pairs; traced in a NURBS surface's parameter plane against an analytic one and marched between two NURBS surfaces, fitted elsewhere; planar section of a body as a sheet |
 | Fillet and chamfer | Constant and variable radius, on most face pairs | Constant radius (a chamfer: one distance), on chains of edges: in closed form between planes and cylinders (coaxial and parallel-axis pairs included) and on cone, sphere and torus rims, a ball large enough to make a horn or spindle torus included; elsewhere a walked NURBS stripe, on NURBS faces, between two of them and on analytic pairs no closed form holds (ADR-0062); runs over a hole's rim or a face's edge, across a seam, and into a cusp of two tangent walls; no variable radius, and some corners and tangent chains refused by name (`VertexBlend`, `TangentChain`, `BlendTooLarge`) |
 | Shell and offset | Yes, including on NURBS | Offset faces and shell on analytic faces (refuses elliptic cylinder and NURBS for offset and shell) |
@@ -27,7 +27,7 @@ not the latest.
 | Point classification | Yes (`BRepClass3d_SolidClassifier`) | Yes, a batch of points against a solid, exact, in order; a point no ray decides is reported as undecided |
 | Ray fire | Yes | Yes, on every face kind including NURBS |
 | Bounding box | Yes (`BRepBndLib`) | A tight world-axis-aligned box of any entity, certified at the model's tolerance or refused by name |
-| Healing | `ShapeFix` and sewing, on by default when reading | Two repairs, on by default when reading and each named on the body: a gap up to 5e-4 of the part's size closed by growing that entity's tolerance, and a face the file walks against all its neighbours turned back. Faces that share no edge are not sewn: refused, naming why |
+| Healing | STEP import runs `FixShape` by default. Sewing is available through `BRepBuilderAPI_Sewing`. | Two repairs are on by default and recorded on the body. A gap can close by growing the entity's tolerance up to 5e-4 of the part's size, with a floor at the read tolerance. The reader also reverses a face the file walks against all its neighbours. Surface models that need sewing receive a typed refusal. |
 | Sheet and non-manifold bodies | Yes | Sheet bodies (open shells): from a planar profile, a planar section and STEP surface models, which read and write; measured by area and surface inertia; moved, mirrored and tessellated; booleans, blends and shells refuse one. A surface model whose faces do not meet is refused until sewing lands. Non-manifold is refused |
 | STEP | Read and write, IGES too | Read (every solid or surface model of a file is a checked body or a named refusal), write AP214 in a chosen length unit; assemblies both ways |
 | Other formats | IGES, STL, glTF, and more | STL, OBJ, a deterministic native format in JSON and bytes |
@@ -77,47 +77,44 @@ These are design choices, not claims about who is better at a task.
   entity came from, rather than reconstructing it from history afterwards.
   OCCT's history records are a fair point of comparison, and Arris's
   advantage is that the record is required, not optional.
-- **Tolerance per entity.** Both kernels carry per-shape tolerances. Arris
-  holds every section edge to its faces' tolerance, so a grazing contact
-  does not widen; `boolean/grazing-ball-bar-cut` shows the same case with
-  an edge at 2.8e-6 from Open CASCADE and at 1e-7 from Arris.
+- **Tolerance per entity.** Both kernels carry per-shape tolerances.
+  Arris's section fits use the incident faces' tolerances. In the grazing
+  ball cut below, the section edge has tolerance 2.8e-6 in Open CASCADE
+  and 1e-7 in Arris.
 - **Determinism.** Entity ids and iteration order are part of the contract,
   so the same model rebuilt gives the same ids. No measurement of OCCT's
   ordering has been run against this.
 
 ## Measured against Open CASCADE
 
-Every fixture in `tests/fixtures/` has an expected value computed by
-Open CASCADE (`tools/oracle/`), and the corpus runner checks Arris against
-it within the fixture's tolerance. Where a closed form exists, the
-fixture holds both to it.
+The corpus records Open CASCADE outputs under `tests/fixtures/` and checks
+Arris within each fixture's tolerance. A fixture can hold Arris to a
+closed form or second oracle where the Open CASCADE measurements disagree,
+or assert a typed refusal. [Fixture format](../tests/fixtures/README.md)
 
-Cases where Open CASCADE's own result was measurably off and Arris matched
-the closed form:
+### Fixture comparisons
 
-- `boolean/pole-slice-beside-seam-cut`: OCCT loses a sliver at a sphere's
+- [`boolean/pole-slice-beside-seam-cut`](../tests/fixtures/boolean/pole-slice-beside-seam-cut/fixture.json): OCCT loses a sliver at a sphere's
   seam, 4.5e-6 relative in volume; Arris finds the second seam crossing.
-- `boolean/coaxial-fuse-four-off`: OCCT closes a 4e-7 crescent on one side
+- [`boolean/coaxial-fuse-four-off`](../tests/fixtures/boolean/coaxial-fuse-four-off/fixture.json): OCCT closes a 4e-7 crescent on one side
   of a shape and not on its mirror image; Arris gives the same answer for
   both.
-- `boolean/grazing-ball-bar-cut`: OCCT's section edge is at 2.8e-6, a
+- [`boolean/grazing-ball-bar-cut`](../tests/fixtures/boolean/grazing-ball-bar-cut/fixture.json): OCCT's section edge is at 2.8e-6, a
   model tolerance of 1e-7 widened after the fact; Arris's is at 1e-7.
-- `regression/singular-bore-cut`: OCCT builds a shell pinched to a point;
-  Arris refuses with `Reason::NonManifold`, naming the vertex.
+- [`regression/singular-bore-cut`](../tests/fixtures/regression/singular-bore-cut/fixture.json): OCCT builds a shell pinched to a point.
+  Arris returns `InputReason::NonManifold` and names the vertex.
 
 These are specific cases, not a failure rate. The tolerance-band survey
 (`crates/arris-ops/tests/tolerance_band.rs`) perturbs contacts a quarter tolerance to
-sixteen tolerances off flush, coaxial or tangent. When last run (November
-2026) Arris failed about a quarter of the booleans it generated (2729 of
-10 752, recorded in that file's header). Open CASCADE has not been run over the
+sixteen tolerances off flush, coaxial or tangent. The November 2026 run
+recorded in that file's header classified 2729 of 10 752 generated booleans
+as failures. Open CASCADE has not been run over the
 same band, so no comparison of rates exists. Do not read the cases above
 as "more robust than Open CASCADE".
 
-Cases Open CASCADE builds and Arris does not yet (each is a refusal today):
-two NURBS faces flush over an area in a boolean, variable-radius blends,
-sewing the free faces of a STEP file, and offset/shell on elliptic
-cylinder or NURBS surfaces. The fixtures that
-hold these are in `tests/fixtures/` and `docs/ROADMAP.md`.
+Open CASCADE also supports variable-radius blends. Arris returns typed
+refusals for area-coincident NURBS faces in a boolean, STEP surface models
+that need sewing, and offset or shell on elliptic-cylinder or NURBS faces.
 
 ## Reproducing the comparison
 
@@ -135,9 +132,8 @@ cargo nextest run --workspace                      # the corpus runs Arris again
 - No speed claim. The corpus is timed to catch regressions, not to rank
   kernels, and neither kernel's speed has been measured against the other.
 - No breadth parity with OCCT, and none is a goal.
-- No robustness rate. The fixtures are a corpus, not a sample of the
-  shapes users model. "Checked against Open CASCADE on every shape it
-  ships" is the claim; "robust" is not.
+- No general robustness rate. The comparison covers the checked fixtures
+  and the recorded tolerance-band survey.
 - No production-readiness claim. The API breaks between minor versions
   until 1.0.
 - No claim that Arris "solves topological naming": provenance is what a

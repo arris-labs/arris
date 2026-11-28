@@ -8,39 +8,38 @@ into its version (ADR-0027).
 
 ## Unreleased
 
-- `fuse` can join two transverse cylinders where their wall crossing
-  touches a circular rim and the cylinders overlap below the cap. The
-  covered portion of the tangent ruling lies in the cap interior.
-  A later cut or plane split can trim the exposed cylinder above that
-  rim and preserve the tangent boundary in the lower piece.
+## 0.12.1 — 2026-11-28
+
+- `fuse` can join two transverse cylinders when their wall intersection
+  touches a circular rim and the solids overlap below the cap. A later cut
+  or plane split can trim the exposed cylinder and preserve the tangent
+  boundary below the rim.
 - A through-cut can separate a prism into touching pieces when the tool's
-  straight corner spans the target wall. Each piece has its own contact
-  edge and vertices. If the material reconnects around the edge, `cut`
+  straight corner spans the target wall. Each piece gets its own contact
+  edge and vertices. If material reconnects around that edge, `cut`
   reports `NonManifold` and names the tool edge. Multi-tool cuts also
-  handle corners whose crossing sections are shared by several operands.
-- `fuse` can join a plate and an overlapping prism when two circular walls
-  meet along a ruling on the plate cap and both walls leave it into the
-  plate. The result keeps the portion of the ruling beyond the cap.
-- A through-cut by a circular tool can separate a plate into touching
-  pieces when straight sides of the plate meet the bore exactly. The
-  contact test accounts for rounding when both operands are moved
-  together. Each piece has its own edges and vertices at the contact.
-  A bore that leaves a single piece touching itself reports `TangentContact`.
-- Booleans and point classification find periodic faces whose trims
-  lie several periods from the projected point. This fixes a failed
-  quadrilateral through-cut of a prism with a major-arc wall.
-- Sketch operations accept notches whose line segments cross a sampled
-  arc chord while staying clear of the arc away from a shared endpoint.
-  The curves determine the direction of a loop with a cleared crossing.
-  Hole placement then requires clearance from the other loops, and a
-  retained crossing or touch reports the two written segment indices.
-- Fused plates with circular rims tangent to a cylinder can pass the Full
-  check, mesh closed and round-trip through analytic STEP even when the
-  independently sampled rim chords would cross. An edit that adds or
-  removes such a contact can change the mesh samples of a retained face's
-  rim.
-- `fuse` can join an overlapping slanted prism and box when the edge
-  through a prism profile vertex lies on the box's outer wall.
+  handle corners shared by several tool intersections.
+- `fuse` can join a plate and an overlapping prism whose circular walls
+  meet along a line in the plane of the cap and both curve into the plate.
+  The result keeps the part of the contact line that extends beyond the cap.
+- A circular through-cut can separate a plate into touching pieces when
+  its straight sides are tangent to the bore. The cut preserves this result
+  when both operands move together, and gives each piece its own contact
+  edges and vertices. A bore that leaves one piece touching itself reports
+  `TangentContact`.
+- Booleans and point classification can find a face's trim even when its
+  stored parameter range lies several periods from the projected point.
+  This fixes a failed quadrilateral through-cut of a prism with a major-arc wall.
+- Sketch operations accept notches where a line crosses a sampled chord
+  and the actual arc stays clear away from any shared endpoint. The curves
+  determine loop orientation in these cases. Holes must clear every other
+  loop, and a crossing or touch that fails validation reports the two
+  segment indices from the sketch.
+- Fused plates with circular rims tangent to a cylinder can pass the full
+  checker, mesh without gaps, and round-trip through analytic STEP.
+  Adding or removing the contact can change rim samples on a retained face.
+- `fuse` can join an overlapping slanted prism and box when an edge formed
+  by a prism profile vertex lies on the box's outer wall.
 
 ## 0.12.0 — 2026-11-22
 
