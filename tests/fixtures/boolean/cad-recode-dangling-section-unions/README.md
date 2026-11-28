@@ -173,17 +173,84 @@ both tolerances. At `1e-11` the relative volume and area differences
 against Arris are `1.39e-12` and `1.01e-12`, and the centroid
 difference is `5.07e-13` of the box diagonal.
 
-| Integration | Volume | Area | Prefix fidelity verdict |
+| Integration | Volume | Area | Prefix and full-program fidelity verdict |
 |---|---:|---:|---|
 | Open CASCADE default | 303960.3505787896 | 38556.11060675511 | `unclassified` |
 | Open CASCADE adaptive, epsilon `1e-9` | 303960.3465033584 | 38556.110216019915 | `agree` |
 | Open CASCADE adaptive, epsilon `1e-11` | 303960.34650337097 | 38556.11021601991 | `agree` |
 | Arris | 303960.346503792 | 38556.11021598082 | — |
 
+## Pinned candidate acceptance
+
+The release wheel built at Arris
+`22c84bcc3e669279c7a47730bf6dad2e25b2f4b9` imports as
+`0.13.0.dev0` in the fresh, locked arris-gym checkout at
+`90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`. The profile-vertex reduction
+passed all five sandbox runs against its pinned oracle.
+
+The frozen and fresh six-program slice runs each produce six `ok` rows
+in both kernels, with zero internal errors, checker failures, timeouts
+or crashes. The unchanged comparator gives four `agree` rows and two
+`unclassified` rows. Fresh Open CASCADE reproduces the frozen measures
+and normalized STEP digest for every full program. The two runs have
+byte-identical compressed output for both tables.
+
+| Artifact | Digest |
+|---|---|
+| Candidate wheel SHA-256 | `d3b29e9d6764fc1fbf74db3a252c8445ff36ee7829b412f0626609587156c0fa` |
+| Frozen oracle input gzip SHA-256 | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| Fidelity table digest | `3eaaaefc16eca2087cd881877cfcf4f8e65cbb16818c523c08ad48c9e0a13511` |
+| Fidelity gzip SHA-256 | `f2f0a5ad718637f969a849086bdc83ed07b22678326ee61bcaa97e895ccbb0c5` |
+| Oracle slice digest | `726f558cbe351ba77ec14eb57ad91f434bf28bf4de43054f079782f984ad5b33` |
+| Oracle slice gzip SHA-256 | `90e6df4c1bc4ea4fad5723b6f2ea94469d374f640971df502112968725f09f7c` |
+
+Each prefix and full program passes native Full and Full on every
+analytic STEP root with healing off and zero unchecked pairs. In each
+row, the root count matches the oracle's solid count and each root has
+one shell. The fresh per-solid interior, boundary and exterior witnesses
+agree on the native body and identify each imported root. Each root
+matches its oracle solid on volume, area, centroid and bounds with the
+arris-gym fidelity tolerances of `1e-9` for relative volume and area,
+`1e-9` of the box diagonal for centroid, and `1e-6` absolute for
+bounds. For `453` and `614`, the root comparisons use the adaptive
+properties at both epsilons on the same pre-export shape. All 45
+material witnesses near the cap and exposed tool wall of `614` agree
+before and after STEP for the prefix and the full program. The fresh
+pre-export oracle confirms the same single fan at the upper endpoint
+and the free lower endpoint of the internal wire in both runs.
+
+| Stem | Default verdict, prefix and full | Adaptive verdict, prefix and full | Prefix root genera | Full root genera |
+|---|---|---|---|---|
+| `236` | `agree` | — | 0, 0, 1 | 0, 0, 1 |
+| `287` | `agree` | — | 0 | 0, 0 |
+| `370` | `agree` | — | 1 | 1 |
+| `453` | `unclassified` | `agree` at both epsilons | 2 | 2 |
+| `476` | `agree` | — | 1, 1 | 1, 1 |
+| `614` | `unclassified` | `agree` at both epsilons | 0 | 0 |
+
+The full `287` adds a disjoint solid of oracle volume
+`10178.760197630932`. Its two roots independently match their
+respective oracle solids, including the original genus-0 solid of
+volume `95751.22853414968`. The other five full programs reproduce
+all recorded prefix geometry and checks, including the normalized
+oracle STEP digests and the exact Arris STEP file hashes.
+[The replay records](prefixes.jsonl) hold the pinned default and
+adaptive verdicts and the individual STEP read-back evidence.
+The `candidate_full` field reuses the prefix record for the five
+identical results and holds the separate partition for `287`.
+
 ## Reproduce the audit
 
 Use the pinned environments and source span procedure in the
 [edge and vertex contact audit](../cad-recode-edge-vertex-contact/README.md#reproduce-the-audit).
+For the wheel replay, use `--slice stems.txt` with `236`, `287`, `370`,
+`453`, `476` and `614` on separate lines. Run once with `--oracle-rows`
+as in the pinned recipe and once without it, using distinct output and
+chunk directories. For the detailed checks, run both the prefix and
+the original program for each stem and compare fresh oracle results
+before writing STEP. For `287`, use its separate full-program oracle
+solids and witnesses.
+
 For each historical union, capture the actual `base` and `new` bodies
 from the failing `_combined` frame in a fresh process. For `614`, dump
 both with `arris_debug::dump_text` and
@@ -202,5 +269,10 @@ pass the same shape to the epsilon overloads of
 
 ```sh
 cargo nextest run --profile fast -p arris --test corpus \
-  -E 'test(=boolean_cad_recode_dangling_section_union_614)'
+  -E 'test(/^(boolean_cad_recode_dangling_section_union|boolean_fuse_at_profile_vertex|boolean_cad_recode_edge_vertex_contact_(167|670)|boolean_retainer_plate_arc_union|boolean_fuse_bar_end_bosses_tangent)/)'
+cargo nextest run --profile fast -p arris-ops --test boolean_prop \
+  -E 'test(a_cylinder_tangent_to_a_box_face_fuses_to_touching_lumps)'
+cargo nextest run --profile fast --ignore-default-filter -p arris-ops --test cancel \
+  -E 'test(a_budget_stops_every_operation_at_the_same_step_and_leaves_the_model_as_it_was)'
+tools/py-test.sh tests/test_tangency.py
 ```

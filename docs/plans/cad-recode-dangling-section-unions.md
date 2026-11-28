@@ -70,7 +70,7 @@ is the execution tier.
   pre-export shape using `BRepGProp` volume and surface properties with
   epsilon `1e-9` and `1e-11`. Check partition, genus and membership probes
   as well as the measures. Replay `236` and `370` as prior image-rule controls.
-- [ ] Step 4 **[1]** — Run the Rust and Python acceptance below and record
+- [x] Step 4 **[1]** — Run the Rust and Python acceptance below and record
   the prefix and full-program verdicts, native and STEP checks, wheel
   SHA-256 and replay digests in the fixture audit.
 
@@ -94,7 +94,7 @@ is the execution tier.
     -E 'test(/^(boolean_cad_recode_dangling_section_union|boolean_fuse_at_profile_vertex|boolean_cad_recode_edge_vertex_contact_(167|670)|boolean_retainer_plate_arc_union|boolean_fuse_bar_end_bosses_tangent)/)'
   cargo nextest run --profile fast -p arris-ops --test boolean_prop \
     -E 'test(a_cylinder_tangent_to_a_box_face_fuses_to_touching_lumps)'
-  cargo nextest run --profile fast -p arris-ops --test cancel \
+  cargo nextest run --profile fast --ignore-default-filter -p arris-ops --test cancel \
     -E 'test(a_budget_stops_every_operation_at_the_same_step_and_leaves_the_model_as_it_was)'
   tools/py-test.sh tests/test_tangency.py
   ```
