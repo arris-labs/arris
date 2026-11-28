@@ -65,7 +65,7 @@ Each step is one commit.
   in the fixture notes. Use the unit-box return and the 48-nonplanar-side
   twisted polygon from arris-gym's loft fixtures as timing controls. Capture
   complete baseline reports and measures with a diagnostic budget if needed.
-- [ ] Step 2 **[3]** — Optimize the dominant phase from Step 1 and replay
+- [x] Step 2 **[3]** — Optimize the dominant phase from Step 1 and replay
   all three prefixes after the change. If the current build already meets
   the deadline and correctness checks, record that result and proceed to
   the corpus regression. For S5, start with the focused checks below and
@@ -139,6 +139,11 @@ Run the first loft of each pinned BenchCAD `code_gen` program at
   before deciding whether the quadrature needs equivalent work reduction.
   The [baseline profile](../../tests/fixtures/regression/benchcad-loft-body-check.md)
   records the attribution and the fidelity gaps.
-- ⚠ OPEN: Does conservative S5 pruning leave enough time for both Full
-  checks and measurement? Step 2 decides from the replay and the focused
-  controls whether a certificate or a measure-path change is needed.
+- Settled in Step 2. The first trim-cell cover and quadrature change
+  still left the three-section gear over the deadline. Keep the cover
+  local to S5, refine it further along the rails and reduce allocation
+  and copying within the existing Bernstein tracer. In measurement,
+  a trim that runs along a grid line does not cross it. The quadrature
+  keeps the same Gauss order and transverse breaks. The combined
+  release replay passed all three deadlines with the baseline reports
+  and body bytes (ADR-0105).

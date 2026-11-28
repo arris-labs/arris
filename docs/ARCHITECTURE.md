@@ -1730,6 +1730,14 @@ by arithmetic rounding. The vertex's tolerance bounds the junction's
 location and the contact region's depth behind the inner circle's
 tangent line (ADR-0096).
 
+S5 first tests each pair's face boxes. For two small nonperiodic NURBS
+faces, it also tests a per-face hierarchy of boxes clipped to cells of
+the trim's (u, v) rectangle. Cells must be separated by more than twice
+the larger face tolerance before they can rule the pair out. Overlapping
+leaf boxes, periodic charts and missing bounds go through the ordinary
+tracer and its subdivision fallback. B1 and the boolean's inherited
+contact search use their original pair predicates (ADR-0105).
+
 `arris_check::domain::FaceDomain::of(&model, face_id, tolerance) ->
 Result<FaceDomain, NotFound>` is the one answer to "where is this (u, v)
 point on this face": a face's loops read once as polygons within a chord
@@ -1794,6 +1802,9 @@ B2 and the per-shell volume use the flux of `P/3`, whose divergence is
 one. The volume and moments in `ops::measure::mass_properties` use
 the same integral with fields for each quantity. Area and surface properties
 integrate the surface area element over the same trimmed regions.
+The quadrature splits panels where a pcurve crosses a grid line. A line
+or NURBS pcurve with one exactly constant coordinate needs only the
+crossings in its other coordinate (ADR-0105).
 
 `arris_check::lumps(&model, body) -> Result<Vec<Lump>, LumpError>` is
 B1's nesting as a value (ADR-0006): each outer shell of a solid with the

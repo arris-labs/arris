@@ -226,20 +226,17 @@ pub(crate) fn casteljau(c: &[f64], s: f64) -> f64 {
 }
 
 /// The two parts of a one-variable polynomial either side of `at`, the
-/// sides of de Casteljau's triangle.
-pub(crate) fn split(c: &[f64], at: f64) -> (Vec<f64>, Vec<f64>) {
-    let n = c.len();
-    let mut row = c.to_vec();
-    let mut lower = Vec::with_capacity(n);
-    let mut upper = vec![0.0; n];
+/// sides of de Casteljau's triangle. The input `row` is scratch space,
+/// and both output slices have its length.
+pub(crate) fn split(row: &mut [f64], at: f64, lower: &mut [f64], upper: &mut [f64]) {
+    let n = row.len();
     for level in 0..n {
-        lower.push(row[0]);
+        lower[level] = row[0];
         upper[n - 1 - level] = row[n - 1 - level];
         for i in 0..n - 1 - level {
             row[i] = (1.0 - at) * row[i] + at * row[i + 1];
         }
     }
-    (lower, upper)
 }
 
 #[cfg(test)]

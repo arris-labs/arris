@@ -450,16 +450,27 @@ impl<const N: usize> PolyN<N> {
         }
         let mut degree = self.degree;
         degree[k] = n - 1;
-        let stride = count_after(&self.degree, k);
-        let c = (0..count(degree))
-            .map(|i| {
-                // The block of every index before `k` is `n` strides wide
-                // here and `n + 1` in `self`.
-                let old = (i / (n * stride)) * (n + 1) * stride + i % (n * stride);
-                n as f64 * (self.c[old + stride] - self.c[old])
-            })
-            .collect();
+        let c = self.partial_coefficients(k).collect();
         PolyN { degree, c }
+    }
+
+    /// Coefficients of a nonconstant direction's derivative in stored order.
+    fn partial_coefficients(&self, k: usize) -> impl Iterator<Item = f64> + '_ {
+        let n = self.degree[k];
+        let stride = count_after(&self.degree, k);
+        self.c.chunks((n + 1) * stride).flat_map(move |block| {
+            block
+                .iter()
+                .zip(block.iter().skip(stride))
+                .map(move |(&lo, &hi)| n as f64 * (hi - lo))
+        })
+    }
+
+    fn partial_range(&self, k: usize) -> Range {
+        if self.degree[k] == 0 {
+            return Range::around(0.0, 0.0);
+        }
+        Range::of(self.partial_coefficients(k))
     }
 
     /// The value at `x` by de Casteljau's triangle along the last
@@ -484,13 +495,15 @@ impl<const N: usize> PolyN<N> {
         let mut lower = vec![0.0; self.c.len()];
         let mut upper = vec![0.0; self.c.len()];
         let mut fibre = Vec::with_capacity(width);
+        let mut lower_fibre = vec![0.0; width];
+        let mut upper_fibre = vec![0.0; width];
         for block in 0..self.c.len() / (width * stride) {
             for inner in 0..stride {
                 let base = block * width * stride + inner;
                 fibre.clear();
                 fibre.extend((0..width).map(|i| self.c[base + i * stride]));
-                let (l, u) = split(&fibre, at);
-                for (i, (l, u)) in l.into_iter().zip(u).enumerate() {
+                split(&mut fibre, at, &mut lower_fibre, &mut upper_fibre);
+                for (i, (&l, &u)) in lower_fibre.iter().zip(&upper_fibre).enumerate() {
                     lower[base + i * stride] = l;
                     upper[base + i * stride] = u;
                 }
@@ -742,34 +755,31 @@ impl<const N: usize> Cell<N> {
             }
         }
         let size = |p: &PolyN<N>| p.range().magnitude();
-        let first = self
-            .system
-            .each_ref()
-            .map(|p| core::array::from_fn::<_, N, _>(|k| p.partial(k)));
         let mut score = [0.0f64; N];
         let y = within_reach
             .then(|| preconditioned(&jacobian(&self.system, [0.0; N])))
             .flatten();
         match y {
             Some((y, _)) => {
-                for (j, partials) in first.iter().enumerate() {
+                for (j, p) in self.system.iter().enumerate() {
+                    let partials = core::array::from_fn::<_, N, _>(|k| p.partial(k));
                     let weight: f64 = (0..N).map(|i| y[i][j].abs()).sum();
                     for k in 0..N {
                         // A mixed partial is taken in the one order, the
                         // lower axis first, whichever axis is scored.
                         let along: f64 = (0..N)
-                            .map(|l| size(&partials[k.min(l)].partial(k.max(l))))
+                            .map(|l| partials[k.min(l)].partial_range(k.max(l)).magnitude())
                             .sum();
                         score[k] += weight * along;
                     }
                 }
             }
             None => {
-                for (p, partials) in self.system.iter().zip(&first) {
+                for p in &self.system {
                     let scale = size(p);
                     if scale > 0.0 {
-                        for (k, p_k) in partials.iter().enumerate() {
-                            score[k] = score[k].max(size(p_k) / scale);
+                        for (k, score) in score.iter_mut().enumerate() {
+                            *score = score.max(p.partial_range(k).magnitude() / scale);
                         }
                     }
                 }
@@ -958,7 +968,8 @@ fn jacobian<const N: usize>(system: &[PolyN<N>; N], floors: [f64; N]) -> [[Range
     core::array::from_fn(|j| {
         let p = &system[j];
         core::array::from_fn(|k| {
-            (p.partial(k).range()).widened(2.0 * p.degree[k] as f64 * floors[j])
+            p.partial_range(k)
+                .widened(2.0 * p.degree[k] as f64 * floors[j])
         })
     })
 }

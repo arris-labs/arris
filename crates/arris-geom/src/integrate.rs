@@ -342,7 +342,25 @@ const CROSSING_SAMPLES: usize = 32;
 /// parameters where its `u` crosses `outer[0]` or its `v` crosses
 /// `outer[1]` added, each found by bisection between two samples.
 fn crossings(piece: &Piece<'_>, breaks: Vec<f64>, outer: &[Breaks; 2]) -> Vec<f64> {
-    if outer.iter().all(|b| *b == Breaks::NONE) {
+    // A piece lying along a grid line does not cross it. This includes
+    // spline rails of isoparametric trims whose control points all have
+    // the same coordinate: the rational basis is a partition of unity.
+    let can_cross = [0, 1].map(|axis| {
+        outer[axis] != Breaks::NONE
+            && match piece.curve {
+                crate::Curve2::Line { direction, .. } => direction[axis] != 0.0,
+                crate::Curve2::Nurbs(spline) => {
+                    spline.control_points().first().is_some_and(|first| {
+                        spline
+                            .control_points()
+                            .iter()
+                            .any(|p| p[axis] != first[axis])
+                    })
+                }
+                crate::Curve2::Circle { .. } | crate::Curve2::Ellipse { .. } => true,
+            }
+    });
+    if can_cross == [false; 2] {
         return breaks;
     }
     let (lo, hi) = (piece.range.lo(), piece.range.hi());
@@ -361,13 +379,17 @@ fn crossings(piece: &Piece<'_>, breaks: Vec<f64>, outer: &[Breaks; 2]) -> Vec<f6
     // A sample exactly on a grid line: the windows on either side of it
     // are open there and both miss it.
     for &t in &samples {
-        if lo < t && t < hi && (0..2).any(|k| outer[k].hits(at(t)[k])) {
+        let p = at(t);
+        if lo < t && t < hi && (0..2).any(|k| can_cross[k] && outer[k].hits(p[k])) {
             out.push(t);
         }
     }
     for w in samples.windows(2) {
         let (a, b) = (at(w[0]), at(w[1]));
         for (k, grid) in outer.iter().enumerate() {
+            if !can_cross[k] {
+                continue;
+            }
             let (x, y) = (a[k].min(b[k]), a[k].max(b[k]));
             for value in grid.breaks_in(x, y) {
                 // The side of `value` the sample at `lo` is on, kept.
@@ -501,7 +523,7 @@ pub fn region_integral(pieces: &[Piece<'_>], grid: &Grid, f: impl Fn(f64, f64) -
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Curve2;
+    use crate::{Curve2, NurbsCurve2};
     use arris_math::{Frame2, Interval, Point2, UnitVec2, Vec2};
     use core::f64::consts::TAU;
 
@@ -548,6 +570,27 @@ mod tests {
         };
         let got = region_integral(&square, &grid, |_, v| (v - 0.25).abs());
         assert!((got - 0.3125).abs() <= 1e-15, "{got}");
+    }
+
+    /// A trim following one grid line still splits where it crosses the
+    /// transverse grid line, both as a line and as a spline rail.
+    #[test]
+    fn a_piece_along_a_grid_line_only_splits_at_transverse_crossings() {
+        let line = Curve2::along_v(1.0);
+        let spline = Curve2::Nurbs(
+            NurbsCurve2::new(
+                1,
+                vec![0.0, 0.0, 1.0, 1.0],
+                vec![Point2::new(1.0, 0.0), Point2::new(1.0, 1.0)],
+                vec![1.0, 1.0],
+            )
+            .unwrap(),
+        );
+        let grid = [Breaks::at(vec![1.0]), Breaks::at(vec![0.25])];
+        for curve in [&line, &spline] {
+            let piece = Piece::along(curve, Interval::UNIT);
+            assert_eq!(crossings(&piece, breaks_of(&piece), &grid), vec![0.25]);
+        }
     }
 
     #[test]

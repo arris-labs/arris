@@ -8,6 +8,10 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Full validation and mass properties are faster on lofts with many NURBS
+  faces, including when reading a native body. The BenchCAD gear lofts
+  complete the arris-gym body worker's 30 s validation and measurement.
+
 ## 0.12.1 — 2026-11-28
 
 - `fuse` can join two transverse cylinders when their wall intersection

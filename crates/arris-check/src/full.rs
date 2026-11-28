@@ -33,6 +33,8 @@ use crate::flux::face_flux;
 use crate::unchecked::Unchecked;
 use crate::violation::{ShellNestingFault, Violation};
 
+mod s5;
+
 /// How many boxes [`Checker::patches_apart`] may bound before it gives
 /// a pair up as not proved apart.
 const PATCH_BUDGET: usize = 20_000;
@@ -703,6 +705,18 @@ impl<'m> Checker<'m> {
     /// they share ([`Checker::faces_meet`]); a pair the intersector does
     /// not decide is unchecked.
     fn s5_face_pairs(&mut self) {
+        let covers = self
+            .domains
+            .iter()
+            .filter_map(|(&face, domain)| {
+                let tolerance = self.model.face(face).ok()?.tolerance();
+                Some((face, s5::Cover::new(domain, tolerance)?))
+            })
+            .collect();
+        self.s5_pairs_with_covers(&covers);
+    }
+
+    fn s5_pairs_with_covers(&mut self, covers: &BTreeMap<FaceId, s5::Cover>) {
         let model = self.model;
         let mut found = Vec::new();
         let mut undecided = Vec::new();
@@ -720,6 +734,12 @@ impl<'m> Checker<'m> {
                 .collect();
             for (i, &a) in faces.iter().enumerate() {
                 for &b in faces.iter().skip(i + 1) {
+                    if let (Some(ca), Some(cb), Some(Some(ba)), Some(Some(bb))) =
+                        (covers.get(&a), covers.get(&b), boxes.get(&a), boxes.get(&b))
+                        && (!ba.intersects(bb) || ca.apart(cb))
+                    {
+                        continue;
+                    }
                     match self.faces_meet(a, b, &boxes, Meeting::Any, &mut Meter::default()) {
                         Ok(false) => {}
                         Ok(true) => found.push(Violation::FacesIntersect {

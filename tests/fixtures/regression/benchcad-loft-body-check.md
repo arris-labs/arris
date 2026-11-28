@@ -100,6 +100,27 @@ integral in `mass_properties`. That stage alone leaves around 2 s of
 the deadline on the largest baseline, so the worker replay will show
 whether S5 changes suffice.
 
+## Step 2 replay
+
+The cached S5 cover and the equivalent work reductions in the section
+solver and quadrature are recorded in ADR-0105. These are single release
+observations with concurrent test work on the same machine.
+
+| Fixture | Read body (s) | Explicit Full (s) | Mass properties (s) | Sandbox (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Bevel 012513 | 3.07 | 4.22 | 1.50 | 10.54 |
+| Helical 009003 | 5.25 | 5.71 | 1.99 | 17.74 |
+| Helical 004294 | 7.88 | 8.53 | 2.49 | 24.82 |
+
+All three returned `ok` with the default sandbox limits. The twisted
+polygon control returned `ok` in 6.05 s. Each diagnostic Full report,
+including Euler counts and unchecked rows, matches its baseline. Fresh
+processes also produced identical native body bytes and provenance
+fingerprints with the baseline and optimized wheels. Bounds and solid
+counts are identical. The largest absolute changes across all three were
+`9.10e-13` in volume, `8.51e-10` in area, `6.81e-16` in centroid distance
+and `4.66e-10` in any inertia component.
+
 ## Replay
 
 From the workspace, use a Python environment with both arris-gym and the
@@ -109,13 +130,19 @@ wheel in its installed packages.
 
 ```sh
 python tests/fixtures/benchcad_loft_probe.py tests/fixtures/regression/benchcad-*-gear-*
-python tests/fixtures/benchcad_loft_probe.py --stages tests/fixtures/regression/benchcad-*-gear-*
+for fixture in tests/fixtures/regression/benchcad-*-gear-*; do
+  python tests/fixtures/benchcad_loft_probe.py --stages "$fixture"
+done
 python tests/fixtures/benchcad_loft_probe.py --discard tests/fixtures/regression/benchcad-*-gear-*
 python tests/fixtures/benchcad_loft_probe.py --control ../arris-gym/tests/fixtures/lofts/runtime-contexts.json
 cargo test --release -p arris --test corpus regression_benchcad_ -- --ignored
 ```
 
-The first command fails on the baseline deadline. The ignored corpus
+The per-fixture diagnostic process keeps the default Arris build model
+empty at the start of each program. A shared process would accumulate
+entities and change the arena indices in the provenance fingerprint.
+
+On the baseline, the first command fails the deadline. The ignored corpus
 run reached the unblessed dump for all three after passing the geometry
 and both STEP read-backs. To regenerate the pinned prefix oracle
 reports, run from the arris-gym checkout.

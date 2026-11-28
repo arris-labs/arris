@@ -14,8 +14,9 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use arris_debug::fixtures;
-use arris_debug::{corpus, dump};
+use arris_debug::{corpus, dump, sample};
 use arris_io::native;
+use arris_math::Point3;
 use arris_ops::measure::mass_properties;
 use arris_ops::{Control, Interrupted, OpError, Stop, boolean, primitive_box};
 
@@ -256,13 +257,16 @@ fn a_poll_stops_an_operation_and_rolls_the_model_back() {
 fn mass_properties_stops_at_its_budget() {
     let mut m = arris_topo::Model::default();
     let (body, _) = primitive_box(&mut m, [0.0; 3], [3.0, 2.0, 1.0], &Control::NONE).unwrap();
-    let (whole, n) = steps_of(|c| mass_properties(&m, body, c));
-    let whole = whole.unwrap();
-    assert!(n >= 6, "{n} steps for the faces of a box");
-    for k in below(n) {
-        let stop = stopped(mass_properties(&m, body, &Control::budget(k)).unwrap_err());
-        assert_eq!((stop.by, stop.steps), (Stop::Budget, k));
+    let nurbs = sample::cuboid_nurbs(&mut m, Point3::origin(), Point3::new(3.0, 2.0, 1.0)).unwrap();
+    for body in [body, nurbs] {
+        let (whole, n) = steps_of(|c| mass_properties(&m, body, c));
+        let whole = whole.unwrap();
+        assert!(n >= 6, "{n} steps for the faces of a box");
+        for k in below(n) {
+            let stop = stopped(mass_properties(&m, body, &Control::budget(k)).unwrap_err());
+            assert_eq!((stop.by, stop.steps), (Stop::Budget, k));
+        }
+        let again = mass_properties(&m, body, &Control::budget(n)).unwrap();
+        assert_eq!(again, whole);
     }
-    let again = mass_properties(&m, body, &Control::budget(n)).unwrap();
-    assert_eq!(again.volume, whole.volume);
 }
