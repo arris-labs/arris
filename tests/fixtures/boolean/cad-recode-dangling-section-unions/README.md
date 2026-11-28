@@ -255,6 +255,22 @@ adaptive verdicts and the individual STEP read-back evidence.
 The `candidate_full` field reuses the prefix record for the five
 identical results and holds the separate partition for `287`.
 
+## Reviewed candidate replay
+
+The release wheel at `1d41c71e993e45eeb74d3dfa1c8c91ac37511f86`
+includes the untouched-loop closure fix. Its SHA-256 is
+`4e61396692cf2785c7dfea661f21b9b424dd9e214141c5429416b6709a6cc5a5`.
+The frozen and fresh runs reproduce both table and gzip digests above.
+The per-prefix and full-program audits reproduce the exact native
+checks, STEP file hashes, root checks, partitions, probes and measures,
+including the default and adaptive verdicts.
+
+With work budgets of 256 steps for fuse and 32 steps for the follow-on
+cut, the exact, clearance and overlap reductions stop at those step
+counts and preserve the operands' STEP bytes. With a budget of 100,000
+steps, the same fuse and cut complete and the resulting bodies pass
+Full with zero unchecked pairs.
+
 ## Reproduce the audit
 
 Use the pinned environments and source span procedure in the

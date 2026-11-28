@@ -1015,8 +1015,9 @@ and all seven profile-refusal programs pass Full. In the eleven-row
 left-edge slice, seven programs agree with the oracle and four name
 same-lump tangent contacts (ADR-0100 and ADR-0101). In the fifteen-row
 edge and vertex contact slice, seven builds agree with the oracle and
-eight name same-lump contacts (ADR-0102 and ADR-0103). Shared
-acceptance is pending.
+eight name same-lump contacts (ADR-0102 and ADR-0103). All six
+dangling-section union programs pass Full and analytic STEP (ADR-0104).
+Shared acceptance is pending.
 
 **First selection (2026-11-26).** Built the release wheel from `main`
 `eb2f67e8fb9a37c429909d6859dfc6d4682400bd` with `maturin build --release`
@@ -1410,14 +1411,76 @@ The 968-program C13 checkpoint remains ahead.
   builds agree with Open CASCADE. Eight name contacts within one lump
   (ADR-0088 through ADR-0090, ADR-0102 and ADR-0103).
 - A slanted prism fuses with a taller box at a profile vertex (ADR-0095).
-  Two of the six baseline dangling-section programs now build, and the
-  other four retain typed refusals.
+  All six baseline dangling-section programs build and round-trip through
+  analytic STEP, including the tangent rim union (ADR-0104).
 - The notched circular segment passes Full and analytic STEP. All seven
   baseline profile refusals build after line and circular arc confirmation
   (ADR-0097 through ADR-0099).
 - The curved plate and cylinder in the bearing retainer cap now fuse
   and round-trip through analytic STEP. The 24 first unions and full
   programs agree with Open CASCADE (ADR-0096).
+
+### Dangling-section union selection (2026-11-28)
+
+The profile-vertex replay left four
+internal faults on `7e939363`. The reviewed `42821c18` wheel from the
+edge and vertex contact replay has the same kernel sources as
+`750f1d4b`. On arris-gym `90051d8c`, the six programs return
+the same table against frozen and fresh Open CASCADE rows.
+
+| Stems | Result at selection |
+|---|---|
+| `236`, `287`, `370`, `476` | Build and agree with the oracle. |
+| `453` | Builds. The pinned comparator gives `unclassified`; adaptive integration of the same oracle shape agrees with Arris. |
+| `614` | The second union (line 4, columns 2–694, exclusive end) returns `OpInternalError`, a cycle of f20's arrangement does not turn once. Both operands pass Full. |
+
+All five built bodies pass Full before and after analytic STEP read-back
+with healing off and zero unchecked pairs. For `453`, the default
+Open CASCADE volume is `303960.3505787896` and its area is
+`38556.11060675511`. At adaptive epsilon `1e-11`, those are
+`303960.34650337097` and `38556.11021601991`, against Arris's
+`303960.346503792` and `38556.11021598082`. Adaptive centroid and tight
+bounds also agree at the pinned comparator's tolerances. For `614`,
+Open CASCADE builds one solid, with one nondegenerate `INTERNAL` edge
+on a plane at `y = 3`. It runs at `x = -14` from `z = -17` to
+`18.37626738159547`. The existence of that wire leaves the material
+incidence to be checked against Arris's f20 arrangement.
+
+The wheel SHA-256 is
+`16a4db1a301aa2ec36d94ac92e944ac08a6a32631c7d9126c4d3bec05406aa56`.
+The candidate table digest is
+`1d80e7f578c87c447902005926a5493508a9a1747df1dccec8ab1233877d8a04`
+and the six-row oracle digest is
+`726f558cbe351ba77ec14eb57ad91f434bf28bf4de43054f079782f984ad5b33`.
+
+The surviving reproducible internal error in a current consumer program
+gave this bounded slice priority under ADR-0020 and ADR-0094. The
+selection traced the first incorrect incidence in `614` and retained the
+five other builds as controls, with the second slot free. The plugin CAD has no newer report. The
+training harness's BenchCAD bounds, loft and blend reports remain
+candidates for that slot. Its newer lobed-knob report concerns a
+scoring timeout that it reproduced under CPU contention. The recorded
+script corpus baseline is 70 of 71 stages. The 11-27 Nightly remains the
+latest completed run and has zero parts blocked by a kernel row. Its
+tangent-boss arrangement findings supply controls if the traces agree.
+The [11-23 differential evidence gap](BACKLOG.md#findings) keeps the
+contiguous marker at `45009073945`.
+
+### Dangling-section union replay
+
+The second union in `614` builds one genus-zero lump. At its tangent
+cylindrical rim, the analytic supports give the local order of the
+fitted section rays (ADR-0104). The oracle's internal wire lies in the
+cap interior, with connected material underneath.
+
+All six deciding prefixes and full programs build. Each passes Full
+before and after analytic STEP read-back with healing off and zero
+unchecked pairs. An unchanged cylindrical face retains its tangent rim
+through a follow-on cut, common and plane split. The frozen and fresh
+reviewed replay outputs agree. The default comparator marks `453` and `614` unclassified. Adaptive integration on
+the same oracle shapes agrees with Arris at both tested epsilons. The
+[fixture audit](../tests/fixtures/boolean/cad-recode-dangling-section-unions/README.md#reviewed-candidate-replay)
+records the partitions, probes, measures and replay digests.
 
 **Out:** draft, thicken and `region2` (the plugin CAD's remaining asks);
 the backlog's flush-top `fuse_many` refusals unless a reduction lands on

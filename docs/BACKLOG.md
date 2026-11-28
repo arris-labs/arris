@@ -381,13 +381,25 @@ above when it wants a fix; the block moves or is deleted then.
 
 ### cad-recode-unions-with-dangling-section-edges
 
-- What: Four CAD-Recode programs return typed dangling-section errors after the planar edge image repair.
-- Where: CAD-Recode validation stems `287` (f5), `453` (f16), `476` (f12) and `614` (f20).
+- What: Four CAD-Recode programs returned dangling-section faults after
+  the planar edge image repair. Stem `614` then failed the arrangement
+  walk at a tangent rim.
+- Where: CAD-Recode validation stems `287` (f5), `453` (f16), `476` (f12)
+  and `614` (f20) in the earlier replay.
 - Seen: Arris `2c626718` and `7e939363`, arris-gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`, with the [C13 candidate wheel evidence](ROADMAP.md#c13--the-harnesss-sketch-contacts).
-- Reproduce: Run the [C13 candidate-wheel recipe](../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate) with `--slice` selecting those four stems.
-- Evidence: The pinned Open CASCADE oracle builds all four. The candidate returns a dangling-section error on the same face as the baseline for each stem.
-- State: measured.
-- The fix is: reduce the failing unions and trace the paves and section endpoints before assigning a shared cause.
+- Reproduce: Run the [C13 candidate-wheel recipe](../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate)
+  with `--slice` selecting `236`, `287`, `370`, `453`, `476` and `614`.
+  For `614`, replay the second `union` on line 4, byte span `2–694`.
+- Evidence: In the [selection replay](ROADMAP.md#dangling-section-union-selection-2026-11-28),
+  `287` and `476` agree with the pinned oracle, and `453` agrees with
+  adaptive integration on the oracle shape. Both `614` operands pass
+  Full. The second union returns `SplitFault::Turn` on f20. The fresh
+  second-union oracle gives one solid and normalized STEP digest
+  `ad86870b2d1f927702e91fd417f69e9618d81749760f3eaab31604e8dedcd26a`.
+- State: closed. All six prefixes and full programs in the slice pass
+  native and analytic STEP Full. The [reviewed replay](ROADMAP.md#dangling-section-union-replay)
+  records the adaptive agreement for `453` and `614`. The off-ruling rim
+  pave and tangent-boss corner reductions remain open above.
 
 ### near-cap-arc-wall-crossings-refuse-fuse
 

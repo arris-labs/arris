@@ -73,7 +73,8 @@ oracle (ADR-0096). All seven notched-arc programs build (ADR-0097 through
 ADR-0099). The left-edge slice has seven builds and four named same-lump
 refusals (ADR-0100 and ADR-0101). The edge and vertex contact slice
 has seven builds and eight named same-lump refusals (ADR-0102 and ADR-0103).
-**Next:** `/plan cad-recode-dangling-section-unions`.
+All six dangling-section union programs pass Full and analytic STEP (ADR-0104).
+**Next:** `/close-cycle C13`.
 
 ## Rules that are not derivable from the code
 
