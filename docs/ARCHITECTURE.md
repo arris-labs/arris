@@ -1,13 +1,13 @@
 # 01 — Architecture
 
 Arris is a library. It owns a *model* — an arena of geometry and topology —
-and a set of *operations* that append to it and return handles. Everything a
-consumer does is a call of the shape `op(&mut Model, inputs…) ->
-Result<(Body, Provenance), OpError>`, followed by queries on the handle it
-got back. There is no session object, no builder with hidden state, no
-global. This document holds the crate layout, the arena and handle model,
-the operation and error contract, where the checker runs, the threading and
-wasm rules, and how a consumer's kernel facade maps onto the API. The
+and a set of *operations* that append to it and return handles. Most
+operations have the shape `op(&mut Model, inputs…, &Control) ->
+Result<(Body, Provenance), OpError>`. Queries read the model through
+these handles. The caller owns the model. This document holds the crate
+layout, the arena and handle model, the operation and error contract,
+where the checker runs, the threading and wasm rules, and how a
+consumer's kernel facade maps onto the API. The
 entities and geometry themselves are in [data-model](DATA-MODEL.md).
 
 ## Crates and the layer rule
@@ -15,16 +15,16 @@ entities and geometry themselves are in [data-model](DATA-MODEL.md).
 One Cargo workspace, `crates/arris-*`, plus the facade crate `arris` that
 re-exports the public API. Lower crates never name types from upper ones.
 
-| Crate | Owns | External deps | Layer |
+| Crate | Owns | Normal deps | Layer |
 |---|---|---|---|
-| `arris-math` | `Point3`/`Vec3`/`UnitVec3` (over `nalgebra`, ADR-0001), `Frame`, `Frame2`, `Axis`, `Isometry`, `Interval`, `Aabb` (with `distance`, the gap between two boxes), the periodic-parameter toolkit (`wrap_angle`, `wrap_into`, `shift_nearest`, …), exact orientation predicates (over `robust`), polynomial and interval-guarded Newton root finding, `roots::golden_section` (the cached-probe minimiser), `DisjointSets` (union-find, the lower root wins), `real::next_down`, `Interval::samples`, `Precision` and `Tolerance`, `Control` (a poll and a budget of steps), the `Meter` that counts against it, `Stop` and `Interrupted` (ADR-0030) | `nalgebra`, `robust`, `serde` (feature) | 0 — representation |
+| `arris-math` | `Point3`/`Vec3`/`UnitVec3` (over `nalgebra`, ADR-0001), `Frame`, `Frame2`, `Axis`, `Isometry`, `Interval`, `Aabb` (with `distance`, the gap between two boxes), the periodic-parameter toolkit (`wrap_angle`, `wrap_into`, `shift_nearest`, …), exact orientation predicates (over `robust`), polynomial and interval-guarded Newton root finding, `roots::golden_section` (the cached-probe minimiser), `DisjointSets` (union-find, the lower root wins), `real::next_down`, `Interval::samples`, `Precision` and `Tolerance`, `Control` (a poll and a budget of steps), the `Meter` that counts against it, `Stop` and `Interrupted` (ADR-0030) | `nalgebra`, `robust`, `libm`, `serde` (feature) | 0 — representation |
 | `arris-geom` | `Surface`, `Curve`, `Curve2` (analytic + NURBS): evaluation, derivatives, point projection, curve/curve, curve/surface and surface/surface intersection (`trace_quadrics`, the exact section of two quadrics by the rulings of one, and `trace_torus`, the exact section of a torus in its own parameter plane, its walk over a NURBS surface's Bézier patches against an analytic surface, and the marched section of two NURBS surfaces between seeds certified by Bernstein isolation, with the NURBS curve arms beside it — all fitted by the intersector), bounding boxes over a parameter range, the critical feet and pairs of the distance (`Curve::feet`, `Surface::feet`, `extrema_curve_curve`, `extrema_curve_surface`, `extrema_surface_surface`), pcurves and the NURBS fit behind them; the (u, v) toolkit `region2` and `integrate` shared by the checker, tessellation, mass properties and classification; `Profile`, the planar sketch of lines, arcs and elliptic arcs a sweep takes, validated and oriented by `Profile::edges`; `Path`, `FrameLaw` and `FrameField`, the G1 chain a sweep follows and the frames along it; `LoopNurbs`, `match_sections` and `interpolate_skin`, the loft sections matched into one knot vector and the surface through them; `GeomError` | `arris-math`, `thiserror`, `serde` (feature) | 0 — representation |
 | `arris-topo` | `Model` (the arena), typed ids, `Shape`/`Body`/`Face`/… handles, orientation, entities, pcurves, per-entity tolerances, Euler operators including the assembly seam (`Assembly::of_body`, `effective_uses`, `AssemblySlots`), the Euler line (`euler::EulerLine`), adjacency and iteration, `Provenance` and its audit | `arris-geom`, `arris-math`, `thiserror`, `serde` (feature) | 0 — representation |
 | `arris-check` | The invariant checker: `check(&Model, Body, Level) -> Report` and the `Violation` list of data-model §Invariants; the shared face domain (`domain::FaceDomain`), point classifier (`classify::Classifier`, `classify_point`), face-box hierarchy (`tree::FaceTree`: `near`, `nearest`) and region flux (`flux::face_flux`) every `Full` row, the boolean and tessellation read a face through | `arris-math`, `arris-geom`, `arris-topo`, `serde` (feature, forwarded to `arris-topo`) | 1 |
 | `arris-ops` | Primitives, extrude and revolve of a `Profile`, `planar_face` (a `Profile` as a one-face sheet), transform, mirror, booleans, the blends, each returning `Provenance`; the queries `measure` (mass and surface properties) and `query` (projection onto a plane, a face's outward frame, `ray_fire`, `distance`, `interference`, `interference_many`, `classify_points`, `tight_bounds`), `section` (a solid's planar section as a sheet) | `arris-math`, `arris-geom`, `arris-topo`, `arris-check`, `thiserror`, `rayon` (feature) | 2 — algorithms |
 | `arris-mesh` | `TriMesh`, `Polyline`, the constrained Delaunay triangulation in (u, v) (`cdt`, ADR-0003), tessellation of faces and edges with shared edge discretisation; re-exports `arris-math`'s `Aabb` and `Interval`, which its signatures use | `arris-math`, `arris-geom`, `arris-topo`, `arris-check`, `thiserror`, `rayon` (feature) | 2 — algorithms |
 | `arris-io` | STEP AP214 Part 21 writer and reader (`step::write`, `step::read`, ADR-0025) over the Part 21 parser (`step::part21`), the native format (`native`), body bytes (`body`, ADR-0029), STL and OBJ mesh writers (`stl`, `obj`, ADR-0013) | `arris-math`, `arris-geom`, `arris-topo`, `arris-check`, `arris-mesh`, `thiserror`, `serde`, `serde_json`, `postcard` (the last three behind the `serde` feature) | 2 — algorithms |
-| `arris-debug` | Text dump, the hand-built sample bodies (`sample`), PNG render (own software rasteriser over `image`), Rerun stream (feature), the fixture loader and corpus lint, the corpus runner (`corpus`), the part fixtures' runner and lint (`part`), the battery run on every part's solid (`battery`), the refusal histogram and ADR-0026's table (`histogram`), a fetched part surveyed (`survey`), a STEP file seen solid by solid (`step_file`) and the oracle seam (`oracle`), the fillet column by part (`census`), the script-corpus refusal histogram (the `script_corpus` example), the seeded property-test runner and strategies (`prop`, `prop::recipe` among them), the differential over both kernels (`differential`), the benchmark timer (`bench`) | `arris-ops`, `arris-mesh`, `arris-io`, `arris-topo`, `arris-geom`, `arris-math`, `image`, `serde`, `serde_json`, `sha2`, `thiserror`, `proptest` (not on `wasm32`), `rerun` (feature) | 3 — dev-facing |
+| `arris-debug` | Text dump, the hand-built sample bodies (`sample`), PNG render (own software rasteriser over `image`), Rerun stream (feature), the fixture loader and corpus lint, the corpus runner (`corpus`), the part fixtures' runner and lint (`part`), the battery run on every part's solid (`battery`), the refusal histogram and ADR-0026's table (`histogram`), a fetched part surveyed (`survey`), a STEP file seen solid by solid (`step_file`) and the oracle seam (`oracle`), the fillet column by part (`census`), the script-corpus refusal histogram (the `script_corpus` example), the seeded property-test runner and strategies (`prop`, `prop::recipe` among them), the differential over both kernels (`differential`), the benchmark timer (`bench`) | `arris-ops`, `arris-mesh`, `arris-io`, `arris-check`, `arris-topo`, `arris-geom`, `arris-math`, `image`, `serde`, `serde_json`, `sha2`, `thiserror`, `proptest` (not on `wasm32`), `rerun` (feature) | 3 — dev-facing |
 | `arris` | Facade: re-exports | `math` through `io`; `debug` as a dev-dependency only | 4 |
 | `arris-py` | The Python binding (PyPI `arris`, ADR-0034): a thin 1:1 layer over the facade (`Model`'s methods filed by concern in `model/`, one `#[pymethods]` block per file through pyo3's `multiple-pymethods`, registered at link time by `inventory`) with the pure-Python modelling layer `arris.build` above it (ADR-0067), `publish = false`, a `cdylib` + `rlib`, empty on `wasm32` | `arris`, `pyo3` (not on `wasm32`; `inventory` through it) | 5 — binding |
 
@@ -78,12 +78,11 @@ CI asserts the second). The facade forwards `serde`, `parallel` and
 curve, surface and pcurve ever created in it, each behind a typed
 generational id (`VertexId`, `EdgeId`, `FaceId`, `ShellId`, `BodyId`,
 `CurveId`, `SurfaceId`, `Curve2Id`): a `u32` slot index and a `u32`
-generation. Ids are allocated sequentially in creation order, and a slot is
-reused only after a compaction (below) at a new generation, so in the
-common case an id is also a creation timestamp, and iteration in id order
-is deterministic on every platform. An accessor (`model.face(id)`) returns `NotFound` for an index
-past the arena, a freed slot or a stale generation — never the slot's
-current occupant. Geometry is inserted by value (`add_curve`,
+generation. New slots are allocated in creation order. A freed slot is
+reused at its bumped generation, lowest free index first. Id order is
+deterministic on every platform. An accessor (`model.face(id)`) returns
+`NotFound` for an index past the arena, a freed slot or a stale
+generation. Geometry is inserted by value (`add_curve`,
 `add_surface`, `add_curve2`) and never deduplicated: two faces share a
 `SurfaceId` because the operation that split them handed both the same
 id, not because the arena matched two equal surfaces.
@@ -108,28 +107,24 @@ sees the same entities).
 
 **The arena is chunked and the chunks are shared.** Storage is a list of
 fixed-size chunks (`arris_topo::CHUNK_SIZE` slots) behind `Arc`, one list
-per entity and geometry kind; `Model::clone` copies the lists of `Arc`s,
-and the first append after a clone copies only the tail chunk. Cloning a
-model for a background evaluation is therefore O(number of chunks), not
-O(entities), and two clones that diverge share every chunk they both leave
-untouched.
+per entity and geometry kind. `Model::clone` copies the lists of `Arc`s and
+the sets of free slots. An append copies the chunk it writes when shared,
+whether it extends the tail or fills a free slot. The derived adjacency
+indices share a separate `Arc` and copy as a whole on the first write to
+them. Two clones continue sharing every chunk they both leave untouched.
 
 **A handle is an id plus an orientation.** `Shape { id: EntityId,
 orientation: Orientation }` is the uniform handle used by provenance,
-iteration and errors; `Body`, `Shell`, `Face`, `Edge`, `Vertex` are typed
-newtypes over the same pair and convert to `Shape` for free. Copying a
-handle is copying two integers. Orientation composes down the hierarchy
-(data-model §Orientation); a handle never carries geometry.
+iteration and errors. `Body`, `Shell`, `Face`, `Edge` and `Vertex`
+pair a kind-specific id with the orientation and convert to `Shape`.
+Orientation composes down the hierarchy (data-model §Orientation).
 
-**Failed operations leave the model as it was.** Because the arena only
-grows and refills slots `retain` freed, an operation runs inside
-`Model::transaction(|m| …)`, which marks every arena at entry — its
-length and its free set — and on `Err` drops everything appended since:
-the tail of every arena and the freed slots the transaction filled,
-emptied again at the generation they had, with the adjacency indices and
-the next id rolled back with them — so the model, its ids and its clones
-are exactly as before. Transactions nest; an inner `Err` undoes only the
-inner appends. A consumer never sees half-built entities.
+**Transactions roll back appends on error.** An append in
+`Model::transaction(|m| …)` can extend an arena or fill a freed slot.
+The transaction marks each arena's length and free set at entry. On
+`Err` it drops newly appended tail slots, empties reused slots at their
+entry generations and rolls back newly added adjacency entries.
+Transactions nest, and an inner `Err` undoes only the inner appends.
 
 **Bodies move between models by import.** `Model::import(&mut self, &other,
 body) -> Result<(Body, IdMap), TopoError>` deep-copies a body's closure —
@@ -149,29 +144,31 @@ append, lowest index first, at the bumped generation (ids `v3g1`, then
 `v3g2`…), so a long-lived model does not grow without bound and ids stay
 deterministic; a transaction that fails after filling freed slots empties
 them again, and one that fails after a `retain` does not undo it. It is
-the only operation that invalidates handles and it is never called by
-the kernel itself. **Slots are never renumbered** (ADR-0010): every entity
+the consumer's way to retain only a set of bodies. `Model::discard(body, keep)`
+frees the portion of one body's closure that is unreachable from `keep`.
+Boolean operations use it to free scratch topology. **Slots are never
+renumbered** (ADR-0010): every entity
 reachable from `keep` keeps its id, so a consumer's stored ids — a
 selection, an undo entry, a name derived from provenance — survive a
 compaction untouched, and a handle to a freed entity stays `NotFound` for
-ever rather than resolving to whatever refilled its slot. A *dense* copy
-is `Model::import` into a fresh model, which returns the `IdMap` with it,
-or the native format, which writes freed slots as freed.
+ever rather than resolving to whatever refilled its slot. Importing into
+a fresh model creates a dense copy and returns its `IdMap`. The native
+format preserves freed slots and their generations.
 
 ## Operations
 
-Every operation in `arris-ops` has the same shape:
+Most operations in `arris-ops` take a mutable model and return a body
+with its provenance.
 
 ```rust
 pub fn cut(m: &mut Model, target: Body, tool: Body, control: &Control) -> Result<(Body, Provenance), OpError>;
 ```
 
 - Inputs are handles into `m`. The operation reads them, appends, and
-  returns a new handle plus the provenance record (`split` is the one
-  exception: it returns `Split { positive, negative, provenance }`, two
-  bodies and one account of them, below) (data-model
+  returns a new handle plus the provenance record (data-model
   §Provenance) that says which output entity came from which input entity
-  and how. An operation without a provenance record is unfinished.
+  and how. `split` returns two bodies and their shared provenance.
+  `section` returns an optional sheet with its provenance and measurements.
 - The operation never mutates its inputs, never panics on geometry, never
   contains a numeric literal that stands for a tolerance, and never iterates
   a hash map where the order can reach a geometric decision or an id.
@@ -180,26 +177,26 @@ pub fn cut(m: &mut Model, target: Body, tool: Body, control: &Control) -> Result
   from numbers, and only the result lives in the model. `arris_math::Axis
   { origin, direction }` is a point and a unit direction, normalised by
   `Axis::new` (`Axis::z_at` for the common case); `primitive_cylinder(m,
-  axis, radius, height)` places its frame by `Frame::from_z` of it, so it
-  seams where the oracle's cylinder does, and `primitive_box(m, min,
-  max)` takes two corners. Both build through the Euler operators
+  axis, radius, height, control)` places its frame by `Frame::from_z` of
+  it, so it seams where the oracle's cylinder does. `primitive_box(m,
+  min, max, control)` takes two corners. Both build through the Euler operators
   (data-model §Euler operators) and return every entity `Generated`
   from a `Role`.
 - Same input, same output, same ids, on every platform. The tests assert
   this by dumping twice and diffing.
-- Every operation on a model, and every long query beside one, takes a
-  trailing `&Control` (ADR-0030): a poll the consumer answers from
-  whatever its platform has, and an optional budget of steps.
+- Shape-producing operations in `arris-ops` take a trailing `&Control`
+  (ADR-0030), as do metered queries and readers. It carries a poll
+  the consumer answers from whatever its platform has and an optional
+  budget of steps.
   `Control::NONE` runs to the end. A stop is `Interrupted` in the
   operation's own error type, carrying the cause (`Stop::Poll` or
   `Stop::Budget`) and the steps taken, and the model is as it was, ids
-  included. A step is one iteration of a loop whose trip count the input's
-  entity count does not bound (a tracer's march, a fit's refinement, a
-  boolean pair, a face split, a blend corner, a CDT insertion, a reader's
-  entity). The writers and the constant-work queries take no `Control`,
-  and the checker is not ticked.
+  included. Steps include tracer iterations, fit refinements, boolean
+  pairs and face splits, blend corners, CDT insertions and reader
+  entities. STEP assembly export also takes a control and meters
+  occurrences and bodies. The checker runs without a meter.
 
-`ops::build(m, builder, &BuildKeys)` finishes a `Builder` the consumer
+`ops::build(m, builder, &BuildKeys, control)` finishes a `Builder` the consumer
 filled itself — through the Euler operators or `Builder::assemble` —
 into a `Solid`, and records every entity `Generated` from
 `Role::Consumer` of the key `BuildKeys` gives its slot (data-model
@@ -211,13 +208,13 @@ other operations that create from nothing take no key: their roles
 already name each part, and `Provenance::rerooted` puts the consumer's
 key in their place.
 
-`ops::transform(m, body, motion: &Isometry)` moves a body rigidly. Every
+`ops::transform(m, body, motion: &Isometry, control)` moves a body rigidly. Every
 curve and surface is appended transformed and every pcurve id is reused as
 it stands — a rigid motion carries the parametrisation with it, so
 parameter space does not move — and every vertex, edge, face, shell and
 the body itself is appended new in the body's own iteration order through
 `Builder::assemble`, each `Modified` one-to-one from the entity it moved.
-The body's kind is kept and nothing of the input is shared, so the moved
+The body's kind is kept and the topology is copied, so the moved
 body is an operand a boolean can take beside the original. It reaches
 exactly as far as `assemble` does — shells that share nothing, each one
 edge-connected, carried shell by shell in the body's stored order, each
@@ -245,24 +242,23 @@ keeps its parameter — a pcurve is reused where the surface's parameters
 are kept and `Curve2::reflected` where they are not, and the `face` hook
 answers `toggle_use` for a plane or NURBS face and `reverse_loops` for a
 quadric one, so every image's effective loop is the reverse of the mirror
-image of the original's. Provenance is `Modified` one-to-one; nothing of
-the input is shared, even with the plane through the body.
+image of the original's. Provenance is `Modified` one-to-one. The image
+has its own topology, even with the plane through the body.
 
 A **query** has a different shape: it takes `&Model`, makes no body and
 records no provenance, because there is nothing for a later operation to
-name. `ops::measure::mass_properties(&Model, Body) ->
+name. `ops::measure::mass_properties(&Model, Body, &Control) ->
 Result<MassProperties, OpError>` is the first — volume, area, centroid
 and the inertia tensor about the centroid at unit density, in the
 physical convention, with `MassProperties::inertia_about(point)` for any
-other point. Every quantity is a flux integral over the body's faces by
-Green's theorem in each face's own (u, v) (`geom::integrate`), as the
-checker's B2 row already computes an enclosed volume: nothing is
-discretised, so the numbers are the geometry's and not a mesh's, and the
-corpus holds them to the oracle's within each fixture's tolerance. The
-volume and first moments are integrated about the centre of the body's
-vertices, and the second moments about the centroid itself rather than
-carried there by the parallel-axis theorem. Both are for a body far from
-the origin: the parallel-axis theorem would pay for its distance in
+other point. Volume and moments use the same flux integration as the
+checker's B2 row. Area integrates the surface area element over the
+trimmed faces. Both use quadrature in each face's (u, v) through
+`geom::integrate`, and the corpus holds them to the oracle's within each
+fixture's tolerance. The volume and first moments are integrated about
+the centre of the body's vertex bounding box, and the second moments
+about the centroid itself. Both choices help for a body far from the
+origin. Translation by the parallel-axis theorem would pay for its distance in
 cancellation, and faces whose pcurves of one section are fitted apart
 close only to the fit, so every gap leaks flux in proportion to its
 distance from the point the integral is taken about. A body that is not a `Solid`
@@ -275,9 +271,10 @@ alone: area, centroid and the inertia tensor about the centroid at unit
 area density (`SurfaceProperties::inertia_about(point)` as above), for any
 body, a sheet's faces included, with a face used by two shells counted once
 per use. `face_surface_properties(&Model, Face, &Control)` is the one
-face's, trimmed by its loops and independent of the use's orientation, so a
-body's figure is the sum of its faces'. A body or face with no area is
-`InputReason::NotPositive`, naming it.
+face's, trimmed by its loops and independent of the use's orientation.
+The body's area sums the face areas. Its centroid is their area-weighted
+mean, and the face tensors sum once expressed about that centroid.
+A body or face with no area is `InputReason::NotPositive`, naming it.
 
 `ops::query::project_to_plane(&Model, &[Shape], &Frame) ->
 Result<Vec<Projection>, OpError>` answers a consumer's sketch: each
@@ -303,9 +300,10 @@ handle's use is `Reversed` — refused, naming the face, for a curved
 surface (`QueryReason::NotPlanar`), since only a plane has one frame for its
 whole domain. `frame_at` is any face's frame at a `(u, v)` its own domain
 contains (`check::domain::FaceDomain`): `Z` is `Surface::normal` there
-composed with the use exactly as `face_frame`'s is, `X` the surface's own
-`∂P/∂u`, `Y = Z × X` — so on a plane it agrees with `face_frame`'s at
-every `(u, v)`. It refuses, naming the face, a `(u, v)` outside the
+composed with the use as `face_frame`'s is. The origin is the surface
+point, `X` follows the surface's `∂P/∂u` and `Y = Z × X`. On a reversed
+plane this keeps `X` and flips `Y`, while `face_frame` keeps `Y` and flips
+`X`. It refuses, naming the face, a `(u, v)` outside the
 domain (`QueryReason::OutOfDomain`) and a singular one — a sphere's pole, a
 cone's apex — where the surface has no normal (`QueryReason::Singular`).
 
@@ -407,11 +405,11 @@ with an unbounded edge range or loop has no box (`None`); an edge or face
 whose box the query cannot certify within the linear tolerance is
 `QueryReason::BoundsUncertified`, naming it.
 
-`ops::boolean::interferences(&Model, a, b) -> Result<Interferences,
+`ops::boolean::interferences(&Model, a, b, &Control) -> Result<Interferences,
 OpError>` is another query: the boolean decomposition of ADR-0004 as
 a value, computed without building anything. It is the two-operand case
-of `interferences_many(&Model, &[Body])`: the decomposition is indexed by
-operand (`Interferences::operands`, `FacePair::operands`,
+of `interferences_many(&Model, &[Body], &Control)`. The decomposition is
+indexed by operand (`Interferences::operands`, `FacePair::operands`,
 `EdgeImage::operand` and `on`), one build over every pair of operands
 (ADR-0050). **No guard stands before
 the intersector**: every face pair, and every edge against a face, whose
@@ -696,8 +694,9 @@ cylinders on one plane, half on whole numbers so bases, tops and walls
 come out flush, a wall tangent to another among them: `fuse_many` is held to
 the chain of `fuse`s on it (a chain refused `TangentContact` at a step a
 later solid covers is allowed), and a box split by a plane and fused back to
-`interference` with the whole (`coplanar_prop`, both `#[ignore]`d until the
-fixtures they found pass).
+`interference` with the whole (`coplanar_prop`). The chained-fuse
+property is ignored pending its regression fixtures. The split-and-fuse
+property runs and requires at least half the draws to reach `interference`.
 
 `prop::tangent` draws three families whose walls touch along a line, each
 in a random pose with a closed form for every boolean: a cylinder tangent
@@ -739,13 +738,14 @@ Common keeps the near face's copy of it), gathers them into a `Sheet` of one
 open shell per face through `Builder::assemble_sheet`, reversed to face the
 frame's `z`, and imports the sheet alone. The body and every entity of the
 model are untouched; the sheet's faces are `Generated` from the body, its
-edges from the body faces they lie on, its vertices from the body vertex or
-edges they lie on.
+edges from the body faces they lie on, and its vertices from the
+lowest-dimensional source entities that contain them.
 
-`ops::fuse(m, a, b)`, `ops::common(m, a, b)` and `ops::cut(m, target,
-tool)` are three selections over that decomposition (ADR-0004), one
-algorithm and one table — and `ops::cut_many(m, target, &tools)` and
-`ops::fuse_many(m, &bodies)` the same table over N operands in one build
+`ops::fuse(m, a, b, control)`, `ops::common(m, a, b, control)` and
+`ops::cut(m, target, tool, control)` are three selections over that
+decomposition (ADR-0004), one algorithm and one table. The same table
+applies to `ops::cut_many(m, target, &tools, control)` and
+`ops::fuse_many(m, &bodies, control)` over N operands in one build
 (ADR-0050): `cut` and `fuse` are their one-tool and two-body cases. A
 piece of operand `k` is classified against every other operand whose box
 holds its interior point (a point outside a box is outside the operand,
@@ -834,9 +834,9 @@ The coincident row is read at a piece classified `On` a face of the
 other operand that its own face is coincident with: the two effective
 normals at the piece's interior point agree or oppose, and the piece is
 kept from A alone, in A's orientation, `Modified` from A's face and
-`Generated` from B's, or dropped by both. The images of B's edges split
-A's face along B's boundary and B's images split A's, so the piece is
-exactly the overlap. A common block uses the representative edge piece,
+`Generated` from B's, or dropped by both. The images of each face's
+edges split the other face along the shared region's boundary, so the
+piece is exactly the overlap. A common block uses the representative edge piece,
 A's, and every use of B's piece is rewritten to it with a pcurve fitted
 to A's curve in that use's translate of the domain (a seam's two uses
 get two). In an n-ary fuse, two operands may both match an edge piece
@@ -1492,7 +1492,7 @@ function of the profile alone; every tolerance is `default_tolerance`,
 and every entity is `Generated` from a `Role` naming the part of the
 sketch it came from (data-model §Provenance, `SweepPart`).
 
-`ops::revolve(m, &profile, axis: Axis, angle)` sweeps the profile about
+`ops::revolve(m, &profile, axis: Axis, angle, control)` sweeps the profile about
 an axis lying in its plane within the tolerances
 (`SweepReason::AxisNotInProfilePlane` otherwise): a partial turn with two flat
 ends — the profile face, its outward normal against the turn, and its
@@ -1562,7 +1562,7 @@ loop_index, segment }`, `segment` the lowest index the consumer wrote
 among its segments; a partial turn's flat ends join everything into one
 shell.
 
-`ops::extrude(m, &profile, direction: Vec3, length)` sweeps the profile
+`ops::extrude(m, &profile, direction: Vec3, length, control)` sweeps the profile
 along `direction` by `length`: `direction` is any vector off the profile's
 plane (an oblique extrusion builds an elliptic cylinder for an arc or circle
 segment, ADR-0014, ADR-0063), `length` finite and above `default_tolerance`,
@@ -1666,7 +1666,7 @@ involved, so the message a consumer shows — or the agent reads — says
 | `Tolerance` | the result would need an entity tolerance above `Precision::max_tolerance` | the entity, the tolerance it wanted |
 | `NotFound` | an id does not resolve in this model (wrong model, or compacted away) | the `AnyId` that failed to resolve itself, never an entity that merely holds it |
 | `Unkeyed` | `build` was handed a live slot of its builder that its `BuildKeys` gives no key: the record would have an output with no origin | the `BuildSlot` (a vertex, edge or face slot, or a shell index) |
-| `Rejected` | `build` refuses the consumer's topology as a solid: `Builder::finish` refused it (`Rejection::Builder`), a slot is an entity `assemble` kept from another body (`Rejection::Kept`), or the finished body fails the checker at `Full`, in every build profile (`Rejection::Checker`). The input's fault, never `Internal` | a `Rejection` — the `BuildError`, the `BuildSlot` or the `Report` |
+| `Rejected` | `build` refuses the consumer's topology as a solid: `Builder::finish` refused it (`Rejection::Builder`), a slot is an entity `assemble` kept from another body (`Rejection::Kept`), or the finished body fails the checker at `Full`, in every build profile (`Rejection::Checker`). The input's fault | a `Rejection` — the `BuildError`, the `BuildSlot` or the `Report` |
 | `Interrupted` | the consumer's `Control` stopped the operation: its poll answered true (`Stop::Poll`) or its budget of steps ran out (`Stop::Budget`), ADR-0030 | the `Interrupted` value: the cause and the steps taken |
 | `Internal` | a kernel bug the operation caught: the checker rejected its own output, the builder refused a step of its fixed sequence, a frame could not be placed from inputs it had validated, a point it had to classify could not be, a geometry query failed on validated input for a reason other than a missing closed form, a section edge crossed a seam the seam's own hit should have paved, a piece of a coincident face pair's edge matched no piece of the edge it lies along, the (u, v) arrangement of a face was not the subdivision the pave model promised (`SplitFault`: a dangling section edge, a cycle not turning once, a hole inside no piece, a piece with no interior point, a pave at an edge's end), the shells a boolean kept did not nest into lumps, an operation's own fixed sequence broke an invariant it should have kept — an internal lookup by index or key, never a model id, found nothing (`Fault::Invariant { what }`), a sweep's own later step needed an entity its earlier step did not make for a segment (`Fault::Unmade { segment }`), a surface had no normal at a point on a face an operation needed one at, every partial derivative degenerate where the checker's own tolerances should have ruled that out (`Fault::NoNormal { face }`), or a profile edge's curve was not one of the kinds `Profile::edges` makes (`Fault::ProfileCurve(GeomError)`) | a `Fault` — the `Report`, the `BuildError`, the `FrameError`, the `ClassifyError`, the `GeomError`, the two faces of the seam crossing, the edge and face of the unmatched common block, the `SplitFault` naming the face, the `LumpError`, or one of the four bookkeeping variants above |
 
@@ -1687,23 +1687,20 @@ or a body the checker rejects (`Invalid`, carrying the `Report`).
 `RefusalKind::ALL` lists every kind, held to the enum by an exhaustive
 `index`.
 
-`Internal(Fault::Checker)` is returned only in release builds with
-`paranoid` on, since a debug build panics on the same report (below) —
-except for `build`, whose failing body is `Rejected` in every build;
-every other fault is returned as `Internal` in any build. A degenerate *result* that the
-consumer might reasonably want anyway (the flush intersection that is a
-face, not a solid) is `Degenerate` with a reason, never a silently empty
-body: the kernel does not decide what fail-soft means. Every operation
-runs inside `Model::transaction`, so on any `Err` the model — its ids
-included — is as it was, `Interrupted` (the consumer's poll or budget,
-in `OpError`, `GeomError`, `MeshError`, `ReadError` and `BodyError`
-alike) included. It is a stop the consumer asked for, so it is never
-`Internal` and the operation names no entity in it.
+The ordinary output guard panics in debug builds and returns
+`Internal(Fault::Checker)` in release builds with `paranoid`. The full
+checks in `build`, `offset_faces` and `shell` have their own error rules
+(§The checker). A request for a solid whose intersection is only a face
+returns `Degenerate` with a reason. Transactions roll back appends when
+their closure returns an error. An `Interrupted` from the consumer's
+poll or budget leaves the model and ids as they were. The interruption
+carries its cause and step count in `OpError`, `GeomError`, `MeshError`,
+`ReadError` and `BodyError`.
 
 ## The checker
 
 `arris-check` is its own crate so that no algorithm crate can skip it by
-accident and so that its dependency list stays at exactly `arris-topo`.
+accident. It depends on `arris-math`, `arris-geom` and `arris-topo`.
 `arris_check::check(&model, body, Level) -> Report` (`topo` sits below the
 checker, so it is a free function over the model, not a method) returns
 every violation with the entity that violates it; `Report::is_ok()` is
@@ -1733,7 +1730,7 @@ by arithmetic rounding. The vertex's tolerance bounds the junction's
 location and the contact region's depth behind the inner circle's
 tangent line (ADR-0096).
 
-`arris_check::domain::FaceDomain::of(&model, face, tolerance) ->
+`arris_check::domain::FaceDomain::of(&model, face_id, tolerance) ->
 Result<FaceDomain, NotFound>` is the one answer to "where is this (u, v)
 point on this face": a face's loops read once as polygons within a chord
 of their pcurves, its (u, v) and 3D boxes, and `FaceDomain::side(uv) ->
@@ -1792,14 +1789,11 @@ it.
 `arris_check::flux::face_flux(&model, face, integrand) -> Result<f64,
 FluxError>` is the one `∬ integrand(P, ∂P/∂u × ∂P/∂v) du dv` over a
 face's region, by Green's theorem through its loops
-(`geom::integrate::region_integral` on the surface's own `surface_grid`):
-B2's enclosed volume, `arris_check::lumps`'s per-shell volume (both
-`P/3`'s flux, whose divergence is one) and `ops::measure`'s mass
-properties (the same integral with the density's and the moments' fields)
-are this integral with a different field each time, so the checker and a
-measurement can never read one face's region differently.
-`ops::measure::face_area` stays in `ops`: it integrates the surface's own
-area element, not the flux of a vector field.
+(`geom::integrate::region_integral` on the surface's own `surface_grid`).
+B2 and the per-shell volume use the flux of `P/3`, whose divergence is
+one. The volume and moments in `ops::measure::mass_properties` use
+the same integral with fields for each quantity. Area and surface properties
+integrate the surface area element over the same trimmed regions.
 
 `arris_check::lumps(&model, body) -> Result<Vec<Lump>, LumpError>` is
 B1's nesting as a value (ADR-0006): each outer shell of a solid with the
@@ -1833,14 +1827,14 @@ panicking.
 formed edge by edge and crosses itself far from the face it moved, which
 no local step sees, so it checks its own result at `Level::Full` in every
 build (skipping the debug guard, which `Full` includes) and refuse what
-the global level finds as `OffsetReason::SelfIntersects`, naming the faces
-the report names, the model untouched (ADR-0048 §7, ADR-0049 §6). A violation the
+the global level finds as `OffsetReason::SelfIntersects`, naming the
+entities the report names and leaving the model untouched (ADR-0048 §7, ADR-0049 §6). A violation the
 global level does not own is still `Internal`.
 
-**In release builds nothing runs unless asked.** `arris_check::check` is
-public and cheap enough for a consumer to run after every feature; the
-`paranoid` feature turns the debug behaviour on in release, returning
-`OpError::Internal` instead of panicking.
+In release builds the ordinary input and output guards run with the
+`paranoid` feature. A failed output check returns `OpError::Internal`.
+The operations above that require `Level::Full` run it in every build.
+Consumers can also call `arris_check::check` directly.
 
 The checker never repairs. Healing is a stage of the STEP read, recorded
 on what it returns (`ReadBody::healing`, ADR-0058), not an operation on a
@@ -2151,17 +2145,18 @@ B-Rep).
   finds it from the vertices, which on a closed curve put the block that
   wraps past the knots' end on the other side of them. Radians, and the length unit `WriteOptions::length_unit`
   names (millimetres by default): the file declares it as its `LENGTH_UNIT`
-  and converts no coordinate, so a read with the same
-  `ReadOptions::length_unit` returns every coordinate bit-identical. The
+  and converts no coordinate. A read with the same
+  `ReadOptions::length_unit` skips length rescaling. The
   uncertainty is `default_tolerance`, in that unit; the time stamp is empty and every real is the
   shortest round-trip decimal, so two writes are byte-identical. What
   STEP cannot hold: a degenerate edge's coedge is left out of its loop (as
   Open CASCADE's writer does; a loop of nothing else is
   `StepError::Unsupported`), and a left-handed pcurve conic is written on
   the direct placement STEP has, losing the traversal sense (the reader
-  reprojects, and ignores plane pcurves anyway). Sheet, wire and general
-  bodies are `Unsupported` until an operation produces them, and a solid
-  whose shells do not nest into lumps is `StepError::Lumps`.
+  reprojects, and ignores plane pcurves anyway). A sheet is written as a
+  `SHELL_BASED_SURFACE_MODEL` (ADR-0057). Wire and general bodies return
+  `StepError::Unsupported`. A solid whose shells fail the lump nesting
+  check returns `StepError::Lumps`.
   `arris_io::step::write_products(&model, &[bodies], &ProductTree,
   &Control)` writes an assembly (ADR-0033): one `PRODUCT` per distinct
   product, however many occurrences share it (`Some(product)`), each
@@ -2246,8 +2241,8 @@ B-Rep).
   `FileEntity` and either a `ReadBody` — the body, its provenance, each
   entity `Generated` from its file entity (`Role::File`, data-model
   §Provenance), and its healing record — or a `Refusal`; a refused solid leaves nothing in the
-  model and hides no other, and only a `Part21Error` fails the file
-  (§Errors). Deterministic: the same text reads to the same ids. What
+  model and hides no other. A parse error or interruption fails the
+  entire read (§Errors). Deterministic: the same text reads to the same ids. What
   it does not read: layers, PMI, materials, properties, and the
   edition-3 sections; a faceted B-rep stands where a solid would and is
   counted as refused. A `SHELL_BASED_SURFACE_MODEL` or
@@ -2482,11 +2477,10 @@ B-Rep).
   report, each fuzz target for 30 minutes from a corpus kept in the
   Actions cache, and `tools/real-parts.sh` with the NIST archives cached
   by the manifest's hash, its histogram and failure list uploaded. A
-  failure is a red run and nothing else, and a red run means a new
-  signature or a fuzz crash. Two failures are red outside the triage: the
-  `real-parts` job, which the triage does not read, stays red on
-  `nist_ctc_02_asme1_ap242-e2`, and a corpus failure of the differential job
-  (its ignored tests) is not a property signature.
+  new signature fails its triage job. Fuzz failures fail their target's
+  job. The `real-parts` job applies its own waits.
+  The differential job's separate run of ignored corpus tests also has
+  its own verdict.
 - **The oracle** (`tools/oracle/`, Python 3.12, Open CASCADE through the
   `cadquery-ocp` wheels in a `uv` environment): `expected.py` builds each
   fixture's recipe in OCCT and writes `expected.json`; `compare.py` reads
@@ -2653,15 +2647,15 @@ B-Rep).
 
 - **The Python wheel** (`crates/arris-py`, PyPI `arris`, ADR-0034): the
   binding is built by `maturin` into one `abi3` wheel (Python 3.10 and up)
-  and an sdist, with the version read from the workspace (`0.5.0-dev` is
-  `0.5.0.dev0`). It ships hand-written stubs (`_arris.pyi`, `__init__.pyi`,
+  per platform and an sdist, with the version read from the workspace.
+  It ships hand-written stubs (`_arris.pyi`, `__init__.pyi`,
   `_numpy.pyi`, `py.typed`) and every public class, function and `Model`
   method carries a runnable example in its doc comment. CI's `python` job
   builds it with `maturin develop`, runs the pytest — the oracle's numbers
   for corpus fixtures scripted in Python, every docstring example, and
   `mypy.stubtest` against the stubs, so a stub that drifts fails — at the
-  oldest supported Python. `wheels.yml` runs the same suite at the newest
-  over each installed wheel, and merges the wheels and the sdist into the
+  oldest supported Python. `wheels.yml` runs pytest on Python 3.13 against
+  each installed wheel and merges the wheels and the sdist into the
   artifact `twine check` accepts. The hook only compiles the crate; the Python suite
   never runs there. The wheel carries no rasteriser and no numpy
   dependency: a `Mesh` crosses as little-endian `f64` and `u32` bytes, with
@@ -2717,19 +2711,19 @@ refusal histogram, what picks the cycle after the reader's.
 | Press-pull: chosen faces moved along their normals, neighbours extended or trimmed | `ops::offset_faces` (ADR-0048) — each moved face `Modified` from itself, the whole body's offset when every face moves |
 | Hollow a solid to a wall of constant thickness, inward or outward, faces opened or none (a closed void) | `ops::shell` (ADR-0049) — each wall face `Modified` from itself with its inner copy `Generated` from it, each opening `Modified` into its rim face, a void's second shell `Generated` from the body |
 | Split a body by a plane, both sides kept | `ops::split` (ADR-0051) — a `Split` of two bodies from one decomposition, the cut faces `Generated` from `Role::Split(SplitPart::Cap(PlaneSide))`, every untouched entity keeping its id on its side |
-| The section of a solid by a plane, as a sheet to fill or hatch | `ops::section` (ADR-0056) — a `Section { sheet, area, centroid, provenance }` or `None` for a plane that crosses nothing, the sheet's faces `Generated` from the body, its edges from the body faces they lie on, its vertices from the body vertex or edges; the body untouched |
+| The section of a solid by a plane, as a sheet to fill or hatch | `ops::section` (ADR-0056) — a `Section { sheet, area, centroid, provenance }` or `None` for a plane that crosses nothing, the sheet's faces `Generated` from the body, its edges from the body faces they lie on, and its vertices from the lowest-dimensional source entities that contain them |
 | Tessellation into a render mesh with per-face and per-edge ranges | `arris_mesh::tessellate` → `TriMesh` with `FaceRange`/`EdgeRange` keyed by `FaceId`/`EdgeId`; `arris_mesh::tessellate_with` of a `MeshRequest::with_corners` adds the render buffer beside it — face-local vertices with outward normals and the surface's own (u, v), which a renderer uploads as they stand (ADR-0012) |
 | A face's outward-oriented frame | `ops::query::face_frame(&model, face)` for a plane (stable across re-evaluation, since a primitive's frame or a sweep's profile plane is), `ops::query::frame_at(&model, face, uv)` for any face at a `(u, v)` its domain contains |
-| Mass properties (volume, area, centroid, inertia) | `ops::measure::mass_properties` → `MassProperties` (exact over the B-Rep, the tensor about the centroid), for a solid; `ops::measure::surface_properties` → `SurfaceProperties` (area, centroid, inertia at unit area density) over the faces of any body, a sheet's included, and `ops::measure::face_surface_properties` → the same of one face (a body's is the sum of its faces'); or the consumer's own integrator over `TriMesh` |
+| Mass properties (volume, area, centroid, inertia) | `ops::measure::mass_properties` → `MassProperties` (integrated over the B-Rep, the tensor about the centroid), for a solid; `ops::measure::surface_properties` → `SurfaceProperties` (area, centroid, inertia at unit area density) over the faces of any body, a sheet's included, and `ops::measure::face_surface_properties` → the same of one face (see §Operations for combining face properties) |
 | A profile as a flat sheet (a face to fill, hatch or sweep from) | `ops::planar_face(&mut model, &profile, &control)` → a one-face `Sheet` (holes included, its front along the plane's normal), each entity `Generated` under `Role::PlanarFace`, naming the sketch's vertex or segment it came from |
 | A sheet body as an operand | `transform` and `mirror` take a sheet and return one of its kind (a mirror turns its fronts); tessellation, the body bytes, the native format and the checker take it at `Full`. `fuse`, `cut`, `common`, `split`, the blends, `shell`, `offset_faces`, `section` and `mass_properties` refuse it as `InputReason::NotSolid`, naming it (`crates/arris/tests/sheet_operands.rs`) |
 | STEP export of several bodies, or of an assembly | `io::step::write(&model, &[bodies])` (a sheet body as a `SHELL_BASED_SURFACE_MODEL`, ADR-0057 §6); `io::step::write_products(&model, &[bodies], &tree, &control)` for products, placements, names and colours (ADR-0033) |
-| STEP import | `io::step::read(&mut model, &text, &ReadOptions { length_unit, heal })` → one `ReadSolid` per solid or surface model (`SHELL_BASED_SURFACE_MODEL`, `FACE_BASED_SURFACE_MODEL`: a `Sheet` body, ADR-0057) and placement, and `Read::products` the product tree over them (names, placements, colours): a checker-clean body with provenance naming its file entity (`Role::File`), or a typed `Refusal` whose `RefusalKind` a histogram counts (`RefusalKind::ALL`); only a parse error fails the file (ADR-0025) |
+| STEP import | `io::step::read(&mut model, &text, &ReadOptions { length_unit, heal }, &control)` → one `ReadSolid` per solid or surface model (`SHELL_BASED_SURFACE_MODEL`, `FACE_BASED_SURFACE_MODEL`: a `Sheet` body, ADR-0057) and placement, and `Read::products` the product tree over them (names, placements, colours): a checker-clean body with provenance naming its file entity (`Role::File`), or a typed `Refusal` whose `RefusalKind` a histogram counts (`RefusalKind::ALL`); a parse error or interruption fails the read (ADR-0025, ADR-0030) |
 | A render mesh as STL or OBJ of several bodies, beside STEP | `io::stl::write_ascii`/`write_binary(&meshes, name)`, `io::obj::write(&meshes)` — one `TriMesh` per body, `vt`/`vn` written when a mesh carries the corner block (ADR-0012, ADR-0013) |
 | Projecting an edge or vertex onto a sketch plane | `ops::query::project_to_plane(&model, &[shapes], &plane)` → a `Projection` per shape: a vertex's `Point2`, an edge's `Curve2` (a line stays a line, a circle becomes a circle or an ellipse, an ellipse stays an ellipse, a NURBS a `Curve2::Nurbs`) with the edge's range carried into that curve's own parameter, so the piece is the edge's and no more (data-model §Pcurves) |
 | Persistent topological names (origin-based) | Emitted by the consumer from `Provenance`: an output face is named after the input face it was `Modified` from, `Split(k)` when one input yields several outputs, and after the tool face when `Generated`; edges and vertices derive from their faces exactly as today. No centroid matching. Arris ships no name grammar (ADR-0009): the words are the application's. What the kernel guarantees is the **split order** — an origin's outputs in `generated_from` and `modified_from` are the pieces in an order that holds under every parameter edit keeping which entities bound which piece (a face's by the origins bounding each piece, an edge's along its curve; data-model §Provenance), so `Split(k)` means the same piece after the edit. A feature that builds topology itself roots its chains at its own keys through `ops::build`, and re-roots a primitive's, sweep's or file's record at them with `Provenance::rerooted` (`Role::Consumer`, ADR-0028) |
 | Memoising shapes by content, dropping unreferenced ones | Memoisation stays in the consumer (it is about features, not geometry); dropping is `Model::retain`, which frees slots without moving a surviving id (§The model, ADR-0010) |
-| Units | Arris is unit-agnostic. The consumer sets `Precision` for its unit (metres: `default_tolerance` at the micrometre scale) when it creates the `Model`. STEP is the one format that carries a unit: the reader converts to `ReadOptions::length_unit` (millimetres by default), and the writer declares the `WriteOptions::length_unit` the model is in and converts nothing (`write_with`, `write_products_with`; `write` and `write_products` write millimetres) | A fixture says which unit it is in the same way, through its recipe's `precision`: the corpus's `probe-*-m` fixtures are the consumer's probe shapes in metres at that tolerance |
+| Units | Arris is unit-agnostic. The consumer sets `Precision` for its unit (metres: `default_tolerance` at the micrometre scale) when it creates the `Model`. STEP is the one format that carries a unit: the reader converts to `ReadOptions::length_unit` (millimetres by default), and the writer declares the `WriteOptions::length_unit` the model is in and converts nothing (`write_with`, `write_products_with`; `write` and `write_products` write millimetres). A fixture says which unit it is in the same way, through its recipe's `precision`: the corpus's `probe-*-m` fixtures are the consumer's probe shapes in metres at that tolerance |
 
 What the facade has today that Arris will not have: a tolerance nudge
 (there is none; a degenerate boolean is `OpError::Degenerate`), and a

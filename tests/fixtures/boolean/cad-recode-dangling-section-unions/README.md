@@ -1,6 +1,6 @@
 # CAD-Recode dangling-section union audit
 
-The [C13 selection](../../../../docs/ROADMAP.md#dangling-section-union-selection-2026-11-28)
+The [C13 selection](#dangling-section-union-selection)
 pins the six programs. The baseline uses CAD-Recode validation
 `17d554bbc50a23de6cf6a742a3e0ed867f000153` (CC-BY-NC-4.0), arris-gym
 `90051d8c`, and the Arris `42821c18` wheel (SHA-256
@@ -308,3 +308,36 @@ cargo nextest run --profile fast --ignore-default-filter -p arris-ops --test can
   -E 'test(a_budget_stops_every_operation_at_the_same_step_and_leaves_the_model_as_it_was)'
 tools/py-test.sh tests/test_tangency.py
 ```
+
+## Dangling-section union selection
+
+The profile-vertex replay left four
+internal faults on [`7e939363`](../fuse-at-profile-vertex/README.md#profile-vertex-replay). The reviewed `42821c18` wheel from the
+edge and vertex contact replay has the same kernel sources as
+`750f1d4b`. On arris-gym `90051d8c`, the six programs return
+the same table against frozen and fresh Open CASCADE rows.
+
+| Stems | Result at selection |
+|---|---|
+| `236`, `287`, `370`, `476` | Build and agree with the oracle. |
+| `453` | Builds. The pinned comparator gives `unclassified`; adaptive integration of the same oracle shape agrees with Arris. |
+| `614` | The second union (line 4, columns 2–694, exclusive end) returns `OpInternalError`, a cycle of f20's arrangement does not turn once. Both operands pass Full. |
+
+All five built bodies pass Full before and after analytic STEP read-back
+with healing off and zero unchecked pairs. For `453`, the default
+Open CASCADE volume is `303960.3505787896` and its area is
+`38556.11060675511`. At adaptive epsilon `1e-11`, those are
+`303960.34650337097` and `38556.11021601991`, against Arris's
+`303960.346503792` and `38556.11021598082`. Adaptive centroid and tight
+bounds also agree at the pinned comparator's tolerances. For `614`,
+Open CASCADE builds one solid, with one nondegenerate `INTERNAL` edge
+on a plane at `y = 3`. It runs at `x = -14` from `z = -17` to
+`18.37626738159547`. The existence of that wire leaves the material
+incidence to be checked against Arris's f20 arrangement.
+
+The wheel SHA-256 is
+`16a4db1a301aa2ec36d94ac92e944ac08a6a32631c7d9126c4d3bec05406aa56`.
+The candidate table digest is
+`1d80e7f578c87c447902005926a5493508a9a1747df1dccec8ab1233877d8a04`
+and the six-row oracle digest is
+`726f558cbe351ba77ec14eb57ad91f434bf28bf4de43054f079782f984ad5b33`.

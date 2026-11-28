@@ -62,19 +62,12 @@ cargo install cargo-fuzz --locked
 batched point classification, flat-edge and tangency fixes, touching
 lumps, torus-pole revolves, tight bounds and per-face surface properties.
 The cycle status lines are in `docs/ROADMAP.md`.
-**C13, the harness's sketch contacts**, opened 2026-11-22: the 76 of 968
-CAD-Recode programs Open CASCADE builds that 0.11.1 refused or returned
-checker-red (see the C13 roadmap). C13 selects
-work under the continuous flow pilot (ADR-0094). The profile-vertex fuse
-builds in Rust and Python (ADR-0095), and the bottom-edge cut has a named
-same-lump refusal with seven open replay rows. The retainer plate arc union
-passes Full and analytic STEP, and all 24 BenchCAD rows agree with the
-oracle (ADR-0096). All seven notched-arc programs build (ADR-0097 through
-ADR-0099). The left-edge slice has seven builds and four named same-lump
-refusals (ADR-0100 and ADR-0101). The edge and vertex contact slice
-has seven builds and eight named same-lump refusals (ADR-0102 and ADR-0103).
-All six dangling-section union programs pass Full and analytic STEP (ADR-0104).
-**Next:** `/close-cycle C13`.
+**C13 done 2026-11-28.** The CAD-Recode checkpoint builds 938 of 968
+programs with 30 typed degeneracy refusals and zero checker failures or
+internal errors. All 24 BenchCAD retainer programs agree with Open CASCADE.
+ADR-0094 through ADR-0104 record the pilot and its geometry decisions.
+**Next:** The maintainer decides whether to continue the pilot and whether
+to run `/release`. Opening the next cycle takes a separate decision.
 
 ## Rules that are not derivable from the code
 

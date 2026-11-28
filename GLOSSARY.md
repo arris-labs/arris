@@ -15,12 +15,13 @@ The arena that owns every geometric and topological entity, with one
 _Avoid_: document, scene, world
 
 **Body**:
-A set of shells in a model that an operation takes and returns: a solid, a
-sheet or a wire.
+The solid, sheet, wire or general entity an operation takes or returns.
+It holds shell uses and can carry free edges and vertices.
 _Avoid_: shape, part (a part is a consumer's)
 
 **Sheet body**:
-A body of open shells with no inside, how a surface model reads.
+A body that admits open shells and carries an effective front normal per
+face. The STEP reader uses it for surface models.
 _Avoid_: surface body, open solid
 
 **Lump**:
@@ -35,8 +36,9 @@ Open CASCADE's compound of touching solids.
 _Avoid_: compound, non-manifold solid
 
 **Precision**:
-The model-wide tolerance configuration: the default, the floor, and the
-maximum an operation may grow to.
+The model-wide configuration for default, minimum and maximum operation
+tolerances, angular and parametric tolerances, and the checker's sample
+count.
 
 **Tolerance**:
 The distance within which an entity's geometry is held to be where its
@@ -151,6 +153,12 @@ face pairs, section edges, paves and common blocks. A one-tool cut can
 add a bounded tangent ruling to its face arrangements (ADR-0101).
 _Avoid_: intersection graph
 
+**Bounded tangent ruling**:
+The straight contact between a circular cylinder wall and a tangent plane,
+clipped to their trims. A one-tool cut can use it to divide both faces
+when its ends meet existing section vertices at the target wall's boundary
+(ADR-0101).
+
 **Section edge**:
 An edge a boolean makes where two faces cross.
 
@@ -179,10 +187,12 @@ A piece of edge two operands share within tolerance, kept as one edge.
 
 **Image**:
 A piece of an operand's edge placed inside a face of the other operand
-to split it (`Interferences::images`). A straight edge between two planar
-trims that leave a plane on the same side contributes no interior image
-there (ADR-0095). A piece is imaged on a face once, whichever pair of
-faces meets it.
+to split it (`Interferences::images`). Two planar trims or circular
+cylinder trims with axial pcurves can leave the receiving plane on the
+same side, suppressing an interior image (ADR-0095, ADR-0102). A convex
+planar corner whose block is attached at both ends can still divide the
+receiving wall (ADR-0103). A piece is imaged on a face once, whichever
+pair of faces meets it.
 
 **Stripe**:
 The blend surface rolled along one edge between its two faces, in closed
@@ -299,6 +309,11 @@ body)
 A fixture's directory by topic (`boolean/`, `blend/`, …), which holds
 passing fixtures only; `regression/` holds failures waiting for their fix.
 
+**Reduction**:
+A smaller replay that preserves a failure observed in a larger program or
+part. It isolates the operation and operands used to compare with the
+oracle.
+
 **Bless**:
 Writing a passing fixture's `dump.txt` (`ARRIS_BLESS=1`), after which the
 dump is the regression guard for ids and provenance.
@@ -326,10 +341,10 @@ STEP files Arris did not write: the **committed tier** under `real/`, run by
 `tools/real-parts.sh` (ADR-0026).
 
 **Script corpus**:
-About 15 hobby parts and 2–3 CAE parts, each a Python script through the
-public binding the way a script author or an agent writes it, each stage's
-refusal recorded. Its histogram informs work selection beside the
-real-part corpus's, including each plan selection during C13 (ADR-0094).
+Python modelling scripts for hobby and CAE parts run through the public
+binding, with the outcome of each stage recorded. Its histogram informs
+work selection beside the real-part corpus's, including each plan selection
+during C13 (ADR-0094).
 _Avoid_: DIY part corpus
 
 **Determinism corpus**:
@@ -399,24 +414,24 @@ A defect a nightly, fuzz target or the differential measured, written in
 _Avoid_: bug report, issue
 
 **Signature** (of a failure):
-A failure's (source, operation, class, key): the source the property's
-`binary::property` (shard suffix dropped), a fuzz target or the
-differential; the class and key, first match wins: `timeout`, `abort`,
-`panic` at its `file:line`, `checker` at its row, `differential` at its
-`case N` class, `variant` at a typed token, `assert` at the message's stem
-(the text up to its first digit, trailing punctuation cut). Never a number,
-an id or the rest of a message's text: the stem is the test's format string,
-which no draw changes. A *known* signature names an open finding and goes
-when the finding does; a new one is what turns a nightly red.
+A failure's source, class and key. Nightly triage uses the test's JUnit
+class and name with the shard suffix dropped as the source. In order it
+looks for `timeout`, `abort`, `differential` with one key per distinct
+case classification, `panic` at its `file:line` outside the harness,
+`checker` at its row, `variant` at a typed token, then `assert` at the
+message's stem (the text up to its first digit, trailing punctuation cut).
+A *known* signature names an open finding and goes when the finding does.
+A new signature fails triage.
 _Avoid_: fingerprint
 
 **Gate**:
-The checks a change passes, in three halves: the **static half** (layer
-rule, tolerance literals, fmt, clippy) the pre-commit hook runs at a code
-commit; the **test half** (the `fast` slice, doctests, `cargo doc` when due)
-that runs after the commit on its own tree, or inline at the next hook when
-the last commit's verification is red or missing; and the full gate once per plan and at a
-release.
+The checks a change passes. The pre-commit hook runs the **static half**
+for a code commit (layer rule, tolerance literals, fmt, clippy). The
+**test half** runs the `fast` slice, doctests and `cargo doc` when due.
+It runs after the commit on its own tree, or inline at the next hook when
+the last commit's verification is red or missing. The **full gate** runs
+for plans that require it, at cycle close and at release. Cycle close and
+release can reuse a full gate already green on the same code (ADR-0085).
 
 **Verified**:
 A commit whose test half passed: on its own tree after it was committed, or
@@ -440,8 +455,9 @@ _Avoid_: client, user (a user is the consumer's)
 
 **Training harness**:
 A consumer that runs generated code-CAD programs through the binding and
-scores each body against a target by exact measures; its refusals over
-its benchmark corpus picked C12 (ADR-0020, amendment of 2026-11-16).
+scores each body against a target by exact measures. Its corpus refusals
+picked C12 and its CAD-Recode sketch contacts supplied the shared
+acceptance target for C13 (ADR-0020, ADR-0094).
 
 **Facade**:
 The consumer's own interface over its kernel, behind which Arris is
@@ -489,8 +505,8 @@ kernel takes new input (closure before breadth, ADR-0020).
 
 **Conductor**:
 The session that runs a plan's steps, each as a fresh subagent on its tier,
-and retires the plan itself (`/work <slug>` with no range;
-`.agents/skills/work/SKILL.md`).
+then hands the verified tip to a fresh retirement coordinator
+(`/work <slug>` with no step, `.agents/skills/work/SKILL.md`).
 _Avoid_: orchestrator, driver, runner
 
 **Tier**:

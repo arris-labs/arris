@@ -180,7 +180,16 @@ reproduces it.
 - A cone against a cylinder beside its apex defeats the section fit: on the second nightly seed (`e4bc2ddf…`, 5000 cases) a cone of half-angle 80.5° and a cylinder of radius 8.9 across it fit to 7.6e-8 at 3472 spans, the most `fit_curve` may use, and `intersect_surfaces` refuses with `FitError::Diverged` (`a_flat_cone_and_a_cylinder_fit_within_the_span_cap`, ignored; the property's `fit-diverged` exclusion) (plans/measuring-harness step 7 finding)
 - Two cones on parallel axes with the same half-angle meet in a traced section whose isolated point lies 0.37 off the second cone: a cone of radius 2 and one of 3.06, both 30°, 1.9 apart across their shared axis direction (the nightly's `intersect_surfaces` fuzz job, run 36091499165; `fuzz/show.rs` decodes the crash input the run uploaded). Found at the plan's retirement, not yet shrunk to a test (plans/measuring-harness step 12 finding); the job met the family again on 10-14 and 10-17 (runs 38529547057 and 39011778086, commit `cd10106`): two 30° cones of radius 2 on parallel axes whose touch point lies 0.031 off the second, which still fails on `29f6c6b`, and one 14 off, which passes there
 - A mesh point off its face on the fetched tier: FTC-10 AP242's solid meshes at chord 0.001 with a point of f95 1.4e-4 from where its (u, v) evaluates, past the face's and its boundary's 4.6e-6 (`regression/nist-ftc-10-ap242-mesh-off-face`); CTC-04 AP242's, read healed since the healing cycle, a point of f410 6.5e-4 off where its 1.5e-4 allows (`regression/nist-ctc-04-ap242-mesh-off-face`). Excluded in `tools/real-parts.waits`.
-- A split fault on the healed parts' battery: FTC-07 AP242's box cut and three drills and FTC-11 AP242's box cut return `OpError::Internal(Fault::Split)` where Open CASCADE builds each, on solids that read only since the reader heals gaps (`regression/nist-ftc-07-ap242-box-cut-split-fault`, `regression/nist-ftc-11-ap242-box-cut-split-fault`). Whether a healed edge's tolerance, above `max_tolerance`, is what the split meets is the first thing to find (ADR-0058 §2, ADR-0060). Excluded in `tools/real-parts.waits` (gap-and-orientation-healing step 5 finding)
+- A split fault on the healed parts' battery: FTC-11 AP242's box cut
+  still returns `OpError::Internal(Fault::Split)` where Open CASCADE
+  builds it (`regression/nist-ftc-11-ap242-box-cut-split-fault`).
+  The C13 survey at `282761c2` found that FTC-07 AP242's box cut and
+  three drills now agree. The survey still reports the fillet count
+  disagreement (348 Arris faces and 953 edges against 340 and 929).
+  Its ignored fixture
+  `regression/nist-ftc-07-ap242-box-cut-split-fault` stops at the fillet
+  with no blocking cycle where it records `blend network`. Both
+  exclusions remain in `tools/real-parts.waits` (ADR-0058, ADR-0060).
 - Slow B-spline fits on CTC-02 AP203: with its gap healed, the read reaches the refusal of a NURBS band whose seam has no exact curve in 176 s, past ADR-0026 §6's 60 s: the pcurves of edges #5818 and #5831 on B-spline faces #1167 and #1169 take 72 s and 84 s to fit under the read cap, and do (`regression/nist-ctc-02-ap203-slow-band-fits`). Excluded in `tools/real-parts.waits` (gap-and-orientation-healing step 5 finding)
 - A drill's geometry fault on the fetched tier: CTC-04 AP203's battery drill along its second principal axis returns `OpError::Internal(Fault::Geometry)` where Open CASCADE builds the drilled part (`regression/nist-ctc-04-ap203-drill-geometry-fault`). Excluded in `tools/real-parts.waits`.
 - The checker at `Fast` is 0.98 s of the corpus benchmark's 25.68 s of reading, where it was 0.074 s of 20.99 s when ARCHITECTURE first recorded it (measured 2026-10-02); `git bisect` the benchmark, `L4`'s loop discretisation (`bfe62da`) being the first suspect, and see whether the face's domain chord can be shared with the classifier's rather than recomputed (close-cycle drift review)
@@ -225,20 +234,60 @@ reproduces it.
 
 ## Findings
 
-**Last contiguous Nightly run reviewed:** `45009073945` (2026-11-22).
+**Last contiguous Nightly run reviewed:** `45985475560` (2026-11-27).
 
 C13 selection reviewed the available artifacts from four completed
 Nightlies. The 2026-11-23 differential job
 [`137639038202`](https://github.com/arris-labs/arris/actions/runs/45158930788/job/137639038202)
-concluded failure. Its JUnit is missing, its logs were unavailable, and
-the job API identifies no failed step. The failure has no confirmed
-signature. Retain the cursor before that gap. The reviewed evidence from
-later runs still informs selection.
+concluded failure. Its JUnit was missing, its logs were unavailable, and
+the job API identified no failed step. Selection held the marker at
+11-22 and used the available evidence from later runs.
 
-At the bottom-edge cut selection (2026-11-26), the differential artifact
-was still absent and the job log endpoint returned HTTP 404. The 11-26
-run [`45805317439`](https://github.com/arris-labs/arris/actions/runs/45805317439)
-was in progress. The 11-25 run below was the latest completed one.
+At the retainer plate selection (2026-11-27), the 11-23 differential
+artifact was still absent and the job log endpoint returned HTTP 404.
+The 11-26 run below is the latest completed one. Its bench, fuzz and
+differential jobs passed. Three property jobs were red for recurrences
+recorded below, and real-parts was red for the CTC-02 counts disagreement.
+
+At the notched arc selection (2026-11-27), the Nightly list still ended
+at 11-26. The 11-23 differential artifact remained absent and the log
+endpoint still returned HTTP 404. The contiguous marker stayed at 11-22.
+
+At the left-edge cut selection (2026-11-27),
+[`45985475560`](https://github.com/arris-labs/arris/actions/runs/45985475560)
+was in progress. The 11-26 run remained the latest completed run. The
+11-23 differential JUnit was still absent and the log endpoint returned
+HTTP 404 again. The contiguous marker stayed at 11-22.
+
+At the edge and vertex contact selection, `45985475560` had completed.
+Bench, fuzz and differential passed. `blend-seam-high+ops-rest` was red
+for the chained tangent-boss fuse, `boolean-crossing+workspace-rest`
+for the NURBS grid and twin assertions, and `real-parts` for the counts
+disagreement below. The other property jobs passed with the known
+signatures recorded under their findings. The 11-23 differential JUnit
+was still absent and the job log endpoint still returned HTTP 404. The
+contiguous marker stayed at 11-22.
+
+At the dangling-section union selection (2026-11-28), the 11-27 Nightly
+was still the latest completed run. The 11-23 differential artifact was
+still absent and the job log endpoint again returned HTTP 404. The
+contiguous marker stayed at 11-22.
+
+The C13 checkpoint reviewed the five completed runs after 11-22. The
+[11-23 differential check annotation](https://github.com/arris-labs/arris/actions/runs/45158930788/job/137639038202)
+reports that the hosted runner lost communication with the server. The
+job API shows nextest in progress when the job failed and JUnit upload
+and triage pending. The job is accounted for under the named exclusion
+`hosted-runner-lost-communication`. The differential's test results
+from that run are unavailable.
+
+Across 11-23 through 11-27, 64 JUnit reports and five real-part
+reports account for the other 20 failing jobs. This covers 13 property
+jobs, two differential jobs and five occurrences of the [CTC-02
+survey finding](#ctc-02-ap242-e2-survey-timeout-and-drill-counts). The same
+review checked known signatures in green jobs. All bench and fuzz jobs
+passed. The [11-28 run](https://github.com/arris-labs/arris/actions/runs/46135104871)
+was still in progress at this review.
 
 | Nightly run | Main commit | Property and differential seed |
 |---|---|---|
@@ -246,6 +295,8 @@ was in progress. The 11-25 run below was the latest completed one.
 | [`45158930788`](https://github.com/arris-labs/arris/actions/runs/45158930788) (11-23) | `4408202aa415c12134241461bcc128a94ef987f9` | `f09b63beda3ca17a3ef6df924d251ace32f79abab7bc9f5a4cad14ffc75a1d0f` |
 | [`45393678202`](https://github.com/arris-labs/arris/actions/runs/45393678202) (11-24) | `4408202aa415c12134241461bcc128a94ef987f9` | `a433c8ba83101c75c5b5b9199a033e85a6b3d665ef460418c99e77abffb6fded` |
 | [`45602865976`](https://github.com/arris-labs/arris/actions/runs/45602865976) (11-25) | `4408202aa415c12134241461bcc128a94ef987f9` | `059da136dbf487af96e836ebb9e751b446402f1865b6089b797505d77749ae92` |
+| [`45805317439`](https://github.com/arris-labs/arris/actions/runs/45805317439) (11-26) | `4408202aa415c12134241461bcc128a94ef987f9` | `e472dc53b936ab404a8bab0bdc186d249d298975cabf26e63ecb8ebd08feb24a` |
+| [`45985475560`](https://github.com/arris-labs/arris/actions/runs/45985475560) (11-27) | `4408202aa415c12134241461bcc128a94ef987f9` | `1630c263a1ca99d273e4319092f2eb6bc265dc208988f8d49db60a24ebed4d42` |
 
 The following finding updates use these run dates and commits. Use the
 row's `ARRIS_PROPTEST_SEED`, `ARRIS_PROPTEST_CASES=5000` and the named
@@ -296,7 +347,16 @@ above when it wants a fix; the block moves or is deleted then.
 - Seen: plans/flat-edge-read-as-tangent-contact step 6, default seed, 1000 cases (the chain property passes at 16), the tip after step 5.
 - Reproduce: `ARRIS_PROPTEST_CASES=1000 cargo nextest run -p arris-ops --test coplanar_prop --run-ignored all`.
 - Evidence: the four shrunk draws are the fixtures `regression/two-boxes-on-one-plane-fuse-unsupported`, `regression/chained-fuse-three-boxes-and-cylinder-unsupported`, `boolean/fuse-many-coaxial-cylinders-and-box` (fixed) and `query/interference-box-against-its-split-and-fused-sides` (fixed). The strategy (`prop::body::standing`) draws the tangent walls too since the retired tangency-faults plan, and the chain can now build touching lumps under ADR-0088, so the property no longer excuses a chain-only `TangentContact` for an external curve touch. The n-ary call still refuses a cylinder tangent inside a slab's side, along a line in a third solid's interior, `Unsupported` (cylinder against plane), where every pair and the chain build. The property reproduces `regression/fuse-many-tangent-cylinder-plane-unsupported` at 16 cases. Posing the draws (a flush plane to the pose's rounding) hits the tolerance band's `Unsupported` for generic numbers (two boxes, tilted) and, for a cylinder tangent to a face, a builder fault where the unposed refusal is by name; the strategy is unposed.
-- State: fixture (the two left in `regression/`, and a fifth below). The fourth is fixed (plans/flat-edge-read-as-tangent-contact step 9): the fused body keeps the box's untouched top and bottom faces by id, so the two operands shared entities, and the boolean, which keys every edge, face and vertex by id as one operand's, faulted; an operand sharing an entity with an earlier one is now copied before the decomposition and the record written back against its ids. The split-and-fused property passes at 1000 cases and is no longer ignored. The third is fixed (plans/flat-edge-read-as-tangent-contact step 8): the slab's top crosses the tall wall in the low cylinder's top rim, imaged on both, and the block ending at the rim's own vertex was read as off the rim (a projection names a closed edge's vertex at the start of its range), so a section edge entered the curve a second time; a point of a closed edge is now within a block a period from its projection. With it fixed, the chain property at 1000 cases stops at a fifth, `regression/fuse-many-three-boxes-plane-against-plane-unsupported`: three boxes on z = 0, two with one top plane z = 1 and the tall one's wall across both; every pair and the chain fuse, the n-ary call is refused as plane against plane `Unsupported` (a low top against the tall wall, at a right angle), before step 8's fix too. Likely the first two's family (a flush top's edge asked against a plane), not yet shown.
+- At 1000 cases the chain property stops at
+  `regression/fuse-many-three-boxes-plane-against-plane-unsupported`.
+  Three boxes lie on z = 0, two share the top plane z = 1, and the tall
+  one's wall crosses both. Every pair and the chain fuse. The n-ary call
+  refuses the low top against the tall wall as plane–plane
+  `Unsupported`.
+- State: fixture `regression/two-boxes-on-one-plane-fuse-unsupported`,
+  `regression/chained-fuse-three-boxes-and-cylinder-unsupported`,
+  `regression/fuse-many-tangent-cylinder-plane-unsupported` and
+  `regression/fuse-many-three-boxes-plane-against-plane-unsupported`.
 - The fix is: for the first two, find what makes `Build::coincident` or the pave step ask a plane for its section with a line that lies in it for these numbers. Then the chain property becomes `prop_shards!`.
 
 ### split-side-of-a-body-is-not-an-operand-clean-at-full
@@ -304,7 +364,7 @@ above when it wants a fix; the block moves or is deleted then.
 - What: a fillet or chamfer of a split's side leaves a body the checker does not clean at `Full`: a fillet gives `L5 loop 0 intersects itself` (16 shards over the nights) or `S5 … intersect away from their shared edges` (11) or an NURBS pair `S5?` undecided (9); a chamfer gives `E8` (the output edge self-intersects at t near 2.9 to 3.4 or 6.0 to 6.6, 13 times).
 - Where: `a_side_is_an_operand_of_every_operation`, `crates/arris-ops/tests/split_prop.rs`, shards 0 to 3 of 4 (at the harness's `prop.rs:271`; no panic in the kernel).
 - Seen: 12 of the 14 nightlies from 10-22 to 11-04 (runs 39741382716, 40073513937, 40173291134, 40287906018, 40469593843, 40842304608, 41027790791, 41184510611, 41292271476, 41421013263, 41611704820, 41805224954), commits `52b039f5`, `83b4152d`, `0514ac15`, `bbcea937`, `d398a43b`; the latest seed `5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81` (11-03, 5000 cases, shards 1, 2, 3); a night's seed is the sha256 of its UTC date.; and 11-07 (run 42356866658, seed `5f5f0065…29df`, `split` job: `a_side_is_an_operand_of_every_operation` shards 0, 1 and 3 report fillet or chamfer `not clean at Full`) Reconciled at C12 close (2026-11-22): red again on 11-11, 11-13, 11-14, 11-15, 11-16, 11-18, 11-19 and 11-20 (runs 42994822093, 43401805679, 43578225814, 43699077305, 43841975501, 44282488347, 44504517451, 44715397671; seeds `4e9c38ed…`, `6f779483…`, `57cac9f8…`, `3b2aee34…`, `af40659f…`, `43db3cb9…`, `089e3699…`, `87069b0c…`), `boolean-quadric+split` job: a chamfer gives `E` or `L` on either side, a fillet `L` on either side, and on 11-20 a chamfer of the positive side `S`.
-- C13 selection: Known signatures in 11-22 `junit-boolean-quadric+split` ×2; 11-23 `junit-boolean-quadric+split` ×2; 11-24 `junit-boolean-quadric+split` ×2; 11-25 `junit-boolean-quadric+split` ×2. On 11-25, `split_prop` chunk 58 reported S5? for a chamfer of the negative side: NURBS f93 against NURBS f94 was undecided.
+- C13 selection: Known signatures in 11-22 `junit-boolean-quadric+split` ×2; 11-23 `junit-boolean-quadric+split` ×2; 11-24 `junit-boolean-quadric+split` ×2; 11-25 `junit-boolean-quadric+split` ×2. On 11-25, `split_prop` chunk 58 reported S5? for a chamfer of the negative side: NURBS f93 against NURBS f94 was undecided. On 11-26 `junit-boolean-quadric+split` had one known failure (S5? s14, NURBS f57/f58) and one new triage signature for this finding. In chunk 0, `a_side_is_an_operand_of_every_operation` reported S5 s12 after chamfering the positive side, f3 and f45 intersecting away from their shared edges. On 11-27, `junit-boolean-quadric+split` had two known signatures. The negative-side fillet in chunk 11 produced L5 on f89 and an S5 intersection of f3 and f93. The positive-side fillet in chunk 14 left NURBS f79 and f80 undecided at S5.
 - Reproduce: `ARRIS_PROPTEST_SEED=5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test split_prop -E 'test(/a_side_is_an_operand_of_every_operation/)'` (a shard takes 3 to 130 minutes).
 - Evidence: 10-31 shard 2 fillets the negative side of a drilled rounded box (extent 9.98 x 6.45 x 19.90, corner 1.84) and leaves `f117` (plane) against `f135` (NURBS) undecided, shard 3 chamfers the positive side with E8 `e129` self-intersecting at t = 2.66 and 3.62; 11-04 shards 0, 2, 3 (cylinder of radius 7.87, height 13.2 with a multi-cut): `L5 f48`, `S5 s12: f3 and f52`. No shrunk case.
 - State: measured (the triage keys by signature in `tools/nightly-known.txt`; no shrunk case).
@@ -326,7 +386,7 @@ above when it wants a fix; the block moves or is deleted then.
 - What: `Internal` "kernel bug: the face arrangement is not a subdivision" returned by a split, a section or a reversed `fuse_many` (a typed error, not a panic): `a cycle of f21's arrangement does not turn once` (split and section, 10-24, shard 6 of 8), `a cycle of f10's arrangement does not turn once` (`fuse_many` reversed, 10-27), `a cycle of f16's` (10-31), `a section edge of f27 ends at a node nothing else reaches` (cut of the positive side, 10-31).
 - Where: `the_geometry_is_independent_of_the_order_of_the_tools::shard_3` (`multi_tool_prop.rs`), `a_section_is_the_splits_cap`, `the_sides_add_up_to_the_body`, `each_side_is_the_common_with_its_half_space::shard_6`, `a_side_is_an_operand_of_every_operation::shard_2` (`split_prop.rs`).
 - Seen: runs 40073513937 (10-24, `83b4152d`, seed `fe6225c1ad164429bd7e859f969988ee04d71f0f58f18274bb4ce4fb20077e53`), 40469593843 (10-27, seed `7491dd33aafb5e7c3e75d9fbd1a0f704030f9370d9ab33dbf4ff3dccf59101af`), 41184510611 (10-31, seed `95d17cab42b9c0ff1c9a10c44cef534e01e57635ffe1d795124538a8ba8575d5`), 5000 cases. Reconciled at C12 close: again on 11-20 (run 44715397671, seed `87069b0c5b390896ef8fa40ad644380a3e4210a0f0bc17df665b64431599ed14`): `cut_many_is_the_chain_of_cuts` chunk 8, `a cycle of f4's arrangement does not turn once`, and `tangency_prop::a_bar_with_bosses_tangent_to_its_ends_matches_its_closed_forms` chunk 311, `fuse(bar, boss)`: `a section edge of f16 ends at a node nothing else reaches`; and 11-21 (run 44891309220, seed `82f092903953279ea0c40b5afd8d0b2a07b20e89fb811fc07bdd1596b1ce6ccd`) the same tangency property, chunk 421, `a section edge of f9 ends at a node nothing else reaches`, replayed by `ARRIS_PROPTEST_SEED=82f092903953279ea0c40b5afd8d0b2a07b20e89fb811fc07bdd1596b1ce6ccd ARRIS_PROPTEST_CHUNK=421 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test tangency_prop`. The tangency property is a second reporter of this block (the `blend-seam-high+ops-rest` job).
-- C13 selection: The same `tangency_prop` assertion returned a dangling edge on 11-22 (chunk 123, f9), 11-23 (chunk 223, f9) and 11-24 (chunk 107, f16). On 11-25, `boolean_prop::a_plane_through_an_apex_or_a_pole_cuts_additively` (chunk 41) returned an arrangement cycle that does not turn once in `common(a, b)`, f1. Replay with `cargo nextest run -p arris-ops --test boolean_prop -E 'test(/a_plane_through_an_apex_or_a_pole_cuts_additively/)'`.
+- C13 selection: The same `tangency_prop` assertion returned a dangling edge on 11-22 (chunk 123, f9), 11-23 (chunk 223, f9) and 11-24 (chunk 107, f16). On 11-25, `boolean_prop::a_plane_through_an_apex_or_a_pole_cuts_additively` (chunk 41) returned an arrangement cycle that does not turn once in `common(a, b)`, f1. Replay with `cargo nextest run -p arris-ops --test boolean_prop -E 'test(/a_plane_through_an_apex_or_a_pole_cuts_additively/)'`. On 11-26 `junit-blend-seam-high+ops-rest` repeated the tangent-boss dangling section on f16 in chunk 592, under the same test and replay command as above. On 11-27, `junit-blend-seam-high+ops-rest` reported a new signature in the same tangent-boss property. Chunk 233 returned a cycle of f6 that does not turn once in `fuse(fuse(bar, first), second)`. The artifact preserves the shrunk input and the tangent-boss command below replays it.
 - Reproduce: `ARRIS_PROPTEST_SEED=fe6225c1ad164429bd7e859f969988ee04d71f0f58f18274bb4ce4fb20077e53 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test split_prop` (shard 6 of the 8-way properties).
 - Evidence: four draws on three nights, each a different face; the backlog's lines on the plane touching a rim and on coincident quadrics under different frames name the same error for other inputs.
 - C13 tangent-boss replay. Run `cargo nextest run -p arris-ops --test tangency_prop -E 'test(a_bar_with_bosses_tangent_to_its_ends_matches_its_closed_forms)'` with `ARRIS_PROPTEST_CASES=5000` and the run's seed and chunk above. The baseline `2c626718` and the candidate `431761bb` report the same shrunk inputs and dangling-edge refusals for all three draws. The traces show two causes outside [ADR-0095](adr/0095-planar-edge-images-read-the-two-trims.md).
@@ -339,7 +399,9 @@ above when it wants a fix; the block moves or is deleted then.
     [single boss on an unposed bar](../tests/fixtures/regression/fuse-tangent-boss-coplanar-cap-corner/fixture.json)
     reproduces the fault. Open CASCADE gives one genus-0 shell of volume
     `19.14099265` and area `45.42357798`.
-- State: three ignored, oracle-backed tangent-boss fixtures. Replays of
+- State: fixture `regression/fuse-tangent-boss-near-bar-edge`,
+  `regression/fuse-tangent-boss-past-bar-cap` and
+  `regression/fuse-tangent-boss-coplanar-cap-corner`. Replays of
   chunks 123, 223, 107, 592 and 233 keep their faults after ADR-0104,
   whose node rule needs a fitted crossing at a cylinder rim. The split,
   section and multi-tool reports still need reductions.
@@ -358,48 +420,9 @@ above when it wants a fix; the block moves or is deleted then.
   tolerances. The order certificate in ADR-0104 requires a pave within
   the face tolerance. Open CASCADE gives one genus-0 shell with volume
   `321.294142` and area `292.4311376`.
+- State: fixture `regression/fuse-cylinder-rim-pave-off-ruling`.
 - The fix is: place the resolved hit on both supports at the tangent
   ruling before ordering the section rays.
-
-### cad-recode-edge-and-vertex-contact-replay
-
-- What: The 15-row edge and vertex contact replay found a dangling section,
-  a plane–line refusal, six named contact refusals and two oracle discrepancies.
-- Seen: Reviewed Arris wheel `48ca1f4c` and arris-gym `90051d8c`, with the
-  [C13 selection replay](ROADMAP.md#edge-and-vertex-contact-selection-2026-11-27).
-- Reproduce: Use the [candidate-wheel recipe](../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate)
-  and select the fifteen stems listed in the roadmap.
-- Evidence at selection: `670` dangled on f0 and `167` named plane f6
-  and line e24. The volume and area of `337` differed by `3.76e-7` and
-  `3.28e-7` relative. `565` had one Full-clean Arris shell of genus two
-  and two oracle solids. Its volume, area, centroid and bounds agreed
-  under the corpus tolerances.
-- State: closed. Seven programs build and agree with Open CASCADE.
-  Eight first refuse with `NonManifold` at audited source edges or
-  vertices within one lump. The [reviewed replay](ROADMAP.md#edge-and-vertex-contact-replay)
-  records the checked shell counts and the frozen oracle disagreements.
-
-### cad-recode-unions-with-dangling-section-edges
-
-- What: Four CAD-Recode programs returned dangling-section faults after
-  the planar edge image repair. Stem `614` then failed the arrangement
-  walk at a tangent rim.
-- Where: CAD-Recode validation stems `287` (f5), `453` (f16), `476` (f12)
-  and `614` (f20) in the earlier replay.
-- Seen: Arris `2c626718` and `7e939363`, arris-gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`, with the [C13 candidate wheel evidence](ROADMAP.md#c13--the-harnesss-sketch-contacts).
-- Reproduce: Run the [C13 candidate-wheel recipe](../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate)
-  with `--slice` selecting `236`, `287`, `370`, `453`, `476` and `614`.
-  For `614`, replay the second `union` on line 4, byte span `2–694`.
-- Evidence: In the [selection replay](ROADMAP.md#dangling-section-union-selection-2026-11-28),
-  `287` and `476` agree with the pinned oracle, and `453` agrees with
-  adaptive integration on the oracle shape. Both `614` operands pass
-  Full. The second union returns `SplitFault::Turn` on f20. The fresh
-  second-union oracle gives one solid and normalized STEP digest
-  `ad86870b2d1f927702e91fd417f69e9618d81749760f3eaab31604e8dedcd26a`.
-- State: closed. All six prefixes and full programs in the slice pass
-  native and analytic STEP Full. The [reviewed replay](ROADMAP.md#dangling-section-union-replay)
-  records the adaptive agreement for `453` and `614`. The off-ruling rim
-  pave and tangent-boss corner reductions remain open above.
 
 ### near-cap-arc-wall-crossings-refuse-fuse
 
@@ -424,26 +447,6 @@ above when it wants a fix; the block moves or is deleted then.
   The [translated reduction](../tests/fixtures/boolean/cad-recode-edge-vertex-contact-167-far-wall/fixture.json)
   pins `Unsupported` for both signs after a common translation.
 
-### cad-recode-one-coedge-builder-faults
-
-- What: Four of the eleven programs grouped by a one-coedge edge on
-  0.11.1 report `OpInternalError` for that builder fault at selection.
-- Where: CAD-Recode validation stems `229` and `629` (e0), `272` (e5),
-  and `637` (e2). These are builder edge ids.
-- Seen: arris-gym `096137d` with Arris 0.12.0 and the
-  [C13 selection replay](ROADMAP.md#left-edge-cut-selection-2026-11-27)
-  with Arris `af306aec`.
-- Reproduce: use the [candidate-wheel recipe](../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate)
-  with the stems from the [left-edge replay](ROADMAP.md#left-edge-cut-replay).
-- Evidence: in the C13 replay, `229`, `272`, `629` and `637` build after
-  the periodic trim fix (ADR-0100), and `87`, `205` and `645` build with
-  two touching lumps at the deciding cut (ADR-0101). All seven agree
-  with Open CASCADE. `11`, `280`, `408` and `935` name the source faces
-  of same-lump tangent contacts. The [prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-left/README.md#cad-recode-prefix-audit)
-  records the shell incidence behind each result.
-- State: closed. The eleven-row slice has seven builds and four named
-  refusals, with zero internal errors, checker failures, timeouts or crashes.
-
 ### tangent-through-bore-far-pose-arrangement
 
 - A cut whose bore touches two side walls fails at f10 because the face
@@ -453,23 +456,27 @@ above when it wants a fix; the block moves or is deleted then.
   reproduces the fault before and after ADR-0101. Open CASCADE builds
   two solids with combined volume `17.71681469281793` and area
   `62.28318530716295`.
+- State: fixture `regression/tangent-through-bore-far-pose`.
 
 ### cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit
 
-- Seen: the [C13 bottom-edge slice](ROADMAP.md#bottom-edge-cut-replay). The
+- Seen: the [C13 bottom-edge slice](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#bottom-edge-cut-replay). The
   [prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit)
   gives the first refusing calls, original program hashes and oracle
   prefix records on the pinned wheel.
-- Reproduce: replay stems `47`, `71`, `317`, `322`, `366`, `394` and
-  `791` using the candidate-wheel recipe and prefix procedure in the audit.
-- `47` and `71` refuse during an interference query for a subtractive
-  sketch region. Each oracle shell has a four-use edge whose incident
-  normals are nonparallel. `366` refuses in the same query, with two
-  uses per edge throughout its oracle shell.
-- `322`, `394` and `791` refuse on a cut, an interference query and a
-  fuse respectively. Each oracle prefix has two shells sharing a
-  ruling with two uses in each shell. Whether Arris can represent those
-  contacts as separate touching lumps remains open.
+- Reproduce: replay stems `71`, `317`, `366` and `394` using the
+  candidate-wheel recipe and prefix procedure in the audit.
+- The C13 checkpoint wheel at `282761c2` builds and agrees with the
+  pinned oracle on `47`, `322` and `791`. Four rows still refuse with
+  `OpDegenerateError`.
+- In the prefix audit, `71` and `366` refuse during an interference
+  query for a subtractive sketch region. The oracle's `71` shell has a
+  four-use edge with nonparallel incident normals. The `366` oracle
+  shell has two uses per edge throughout.
+- The `394` prefix refuses on an interference query. Its oracle has
+  two shells sharing a ruling with two uses in each shell. Whether
+  Arris can represent that contact as separate touching lumps remains
+  open.
 - `317` refuses at the second union with `NonManifold` naming `+v44`
   and `+v45`. Both operands build in isolation. The oracle's larger
   result shell has three three-use edges and one four-use edge around
@@ -484,7 +491,7 @@ above when it wants a fix; the block moves or is deleted then.
   the second union. Both results build with 32 faces and two pieces.
 - Where: CAD-Recode validation stem `380`, program SHA-256
   `ab67e1a7621aa0ed7dd60e4a40d27629d67f90989dd614f6e1a84242a6c407d1`.
-- Seen: the [notched arc replay](ROADMAP.md#notched-arc-replay) at Arris
+- Seen: the [notched arc replay](../tests/fixtures/sweep/assemble-notched-arc/README.md#notched-arc-release-wheel-replay) at Arris
   `a48dea105995808ff34d93588776ecfc894b8dbc` and confirmed at
   `af306aec7d43acdc9b7dc276b6598f4149152996` with arris-gym
   `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`.
@@ -520,7 +527,7 @@ above when it wants a fix; the block moves or is deleted then.
   the cylinder face split has a dangling edge. At a mesh chord of `0.001`,
   the `±1e-5` offsets and a cylinder seam at 100° leave cap chords crossing.
 - Where: the retainer near-contact and seam-mesh corpus regressions.
-- Seen: the [C13 retainer plate replay](ROADMAP.md#retainer-plate-arc-union-replay)
+- Seen: the [C13 retainer plate replay](../tests/fixtures/boolean/retainer-plate-arc-union/README.md#retainer-plate-arc-union-replay)
   closes the 24 original programs. The offset and seam controls expose
   these separate failures at `b85a5ad0`.
 - Reproduce: `cargo nextest run -p arris --test corpus --run-ignored only
@@ -528,8 +535,8 @@ above when it wants a fix; the block moves or is deleted then.
 - Evidence: Open CASCADE builds the intermediate offsets as one genus-zero
   solid. The finer `1e-5` chord closes the mesh for the `±1e-5` offsets.
   See the [near-contact cases](../tests/fixtures/boolean/retainer-plate-arc-union/README.md#remaining-near-contact-cases).
-- State: fixture. The near offset variants and coarse meshes have
-  separate ignored cases.
+- State: fixture `regression/retainer-plate-arc-union-near-contact` and
+  `regression/retainer-plate-arc-union-seam-mesh`.
 - The fix is: reconstruct and split the near circular intersections and
   keep the valid cap boundaries ordered at coarse chords.
 
@@ -548,8 +555,10 @@ above when it wants a fix; the block moves or is deleted then.
 - What: `nothing unchecked` fails on a blend: `S5?` plane against NURBS (`run_over_edge::oblique_chains_meet_on_the_rulings_offset`, `blend_prop/support.rs`), torus against torus and cylinder against torus (`four_edge_vertex::fillets_through_a_vertex_of_four_edges_match_their_closed_forms`, `blend_prop/four_edge_vertex.rs`).
 - Where: `crates/arris-ops/tests/blend_prop/`, shards 0 to 3 of 4.
 - Seen: runs 39741382716 (10-22), 40073513937 (10-24), 40842304608 (10-29), 41292271476 (11-01), 41421013263 (11-02), 41611704820 (11-03: plane against NURBS twice, torus against torus once), commits `52b039f5` to `bbcea937`; 11-03 seed `5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81`, 5000 cases. Reconciled at C12 close: `four_edge_vertex::fillets_through_a_vertex_of_four_edges_match_their_closed_forms` `nothing unchecked` again on 11-11, 11-13 and 11-20 (runs 42994822093, 43401805679, 44715397671, `blend-rest`), and `oblique_chains_meet_on_the_rulings_offset` ended by the job limit, `process aborted with signal 15`, on 11-20 (`blend-named+corpus`).
-- C13 selection: Known signatures in 11-22 `junit-blend-named+corpus` ×2; 11-23 `junit-blend-named+corpus` ×1; 11-25 `junit-blend-named+corpus` ×2. The four-edge fillet property also reported the same undecided torus pair f35/f36 on 11-22 (chunk 64), 11-23 (chunk 23) and 11-25 (chunk 9) in `junit-blend-rest`.
+- C13 selection: Known signatures in 11-22 `junit-blend-named+corpus` ×2; 11-23 `junit-blend-named+corpus` ×1; 11-25 `junit-blend-named+corpus` ×2. The four-edge fillet property also reported the same undecided torus pair f35/f36 on 11-22 (chunk 64), 11-23 (chunk 23) and 11-25 (chunk 9) in `junit-blend-rest`. On 11-26 `junit-blend-named+corpus` reported three known signatures.
 - Reproduce: `ARRIS_PROPTEST_SEED=5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test blend_prop -E 'test(/^(run_over_edge::oblique_chains_meet_on_the_rulings_offset|four_edge_vertex::fillets_through_a_vertex_of_four_edges)/)'`.
+- At `282761c2`, 11-23 chunk 23 still leaves the torus pair undecided in
+  `four_edge_vertex::fillets_through_a_vertex_of_four_edges_match_their_closed_forms::shard_0`.
 - Evidence: the same S5 gaps the backlog lines on two faces of one torus and on a plane against a torus in a far pose describe; the oblique chains' shards ran 473 s to 15,793 s and were cancelled by the job limit on 11-01 to 11-03.
 - State: measured.
 - The fix is: S5 decides a NURBS blend face against its plane/torus neighbours (one of the backlog lines above); the properties then drop their exclusion.
@@ -559,8 +568,10 @@ above when it wants a fix; the block moves or is deleted then.
 - What: `arris-geom::extrema_surfaces` fails its NURBS shards and `random_pairs` on all 13 nightlies from 10-22 to 11-03: the grid's or the sample's extremum is not among the reported points (a degree-1 or degree-2 NURBS surface or a cone); also `extrema_surface::random_nurbs_pairs::n1`/`n3` (10-24, 10-28).
 - Where: `nurbs_feet::n0`..`n2`, `nurbs_heights::h0`..`h2`, `random_pairs::s0`..`s3` (`crates/arris-geom/tests/extrema_surfaces.rs`).
 - Seen: every night 10-22 to 11-03 (runs 39741382716 to 41611704820); earlier seeds `05c5e3bc…d965466` and `f39a418b…71da79d` (10-16 and 10-20, `cd10106`); latest `5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81` (11-03, `bbcea937`, run 41611704820), 5000 cases.; 11-07 (run 42356866658, seed `5f5f0065…29df`): `extrema_surfaces` `nurbs_feet::n0` and `n2`, and `line_nurbs`'s `a_random_nurbs_is_met_where_its_grid_is_pierced::shard_3`; and 11-10 (run 42771888324, commit `148e0bfa`, seed `146a623ac4a8012181e40b52ebd863a16cb1f15e5f3c8cbb3699e78c13516055`, job 129681411106): `nurbs_heights`, the grid's maximum at uv [0.4231770833333426, 0.026367187500003903], point [8.49, -29.71, -37.44], is not among the 2 reported points (chunk 8, `ARRIS_PROPTEST_SEED=146a623ac4a8012181e40b52ebd863a16cb1f15e5f3c8cbb3699e78c13516055 ARRIS_PROPTEST_CHUNK=8 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test extrema_surfaces`) Reconciled at C12 close: still failing on 11-11 (`nurbs_heights`, the grid's minimum at [0.9189, 1.2705] not among 5 reported points), 11-13 (`nurbs_feet`, maximum at [0.4531, 1.3333], 1 reported), 11-14 (`random_nurbs_pairs`, chunk 38), 11-18 (`nurbs_feet`, maximum at [0.6774, 1.4502], 5 reported) and 11-19 (`random_nurbs_pairs`, chunk 17), runs 42994822093, 43401805679, 43578225814, 44282488347, 44504517451.
-- C13 selection: Known signatures in 11-22 `junit-boolean-crossing+workspace-rest` ×3; 11-23 `junit-boolean-crossing+workspace-rest` ×5; 11-24 `junit-boolean-crossing+workspace-rest` ×4; 11-25 `junit-boolean-crossing+workspace-rest` ×4. `nurbs_heights` reported missing grid minima on 11-22 (chunk 116), 11-23 (chunks 96 and 181) and 11-24 (chunks 134 and 6).
+- C13 selection: Known signatures in 11-22 `junit-boolean-crossing+workspace-rest` ×3; 11-23 `junit-boolean-crossing+workspace-rest` ×5; 11-24 `junit-boolean-crossing+workspace-rest` ×4; 11-25 `junit-boolean-crossing+workspace-rest` ×4. `nurbs_heights` reported missing grid minima on 11-22 (chunk 116), 11-23 (chunks 96 and 181) and 11-24 (chunks 134 and 6). On 11-26 `junit-boolean-crossing+workspace-rest` reported four known signatures and one new triage signature for this finding. In `nurbs_heights` chunk 92 the grid minimum at (0.2333984375, 0.806640625) was missing from six reported points. On 11-27, `junit-boolean-crossing+workspace-rest` reported five known signatures (feet in chunks 29, 41 and 175 and heights in chunks 14 and 148). The new heights minimum signature in chunk 90 missed the grid point at (0.739990234375, 0.6944986979167075) with one reported extremum.
 - Reproduce: `ARRIS_PROPTEST_SEED=5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test extrema_surfaces`.
+- At `282761c2`, 11-27 chunk 90 still misses the same grid minimum in
+  `nurbs_heights::h1`.
 - Evidence: 11-03 `random_pairs::s3`: the sample's local minimum at [4.9131, 189.479] (39.2667) is not in `SurfaceExtrema`; 10-31 `random_pairs::s2`: [2.0153, -196.0547] (13.0301); 10-25: `isolated: []` for a minimum at 14.818. None panics; none shrunk. (The line this replaces recorded 10-16 and 10-20.)
 - State: measured.
 - The fix is: shrink one NURBS case to a `regression/` fixture; the grid seeds miss a minimum on a long NURBS domain.
@@ -570,10 +581,10 @@ above when it wants a fix; the block moves or is deleted then.
 - What: three signatures in `workspace-rest`: `refused: the section of the torus surface and the cone surface is degenerate: turning points of the section that cannot be told apart` (`trace_torus` `random_torus_and_cone_pairs_trace` and `random_horn_and_spindle_sections_keep_their_band`, five nights 10-29 to 11-03; `trace_nurbs` `random_nurbs_and_torus_pairs_trace`, `random_nurbs_and_cone_pairs_trace`, six nights 10-23 to 11-01; `trace::random_cone_pairs_trace`, `random_cylinder_and_cone_pairs_trace` on 10-23); a traced point `0.0063` off the other surface (`trace_nurbs.rs:1208`, 10-31); and `fit: the fit still deviates` past 3704 to 4028 spans (`intersect_surfaces::every_other_pair_is_unsupported`, 10-22, 10-24, 10-27, which runs 10,907 s to 19,236 s).
 - Where: `crates/arris-geom/tests/{trace_torus,trace_nurbs,trace,intersect_surfaces}.rs`.
 - Seen: 12 of the 14 nightlies (`trace::` every night to 11-03); 11-02 `bb2adb029f2f2ba0f9f8f5bb45346089ce64fde4c649e8b2309a7b96ed72c9cc` (`random_horn_and_spindle_sections_keep_their_band`, 40 s), 10-31 `95d17cab42b9c0ff1c9a10c44cef534e01e57635ffe1d795124538a8ba8575d5` (`random_nurbs_and_cone_pairs_trace`), 5000 cases.; 11-07 (run 42356866658, seed `5f5f0065…29df`, `trace_torus::random_horn_and_spindle_sections_keep_their_band`, 181 s) Reconciled at C12 close: the torus-and-cone refusal again on 11-11 and 11-19 (`random_torus_and_cone_pairs_trace`, chunks 532 and 359), the NURBS-and-cone one on 11-16 (chunk 455); `every_other_pair_is_unsupported` timed out on 11-11, 11-14, 11-17 and 11-19; and on 11-12 (run 43194870920, seed `c0fbeb5078d4b7e20262d61a0442100c3c13b6405d3436bb319a3cc96a2baa52`, chunk 283) `trace::random_cylinder_and_cone_pairs_trace`: a traced point 3.54e-6 off a surface, `trace.rs:580`.
-- C13 selection: Known signatures in 11-23 `junit-boolean-crossing+workspace-rest` ×1; 11-24 `junit-boolean-crossing+workspace-rest` ×2; 11-25 `junit-boolean-crossing+workspace-rest` ×1. `trace::random_cylinder_and_cone_pairs_trace` points were 1.60e-5 and 9.58e-7 off a surface on 11-22 (chunk 496) and 11-24 (chunk 480). Run `cargo nextest run -p arris-geom --test trace -E 'test(/random_cylinder_and_cone_pairs_trace/)'`. `trace_torus::random_horn_and_spindle_sections_keep_their_band` returned a torus–torus degeneracy on 11-22 (chunk 86): three or more turning points within tolerance.
+- C13 selection: Known signatures in 11-23 `junit-boolean-crossing+workspace-rest` ×1; 11-24 `junit-boolean-crossing+workspace-rest` ×2; 11-25 `junit-boolean-crossing+workspace-rest` ×1. `trace::random_cylinder_and_cone_pairs_trace` points were 1.60e-5 and 9.58e-7 off a surface on 11-22 (chunk 496) and 11-24 (chunk 480). Run `cargo nextest run -p arris-geom --test trace -E 'test(/random_cylinder_and_cone_pairs_trace/)'`. `trace_torus::random_horn_and_spindle_sections_keep_their_band` returned a torus–torus degeneracy on 11-22 (chunk 86): three or more turning points within tolerance. On 11-27, `junit-boolean-crossing+workspace-rest` reported one known `trace_torus::random_horn_and_spindle_sections_keep_their_band` signature in chunk 532.
 - Reproduce: `ARRIS_PROPTEST_SEED=bb2adb029f2f2ba0f9f8f5bb45346089ce64fde4c649e8b2309a7b96ed72c9cc ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test trace_torus --test trace_nurbs`.
 - Evidence: the backlog's lines on the tracer's turning points (ADR-0061 amendments), on the crease and `MAX_FIT_SPANS` (`every_other_pair_is_unsupported` exempts a creased operand) name the same refusals; here the property draws them anyway. Not shrunk.
-- State: raw.
+- State: measured.
 - The fix is: shrink each signature; the properties reject the named refusal, or the tracer decides the pair.
 
 ### nurbs-twin-and-spline-equalities-fail
@@ -581,10 +592,13 @@ above when it wants a fix; the block moves or is deleted then.
 - What: three properties fail on `assertion failed: (left == right)`: `the_twins_of_two_analytic_surfaces_meet_where_the_pair_does` (the section count: `3` against `2`, a NURBS curve of degree 5 in the report; 10-22 (shard 4), 10-23 (4, 5), 10-25 (7), 10-28 (0), 11-01 (0)), `two_nurbs_curves_are_the_same_spline_apart_or_over_other_knots` (`Ok(false)` against `Ok(true)`, `intersect_spline_curves.rs:458`; 10-22 and 10-26), and `a_random_nurbs_is_met_where_its_grid_is_pierced` (the point the line was drawn through is not among the hits, 10-23, 10-26, 10-27, 11-02).
 - Where: `crates/arris-geom/tests/{nurbs_nurbs_prop,intersect_spline_curves,line_nurbs}.rs`.
 - Seen: 10-22 to 11-02 (runs 39741382716, 39918290175, 40173291134, 40287906018, 40469593843, 40657209795, 41292271476, 41421013263); 11-01 seed `fc72dc4e5cf7e6f0cd4773a1e32cf26574d0a31f2ff33a98d7de0b643169db98` (the twins of a cone and a torus, `corpus` job), 10-26 `bf044a2c29d5517b948859ab76ed6188b3229b18cca50d6f512f47e34cefa2bc` (spline), 5000 cases.; 11-07 (run 42356866658, seed `5f5f0065…29df`, corpus job: `the_twins_of_two_analytic_surfaces_meet_where_the_pair_does::shard_6`, `assertion failed: left == right`) Reconciled at C12 close: and 11-12 (run 43194870920, seed `c0fbeb5078d4b7e20262d61a0442100c3c13b6405d3436bb319a3cc96a2baa52`, chunk 46) `line_nurbs::a_twin_is_grazed_where_its_surface_is`: a hit of the surface, `tangent: false`, is in no reported range of the twin (the same `line_nurbs.rs` family, not in the known list).
-- C13 selection: Known signatures in 11-23 `junit-blend-named+corpus` ×2, `junit-boolean-crossing+workspace-rest` ×1; 11-25 `junit-blend-named+corpus` ×1.
+- C13 selection: Known signatures in 11-23 `junit-blend-named+corpus` ×2, `junit-boolean-crossing+workspace-rest` ×1; 11-25 `junit-blend-named+corpus` ×1. On 11-27, `junit-blend-named+corpus` reported the known analytic twin equality in chunk 5. In `junit-boolean-crossing+workspace-rest`, `line_nurbs::a_twin_is_grazed_where_its_surface_is` had a new signature in chunk 74. The twin's hit at t=4.999988400442244 has no matching surface hit. Replay with `cargo nextest run -p arris-geom --test line_nurbs -E 'test(/a_twin_is_grazed_where_its_surface_is/)'`.
 - Reproduce: `ARRIS_PROPTEST_SEED=fc72dc4e5cf7e6f0cd4773a1e32cf26574d0a31f2ff33a98d7de0b643169db98 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test nurbs_nurbs_prop`.
+- At `282761c2`, the 11-27 chunk 74 replay still gives a crossing at
+  t=4.999988400442244 on the sphere's twin, where the analytic sphere
+  gives a tangency at t=5.
 - Evidence: a backlog line gives the `CrowdedSingularity` family of the twins; the equality failures here are a different count, not a refusal. The shrunk input is printed in each failure. Not shrunk to a fixture.
-- State: raw.
+- State: measured.
 - The fix is: shrink each to a `regression/` fixture and fix the count (a missed or a doubled branch).
 
 ### differential-multi-tool-disagreements
@@ -616,7 +630,7 @@ above when it wants a fix; the block moves or is deleted then.
 - Seen: run 41027790791 (10-30, `83b4152d`), seed `c9c37f3f041ea4694d0764b4b1dbf3d53551e7be57c4a4823ed2b6981db13c90`, 5000 cases; once.
 - Reproduce: `ARRIS_PROPTEST_SEED=c9c37f3f041ea4694d0764b4b1dbf3d53551e7be57c4a4823ed2b6981db13c90 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test offset_prop -E 'test(/an_offset_and_its_inverse/)'` (about 70 s).
 - Evidence: the refusal names an edge, not a face.
-- State: raw.
+- State: measured.
 - The fix is: shrink; the property rejects that named refusal, or the offset of the face is built.
 
 ### twin-ruling-edges-blend-no-closed-form-nurbs-pair
@@ -626,7 +640,7 @@ above when it wants a fix; the block moves or is deleted then.
 - Seen: run 41027790791 (10-30, `83b4152d`), seed `c9c37f3f041ea4694d0764b4b1dbf3d53551e7be57c4a4823ed2b6981db13c90`, 5000 cases; once (the job ran to the end).
 - Reproduce: `ARRIS_PROPTEST_SEED=c9c37f3f041ea4694d0764b4b1dbf3d53551e7be57c4a4823ed2b6981db13c90 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test twin_prop -E 'test(/ruling_edges_blend_as_their_twins/)'`.
 - Evidence: `HalfDisc { radius: 1.0, height: 1.0, far: false }` at 0.34709188265045926 on faces 6 and 7.
-- State: raw.
+- State: measured.
 - The fix is: the property rejects the refusal by name, or the twinned ruling is blended (the backlog's line on a NURBS face against a coaxial cylinder is the nearest).
 
 ### flush-walked-skins-at-a-square-seam-junction-are-undecided
@@ -656,7 +670,7 @@ above when it wants a fix; the block moves or is deleted then.
 - Seen: reached by `/work` on 2026-10-04 (plans/nightly-failures step 8) once the seam edge `#139` reads; commit after `610c11c`, no seed (a fixture).
 - Reproduce: `cargo nextest run -p arris --test corpus --run-ignored only -E 'test(regression_turned_dome_three_rim_fillet)'`; the STEP is `target/inspect/occt-regression-turned-dome-three-rim-fillet-default.step`.
 - Evidence: the edge's curve `#143` is a rational degree-14 B-spline of one piece, domain [1.5e-16, 7.66], poles within 3e-11 of unit weight, closed; its pcurve on the strip's B-spline face does not fit within 3673 spans, 2.4 off.
-- State: measured.
+- State: fixture `regression/turned-dome-three-rim-fillet`.
 - The fix is: decide whether a pcurve for a closed high-degree strip edge is fitted from the face's own parameterisation (the projection jumping over the face's seam is the candidate) before more spans; then the fixture moves to `blend/` and the `oracle-subdivides-faces` exclusion is lifted if the lint asks.
 
 ### step-round-trip-meets-a-section-beside-a-pole
@@ -664,9 +678,12 @@ above when it wants a fix; the block moves or is deleted then.
 - What: a ball cut by a box whose face passes the ball's pole without running through it is refused `OpError::Degenerate` (`BooleanReason::BesideSingularity`), and the STEP round-trip property, which treats every typed refusal that is not an excluded `Internal` as a failure, fails on it.
 - Where: `a_written_body_reads_back_as_itself::shard_3`, `crates/arris-io/tests/step_round_trip.rs`, `Shape::build`'s `fail(e)` arm; the failure is `crates/arris-debug/src/prop.rs:236`.
 - Seen: Nightly [36690407229](https://github.com/arris-labs/arris/actions/runs/36690407229), commit `69273fc`, seed `9f2abc6e8bb0893aeca81e91a6ffa64ac8c9a2fc23360734ad01637b19b6f9ad`, 5000 cases, shard 3 of 8.
-- Reproduce: `ARRIS_PROPTEST_SEED=9f2abc6e8bb0893aeca81e91a6ffa64ac8c9a2fc23360734ad01637b19b6f9ad ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-io --test step_round_trip a_written_body_reads_back_as_itself` (shard 3 failed in 17 s on `613f564`; since the round trip rejects this refusal by name it passes at this seed, replayed 2026-10-07 on `bc8225d` and 2026-10-12 on `09b7a8c`, so the case is now reached only by the section's own refusal, `regression/ball-beside-pole-slice-cut`).
+- Reproduce: `cargo nextest run -p arris --test corpus --run-ignored only -E 'test(regression_ball_beside_pole_slice_cut)'`.
+  The historical round-trip shard 3 failed in 17 s on `613f564`. The
+  property now skips this refusal by name, verified at the original
+  seed on `bc8225d` and `09b7a8c`.
 - Evidence: shrunk to `Boolean(0, QuadricPair { solid: Ball { radius: 0.5 }, tool: Box { min [-0.183051, -0.625, -0.65], max [0.183051, 0.625, 0.65], rotation [-0.335223, 0.769555, 0.517768, 0.165301], translation [0.017776, -0.048635, -0.189086] }, pose: rotation [0, 1, 0, 0] })`. The message is "a section passes a face's apex or pole without running through it, nearer than the face's (u, v) resolves (+f1, +f11, +v3)": the refusal `regression/ball-beside-pole-slice-cut` already holds, ignored, as its desired result is the built body (the backlog's line on polygons by span and chords in length).
-- State: measured.
+- State: fixture `regression/ball-beside-pole-slice-cut`.
 - The fix is: resolve a section beside a pole in the (u, v) polygons, which moves `ball-beside-pole-slice-cut` out of `regression/`. The round trip rejects the refusal by name meanwhile (done), so a night no longer fails on it; the case is still a refusal a consumer meets.
 
 ### mass-properties-of-a-many-faced-prism
@@ -697,7 +714,7 @@ above when it wants a fix; the block moves or is deleted then.
 - Evidence: the time is the checker's S5 on the 2.5-turn helical sweep's faces against each other; sweep, fuse and fillet each take a second or less.
 - Seen again 2026-11-17 at flat-edge-read-as-tangent-contact's retirement: a run killed at 25 min read as a hang; the same at the plan's parent b4186b63, so not the plan's. A stack at the `thread` stage's `check(…, "full")`: `Checker::s5_face_pairs` → `nurbs_pair_meets` → `section::trace_nurbs_nurbs` → `Marcher::boundary_seeds` → `spline_nurbs::isolate` (Bernstein subdivision).
 - Fixture: `regression/swept-thread-full-check-slow` (`regression_swept_thread_full_check_slow`, ignored), the thread stage alone with Open CASCADE's values.
-- State: measured, fixture committed.
+- State: fixture `regression/swept-thread-full-check-slow`.
 - The fix is: find why the march takes hundreds of seconds on long helical spans (the seed search in `isolate` or the step count), un-ignore the fixture, and `SLOW` in `test_script_corpus.py` loses `bottle-cap`.
 
 ### cusp-corner-complement-fillets-no-closed-form-torus-pair
@@ -705,7 +722,7 @@ above when it wants a fix; the block moves or is deleted then.
 - What: a fillet of a cusp corner whose two faces are tori is refused `no closed form` for torus against torus, and the property reports that refusal as a failure: `Fillet of both edges of the cusp: no closed form for +e15 (torus surface) against +e22 (torus surface)`. The same refusal reaches `turned::ends_fillet_as_their_sections` on 11-05 as `no closed form for +e42 (torus surface) against +f26 (cylinder surface)`.
 - Where: `cusp_corner::cusp_corner_complement_fillets_are_the_mutual_trim` (`crates/arris-ops/tests/blend_prop/`, shards 0 and 2) and `cusp_corner::cusp_corner_complement_fillet_cancel_and_refusal_roll_back` (shard 0); `turned::ends_fillet_as_their_sections` shard 3.
 - Seen: runs 42002718510 (11-05, seed `cd3af2c65bc838d00637730aa75aa2389d0873d6dc560ca2017ccd9da51f1bc4`), 42194578709 (11-06, seed `7c4060bc63013af77e926b9724be6b65abd9c3d3d9b8f627fe93ecabbc6d81d7`) and 42356866658 (11-07, seed `5f5f00655a43300dd98229aff1e3274c8a8bf1f185b5647b95a5c01de04e29df`), commit `1a7bc1e6`, 5000 cases; three nights running, and new to this list; and 11-10 (run 42771888324, commit `148e0bfa`, seed `146a623ac4a8012181e40b52ebd863a16cb1f15e5f3c8cbb3699e78c13516055`, job 129681411029): `turned::ends_fillet_as_their_sections`, `Fillet of the posed scene: no closed form for +e` (torus `+e42` against cylinder `+f26`), chunk 93, replayed alone by `ARRIS_PROPTEST_SEED=146a623ac4a8012181e40b52ebd863a16cb1f15e5f3c8cbb3699e78c13516055 ARRIS_PROPTEST_CHUNK=93 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test blend_prop -E 'test(/turned::ends_fillet_as_their_sections/)'`.
-- C13 selection: Known signatures in 11-24 `junit-blend-rest` ×1; 11-25 `junit-blend-rest` ×2.
+- C13 selection: Known signatures in 11-24 `junit-blend-rest` ×1; 11-25 `junit-blend-rest` ×2. On 11-26 `junit-blend-rest` reported one known signature. On 11-27, `junit-blend-rest` reported two known cusp refusals. The cancellation and rollback test failed in chunk 137 and the mutual trim test in chunk 49.
 - Reproduce: `ARRIS_PROPTEST_SEED=cd3af2c65bc838d00637730aa75aa2389d0873d6dc560ca2017ccd9da51f1bc4 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test blend_prop -E 'test(/^cusp_corner::cusp_corner_complement_fillets/)'` (the shrunk `CornerCase` is in the failure's message; the cancel-and-refusal test runs 3,100 s to 3,300 s per shard).
 - Evidence: the failure prints the minimal `CornerCase`; it is not read further.
 - State: raw.
@@ -718,7 +735,7 @@ above when it wants a fix; the block moves or is deleted then.
 - Seen: run 42356866658 (11-07, `1a7bc1e6`, seed `5f5f00655a43300dd98229aff1e3274c8a8bf1f185b5647b95a5c01de04e29df`), workspace-rest job, 5000 cases; failed at 633 s.
 - Reproduce: `ARRIS_PROPTEST_SEED=5f5f00655a43300dd98229aff1e3274c8a8bf1f185b5647b95a5c01de04e29df ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test intersect_surfaces -E 'test(/every_quadric_pair_meets/)'`.
 - Evidence: the failure names the pair: a torus (major radius 3.2003, minor 3.1003) against a cone (radius 0.1, half angle 0.774). The shrunk input is not read.
-- State: raw.
+- State: measured.
 - The fix is: the tracer's turning-point rule for a torus against a cone, the same family as the tracer item of `nightly-geom-properties`; the shrunk pair becomes a `regression/` fixture first.
 
 ### nightly-tests-time-out-at-four-hours
@@ -726,7 +743,7 @@ above when it wants a fix; the block moves or is deleted then.
 - What: two `arris-ops::sweep_prop` tests, `a_swept_body_round_trips_through_step` and `the_checker_is_green_or_the_sweep_is_a_named_refusal` (shard 3 of each), run past nextest's per-test cap (2 h in the nightly profile, 4 h under the default) inside their first chunk of 8 cases, which the budget cannot stop, and are reported `TIMEOUT`, so their remaining shards report nothing. `arris-geom::intersect_surfaces::every_other_pair_is_unsupported` times out the same way (11-14, 11-17, 11-19), and a sweep shard ended by the job's own limit reports `process aborted with signal 15 (SIGTERM)` (11-16).
 - Where: `crates/arris-ops/tests/sweep_prop.rs`, job `properties (blend-standoff+sweep-bodies)` in `.github/workflows/nightly.yml`.
 - Seen: run 42724063416 (11-10, 2 h cap, `TIMEOUT 7200 s`) and run 42522745189 (11-08, one of them at 4 h); 5000 cases. Reconciled at C12 close: the same cancellation by the job limit, `process aborted with signal 15`, reached `boolean_prop::crossing_cylinders_obey_every_identity` on 11-15 (run 43699077305, `boolean-crossing+workspace-rest`, x4) and `blend_prop::run_over_edge::oblique_chains_meet_on_the_rulings_offset` on 11-20 (run 44715397671, `blend-named+corpus`); neither abort signature is in the known list.
-- C13 selection: Known signatures in 11-22 `junit-boolean-crossing+workspace-rest` ×1; 11-24 `junit-boolean-crossing+workspace-rest` ×1; 11-25 `junit-blend-standoff+sweep-bodies` ×4, `junit-boolean-crossing+workspace-rest` ×1.
+- C13 selection: Known signatures in 11-22 `junit-boolean-crossing+workspace-rest` ×1; 11-24 `junit-boolean-crossing+workspace-rest` ×1; 11-25 `junit-blend-standoff+sweep-bodies` ×4, `junit-boolean-crossing+workspace-rest` ×1. On 11-27, `junit-blend-standoff+sweep-bodies` reported two known signatures. The STEP round-trip timed out and the checker-or-refusal test ended on SIGTERM, both in shard 3.
 - Reproduce: `gh api repos/arris-labs/arris/actions/jobs/<id>/logs | grep TIMEOUT` on that job; locally `cargo nextest run -p arris-ops --test sweep_prop -E 'test(/a_swept_body_round_trips_through_step::shard_3/)'` at the night's seed and cases.
 - Evidence: the `TIMEOUT` lines; both are listed in `tools/nightly-known.txt` under this finding, so the job is green; a chunk of 8 swept bodies costs more than the cap.
 - State: measured; open.
@@ -748,8 +765,11 @@ above when it wants a fix; the block moves or is deleted then.
 - Where: `random_horn_and_spindle_sections_keep_their_band`, `crates/arris-geom/tests/trace_torus.rs:563`.
 - Seen: run 42771888324 (11-10), commit `148e0bfa`, seed `146a623ac4a8012181e40b52ebd863a16cb1f15e5f3c8cbb3699e78c13516055`, 5000 cases, chunk 63 (job 129681411106).
 - Reproduce: `ARRIS_PROPTEST_SEED=146a623ac4a8012181e40b52ebd863a16cb1f15e5f3c8cbb3699e78c13516055 ARRIS_PROPTEST_CHUNK=63 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test trace_torus -E 'test(/random_horn_and_spindle_sections_keep_their_band/)'`.
-- Evidence: the triage key is `panic crates/arris-geom/tests/trace_torus.rs:563`; the failure message names the cell `(i, j)`, the torus and the other surface; the distance `d` is not recorded here. Not shrunk.
-- State: raw.
+- Evidence: The triage key is `panic crates/arris-geom/tests/trace_torus.rs:563`.
+  On `282761c2` the replay reports that cell (0, 0) of a horn torus of
+  radius 5.917397341 is 8.355747936 from the trace of a second horn torus
+  of radius 7.119366254.
+- State: measured.
 - The fix is: shrink the case to a `regression/` fixture, then decide whether the trace misses a branch of the section near the horn or spindle (a kernel defect) or the band test's bound is wrong.
 
 ### turned-end-fillet-edge-self-intersects
@@ -760,7 +780,7 @@ above when it wants a fix; the block moves or is deleted then.
 - C13 selection: Known signatures in 11-22 `junit-blend-rest` ×1.
 - Reproduce: `ARRIS_PROPTEST_SEED=089e3699fe7f6a61be3e4b84016bbd5e19699ac5f2d61dd718ac968d5ca17a31 ARRIS_PROPTEST_CHUNK=36 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test blend_prop -E 'test(/turned::ends_fillet_as_their_sections::shard_2/)'`.
 - Evidence: the failure prints the minimal `EndCase`; not read further. Once in seven nights; the blend commits of 11-17 (`c3ac1729`, `60ed9a19`) came before it.
-- State: raw.
+- State: measured.
 - The fix is: shrink the `EndCase` to a `regression/` fixture, then decide whether the self-intersection is a real fold near the edge's end or the E8 sampling reads two near points as a crossing.
 ### two-random-planes-line-origin-off-the-frame
 
@@ -768,7 +788,8 @@ above when it wants a fix; the block moves or is deleted then.
 - Where: `crates/arris-geom/tests/intersect_surfaces.rs:690`, shard 0 of 1 (job `properties (boolean-crossing+workspace-rest)`), at the harness's `prop.rs:607`.
 - Seen: run 44282488347 (11-18), commit `4596f5fd`, seed `43db3cb95c2941e29ec982f2ece5013251a48de9e99763392a364919f1f2145e`, 5000 cases, chunk 214.
 - Reproduce: `ARRIS_PROPTEST_SEED=43db3cb95c2941e29ec982f2ece5013251a48de9e99763392a364919f1f2145e ARRIS_PROPTEST_CHUNK=214 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test intersect_surfaces -E 'test(/two_random_planes_meet_along_a_line_on_both/)'`.
-- Evidence: once in seven nights; no commit since 11-15 touches the surface intersections. The measured offset is not printed. Not shrunk.
+- Evidence: once in seven nights. The same assertion fails at
+  `282761c2`. The test does not print the offset.
 - State: raw.
 - The fix is: replay the chunk and read the offset: a nearly parallel pair whose foot is ill-conditioned (the bound wants scaling) or a plane–plane line that starts at the wrong point.
 
@@ -778,8 +799,10 @@ above when it wants a fix; the block moves or is deleted then.
 - Where: `crates/arris-geom/tests/intersect_curves.rs:46` (harness `prop.rs:609`), shard 0 of 1, job `properties (boolean-crossing+workspace-rest)`.
 - Seen: run 44891309220 (11-21), seed `82f092903953279ea0c40b5afd8d0b2a07b20e89fb811fc07bdd1596b1ce6ccd`, 5000 cases, chunk 296; once; the property failed in 0.035 s. No recent commit touches `intersect_curves` (the commits since 11-14 in `crates/arris-geom/src` are revolve work).
 - Reproduce: `ARRIS_PROPTEST_SEED=82f092903953279ea0c40b5afd8d0b2a07b20e89fb811fc07bdd1596b1ce6ccd ARRIS_PROPTEST_CHUNK=296 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test intersect_curves -E 'test(/a_line_through_a_conics_point_hits_it_there/)'`.
-- Evidence: the minimal failing input is printed in the failure (a `Line` from [-98.44, -9.88, -58.35] along [0.152, 0.976, 0.159] and the circle); not read further. Not in `tools/nightly-known.txt`: the job is red for it.
-- State: raw.
+- Evidence: The same assertion fails at `282761c2`. The minimal input
+  in the failure is a line from [-98.44, -9.88, -58.35] along
+  [0.152, 0.976, 0.159] and the circle. This signature makes the job red.
+- State: measured.
 - The fix is: replay the chunk and read the hit: a line that meets the circle at a tangent or near it where the hit is a neighbour of the drawn point (the bound wants scaling), or a missed root.
 
 ### nurbs-plane-and-sphere-traces-miss-the-section-grid
@@ -788,8 +811,10 @@ above when it wants a fix; the block moves or is deleted then.
 - Where: `crates/arris-geom/tests/trace_nurbs.rs:1220`, a test assertion.
 - Seen: run `45158930788` (11-23, commit and seed above), `junit-boolean-crossing+workspace-rest`, 5000 cases.
 - Reproduce: `cargo nextest run -p arris-geom --test trace_nurbs -E 'test(/random_nurbs_and_(plane|sphere)_pairs_trace/)'` with chunk 618 for the plane and 441 for the sphere.
-- Evidence: the plane's cell (34, 8) was 1.40768 from the trace and the sphere's cell (95, 27) was 1.52364 away.
-- State: raw.
+- Evidence: Both chunks replay at `282761c2` with the same distances.
+  The plane's cell (34, 8) is 1.40768 from the trace and the sphere's
+  cell (95, 27) is 1.52364 away.
+- State: measured.
 - The fix is: shrink both examples and localise the missed part of each section.
 
 ### differential-multi-tool-probe-classifies-out-instead-of-in
@@ -799,8 +824,35 @@ above when it wants a fix; the block moves or is deleted then.
 - Seen: run `45602865976` (11-25, commit and seed above), `junit-differential`, case 276 of 1000.
 - Reproduce: `cargo nextest run -p arris --test differential -E 'test(/arris_and_the_oracle_agree_on_multi_tool_booleans/)' --no-capture` with the differential settings above.
 - Evidence: the artifact prints the `o2-x+-in` probe at [-87.56098577850292, 49.00743808918173, 5.684550737906425].
-- State: raw.
+- State: measured.
 - The fix is: shrink the recipe and pinpoint where its result or probe classification diverges.
+
+### ctc-02-ap242-e2-survey-timeout-and-drill-counts
+
+- What: CTC-02 AP242 e2 sometimes exceeds the survey timeout. When it
+  finishes, its first-axis drill returns 643 faces and 1446 edges where
+  Open CASCADE returns 649 faces and 1452 edges.
+- Where: `nist_ctc_02_asme1_ap242-e2`, solid `#14911[0]`, in the Nightly
+  `real-parts` job.
+- Seen: Every night from 10-22 to 11-27. C12 confirmed counts failures on
+  11-06, 11-07, 11-12, 11-16, 11-17 and 11-20, and no survey report on
+  11-03, 11-05, 11-08 to 11-11, 11-13 to 11-15, 11-18, 11-19 and 11-21.
+  For C13, the run table above pins the reports. The 11-22, 11-26 and
+  11-27 artifacts report the counts disagreement. The 11-23 to 11-25
+  artifacts report the survey timeout. Seven other parts are covered by
+  existing waits in each of the five reviewed runs.
+- Reproduce: `ARRIS_ORACLE_CACHE=off tools/real-parts.sh --jobs 4`.
+  Read the `real-parts` artifact's `failures.md` and `histogram.md`, or the
+  current files of the same name under `target/real-parts/`.
+- Evidence: The histogram shows zero parts blocked by a kernel row
+  among 27 surveyed on 11-22, 11-26 and 11-27, and among 26 surveyed on
+  11-23 to 11-25. The CTC-02 row remains a red job with no
+  `tools/real-parts.waits` entry. The backlog's first-axis drill entry
+  records the independent classifier samples that place the oracle's
+  removed volume at issue.
+- State: measured, open. The maintainer closed C11 with this finding
+  open on 2026-11-04. The [ignored cylinder-drill reduction](../tests/fixtures/regression/nist-ctc-02-ap242-drill-x-nurbs-cylinder/fixture.json)
+  gives the candidate for a named exclusion or an exact oracle.
 
 ## Rejected
 
@@ -819,7 +871,6 @@ None yet.
 - What `VertexBlend` leaves on CTC-02 AP242 e2 (the census after plans/three-edge-run-vertex step 7; FTC-07 AP242 has none): 36 edges in four sites. A vertex of three edges where two cylinders meet, 12 edges, Open CASCADE refuses all 12; a vertex of three edges at a cylinder × plane edge, 20 edges of which 10 were asked, Open CASCADE builds 4 and refuses 6; a vertex of four edges, cylinder × cylinder (2) and plane × plane (2), Open CASCADE builds all 4 (the four-edge lean of the idea's non-goals, with its count)
 - A leaning junction's reach is held only by `leaning`'s tolerance comparison of the spine's foot and `walked_cut` clamps `within` to the domain; an explicit `REACH_RADII` test returning `VertexBlend` for a `c*` past it, and `leaning` building both runs' ends before it writes either, would make the bound and the all-or-nothing visible (plans/three-edge-run-vertex review)
 - ADR-0061's 2026-10-28 amendment decides a candidate, turning box or singular point as the isoline's or the touch's when a `CIRCLE_SAMPLES` grid stays within `tol.linear` of the other surface; a narrow crossing between samples would be dropped: a property that poses a real crossing beside such a touch would hold it (plans/three-edge-run-vertex review)
-- `tools/real-parts.sh` fails CTC-02 AP242 e2's `drill_x` on counts (643 faces against 649, 1446 edges against 1452) with no `tools/real-parts.waits` line, as it did before plans/three-edge-run-vertex; backlog line 98 is its open question. It keeps the nightly's `real-parts` job red every night from 10-22 to 11-21 (checked at C12 close: every scheduled night since 11-04 fails with this one part, `nist_ctc_02_asme1_ap242-e2`, `1 failing part(s) not excluded`, on 11-05, 11-08 to 11-11, 11-13 to 11-15, 11-18, 11-19 and 11-21 with no report (a timeout), and on 11-06, 11-07, 11-12, 11-16, 11-17 and 11-20 read in 17 to 26 s with 1 failure; on 11-03 the survey timed out instead); open, deferred: the human accepted closing C11 with it open (2026-11-04), `tools/real-parts.waits` unchanged; a waits line on `regression/nist-ctc-02-ap242-drill-x-nurbs-cylinder` is the candidate exclusion. The 11-22 `real-parts` artifact repeated the counts disagreement. The 11-23 to 11-25 artifacts repeated the survey timeout on the same part. The published histograms show zero kernel rows blocking a part in all four runs (27 parts on 11-22, 26 in each later run).
 - A chain's walked blend past the fit's span cap (found by plans/tolerant-tangency step 8's census): CTC-05 AP242's plane-and-torus edges at (-140.35, 69.85, 44.85) and (-135.91, 70.81, 46.89), filleted alone at 0.978, and their mirror and AP203 copies (12 edges), chain through a kink and refuse `OpError::Internal` where the fit stays 6.6e-8 off at 3363 spans; they were `TangentChain` before, and Open CASCADE builds them valid (`regression/nist-ctc-05-ap242-chain-fit-span-cap`)
 - A kink's junction that is not found (same census): STC-08 AP242's #9306 plane-and-torus edge at (67.31, 39.69, 48.26) alone at r 0.5 refuses `OpError::Internal` ("a kink's junction of two runs was not found"), where it was `Unsupported end` before; Open CASCADE builds it valid (`regression/nist-stc-08-ap242-kink-junction-not-found`)
 - A fitted NURBS part's volume is not pose-independent: FTC-11's slot part read and moved by a random rotation measures 1e-6 of itself different (5135.0762 against 5135.0752), a hundred times the fillet's 1e-4 share, so `result − part` differs 5e-4 between poses; found by `real_part_kinks::slot_chain_through_its_kink_is_pose_independent`, which holds counts instead

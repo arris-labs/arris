@@ -156,8 +156,10 @@ isocurves `u = 0` and `u = 1` are the contact curves.
 
 A surface's parametric domain is unbounded where the table says ℝ; a face
 trims it with loops. Periodic directions are stored as a period, and a
-pcurve on a periodic surface may run outside `[0, 2π)` — a loop that crosses
-the seam is written with a seam edge (§Seams), not by unwrapping.
+pcurve may run outside the fundamental interval. A trim can cross the
+fundamental interval's boundary in its written chart. A face closed around
+a periodic direction uses a seam edge to close its loop (§Seams and closed
+faces).
 
 A periodic parameter is wrapped, differenced and shifted by one toolkit in
 `arris-math` (`wrap_into`, `wrap_angle`, `wrap_signed`, `wrap_offset`,
@@ -1230,19 +1232,20 @@ arc and one line keeps the area of its bulge, a NURBS never fewer than
 `MIN_SEGMENTS_PER_SPAN` per knot span, and never more than
 `MAX_SEGMENTS_PER_PIECE`, the deviation achieved reported by
 `chord_deviation()`; `f64::INFINITY` asks for the minimum counts, enough
-for a sign) with the pieces taken as written, so a seam-crossing loop's
-`u` runs past the period and is never wrapped; `Polygon2::from_points`
-is the same ring from points a caller sampled itself, as tessellation
-does at the parameters its 3D edges were discretised at. Over the polygon:
+for a sign) with the pieces taken as written in their chosen chart.
+`Polygon2::from_points` is the same ring from points a caller sampled
+itself, as tessellation does at the parameters its 3D edges were
+discretised at. Over the polygon:
 `signed_area()` (shoelace), `winding_number(p)` by `orient2d` crossings
 (zero outside, `±1` inside by the turn), `contains(p)` exactly on a
 segment, `gaps()` between consecutive pieces (L2), and
 `self_intersections()` / `intersections(&other)` over
 `segments_intersect`, exact through `orient2d` with touching counted
 (L5, S5). The discretisation records each segment's source piece for
-L5's circular trim comparison (ADR-0096). `Curve2::speed_bounds(range)` bounds `|du/dt|` and `|dv/dt|`
-over a range, exact for a line, the radius (the major radius) for a
-conic, and sampled for a NURBS.
+L5's circular trim comparison (ADR-0096).
+`Curve2::speed_bounds(range)` bounds `|du/dt|` and `|dv/dt|` over a range,
+exact for a line, the radius (the major radius) for a conic, and sampled
+for a NURBS.
 
 `region2::point_side(polygons, p, boundary_tolerance) -> Side::{Inside,
 Outside, Boundary}` is where a (u, v) point lies with respect to the
@@ -1256,8 +1259,18 @@ so that `side(p, boundary_tolerance)` is `point_side`'s answer for every
 finite point, taken from the segments filed under strips of `v`: the
 winding from `p`'s own strip, which holds every segment that could cross
 the ray, and the boundary test over the strips the band meets and one
-more either side, which absorbs the distance's rounding; `FaceDomain`
-holds one per face. `region2::interior_point(polygons, clearance)` is a
+more either side, which absorbs the distance's rounding. `FaceDomain`
+holds one per face. `FaceDomain::side` tests the whole-period translates
+of a query that can reach the face's trim box padded by the boundary
+band. For each periodic axis, it computes the inclusive integer shift
+bounds directly and rounds them outward (ADR-0100).
+It returns `Inside` in preference to `Boundary`, and
+the first shift that produced that verdict, trying `u` as the outer axis
+and each axis by increasing absolute shift, positive before negative at
+equal distance. `winds_around` uses the same search with zero padding
+and asks whether any translated point has nonzero winding.
+
+`region2::interior_point(polygons, clearance)` is a
 point strictly inside the region and further than `clearance` from every
 segment: a horizontal is cut by the segments into spans, the spans whose
 midpoint has a non-zero winding number are the inside ones, and the
@@ -1286,17 +1299,18 @@ line or conic and subdivides a NURBS only where its clipped control hull
 extends more than `eps` past the box of evaluated points. Periodic ranges
 can cross a seam. `Curve::tight_bounds_with` counts each subdivision against
 the caller's meter. At the available numeric precision, a range that cannot
-be bounded to `eps` gives `None`. A face's box is the union of its edges'
-boxes and its surface's over the loops' (u, v) bounds, inflated by the face's
-tolerance; the *tight* box of an entity, `ops::query::tight_bounds`
-(ADR-0093), is not inflated: each side lies within the model's linear
-tolerance of a point of the entity, and a face or edge that cannot be bounded
-so is refused as `QueryReason::BoundsUncertified`; `Aabb::intersects` on two of them is the cheap reject a
-boolean's face pairs go through before any intersection is computed.
+be bounded to `eps` gives `None`. For the checker's and boolean's face pair
+culling, `FaceDomain` unions the tolerance-grown boundary boxes with the
+surface box over the loops' (u, v) bounds and grows that union by the face's
+tolerance. The *tight* box of an entity, `ops::query::tight_bounds`
+(ADR-0093), encloses the geometry with each side within the model's default
+linear tolerance of a point the entity reaches, to rounding. The query
+returns `None` for an empty or unbounded entity and refuses a finite face
+or edge it cannot certify as `QueryReason::BoundsUncertified`.
 `Curve2::translated(by)` (and `Frame2::translated`) is the same pcurve
 moved in (u, v) with its parameter carried along: how a boolean puts a
 section edge's pcurve on a periodic surface into the copy of the domain
-the face's loops are written in, a whole number of periods along `u`.
+the face's loops are written in, by whole periods in each periodic direction.
 `integrate::region_integral(pieces, grid, f)` is `∬ f du dv` over
 the region by Green's theorem — `∮ G dv` with `G = ∫_{u₀}^{u} f ds` —
 with Gauss–Legendre quadrature of `GAUSS_ORDER` points per interval, a
@@ -1421,11 +1435,11 @@ from `1` — in walking order:
 | every hole is inside the outer loop | `HoleOutside { hole }` |
 | no hole is inside another | `NestedHoles { holes }` |
 
-Each loop's structural checks — the first six rows — run before the next
-loop's, then each loop's area and self-intersection, then the checks
-between loops, so the error reported is the first fault in that order;
-each names its loop or loops, and the segment where one is at fault, by
-the indices the consumer wrote. Each loop's polygon at `region2`'s
+After checking the tolerance, the validator runs each loop's structural
+checks, then each loop's area and self-intersection, then the checks
+between loops. The profile errors name the loop or loops and, where
+applicable, the segments by the indices the consumer wrote.
+Each loop's polygon at `region2`'s
 *minimum* segment counts supplies the initial area and self-intersection
 checks, the inter-loop crossing check, and by default the orientation and
 containment decisions. Its arcs are their chords.
@@ -1438,10 +1452,11 @@ remaining candidate reports `SelfIntersecting`. When a loop has a cleared
 candidate, the curves' signed area determines orientation and must confirm
 the mean width. For containment involving that loop, the polygons can
 be refined until their deviations and the linear tolerance fit between
-the boundaries. The first cleared candidate is retained if the refinement
-cannot certify that separation (ADR-0099). `GeomError` reaches the caller as
-`ProfileError::Geometry` for an inconsistent tolerance or a failure to
-place a curve on the profile's plane.
+the boundaries. If the refinement cannot certify separation, validation
+reports the first cleared candidate of the loop whose winding is queried,
+or of the other loop if the first had none (ADR-0099). `GeomError` reaches
+the caller as `ProfileError::Geometry` for an inconsistent tolerance or a
+failure to place a curve on the profile's plane.
 
 The outer loop comes back counter-clockwise about the plane's normal and
 every hole clockwise, reversed from the consumer's order where needed. A
@@ -1705,8 +1720,8 @@ arena slot, that another shell may use `Forward` from the other side.
 
 ### Seams and closed faces
 
-A face on a periodic surface whose loop crosses the seam contains the seam
-as an edge used twice by the same loop, once `Forward` and once `Reversed`,
+A face closed around a periodic direction uses a seam edge twice in the
+same loop, once `Forward` and once `Reversed`,
 with two pcurves that differ by the period in the periodic parameter (`u =
 0` and `u = 2π` on a cylinder). A full cylinder wall is one face, one loop of
 four coedges: bottom circle, seam up, top circle, seam down. The seam edge is
@@ -1981,12 +1996,24 @@ may carry different tolerances.
   bound in `u` is it over `r`), and `check_samples` (how many parameters the checker samples
   along an edge). Default values are chosen for a model whose features are
   of order 1–1000 units.
-- **Planar edge on a face.** The boolean uses the edge–face coincidence
-  verdict at entity tolerance to find the edge on the plane. It uses
-  `Precision::angular_tolerance` to decide whether both planar trims
-  leave that plane on the same side. The signed angles from the plane
-  into the two trims must have the same sign and both exceed the
-  angular tolerance in magnitude (ADR-0095).
+- **Straight edge on a receiving plane.** Entity tolerances supply the
+  edge–face coincidence verdict. The angles into the two incident trims
+  must have the same sign and each clear `Precision::angular_tolerance`
+  to establish a same-side departure (ADR-0095). A circular cylinder can
+  supply one of those directions along a straight axial pcurve. At both
+  ends, the spatial edge and the pcurve's surface image must lie in the
+  plane to coordinate rounding or on the side that trim enters (ADR-0102).
+  A convex, inward planar corner can still supply a wall-spanning image
+  when its block lies in all three planes to coordinate rounding and
+  reaches a crossing of each incident face at both ends of the wall
+  (ADR-0103, architecture §Operations).
+- **Tangent ruling of a one-tool cut.** A bounded plane–cylinder contact
+  can divide both face arrangements when the tangency holds to coordinate
+  rounding and the ruling's ends meet existing section vertices on the
+  receiving wall's boundary. The angular tolerance checks the pairing of
+  the four kept uses into two material sectors. If the pairs reconnect
+  in one lump or cannot be resolved, the cut refuses with
+  `TangentContact` naming the two faces (ADR-0101).
 - **No literals.** A tolerance in an algorithm is the entity's, or a field
   of `Precision`, or a named constant in `arris-math` with a comment. `1e-6`
   in an algorithm is a bug (`.agents/rules/kernel.md`).
@@ -2021,7 +2048,7 @@ reference tree) mapped onto this representation.
 | V1 | `Precision::min_tolerance ≤ tolerance` (`max_tolerance` bounds what an operation grows, not what a body holds: ADR-0060) | Fast |
 | V2 | For every incident edge, the edge's curve at the end of its range is within the vertex's tolerance of the vertex's point | Fast |
 | V3 | For every face the vertex lies on (through any coedge), the surface at the pcurve's end is within the vertex's tolerance of the point | Fast |
-| V4 | Distinct vertices of one shell are farther apart than the larger of their tolerances. The two ends of a non-degenerate edge can be closer if they are at different points (E2, ADR-0074 and ADR-0090). A boolean can preserve an unchanged pair from one operand shell. | Boolean result guard |
+| V4 | Distinct vertices of one shell are farther apart than the larger of their tolerances. The two ends of a non-degenerate edge can be closer if they are at different points (E2, ADR-0074 and ADR-0090). A boolean can preserve an unchanged pair from one operand shell. | Boolean result guard and explicit V4 check |
 
 **Edge**
 
@@ -2044,7 +2071,7 @@ reference tree) mapped onto this representation.
 | L2 | The pcurves are continuous in (u, v) at every coedge junction within `parametric_tolerance` scaled to the surface's speed, or jump by exactly one period in a periodic parameter — across a seam edge, and where a closed edge's pcurve wraps the parameter once. Every junction that is neither is reported | Fast |
 | L3 | No edge is used twice in one loop except as a seam (E7); no edge is used by two loops of the same face except as a seam | Fast |
 | L4 | Each loop's signed area in (u, v) is non-zero — its mean width, the area over half its perimeter, is above `parametric_tolerance` — and the loops of a face have exactly one outer loop (positive winding) per connected component of the domain, holes with negative winding inside one of them, asked at the hole's first polygon point clear of the outer loop's polygon, since a hole may meet it at a vertex. Two outer loops are one component exactly when one contains the other; disjoint ones are two. Decided on the coarsest polygons of the loops that answer beyond their deviation — the minimum segment counts, then 10⁶ and 10³ times the chord `parametric_tolerance` makes on the surface — and at that chord otherwise | Fast |
-| L5 | The loops of a face do not intersect each other or themselves in (u, v). The sweep uses polygons within `parametric_tolerance` of the pcurves. A crossing within a face vertex's tolerance is a meeting at that vertex. A chord crossing of two planar circular trims that share a vertex at an internal tangent to rounding is a meeting there when the sagitta of the contact region is within that vertex's tolerance (ADR-0096). A crescent whose arcs touch can use one loop through the vertex twice, or an outer loop and a hole through it | Full |
+| L5 | The loops of a face do not intersect each other or themselves in (u, v). The sweep uses polygons within `parametric_tolerance` of the pcurves. A crossing within a face vertex's tolerance is a meeting at that vertex. A chord crossing of two planar circular trims that are internally tangent to rounding is a meeting at their shared endpoint when both pcurves reach that vertex within its tolerance and the crossing and endpoint sagittas fit its tolerance (ADR-0096). A crescent whose arcs touch can use one loop through the vertex twice, or an outer loop and a hole through it | Full |
 | F1 | The face has a surface and at least one loop; every pcurve lies within the surface's non-periodic domain bounds, to `parametric_tolerance`; the unwrapped `v` hull of a torus face lies on the regular band (ADR-0080) up to its poles. An endpoint on a pole adjoins a degenerate coedge at the same vertex (ADR-0092). Reported once per face, at the first coedge that leaves these bounds | Fast |
 | F2 | `face.tolerance ≥ Precision::min_tolerance` and ≤ every incident edge's | Fast |
 
@@ -2213,10 +2240,15 @@ crossing each other — and for a closed section curve no hit paves); a section 
 `Generated` from both faces of its pair, so `generated_pair(wall, cap)`
 is the hole's rim. At a tangent cylinder rim, the retained section
 edges come from both walls and the two rim pieces are `Modified` from
-the source rim edge (ADR-0104). A straight edge whose planar trims
-recede to the same side of another face's plane contributes no interior
-image there (ADR-0095). Any surviving piece of that edge keeps its
-operand origin.
+the source rim edge (ADR-0104). An omitted same-side image leaves the
+origin of each surviving piece on its operand edge (ADR-0095 and ADR-0102).
+A wall-spanning corner that separates cut lumps gives each lump a copy of
+the tool edge and its ends, with provenance from that tool edge
+(ADR-0103). On a bounded tangent ruling that separates cut lumps, the two
+copies of a new ruling are `Generated` from both faces. When the ruling
+reuses a tool seam, the two edge copies are `Generated` from the tool
+seam. The endpoint origins follow the ordinary section pave rules
+(ADR-0101).
 The tool of a `cut` keeps nothing: every entity of it
 is `Deleted`, and a piece of it that survives — the hole's wall from the
 tool's wall, the floor of a blind hole from the tool's cap, whole or not

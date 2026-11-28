@@ -50,7 +50,7 @@ STEP with healing off. The signed cases have independent
 
 ## CAD-Recode prefix audit
 
-The [selection replay](../../../../docs/ROADMAP.md#left-edge-cut-selection-2026-11-27)
+The [selection replay](#left-edge-cut-selection)
 pins the 11 stems and original reports. The original programs at CAD-Recode
 validation revision `17d554bbc50a23de6cf6a742a3e0ed867f000153` are
 CC-BY-NC-4.0. To reproduce the prefixes, replay each pinned program with
@@ -374,3 +374,56 @@ checker failures, timeouts or crashes.
 | Fresh prefix oracle JSONL SHA-256 | `ec244b0f221376b03d7da8206eeaaeee2f3648c05f4d532718e779c9f6acc599` |
 | Full-program table | `1209a27d44325336bd69e2b638caaebc0b94568979f804d8dd2f305b9f02e7e9` |
 | Pinned full-program oracle slice | `2ee6caea7741daa22816a41b679a8ba8b623a2476a18d70e97604b3c66a28315` |
+
+## Left-edge cut selection
+
+The 0.12.0 rescore in arris-gym `096137d` still shows four builder
+faults in the eleven programs originally grouped by a one-coedge edge.
+The reviewed `af306aec` wheel above reproduces the same split against
+the pinned corpus at `90051d8c`. The reduction of stem `11` reports
+`OpDegenerateError` for the plate side and bore wall (`+f5`, `+f8`) in
+five fresh sandbox runs. Open CASCADE builds it with volume
+`337.168146928204`, area `377.6991118430775` and nine faces in one solid.
+
+| Current result on the 11-program slice | Stems |
+|---|---|
+| `OpInternalError`, one coedge | `229`, `272`, `629`, `637` |
+| `OpDegenerateError`, reports tangent contact in one lump | `11`, `87`, `205`, `280`, `408`, `645`, `935` |
+
+All eleven pinned oracle rows are `ok`. The fidelity table digest is
+`9e77c266b8368309b8c7d6ed48df2c2d8e766f183f1c30c5c0731bfe5731d819`.
+The oracle slice digest is
+`2ee6caea7741daa22816a41b679a8ba8b623a2476a18d70e97604b3c66a28315`.
+The [prefix audit](#cad-recode-prefix-audit)
+traces the four builder faults to periodic face membership. Four cuts
+have a tangent ruling within one lump. The other three cut prefixes
+have two disjoint interiors that touch along two rulings. These findings
+set the scope of the [eleven-row replay](#left-edge-cut-replay), including
+the exact left cut and its clearance and opening controls.
+
+## Left-edge cut replay
+
+The reviewed release wheel at `48ca1f4c56606250965e37263b443c3a039d43f3`
+(SHA-256 `4b72392d0832a8fe49f9f1f87174708b43c31069e3fbc38f9768871035b6a87c`)
+replayed all eleven CAD-Recode programs at arris-gym `90051d8c`.
+Seven pass sandbox Full and agree with the pinned Open CASCADE oracles.
+Their original prefixes pass Full and analytic STEP read-back with zero
+unchecked pairs, match the fixture probes, and agree with fresh oracles.
+The other four programs name the audited faces of a same-lump tangent
+contact. The exact reduction and stem `11` prefix each name the plate
+side and bore wall in five fresh sandbox executions.
+
+| Slice outcome | Stems |
+|---|---|
+| Build after periodic face membership correction (ADR-0100) | `229`, `272`, `629`, `637` |
+| Build after separating the touching lumps at the deciding cut (ADR-0101) | `87`, `205`, `645` |
+| Named same-lump tangent refusal | `11`, `280`, `408`, `935` |
+
+The slice has zero internal errors, checker failures, timeouts or crashes.
+All eleven oracle rows are `ok`. The full-program table digest is
+`1209a27d44325336bd69e2b638caaebc0b94568979f804d8dd2f305b9f02e7e9`.
+The pinned oracle slice digest is
+`2ee6caea7741daa22816a41b679a8ba8b623a2476a18d70e97604b3c66a28315`.
+The [fixture audit](#release-wheel-replay)
+records the initial wheel's prefix and full-program decisions. The
+reviewed wheel reproduces its prefix agreement and fresh oracle digests.

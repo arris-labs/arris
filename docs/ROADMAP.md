@@ -25,7 +25,7 @@ blend residue: the fillets the real parts and scripts were refused; done
 refusals: the programs it runs that Open CASCADE builds, re-scoped
 2026-11-16 from the plugin CAD's remaining asks by ADR-0020's amendment;
 done 2026-11-22, ADR-0085 to ADR-0093), then **C13** (the harness's sketch
-contacts: the CAD-Recode programs Open CASCADE builds and Arris refuses).
+contacts: the CAD-Recode sketch programs, done 2026-11-28, ADR-0094 to ADR-0104).
 An unopened cycle carries
 a name, not a number: it takes its number when `/close-cycle` opens its
 section (ADR-0020).
@@ -57,14 +57,15 @@ The unit of acceptance. A fixture is a directory
   variant other than `default`). Committed once the fixture passes; the
   corpus lint fails a fixture the runner compares under `primitive/`,
   `transform/`, `boolean/`, `sweep/`, `provenance/`, `blend/`, `offset/`, `shell/` or `split/` without
-  one, so those areas hold no ignored fixture by test. A failure waiting for its fix is
+  one, so those areas hold no ignored fixture by test. The lint also covers
+  `build/`, `loft/` and `sheet/`. A failure waiting for its fix is
   a fixture under `regression/`, outside them, and moves into its area in
   the commit that makes it pass.
 
 The test for a fixture (`arris_debug::corpus::run`, one `#[test]` per
 fixture in `crates/arris/tests/corpus.rs`) builds the recipe in Arris,
-runs the checker at `Level::Full` — nothing violated, nothing left
-`unchecked` — compares counts and genus against `expected.json`, writes
+runs the checker at `Level::Full`, compares counts and genus against
+`expected.json`, writes
 STEP and runs `tools/oracle/compare.py` on it (volume, area, centroid
 and every probe, read back by Open CASCADE), tessellates the result at
 the fixture's `mesh_chord` and holds the mesh closed with its signed
@@ -73,8 +74,10 @@ B-Rep (`ops::measure::mass_properties`) and holds volume, area, centroid
 and inertia to the oracle's within `inertia_rel`, classifies every probe
 point against the result itself (`arris_check::classify::classify_point`)
 and holds it to the oracle's class exactly, asserts each step's
-provenance accounting (data-model §Provenance), and diffs the dump —
-written instead under `ARRIS_BLESS=1`.
+provenance accounting (data-model §Provenance), and diffs the dump
+(`ARRIS_BLESS=1` writes it). The
+[fixture guide](../tests/fixtures/README.md) describes the permitted
+unchecked pairs on NURBS bodies and the oracle STEP and NURBS read-backs.
 A fixture whose result is no solid does not reach those stages: one the
 oracle recorded none for (`degenerate`) must fail with
 `OpError::Degenerate`, and one whose recipe says `analytic.expect_error`
@@ -83,12 +86,11 @@ must fail with that typed refusal — `tangent-contact`, `non-manifold`,
 `elliptic-revolve`, `vanishes` or `vertex-splits`. For an interior revolve
 arc contact, `{"arc-touches-axis": {"loop_index": 0, "segment": 1}}` also
 asserts the indices in the refusal. The oracle's numbers record what Open
-CASCADE builds instead. A recipe may also say `analytic.counts_differ: "why"` and carry
-its own counts, for the one place Arris's convention is deliberately not
-Open CASCADE's (a tangent ruling left unimprinted); every other fixture
-mirrors the oracle's counts exactly. Likewise `analytic.measure_differs:
-"why"` with closed forms for the volume, area, centroid and inertia, for
-a result Open CASCADE measurably builds wrong (ADR-0015), and
+CASCADE builds instead. A recipe can use `analytic.counts_differ: "why"`
+and supply Arris's counts when the two kernels represent the same result
+with different topology. `analytic.measure_differs: "why"` records a
+measurement disagreement and uses closed forms (ADR-0015) or a second
+oracle (ADR-0073) for the Arris comparison. A recipe can use
 `analytic.step_differs: "why"` for a result whose own STEP Open CASCADE
 does not read back as itself, which only the oracle's self-test skips
 (ADR-0023).
@@ -96,9 +98,9 @@ Tolerances are the fixture's: relative 1e-9 on volume and area for
 analytic results, exact on counts and classifications. The oracle is run,
 never linked (`SEED.md` §7).
 
-A third kind, `part` (ADR-0026), is the one fixture that is a file and
-not a recipe: a STEP file Arris did not write, under `real/`, its licence
-and SHA-256 in `fixture.json`. It records each solid's outcome, `read` or
+A `part` fixture (ADR-0026) holds an external STEP file under `real/`,
+with its licence and SHA-256 in `fixture.json`. It records each solid's
+outcome, `read` or
 the `RefusalKind` it is refused as, and for each solid read the battery's
 operands and the class each stage lands in: tessellate and measure,
 write and read back, a box cut, three drills along the principal axes,
@@ -991,520 +993,103 @@ printed, with no row above C11's close, and no panic.
 
 ## C13 — the harness's sketch contacts
 
-*Goal: a sketch program the training harness runs, and Open CASCADE builds,
-builds in Arris checker-green, or is refused by name for a genuine contact
-outside Arris's manifold solid contract. An `Ok` body passes the checker.
-Chosen at C12's close by ADR-0020's amendment of 2026-11-16, under which measured
-refusals of programs a consumer runs today rank before API a consumer has
-not called yet. On 2026-11-21 the harness lifted all 968 programs of its
-CAD-Recode validation set to sketches. Against 0.11.1, 75 were refused by
-type and one returned a body the full checker refuses. Open CASCADE
-builds all 76 in the [pinned baseline report][cad-recode-sketch-baseline].
-The plugin CAD has reported nothing since its asks. The histogram's kernel
-rows block 0 of 38 real parts, and the script corpus builds 70 of 71
-stages. Touching lumps (ADR-0088 to ADR-0090) landed after 0.11.1, so the
-reductions are re-run on `main` before a row counts as open.*
+*Goal: a CAD-Recode sketch program the training harness runs and Open
+CASCADE builds either builds checker-green in Arris or names a contact
+outside Arris's manifold solid contract. C12 selected the scope from the
+[pinned 968-program baseline][cad-recode-sketch-baseline]. The 0.11.1 wheel
+had 75 typed refusals and one checker failure.*
 
-**Status: open.** The continuous flow pilot (ADR-0094) is active and
-selects bounded plans as slots open. The profile-vertex fuse is complete
-(ADR-0095). The bottom-edge cut has a named refusal and valid offset
-controls. Seven rows from its slice remain open. The retainer plate arc
-union is complete (ADR-0096). All 24 BenchCAD programs in its slice
-complete and agree with the oracle. The notched circular segment builds
-and all seven profile-refusal programs pass Full. In the eleven-row
-left-edge slice, seven programs agree with the oracle and four name
-same-lump tangent contacts (ADR-0100 and ADR-0101). In the fifteen-row
-edge and vertex contact slice, seven builds agree with the oracle and
-eight name same-lump contacts (ADR-0102 and ADR-0103). All six
-dangling-section union programs pass Full and analytic STEP (ADR-0104).
-Shared acceptance is pending.
+**Status: done 2026-11-28.** Retired the selected sketch-contact checker
+and arrangement failures. ADR-0094 ran the continuous flow pilot.
+ADR-0095 through ADR-0104 cover the geometry decisions. The maintainer's
+decision on continuing the pilot is pending. Opening another cycle takes
+a separate decision.
 
-**First selection (2026-11-26).** Built the release wheel from `main`
-`eb2f67e8fb9a37c429909d6859dfc6d4682400bd` with `maturin build --release`
-in `crates/arris-py`. An isolated CPython 3.13 runner exercised the six
-sketch-contact reductions from arris-gym
-`90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`. Each ran five times with the
-same outcome through `Sandbox.run` in the fixture's CadQuery dialect.
-Both successful bodies read back and passed the full checker. Their
-declared measures in `expected.json` and shared geometric measures in
-`oracle.json` agreed within the fixture comparison's scaled `1e-6`
-tolerance. The direct Python tangent-post reproducer also passed before
-and after read-back. A two-program run using the checkpoint recipe found
-that original stem `239` agrees with the committed oracle. Stem `236`
-still returns `OpInternalError` for a dangling section edge of f12.
+**In:**
 
-| Reduction (`cq-sketch-*`) | Wheel outcome against the committed desired result |
-|---|---|
-| `post-tangent-to-cap` | Matches. Volume 12937.212343763857, area 3700.1415625092377, centroid (-7.479237709, 4.792377087, -11.586459181), one shell, eight faces, genus zero. Bounds agree with [(-23, -3, -25), (8, 13, 19)] to within 2.1e-7. |
-| `corner-contact` | Matches. Volume 4, area 20, centroid (0.5, 0.5, 1), two shells, twelve planar faces, genus zero. Bounds agree with [(-0.5, -0.5, 0), (1.5, 1.5, 2)] to within 2.1e-7. |
-| `fuse-at-profile-vertex` | `OpInternalError`: the face arrangement is not a subdivision, a section edge of f9 ends at a node nothing else reaches. Oracle volume 923.25. |
-| `tangent-cut-from-bottom` | `OpDegenerateError`: two faces of one lump of the result meet at a tangent contact (+f2, +f8). The oracle builds with volume 337.1681469282041. |
-| `tangent-cut-from-left` | `OpDegenerateError`: two faces of one lump of the result meet at a tangent contact (+f5, +f8). The oracle builds with volume 337.168146928204. The earlier one-coedge internal error did not recur. |
-| `assemble-notched-arc` | `OpProfileError`: loop 0 crosses itself, segments 0 and 3. The oracle builds with volume 339.3646827287006. |
+- The tangent post on a box cap and the two prisms sharing an edge pass
+  their pinned reductions. The [profile-vertex fuse](../tests/fixtures/boolean/fuse-at-profile-vertex/README.md)
+  and all six [dangling-section union programs](../tests/fixtures/boolean/cad-recode-dangling-section-unions/README.md)
+  build.
+- The exact [bottom](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md)
+  and [left](../tests/fixtures/boolean/tangent-sketch-cut-from-left/README.md)
+  tangent cuts name a contact within one lump. The bottom slice has 18
+  builds and 18 typed contact refusals. Four remain under investigation.
+  The left slice has seven builds and four audited same-lump refusals.
+  [Bottom-edge findings](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
+- The [edge and vertex contact slice](../tests/fixtures/boolean/cad-recode-edge-vertex-contact/README.md)
+  has seven builds and eight named same-lump refusals.
+- All seven [notched-arc programs](../tests/fixtures/sweep/assemble-notched-arc/README.md)
+  build. The 24 [BenchCAD retainer caps](../tests/fixtures/boolean/retainer-plate-arc-union/README.md)
+  agree with the oracle.
 
-**First geometry selection (2026-11-26).**
-The profile-vertex fuse took the first slot. The 0.12.0 CAD-Recode
-rescore in arris-gym `096137d` built 912 of 968 programs with 56 typed
-refusals and zero checker failures. Six of those refusals are dangling
-section edges, including stem `236`, which also refused on the
-candidate above. The prism reduction pinpointed
-an extra interior image of the prism's edge on the box wall. The fuse
-passes the full checker and matches Open CASCADE. The six stem replays
-below and the three tangent-boss replays in [Findings](BACKLOG.md#findings)
-identify which share the cause.
+**Out:** Draft, thicken and `region2` stayed open in the absence of a new
+plugin CAD report. The plan selections repeatedly deferred BenchCAD's
+bounds, loft and blend reports while fixing current checker and internal
+faults. Flush-top `fuse_many` and the tangent-boss property findings also
+stay open. The remaining exclusions cover cone–cone face interference,
+free-edge sewing, faceted solids and the reader's other refused subsets,
+variable-radius blends, the chamfer's other modes, IGES, same-domain face
+merging and boolean sheet operands.
 
-The tangent post passes its reduction and the cuts now refuse by type.
-The real-parts nightlies leave the kernel histogram at zero blocked parts
-and C12's script corpus baseline is 70 of 71 stages. The plugin CAD's
-remaining asks are outside C13. BenchCAD's retainer caps also have a
-measured full-checker failure (`096137d`, `failure-replay.md`, 24 rows).
-That report can be considered separately with the second slot free.
-The latest completed Nightly at selection was the already reviewed
-11-25 run `45602865976`. The 11-23 differential evidence gap still keeps
-the contiguous cursor at `45009073945`. The 968-program rerun belongs
-to shared acceptance below.
+**Accept:** Each deciding reduction has a fixture and an oracle or
+closed form. The successful reductions pass Full within fixture
+tolerance and the exact contact reductions return a named typed refusal.
+The shared replay requires zero internal errors on the deciding
+reductions, fewer than 76 non-`ok` Arris statuses across CAD-Recode, zero
+`checker_fail` rows, and no increase over C12's corpus histogram rows or
+panics in the corpus runs.
 
-**Profile-vertex replay (2026-11-26).** The release wheel of Arris
-`7e939363c7380074cc811f331f3342c43c1d07ab` has SHA-256
-`413e28cdae5785eb20267ade55caca673c6201ce53c0d129135ae90779247ef0`.
-The disposable arris-gym checkout at
-`90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e` imported `0.13.0.dev0` from
-that wheel. All five reduction runs returned `ok` with no checker
-violations, one shell, genus zero and 13 planar faces. Volume
-923.2500000000002, area 720.7705098312488 and centroid
-(-5.9573517465475225, 1.0338478202003791, 9.402518277822908) agree with
-the pinned CadQuery oracle at the scaled `1e-6` tolerance, and the largest
-bounds difference is `2.1e-7` or less. CadQuery's cleaned output has 10
-faces. The raw pytest invocation raises `KeyError: 'area'` because the
-pinned fixture lists only volume and bounds. A temporary pytest extension
-supplied the full oracle measures to the existing comparison and reran
-the same five inputs successfully.
+The checkpoint wheel was built at Arris
+`282761c23c5130a2df7e228f8696281dc7f2c407` and imported as
+`0.13.0.dev0` in arris-gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`.
+The same 968 CAD-Recode program hashes yielded 938 builds and 30
+`OpDegenerateError` refusals. All 968 Open CASCADE rows built. There were
+zero checker failures, internal errors, crashes or timeouts. All 892
+previous builds still build, along with 45 formerly refused programs
+and the former checker failure. The 0.12.0 rescore built 912. Raw
+fidelity comparison gave 916 agreements and 22 unclassified builds.
+Nineteen have identical deltas to the rescore's documented oracle
+measurement disagreements. The other three, `380`, `453` and `614`,
+agree under the adaptive measurements in the linked fixture audits.
 
-The six CAD-Recode programs all have pinned Open CASCADE status `ok`.
-The pre-rule wheel from Arris
-`2c62671805946eadcbad713ec60e872a04984692` returned six dangling-section
-refusals on the same slice, including f12 for `236` and f6 for `370`.
-[ADR-0095](adr/0095-planar-edge-images-read-the-two-trims.md) is the only
-kernel behavior change between the two wheels. It repairs `236` and
-`370`. In `370`, both planar trims recede to the same side of the
-first solid's `y = -45` wall. The other four programs still refuse on
-the same faces. Their incidence traces remain open in
-[Findings](BACKLOG.md#cad-recode-unions-with-dangling-section-edges).
-The candidate run had zero checker failures and crashes. The fidelity
-deltas below are relative for volume and area, normalized by the
-oracle's bounding-box diagonal for centroid and absolute for bounds.
-The face counts reflect Arris's split faces and CadQuery's cleaned output.
+- Wheel SHA-256
+  `2b542764946b67de36e61013ee83ffd9a489c60ccd014cbbdfbd4ca64098fe33`.
+- Fidelity archive SHA-256
+  `ca52966c3466ca85bbde491f0d74d6041a99e630f8c2dc5d4790b5caf8d9fe63`.
+- Oracle archive SHA-256
+  `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3`.
+  The output oracle archive matched the pinned input byte for byte.
 
-| Stem | Candidate raw status | Pinned oracle volume | Candidate comparison |
-|---|---|---:|---|
-| `236` | `ok` | 16314.502145562792 | `agree`, 3 shells / 3 solids, 20 / 17 faces. Deltas (volume, area, centroid, bounds) = (`2.23e-16`, `0`, `5.52e-17`, `2.00e-7`). |
-| `287` | `arris_refusal` | 105929.9887317806 | Dangling section on f5, no candidate measures. |
-| `370` | `ok` | 62734.11423757441 | `agree`, 1 shell / 1 solid, 30 / 27 faces. Deltas = (`1.16e-16`, `2.38e-16`, `1.09e-16`, `2.00e-7`). |
-| `453` | `arris_refusal` | 303960.3505787896 | Dangling section on f16, no candidate measures. |
-| `476` | `arris_refusal` | 178186.1860139995 | Dangling section on f12, no candidate measures. |
-| `614` | `arris_refusal` | 239756.90261067485 | Dangling section on f20, no candidate measures. |
+The five successful sketch reductions and the BenchCAD retainer
+reduction each matched their oracle in five fresh sandbox runs. The
+bottom and left tangent-cut reductions each named the same two
+expected faces in all five runs. The final wheel reproduced agreement
+on all 24 retainer programs.
 
-The candidate table digest is
-`40291de991db591cd892af58691b443ce0bdf31c76f340680e0e020ce1c1b44f`.
-The pre-rule table digest is
-`7986953a5e4fbaab65a4a565ec4dd11168b0c38a1e7982cc2698f06812bb6e0b`.
-The oracle slice digest is
-`726f558cbe351ba77ec14eb57ad91f434bf28bf4de43054f079782f984ad5b33`.
+The [Nightly review](BACKLOG.md#findings) covers completed runs through
+11-27, with all 21 failed jobs since 11-22 accounted for. The 11-23
+differential job lost its hosted runner before producing JUnit. The
+11-28 run was active at the review. The C13 pilot's first selected
+geometry fix was verified on 11-26. None of the pilot's geometry fixes
+has shipped, so there is no verified-fix-to-publication interval to
+measure at this checkpoint.
 
-**Bottom-edge cut selection (2026-11-26).**
-The bottom-edge cut took one slot. The `7e939363` wheel above replayed
-the 36 programs from the original interior-touch message group. Fifteen
-agree with the oracle, twenty refuse with a tangent contact in one lump, and stem `317`
-has a typed non-manifold refusal. There were zero checker failures,
-internal errors or crashes. The candidate and oracle slice digests are
-`8c17d21710c4eaa19be4795e86cefec7c52be487f4a7eb3c47c7ecec83bfea86`
-and `ee9bfdeb783c92e51ac62f2254a3313c228a78b54e89f7d8ffb8dc74cc368123`.
-The full `119` and its right-hand extrusion alone both refuse. The
-reduction refused in all five sandbox runs. The pinned oracle builds
-the reduction with one shell and one tangent ruling used by four faces,
-which violates S2 for an Arris solid. The corpus pins the named refusal
-and checks valid cuts on both sides of the contact. The replay below
-traces all 21 refusing programs to their first refusal.
+The real-parts histogram held every refusal row at C12's close. Across
+38 parts, zero are blocked by kernel rows. The fetched tier ran 153
+battery stages, of which 146 agreed and seven both refused. Four
+previously excluded FTC-07 split failures now agree. The survey still
+exits 1 for the same [CTC-02 AP242 drill counts](BACKLOG.md#ctc-02-ap242-e2-survey-timeout-and-drill-counts),
+its sole unexcluded failure. No new survey failure or panic was
+reported. The script corpus builds 70 of 71 stages with the same
+`SurfaceCollapses` shell refusal.
 
-The latest completed real-parts artifacts show zero parts blocked by a
-kernel row, and the script corpus baseline is 70 of 71 stages. The
-plugin CAD's asks remain outside C13. BenchCAD's 24 retainer cap
-checker failures remain a separate candidate with a free slot.
-The 11-26 [Nightly](https://github.com/arris-labs/arris/actions/runs/45805317439)
-was still running. The 11-25 run is the latest completed one and the
-11-23 differential evidence gap retains the cursor at `45009073945`.
-
-### Bottom-edge cut replay
-
-The Arris release wheel at `fccfca953ea72184beb211f30dbd1313e1db7d90`
-imports as `0.13.0.dev0`. Its SHA-256 is
-`3ef6393d8620c85726c98681e72d9bd4e3b5717fdf4a628d1ded63f3d6f90af1`.
-The pinned arris-gym checkout is
-`90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`, with CAD-Recode validation
-`17d554bbc50a23de6cf6a742a3e0ed867f000153` and the CadQuery 2.3.0 /
-Open CASCADE 7.9.3.0 oracle. The fresh replay selects the original 36
-interior-touch message rows from the baseline table.
-
-The raw Arris statuses are `ok: 15` and `arris_refusal: 21`, with zero
-syntax, runtime, unsupported API, checker, timeout or crash statuses.
-Every refusal is an `OpDegenerateError`. All 36 pinned oracle statuses
-are `ok`. The same fifteen programs pass the checker and agree with the
-oracle within the fidelity tolerances. The table and oracle slice
-digests reproduce the selection run:
-
-- Table: `8c17d21710c4eaa19be4795e86cefec7c52be487f4a7eb3c47c7ecec83bfea86`.
-- Oracle slice: `ee9bfdeb783c92e51ac62f2254a3313c228a78b54e89f7d8ffb8dc74cc368123`.
-
-The release wheel at `301a6247c48e62e74998057acb037fb7f697d8e9`
-reproduces both digests. Its SHA-256 is
-`a10df385f8759fd8af461262fa331a3c6f9ef686f1bdafd2a611552d1d4684cf`.
-Five runs each of the reduction and cut prefix name the plate side and
-cylinder wall in the `OpDegenerateError`.
-
-[The prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit)
-locates the first refusal in all 21 refusing rows. The cut in `119`
-refuses before the added rectangle and outer union. Fourteen prefixes,
-including `119`, show a four-use tangent ruling within one shell. Twelve are
-plane–cylinder contacts and two are cylinder–cylinder contacts. The
-[seven remaining rows](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
-stay open with their measured incidence, including `317`'s separate
-vertex-named refusal at the second union.
-
-### Retainer plate arc union replay
-
-The reviewed Arris release wheel at `4d9316d7e82418f40dbb246ab47db101348df001`
-imports as `0.13.0.dev0`. Its SHA-256 is
-`0dfb5031155401919e62a86a78759d741536dd8a3eeb085eb738092cceae8a6e`.
-The replay uses arris-gym `096137d7005cbac41528f38c62efcf36a0dcc3e7`,
-BenchCAD `5919f578ab09ec283603a082fab07c7639ab56eb`, and CadQuery 2.3.0
-with Open CASCADE 7.9.3.0. Five fresh sandbox runs of the reduction
-passed Full and matched its pinned oracle.
-
-All 24 first unions passed Full and agreed with fresh oracles, including
-the seven that previously reported four intersecting loops. In each
-original program the first union starts on line 4 at byte column 4 and
-ends on line 20 at exclusive byte column 5. Retain the original text
-through that call and append a newline, the closing parenthesis of the
-`result` assignment, and a final newline. Compare those prefixes with
-`Sandbox.run` in the CQ dialect and `oracle_run.run_many`.
-
-All full programs returned `ok` on both sides and agreed within the
-fidelity tolerances. The entries below give the six-digit part of
-`bearing_retainer_cap_<id>_s20260505` for every full-program result.
-
-| Full-program result | BenchCAD ids |
-|---|---|
-| `ok` / oracle `ok`, `agree` (24) | `000183`, `001271`, `002590`, `002809`, `003030`, `003250`, `004154`, `004169`, `004656`, `005195`, `006460`, `006593`, `006881`, `007380`, `007918`, `009827`, `012997`, `013103`, `013380`, `013795`, `015340`, `015370`, `017480`, `017991` |
-
-| Slice | Fidelity table digest | Oracle rows digest |
-|---|---|---|
-| First unions | `adb8a0a720254fecb854c98568cf39c3058d09eef983c8f1a8c014956c2616d2` | `3477a30236b6ae904658fc40154914d940d6ac29b9451124f6c72c61e9580819` |
-| Full programs | `1c3600be3b9d5a0f2c0d7c30a1978f5267fe97b942e373c0f692357f3299d166` | `5f6ac0781d174c31d039c680a1a020e565911a05e474e72331ac39f7ce00f9ff` |
-
-### Notched arc selection (2026-11-27)
-
-The notched arc took one slot. Its [candidate replay](#notched-arc-replay)
-records the result. The training harness's 0.12.0 rescore still reports
-the seven `OpProfileError` rows from 0.11.1. The retainer plate wheel
-above, replayed against the pinned CAD-Recode corpus and oracle from
-arris-gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`, reproduces all seven
-(`226`, `252`, `353`, `380`, `570`, `656`, `751`). The same wheel refuses
-the stem `226` reduction in five fresh sandbox runs at loop 0, segments
-0 and 3. Its notch edge crosses one of the arc's four sampled chords
-and stays at least 0.238 units inside the disc. The plan checks the
-actual segments, preserves refusals for genuine contacts and replays
-the failing prefixes as well as the full programs.
-
-The baseline table digest is
-`490b190e2ef572ff8756196d73d1bae017b1484832a33a70b5360581467bf782`
-and the oracle slice digest is
-`78272ac25ae535744afbd4dfb46d9fc728597f452f14e85498803cc9cdd1885b`.
-All seven oracle statuses are `ok`. Under ADR-0020 and ADR-0094 this
-reproduced refusal in a consumer's current programs takes the slot.
-The plugin CAD has no new report, the kernel histogram still blocks
-0 of 38 real parts and the script baseline is 70 of 71 stages. The
-11-26 Nightly remains the latest completed run and the 11-23
-differential gap still holds the reviewed marker at `45009073945`.
-The second plan slot is free.
-
-### Notched arc replay
-
-The reviewed Arris release wheel at `af306aec7d43acdc9b7dc276b6598f4149152996`
-(SHA-256 `d8f478bd159d635d696f6472fd9716a641eee730dbaf862bf9fa5af279bfec90`)
-replayed arris-gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`.
-The [stem 226 reduction][notched-arc-reduction] passed five of five
-Full-checked sandbox runs at its stored tolerance. The seven folded
-prefixes and three isolated sketches in the [prefix audit][notched-arc-prefixes]
-all agreed with their fresh Open CASCADE records. The full slice had
-seven Arris `ok` and seven oracle `ok` rows, with zero checker failures,
-internal errors or crashes.
-
-| Stem | Folded prefix | Isolated sketch | Full program against pinned oracle |
-|---|---|---|---|
-| `226` | Agrees | Agrees | Agrees |
-| `252` | Agrees | Agrees | Agrees |
-| `353` | Agrees | | Agrees, including the downstream sketch |
-| `380` | Agrees | | Checker-clean, `unclassified` at the second union |
-| `570` | Agrees | | Agrees |
-| `656` | Agrees | Agrees | Agrees |
-| `751` | Agrees | | Agrees |
-
-| Replay | Fidelity table digest | Oracle rows digest |
-|---|---|---|
-| Prefixes | `2982076535c19fac60802c2ca21b2fce74f522a677671e434aaa2892a81e062f` | `bf8a15b8fdd8a280d18d4f8308282985de359af1e7062769c82d59d07800522c` |
-| Full programs | `c4d07bf6cb6984d96024de2576ca4f37729a8ad6823384ae0c62e19a30cd6d5e` | `78272ac25ae535744afbd4dfb46d9fc728597f452f14e85498803cc9cdd1885b` |
-
-The pinned `380` row differs in volume, area and centroid. An adaptive
-remeasurement of the same Open CASCADE result agrees with Arris at the
-existing tolerances. The frozen row retains its `unclassified` verdict.
-The [oracle measurement finding][notched-arc-380] records the discrepancy
-and replay.
-
-[notched-arc-reduction]: https://github.com/arris-labs/arris-gym/tree/90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e/tests/fixtures/regression/cq-sketch-assemble-notched-arc
-[notched-arc-prefixes]: ../tests/fixtures/sweep/assemble-notched-arc/README.md#cad-recode-prefix-audit
-[notched-arc-380]: BACKLOG.md#cad-recode-380-oracle-mass-properties-at-the-second-union
-
-### Left-edge cut selection (2026-11-27)
-
-The 0.12.0 rescore in arris-gym `096137d` still shows four builder
-faults in the eleven programs originally grouped by a one-coedge edge.
-The reviewed `af306aec` wheel above reproduces the same split against
-the pinned corpus at `90051d8c`. The reduction of stem `11` reports
-`OpDegenerateError` for the plate side and bore wall (`+f5`, `+f8`) in
-five fresh sandbox runs. Open CASCADE builds it with volume
-`337.168146928204`, area `377.6991118430775` and nine faces in one solid.
-
-| Current result on the 11-program slice | Stems |
-|---|---|
-| `OpInternalError`, one coedge | `229`, `272`, `629`, `637` |
-| `OpDegenerateError`, reports tangent contact in one lump | `11`, `87`, `205`, `280`, `408`, `645`, `935` |
-
-All eleven pinned oracle rows are `ok`. The fidelity table digest is
-`9e77c266b8368309b8c7d6ed48df2c2d8e766f183f1c30c5c0731bfe5731d819`.
-The oracle slice digest is
-`2ee6caea7741daa22816a41b679a8ba8b623a2476a18d70e97604b3c66a28315`.
-The [prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-left/README.md#cad-recode-prefix-audit)
-traces the four builder faults to periodic face membership. Four cuts
-have a tangent ruling within one lump. The other three cut prefixes
-have two disjoint interiors that touch along two rulings. These findings
-set the scope of the [eleven-row replay](#left-edge-cut-replay), including
-the exact left cut and its clearance and opening controls.
-
-Under ADR-0020 and ADR-0094 these four reproducible faults in current
-consumer programs take priority over additional typed-refusal slices.
-The plugin CAD has no new report, the latest real-parts artifact has
-zero parts blocked by kernel rows, and the recorded script corpus
-baseline is 70 of 71 stages. The 11-27 Nightly is in progress and
-the [11-23 evidence gap](BACKLOG.md#findings) still holds the reviewed
-marker at `45009073945`. One plan slot was available at selection.
-
-### Left-edge cut replay
-
-The reviewed release wheel at `48ca1f4c56606250965e37263b443c3a039d43f3`
-(SHA-256 `4b72392d0832a8fe49f9f1f87174708b43c31069e3fbc38f9768871035b6a87c`)
-replayed all eleven CAD-Recode programs at arris-gym `90051d8c`.
-Seven pass sandbox Full and agree with the pinned Open CASCADE oracles.
-Their original prefixes pass Full and analytic STEP read-back with zero
-unchecked pairs, match the fixture probes, and agree with fresh oracles.
-The other four programs name the audited faces of a same-lump tangent
-contact. The exact reduction and stem `11` prefix each name the plate
-side and bore wall in five fresh sandbox executions.
-
-| Slice outcome | Stems |
-|---|---|
-| Build after periodic face membership correction (ADR-0100) | `229`, `272`, `629`, `637` |
-| Build after separating the touching lumps at the deciding cut (ADR-0101) | `87`, `205`, `645` |
-| Named same-lump tangent refusal | `11`, `280`, `408`, `935` |
-
-The slice has zero internal errors, checker failures, timeouts or crashes.
-All eleven oracle rows are `ok`. The full-program table digest is
-`1209a27d44325336bd69e2b638caaebc0b94568979f804d8dd2f305b9f02e7e9`.
-The pinned oracle slice digest is
-`2ee6caea7741daa22816a41b679a8ba8b623a2476a18d70e97604b3c66a28315`.
-The [fixture audit](../tests/fixtures/boolean/tangent-sketch-cut-from-left/README.md#release-wheel-replay)
-records the initial wheel's prefix and full-program decisions. The
-reviewed wheel reproduces its prefix agreement and fresh oracle digests.
-
-### Edge and vertex contact selection (2026-11-27)
-
-The 0.11.1 baseline grouped fifteen rows by the edge or vertex contact
-diagnostic. The same program hashes in the 0.12.0 rescore gave four
-agreements and eleven contact refusals. The sketch lift in arris-gym
-ADR-0023 surfaced the original refusals. C13 selected the prefix audit
-against the touching-lump contract in ADR-0088 through ADR-0090.
-The CAD-Recode validation pin is `17d554bbc50a23de6cf6a742a3e0ed867f000153`
-(CC-BY-NC-4.0), with CadQuery 2.3.0 and Open CASCADE 7.9.3.0 as the oracle.
-
-The reviewed `48ca1f4c` wheel from the left-edge replay has the same
-kernel and binding sources as `18d3a811`. On arris-gym `90051d8c`, the
-corner reduction of two prisms touching along one vertical edge passed
-five fresh sandbox runs and matched its pinned oracle. The full-program
-slice has fifteen `ok` oracle rows.
-
-| Selection replay result | Stems |
-|---|---|
-| Builds and agrees | `461`, `487`, `899`, `923`, `925` |
-| Builds with measure discrepancies | `337` |
-| Builds with one Arris shell and two Open CASCADE solids | `565` |
-| `OpInternalError`, dangling section of f0 | `670` |
-| `OpUnsupportedError`, plane f6 against line e24 | `167` |
-| `OpDegenerateError`, names a vertex | `14`, `384`, `447`, `691` |
-| `OpDegenerateError`, names an edge | `918`, `987` |
-
-The fidelity table digest is
-`38fb445e369f4bff52bbd976929ce9445da8189f056735ef8dd974569cfcbc8a`.
-The oracle slice digest is
-`3c0ed9cb5036466b9a62a1a47c9210f832abe06cedf80afe8420361ebd1f3b8d`.
-The replay produced zero checker failures, timeouts or crashes. At `337`,
-the relative volume and area deltas are `3.76e-7` and `3.28e-7`, and the
-centroid delta scaled by the bounds diagonal is `1.12e-7`. At `565`,
-all four geometric measures agree. The audited material connectivity will
-decide the solid count. Both bodies passed Full with zero unchecked pairs
-after native read-back. Stem `167` agreed on 0.12.0. Stem `14` first
-refuses at its second union on 0.11.1. The
-[prefix audit](../tests/fixtures/boolean/cad-recode-edge-vertex-contact/README.md)
-records the deciding operation and incidence for each candidate result.
-
-The reproducible internal fault at `670` and the unresolved solid
-partition at `565` give this slice priority under ADR-0020 and ADR-0094.
-The plugin CAD has no newer report. The BenchCAD bounds, loft and blend
-findings remain candidates for a separate slot. The script corpus baseline
-is 70 of 71 stages. The 11-27 Nightly histogram has zero parts blocked by
-kernel rows, and its [findings](BACKLOG.md#findings) include recurring
-split-side checker failures and a tangent-boss arrangement fault. The
-11-23 differential evidence gap holds the cursor at `45009073945`.
-
-### Edge and vertex contact replay
-
-The reviewed candidate wheel at `42821c1878322e6e471c2266fcbef09d4424e2af`
-replays the fifteen programs on arris-gym `90051d8c`.
-
-| Candidate outcome | Stems |
-|---|---|
-| Builds and agrees with Open CASCADE | `167`, `461`, `487`, `565`, `899`, `923`, `925` |
-| Names a same-lump contact with `NonManifold` | `14`, `337`, `384`, `447`, `670`, `691`, `918`, `987` |
-
-The slice has zero internal errors, checker failures, timeouts or
-crashes. Every successful prefix and full program passes Full and
-analytic STEP read-back with healing off. The corner reduction yields
-two lumps that own distinct contact edges and vertices. The frozen
-oracle builds all fifteen. Fresh prefix oracles confirm that each
-refusal names a contact within a lump. The
-[fixture audit](../tests/fixtures/boolean/cad-recode-edge-vertex-contact/README.md#reviewed-candidate-replay)
-records the wheel, replay digests, and source incidence for each result.
-The 968-program C13 checkpoint remains ahead.
+The full gate passed on the checkpoint SHA above with 3,254 nextest
+passes. The last completed main CI run,
+[45066700112](https://github.com/arris-labs/arris/actions/runs/45066700112),
+passed all applicable jobs.
 
 [cad-recode-sketch-baseline]: https://github.com/arris-labs/arris-gym/blob/90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e/tests/fixtures/c2/cadrecode/arris-report.md
-
-**In**, by reduction, with row counts from the baseline wheel:
-
-- A circular post tangent to a box's cap fused `Ok` with the cap's loops
-  intersecting (L5 at `full` and a refusal at read-back). It now passes
-  the reduction with volume `31·16·25 + 19·9π` (1).
-- A circular cut tangent to a profile's edge: faces touching along a
-  curve interior to both result faces (36, cut from the bottom) and a
-  one-coedge edge in the builder (11, cut from the left). Under ADR-0004
-  and ADR-0088, the exact cut from the bottom retains the typed refusal
-  for a contact within one lump. The left-edge replay covers all eleven
-  of its rows with seven builds and four named same-lump refusals.
-- Result shells that touch along an edge or at a vertex (15): seven
-  builds agree with Open CASCADE. Eight name contacts within one lump
-  (ADR-0088 through ADR-0090, ADR-0102 and ADR-0103).
-- A slanted prism fuses with a taller box at a profile vertex (ADR-0095).
-  All six baseline dangling-section programs build and round-trip through
-  analytic STEP, including the tangent rim union (ADR-0104).
-- The notched circular segment passes Full and analytic STEP. All seven
-  baseline profile refusals build after line and circular arc confirmation
-  (ADR-0097 through ADR-0099).
-- The curved plate and cylinder in the bearing retainer cap now fuse
-  and round-trip through analytic STEP. The 24 first unions and full
-  programs agree with Open CASCADE (ADR-0096).
-
-### Dangling-section union selection (2026-11-28)
-
-The profile-vertex replay left four
-internal faults on `7e939363`. The reviewed `42821c18` wheel from the
-edge and vertex contact replay has the same kernel sources as
-`750f1d4b`. On arris-gym `90051d8c`, the six programs return
-the same table against frozen and fresh Open CASCADE rows.
-
-| Stems | Result at selection |
-|---|---|
-| `236`, `287`, `370`, `476` | Build and agree with the oracle. |
-| `453` | Builds. The pinned comparator gives `unclassified`; adaptive integration of the same oracle shape agrees with Arris. |
-| `614` | The second union (line 4, columns 2–694, exclusive end) returns `OpInternalError`, a cycle of f20's arrangement does not turn once. Both operands pass Full. |
-
-All five built bodies pass Full before and after analytic STEP read-back
-with healing off and zero unchecked pairs. For `453`, the default
-Open CASCADE volume is `303960.3505787896` and its area is
-`38556.11060675511`. At adaptive epsilon `1e-11`, those are
-`303960.34650337097` and `38556.11021601991`, against Arris's
-`303960.346503792` and `38556.11021598082`. Adaptive centroid and tight
-bounds also agree at the pinned comparator's tolerances. For `614`,
-Open CASCADE builds one solid, with one nondegenerate `INTERNAL` edge
-on a plane at `y = 3`. It runs at `x = -14` from `z = -17` to
-`18.37626738159547`. The existence of that wire leaves the material
-incidence to be checked against Arris's f20 arrangement.
-
-The wheel SHA-256 is
-`16a4db1a301aa2ec36d94ac92e944ac08a6a32631c7d9126c4d3bec05406aa56`.
-The candidate table digest is
-`1d80e7f578c87c447902005926a5493508a9a1747df1dccec8ab1233877d8a04`
-and the six-row oracle digest is
-`726f558cbe351ba77ec14eb57ad91f434bf28bf4de43054f079782f984ad5b33`.
-
-The surviving reproducible internal error in a current consumer program
-gave this bounded slice priority under ADR-0020 and ADR-0094. The
-selection traced the first incorrect incidence in `614` and retained the
-five other builds as controls, with the second slot free. The plugin CAD has no newer report. The
-training harness's BenchCAD bounds, loft and blend reports remain
-candidates for that slot. Its newer lobed-knob report concerns a
-scoring timeout that it reproduced under CPU contention. The recorded
-script corpus baseline is 70 of 71 stages. The 11-27 Nightly remains the
-latest completed run and has zero parts blocked by a kernel row. Its
-tangent-boss arrangement findings supply controls if the traces agree.
-The [11-23 differential evidence gap](BACKLOG.md#findings) keeps the
-contiguous marker at `45009073945`.
-
-### Dangling-section union replay
-
-The second union in `614` builds one genus-zero lump. At its tangent
-cylindrical rim, the analytic supports give the local order of the
-fitted section rays (ADR-0104). The oracle's internal wire lies in the
-cap interior, with connected material underneath.
-
-All six deciding prefixes and full programs build. Each passes Full
-before and after analytic STEP read-back with healing off and zero
-unchecked pairs. An unchanged cylindrical face retains its tangent rim
-through a follow-on cut, common and plane split. The frozen and fresh
-reviewed replay outputs agree. The default comparator marks `453` and `614` unclassified. Adaptive integration on
-the same oracle shapes agrees with Arris at both tested epsilons. The
-[fixture audit](../tests/fixtures/boolean/cad-recode-dangling-section-unions/README.md#reviewed-candidate-replay)
-records the partitions, probes, measures and replay digests.
-
-**Out:** draft, thicken and `region2` (the plugin CAD's remaining asks);
-the backlog's flush-top `fuse_many` refusals unless a reduction lands on
-them; `interference` of a cone face against a cone face; free-edge sewing;
-faceted solids and the reader's other refused subsets; variable-radius
-blends and the chamfer's other modes; IGES and same-domain face merging;
-sheet operands of the boolean.
-
-**Accept:** every reduction is a fixture under `tests/fixtures/` with Open
-CASCADE's values, or its closed form under ADR-0015 where the oracle is
-off. Each one builds checker-green at `full` within its tolerance, or
-returns the named typed refusal for a genuine contact outside the
-manifold solid contract. Every `Ok` body passes the full checker, and the
-replay records zero internal errors. The [pinned candidate-wheel run](../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate)
-checks the cycle's wheel on all 968 programs. It requires fewer than 76
-non-`ok` Arris statuses and zero `checker_fail` rows. The histogram
-and the script corpus are re-run and printed, with no row above C12's
-close, and no panic.
-
-**Checkpoint:** `/close-cycle C13` records the shared acceptance results
-above and reviews design and glossary drift. It records nightly coverage,
-time from verified fix to publication where a release occurred, and work
-repeatedly deferred. The maintainer decides whether to continue the
-pilot. Opening the next cycle takes a separate decision.
 
 ---
 
@@ -1540,11 +1125,11 @@ one `report::Table`, and `nurbs_census` is deleted; fixtures, dumps and
 the Python API are byte-identical. The sequence is closed.
 C11's first plan, `battery-honesty`, is retired (2026-10-26).
 
-**The lean gate** (ADR-0032). The pre-commit hook is a path-scoped `fast`
-slice, about 110 s at worst against 312 s, and since ADR-0078 its test half
-runs after the commit on its own tree (`tools/verify.sh`), so a code commit
-returns after the static half and a push waits for a verified tip; the full suite runs once per plan
-at retirement, in CI, nightly, at cycle close and at release.
+**The lean gate** (ADR-0032, ADR-0078 and ADR-0085). A code commit runs the
+static checks in the pre-commit hook. Its doctests and path-scoped
+`fast` tests run after the commit on its own tree (`tools/verify.sh`).
+A push requires a verified tip. Plan retirement, cycle close and
+release can reuse a green full gate on the same code.
 
 **The reuse gate** (ADR-0069). A push whose diff from the nearest green
 commit of `main` is version-only (strings, changelog, prose no test reads)
@@ -1568,10 +1153,11 @@ differential. At 1000 draws of the fixed seed (measured 2026-10-17 with `loft`
 drawn, oracle cache off), 722 reach a comparison and agree, 229 both
 refuse, 3 are refused by Open CASCADE and 46 by Arris (all
 `Degenerate(Empty)`), and none fails or sits under an exclusion. That is
-2.5 s of wall clock per recipe cold. The hook runs 32 cases over what a commit reaches (ADR-0032), a plan's retirement 256 and CI 1000, all on the fixed seed;
-depth comes from `nightly.yml`, which runs every property on a seed
-drawn from the date, each shard for a budget of 3600 s with 5000 cases as
-the ceiling (ADR-0086), packed into 12 jobs of about four hours at most,
+2.5 s of wall clock per recipe cold. The fast verification runs 16 cases
+over what a commit reaches, the full gate 256 and CI 1000, all on the
+fixed seed. In `nightly.yml` the date seeds each property. Shards have a
+3600 s budget and a 5000-case ceiling (ADR-0086), split across 12 jobs
+with a 350-minute limit,
 plus the differential at 1000 recipes on the same seed; a failure listed
 as a known finding leaves its job green. The corpus
 benchmark times 514 cases on the reference machine: build 8.40 s, mesh
@@ -1601,10 +1187,9 @@ how that consumer exists before an application is written on top of it.
 facade (ADR-0034), published to PyPI as `arris` in lockstep from the same
 `v*` tag. It binds the operations with cancel, budget and Ctrl-C, profiles,
 measures, the checker's report, adjacency walks, tessellation as mesh
-bytes, and STEP, body bytes, native, STL and OBJ; every error is a typed
-exception and a handle carries its model. What it waits on: the human's
-`pypi` environment and pending-publisher registration and the first
-upload. The wheel is prebuilt for Linux x86_64 and aarch64, macOS arm64
+bytes, and STEP, body bytes, native, STL and OBJ. Errors are typed
+exceptions and a handle carries its model. The first PyPI release
+shipped 2026-11-16 in C12. The wheel is prebuilt for Linux x86_64 and aarch64, macOS arm64
 and x86_64 (11.0 and up) and Windows x86_64; each is installed from its
 file and tested on its own platform, and the determinism corpus runs
 natively on macOS, Windows and Linux aarch64. Its own backlog lines

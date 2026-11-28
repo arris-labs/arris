@@ -98,3 +98,40 @@ Dimitrios Mallis, Kseniya Cherenkova, Anis Kacem and Djamila Aouada.
 
 [reduction]: https://github.com/arris-labs/arris-gym/tree/90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e/tests/fixtures/regression/cq-sketch-assemble-notched-arc
 [consumer-oracle]: https://github.com/arris-labs/arris-gym/blob/90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e/tests/fixtures/regression/cq-sketch-assemble-notched-arc/oracle.json
+
+## Notched arc release-wheel replay
+
+The pre-fix seven-row replay on the retainer plate wheel has table digest
+`490b190e2ef572ff8756196d73d1bae017b1484832a33a70b5360581467bf782`.
+All seven oracle statuses are `ok`.
+
+The reviewed Arris release wheel at `af306aec7d43acdc9b7dc276b6598f4149152996`
+(SHA-256 `d8f478bd159d635d696f6472fd9716a641eee730dbaf862bf9fa5af279bfec90`)
+replayed arris-gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`.
+The [stem 226 reduction][reduction] passed five of five
+Full-checked sandbox runs at its stored tolerance. The seven folded
+prefixes and three isolated sketches in the [prefix audit](#cad-recode-prefix-audit)
+all agreed with their fresh Open CASCADE records. The full slice had
+seven Arris `ok` and seven oracle `ok` rows, with zero checker failures,
+internal errors or crashes.
+
+| Stem | Folded prefix | Isolated sketch | Full program against pinned oracle |
+|---|---|---|---|
+| `226` | Agrees | Agrees | Agrees |
+| `252` | Agrees | Agrees | Agrees |
+| `353` | Agrees | | Agrees, including the downstream sketch |
+| `380` | Agrees | | Checker-clean, `unclassified` at the second union |
+| `570` | Agrees | | Agrees |
+| `656` | Agrees | Agrees | Agrees |
+| `751` | Agrees | | Agrees |
+
+| Replay | Fidelity table digest | Oracle rows digest |
+|---|---|---|
+| Prefixes | `2982076535c19fac60802c2ca21b2fce74f522a677671e434aaa2892a81e062f` | `bf8a15b8fdd8a280d18d4f8308282985de359af1e7062769c82d59d07800522c` |
+| Full programs | `c4d07bf6cb6984d96024de2576ca4f37729a8ad6823384ae0c62e19a30cd6d5e` | `78272ac25ae535744afbd4dfb46d9fc728597f452f14e85498803cc9cdd1885b` |
+
+The pinned `380` row differs in volume, area and centroid. An adaptive
+remeasurement of the same Open CASCADE result agrees with Arris at the
+existing tolerances. The frozen row retains its `unclassified` verdict.
+The [oracle measurement finding](../../../../docs/BACKLOG.md#cad-recode-380-oracle-mass-properties-at-the-second-union) records the discrepancy
+and replay.

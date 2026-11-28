@@ -37,7 +37,7 @@ the sketch extrusion's operands. The wheel SHA-256 is
 
 ## CAD-Recode prefix audit
 
-The [C13 replay](../../../../docs/ROADMAP.md#bottom-edge-cut-replay) pins the
+The [C13 replay](#bottom-edge-cut-replay) pins the
 wheel, corpus revision and oracle. The original CAD-Recode validation
 programs are CC-BY-NC-4.0. This audit names their source spans and hashes.
 
@@ -149,3 +149,39 @@ using the worker's normalized data section.
 | `366` | `bc218df4a066d82f611c40d6426130643db3efbddd9c0f7776cde7219aa8f4d8` | `bed88a48df77b81a6d5dfed37d1e7fb504621c0cdcbaa27bee8dbe14186e7b92` | 491.79601799408 |
 | `394` | `0588039fe62c87ffc403b33cb051243920e367912d73f469287e0b2cdec64fe4` | `d80a76164e55ef1ba6bc40b765912e530183fb1cf6815de11470fac70bfe668f` | 6291.075563874 |
 | `791` | `70984a53ac73b04871bbebc0cb74b6da74e8c6322678b1a37e84d5b13c66944f` | `9a829e52faccbb26efb9c2cfc78b9dc8179b155925cf6ce3d6e3c9bf1b855529` | 11519.85942357 |
+
+## Bottom-edge cut replay
+
+The Arris release wheel at `fccfca953ea72184beb211f30dbd1313e1db7d90`
+imports as `0.13.0.dev0`. Its SHA-256 is
+`3ef6393d8620c85726c98681e72d9bd4e3b5717fdf4a628d1ded63f3d6f90af1`.
+The pinned arris-gym checkout is
+`90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`, with CAD-Recode validation
+`17d554bbc50a23de6cf6a742a3e0ed867f000153` and the CadQuery 2.3.0 /
+Open CASCADE 7.9.3.0 oracle. The fresh replay selects the original 36
+interior-touch message rows from the baseline table.
+
+The raw Arris statuses are `ok: 15` and `arris_refusal: 21`, with zero
+syntax, runtime, unsupported API, checker, timeout or crash statuses.
+Every refusal is an `OpDegenerateError`. All 36 pinned oracle statuses
+are `ok`. The same fifteen programs pass the checker and agree with the
+oracle within the fidelity tolerances. The table and oracle slice
+digests reproduce the selection run:
+
+- Table: `8c17d21710c4eaa19be4795e86cefec7c52be487f4a7eb3c47c7ecec83bfea86`.
+- Oracle slice: `ee9bfdeb783c92e51ac62f2254a3313c228a78b54e89f7d8ffb8dc74cc368123`.
+
+The release wheel at `301a6247c48e62e74998057acb037fb7f697d8e9`
+reproduces both digests. Its SHA-256 is
+`a10df385f8759fd8af461262fa331a3c6f9ef686f1bdafd2a611552d1d4684cf`.
+Five runs each of the reduction and cut prefix name the plate side and
+cylinder wall in the `OpDegenerateError`.
+
+[The prefix audit](#cad-recode-prefix-audit)
+locates the first refusal in all 21 refusing rows. The cut in `119`
+refuses before the added rectangle and outer union. Fourteen prefixes,
+including `119`, show a four-use tangent ruling within one shell. Twelve are
+plane–cylinder contacts and two are cylinder–cylinder contacts. The
+[seven remaining rows](../../../../docs/BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
+stay open with their measured incidence, including `317`'s separate
+vertex-named refusal at the second union.

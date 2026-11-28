@@ -190,3 +190,53 @@ crossings at `0.001`. The tangent union with the
 [seam at 100°](../../regression/retainer-plate-arc-union-seam-mesh/fixture.json)
 passes Full in both analytic routes but has a plate cap chord crossing
 at `0.001`. Those crossings have their own ignored corpus cases.
+
+## BenchCAD baseline replay
+
+BenchCAD's 0.12.0 report in arris-gym `096137d7005cbac41528f38c62efcf36a0dcc3e7`
+locates 24 checker failures at the first union of a curved plate and
+central cylinder, including seven with four intersecting loops. The
+`301a6247` wheel from the [bottom-edge replay](../tangent-sketch-cut-from-bottom/README.md#bottom-edge-cut-replay) has the same kernel
+and binding sources as `21f6e0c4`. It reproduced L5 on f10 and f11 in
+all five reduced sandbox runs. The 24 original programs replayed at
+arris-gym `90051d8c` with the same BenchCAD program and oracle inputs as
+`096137d`: 24 Arris `checker_fail`, 24 oracle `ok`. The table digest is
+`f374cd85fd35ecd5597cd7406d7a06ce35ba75a527d16af175a8633bbae27ad8`.
+The oracle slice digest is
+`5f6ac0781d174c31d039c680a1a020e565911a05e474e72331ac39f7ce00f9ff`.
+On the freshly exported oracle STEP, Arris reports L5 on f1 and f4 at
+Full with healing off or on. Open CASCADE reads one shell with 35 edges
+used twice each.
+The fix confirms the crossings against the trims and
+checks agreement on both the fuse and the oracle STEP read.
+
+## Retainer plate arc union replay
+
+The reviewed Arris release wheel at `4d9316d7e82418f40dbb246ab47db101348df001`
+imports as `0.13.0.dev0`. Its SHA-256 is
+`0dfb5031155401919e62a86a78759d741536dd8a3eeb085eb738092cceae8a6e`.
+The replay uses arris-gym `096137d7005cbac41528f38c62efcf36a0dcc3e7`,
+BenchCAD `5919f578ab09ec283603a082fab07c7639ab56eb`, and CadQuery 2.3.0
+with Open CASCADE 7.9.3.0. Five fresh sandbox runs of the reduction
+passed Full and matched its pinned oracle.
+
+All 24 first unions passed Full and agreed with fresh oracles, including
+the seven that previously reported four intersecting loops. In each
+original program the first union starts on line 4 at byte column 4 and
+ends on line 20 at exclusive byte column 5. Retain the original text
+through that call and append a newline, the closing parenthesis of the
+`result` assignment, and a final newline. Compare those prefixes with
+`Sandbox.run` in the CQ dialect and `oracle_run.run_many`.
+
+All full programs returned `ok` on both sides and agreed within the
+fidelity tolerances. The entries below give the six-digit part of
+`bearing_retainer_cap_<id>_s20260505` for every full-program result.
+
+| Full-program result | BenchCAD ids |
+|---|---|
+| `ok` / oracle `ok`, `agree` (24) | `000183`, `001271`, `002590`, `002809`, `003030`, `003250`, `004154`, `004169`, `004656`, `005195`, `006460`, `006593`, `006881`, `007380`, `007918`, `009827`, `012997`, `013103`, `013380`, `013795`, `015340`, `015370`, `017480`, `017991` |
+
+| Slice | Fidelity table digest | Oracle rows digest |
+|---|---|---|
+| First unions | `adb8a0a720254fecb854c98568cf39c3058d09eef983c8f1a8c014956c2616d2` | `3477a30236b6ae904658fc40154914d940d6ac29b9451124f6c72c61e9580819` |
+| Full programs | `1c3600be3b9d5a0f2c0d7c30a1978f5267fe97b942e373c0f692357f3299d166` | `5f6ac0781d174c31d039c680a1a020e565911a05e474e72331ac39f7ce00f9ff` |
