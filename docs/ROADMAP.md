@@ -1152,6 +1152,17 @@ real-part refusal histogram with no new battery failure, and the 70/71
 script result. At the checkpoint review selection changes, repeated
 deferrals, Nightly coverage and verification-to-publication intervals.
 
+### Shaft collar candidate replay
+
+The ADR-0107 candidate builds five of seven full collars through
+native read-back and Full. One first cut and one repeated cut still
+fail subdivision. All 24 retainers agree with the pinned oracle.
+Tight bounds meet the existing bound limit for the five completed
+collars, and all five still exceed the volume and area limits.
+The six buckets, two I-beams and three tangent-boss fixtures repeat
+their known faults. Nightly chunk 359 still dangles on the bar end.
+[Shaft collar replay and controls](../tests/fixtures/regression/benchcad-shaft-collars.md#full-program-replay)
+
 [benchcad-arrangement-baseline]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
 
 ---

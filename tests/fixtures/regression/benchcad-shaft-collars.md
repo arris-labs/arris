@@ -167,3 +167,92 @@ volume `94512.007479198`, area `19188.577823942` and
 `x = -8.28e-12`. The desired cut is held to the exposed-seam
 measurements and probe classifications and to one genus-1 solid at Full.
 [Near-seam regression](benchcad-shaft-collar-seam-within-tolerance/fixture.json)
+
+## Full-program replay
+
+The candidate wheel was built from
+`f7a8598be30e5060138a491fbc0d71360e9b2006` with SHA-256
+`1ffeca08ef5367120dce1cfb1ebba4b35ea9ec46e6dc207a00930585a5ac4a36`.
+Runner `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` replayed the plan's
+39-row slice with four workers and a 240 s deadline, using the pinned
+oracle rows. Every returned stem and program SHA-256 matched the
+fidelity table and its oracle row. The fidelity digest is
+`8edb44ac15ab5b238104c78c53f71f681d19520f000dddf3c54e121d49544d01`
+and the oracle digest is
+`5b67a88ac5cf6bc0c64e0694b4a8ace28efafafa6d6c1d80a8d08e0f245f5382`.
+
+Five full collars passed Full after native body read-back. Each has one
+solid, one shell and genus 1. The topology and measures below come from
+a second replay via `Sandbox.run_many` with the same candidate and
+deadline. Each pinned oracle row has one solid. IDs in the tables are
+the numeric part of `shaft_collar_<id>_s20260505`.
+
+| ID | Program SHA-256 | Arris faces (cylinder / plane / torus) | Oracle faces |
+| --- | --- | --- | --- |
+| 001810 | `7be5b128e447fc1b9331e4e180d7fb0c6523727b7729b976c7d758e67f252020` | 17 (6 / 3 / 8) | 13 |
+| 003754 | `dd57a49e3917dcef165b5e923e81d709d1033e1af329c3db0f6370bc01fd5a82` | 11 (4 / 3 / 4) | 11 |
+| 013346 | `84cccb23a634161d0e2662a50449104aadf3fdf5171a25d1f1a85b9430c3a373` | 15 (4 / 3 / 8) | 13 |
+| 016133 | `f4d137e0e4b46b7060fda5292f4104d868b6b7813862a95d12fb8a72fd624a8f` | 16 (6 / 3 / 7) | 13 |
+| 017017 | `5affee766f592c39c8d84f1a7e7ccc335ce83bcb18a42c4c36a69cfb96904235` | — | 9 |
+| 017799 | `77b69c67bc9bb6ec6730f7e9e4c7d270ba89986b564c130be68a22833c013a51` | 13 (4 / 3 / 6) | 11 |
+| 018706 | `baf6dab4078cc3dc11ddf37b19ecb753f406f3e63cf41fa8f8cb4c3150185469` | — | 9 |
+
+| ID | Arris volume | Arris area | Arris centroid | Arris bounding box (low, high) |
+| --- | ---: | ---: | --- | --- |
+| 001810 | 12351.79606 | 4766.452841 | (-7.765521559e-11, -5.455933681e-14, -0.01697981739) | (-20.8400002, -20.8405819, -7.4100002), (20.8400002, 20.8405819, 7.4100002) |
+| 003754 | 7297.403058 | 3070.346929 | (-0.01850040995, -3.552713679e-13, 5.515250002e-16) | (-6.9150002, -15.8000002, -15.8000002), (6.9150002, 15.8000002, 15.8000002) |
+| 013346 | 13985.1163 | 5071.837337 | (-1.568079e-12, 0.01545301349, 5.309198226e-14) | (-21.7650002, -7.740000202, -21.76537295), (21.7650002, 7.7400002, 21.76537295) |
+| 016133 | 3843.003705 | 2044.887291 | (-0.01874379946, 6.842970635e-11, -1.811784898e-14) | (-5.5200002, -12.8850002, -12.88564648), (5.520000201, 12.8850002, 12.88564648) |
+| 017799 | 94374.83184 | 19221.24366 | (2.710720537e-12, 6.671260115e-15, -0.03689661613) | (-47.9050002, -47.90600787, -10.7800002), (47.9050002, 47.90600787, 10.7800002) |
+
+All five completed collars are `ok / unclassified`. The existing
+fidelity limits are 1e-9 for relative volume, relative area and centroid
+distance divided by the oracle bounding-box diagonal, and 1e-6 for the
+maximum absolute difference between corresponding bounds coordinates.
+
+| ID | Volume delta | Area delta | Centroid delta | Bounds delta |
+| --- | ---: | ---: | ---: | ---: |
+| 001810 | 6.853e-09 | 6.6e-09 | 1.535e-09 | 0.0005818 |
+| 003754 | 6.93e-09 | 5.338e-08 | 2.458e-09 | 2e-07 |
+| 013346 | 1.956e-08 | 1.677e-08 | 2.103e-09 | 0.0003728 |
+| 016133 | 2.688e-09 | 1.827e-09 | 3.259e-10 | 0.0006464 |
+| 017799 | 6.834e-07 | 5.814e-08 | 7.452e-08 | 0.001008 |
+
+After native read-back, a diagnostic call to `Model.tight_bounds`
+reduced the maximum bounds delta to about 1e-7 for each of the five.
+The pinned runner uses `Model.bounds`. With tight bounds substituted,
+all five still exceed the existing volume and area limits. Four also
+exceed the centroid limit. The table digest above comes from the pinned
+runner with its original measurement path.
+
+`017017` still returns `SplitFault::Turn` on face `f16` at its only
+transverse cut. `018706` now passes its first cut. The prefix ending
+there passed Full after native read-back and has one solid, one shell,
+genus 1 and nine faces (four cylinders, three planes and two tori).
+The full program returns `SplitFault::Turn` on face `f25` at its second
+cut.
+
+All 24 retainer controls are `ok / agree`. Their maximum volume, area,
+centroid and bounds deltas are 8.012e-16, 7.491e-16, 7.106e-17 and
+2.000e-7 respectively. All eight other arrangement rows return the same
+refusal as on the pinned baseline.
+
+| Program | Fault | Face |
+| --- | --- | --- |
+| `bucket_000109_s20260505` | Hole | `f17` |
+| `bucket_000303_s20260505` | Hole | `f19` |
+| `bucket_013450_s20260505` | Hole | `f9` |
+| `bucket_015785_s20260505` | Hole | `f9` |
+| `bucket_016049_s20260505` | Hole | `f17` |
+| `bucket_016164_s20260505` | Hole | `f9` |
+| `i_beam_008928_s20260505` | Turn | `f36` |
+| `i_beam_010860_s20260505` | Turn | `f36` |
+
+The corpus replay with `--run-ignored only` still reports a dangling
+section on `f3` for `regression_fuse_tangent_boss_near_bar_edge`, a
+dangling section on `f7` for `regression_fuse_tangent_boss_past_bar_cap`,
+and a turn fault on `f0` for
+`regression_fuse_tangent_boss_coplanar_cap_corner`. Nightly chunk 359
+still reports a dangling section on `f9` in `fuse(bar, boss)` with
+5,000 cases and seed
+`4c0d617c974a763f9f8f3bc12947409d1ac8da48216a58e4f2c41d85a0735141`.

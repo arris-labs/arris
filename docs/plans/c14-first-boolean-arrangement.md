@@ -68,13 +68,22 @@ the robustness or bound of an algorithm must be established here.
   oracle-backed offsets on both sides of the critical contact or match
   threshold, measured against the incident face tolerances. Hold any new
   certificate to checker-valid inputs on both sides of its preconditions.
-- [ ] Step 4 **[2]** — Replay the seven full programs with the candidate
+- [x] Step 4 **[2]** — Replay the seven full programs with the candidate
   wheel, including the repeated cuts, and the 24 retainer controls.
   Record commit, wheel hash, table digest, measures and topology.
   Rerun the eight other arrangement rows and current tangent-boss
   controls to record their outcomes for the next selection. Use
   `test(/^regression_fuse_tangent_boss_/)` with `--run-ignored only`
   in the corpus binary and replay Nightly chunk 359 from Findings.
+  [Replay results](../../tests/fixtures/regression/benchcad-shaft-collars.md#full-program-replay)
+- [ ] Step 5 **[3]** — Reduce and locate the first wrong incidence in
+  `017017`'s first cut and `018706`'s second. Capture Full operands and
+  pinned oracle measures, then fix and promote the reductions with
+  provenance and native read-back checks.
+- [ ] Step 6 **[3]** — Resolve the remaining bounds and mass-property
+  differences against independent geometric evidence and rerun the
+  39-row replay. Check the seven collars and 24 retainers against the
+  acceptance limits below.
 
 ## Acceptance
 
@@ -158,3 +167,8 @@ the robustness or bound of an algorithm must be established here.
   still fails subdivision after the seam is imaged on the cap. The
   [one-flank regression](../../tests/fixtures/regression/benchcad-shaft-collar-seam-within-tolerance/fixture.json)
   holds that separate case for the backlog.
+- *Settled in step 4.* The full-program replay passes Full for five
+  collars and agrees for all 24 retainer caps. Two collar turns remain.
+  Tight bounds fit the existing threshold on all five completed
+  collars, and their mass-property deltas still need investigation.
+  Steps 5 and 6 address the remaining work under the original acceptance.
