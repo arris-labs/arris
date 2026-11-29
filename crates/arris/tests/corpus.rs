@@ -379,8 +379,12 @@ corpus_tests! {
         benchcad_i_beam::fillet_seam;
     /// The exact tangent cut with a higher positional tolerance on the drill.
     boolean_benchcad_i_beam_fillet_seam_loose_drill => custom
-        "boolean/benchcad-i-beam-fillet-seam",
+        "boolean/benchcad-i-beam-fillet-seam-unequal",
         |name| benchcad_i_beam::unequal_tolerances(name, false);
+    /// An imaged drill seam inherits the higher positional tolerance of the stock face.
+    boolean_benchcad_i_beam_fillet_seam_loose_stock => custom
+        "boolean/benchcad-i-beam-fillet-seam-unequal",
+        |name| benchcad_i_beam::unequal_tolerances(name, true);
     /// Both chamfered and filleted I-beams cut with all three drills.
     boolean_benchcad_i_beam_three_bores => custom "boolean/benchcad-i-beam-three-bores",
         benchcad_i_beam::three_bores;
@@ -2354,11 +2358,6 @@ corpus_tests! {
     #[ignore = "the selected drill-wall strip is below the chart clearance"]
     regression_benchcad_i_beam_fillet_seam_narrow_chart => run
         "regression/benchcad-i-beam-fillet-seam-narrow-chart";
-    /// The exact tangent cut with a higher positional tolerance on the stock.
-    #[ignore = "an emitted cut edge has lower tolerance than an incident face"]
-    regression_benchcad_i_beam_fillet_seam_loose_stock => custom
-        "regression/benchcad-i-beam-fillet-seam-unequal",
-        |name| benchcad_i_beam::unequal_tolerances(name, true);
     /// Open CASCADE's own STEP of `boolean/fuse-end-disc-tangent-to-wall`,
     /// read as a part: two `VERTEX_POINT`s at the touch on the end rim.
     #[ignore = "reader: #15: loop 0 of f0 is open at junction 2, the file's two VERTEX_POINTs at one point, (6, 0, 2), where the loop arrives at one and leaves at the other (docs/BACKLOG.md, the reader's coincident VERTEX_POINTs)"]

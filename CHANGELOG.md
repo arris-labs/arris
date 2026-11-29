@@ -10,7 +10,8 @@ into its version (ADR-0027).
 
 - A cylindrical bore can cut through the rounded end of a beam when
   the drill's seam is tangent to the fillet or runs just inboard or
-  outboard of the beam's end plane.
+  outboard of the beam's end plane. The cut also handles a stock face
+  with a larger positional tolerance than the drill seam it meets.
 - When two solids meet only at a point on the rims of coplanar caps,
   `fuse` preserves separate lumps, `cut` preserves the target, and
   `common` reports an empty result. This works when the contact is at

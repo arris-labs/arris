@@ -1927,6 +1927,11 @@ may carry different tolerances.
   is at least as tight as any edge in it. This is the Open CASCADE ordering
   and it is what makes "is this point on this edge" answerable with the
   edge's tolerance alone.
+- **Boolean edge images.** Placing a block on another face gives its
+  edge a tolerance of at least the receiving face's tolerance. The
+  edge also covers its source tolerance and the measured pcurve
+  residual. The same maximum is a floor for its endpoint vertices
+  (ADR-0113).
 - **Growth.** An operation never emits an entity with a tolerance smaller
   than that of the input entity it was `Modified` from, and it raises a
   tolerance only for a reason it can name: an intersection whose curves

@@ -26,6 +26,7 @@ boolean/benchcad-bucket-rim-offset: 417
 boolean/benchcad-i-beam-fillet-seam: 9438
 boolean/benchcad-i-beam-fillet-seam-clearance: 56705
 boolean/benchcad-i-beam-fillet-seam-near-plane: 81934
+boolean/benchcad-i-beam-fillet-seam-unequal: 9438
 boolean/benchcad-i-beam-three-bores: 18188
 boolean/benchcad-shaft-collar-bored-rim: 344855
 boolean/benchcad-shaft-collar-one-rim: 255649

@@ -161,5 +161,12 @@ stock at twice the drill's face tolerance instead reaches the output
 checker with edge `e44` at `1e-7` incident to face `f24` at `2e-7`.
 The pave model gives drill seam block `e21#1` an image at `1e-7` on
 the stock's front face `f18`, whose tolerance is `2e-7`.
-The [unequal-tolerance reduction](benchcad-i-beam-fillet-seam-unequal/fixture.json)
-holds this ordering to the same oracle measurements and probes.
+The [unequal-tolerance reduction](../boolean/benchcad-i-beam-fillet-seam-unequal/fixture.json)
+holds both orderings to the same oracle topology, measures and probes.
+[ADR-0113](../../../docs/adr/0113-bound-an-edge-image-by-its-receiving-face-tolerance.md)
+sets the image and its endpoint floors from the larger tolerance. The
+retained seam edge `e44` and its two endpoints now carry `2e-7`. The
+edge comes from the drill seam and has one use on a piece of the stock
+front face and one on the generated bore wall. Both cuts pass Full and
+produce one genus-zero shell with 16 vertices, 24 edges and ten faces.
+The cut preserves native bytes under budget and caller-poll interruption.

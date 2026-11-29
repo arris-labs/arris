@@ -175,8 +175,9 @@ impl<'m, 'c> Build<'m, 'c> {
     /// `block` of `e`, an edge of face `f` of operand `side`, as an image
     /// on `other` under pair `pi`: kept when the block lies inside that
     /// face, with its pcurve there and the edge's tolerance raised to
-    /// the pcurve's residual. A midpoint in the polygon band uses
-    /// winding unless the block contains an exterior trim touch of this pair.
+    /// cover the receiving face and the pcurve's residual. A midpoint in
+    /// the polygon band uses winding unless the block contains an exterior
+    /// trim touch of this pair.
     pub(super) fn image(
         &self,
         pi: usize,
@@ -219,7 +220,7 @@ impl<'m, 'c> Build<'m, 'c> {
         let fit = e.tolerance + f.tolerance.max(other.tolerance);
         let (pcurve, residual) =
             self.pcurve_of(other, f, e.curve, block.range, uv_mid, fit, &[])?;
-        let tolerance = e.tolerance.max(residual);
+        let tolerance = e.tolerance.max(other.tolerance).max(residual);
         if tolerance > self.precision.max_tolerance {
             return Err(OpError::Tolerance {
                 entity: e.shape(),

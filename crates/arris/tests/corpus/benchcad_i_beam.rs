@@ -160,7 +160,8 @@ pub(super) fn unequal_tolerances(name: &str, looser_stock: bool) {
         (stock, drill, "loose-drill")
     };
     let fillet = Face::try_from(cylinder_face(model, stock)).unwrap();
-    let wall = Face::try_from(cylinder_face(model, drill)).unwrap();
+    let drill_wall = cylinder_face(model, drill);
+    let wall = Face::try_from(drill_wall).unwrap();
     let stock_tolerance = model.face(fillet.id).unwrap().tolerance();
     let drill_tolerance = model.face(wall.id).unwrap().tolerance();
     if looser_stock {
@@ -170,9 +171,58 @@ pub(super) fn unequal_tolerances(name: &str, looser_stock: bool) {
     }
     assert_full(model, stock);
     assert_full(model, drill);
+    let paves = assert_split_rollback(model, stock, drill);
+    let [image] = paves.images.as_slice() else {
+        panic!("expected one image of the drill seam on the stock");
+    };
+    let pair = &paves.pairs[image.pair];
+    assert_eq!(pair.b, wall.id);
+    let front = Shape::new(pair.a, Orientation::Forward);
+    assert_eq!(model.face(pair.a).unwrap().tolerance(), stock_tolerance);
+    let seam = model.edge(image.edge).unwrap();
+    assert_eq!(seam.tolerance(), drill_tolerance);
+    let seam_uses = model.edge_uses(image.edge).unwrap();
+    assert_eq!(seam_uses.len(), 2);
+    assert!(seam_uses.iter().all(|u| u.face == wall.id));
+    let image_tolerance = stock_tolerance.max(drill_tolerance);
+    assert_eq!(image.tolerance, image_tolerance);
+
     let (result, history) = cut(model, stock, drill, &Control::NONE).unwrap();
     audit(model, &[stock, drill], result, &history).unwrap();
     assert_oracle_result(name, "default", tag, model, result);
+    let source = Shape::new(image.edge, Orientation::Forward);
+    let piece = history
+        .generated_from(source)
+        .iter()
+        .map(|&s| Edge::try_from(s).unwrap())
+        .find(|e| model.edge(e.id).unwrap().range() == image.range)
+        .expect("the imaged block is a retained piece of the drill seam");
+    let edge = model.edge(piece.id).unwrap();
+    assert_eq!(edge.tolerance(), image_tolerance);
+    for end in [edge.start(), edge.end()] {
+        assert!(model.vertex(end).unwrap().tolerance() >= image_tolerance);
+    }
+    let uses = model.edge_uses(piece.id).unwrap();
+    assert_eq!(uses.len(), 2);
+    for origin in [
+        history.modified_from(front),
+        history.generated_from(drill_wall),
+    ] {
+        assert!(
+            uses.iter()
+                .any(|u| origin.contains(&Shape::new(u.face, Orientation::Forward)))
+        );
+    }
+
+    if looser_stock {
+        let dump = dump_text(model, result).unwrap();
+        let path = corpus::dump_path(&dir, "default");
+        if corpus::blessing() {
+            std::fs::write(path, dump).unwrap();
+        } else {
+            assert_eq!(dump, std::fs::read_to_string(path).unwrap());
+        }
+    }
 }
 
 fn cylinder_face(model: &Model, body: Body) -> Shape {

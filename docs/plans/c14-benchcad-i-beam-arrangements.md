@@ -75,9 +75,9 @@ the robustness or bound of an algorithm must be established here.
   Retain ADR-0111's exact tangent case. Promote both near-plane variants
   with Full, oracle topology, measures and probes and test rollback by
   budget and caller poll through public `cut`.
-- [ ] Step 5 **[2]** — Preserve the incidence tolerance order when a
+- [x] Step 5 **[2]** — Preserve the incidence tolerance order when a
   resulting edge meets a looser face. Use the
-  [unequal-tolerance reduction](../../tests/fixtures/regression/benchcad-i-beam-fillet-seam-unequal/fixture.json)
+  [unequal-tolerance reduction](../../tests/fixtures/boolean/benchcad-i-beam-fillet-seam-unequal/fixture.json)
   and the reverse ordering control. Trace the edge and face origins,
   document the tolerance growth rule, and promote the reduction with
   Full, oracle checks, provenance and public `cut` rollback by budget
@@ -182,3 +182,6 @@ the robustness or bound of an algorithm must be established here.
   preserve their distinct hits, paves and blocks. A separate finer
   reduction exercises the typed refusal when selection would keep a
   strip below the L4 chart clearance.
+- Settled in step 5. [ADR-0113](../adr/0113-bound-an-edge-image-by-its-receiving-face-tolerance.md)
+  includes the receiving face's tolerance in the edge image's tolerance.
+  The existing endpoint floors carry the increase through assembly.

@@ -430,7 +430,8 @@ pub struct EdgeImage {
     /// curve, in the translate of the domain that face's loops are
     /// written in.
     pub pcurve: Curve2,
-    /// The edge's tolerance raised to the pcurve's residual.
+    /// The edge's tolerance raised to the receiving face's tolerance and
+    /// the pcurve's residual.
     pub tolerance: f64,
 }
 

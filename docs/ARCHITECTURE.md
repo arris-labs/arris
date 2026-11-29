@@ -597,6 +597,9 @@ share paved them differently), placed on the other face as an *image*
 with a pcurve there when it lies inside that face by its polygons, and
 dropped when it lies outside. Common blocks use the curves' verdict,
 so fitted pcurves of the same curve can straddle the polygon band.
+An image carries the maximum of the source edge tolerance, the receiving
+face tolerance and the pcurve residual. The same maximum sets a floor
+for the block's endpoint tolerances (ADR-0113).
 For an image midpoint in the receiving polygon's boundary band, an
 exterior trim hit places the block outside when its parameter on the
 source edge belongs to that block, including an equivalent period
