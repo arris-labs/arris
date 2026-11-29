@@ -93,7 +93,7 @@ and OCP 7.9.3.0. The choices about seams and face counts are held to
 the oracle for each reduced recipe. The full-program replay uses the
 pinned BenchCAD rows.
 [Two-rim oracle](../boolean/benchcad-shaft-collar-two-rims/expected.json) ·
-[One-rim oracle](benchcad-shaft-collar-one-rim/expected.json)
+[One-rim oracle](../boolean/benchcad-shaft-collar-one-rim/expected.json)
 
 ## Two-rim result
 
@@ -112,3 +112,58 @@ refuses the analytic STEP exported by Open CASCADE itself, reporting
 two same-direction uses of an imported edge in solid `#15`. Open
 CASCADE reads that file as one solid with the same counts and measures.
 [STEP import regression](benchcad-shaft-collar-two-rims-occt-step/fixture.json)
+
+## One-rim result
+
+The one-rim reduction uses the same tangent-ruling order from ADR-0107.
+The cap ruling on the drill seam has four shared paves and two images on
+the cap. The inner and outer torus sections enter the drill trim at
+those paves. They continue to the straight walls, so the only stock
+face that keeps its id is the opposite cap. Full reports zero violations
+and zero unchecked rows. After native read-back, a second transverse cut
+at a quarter turn opens the next channel and the result passes Full again.
+
+The drill wall and both incident tori carry linear tolerance `1e-7`.
+The raised and lowered drills move along the collar axis by `±1e-6`,
+ten times that tolerance. The raised seam clears the cap and its
+fillets. The lowered seam crosses both fillets on both flanks and adds
+two drill-wall faces. Neither case images a seam ruling on the cap.
+Turning the drill seam by 90° toward the exposed side preserves the
+tool's geometric solid and clears the stock. The common rigid pose
+rotates both operands 37° about the drill-axis direction and translates
+them by `(11, -7, 30)`.
+
+| Variant | V/E/F/L/S | Volume | Area |
+| --- | --- | --- | --- |
+| Default | 22/34/13/14/1 | 94374.831842857 | 19221.243655127 |
+| Common pose | 22/34/13/14/1 | 94374.831842857 | 19221.243655127 |
+| Seam above | 22/34/13/14/1 | 94374.831842857 | 19221.243655127 |
+| Raised drill | 22/34/13/14/1 | 94374.832002014 | 19221.243601010 |
+| Lowered drill | 26/40/15/16/1 | 94374.831683705 | 19221.243709225 |
+
+Open CASCADE gives one genus-1 solid in each variant. The promoted
+recipe uses the corpus tolerances without overrides. Volume and area
+use `1e-9` relative, centroid and probes use `1e-7` absolute, and
+counts and classifications agree exactly with each variant's oracle.
+Arris reads Open CASCADE's analytic and B-spline STEP for the five cuts.
+
+### Seam below the cap within tolerance
+
+Lowering the drill by `5e-8` reproduces a separate `SplitFault::Turn`
+on the drill wall with both operands clean at Full. A drill that
+stops in the bore reproduces it on `f11` with just one flank. The
+pave pass puts two torus hits on the seam and images the seam segment
+between them on the cap. The supports are separated by half a face
+tolerance, so the height check in ADR-0107 cannot certify an exact
+tangent. The larger negative offset leaves the seam and cap ruling
+distinct and builds.
+
+The regression's two Open CASCADE records use the same solid drill
+with different seam placements. With the seam under the cap, Open
+CASCADE gives a volume of `94511.969769138`, an area of
+`19188.539627055` and a centroid with `x = -1.0021e-5`. The solid
+is symmetric about `x = 0`. With the seam on the exposed side it gives
+volume `94512.007479198`, area `19188.577823942` and
+`x = -8.28e-12`. The desired cut is held to the exposed-seam
+measurements and probe classifications and to one genus-1 solid at Full.
+[Near-seam regression](benchcad-shaft-collar-seam-within-tolerance/fixture.json)

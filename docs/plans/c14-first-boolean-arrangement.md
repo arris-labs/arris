@@ -61,7 +61,7 @@ the robustness or bound of an algorithm must be established here.
   provenance and deterministic dump assertions. Through public `cut`,
   exercise a step budget and caller poll within the affected pass and
   compare model bytes before and after both interruptions.
-- [ ] Step 3 **[2, tier 3]** — Promote the one-rim reduction after
+- [x] Step 3 **[2, tier 3]** — Promote the one-rim reduction after
   checking its incidence against step 2. If it requires a distinct rule,
   give it its own oracle-backed fix and ADR. Compare rigid poses and,
   where a periodic face is involved, equivalent seam placements. Use
@@ -151,3 +151,10 @@ the robustness or bound of an algorithm must be established here.
   certifies the bend into the cylinder trim at the ruling. The two-rim
   reduction and its native read-back build. An ignored import regression
   holds the reader fault on Open CASCADE's STEP of the cut.
+- *Settled in step 3.* The one-rim reduction uses the same rule and
+  builds in its common rigid pose and with the seam moved outside the
+  stock. The raised and lowered drills at ten face tolerances match
+  their separate oracles. A drill lowered by half a face tolerance
+  still fails subdivision after the seam is imaged on the cap. The
+  [one-flank regression](../../tests/fixtures/regression/benchcad-shaft-collar-seam-within-tolerance/fixture.json)
+  holds that separate case for the backlog.

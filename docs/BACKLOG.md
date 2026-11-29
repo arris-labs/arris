@@ -414,6 +414,13 @@ above when it wants a fix; the block moves or is deleted then.
   corner merge in the coplanar cap independently. Shrink and trace the
   other arrangement reports independently.
 
+### drill-seam-within-the-collar-cap-tolerance
+
+- What: A transverse drill seam half a face tolerance below a filleted collar's cap gives `SplitFault::Turn` on the drill wall, with both operands clean at Full.
+- Evidence: The cap receives an image of the drill seam between two torus hits within tolerance. The same drill cuts successfully with the seam on its exposed side. Its Open CASCADE measures preserve the result's symmetry.
+- State: [One-flank regression](../tests/fixtures/regression/benchcad-shaft-collar-seam-within-tolerance/fixture.json).
+- The fix is: resolve near-cap seam images and section crossings consistently when the ruling and the cap plane are separated.
+
 ### cylinder-rim-pave-off-tangent-ruling
 
 - What: An off-centre fitted cylinder crossing yields `SplitFault::Turn`

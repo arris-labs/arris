@@ -1,0 +1,511 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "15531b46f6a9f55a78c4703169dfbaaaad9abd2a5972b01dc5c35f2580e3301b",
+  "results": {
+    "above": {
+      "area": 19221.24360100982,
+      "centroid": [
+        -1.0749258714260756e-11,
+        -1.493742301674198e-15,
+        -0.03689660085017554
+      ],
+      "counts": {
+        "edges": 34,
+        "faces": 13,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 22
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          78719328.78586689,
+          2.738670445978793e-08,
+          8.918966011655625e-06
+        ],
+        [
+          2.738670445978793e-08,
+          79141520.57127246,
+          -1.311746952404267e-09
+        ],
+        [
+          8.918966011655625e-06,
+          -1.311746952404267e-09,
+          150592541.00705612
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 34,
+        "faces": 13,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 22
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "positive channel below the cap",
+          "point": [
+            0.0,
+            38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "out",
+          "label": "negative channel below the cap",
+          "point": [
+            0.0,
+            -38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock below the channel",
+          "point": [
+            0.0,
+            38.9225,
+            7.4575
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock beside the channel",
+          "point": [
+            3.3225,
+            38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap beside the seam ruling",
+          "point": [
+            3.3225,
+            38.9225,
+            10.78
+          ]
+        },
+        {
+          "class": "out",
+          "label": "axial bore",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 94374.83200201382
+    },
+    "below": {
+      "area": 19221.24370922513,
+      "centroid": [
+        -9.840340649499439e-12,
+        2.3060971953853153e-12,
+        -0.0368966314640785
+      ],
+      "counts": {
+        "edges": 40,
+        "faces": 15,
+        "loops": 16,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 26
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          78719328.26926336,
+          1.5893892850705426e-06,
+          8.341808066602255e-06
+        ],
+        [
+          1.5893892850705426e-06,
+          79141520.5445179,
+          -2.0970302825173317e-06
+        ],
+        [
+          8.341808066602255e-06,
+          -2.0970302825173317e-06,
+          150592540.51630098
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 40,
+        "faces": 15,
+        "loops": 16,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 26
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "positive channel below the cap",
+          "point": [
+            0.0,
+            38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "out",
+          "label": "negative channel below the cap",
+          "point": [
+            0.0,
+            -38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock below the channel",
+          "point": [
+            0.0,
+            38.9225,
+            7.4575
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock beside the channel",
+          "point": [
+            3.3225,
+            38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap beside the seam ruling",
+          "point": [
+            3.3225,
+            38.9225,
+            10.78
+          ]
+        },
+        {
+          "class": "out",
+          "label": "axial bore",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 94374.83168370482
+    },
+    "default": {
+      "area": 19221.24365512729,
+      "centroid": [
+        -1.074428601607274e-11,
+        1.6864832466698443e-16,
+        -0.036896616157163775
+      ],
+      "counts": {
+        "edges": 34,
+        "faces": 13,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 22
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          78719328.52759494,
+          2.5436747819185085e-08,
+          8.921138774870928e-06
+        ],
+        [
+          2.5436747819185085e-08,
+          79141520.55786176,
+          -2.6053800782235617e-09
+        ],
+        [
+          8.921138774870928e-06,
+          -2.6053800782235617e-09,
+          150592540.76167455
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 34,
+        "faces": 13,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 22
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "positive channel below the cap",
+          "point": [
+            0.0,
+            38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "out",
+          "label": "negative channel below the cap",
+          "point": [
+            0.0,
+            -38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock below the channel",
+          "point": [
+            0.0,
+            38.9225,
+            7.4575
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock beside the channel",
+          "point": [
+            3.3225,
+            38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap beside the seam ruling",
+          "point": [
+            3.3225,
+            38.9225,
+            10.78
+          ]
+        },
+        {
+          "class": "out",
+          "label": "axial bore",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 94374.83184285721
+    },
+    "posed": {
+      "area": 19221.2436551273,
+      "centroid": [
+        10.977795062084557,
+        -6.999999999999998,
+        29.97053305214277
+      ],
+      "counts": {
+        "edges": 34,
+        "faces": 13,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 22
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          104750463.55750549,
+          3.073364496231079e-08,
+          34544482.9423355
+        ],
+        [
+          3.073364496231079e-08,
+          79141520.55786167,
+          0.0
+        ],
+        [
+          34544482.9423355,
+          0.0,
+          124561405.73176418
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 34,
+        "faces": 13,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 22
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "positive channel below the cap",
+          "point": [
+            16.821055811438185,
+            31.9225,
+            37.72480197093244
+          ]
+        },
+        {
+          "class": "out",
+          "label": "negative channel below the cap",
+          "point": [
+            16.821055811438185,
+            -45.9225,
+            37.72480197093244
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock below the channel",
+          "point": [
+            15.4880355351564,
+            31.9225,
+            35.95582431617768
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock beside the channel",
+          "point": [
+            19.474522293570317,
+            31.9225,
+            35.72527155650976
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap beside the seam ruling",
+          "point": [
+            20.14103243171121,
+            31.9225,
+            36.609760383887135
+          ]
+        },
+        {
+          "class": "out",
+          "label": "axial bore",
+          "point": [
+            11.0,
+            -7.0,
+            30.0
+          ]
+        }
+      ],
+      "volume": 94374.83184285733
+    },
+    "seam-above": {
+      "area": 19221.243655127295,
+      "centroid": [
+        -1.0747745715990187e-11,
+        -7.372341049728172e-16,
+        -0.03689661615716257
+      ],
+      "counts": {
+        "edges": 34,
+        "faces": 13,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 22
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          78719328.52759498,
+          2.6622728910297903e-08,
+          8.965701510404982e-06
+        ],
+        [
+          2.6622728910297903e-08,
+          79141520.55786172,
+          -2.1220124916580764e-09
+        ],
+        [
+          8.965701510404982e-06,
+          -2.1220124916580764e-09,
+          150592540.76167458
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 34,
+        "faces": 13,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 22
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "positive channel below the cap",
+          "point": [
+            0.0,
+            38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "out",
+          "label": "negative channel below the cap",
+          "point": [
+            0.0,
+            -38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock below the channel",
+          "point": [
+            0.0,
+            38.9225,
+            7.4575
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock beside the channel",
+          "point": [
+            3.3225,
+            38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap beside the seam ruling",
+          "point": [
+            3.3225,
+            38.9225,
+            10.78
+          ]
+        },
+        {
+          "class": "out",
+          "label": "axial bore",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 94374.83184285727
+    }
+  }
+}

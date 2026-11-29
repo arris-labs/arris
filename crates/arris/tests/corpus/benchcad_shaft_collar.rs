@@ -1,18 +1,26 @@
 use core::f64::consts::FRAC_PI_2;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use arris::check::{Classification, Level, check, classify_point, lumps};
+use arris::check::{Classification, Level, Report, check, classify_point, lumps};
 use arris::geom::{Surface, SurfaceKind};
 use arris::io::{body as body_bytes, native};
-use arris::math::{Isometry, Point3, Vec3, nalgebra::UnitQuaternion};
+use arris::math::{
+    Isometry, Point3, Vec3,
+    nalgebra::{Unit, UnitQuaternion},
+};
+use arris::ops::measure::mass_properties;
 use arris::ops::{Control, OpError, Stop, boolean::interferences, cut, transform};
 use arris::topo::{Body, Edge, Face, Model, Orientation, Provenance, Shape};
 use arris_debug::{corpus, dump_text, fixtures};
 
-fn assert_collar(model: &Model, body: Body) {
+fn assert_full(model: &Model, body: Body) -> Report {
     let report = check(model, body, Level::Full);
     assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
-    assert_eq!(report.euler().unwrap().genus, 1);
+    report
+}
+
+fn assert_collar(model: &Model, body: Body) {
+    assert_eq!(assert_full(model, body).euler().unwrap().genus, 1);
     assert_eq!(lumps(model, body).unwrap().len(), 1);
 }
 
@@ -79,7 +87,142 @@ pub(super) fn two_rims(name: &str) {
     let (replayed, _) = cut(&mut replay, stock, drill, &Control::NONE).unwrap();
     let dump = dump_text(&model, result).unwrap();
     assert_eq!(dump_text(&replay, replayed).unwrap(), dump);
-    assert_follow_on_cut(&model, result, &provenance, drill);
+    assert_follow_on_cut(
+        &model,
+        result,
+        &provenance,
+        drill,
+        &Vec3::x_axis(),
+        Point3::new(6.3975, 0.0, 12.345),
+    );
+}
+
+/// Check the exact contact and the next transverse channel after native read-back.
+pub(super) fn one_rim(name: &str) {
+    super::run_variant(name, "default");
+    let dir = fixtures::corpus_root().join(name);
+    let mut inputs = corpus::inputs(&dir, "default").unwrap();
+    let (stock, drill) = inputs.operands().unwrap();
+    assert_collar(&inputs.model, stock);
+    assert_full(&inputs.model, drill);
+    let paves = interferences(&inputs.model, stock, drill, &Control::NONE).unwrap();
+    let [(seam, _)] = paves.coincident.as_slice() else {
+        panic!("expected the drill seam in the cap plane");
+    };
+    assert_eq!(paves.paves[seam].len(), 4);
+    assert_eq!(
+        paves
+            .images
+            .iter()
+            .filter(|image| image.edge == *seam)
+            .count(),
+        2
+    );
+
+    let (result, provenance) = cut(&mut inputs.model, stock, drill, &Control::NONE).unwrap();
+    let result_faces = inputs.model.faces(result).unwrap();
+    let kept: Vec<_> = inputs
+        .model
+        .faces(stock)
+        .unwrap()
+        .into_iter()
+        .filter(|face| result_faces.contains(face))
+        .collect();
+    let [bottom] = kept.as_slice() else {
+        panic!("expected only the bottom cap to keep its id");
+    };
+    let surface = inputs.model.face(bottom.id).unwrap().surface();
+    assert!(
+        matches!(inputs.model.surface(surface).unwrap(), Surface::Plane { frame }
+        if frame.origin().z < 0.0)
+    );
+
+    assert_follow_on_cut(
+        &inputs.model,
+        result,
+        &provenance,
+        drill,
+        &Vec3::z_axis(),
+        Point3::new(0.0, 38.9225, 9.6725),
+    );
+}
+
+/// Measure the signed seam height in units of each incident face pair's tolerance.
+pub(super) fn one_rim_offset(name: &str, variant: &str, offset: f64) {
+    let dir = fixtures::corpus_root().join(name);
+    let inputs = corpus::inputs(&dir, variant).unwrap();
+    let (stock, drill) = inputs.operands().unwrap();
+    let model = &inputs.model;
+    assert_collar(model, stock);
+    assert_full(model, drill);
+    let paves = interferences(model, stock, drill, &Control::NONE).unwrap();
+    assert!(
+        paves.coincident.is_empty(),
+        "the ruling should clear the cap plane"
+    );
+    let mut torus_pairs = 0;
+    for pair in &paves.pairs {
+        let stock = model.face(pair.a).unwrap();
+        let drill = model.face(pair.b).unwrap();
+        if let (
+            Surface::Torus {
+                frame: torus,
+                minor_radius,
+                ..
+            },
+            Surface::Cylinder {
+                frame: cylinder,
+                radius,
+            },
+        ) = (
+            model.surface(stock.surface()).unwrap(),
+            model.surface(drill.surface()).unwrap(),
+        ) {
+            let seam = cylinder.origin() + cylinder.x().into_inner() * *radius;
+            let height = torus.z().dot(&(seam - torus.origin())) - minor_radius;
+            let tolerance = stock.tolerance().max(drill.tolerance());
+            assert!(
+                (height / tolerance - offset).abs() < 0.01,
+                "{variant}: height {height}, tolerance {tolerance}"
+            );
+            torus_pairs += 1;
+        }
+    }
+    assert_eq!(torus_pairs, 2);
+    super::run_variant(name, variant);
+}
+
+/// Hold the near-seam cut to Open CASCADE's measures with the seam on
+/// the exposed side of the same drill.
+pub(super) fn seam_within_tolerance(name: &str) {
+    let dir = fixtures::corpus_root().join(name);
+    let fixture = fixtures::load(&dir).unwrap();
+    let mut inputs = corpus::inputs(&dir, "default").unwrap();
+    let (stock, drill) = inputs.operands().unwrap();
+    assert_collar(&inputs.model, stock);
+    assert_full(&inputs.model, drill);
+    let (body, _) = cut(&mut inputs.model, stock, drill, &Control::NONE).unwrap();
+    assert_collar(&inputs.model, body);
+
+    let expected = &fixture.expected.results["seam-above"];
+    let tolerance = fixture.recipe.tolerances;
+    let found = mass_properties(&inputs.model, body, &Control::NONE).unwrap();
+    let volume = expected.volume.unwrap();
+    let area = expected.area.unwrap();
+    assert!((found.volume - volume).abs() <= volume * tolerance.volume_rel);
+    assert!((found.area - area).abs() <= area * tolerance.area_rel);
+    assert!(
+        (found.centroid - Point3::from(expected.centroid.unwrap())).norm()
+            <= tolerance.centroid_abs
+    );
+    for probe in &expected.probes {
+        let class = match classify_point(&inputs.model, body, Point3::from(probe.point)).unwrap() {
+            Classification::Inside => fixtures::Class::In,
+            Classification::Outside => fixtures::Class::Out,
+            Classification::On(_) => fixtures::Class::On,
+        };
+        assert_eq!(class, probe.class, "{}", probe.label);
+    }
 }
 
 fn assert_rim_origins(
@@ -150,7 +293,14 @@ fn assert_rim_origins(
     }
 }
 
-fn assert_follow_on_cut(model: &Model, result: Body, provenance: &Provenance, drill: Body) {
+fn assert_follow_on_cut(
+    model: &Model,
+    result: Body,
+    provenance: &Provenance,
+    drill: Body,
+    axis: &Unit<Vec3>,
+    channel: Point3,
+) {
     let bytes = body_bytes::write(model, result, provenance).unwrap();
     let mut read = Model::new(model.precision()).unwrap();
     let read_back = body_bytes::read(&mut read, &bytes, &Control::NONE)
@@ -162,10 +312,9 @@ fn assert_follow_on_cut(model: &Model, result: Body, provenance: &Provenance, dr
     let drill = body_bytes::read(&mut read, &drill, &Control::NONE)
         .unwrap()
         .body;
-    let quarter_turn =
-        Isometry::from_rotation(UnitQuaternion::from_axis_angle(&Vec3::x_axis(), FRAC_PI_2));
+    let quarter_turn = Isometry::from_rotation(UnitQuaternion::from_axis_angle(axis, FRAC_PI_2));
     let (drill, _) = transform(&mut read, drill, &quarter_turn, &Control::NONE).unwrap();
-    let next_channel = quarter_turn.apply(Point3::new(6.3975, 0.0, 12.345));
+    let next_channel = quarter_turn.apply(channel);
     assert_eq!(
         classify_point(&read, read_back, next_channel).unwrap(),
         Classification::Inside

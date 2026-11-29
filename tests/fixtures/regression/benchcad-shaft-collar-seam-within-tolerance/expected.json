@@ -1,0 +1,190 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "53c8b03b34043fb2072e1064ca590bba06d860d52496da469f40a59633f03a98",
+  "results": {
+    "default": {
+      "area": 19188.53962705453,
+      "centroid": [
+        -1.0021453276495171e-05,
+        -0.05647813947719476,
+        -0.02257579867645646
+      ],
+      "counts": {
+        "edges": 22,
+        "faces": 9,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 14
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          78943649.97967443,
+          20.743426033988243,
+          9.474695212942983
+        ],
+        [
+          20.743426033988243,
+          79155047.06671365,
+          52605.628611244494
+        ],
+        [
+          9.474695212942983,
+          52605.628611244494,
+          150803617.52953395
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 22,
+        "faces": 9,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 14
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "positive channel below the cap",
+          "point": [
+            0.0,
+            38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock below the channel",
+          "point": [
+            0.0,
+            38.9225,
+            7.4575
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock beside the channel",
+          "point": [
+            3.3225,
+            38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap beside the seam ruling",
+          "point": [
+            3.3225,
+            38.9225,
+            10.78
+          ]
+        },
+        {
+          "class": "out",
+          "label": "axial bore",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 94511.96976913836
+    },
+    "seam-above": {
+      "area": 19188.57782394186,
+      "centroid": [
+        -8.281586035813023e-12,
+        -0.05646842279173802,
+        -0.02257182576261241
+      ],
+      "counts": {
+        "edges": 22,
+        "faces": 9,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 14
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          78943680.32689866,
+          -0.000994484518185602,
+          6.57259922091512e-06
+        ],
+        [
+          -0.000994484518185602,
+          79155077.71568362,
+          52596.471224256646
+        ],
+        [
+          6.57259922091512e-06,
+          52596.471224256646,
+          150803671.0148663
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 22,
+        "faces": 9,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 14
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "positive channel below the cap",
+          "point": [
+            0.0,
+            38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock below the channel",
+          "point": [
+            0.0,
+            38.9225,
+            7.4575
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock beside the channel",
+          "point": [
+            3.3225,
+            38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap beside the seam ruling",
+          "point": [
+            3.3225,
+            38.9225,
+            10.78
+          ]
+        },
+        {
+          "class": "out",
+          "label": "axial bore",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 94512.00747919756
+    }
+  }
+}

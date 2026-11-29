@@ -358,6 +358,19 @@ corpus_tests! {
     /// The drill seam meets the rim section tangentially on a collar rounded at both ends.
     boolean_benchcad_shaft_collar_two_rims => custom "boolean/benchcad-shaft-collar-two-rims",
         benchcad_shaft_collar::two_rims;
+    /// The tangent seam on a collar whose drill also reaches the straight walls.
+    boolean_benchcad_shaft_collar_one_rim => custom "boolean/benchcad-shaft-collar-one-rim",
+        benchcad_shaft_collar::one_rim;
+    /// Both operands in a common tilted and translated pose.
+    boolean_benchcad_shaft_collar_one_rim_posed => variant "boolean/benchcad-shaft-collar-one-rim", "posed";
+    /// The same drill with its seam on the exposed side of the tool.
+    boolean_benchcad_shaft_collar_one_rim_seam_above => variant "boolean/benchcad-shaft-collar-one-rim", "seam-above";
+    /// The drill seam clears the cap by ten incident face tolerances.
+    boolean_benchcad_shaft_collar_one_rim_above => custom "boolean/benchcad-shaft-collar-one-rim",
+        |name| benchcad_shaft_collar::one_rim_offset(name, "above", 10.0);
+    /// The drill seam crosses the fillets below the cap by ten incident face tolerances.
+    boolean_benchcad_shaft_collar_one_rim_below => custom "boolean/benchcad-shaft-collar-one-rim",
+        |name| benchcad_shaft_collar::one_rim_offset(name, "below", -10.0);
     /// One ordinary cap and one vertex fan at the tangent rim of a cylinder crossing.
     boolean_cad_recode_dangling_section_union_614 => custom "boolean/cad-recode-dangling-section-union-614",
         cad_recode_dangling_section_union::tangent_rim;
@@ -2289,9 +2302,11 @@ corpus_tests! {
     /// Open CASCADE's own STEP of the two-rim collar cut, read as a part.
     #[ignore = "STEP reader: solid #15 has two uses of e2 in the same direction"]
     regression_benchcad_shaft_collar_two_rims_occt_step => run "regression/benchcad-shaft-collar-two-rims-occt-step";
-    /// A transverse drill reaches both the fillets and the cylindrical walls of a one-end-rounded collar.
-    #[ignore = "SplitFault::Turn on the drill seam at the inner torus section"]
-    regression_benchcad_shaft_collar_one_rim => run "regression/benchcad-shaft-collar-one-rim";
+    /// Lowering the seam by half a face tolerance still ought to cut the collar.
+    #[ignore = "SplitFault::Turn on the drill seam after its near-cap ruling is imaged"]
+    regression_benchcad_shaft_collar_seam_within_tolerance => custom
+        "regression/benchcad-shaft-collar-seam-within-tolerance",
+        benchcad_shaft_collar::seam_within_tolerance;
     /// Open CASCADE's own STEP of `boolean/fuse-end-disc-tangent-to-wall`,
     /// read as a part: two `VERTEX_POINT`s at the touch on the end rim.
     #[ignore = "reader: #15: loop 0 of f0 is open at junction 2, the file's two VERTEX_POINTs at one point, (6, 0, 2), where the loop arrives at one and leaves at the other (docs/BACKLOG.md, the reader's coincident VERTEX_POINTs)"]

@@ -18,6 +18,7 @@ boolean/ball-polar-drill-cut: 40276
 boolean/ball-pole-drill-cut: 9748
 boolean/ball-pole-slice-cut: 4207
 boolean/ball-tilted-cylinder-common: 18536
+boolean/benchcad-shaft-collar-one-rim: 255648
 boolean/benchcad-shaft-collar-two-rims: 187800
 boolean/blind-hole: 22
 boolean/body-bytes-revolved-hole-loops-intersect: 54044
