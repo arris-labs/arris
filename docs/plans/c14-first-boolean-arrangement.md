@@ -8,9 +8,10 @@
 
 The seven pinned BenchCAD shaft collars build through their transverse
 cuts after rim filleting. Each final solid passes Full after native
-read-back and agrees with the pinned Open CASCADE measures. Two
-oracle-backed reductions exercise the first failing cut in the one-rim
-and two-rim builds, and the 24 retainer cap controls still agree.
+read-back and meets the measurement limits against the independently
+verified collar reference. Two oracle-backed reductions exercise the
+first failing cut in the one-rim and two-rim builds. The 24 retainer
+cap controls still agree.
 
 ## Non-goals
 
@@ -81,7 +82,7 @@ the robustness or bound of an algorithm must be established here.
   pinned oracle measures, then fix and promote the reductions with
   provenance and native read-back checks.
   [Reductions and replay](../../tests/fixtures/regression/benchcad-shaft-collars.md#bore-made-rim-and-repeated-drill)
-- [ ] Step 6 **[3]** — Resolve the remaining bounds and mass-property
+- [x] Step 6 **[3]** — Resolve the remaining bounds and mass-property
   differences against independent geometric evidence and rerun the
   39-row replay. Check the seven collars and 24 retainers against the
   acceptance limits below.
@@ -128,14 +129,16 @@ the robustness or bound of an algorithm must be established here.
 
   Assert 6 buckets, 7 shaft collars, 2 I-beams and 24 retainer caps.
   Check the returned stem and hash against the fidelity table and its
-  pinned oracle row. The runner checks the actual program hash. Each
-  collar and retainer must give `status=ok`, `outcome=agree`, with Full
-  after native read-back and volume, area, centroid and bounds within
-  the existing fidelity tolerances. Capture the seven collar topology
-  records from `Sandbox.run_many` results with the same wheel and
-  deadline, and require one solid per oracle row. Any closed-form
-  correction to an oracle measure needs independent evidence under
-  the C14 checkpoint.
+  pinned oracle row. The runner checks the actual program hash. Require
+  `status=ok` and Full after native read-back for each collar and
+  retainer, and `outcome=agree` for each retainer. Retain the pinned
+  collar verdicts in the replay record. For the seven collars, use the
+  source-geometry integrals cross-checked against adaptive Open CASCADE
+  for volume, area and centroid, and compare `Model.tight_bounds` to
+  the exact source extents. Apply the runner's existing fidelity
+  tolerances to those four comparisons. Capture the seven collar
+  topology records from `Sandbox.run_many` results with the same wheel
+  and deadline, and require one solid per oracle row.
 
 ## Docs to update on completion
 
@@ -179,3 +182,11 @@ the robustness or bound of an algorithm must be established here.
   the planar blend meridian from its support and applies the existing
   contact certificate to the image. The focused replay builds both
   original programs through Full after native read-back.
+- *Settled in step 6.* The maintainer approved the independent collar
+  comparison at the existing tolerances. Integration of the source
+  solids and adaptive Open CASCADE measurements identify the pinned
+  oracle's quadrature error. All seven collars pass Full after native
+  read-back and meet the measurement limits with tight bounds. The
+  pinned replay records seven `ok / unclassified` collars and 24
+  `ok / agree` retainers.
+  [Replay and derivation](../../tests/fixtures/regression/benchcad-shaft-collars.md#final-39-row-replay-and-independent-measurements)

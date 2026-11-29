@@ -1143,6 +1143,10 @@ internal errors, checker failures, timeouts or crashes. Compare volume,
 area, centroid and bounds under the existing fidelity rules and record
 topology. If the oracle disagrees with a closed form, document the
 independent reference.
+For the seven collars, compare mass properties to the source-geometry
+integrals corroborated by adaptive Open CASCADE and tight bounds to the
+exact source extents. Apply the existing fidelity limits and record
+the pinned runner's verdicts.
 Bring evidence of any result outside the manifold solid contract back to
 the maintainer for a scope decision. Every new reduction carries its own
 oracle. The three tangent-boss fixtures pass their committed comparisons
@@ -1165,9 +1169,13 @@ their known faults. Nightly chunk 359 still dangles on the bar end.
 
 A focused replay with ADR-0108 builds the two remaining collars and
 passes Full after native read-back. Each reduced recipe agrees with
-its fresh oracle. Differences against the pinned full-program
-measurements and the shared 39-row replay remain in the plan.
-[Bore-made rim and repeated drill](../tests/fixtures/regression/benchcad-shaft-collars.md#bore-made-rim-and-repeated-drill)
+its fresh oracle. The 39-row replay passes Full after native
+read-back for all seven collars and agrees for all 24 retainers.
+All seven collars meet the existing numerical limits against the
+independent stock-and-drill integration using tight bounds. The
+pinned runner labels them `ok / unclassified`. The independent
+comparison satisfies the approved collar measurement criterion.
+[Replay and independent measurements](../tests/fixtures/regression/benchcad-shaft-collars.md#final-39-row-replay-and-independent-measurements)
 
 [benchcad-arrangement-baseline]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
 

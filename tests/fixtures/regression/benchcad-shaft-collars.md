@@ -326,3 +326,136 @@ OCP 7.9.3.0. Their differences remain part of the 39-row replay.
 | --- | --- | --- |
 | 017017 | (−10.86, −60.8300001, −60.8300001); (10.8600001000, 60.8300001, 60.8300001) | (−10.86, −60.83, −60.83); (10.8600000043, 60.83, 60.83) |
 | 018706 | (−19.2250001, −7.6900001, −19.2250001); (19.2250001, 7.69, 19.2250001) | (−19.225, −7.6900000171, −19.225); (19.225, 7.69, 19.225) |
+
+## Final 39-row replay and independent measurements
+
+The unmodified arris-gym runner at
+`fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` replayed all 39 pinned
+programs with four workers and a 240 s deadline. The Arris wheel was
+built from `2afe0df1`. Its SHA-256 was
+`0a492f376ce2a8b15abf73a905a7a369418a5080b7fb8d8402a230c8f42e2b01`.
+The fidelity table digest was
+`c303998586e77d1a5935c8a30b7dec409441d8aea4644ab29513caa035b08373`
+and the oracle digest was
+`5b67a88ac5cf6bc0c64e0694b4a8ace28efafafa6d6c1d80a8d08e0f245f5382`.
+The replay reproduced both files byte for byte in fresh output and
+chunk directories.
+All 39 stems and program hashes match the baseline and pinned oracle.
+The 24 retainers are `ok / agree` and the six bucket and two I-beam
+refusals match the earlier replay. All seven collars are
+`ok / unclassified`. Each collar passes Full after native read-back
+with zero unchecked rows and one genus-1 solid in one shell. The five
+earlier passing collars retain the face counts above. The two new rows,
+017017 and 018706, each have nine faces (four cylinders, three planes,
+two tori), matching their oracle face counts.
+
+| Collar | Vertices | Edges | Faces | Loops |
+| --- | ---: | ---: | ---: | ---: |
+| 001810 | 28 | 44 | 17 | 18 |
+| 003754 | 16 | 26 | 11 | 12 |
+| 013346 | 24 | 38 | 15 | 16 |
+| 016133 | 27 | 42 | 16 | 17 |
+| 017017 | 14 | 22 | 9 | 10 |
+| 017799 | 22 | 34 | 13 | 14 |
+| 018706 | 14 | 22 | 9 | 10 |
+
+| Collar | Relative volume delta | Relative area delta | Centroid delta / diagonal | Bounds delta |
+| --- | ---: | ---: | ---: | ---: |
+| 001810 | 6.853e-9 | 6.600e-9 | 1.535e-9 | 5.818e-4 |
+| 003754 | 6.930e-9 | 5.338e-8 | 2.458e-9 | 2.000e-7 |
+| 013346 | 1.956e-8 | 1.677e-8 | 2.103e-9 | 3.728e-4 |
+| 016133 | 2.688e-9 | 1.827e-9 | 3.259e-10 | 6.464e-4 |
+| 017017 | 3.070e-9 | 7.396e-10 | 1.741e-10 | 2.000e-7 |
+| 017799 | 6.834e-7 | 5.814e-8 | 7.452e-8 | 1.008e-3 |
+| 018706 | 1.035e-7 | 5.269e-8 | 1.343e-8 | 2.000e-7 |
+
+### Independent integration of the source geometry
+
+Use stock-local axial coordinate `z`, with the end faces at `±h`
+and the drill axis in the plane `z=h`. The half-length of each drill
+exceeds the stock outer radius. CadQuery's `Rx·Ry·Rz` workplane
+rotation sends the cylinder axis `e_z` to `-e_y` for every
+`(90°, 0°, roll)` in these sources. The roll changes the seam
+placement. In 001810, 016133 and 018706 the later tools therefore
+occupy the same region as the first tool.
+
+| Collar | Outer radius | Bore radius | Half height | Fillet radius | Filleted ends | Drill radius | Positive local axial direction |
+| --- | ---: | ---: | ---: | ---: | --- | ---: | --- |
+| 001810 | 20.840 | 12.965 | 7.410 | 0.37 | both | 1.110 | +Z |
+| 003754 | 15.800 | 8.890 | 6.915 | 1.19 | both | 1.035 | +X |
+| 013346 | 21.765 | 13.540 | 7.740 | 1.06 | both | 1.110 | −Y |
+| 016133 | 12.885 | 7.360 | 5.520 | 0.64 | both | 0.920 | +X |
+| 017017 | 60.830 | 43.450 | 10.860 | 1.22 | upper | 1.130 | +X |
+| 017799 | 47.905 | 29.940 | 10.780 | 0.84 | upper | 2.215 | +Z |
+| 018706 | 19.225 | 12.015 | 7.690 | 1.44 | upper | 0.960 | −Y |
+
+At distance `d` from a filleted end of radius `f`, subtract
+`f − sqrt(d(2f−d))` from the outer radius and add it to the inner
+radius for `0 ≤ d ≤ f`. Call the resulting radii `R(z), r(z)`.
+A transverse drill of radius `a` removes a central strip of half-width
+`w = sqrt(max(0, a²−(h−z)²))` from each annular slice. The area of
+that strip inside a disk of radius `s` is
+`D(s,w) = 2(w sqrt(s²−w²) + s² asin(w/s))`.
+Integrate `A(z) = π(R²−r²) − D(R,w) + D(r,w)` for volume and
+`z A(z)` for the axial first moment. The other first moments are
+zero by the two mirror planes through the stock axis.
+
+For area, add `A(−h) + A(h)` and integrate the surviving
+circumference `s(2π−4 asin(w/s))` for both radii along their
+meridians. Use `dz` on straight spans and `f dt` on a fillet with
+`|z| = h−f+f sin(t)`, `0 ≤ t ≤ π/2`. The drill wall adds the
+integral of
+`4a(sqrt(R(z)²−y²) − sqrt(r(z)²−y²))` over `0 ≤ t ≤ π/2`,
+where `z = h−a sin(t)` and `y = a cos(t)`. This accounts for both
+halves of the semicircle below the cap and both sides of the bore.
+Split quadrature at the start and end of each fillet and at the
+bottom of the drill wherever these occur inside an interval.
+
+The caps retain material at both `±h`. The uncut midplane reaches
+the original outer radius in both radial directions. These give the
+exact bounds directly from the source dimensions.
+
+| Collar | Integrated volume | Integrated area | Local axial centroid |
+| --- | ---: | ---: | ---: |
+| 001810 | 12351.796059596 | 4766.452840916 | −0.0169798173624 |
+| 003754 | 7297.403058227 | 3070.346929276 | −0.0185004099456 |
+| 013346 | 13985.116297781 | 5071.837337379 | −0.0154530134889 |
+| 016133 | 3843.003704982 | 2044.887290706 | −0.0187437994612 |
+| 017017 | 123392.618210967 | 25314.620593181 | −0.0235881954012 |
+| 017799 | 94374.831843234 | 19221.243655242 | −0.0368966161214 |
+| 018706 | 10777.870488016 | 4323.847987888 | −0.0717564039060 |
+
+SciPy's adaptive quadrature on those integrands, with relative targets
+of 1e-9 and 1e-11, gave results within 2e-12 for volume, 1e-10 for
+area and 2e-15 for the axial centroid across the two settings.
+The tighter run emitted a roundoff warning. The convergence check
+is empirical.
+
+With `Model.tight_bounds` after native read-back, the maximum
+differences between Arris and the independent values are 1.954e-11
+for relative volume, 1.890e-11 for relative area, 1.798e-12 for
+centroid distance over the exact box diagonal, and 3.883e-8 for
+bounds. All seven meet the existing limits of 1e-9 each for relative
+volume, relative area and normalized centroid distance, and 1e-6 for
+absolute bounds.
+Tight bounds also agree with the pinned Open CASCADE bounds to
+1.001e-7. The pinned worker calls `Model.bounds`, which includes
+the tolerance-grown boxes of the fitted edges. Its reported
+bounds exceed the tight extents by up to 1.008e-3.
+
+A separate run on the pinned CadQuery 2.3.0 and OCP 7.9.3.0
+environment reproduced the default mass properties. On the same
+Open CASCADE shapes, `VolumePropertiesGK_s` with centroid enabled,
+and the adaptive `SurfaceProperties_s` overload, both with
+`Eps=1e-11`, brought volume, area and centroid within the original
+limits against the independent integration for all seven collars.
+The respective maximum deltas were 2.227e-11, 4.349e-11 and 2.401e-12.
+For 017799, the default volume was 94374.767346941 and the adaptive
+volume was 94374.831842860. Its default off-axis centroid component
+of 8.339e-6 conflicts with the mirror symmetry and dropped below
+1.2e-12 with adaptive integration.
+
+The maintainer approved the independent geometry reference and
+`Model.tight_bounds` for the seven collar comparisons at the
+existing fidelity tolerances. The pinned replay records the original
+oracle measures and verdicts for all 39 rows.
