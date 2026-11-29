@@ -66,6 +66,8 @@ The cycle status lines are in `docs/ROADMAP.md`.
 938 of 968 programs with 30 typed degeneracy refusals and zero checker failures or
 internal errors. All 24 BenchCAD retainer programs agree with Open CASCADE.
 ADR-0094 through ADR-0104 record the pilot and its geometry decisions.
+The three BenchCAD gear loft prefixes meet the 30 s arris-gym body
+worker deadline with Full validation and measurement (ADR-0105).
 **Next:** The maintainer decides whether to continue the pilot. Opening the
 next cycle takes a separate decision.
 

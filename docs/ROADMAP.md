@@ -1099,6 +1099,11 @@ These lines of work stand beside whichever cycle is open (ADR-0020).
 The process and tooling changes follow the release rules in
 `.agents/rules/git.md` §Tags.
 
+**BenchCAD gear loft body validation.** The three first-loft probes
+finish within the arris-gym 30 s worker deadline with Full validation and
+measurement. All 15 fresh worker runs pass. The checked bodies, provenance
+and judged measures agree with the baseline (ADR-0105).
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and

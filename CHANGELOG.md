@@ -10,7 +10,8 @@ into its version (ADR-0027).
 
 - Full validation and mass properties are faster on lofts with many NURBS
   faces, including when reading a native body. The BenchCAD gear lofts
-  complete the arris-gym body worker's 30 s validation and measurement.
+  finish validation and measurement within the arris-gym worker's 30 s
+  deadline.
 
 ## 0.12.1 — 2026-11-28
 

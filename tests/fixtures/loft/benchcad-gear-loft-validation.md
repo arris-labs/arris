@@ -103,21 +103,21 @@ whether S5 changes suffice.
 ## Optimized release timings
 
 The replay used a release wheel built from Arris
-`26d722502c18855341997fbda34e86a9f588e832` and arris-gym
+`fcd91c38f4b9055f7246c002f3dfcd2b6a1358a9` and arris-gym
 `62c42779cc5125c6642d2b059882f8e2e0da8557`. The arris-gym package source
 matches the baseline revision's. Stage timings are single runs in
-seconds on the same machine as the baseline, with other test work active.
+seconds on the same machine as the baseline.
 [ADR-0105](../../../docs/adr/0105-s5-reuses-bounds-of-spline-trim-cells.md)
 
 | Fixture | Build | Write bytes | Read body | Explicit Full | Mass properties | Bounds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Bevel 012513 | 0.028 | 0.0015 | 3.38 | 4.22 | 1.47 | 0.0033 |
-| Helical 009003 | 0.025 | 0.0014 | 6.37 | 5.99 | 1.41 | 0.0039 |
-| Helical 004294 | 0.037 | 0.0019 | 9.58 | 8.74 | 1.85 | 0.0029 |
-| Twisted polygon, 48 NURBS side faces | 0.162 | 0.0005 | 1.55 | 1.08 | 0.30 | 0.0007 |
+| Bevel 012513 | 0.019 | 0.0009 | 2.87 | 2.88 | 5.61 | 0.0019 |
+| Helical 009003 | 0.022 | 0.0012 | 4.22 | 4.05 | 7.82 | 0.0026 |
+| Helical 004294 | 0.024 | 0.0014 | 7.04 | 7.08 | 8.70 | 0.0026 |
+| Twisted polygon, 48 NURBS side faces | 0.131 | 0.0004 | 1.06 | 1.06 | 1.88 | 0.0007 |
 
-The twisted polygon control also returned `ok` in 4.18 s through the
-sandbox.
+The twisted polygon control returned `ok` in 4.91 s through the
+sandbox. The three unit-box return controls finished in 0.99–1.00 s.
 
 The diagnostic Full reports match the saved baseline reports, including
 Euler counts and zero violations and unchecked rows. Native body bytes,
@@ -127,9 +127,9 @@ uses the maximum absolute component change.
 
 | Fixture | Volume delta | Area delta | Centroid distance | Inertia delta |
 | --- | ---: | ---: | ---: | ---: |
-| Bevel 012513 | 0 | +2.27e-13 | 3.24e-16 | 1.14e-13 |
-| Helical 009003 | −9.09e-13 | 0 | 5.21e-16 | 5.82e-11 |
-| Helical 004294 | 0 | +8.50e-10 | 6.81e-16 | 4.66e-10 |
+| Bevel 012513 | 0 | 0 | 0 | 0 |
+| Helical 009003 | 0 | 0 | 0 | 0 |
+| Helical 004294 | 0 | 0 | 0 | 0 |
 
 All 15 fresh sandbox runs returned `ok` within 30 s. Each returned zero
 violations and a native body digest matching its diagnostic run, which
@@ -138,9 +138,9 @@ match those same diagnostic results.
 
 | Fixture | Run 1 (s) | Run 2 (s) | Run 3 (s) | Run 4 (s) | Run 5 (s) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Bevel 012513 | 8.69 | 8.91 | 8.08 | 7.93 | 8.69 |
-| Helical 009003 | 9.45 | 9.47 | 9.45 | 9.38 | 9.41 |
-| Helical 004294 | 23.51 | 21.11 | 20.41 | 17.38 | 17.35 |
+| Bevel 012513 | 13.02 | 12.40 | 12.71 | 12.40 | 12.50 |
+| Helical 009003 | 16.94 | 17.03 | 16.86 | 16.76 | 16.79 |
+| Helical 004294 | 24.60 | 24.66 | 24.56 | 24.48 | 24.34 |
 
 ## Replay
 

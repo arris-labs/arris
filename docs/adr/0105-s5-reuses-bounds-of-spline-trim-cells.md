@@ -93,11 +93,11 @@ whole-face boxes, unequal tolerances, gaps on both sides of the
 two-tolerance cutoff, shared edge and vertex ids and a cross-through.
 A periodic spline crossed in two equivalent charts exercises the
 ordinary tracer in both charts. The folded loft, tangent pair and
-loose B1 wall also retain their controls. The quadrature test keeps a
-transverse crossing exactly on one of the search samples for both a line
-and a NURBS trim. The mass query's budget test also runs on a NURBS box.
+loose B1 wall also retain their controls. The quadrature tests cover a crossing
+exactly on a search sample and a transverse crossing between samples
+for both line and NURBS trims along a grid line. The mass query's budget test also runs on a NURBS box.
 
-The [BenchCAD replay](../../tests/fixtures/loft/benchcad-loft-body-check.md)
+The [BenchCAD replay](../../tests/fixtures/loft/benchcad-gear-loft-validation.md)
 compares the three Full reports, measures and provenance to the baseline.
 
 ## Amendment — retain panels on nonzero Green integrals

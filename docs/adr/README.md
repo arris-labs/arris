@@ -115,3 +115,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0102](0102-axial-trims-decide-planar-ruling-images.md) | Straight axial trims extend the two-trim test for planar ruling images (extends ADR-0095) | accepted |
 | [0103](0103-a-planar-corner-can-span-a-wall.md) | A bounded convex planar corner can split a wall at a cut contact (amends ADR-0095) | accepted |
 | [0104](0104-cylinder-supports-order-a-fitted-rim-crossing.md) | Cylinder supports order a fitted rim crossing (amends ADR-0004) | accepted |
+| [0105](0105-s5-reuses-bounds-of-spline-trim-cells.md) | S5 reuses bounds of spline trim cells and quadrature skips boundary pieces whose Green integral is zero | accepted |
