@@ -1340,6 +1340,11 @@ impl<'m> Build<'m> {
                         (flip, partners)
                     }
                 };
+                if piece.below_clearance {
+                    return Err(OpError::Internal(Fault::Split(SplitFault::NoInterior {
+                        face: f.id,
+                    })));
+                }
                 pieces.push(self.kept.len());
                 self.kept.push(Kept {
                     side,

@@ -68,9 +68,9 @@ the robustness or bound of an algorithm must be established here.
   tolerance variants around the incidence if it depends on a gap or
   an ordering tie. Give any distinct cause its own fix step and
   exercise interruption through the entry point that reaches it.
-- [ ] Step 4 **[3]** — Preserve the resolved front-plane section when a
+- [x] Step 4 **[3]** — Preserve the resolved front-plane section when a
   nearby drill ruling lies in the plane's tolerance band. Use the
-  inboard and outboard [near-plane reductions](../../tests/fixtures/regression/benchcad-i-beam-fillet-seam-near-plane/fixture.json)
+  inboard and outboard [near-plane reductions](../../tests/fixtures/boolean/benchcad-i-beam-fillet-seam-near-plane/fixture.json)
   and the ten-tolerance controls to find the first incorrect substitution.
   Retain ADR-0111's exact tangent case. Promote both near-plane variants
   with Full, oracle topology, measures and probes and test rollback by
@@ -163,7 +163,7 @@ the robustness or bound of an algorithm must be established here.
   [traces and oracle results](../../tests/fixtures/regression/benchcad-i-beams.md)
   record the ordered rays, the analytic bend and the source identities.
 - Settled in step 1. The oracle returns one valid, single-shell solid
-  for each original program and the one-bore reductions. Step 4
+  for each original program and the one-bore reductions. Step 6
   checks the candidate full programs after native read-back.
 - Settled in step 2. [ADR-0111](../adr/0111-a-transverse-cylinder-orders-a-section-at-a-ruling.md)
   certifies the section direction for perpendicular cylindrical
@@ -177,3 +177,8 @@ the robustness or bound of an algorithm must be established here.
   a stock with higher tolerance than the drill can emit an edge with
   lower tolerance than an incident face. Steps 4 and 5 take those
   reductions before the pinned replay.
+- Settled in step 4. [ADR-0112](../adr/0112-preserve-a-plane-section-beside-a-cylinder-seam.md)
+  uses the resolved gap between the plane and the written seam to
+  preserve their distinct hits, paves and blocks. A separate finer
+  reduction exercises the typed refusal when selection would keep a
+  strip below the L4 chart clearance.

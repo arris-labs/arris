@@ -103,6 +103,8 @@ pub(super) struct FacePiece {
     pub interior: Point3,
     /// Its (u, v).
     pub uv: Point2,
+    /// The loop between a seam and a section is below the chart clearance.
+    pub below_clearance: bool,
 }
 
 impl FacePiece {
@@ -1115,6 +1117,55 @@ impl<'m> Arrangement<'m> {
             .collect()
     }
 
+    /// L4's mean-width limit for a loop cut between a cylinder's seam
+    /// and a plane section. Selection can still discard this loop.
+    fn below_seam_clearance(&self, cycle: &[usize], polygon: &Polygon2) -> Result<bool, OpError> {
+        let Surface::Cylinder { frame, .. } = self.surface else {
+            return Ok(false);
+        };
+        let Some(&point) = polygon.points().first() else {
+            return Ok(false);
+        };
+        let clearance = band(self.surface, point, self.m.precision().parametric_tolerance);
+        let perimeter = |ring: &Polygon2| ring.segments().map(|(a, b)| (b - a).norm()).sum::<f64>();
+        if polygon.signed_area().abs()
+            > perimeter(polygon) * (clearance / 2.0 + polygon.chord_deviation())
+        {
+            return Ok(false);
+        }
+        let mut section = false;
+        let mut seam = false;
+        for &i in cycle {
+            let half = &self.halves[i];
+            if let (ERef::Section(_), EntityId::Face(face)) = (half.edge, half.named.id)
+                && matches!(
+                    self.m.surface(self.m.face(face)?.surface())?,
+                    Surface::Plane { .. }
+                )
+                && matches!(self.curve_of(half.edge)?, Some(Curve::Line { direction, .. })
+                    if is_negligible(direction.cross(&frame.z()).norm(), 1.0))
+            {
+                section = true;
+            }
+            if let EntityId::Edge(id) = half.named.id
+                && self
+                    .m
+                    .edge_uses(id)?
+                    .iter()
+                    .filter(|u| u.face == self.face)
+                    .count()
+                    == 2
+            {
+                seam = true;
+            }
+        }
+        if !(section && seam) {
+            return Ok(false);
+        }
+        let fine = discretise(&self.walks(cycle)?, clearance);
+        Ok(fine.signed_area().abs() <= clearance * perimeter(&fine) / 2.0)
+    }
+
     /// The regions: every counter-clockwise cycle with the clockwise
     /// cycles it is the innermost to wind around, and a point inside.
     fn regions(&self) -> Result<Vec<FacePiece>, OpError> {
@@ -1173,6 +1224,7 @@ impl<'m> Arrangement<'m> {
                 loops,
                 interior: self.surface.point(uv.x, uv.y),
                 uv,
+                below_clearance: self.below_seam_clearance(&cycles[*k], &polygons[0])?,
             });
         }
         Ok(pieces)
@@ -1248,6 +1300,7 @@ pub(super) fn split_face(
                     loops: vec![uses],
                     interior: surface.point(uv.x, uv.y),
                     uv,
+                    below_clearance: false,
                 }],
             });
         }

@@ -2037,6 +2037,12 @@ may carry different tolerances.
   face tolerance along the ruling, from the written pave to the closest
   point to that axis. A resolved support derivative gives the bend
   used to order the section at that node (ADR-0111).
+- **Plane crossing beside a cylinder seam.** A straight axial seam with
+  two pcurves on the same ruling can lie in a crossing plane's
+  tolerance band. Coordinate rounding bounds the separation. When
+  resolved, the seam and the section have distinct incidences. Nearby
+  hit and trim decisions use the certified support geometry and the
+  resulting entities carry their ordinary tolerances (ADR-0112).
 - **No literals.** A tolerance in an algorithm is the entity's, or a field
   of `Precision`, or a named constant in `arris-math` with a comment. `1e-6`
   in an algorithm is a bug (`.agents/rules/kernel.md`).

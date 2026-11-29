@@ -1,9 +1,13 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use arris::check::{Level, check, lumps};
-use arris::geom::SurfaceKind;
+use arris::geom::{Curve, MeetKind, SurfaceKind};
 use arris::io::{body as body_bytes, native, step};
-use arris::ops::{Control, OpError, Stop, boolean::interferences, cut, cut_many};
+use arris::ops::{
+    Control, Fault, OpError, SplitFault, Stop,
+    boolean::{Interferences, interferences},
+    cut, cut_many,
+};
 use arris::topo::{Body, Edge, Face, Model, Orientation, Provenance, Shape, provenance::audit};
 use arris_debug::{corpus, dump_text, fixtures, oracle};
 
@@ -13,32 +17,7 @@ pub(super) fn fillet_seam(name: &str) {
     let inputs = corpus::inputs(&dir, "default").unwrap();
     let (stock, drill) = inputs.operands().unwrap();
     let mut model = inputs.model.clone();
-    let before = native::to_bytes(&model).unwrap();
-
-    let ticks = AtomicU64::new(0);
-    let count = || {
-        ticks.fetch_add(1, Ordering::Relaxed);
-        false
-    };
-    let paves = interferences(&model, stock, drill, &Control::poll(&count)).unwrap();
-    assert!(paves.contacts.is_empty(), "no extra cut-contact ticks");
-    // The face pass charges one tick per operand face. Stop as piece
-    // selection starts, after the drill's tangent section is ordered.
-    let after_split = ticks.load(Ordering::Relaxed)
-        + (model.faces(stock).unwrap().len() + model.faces(drill).unwrap().len()) as u64;
-    let polls = AtomicU64::new(0);
-    let stop = || polls.fetch_add(1, Ordering::Relaxed) >= after_split;
-    for (control, cause) in [
-        (Control::budget(after_split), Stop::Budget),
-        (Control::poll(&stop), Stop::Poll),
-    ] {
-        let error = cut(&mut model, stock, drill, &control).unwrap_err();
-        let OpError::Interrupted(stopped) = error else {
-            panic!("expected interruption after the face split, got {error}");
-        };
-        assert_eq!((stopped.by, stopped.steps), (cause, after_split));
-        assert_eq!(native::to_bytes(&model).unwrap(), before);
-    }
+    assert_split_rollback(&mut model, stock, drill);
 
     let (result, provenance) = cut(&mut model, stock, drill, &Control::NONE).unwrap();
     let report = check(&model, result, Level::Full);
@@ -70,6 +49,98 @@ pub(super) fn fillet_seam(name: &str) {
         native::to_bytes(&replay).unwrap(),
         native::to_bytes(&model).unwrap()
     );
+}
+
+pub(super) fn near_plane(name: &str) {
+    super::run(name);
+    let dir = fixtures::corpus_root().join(name);
+    for variant in ["default", "outboard"] {
+        let inputs = corpus::inputs(&dir, variant).unwrap();
+        let (stock, drill) = inputs.operands().unwrap();
+        let mut model = inputs.model;
+        let paves = assert_split_rollback(&mut model, stock, drill);
+        let (pair, faces) = paves
+            .pairs
+            .iter()
+            .enumerate()
+            .find(|(_, pair)| {
+                pair.intersection
+                    .curves()
+                    .iter()
+                    .filter(|m| {
+                        m.kind == MeetKind::Crossing && matches!(m.curve, Curve::Line { .. })
+                    })
+                    .count()
+                    == 2
+            })
+            .unwrap();
+        let wall = Face::try_from(cylinder_face(&model, drill)).unwrap();
+        assert_eq!(faces.b, wall.id);
+        let wall = model.face(wall.id).unwrap();
+        let uses: Vec<_> = wall.loops().iter().flat_map(|l| l.coedges()).collect();
+        let seam = uses
+            .iter()
+            .find(|c| uses.iter().filter(|d| d.edge() == c.edge()).count() == 2)
+            .unwrap()
+            .edge();
+        let lines: Vec<_> = paves.curves.iter().filter(|s| s.pair == pair).collect();
+        assert_eq!(lines.len(), 2);
+        for line in lines {
+            assert_eq!(line.edges.len(), 1, "{variant}: {line:?}");
+            for pave in &line.paves {
+                assert!(!paves.paves.get(&seam).is_some_and(|seam_paves| {
+                    seam_paves.iter().any(|s| s.vertex == pave.vertex)
+                }));
+            }
+        }
+        assert!(!paves.coincident.contains(&(seam, faces.a)));
+        assert!(!paves.images.iter().any(|image| image.edge == seam));
+    }
+}
+
+pub(super) fn narrow_chart(name: &str) {
+    let dir = fixtures::corpus_root().join(name);
+    let inputs = corpus::inputs(&dir, "default").unwrap();
+    let (stock, drill) = inputs.operands().unwrap();
+    let mut model = inputs.model;
+    let wall = Face::try_from(cylinder_face(&model, drill)).unwrap();
+    assert_full(&model, stock);
+    assert_full(&model, drill);
+    let before = native::to_bytes(&model).unwrap();
+    let error = cut(&mut model, stock, drill, &Control::NONE).unwrap_err();
+    assert!(
+        matches!(error, OpError::Internal(Fault::Split(SplitFault::NoInterior { face })) if face == wall.id)
+    );
+    assert_eq!(native::to_bytes(&model).unwrap(), before);
+}
+
+fn assert_split_rollback(model: &mut Model, stock: Body, drill: Body) -> Interferences {
+    let before = native::to_bytes(model).unwrap();
+    let ticks = AtomicU64::new(0);
+    let count = || {
+        ticks.fetch_add(1, Ordering::Relaxed);
+        false
+    };
+    let paves = interferences(model, stock, drill, &Control::poll(&count)).unwrap();
+    assert!(paves.contacts.is_empty(), "no extra cut-contact ticks");
+    // The face pass charges one tick per operand face. Interrupt at
+    // piece selection, after the arrangements have been built.
+    let after_split = ticks.load(Ordering::Relaxed)
+        + (model.faces(stock).unwrap().len() + model.faces(drill).unwrap().len()) as u64;
+    let polls = AtomicU64::new(0);
+    let stop = || polls.fetch_add(1, Ordering::Relaxed) >= after_split;
+    for (control, cause) in [
+        (Control::budget(after_split), Stop::Budget),
+        (Control::poll(&stop), Stop::Poll),
+    ] {
+        let error = cut(model, stock, drill, &control).unwrap_err();
+        let OpError::Interrupted(stopped) = error else {
+            panic!("expected interruption after the face split, got {error}");
+        };
+        assert_eq!((stopped.by, stopped.steps), (cause, after_split));
+        assert_eq!(native::to_bytes(model).unwrap(), before);
+    }
+    paves
 }
 
 pub(super) fn unequal_tolerances(name: &str, looser_stock: bool) {

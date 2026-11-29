@@ -250,6 +250,11 @@ impl<'m, 'c> Build<'m, 'c> {
         let (ia, ib) = self.pair_faces[pi];
         let (fa, fb) = (&self.faces[oa][ia], &self.faces[ob][ib]);
         let periodic = curve.period().is_some();
+        let resolved: Vec<_> = self
+            .resolved_seams
+            .iter()
+            .filter(|s| s.is_pair(fa, fb))
+            .collect();
         // An open curve that ends on a section vertex is paved at that end
         // — at both, for a traced branch that leaves a singular point and
         // comes back to it, which a projection finds once (ADR-0018).
@@ -271,6 +276,9 @@ impl<'m, 'c> Build<'m, 'c> {
         let mut paves: Vec<Pave> = Vec::new();
         for (k, v) in self.vertices.iter().enumerate() {
             let point = v.point(m);
+            if resolved.iter().any(|s| s.near(point) && !s.on_plane(point)) {
+                continue;
+            }
             let Ok(projection) = curve.project(point) else {
                 continue;
             };
@@ -376,6 +384,9 @@ impl<'m, 'c> Build<'m, 'c> {
         let mut along: Vec<&EdgeInfo<'m>> = Vec::new();
         for (side, f, other) in [(oa, fa, fb), (ob, fb, fa)] {
             for &eid in f.edges() {
+                if resolved.iter().any(|s| s.edge == eid) {
+                    continue;
+                }
                 let Some(e) = self.edge_info(side, eid) else {
                     continue;
                 };
@@ -723,6 +734,13 @@ impl<'m, 'c> Build<'m, 'c> {
             .map(|t| curve.point(t))
             .collect();
         f.edges().iter().find_map(|&eid| {
+            if self
+                .resolved_seams
+                .iter()
+                .any(|s| s.edge == eid && s.is_pair(fa, fb))
+            {
+                return None;
+            }
             let e = self.edge_info(side, eid)?;
             let block = self.piece_along(e, fa, fb, &points, start, end)?;
             Some((eid, block))

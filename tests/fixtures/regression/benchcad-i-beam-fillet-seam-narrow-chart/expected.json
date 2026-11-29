@@ -1,0 +1,80 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "4614be85bcd09b9c8a1f443fa6d77554ff7db7eabe7e6c675b1536e89b9832b6",
+  "results": {
+    "default": {
+      "area": 606.8366601658821,
+      "centroid": [
+        3.5982608746897833e-10,
+        -5.285314281992937,
+        5.006620098547062
+      ],
+      "counts": {
+        "edges": 24,
+        "faces": 10,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          14907.292481157652,
+          -1.593207687951067e-06,
+          -2.9034140423459684e-06
+        ],
+        [
+          -1.593207687951067e-06,
+          16033.77455375122,
+          -31.32256804556164
+        ],
+        [
+          -2.9034140423459684e-06,
+          -31.32256804556164,
+          15380.972579012592
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 24,
+        "faces": 10,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "bore",
+          "point": [
+            0.0,
+            -1.0,
+            5.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock behind bore",
+          "point": [
+            0.0,
+            -2.5,
+            5.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "retained flange beside bore",
+          "point": [
+            -3.0,
+            -0.5,
+            1.0
+          ]
+        }
+      ],
+      "volume": 935.8714080354628
+    }
+  }
+}

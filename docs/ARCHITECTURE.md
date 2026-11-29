@@ -829,6 +829,15 @@ opposite support to coordinate rounding. When the written pave is
 within the larger incident face tolerance of the ruling's closest point
 to the opposite axis, the support derivatives determine the bend into
 the trim (ADR-0111).
+A plane that crosses a circular cylinder along two rulings can have a
+section within the band of the cylinder's axial seam. When the seam
+agrees with its written pcurves and its gap to the plane is resolved to
+rounding, the crossing keeps its own paves and block. The same gap
+distinguishes the seam's hits on the plane's neighboring faces. This
+preserves the separate incidences before the face arrangement is walked
+(ADR-0112). Selection refuses a retained strip between a cylinder's
+seam and an axial section if the strip's mean width is below the L4
+chart clearance.
 A face with one positively wound loop and no sections, images, or
 touched edges uses its stored coedge order and finds a sample in that
 loop's interior. This preserves a fitted cusp in an operand when the

@@ -386,6 +386,12 @@ corpus_tests! {
         benchcad_i_beam::three_bores;
     /// The drill seam clears the front plane by ten face tolerances in either direction.
     boolean_benchcad_i_beam_fillet_seam_clearance => run "boolean/benchcad-i-beam-fillet-seam-clearance";
+    /// The front-plane section remains distinct from a drill seam in its tolerance band.
+    boolean_benchcad_i_beam_fillet_seam_near_plane => custom
+        "boolean/benchcad-i-beam-fillet-seam-near-plane", benchcad_i_beam::near_plane;
+    /// A selected seam strip below the chart's clearance has a typed refusal.
+    boolean_benchcad_i_beam_fillet_seam_narrow_chart_refusal => custom
+        "regression/benchcad-i-beam-fillet-seam-narrow-chart", benchcad_i_beam::narrow_chart;
     /// The drill seam meets the rim section tangentially on a collar rounded at both ends.
     boolean_benchcad_shaft_collar_two_rims => custom "boolean/benchcad-shaft-collar-two-rims",
         benchcad_shaft_collar::two_rims;
@@ -2344,14 +2350,10 @@ corpus_tests! {
     regression_benchcad_shaft_collar_seam_within_tolerance => custom
         "regression/benchcad-shaft-collar-seam-within-tolerance",
         benchcad_shaft_collar::seam_within_tolerance;
-    /// The drill seam lies inboard within the front plane's tolerance band.
-    #[ignore = "the drill seam replaces a distinct crossing and the drill-wall walk fails with SplitFault::Turn"]
-    regression_benchcad_i_beam_fillet_seam_inboard => variant
-        "regression/benchcad-i-beam-fillet-seam-near-plane", "default";
-    /// The drill seam lies outboard within the front plane's tolerance band.
-    #[ignore = "the seam image replaces a distinct crossing and the result misses the oracle volume"]
-    regression_benchcad_i_beam_fillet_seam_outboard => variant
-        "regression/benchcad-i-beam-fillet-seam-near-plane", "outboard";
+    /// A resolved inboard offset leaves a drill-wall strip below the model's chart resolution.
+    #[ignore = "the selected drill-wall strip is below the chart clearance"]
+    regression_benchcad_i_beam_fillet_seam_narrow_chart => run
+        "regression/benchcad-i-beam-fillet-seam-narrow-chart";
     /// The exact tangent cut with a higher positional tolerance on the stock.
     #[ignore = "an emitted cut edge has lower tolerance than an incident face"]
     regression_benchcad_i_beam_fillet_seam_loose_stock => custom

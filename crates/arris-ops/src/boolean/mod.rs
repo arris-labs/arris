@@ -506,7 +506,8 @@ pub struct Interferences {
     /// and then along each curve.
     pub contacts: Vec<Contact>,
     /// Edges of one operand lying in the surface of a face of the other
-    /// within their tolerances; no hit is recorded for them. Where the
+    /// within their tolerances, subject to a certified separation of
+    /// a cylinder seam from a plane crossing (ADR-0112). Where the
     /// face is one of a `Coincident` pair the edge's pieces appear below
     /// as images or common blocks.
     pub coincident: Vec<(EdgeId, FaceId)>,
@@ -531,8 +532,10 @@ pub struct Interferences {
 /// intersected; every edge of each operand has been intersected with
 /// every face of the other whose box it reaches, and a hit is kept
 /// exactly when its parameter is in the edge's range and its (u, v) is
-/// on the face; hits within tolerance of one another are one section
-/// vertex, made once, whose tolerance follows the growth rule; two
+/// on the face. Hits within tolerance of one another share a section
+/// vertex whose tolerance follows the growth rule. A certified gap
+/// between a cylinder seam and a plane crossing preserves their distinct
+/// incidences (ADR-0112). Two
 /// section curves of one crossing pair that cross each other at a
 /// point on both faces make a section vertex there too, merged with any
 /// hit at the point by the same rule; a section

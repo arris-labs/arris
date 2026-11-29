@@ -31,6 +31,7 @@ use crate::rebuild::ERef;
 mod coincident;
 mod cut;
 mod hits;
+mod seam;
 mod sections;
 
 /// Each certified tangent split, by edge reference and contact index.
@@ -147,14 +148,16 @@ struct Candidate {
 /// The connected components of `nodes` under "the same within a
 /// tolerance": two whose balls meet, `|p − q| ≤ tp + tq` — a point of
 /// both is within tolerance of each, so nothing the model holds tells
-/// them apart — or that name one operand vertex. Per node, the least
+/// them apart, subject to resolved incidence separation — or that name
+/// one operand vertex. Per node, the least
 /// index in its component: the partition does not depend on the nodes'
 /// order, only the labels do.
-fn components(nodes: &[Candidate]) -> Vec<usize> {
+fn components(nodes: &[Candidate], separates: impl Fn(usize, usize) -> bool) -> Vec<usize> {
     let mut sets = DisjointSets::new(nodes.len());
     for (i, p) in nodes.iter().enumerate() {
         for (j, q) in nodes.iter().enumerate().skip(i + 1) {
-            let same = (p.point - q.point).norm() <= p.tolerance + q.tolerance
+            let same = ((p.point - q.point).norm() <= p.tolerance + q.tolerance
+                && !separates(i, j))
                 || p.existing.iter().any(|x| q.existing.contains(x));
             if !same {
                 continue;
@@ -221,6 +224,8 @@ struct Build<'m, 'c> {
     /// Per pair, the indices of its faces in `faces[operands[0]]` and
     /// `faces[operands[1]]`.
     pair_faces: Vec<(usize, usize)>,
+    /// Plane crossings separated from a nearby cylinder seam (ADR-0112).
+    resolved_seams: Vec<seam::ResolvedSeam<'m>>,
     hits: Vec<EdgeFaceHit>,
     /// Per hit, the tolerance of the entities that made it.
     hit_tolerance: Vec<f64>,
@@ -332,6 +337,7 @@ fn decompose<'c>(
         within,
         pairs: Vec::new(),
         pair_faces: Vec::new(),
+        resolved_seams: Vec::new(),
         hits: Vec::new(),
         hit_tolerance: Vec::new(),
         crossings: Vec::new(),
@@ -352,6 +358,7 @@ fn decompose<'c>(
         blocks: Vec::new(),
     };
     build.face_pairs()?;
+    build.find_resolved_seams()?;
     build.hits()?;
     build.crossings()?;
     build.section_crossings()?;
@@ -654,7 +661,14 @@ impl<'m, 'c> Build<'m, 'c> {
             let Ok(projection) = f.surface.project(point) else {
                 return Ok(None);
             };
-            let (side, shift) = f.domain.side(projection.uv);
+            let (mut side, shift) = f.domain.side(projection.uv);
+            if side == Side::Boundary
+                && !self.resolved_seams.is_empty()
+                && let Some(shape) = f.domain.boundary_entity(self.m, point)?
+                && let Some(resolved) = self.resolved_trim_side(f, shape, point, projection.uv)
+            {
+                side = resolved;
+            }
             if side == Side::Outside {
                 return Ok(None);
             }
@@ -873,7 +887,7 @@ mod tests {
     fn partition(nodes: &[(usize, Candidate)]) -> Vec<Vec<usize>> {
         let cands: Vec<Candidate> = nodes.iter().map(|(_, c)| c.clone()).collect();
         let mut groups: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
-        for (k, l) in components(&cands).into_iter().enumerate() {
+        for (k, l) in components(&cands, |_, _| false).into_iter().enumerate() {
             groups.entry(l).or_default().push(nodes[k].0);
         }
         let mut out: Vec<Vec<usize>> = groups
@@ -926,6 +940,6 @@ mod tests {
             at(1.5e-7, 0.0, 1e-7, &[]),
             at(5.0 + 1.9e-7, 0.0, 1e-7, &[]),
         ];
-        assert_eq!(components(&nodes), vec![0, 1, 1, 0]);
+        assert_eq!(components(&nodes, |_, _| false), vec![0, 1, 1, 0]);
     }
 }

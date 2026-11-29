@@ -5,16 +5,16 @@ use std::sync::PoisonError;
 
 use arris_geom::region2::{MAX_SEGMENTS_PER_PIECE, Side};
 use arris_geom::{
-    Curve, CurveIntersection, CurveSurfaceIntersection, MeetKind, PCURVE_SINGULAR_BAND,
+    Curve, CurveIntersection, CurveSurfaceIntersection, MeetKind, PCURVE_SINGULAR_BAND, Surface,
     SurfaceIntersection, conic_crossings, intersect_curve_surface, intersect_curves,
     intersect_surfaces,
 };
-use arris_math::{Point2, Point3, wrap_into};
+use arris_math::{Point2, Point3, RELATIVE_ROUNDING, Tolerance, UnitVec3, wrap_into};
 use arris_topo::{Edge as EdgeHandle, EdgeId, FaceId, Shape, Vertex as VertexHandle, VertexId};
 
 use super::{
     Build, Candidate, Member, SINGULAR_CLEARANCE, VertexBuild, at_shared_end, components, geometry,
-    shape_of, straight_through, tolerance_of,
+    projected_origin_rounding, shape_of, straight_through, tolerance_of,
 };
 use crate::boolean::faces::{EdgeInfo, FaceInfo};
 use crate::boolean::{
@@ -239,16 +239,43 @@ impl<'m, 'c> Build<'m, 'c> {
     ) -> Result<(), OpError> {
         self.tick()?;
         let tol = tolerance_of(&self.precision, e.tolerance, f.tolerance);
-        let hits = match self
+        let mut hits = match self
             .metered(|mt| intersect_curve_surface(e.curve, f.surface, tol, mt))
             .map_err(|err| geometry(err, e.shape(), f.shape()))?
         {
             CurveSurfaceIntersection::Coincident => {
-                coincident.push((e.id, f.id));
+                if !self.resolved_seams.iter().any(|s| s.is_seam_plane(e, f)) {
+                    coincident.push((e.id, f.id));
+                }
                 return Ok(());
             }
             CurveSurfaceIntersection::Points(hits) => hits,
         };
+        if let (Curve::Line { origin, direction }, Surface::Cylinder { frame, radius }) =
+            (e.curve, f.surface)
+            && let Some(normal) = UnitVec3::try_new(direction.cross(&frame.z()), tol.angular)
+            && hits.iter().any(|h| {
+                h.tangent
+                    && self
+                        .resolved_seams
+                        .iter()
+                        .any(|s| s.resolves_hit(e, f, h.point))
+            })
+        {
+            // The perpendicular distance to the adjacent cylinder axis
+            // distinguishes a miss or two hits from an unresolved touch.
+            let scale = (origin - frame.origin()).norm() + radius;
+            let distance = RELATIVE_ROUNDING * scale
+                + projected_origin_rounding(normal.into_inner(), *origin, frame.origin());
+            let roundoff = Tolerance::new(tol.linear.min(distance), tol.angular);
+            self.tick()?;
+            if let CurveSurfaceIntersection::Points(refined) = self
+                .metered(|mt| intersect_curve_surface(e.curve, f.surface, roundoff, mt))
+                .map_err(|err| geometry(err, e.shape(), f.shape()))?
+            {
+                hits = refined;
+            }
+        }
         for h in hits {
             if let Some(hit) = self.land(e, f, h.t, h.uv, h.point, h.tangent)? {
                 found.push((hit, tol.linear));
@@ -277,7 +304,11 @@ impl<'m, 'c> Build<'m, 'c> {
             Side::Outside => return Ok(None),
             Side::Inside => Landing::Interior,
             Side::Boundary => match f.domain.boundary_entity(self.m, point)? {
-                Some(shape) => Landing::Boundary(shape),
+                Some(shape) => match self.resolved_trim_side(f, shape, point, uv) {
+                    Some(Side::Inside) => Landing::Interior,
+                    Some(Side::Outside) => return Ok(None),
+                    Some(Side::Boundary) | None => Landing::Boundary(shape),
+                },
                 // Within the (u, v) band of a loop's polygon but within
                 // no edge's or vertex's own tolerance: not on the
                 // boundary, so the winding number alone decides.
@@ -1144,7 +1175,16 @@ impl<'m, 'c> Build<'m, 'c> {
                 existing: vec![v],
             });
         }
-        let mut label = components(&nodes);
+        let nearby: Vec<Vec<Option<bool>>> = self
+            .resolved_seams
+            .iter()
+            .map(|s| nodes.iter().map(|node| s.near_plane(node.point)).collect())
+            .collect();
+        let mut label = components(&nodes, |a, b| {
+            nearby
+                .iter()
+                .any(|s| matches!((s[a], s[b]), (Some(a), Some(b)) if a != b))
+        });
         label.truncate(candidates.len());
         Ok(label)
     }

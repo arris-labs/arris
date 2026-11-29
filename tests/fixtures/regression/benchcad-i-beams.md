@@ -129,8 +129,8 @@ The [clearance recipe](../boolean/benchcad-i-beam-fillet-seam-clearance/fixture.
 moves the reduced drill by `1e-4` inboard or outboard of the front
 plane. The incident face tolerance is `1e-5`. Both cuts match Open
 CASCADE, with eleven faces inboard and ten outboard. At half the
-incident tolerance the [near-plane recipe](benchcad-i-beam-fillet-seam-near-plane/fixture.json)
-exposes a different fault. The front plane and drill wall have two
+incident tolerance the [near-plane recipe](../boolean/benchcad-i-beam-fillet-seam-near-plane/fixture.json)
+exposed a different fault. The front plane and drill wall have two
 section lines. At a `5e-6` gap, both paves of the line `c3` merge
 with hits on the adjacent seam `e21`. Section line `c3` has no block,
 and the front face receives an image of the seam. At a `1e-4` gap the
@@ -138,6 +138,22 @@ same line has a block and there is no image of the seam. The inboard
 walk fails on `f12` at the smaller gap. The outboard cut builds at
 that gap, but its volume differs from Open CASCADE by
 `3.23e-8` relative against the fixture's `1e-9` limit.
+
+[ADR-0112](../../../docs/adr/0112-preserve-a-plane-section-beside-a-cylinder-seam.md)
+keeps both section lines in each cut. The inboard seam hits the cap
+and meets the fillet at `z = 0.996837726293`. These hits have separate
+paves from the front-plane section. The outboard seam has no hits on
+the stock. The two cuts pass Full and match Open CASCADE's measures
+and probes. The inboard cut has 18 vertices, 27 edges and 11 faces.
+The outboard cut has 16 vertices, 24 edges and 10 faces. Each is one
+genus-zero shell. Public `cut` preserves the model's native bytes when
+a budget or a caller poll interrupts piece selection in either case.
+
+At the default tolerance of `1e-7`, an inboard gap of `5e-8` resolves
+the same paves. The retained cylinder strip falls below the L4 chart
+clearance, so public `cut` returns `SplitFault::NoInterior` on the drill
+wall and rolls back. Open CASCADE gives one solid with ten faces for
+the [narrow-chart reduction](benchcad-i-beam-fillet-seam-narrow-chart/fixture.json).
 
 With the exact tangent geometry, importing a drill whose face tolerance
 is twice the stock's passes Full and matches Open CASCADE. Importing the
