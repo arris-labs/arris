@@ -360,6 +360,9 @@ corpus_tests! {
     /// Coplanar cone and box caps meet at the unsplit circular rim's midpoint.
     boolean_benchcad_bucket_rim_midpoint => custom "boolean/benchcad-bucket-rim-midpoint",
         benchcad_bucket::rim_midpoint;
+    /// The rim midpoint stays in the box's trim band on both sides of the hit tolerance.
+    boolean_benchcad_bucket_rim_offset => custom "boolean/benchcad-bucket-rim-offset",
+        benchcad_bucket::rim_offset;
     /// Chained rim contacts with different cone seams and a common rigid pose.
     boolean_benchcad_bucket_frustum => custom "boolean/benchcad-bucket-frustum",
         benchcad_bucket::frustum;
@@ -701,8 +704,6 @@ corpus_tests! {
     /// A ball united with itself turned half a turn: one sphere under two
     /// frames, which the split leaves with a dangling face. A body mirrored
     /// through its centre is this case.
-    #[ignore = "a rim midpoint in the box trim band farther along the rim than the edge–edge tolerance places an exterior image, causing Fault::Split Hole"]
-    regression_benchcad_bucket_rim_offset => run "regression/benchcad-bucket-rim-offset";
     #[ignore = "kernel bug: the face arrangement is not a subdivision, a section edge of f0 ends at a node nothing else reaches: coincident spheres under frames a half turn apart are not one surface to the split (docs/BACKLOG.md, coincident quadrics under different frames)"]
     regression_coincident_spheres_rotated_frame => run "regression/coincident-spheres-rotated-frame";
     /// ring.

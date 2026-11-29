@@ -82,11 +82,11 @@ boundary test admits rim `e2` on box cap `f6`. Moving the box
 outward, lowering its cap, or putting it on the rim's seam side
 clears the refusal. Putting its underside on the rim plane also
 clears it and exercises the opposite-normal point contact instead.
-The coincident image pass now uses the exterior edge–edge hit to
-classify the midpoint, as described in ADR-0109. The promoted reduction
-passes the corpus stages for topology, measures, probes, provenance
-and STEP read-back. It also passes Full after native read-back and
-replays to the same dump and provenance.
+The coincident image pass uses the exterior edge–edge hit to classify
+its source block when the midpoint lies in the receiving trim band. The
+promoted reduction passes the corpus stages for topology, measures,
+probes, provenance and STEP read-back. It also passes Full after native
+read-back and replays to the same dump and provenance.
 [ADR-0109](../../../docs/adr/0109-an-exterior-trim-touch-places-no-image.md)
 
 The oracle record gives
@@ -98,6 +98,15 @@ shell has Euler characteristic 2. Keeping the two unchanged Arris
 shells gives 10 vertices and 14 edges with the same 8 faces and two
 genus-zero lumps.
 [Oracle record](../boolean/benchcad-bucket-rim-midpoint/expected.json)
+
+The [offset rim reduction](../boolean/benchcad-bucket-rim-offset/fixture.json)
+uses a radius of 20 and turns the cone seam so the midpoint stays in the
+trim band at displacements of `5e-8` and `1.5e-7` from the hit. The
+larger displacement reproduces the orphan hole under the original
+midpoint-to-hit test at an edge tolerance of `1e-7`. Both placements now
+match the oracle's two solids and pass Full after native read-back. The
+cut retains the cone's trims and common returns `Empty`.
+[ADR-0110](../../../docs/adr/0110-an-exterior-trim-touch-decides-its-block.md)
 
 ## Chained frustum cases
 

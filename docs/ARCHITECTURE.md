@@ -598,10 +598,11 @@ with a pcurve there when it lies inside that face by its polygons, and
 dropped when it lies outside. Common blocks use the curves' verdict,
 so fitted pcurves of the same curve can straddle the polygon band.
 For an image midpoint in the receiving polygon's boundary band, an
-exterior trim hit of that pair on the source edge within the hit's
-linear tolerance places the block outside. The hit already establishes
-that neither trim enters the other beside the point. The remaining
-boundary midpoints use winding in the written chart (ADR-0109).
+exterior trim hit places the block outside when its parameter on the
+source edge belongs to that block, including an equivalent period
+translate. Neither trim enters the other beside the hit, and the paves
+delimit each stretch between crossings. The remaining boundary
+midpoints use winding in the written chart (ADR-0109, ADR-0110).
 A block of a section curve that coincides with a piece of an operand
 edge uses that edge. The surfaces establish whether an edge runs along
 the curve. An edge of one face whose other face in its own operand lies on

@@ -1,13 +1,15 @@
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use arris::check::domain::FaceDomain;
 use arris::check::{Classification, Level, Report, check, classify_point, lumps};
+use arris::geom::region2::Side;
 use arris::io::{body as body_bytes, native};
 use arris::math::Point3;
 use arris::ops::{
-    Control, OpError, Stop,
+    BooleanReason, Control, OpError, Reason, Stop,
     boolean::{Interferences, interferences},
-    fuse,
+    common, cut, fuse,
 };
 use arris::topo::{
     Body, Edge, EntityId, IdMap, Model, Provenance, Shape, Vertex, provenance::audit,
@@ -89,6 +91,70 @@ pub(super) fn rim_midpoint(name: &str) {
     assert_eq!(report.euler().unwrap().genus, 0, "{report}");
     assert_eq!(lumps(&read, imported.body).unwrap().len(), 2);
     assert_eq!(imported.provenance, provenance);
+}
+
+pub(super) fn rim_offset(name: &str) {
+    super::run(name);
+    let dir = fixtures::corpus_root().join(name);
+    let fixture = fixtures::load(&dir).unwrap();
+    for variant in fixture.recipe.variant_names() {
+        let inputs = corpus::inputs(&dir, &variant).unwrap();
+        let (cone, lug) = inputs.operands().unwrap();
+        let mut model = inputs.model;
+        assert_lumps(&model, cone, 1);
+        assert_lumps(&model, lug, 1);
+
+        let paves = interferences(&model, cone, lug, &Control::NONE).unwrap();
+        let [touch] = paves.crossings.as_slice() else {
+            panic!("expected one exterior trim touch:\n{paves}");
+        };
+        let rim = model.edge(touch.a).unwrap();
+        let lug_edge = model.edge(touch.b).unwrap();
+        let (curve, range) = rim.curve().unwrap();
+        let midpoint = model.curve(curve).unwrap().point(range.midpoint());
+        let offset = (midpoint - touch.point).norm();
+        let linear = rim.tolerance().max(lug_edge.tolerance());
+        assert_eq!(
+            offset <= linear,
+            variant == "within-hit-tolerance",
+            "midpoint displacement {offset}, hit tolerance {linear}"
+        );
+        let cap = paves.pairs[touch.pair].b;
+        let face = model.face(cap).unwrap();
+        let domain = FaceDomain::of(&model, cap, face.tolerance()).unwrap();
+        let surface = model.surface(face.surface()).unwrap();
+        let uv = surface.project(midpoint).unwrap().uv;
+        assert_eq!(domain.side(uv).0, Side::Boundary);
+
+        let (fused, history) = fuse(&mut model, cone, lug, &Control::NONE).unwrap();
+        assert_contact(&model, &paves, &history);
+        audit(&model, &[cone, lug], fused, &history).unwrap();
+        let bytes = body_bytes::write(&model, fused, &history).unwrap();
+        let mut read = Model::default();
+        let imported = body_bytes::read(&mut read, &bytes, &Control::NONE).unwrap();
+        assert_lumps(&read, imported.body, 2);
+        assert_eq!(imported.provenance, history);
+
+        let (cut_body, history) = cut(&mut model, cone, lug, &Control::NONE).unwrap();
+        assert_lumps(&model, cut_body, 1);
+        audit(&model, &[cone, lug], cut_body, &history).unwrap();
+        let cone_ids = model.closure(cone).unwrap();
+        let cut_ids = model.closure(cut_body).unwrap();
+        assert_eq!(cut_ids.faces, cone_ids.faces);
+        assert_eq!(cut_ids.edges, cone_ids.edges);
+        assert_eq!(cut_ids.vertices, cone_ids.vertices);
+        let common = common(&mut model, cone, lug, &Control::NONE);
+        assert!(
+            matches!(
+                common,
+                Err(OpError::Degenerate {
+                    reason: Reason::Boolean(BooleanReason::Empty),
+                    ..
+                })
+            ),
+            "{common:?}"
+        );
+    }
 }
 
 /// Exercise both fuses with the first result read into a fresh model.

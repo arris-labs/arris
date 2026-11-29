@@ -8,9 +8,10 @@ into its version (ADR-0027).
 
 ## Unreleased
 
-- `fuse` preserves separate lumps when two coplanar caps touch at a
-  single point on their rims, including when the contact is at the
-  midpoint of an unsplit edge.
+- When two solids meet only at a point on the rims of coplanar caps,
+  `fuse` preserves separate lumps, `cut` preserves the target, and
+  `common` reports an empty result. This works when the contact is at
+  or near the midpoint of an unsplit rim.
 - Full validation and mass properties are faster on lofts with many NURBS
   faces, including when reading a native body. The BenchCAD gear lofts
   finish validation and measurement within the arris-gym worker's 30 s

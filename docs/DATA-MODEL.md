@@ -2011,9 +2011,10 @@ may carry different tolerances.
   reaches a crossing of each incident face at both ends of the wall
   (ADR-0103, architecture §Operations).
 - **Exterior trim touch on coincident faces.** In the receiving polygon's
-  boundary band, the midpoint of an image candidate is outside if it
-  is within the edge–edge hit's linear tolerance (the larger incident
-  edge tolerance), for the same face pair and source edge (ADR-0109).
+  boundary band, an exterior edge–edge hit supplies the outside verdict
+  when its parameter on the source edge is in the block's closed range,
+  including an equivalent period translate. The test uses the same face
+  pair and the recorded hit parameter (ADR-0109, ADR-0110).
 - **Tangent ruling of a one-tool cut.** A bounded plane–cylinder contact
   can divide both face arrangements when the tangency holds to coordinate
   rounding and the ruling's ends meet existing section vertices on the

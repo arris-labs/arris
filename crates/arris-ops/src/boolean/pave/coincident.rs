@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use arris_geom::region2::Side;
 use arris_geom::{Curve, Curve2, MeetKind, Surface, SurfaceIntersection};
-use arris_math::{Frame, Point3, RELATIVE_ROUNDING, Vec3, is_negligible, real};
+use arris_math::{Frame, Point3, RELATIVE_ROUNDING, Vec3, is_negligible, real, shift_into_range};
 use arris_topo::{EdgeId, FaceId};
 
 use super::{Block, Build, End, g_face_of, geometry, projected_origin_rounding};
@@ -176,7 +176,7 @@ impl<'m, 'c> Build<'m, 'c> {
     /// on `other` under pair `pi`: kept when the block lies inside that
     /// face, with its pcurve there and the edge's tolerance raised to
     /// the pcurve's residual. A midpoint in the polygon band uses
-    /// winding unless it is an exterior trim touch of this pair.
+    /// winding unless the block contains an exterior trim touch of this pair.
     pub(super) fn image(
         &self,
         pi: usize,
@@ -197,15 +197,16 @@ impl<'m, 'c> Build<'m, 'c> {
             Side::Outside => false,
             Side::Inside => true,
             Side::Boundary => {
-                for (hit, &linear) in self.crossings.iter().zip(&self.crossing_tolerance) {
+                for hit in &self.crossings {
                     if hit.pair != pi || !hit.tangent || (hit.a != e.id && hit.b != e.id) {
                         continue;
                     }
                     self.tick()?;
+                    let t = if hit.a == e.id { hit.ta } else { hit.tb };
                     // Neither trim enters the other beside this touch.
-                    // The block has no crossing in its interior, so the
-                    // boundary point cannot place it inside the face.
-                    if (hit.point - mid).norm() <= linear {
+                    // A crossing that could change sides would pave the
+                    // edge, so the touch decides this block's side.
+                    if shift_into_range(block.range, t, e.curve.period()).is_some() {
                         return Ok(None);
                     }
                 }
