@@ -61,14 +61,28 @@ the robustness or bound of an algorithm must be established here.
   if needed. Test Full, oracle measures and probes, provenance,
   deterministic output and budget and caller-poll interruption through
   public `cut` with byte-identical native state after each interruption.
-- [ ] Step 3 **[2]** — Exercise the chamfer and fillet followed by the
+- [x] Step 3 **[2]** — Exercise the chamfer and fillet followed by the
   three-tool `cut_many`, with sequential cuts as an independent
   geometry comparison. Test a cut on a native-read operand, equivalent
   cylinder seam placements and a common rigid pose. Add oracle-backed
   tolerance variants around the incidence if it depends on a gap or
   an ordering tie. Give any distinct cause its own fix step and
   exercise interruption through the entry point that reaches it.
-- [ ] Step 4 **[2]** — Run the kernel checks and pinned 39-row replay.
+- [ ] Step 4 **[3]** — Preserve the resolved front-plane section when a
+  nearby drill ruling lies in the plane's tolerance band. Use the
+  inboard and outboard [near-plane reductions](../../tests/fixtures/regression/benchcad-i-beam-fillet-seam-near-plane/fixture.json)
+  and the ten-tolerance controls to find the first incorrect substitution.
+  Retain ADR-0111's exact tangent case. Promote both near-plane variants
+  with Full, oracle topology, measures and probes and test rollback by
+  budget and caller poll through public `cut`.
+- [ ] Step 5 **[2]** — Preserve the incidence tolerance order when a
+  resulting edge meets a looser face. Use the
+  [unequal-tolerance reduction](../../tests/fixtures/regression/benchcad-i-beam-fillet-seam-unequal/fixture.json)
+  and the reverse ordering control. Trace the edge and face origins,
+  document the tolerance growth rule, and promote the reduction with
+  Full, oracle checks, provenance and public `cut` rollback by budget
+  and caller poll.
+- [ ] Step 6 **[2]** — Run the kernel checks and pinned 39-row replay.
   Retain both candidate I-beam bodies, verify Full after native
   read-back, and record topology, measures and replay identities.
   Replay the tangent-boss controls and record their outcomes.
@@ -155,3 +169,11 @@ the robustness or bound of an algorithm must be established here.
   certifies the section direction for perpendicular cylindrical
   supports. Coordinate rounding decides tangency and the larger
   incident face tolerance bounds the pave's distance along the ruling.
+- Settled in step 3. Both source dimensions build through `cut_many`
+  and sequential cuts. Changing the drill seam or applying a common
+  rigid pose preserves the Open CASCADE comparison. The tolerance
+  samples found two distinct failures: a drill seam near the front
+  plane displaces a resolved section before the arrangement walk, and
+  a stock with higher tolerance than the drill can emit an edge with
+  lower tolerance than an incident face. Steps 4 and 5 take those
+  reductions before the pinned replay.

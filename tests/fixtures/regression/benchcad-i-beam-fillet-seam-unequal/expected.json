@@ -1,0 +1,89 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "950efb0f8e030800dd6290e5c2476462a6bcc1229fb20aadecec151b716e6d36",
+  "results": {
+    "default": {
+      "area": 606.8386470858591,
+      "centroid": [
+        -8.012775224525537e-13,
+        -5.28531519325387,
+        5.006620674193941
+      ],
+      "counts": {
+        "edges": 24,
+        "faces": 10,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          14907.28649258188,
+          4.96530528597551e-09,
+          -3.1497594414494774e-09
+        ],
+        [
+          4.96530528597551e-09,
+          16033.772108580935,
+          -31.32544067523122
+        ],
+        [
+          -3.1497594414494774e-09,
+          -31.32544067523122,
+          15380.967720296245
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 24,
+        "faces": 10,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "bore",
+          "point": [
+            0.0,
+            -1.0,
+            5.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock behind bore",
+          "point": [
+            0.0,
+            -2.5,
+            5.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "wall",
+          "point": [
+            0.0,
+            -2.0,
+            5.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "retained flange beside bore",
+          "point": [
+            -3.0,
+            -0.5,
+            1.0
+          ]
+        }
+      ],
+      "volume": 935.8712449230076
+    }
+  }
+}

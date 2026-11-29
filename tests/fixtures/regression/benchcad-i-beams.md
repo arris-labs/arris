@@ -110,3 +110,40 @@ caller-poll interruption.
 cargo nextest run -p arris --test corpus \
   -E 'test(=boolean_benchcad_i_beam_fillet_seam)'
 ```
+
+## Three-tool cuts and tolerance variants
+
+The [three-bore recipe](../boolean/benchcad-i-beam-three-bores/fixture.json)
+rebuilds each beam from its I-section, extrudes it, chamfers the top
+perimeter and fillets the bottom perimeter. The three-tool cut leaves an
+inboard through bore and an end notch. The outboard drill misses the
+stock. Open CASCADE records 42 vertices, 67 edges, 27 faces and 29
+loops in one genus-one shell for each beam. The same counts, measures
+and probe classes hold after rotating the 008928 end drill's seam by
+180 degrees or tilting and translating all its operands together.
+Sequential public cuts and a batch cut on a native-read stock each
+match the corresponding oracle. The batch result also passes Full with
+zero unchecked rows after native read-back.
+
+The [clearance recipe](../boolean/benchcad-i-beam-fillet-seam-clearance/fixture.json)
+moves the reduced drill by `1e-4` inboard or outboard of the front
+plane. The incident face tolerance is `1e-5`. Both cuts match Open
+CASCADE, with eleven faces inboard and ten outboard. At half the
+incident tolerance the [near-plane recipe](benchcad-i-beam-fillet-seam-near-plane/fixture.json)
+exposes a different fault. The front plane and drill wall have two
+section lines. At a `5e-6` gap, both paves of the line `c3` merge
+with hits on the adjacent seam `e21`. Section line `c3` has no block,
+and the front face receives an image of the seam. At a `1e-4` gap the
+same line has a block and there is no image of the seam. The inboard
+walk fails on `f12` at the smaller gap. The outboard cut builds at
+that gap, but its volume differs from Open CASCADE by
+`3.23e-8` relative against the fixture's `1e-9` limit.
+
+With the exact tangent geometry, importing a drill whose face tolerance
+is twice the stock's passes Full and matches Open CASCADE. Importing the
+stock at twice the drill's face tolerance instead reaches the output
+checker with edge `e44` at `1e-7` incident to face `f24` at `2e-7`.
+The pave model gives drill seam block `e21#1` an image at `1e-7` on
+the stock's front face `f18`, whose tolerance is `2e-7`.
+The [unequal-tolerance reduction](benchcad-i-beam-fillet-seam-unequal/fixture.json)
+holds this ordering to the same oracle measurements and probes.

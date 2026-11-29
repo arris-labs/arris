@@ -1,0 +1,446 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "201c0424fb0fa1f00505ad91c6971a02323bd33a2e1a764f4f950df5e98c4c7b",
+  "results": {
+    "010860": {
+      "area": 1215417.94042845,
+      "centroid": [
+        1.9968291056140183e-14,
+        -830.620775579371,
+        91.55797300012917
+      ],
+      "counts": {
+        "edges": 67,
+        "faces": 27,
+        "loops": 29,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 42
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          988503942693.4141,
+          -9.887027540757151e-05,
+          -1.1386973388965609e-05
+        ],
+        [
+          -9.887027540757151e-05,
+          25649933030.04425,
+          -22317.861938476562
+        ],
+        [
+          -1.1386973388965609e-05,
+          -22317.861938476562,
+          966716440043.9155
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 67,
+        "faces": 27,
+        "loops": 29,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 42
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "through bore",
+          "point": [
+            0.0,
+            -414.935,
+            91.57
+          ]
+        },
+        {
+          "class": "out",
+          "label": "end notch",
+          "point": [
+            0.0,
+            -1.2875,
+            91.57
+          ]
+        },
+        {
+          "class": "on",
+          "label": "wall of through bore",
+          "point": [
+            2.575,
+            -414.935,
+            91.57
+          ]
+        },
+        {
+          "class": "on",
+          "label": "wall of end notch",
+          "point": [
+            0.0,
+            -2.575,
+            91.57
+          ]
+        },
+        {
+          "class": "in",
+          "label": "web between the bores",
+          "point": [
+            0.0,
+            -207.4675,
+            91.57
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock under the top chamfer",
+          "point": [
+            23.465,
+            -829.87,
+            178.90499999999997
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside drill",
+          "point": [
+            0.0,
+            414.935,
+            91.57
+          ]
+        }
+      ],
+      "volume": 4206101.175165287
+    },
+    "default": {
+      "area": 4830399.1116936095,
+      "centroid": [
+        -5.046808762553358e-13,
+        -1717.9665512441675,
+        177.62033007929045
+      ],
+      "counts": {
+        "edges": 67,
+        "faces": 27,
+        "loops": 29,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 42
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          25062928824526.938,
+          0.026825835169695864,
+          -0.002764006480369956
+        ],
+        [
+          0.026825835169695864,
+          580175480356.7435,
+          -493935.8623046875
+        ],
+        [
+          -0.002764006480369956,
+          -493935.8623046875,
+          24563865626348.344
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 67,
+        "faces": 27,
+        "loops": 29,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 42
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "through bore",
+          "point": [
+            0.0,
+            -858.648,
+            177.65
+          ]
+        },
+        {
+          "class": "out",
+          "label": "end notch",
+          "point": [
+            0.0,
+            -1.48,
+            177.65
+          ]
+        },
+        {
+          "class": "on",
+          "label": "wall of through bore",
+          "point": [
+            2.96,
+            -858.648,
+            177.65
+          ]
+        },
+        {
+          "class": "on",
+          "label": "wall of end notch",
+          "point": [
+            0.0,
+            -2.96,
+            177.65
+          ]
+        },
+        {
+          "class": "in",
+          "label": "web between the bores",
+          "point": [
+            0.0,
+            -429.324,
+            177.65
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock under the top chamfer",
+          "point": [
+            44.4125,
+            -1717.295,
+            348.96500000000003
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside drill",
+          "point": [
+            0.0,
+            858.648,
+            177.65
+          ]
+        }
+      ],
+      "volume": 24955937.67493176
+    },
+    "posed": {
+      "area": 4830399.1116936095,
+      "centroid": [
+        117.89458305894233,
+        -1724.9665512441684,
+        171.8539029076434
+      ],
+      "counts": {
+        "edges": 67,
+        "faces": 27,
+        "loops": 29,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 42
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          24882177455603.484,
+          -297257.998046875,
+          -239865168130.80908
+        ],
+        [
+          -297257.998046875,
+          580175480356.7443,
+          -394474.740234375
+        ],
+        [
+          -239865168130.80908,
+          -394474.740234375,
+          24744616995271.86
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 67,
+        "faces": 27,
+        "loops": 29,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 42
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "through bore",
+          "point": [
+            117.91243886296138,
+            -865.648,
+            171.87759835990158
+          ]
+        },
+        {
+          "class": "out",
+          "label": "end notch",
+          "point": [
+            117.91243886296138,
+            -8.48,
+            171.87759835990158
+          ]
+        },
+        {
+          "class": "on",
+          "label": "wall of through bore",
+          "point": [
+            120.27639997270137,
+            -865.648,
+            170.09622589137152
+          ]
+        },
+        {
+          "class": "on",
+          "label": "wall of end notch",
+          "point": [
+            117.91243886296138,
+            -9.96,
+            171.87759835990158
+          ]
+        },
+        {
+          "class": "in",
+          "label": "web between the bores",
+          "point": [
+            117.91243886296138,
+            -436.324,
+            171.87759835990158
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock under the top chamfer",
+          "point": [
+            256.48177914422996,
+            -1724.295,
+            281.9677310479132
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside drill",
+          "point": [
+            117.91243886296138,
+            851.648,
+            171.87759835990158
+          ]
+        }
+      ],
+      "volume": 24955937.674931798
+    },
+    "seam-away": {
+      "area": 4830399.111693786,
+      "centroid": [
+        -6.046995222699153e-13,
+        -1717.9665512413465,
+        177.62033007956157
+      ],
+      "counts": {
+        "edges": 67,
+        "faces": 27,
+        "loops": 29,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 42
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          25062928824628.17,
+          0.030045843620911918,
+          -0.002417693566553016
+        ],
+        [
+          0.030045843620911918,
+          580175480357.6945,
+          -493945.6142578125
+        ],
+        [
+          -0.002417693566553016,
+          -493945.6142578125,
+          24563865626448.594
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 67,
+        "faces": 27,
+        "loops": 29,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 42
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "through bore",
+          "point": [
+            0.0,
+            -858.648,
+            177.65
+          ]
+        },
+        {
+          "class": "out",
+          "label": "end notch",
+          "point": [
+            0.0,
+            -1.48,
+            177.65
+          ]
+        },
+        {
+          "class": "on",
+          "label": "wall of through bore",
+          "point": [
+            2.96,
+            -858.648,
+            177.65
+          ]
+        },
+        {
+          "class": "on",
+          "label": "wall of end notch",
+          "point": [
+            0.0,
+            -2.96,
+            177.65
+          ]
+        },
+        {
+          "class": "in",
+          "label": "web between the bores",
+          "point": [
+            0.0,
+            -429.324,
+            177.65
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock under the top chamfer",
+          "point": [
+            44.4125,
+            -1717.295,
+            348.96500000000003
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside drill",
+          "point": [
+            0.0,
+            858.648,
+            177.65
+          ]
+        }
+      ],
+      "volume": 24955937.67498302
+    }
+  }
+}

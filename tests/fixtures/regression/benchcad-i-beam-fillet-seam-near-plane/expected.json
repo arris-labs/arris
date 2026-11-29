@@ -1,0 +1,154 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "5735c7154613f7843d25dd8456c2e4eb3bc1208354600a30b54dca329de1bf36",
+  "results": {
+    "default": {
+      "area": 606.8387068543277,
+      "centroid": [
+        -2.431590582449086e-13,
+        -5.285315985777894,
+        5.006620674328239
+      ],
+      "counts": {
+        "edges": 27,
+        "faces": 11,
+        "loops": 11,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 18
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          14907.28203827887,
+          2.7176949762726723e-09,
+          -1.4299462260446952e-09
+        ],
+        [
+          2.7176949762726723e-09,
+          16033.770182024877,
+          -31.325439727977937
+        ],
+        [
+          -1.4299462260446952e-09,
+          -31.325439727977937,
+          15380.964661088448
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 27,
+        "faces": 11,
+        "loops": 11,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 18
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "bore",
+          "point": [
+            0.0,
+            -1.0,
+            5.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock behind bore",
+          "point": [
+            0.0,
+            -2.5,
+            5.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "retained flange beside bore",
+          "point": [
+            -3.0,
+            -0.5,
+            1.0
+          ]
+        }
+      ],
+      "volume": 935.8710451686501
+    },
+    "outboard": {
+      "area": 606.8385873176281,
+      "centroid": [
+        -8.012545744922562e-13,
+        -5.285314400729772,
+        5.006620674059266
+      ],
+      "counts": {
+        "edges": 24,
+        "faces": 10,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          14907.290946888279,
+          4.9653305842484236e-09,
+          -3.149439555989237e-09
+        ],
+        [
+          4.9653305842484236e-09,
+          16033.774035139384,
+          -31.325441623208462
+        ],
+        [
+          -3.149439555989237e-09,
+          -31.325441623208462,
+          15380.970779505562
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 24,
+        "faces": 10,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "bore",
+          "point": [
+            0.0,
+            -1.0,
+            5.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock behind bore",
+          "point": [
+            0.0,
+            -2.5,
+            5.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "retained flange beside bore",
+          "point": [
+            -3.0,
+            -0.5,
+            1.0
+          ]
+        }
+      ],
+      "volume": 935.8714446773732
+    }
+  }
+}

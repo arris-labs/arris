@@ -1,0 +1,35 @@
+{
+  "description": "Both BenchCAD I-beam extrusions with chamfered tops, filleted bottoms and a batch of three drills. The drills make a through bore and an end notch, and the last misses the stock. The 008928 geometry also runs with the end drill's seam moved and the whole arrangement in a common rigid pose.",
+  "params": {"w": 88.825, "f": 12.67, "b": 4.205, "h": 355.3, "length": 3434.59, "chamfer": 1.89, "fillet": 2.37, "pitch": 858.648, "r": 2.96, "depth": 3457.4855141562057, "seam": 0, "tilt": 0, "tx": 0, "ty": 0, "tz": 0},
+  "variants": {
+    "010860": {"w": 46.93, "f": 8.47, "b": 2.86, "h": 183.14, "length": 1659.74, "chamfer": 1.26, "fillet": 1.72, "pitch": 414.935, "r": 2.575, "depth": 1672.449349546945},
+    "seam-away": {"seam": 180},
+    "posed": {"tilt": 37, "tx": 11, "ty": -7, "tz": 30}
+  },
+  "steps": [
+    {"name": "section","op": "profile","plane": {"origin": [0,0,0],"x": [1,0,0],"y": [0,0,1]},"outer": {"start": ["-w",0],"segments": [{"line_to": ["w",0]},{"line_to": ["w","f"]},{"line_to": ["b","f"]},{"line_to": ["b","h-f"]},{"line_to": ["w","h-f"]},{"line_to": ["w","h"]},{"line_to": ["-w","h"]},{"line_to": ["-w","h-f"]},{"line_to": ["-b","h-f"]},{"line_to": ["-b","f"]},{"line_to": ["-w","f"]},{"line_to": ["-w",0]}]}},
+    {"name": "prism","op": "extrude","profile": "section","direction": [0,-1,0],"length": "length"},
+    {"name": "chamfered","op": "chamfer","of": "prism","edges": [[0,0,"h"],[0,"-length","h"],["-w","-length/2","h"],["w","-length/2","h"]],"distance": "chamfer"},
+    {"name": "rounded","op": "fillet","of": "chamfered","edges": [[0,0,0],[0,"-length",0],["-w","-length/2",0],["w","-length/2",0]],"radius": "fillet"},
+    {"name": "stock","op": "transform","of": "rounded","translate": ["tx","ty","tz"],"rotate": {"axis": [0,1,0],"origin": [0,0,0],"angle_deg": "tilt"}},
+    {"name": "inner_drill","op": "cylinder","base": [0,"-pitch","h"],"axis": [0,0,-1],"radius": "r","height": "depth"},
+    {"name": "inner","op": "transform","of": "inner_drill","translate": ["tx","ty","tz"],"rotate": {"axis": [0,1,0],"origin": [0,0,0],"angle_deg": "tilt"}},
+    {"name": "end_drill","op": "cylinder","base": [0,0,"h"],"axis": [0,0,-1],"radius": "r","height": "depth"},
+    {"name": "rotated_drill","op": "transform","of": "end_drill","rotate": {"axis": [0,0,1],"origin": [0,0,"h"],"angle_deg": "seam"}},
+    {"name": "end","op": "transform","of": "rotated_drill","translate": ["tx","ty","tz"],"rotate": {"axis": [0,1,0],"origin": [0,0,0],"angle_deg": "tilt"}},
+    {"name": "outside_drill","op": "cylinder","base": [0,"pitch","h"],"axis": [0,0,-1],"radius": "r","height": "depth"},
+    {"name": "outside","op": "transform","of": "outside_drill","translate": ["tx","ty","tz"],"rotate": {"axis": [0,1,0],"origin": [0,0,0],"angle_deg": "tilt"}},
+    {"name": "result","op": "cut","target": "stock","tools": ["inner","end","outside"]}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "through bore","point": ["(0)*cos(radians(tilt)) + (h/2)*sin(radians(tilt)) + tx","(-pitch) + ty","-(0)*sin(radians(tilt)) + (h/2)*cos(radians(tilt)) + tz"],"expect": "out"},
+    {"label": "end notch","point": ["(0)*cos(radians(tilt)) + (h/2)*sin(radians(tilt)) + tx","(-r/2) + ty","-(0)*sin(radians(tilt)) + (h/2)*cos(radians(tilt)) + tz"],"expect": "out"},
+    {"label": "wall of through bore","point": ["(r)*cos(radians(tilt)) + (h/2)*sin(radians(tilt)) + tx","(-pitch) + ty","-(r)*sin(radians(tilt)) + (h/2)*cos(radians(tilt)) + tz"],"expect": "on"},
+    {"label": "wall of end notch","point": ["(0)*cos(radians(tilt)) + (h/2)*sin(radians(tilt)) + tx","(-r) + ty","-(0)*sin(radians(tilt)) + (h/2)*cos(radians(tilt)) + tz"],"expect": "on"},
+    {"label": "web between the bores","point": ["(0)*cos(radians(tilt)) + (h/2)*sin(radians(tilt)) + tx","(-pitch/2) + ty","-(0)*sin(radians(tilt)) + (h/2)*cos(radians(tilt)) + tz"],"expect": "in"},
+    {"label": "stock under the top chamfer","point": ["(w/2)*cos(radians(tilt)) + (h-f/2)*sin(radians(tilt)) + tx","(-length/2) + ty","-(w/2)*sin(radians(tilt)) + (h-f/2)*cos(radians(tilt)) + tz"],"expect": "in"},
+    {"label": "outside drill","point": ["(0)*cos(radians(tilt)) + (h/2)*sin(radians(tilt)) + tx","(pitch) + ty","-(0)*sin(radians(tilt)) + (h/2)*cos(radians(tilt)) + tz"],"expect": "out"}
+  ],
+  "analytic": {"genus": 1}
+}

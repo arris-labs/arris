@@ -1,11 +1,11 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use arris::check::{Level, check};
+use arris::check::{Level, check, lumps};
 use arris::geom::SurfaceKind;
-use arris::io::native;
-use arris::ops::{Control, OpError, Stop, boolean::interferences, cut};
-use arris::topo::{Body, Edge, Model, Orientation, Shape, provenance::audit};
-use arris_debug::{corpus, dump_text, fixtures};
+use arris::io::{body as body_bytes, native, step};
+use arris::ops::{Control, OpError, Stop, boolean::interferences, cut, cut_many};
+use arris::topo::{Body, Edge, Face, Model, Orientation, Provenance, Shape, provenance::audit};
+use arris_debug::{corpus, dump_text, fixtures, oracle};
 
 pub(super) fn fillet_seam(name: &str) {
     super::run(name);
@@ -72,6 +72,38 @@ pub(super) fn fillet_seam(name: &str) {
     );
 }
 
+pub(super) fn unequal_tolerances(name: &str, looser_stock: bool) {
+    let dir = fixtures::corpus_root().join(name);
+    let mut inputs = corpus::inputs(&dir, "default").unwrap();
+    let (stock, drill) = inputs.operands().unwrap();
+    let mut recipe = fixtures::load(&dir).unwrap().recipe;
+    recipe.precision.default_tolerance *= 2.0;
+    let loose = corpus::inputs_for_step(name, &recipe, &recipe.result).unwrap();
+    let (loose_stock, loose_drill) = loose.operands().unwrap();
+    let model = &mut inputs.model;
+    let (stock, drill, tag) = if looser_stock {
+        let (stock, _) = model.import(&loose.model, loose_stock).unwrap();
+        (stock, drill, "loose-stock")
+    } else {
+        let (drill, _) = model.import(&loose.model, loose_drill).unwrap();
+        (stock, drill, "loose-drill")
+    };
+    let fillet = Face::try_from(cylinder_face(model, stock)).unwrap();
+    let wall = Face::try_from(cylinder_face(model, drill)).unwrap();
+    let stock_tolerance = model.face(fillet.id).unwrap().tolerance();
+    let drill_tolerance = model.face(wall.id).unwrap().tolerance();
+    if looser_stock {
+        assert!(stock_tolerance > drill_tolerance);
+    } else {
+        assert!(drill_tolerance > stock_tolerance);
+    }
+    assert_full(model, stock);
+    assert_full(model, drill);
+    let (result, history) = cut(model, stock, drill, &Control::NONE).unwrap();
+    audit(model, &[stock, drill], result, &history).unwrap();
+    assert_oracle_result(name, "default", tag, model, result);
+}
+
 fn cylinder_face(model: &Model, body: Body) -> Shape {
     let faces: Vec<_> = model
         .faces(body)
@@ -86,4 +118,60 @@ fn cylinder_face(model: &Model, body: Body) -> Shape {
         panic!("expected one cylinder face on {body}");
     };
     Shape::new(face.id, Orientation::Forward)
+}
+
+pub(super) fn three_bores(name: &str) {
+    super::run(name);
+    let dir = fixtures::corpus_root().join(name);
+    for variant in ["default", "010860"] {
+        let inputs = corpus::inputs(&dir, variant).unwrap();
+        let (stock, tools) = inputs.cut_operands().unwrap();
+        let [_, _, _] = tools.as_slice() else {
+            panic!("expected the through, end and outside drills");
+        };
+        let mut model = inputs.model;
+        let mut sequential = stock;
+        for &tool in &tools {
+            let (next, history) = cut(&mut model, sequential, tool, &Control::NONE).unwrap();
+            audit(&model, &[sequential, tool], next, &history).unwrap();
+            assert_full(&model, next);
+            sequential = next;
+        }
+        assert_oracle_result(name, variant, "sequential", &model, sequential);
+
+        let bytes = body_bytes::write(&model, stock, &Provenance::default()).unwrap();
+        let read_stock = body_bytes::read(&mut model, &bytes, &Control::NONE)
+            .unwrap()
+            .body;
+        assert_full(&model, read_stock);
+        let (result, history) = cut_many(&mut model, read_stock, &tools, &Control::NONE).unwrap();
+        let operands: Vec<_> = core::iter::once(read_stock)
+            .chain(tools.iter().copied())
+            .collect();
+        audit(&model, &operands, result, &history).unwrap();
+        let result_bytes = body_bytes::write(&model, result, &history).unwrap();
+        let mut read_model = Model::new(model.precision()).unwrap();
+        let read_result = body_bytes::read(&mut read_model, &result_bytes, &Control::NONE)
+            .unwrap()
+            .body;
+        assert_oracle_result(name, variant, "native-read", &read_model, read_result);
+    }
+}
+
+fn assert_full(model: &Model, body: Body) {
+    let report = check(model, body, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+}
+
+fn assert_oracle_result(name: &str, variant: &str, path: &str, model: &Model, body: Body) {
+    assert_full(model, body);
+    assert_eq!(lumps(model, body).unwrap().len(), 1);
+    let text = step::write(model, &[body]).unwrap();
+    oracle::compare(
+        name,
+        &text,
+        Some(variant),
+        &format!("{}-{variant}-{path}", name.replace('/', "-")),
+    )
+    .unwrap();
 }
