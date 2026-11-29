@@ -2010,6 +2010,10 @@ may carry different tolerances.
   when its block lies in all three planes to coordinate rounding and
   reaches a crossing of each incident face at both ends of the wall
   (ADR-0103, architecture §Operations).
+- **Exterior trim touch on coincident faces.** In the receiving polygon's
+  boundary band, the midpoint of an image candidate is outside if it
+  is within the edge–edge hit's linear tolerance (the larger incident
+  edge tolerance), for the same face pair and source edge (ADR-0109).
 - **Tangent ruling of a one-tool cut.** A bounded plane–cylinder contact
   can divide both face arrangements when the tangency holds to coordinate
   rounding and the ruling's ends meet existing section vertices on the
@@ -2254,6 +2258,8 @@ is the hole's rim. At a tangent cylinder rim, the retained section
 edges come from both walls and the two rim pieces are `Modified` from
 the source rim edge (ADR-0104). An omitted same-side image leaves the
 origin of each surviving piece on its operand edge (ADR-0095 and ADR-0102).
+An exterior trim touch that places no image keeps the original edge and
+its incident faces wherever no other intersection splits them (ADR-0109).
 A wall-spanning corner that separates cut lumps gives each lump a copy of
 the tool edge and its ends, with provenance from that tool edge
 (ADR-0103). On a bounded tangent ruling that separates cut lumps, the two

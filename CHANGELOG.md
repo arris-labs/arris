@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `fuse` preserves separate lumps when two coplanar caps touch at a
+  single point on their rims, including when the contact is at the
+  midpoint of an unsplit edge.
 - Full validation and mass properties are faster on lofts with many NURBS
   faces, including when reading a native body. The BenchCAD gear lofts
   finish validation and measurement within the arris-gym worker's 30 s

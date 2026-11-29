@@ -61,7 +61,7 @@ the robustness or bound of an algorithm must be established here.
   to capture Full operands, the trim and arrangement, and valid oracle
   shells. Commit the smallest ignored fuse fixture for each distinct
   cause with its own oracle and the source stem, hash and operation span.
-- [ ] Step 2 **[3]** — Fix and promote the first reduction at the stage
+- [x] Step 2 **[3]** — Fix and promote the first reduction at the stage
   identified in step 1. Add the rule's ADR if needed. Assert Full,
   oracle measures and probes, provenance and deterministic dumps.
   Through public `fuse`, stop in the affected pass by budget and by caller
@@ -146,6 +146,7 @@ the robustness or bound of an algorithm must be established here.
   cap's winding verdict there admits the whole rim even though the
   rest is outside. The same cone-and-box reduction covers each failure
   group. Step 3 tests the frustum and chained unions around that cause.
+  [ADR-0109](../adr/0109-an-exterior-trim-touch-places-no-image.md)
 - **Settled.** The oracle has separate manifold shells with a single
   exterior point contact per box. These are touching lumps under
   ADR-0088 and ADR-0090.

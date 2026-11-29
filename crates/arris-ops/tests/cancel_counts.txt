@@ -18,6 +18,7 @@ boolean/ball-polar-drill-cut: 40276
 boolean/ball-pole-drill-cut: 9748
 boolean/ball-pole-slice-cut: 4207
 boolean/ball-tilted-cylinder-common: 18536
+boolean/benchcad-bucket-rim-midpoint: 197
 boolean/benchcad-shaft-collar-bored-rim: 344854
 boolean/benchcad-shaft-collar-one-rim: 255648
 boolean/benchcad-shaft-collar-repeated-drill: 201553
@@ -107,7 +108,7 @@ boolean/fuse-bar-end-bosses-tangent: 113
 boolean/fuse-box-cylinder-tangent-side: 35
 boolean/fuse-cylinder-tangent-inside: 26
 boolean/fuse-cylinder-tangent-inside-near-seam: 613
-boolean/fuse-cylinders-tangent-equal-height: 32
+boolean/fuse-cylinders-tangent-equal-height: 34
 boolean/fuse-end-disc-tangent-to-wall: 3512
 boolean/fuse-frustum-box-rim-point: 189
 boolean/fuse-frustum-box-rim-point-far-side: 187

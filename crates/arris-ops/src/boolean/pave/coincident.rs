@@ -174,10 +174,9 @@ impl<'m, 'c> Build<'m, 'c> {
 
     /// `block` of `e`, an edge of face `f` of operand `side`, as an image
     /// on `other` under pair `pi`: kept when the block lies inside that
-    /// face by its polygons — within the band of a loop without being on
-    /// any edge of it, the winding number decides — with its pcurve there
-    /// and the edge's tolerance raised to the pcurve's residual; `None`
-    /// when it lies outside.
+    /// face, with its pcurve there and the edge's tolerance raised to
+    /// the pcurve's residual. A midpoint in the polygon band uses
+    /// winding unless it is an exterior trim touch of this pair.
     pub(super) fn image(
         &self,
         pi: usize,
@@ -197,7 +196,21 @@ impl<'m, 'c> Build<'m, 'c> {
         let inside = match s {
             Side::Outside => false,
             Side::Inside => true,
-            Side::Boundary => other.domain.winds_around(projection.uv),
+            Side::Boundary => {
+                for (hit, &linear) in self.crossings.iter().zip(&self.crossing_tolerance) {
+                    if hit.pair != pi || !hit.tangent || (hit.a != e.id && hit.b != e.id) {
+                        continue;
+                    }
+                    self.tick()?;
+                    // Neither trim enters the other beside this touch.
+                    // The block has no crossing in its interior, so the
+                    // boundary point cannot place it inside the face.
+                    if (hit.point - mid).norm() <= linear {
+                        return Ok(None);
+                    }
+                }
+                other.domain.winds_around(projection.uv)
+            }
         };
         if !inside {
             return Ok(None);

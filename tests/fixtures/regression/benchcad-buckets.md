@@ -82,11 +82,14 @@ boundary test admits rim `e2` on box cap `f6`. Moving the box
 outward, lowering its cap, or putting it on the rim's seam side
 clears the refusal. Putting its underside on the rim plane also
 clears it and exercises the opposite-normal point contact instead.
-With the invalid image suppressed in a diagnostic run, the reduction
+The coincident image pass now uses the exterior edge–edge hit to
+classify the midpoint, as described in ADR-0109. The promoted reduction
 passes the corpus stages for topology, measures, probes, provenance
-and STEP read-back.
+and STEP read-back. It also passes Full after native read-back and
+replays to the same dump and provenance.
+[ADR-0109](../../../docs/adr/0109-an-exterior-trim-touch-places-no-image.md)
 
-The [oracle record](benchcad-bucket-rim-midpoint/expected.json) gives
+The oracle record gives
 volume `4.094395102393195`, area `20.16640738463052` and four probe
 classes. Its valid two-shell result shares the contact vertex in
 memory, giving 11 vertices and 16 edges. STEP writes one copy per
@@ -94,3 +97,4 @@ solid, giving 12 vertices and 16 edges. In either representation each
 shell has Euler characteristic 2. Keeping the two unchanged Arris
 shells gives 10 vertices and 14 edges with the same 8 faces and two
 genus-zero lumps.
+[Oracle record](../boolean/benchcad-bucket-rim-midpoint/expected.json)
