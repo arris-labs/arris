@@ -1,0 +1,69 @@
+{
+  "description": "Open CASCADE's analytic STEP of the two-rim shaft collar cut. Open CASCADE imports the file as one solid with genus 1. Arris refuses it because an imported edge has two uses in the same direction.",
+  "steps": [
+    {
+      "name": "part",
+      "op": "step",
+      "file": "operand.step",
+      "sha256": "defd8f5563efe89446fa9763bcb33bdcf756a4c27a0e1e43a5df8690f525bd19",
+      "id": 15
+    }
+  ],
+  "result": "part",
+  "probes": [
+    {
+      "label": "positive channel below the cap",
+      "point": [
+        6.3975,
+        0,
+        12.345
+      ],
+      "expect": "out"
+    },
+    {
+      "label": "negative channel below the cap",
+      "point": [
+        6.3975,
+        0,
+        -12.345
+      ],
+      "expect": "out"
+    },
+    {
+      "label": "stock below the channel",
+      "point": [
+        5.362500000000001,
+        0,
+        12.345
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "stock beside the channel",
+      "point": [
+        6.3975,
+        1.5524999999999998,
+        12.345
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "cap beside the seam ruling",
+      "point": [
+        6.915,
+        1.5524999999999998,
+        12.345
+      ],
+      "expect": "on"
+    },
+    {
+      "label": "axial bore",
+      "point": [
+        0,
+        0,
+        0
+      ],
+      "expect": "out"
+    }
+  ]
+}

@@ -55,7 +55,7 @@ the robustness or bound of an algorithm must be established here.
   ignored reductions with fresh Open CASCADE records for those recipes.
   Record stem, source span, hashes, section/loop evidence and topology.
   [Paired traces and oracle records](../../tests/fixtures/regression/benchcad-shaft-collars.md)
-- [ ] Step 2 **[3]** — Correct the two-rim reduction at the stage that
+- [x] Step 2 **[3]** — Correct the two-rim reduction at the stage that
   first loses the subdivision. If the evidence calls for a new rule,
   land its ADR with the fix. Promote the reduction with Full, oracle,
   provenance and deterministic dump assertions. Through public `cut`,
@@ -147,3 +147,7 @@ the robustness or bound of an algorithm must be established here.
 - *Settled in step 1.* Both reduced oracle results satisfy the manifold
   solid contract. Each is one valid solid with opposite edge uses and one
   circular fan per vertex.
+- *Settled in step 2.* [ADR-0107](../adr/0107-torus-support-orders-a-section-at-a-cylinder-ruling.md)
+  certifies the bend into the cylinder trim at the ruling. The two-rim
+  reduction and its native read-back build. An ignored import regression
+  holds the reader fault on Open CASCADE's STEP of the cut.

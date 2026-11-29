@@ -12,6 +12,8 @@ into its version (ADR-0027).
   faces, including when reading a native body. The BenchCAD gear lofts
   finish validation and measurement within the arris-gym worker's 30 s
   deadline.
+- A transverse cylindrical cut can open channels across the filleted
+  end of a shaft collar when the drill seam lies in the plane of the cap.
 
 ## 0.12.1 — 2026-11-28
 

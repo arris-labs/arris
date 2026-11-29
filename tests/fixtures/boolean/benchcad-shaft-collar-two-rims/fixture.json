@@ -10,6 +10,7 @@
     {"op": "cut", "name": "result", "target": "round_bottom", "tool": "drill"}
   ],
   "result": "result",
+  "analytic": {"occt_step_unread": "Arris refuses the analytic STEP written by Open CASCADE: an imported edge has two uses in the same direction. The file reads in Open CASCADE. regression/benchcad-shaft-collar-two-rims-occt-step holds the desired Arris read."},
   "probes": [
     {"label": "positive channel below the cap", "point": [6.3975, 0, 12.345], "expect": "out"},
     {"label": "negative channel below the cap", "point": [6.3975, 0, -12.345], "expect": "out"},

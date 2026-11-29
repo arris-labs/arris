@@ -117,3 +117,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0104](0104-cylinder-supports-order-a-fitted-rim-crossing.md) | Cylinder supports order a fitted rim crossing (amends ADR-0004) | accepted |
 | [0105](0105-s5-reuses-bounds-of-spline-trim-cells.md) | S5 reuses bounds of spline trim cells and quadrature skips boundary pieces whose Green integral is zero | accepted |
 | [0106](0106-extend-continuous-flow-through-c14.md) | Extend continuous flow through C14 (extends ADR-0094) | accepted |
+| [0107](0107-torus-support-orders-a-section-at-a-cylinder-ruling.md) | A torus support orders a section at a cylinder ruling (amends ADR-0004) | accepted |

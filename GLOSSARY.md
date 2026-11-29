@@ -162,6 +162,11 @@ when its ends meet existing section vertices at the target wall's boundary
 **Section edge**:
 An edge a boolean makes where two faces cross.
 
+**Extremal circle of a torus**:
+The circle at either extreme along the torus axis, of major radius
+and at a signed distance equal in magnitude to the minor radius
+from the torus centre (ADR-0107).
+
 **Marched section**:
 The section of two NURBS surfaces, walked in both surfaces' (u, v) at once
 between certified seeds; its edges and both pcurves are fitted from the

@@ -808,6 +808,12 @@ from inside the wall. When the other cylindrical support is tangent
 to the rim plane to rounding and the pave lies on its ruling within
 the face tolerances, the supports give the crossing's tangent and
 signed curvature for the walk (ADR-0104).
+At an interior pave of a cylinder ruling, one fitted section can meet
+the two pieces of the same straight boundary edge. When that ruling
+lies in the plane of a torus's extremal circle and the pave is at a
+resolved crossing of the circle, the supports give a tangent along
+the ruling and a signed curvature into the trim (ADR-0107). Both views
+of the section ray use this direction in the clockwise walk.
 A face with one positively wound loop and no sections, images, or
 touched edges uses its stored coedge order and finds a sample in that
 loop's interior. This preserves a fitted cusp in an operand when the

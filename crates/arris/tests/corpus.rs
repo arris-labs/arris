@@ -7,6 +7,8 @@
 use arris_debug::corpus::{self, CorpusError};
 use arris_debug::fixtures;
 
+#[path = "corpus/benchcad_shaft_collar.rs"]
+mod benchcad_shaft_collar;
 #[path = "corpus/cad_recode_dangling_section_union.rs"]
 mod cad_recode_dangling_section_union;
 #[path = "corpus/cad_recode_edge_vertex_contact.rs"]
@@ -353,6 +355,9 @@ corpus_tests! {
     boolean_edge_touching_covered_join => run "boolean/edge-touching-covered-join";
     /// A bridge leaving part of the edge exposed would make one lump touch itself.
     boolean_edge_touching_exposed_join => run "boolean/edge-touching-exposed-join";
+    /// The drill seam meets the rim section tangentially on a collar rounded at both ends.
+    boolean_benchcad_shaft_collar_two_rims => custom "boolean/benchcad-shaft-collar-two-rims",
+        benchcad_shaft_collar::two_rims;
     /// One ordinary cap and one vertex fan at the tangent rim of a cylinder crossing.
     boolean_cad_recode_dangling_section_union_614 => custom "boolean/cad-recode-dangling-section-union-614",
         cad_recode_dangling_section_union::tangent_rim;
@@ -2281,9 +2286,9 @@ corpus_tests! {
     /// both operands undergo the same rotation and large translation.
     #[ignore = "a cycle of f10's arrangement does not turn once"]
     regression_tangent_through_bore_far_pose => run "regression/tangent-through-bore-far-pose";
-    /// A transverse drill meets the filleted end of a collar rounded at both ends.
-    #[ignore = "SplitFault::Turn on the drill seam at the inner torus section"]
-    regression_benchcad_shaft_collar_two_rims => run "regression/benchcad-shaft-collar-two-rims";
+    /// Open CASCADE's own STEP of the two-rim collar cut, read as a part.
+    #[ignore = "STEP reader: solid #15 has two uses of e2 in the same direction"]
+    regression_benchcad_shaft_collar_two_rims_occt_step => run "regression/benchcad-shaft-collar-two-rims-occt-step";
     /// A transverse drill reaches both the fillets and the cylindrical walls of a one-end-rounded collar.
     #[ignore = "SplitFault::Turn on the drill seam at the inner torus section"]
     regression_benchcad_shaft_collar_one_rim => run "regression/benchcad-shaft-collar-one-rim";

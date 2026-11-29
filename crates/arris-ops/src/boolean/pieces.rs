@@ -27,7 +27,9 @@
 //! where the surface is singular, or the edge has no analytic 3D curve —
 //! a NURBS one is fitted as its pcurve is — is the pcurve's own tangent
 //! read. At a fitted crossing's tangent rim pave, the cylindrical
-//! supports supply its tangent and curvature (ADR-0104).
+//! supports supply its tangent and curvature (ADR-0104). A torus and
+//! cylinder likewise supply the order where a section ends on a
+//! tangent ruling in the cylinder's written chart (ADR-0107).
 
 use arris_math::real;
 use core::f64::consts::{PI, TAU};
@@ -673,6 +675,130 @@ impl<'m> Arrangement<'m> {
         Ok(())
     }
 
+    /// The section's second derivative of u with respect to v at a
+    /// cylinder ruling in a plane tangent to the torus along a circle.
+    /// Both supports certify the contact to coordinate rounding. The
+    /// written pave must also be near one of the two circle intersections
+    /// at the incident faces' positional tolerance.
+    fn torus_ruling_bend(&self, uv: Point2, other: FaceId) -> Result<Option<f64>, OpError> {
+        let other = self.m.face(other)?;
+        let (
+            Surface::Cylinder { frame, radius },
+            Surface::Torus {
+                frame: torus,
+                major_radius,
+                minor_radius,
+            },
+        ) = (self.surface, self.m.surface(other.surface())?)
+        else {
+            return Ok(None);
+        };
+        let axis = frame.z().into_inner();
+        let normal = torus.z().into_inner();
+        let (sin, cos) = real::sin_cos(uv.x);
+        let radial = frame.x().into_inner() * cos + frame.y().into_inner() * sin;
+        if !is_negligible(normal.dot(&axis), 1.0) || !is_negligible(normal.dot(&radial), 1.0) {
+            return Ok(None);
+        }
+
+        let offset = frame.origin() - torus.origin();
+        let rounding = |direction: Vec3, length: f64| {
+            RELATIVE_ROUNDING * (direction.abs().dot(&offset.abs()) + length)
+                + projected_origin_rounding(direction, frame.origin(), torus.origin())
+        };
+        let height = normal.dot(&offset) + uv.y * normal.dot(&axis) + radius * normal.dot(&radial);
+        let height_rounding = rounding(
+            normal,
+            uv.y.abs() * normal.abs().dot(&axis.abs())
+                + radius * normal.abs().dot(&radial.abs())
+                + minor_radius,
+        );
+        if !height_rounding.is_finite() || (height.abs() - minor_radius).abs() > height_rounding {
+            return Ok(None);
+        }
+        let lateral = (radial.dot(&offset) + radius).abs();
+        let reach = major_radius - lateral;
+        let reach_rounding = rounding(radial, radius + major_radius);
+        if !reach_rounding.is_finite() || reach <= reach_rounding {
+            return Ok(None);
+        }
+        let half_chord = (reach * (major_radius + lateral)).sqrt();
+        let along = axis.dot(&offset) + uv.y;
+        let tolerance = self.m.face(self.face)?.tolerance().max(other.tolerance());
+        if half_chord <= tolerance || (along.abs() - half_chord).abs() > tolerance {
+            return Ok(None);
+        }
+
+        // At the contact circle, the torus height has radial second
+        // derivative -sign(height) / minor_radius. Along the ruling
+        // the radial derivative is the half-chord divided by the
+        // major radius. The cylinder height changes by normal · S_u
+        // per unit u and is constant along the ruling.
+        let du = normal.dot(&axis.cross(&radial)) * radius;
+        let radial_speed = half_chord / major_radius;
+        let bend = -(radial_speed * radial_speed).copysign(height) / minor_radius / du;
+        Ok(bend.is_finite().then_some(bend))
+    }
+
+    /// Supply the direction of a fitted section at an interior pave of
+    /// one cylinder ruling. The incoming and outgoing loop pieces must
+    /// use the same line in this chart, even when the seam has two uses
+    /// on the surface.
+    fn tangent_ruling(&mut self, node: usize, entries: &[Entry]) -> Result<(), OpError> {
+        let [boundary_a, boundary_b, Entry::Out(ray)] = *entries else {
+            return Ok(());
+        };
+        let (out, back) = match (boundary_a, boundary_b) {
+            (Entry::Out(out), Entry::Stub(back)) | (Entry::Stub(back), Entry::Out(out)) => {
+                (&self.halves[out], &self.halves[back])
+            }
+            _ => return Ok(()),
+        };
+        let section = &self.halves[ray];
+        let (ERef::Sub { edge, .. }, ERef::Sub { edge: previous, .. }) = (out.edge, back.edge)
+        else {
+            return Ok(());
+        };
+        let (ERef::Section(i), Some(twin), EntityId::Face(other)) =
+            (section.edge, section.twin, section.named.id)
+        else {
+            return Ok(());
+        };
+        if edge != previous
+            || out.pcurve != back.pcurve
+            || !matches!(self.section_curves.get(i), Some(Curve::Nurbs(_)))
+            || !matches!(self.curve_of(out.edge)?, Some(Curve::Line { .. }))
+            || !matches!(self.m.curve2(out.pcurve)?, Curve2::Line { direction, .. }
+                if is_negligible(direction.x, 1.0))
+        {
+            return Ok(());
+        }
+        let Some(bend) = self.torus_ruling_bend(self.nodes[node].uv, other)? else {
+            return Ok(());
+        };
+        // The section must bend into the trim, on the loop's left.
+        let boundary_axial = real::sin(out.start.angle);
+        if bend * boundary_axial >= 0.0 {
+            return Ok(());
+        }
+        let axial_direction = real::sin(section.start.angle);
+        if is_negligible(axial_direction, 1.0) {
+            return Ok(());
+        }
+        let angle = if axial_direction.signum() == boundary_axial.signum() {
+            out.start.angle
+        } else {
+            back.back.angle
+        };
+        let dir = Dir {
+            angle,
+            curvature: -axial_direction.signum() * bend,
+        };
+        self.halves[ray].start = dir;
+        self.halves[twin].back = dir;
+        Ok(())
+    }
+
     /// The angular order at every node: ascending by angle, a run of
     /// angles within the angular tolerance ordered by curvature, the
     /// list rotated to start after its widest gap so no run straddles
@@ -689,6 +815,7 @@ impl<'m> Arrangement<'m> {
         let mut order = Vec::with_capacity(at.len());
         for (node, list) in at.into_iter().enumerate() {
             self.tangent_rim(node, &list)?;
+            self.tangent_ruling(node, &list)?;
             order.push(self.sorted(list)?);
         }
         self.order = order;

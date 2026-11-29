@@ -92,5 +92,23 @@ The pin reports 11 faces for both source programs under CadQuery 2.3.0
 and OCP 7.9.3.0. The choices about seams and face counts are held to
 the oracle for each reduced recipe. The full-program replay uses the
 pinned BenchCAD rows.
-[Two-rim oracle](benchcad-shaft-collar-two-rims/expected.json) ·
+[Two-rim oracle](../boolean/benchcad-shaft-collar-two-rims/expected.json) ·
 [One-rim oracle](benchcad-shaft-collar-one-rim/expected.json)
+
+## Two-rim result
+
+ADR-0107 uses the cylinder and torus supports to order the fitted
+section at the shared pave. Both the reduction and the saved first
+cut of the source program give Full counts 16/26/11/12/1, genus 1
+and zero unchecked rows. The reduction uses the corpus tolerances
+with no override. Its five untouched stock faces keep their ids.
+Each cap rim keeps three edge pieces with its original edge as their
+source, and each modified torus contributes two generated section
+edges with the drill wall. A second drill turned a quarter turn around
+the collar axis builds two further channels after native body read-back.
+
+Open CASCADE reads back the two-rim cut exported by Arris. Arris
+refuses the analytic STEP exported by Open CASCADE itself, reporting
+two same-direction uses of an imported edge in solid `#15`. Open
+CASCADE reads that file as one solid with the same counts and measures.
+[STEP import regression](benchcad-shaft-collar-two-rims-occt-step/fixture.json)
