@@ -1140,7 +1140,8 @@ and every program SHA-256 to the pinned oracle rows. All 15 build and pass Full
 after native read-back within the pinned replay deadline, with zero
 internal errors, checker failures, timeouts or crashes. Compare volume,
 area, centroid and bounds under the existing fidelity rules and record
-topology. Use an independently verified reference if the oracle is wrong.
+topology. If the oracle disagrees with a closed form, document the
+independent reference.
 Bring evidence of any result outside the manifold solid contract back to
 the maintainer for a scope decision. Every new reduction carries its own
 oracle. The three tangent-boss fixtures pass their committed comparisons

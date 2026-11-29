@@ -54,3 +54,10 @@ of the first selected fix. This gives one observation of delivery time.
 Plan selection and checkpoint review expose repeated deferrals while
 keeping a shared corpus test. C13's recorded checkpoint and replay recipe
 remain the record of C13. The pilot's next decision uses C14's results.
+
+## Publication timing clarification
+
+For each release batch in Decision 3, measure from the earliest local
+verification of any included pilot fix to the completion of each
+successful publication job. Use verification order when the two active
+plans finish out of selection order.

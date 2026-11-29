@@ -10,9 +10,11 @@ A plan is a todo the agent can execute step by step with a commit per step,
 and the human can read in two minutes: under ~150 lines and ~10 steps.
 
 1. **Check the limit.** Count active plans under `docs/plans/`, excluding
-   `TEMPLATE.md`. During the continuous flow pilot, if both slots are
-   full, capture new findings and their replay evidence under
-   `docs/BACKLOG.md` §Findings. Wait for a slot to select the next plan. A confirmed panic or successful
+   `TEMPLATE.md`. During the continuous flow pilot, reconcile new Nightly
+   runs, record new findings and replay evidence, and advance the
+   contiguous reviewed marker per `docs/BACKLOG.md` §Findings even when
+   both slots are full. If both slots are full, wait for a slot to select
+   the next plan. A confirmed panic or successful
    operation yielding a checker-refused body can justify interrupting
    active work in an existing slot. To add a separate plan, retire one
    first (ADR-0094, ADR-0106). Outside the pilot, when both slots are full, report
@@ -21,9 +23,8 @@ and the human can read in two minutes: under ~150 lines and ~10 steps.
    lists, the design docs the work touches, the relevant ADRs,
    `.agents/rules/kernel.md`, `GLOSSARY.md`, and `docs/ideas/<slug>.md` if
    the plan comes from an idea.
-   During the continuous flow pilot, reconcile new Nightly runs and
-   advance the contiguous reviewed marker per `docs/BACKLOG.md`
-   §Findings. Compare current consumer reports, the refusal histogram, the script corpus
+   During the continuous flow pilot, compare current consumer reports,
+   the refusal histogram, the script corpus
    and findings using closure before breadth and ADR-0020's consumer
    ranking. Keep room for findings or structural work. Record what
    evidence determined the plan, what it aims to prove and which measured
