@@ -15,11 +15,12 @@ Full rules in `docs/README.md` ("Document lifecycle"). The short version:
   or contested one gets an idea first.
 - At most **two active plans**. `docs/plans/` holding a third means retire
   one first.
-- During the C13 continuous flow pilot (ADR-0094), `/plan` selects bounded
-  work as a slot opens, from current consumer reports, the refusal
-  histogram, the script corpus and nightly findings. Record new evidence
+- During the continuous flow pilot (ADR-0094, ADR-0106), `/plan` selects
+  bounded work as a slot opens, from current consumer reports, the
+  refusal histogram, the script corpus and Nightly findings. Record new evidence
   in `docs/BACKLOG.md` §Findings even with both slots full. Record the
-  reason for the selection in C13's roadmap section.
+  reason for the selection and measured consumer deferrals in the
+  open cycle's roadmap section.
 - **A plan is read in two minutes**: under ~150 lines and ~10 steps, each
   step a few lines (its detail lives in *Design deltas* or an ADR). Larger
   work is split into milestone plans, each with its own acceptance,
@@ -37,6 +38,7 @@ Full rules in `docs/README.md` ("Document lifecycle"). The short version:
 - Skills: `/idea`, `/plan`, `/work`, `/retire-plan` (which reviews the
   plan's diff against it and `.agents/review.md`) walk this pipeline;
   `/close-cycle` closes a roadmap cycle once its last plan is retired,
-  reviews drift and compresses the finished section. At C13 it checks
-  shared acceptance and reviews the pilot under ADR-0094. The next
-  section opens by separate decision. Keep one roadmap file.
+  reviews drift and compresses the finished section. At the pilot
+  checkpoint it checks the open cycle's shared acceptance and reviews
+  the pilot (ADR-0094, ADR-0106). The next section opens by separate
+  decision. Keep one roadmap file.

@@ -25,10 +25,11 @@ blend residue: the fillets the real parts and scripts were refused; done
 refusals: the programs it runs that Open CASCADE builds, re-scoped
 2026-11-16 from the plugin CAD's remaining asks by ADR-0020's amendment;
 done 2026-11-22, ADR-0085 to ADR-0093), then **C13** (the harness's sketch
-contacts: the CAD-Recode sketch programs, done 2026-11-28, ADR-0094 to ADR-0104).
+contacts: the CAD-Recode sketch programs, done 2026-11-28, ADR-0094 to
+ADR-0104), then **C14** (BenchCAD's boolean arrangements, open).
 An unopened cycle carries
-a name, not a number: it takes its number when `/close-cycle` opens its
-section (ADR-0020).
+a name, not a number: it takes its number when its approved section
+opens (ADR-0020, ADR-0106).
 
 ---
 
@@ -1001,9 +1002,9 @@ had 75 typed refusals and one checker failure.*
 
 **Status: done 2026-11-28.** Retired the selected sketch-contact checker
 and arrangement failures. ADR-0094 ran the continuous flow pilot.
-ADR-0095 through ADR-0104 cover the geometry decisions. The maintainer's
-decision on continuing the pilot is pending. Opening another cycle takes
-a separate decision.
+ADR-0095 through ADR-0104 cover the geometry decisions. The maintainer
+approved continuing the pilot through one more shared checkpoint and
+separately approved opening C14 (ADR-0106).
 
 **In:**
 
@@ -1071,9 +1072,8 @@ The [Nightly review](BACKLOG.md#findings) covers completed runs through
 11-27, with all 21 failed jobs since 11-22 accounted for. The 11-23
 differential job lost its hosted runner before producing JUnit. The
 11-28 run was active at the review. The C13 pilot's first selected
-geometry fix was verified on 11-26. None of the pilot's geometry fixes
-has shipped, so there is no verified-fix-to-publication interval to
-measure at this checkpoint.
+geometry fix was verified on 11-26. At the checkpoint publication was
+still pending.
 
 The real-parts histogram held every refusal row at C12's close. Across
 38 parts, zero are blocked by kernel rows. The fetched tier ran 153
@@ -1089,7 +1089,68 @@ passes. The last completed main CI run,
 [45066700112](https://github.com/arris-labs/arris/actions/runs/45066700112),
 passed all applicable jobs.
 
+**Publication follow-up, 2026-11-29.** The first selected fix,
+[`1daff130`](https://github.com/arris-labs/arris/commit/1daff130), passed
+local verification on 2026-11-26 at 05:47 UTC and is included in the C13
+release. The successful publication jobs finished on 2026-11-28 at
+21:52 UTC for PyPI and 21:53 UTC for crates.io, about 64 hours after
+verification. C13 shipped its fixes in one batch after the checkpoint.
+[PyPI job](https://github.com/arris-labs/arris/actions/runs/46152689828/job/141025619908) ·
+[crates.io job](https://github.com/arris-labs/arris/actions/runs/46152689828/job/141002521831)
+
+The CI runs on the release tag and subsequent main both failed the
+oracle self-test.
+[Tag CI](https://github.com/arris-labs/arris/actions/runs/46152689871) ·
+[Main CI](https://github.com/arris-labs/arris/actions/runs/46152683438)
+
 [cad-recode-sketch-baseline]: https://github.com/arris-labs/arris-gym/blob/90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e/tests/fixtures/c2/cadrecode/arris-report.md
+
+---
+
+## C14 — BenchCAD's boolean arrangements
+
+*Goal: the 15 pinned BenchCAD programs that reach face arrangement
+internal errors build in Arris, pass Full and agree with their oracle
+measures.* The C13 release build and the post-loft wheel at `fcd91c38`
+reproduced the same six bucket `SplitFault::Hole`, seven shaft collar
+`SplitFault::Turn` and two I-beam `SplitFault::Turn` errors. Open CASCADE
+builds all 15. The corpus evidence puts these failures of existing
+operations ahead of the unused API asks under ADR-0020.
+[Replay evidence and opening decision](ideas/benchcad-boolean-arrangements.md)
+
+**Status: open 2026-11-29.** C14 is the approved shared checkpoint for
+the pilot extension (ADR-0106). Geometry selection uses current
+consumer, corpus and Nightly evidence as slots open.
+
+**In:** the six bucket, seven shaft collar and two I-beam programs and
+their oracle-backed reductions. The three existing tangent-boss fixtures
+are a kernel corpus gate. The Nov 28 Nightly's tangent-boss draw can
+inform selection after replay on the current kernel.
+[Arrangement finding](BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
+
+**Out:** the other three BenchCAD internal errors in the baseline, the
+invalid hex-nut controls, tight box reporting, gear loft interpolation,
+blends, unrelated Nightly traces and the plugin CAD's remaining API asks.
+The four C13 contact investigations stay open.
+
+**Accept:** select the `OpInternalError` rows in the [pinned BenchCAD
+report][benchcad-arrangement-baseline] whose message begins `kernel bug:
+the face arrangement is not a subdivision`. Match the 6/7/2 family counts
+and every program SHA-256 to the pinned oracle rows. All 15 build and pass Full
+after native read-back within the pinned replay deadline, with zero
+internal errors, checker failures, timeouts or crashes. Compare volume,
+area, centroid and bounds under the existing fidelity rules and record
+topology. Use an independently verified reference if the oracle is wrong.
+Bring evidence of any result outside the manifold solid contract back to
+the maintainer for a scope decision. Every new reduction carries its own
+oracle. The three tangent-boss fixtures pass their committed comparisons
+and all 24 retainer caps still agree. Preserve the 938 C13 CAD-Recode
+builds by stem with zero checker failures or internal errors, the
+real-part refusal histogram with no new battery failure, and the 70/71
+script result. At the checkpoint review selection changes, repeated
+deferrals, Nightly coverage and verification-to-publication intervals.
+
+[benchcad-arrangement-baseline]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
 
 ---
 
@@ -1231,9 +1292,9 @@ These candidates are unordered. ADR-0020's ranking uses the refusal
 histogram over the real-part corpus and current evidence from consumers.
 It prioritises a consumer's blocking regressions while it waits on a
 swap, and applies the amendments for missing API and measured refusals.
-Each cycle takes its number when its section opens. At the C13
-checkpoint, deciding whether to continue the pilot comes before opening
-another cycle (ADR-0094).
+Each cycle takes its number when approved and opened. At the C14
+checkpoint, the maintainer considers pilot continuation and opening
+another cycle as separate decisions (ADR-0020, ADR-0106).
 
 - **The plugin CAD's remaining asks**: draft, faces tapered about a
   neutral plane or a parting line (a plane turned about a line on planes,

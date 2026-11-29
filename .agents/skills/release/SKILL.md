@@ -16,6 +16,9 @@ prepares the commit the tag points at. The scheme is
 
 ## Do
 
+Read `## Unreleased` first. If it has no bullets, stop before
+preparing a candidate.
+
 1. **Check the tree.** On `main`, clean, the full gate green on this code
    (`.agents/rules/git.md`): `tools/gate-reuse.sh` first. A sha it prints is
    a full gate already green on the same code (ADR-0085 §3): name that sha in
@@ -24,10 +27,10 @@ prepares the commit the tag points at. The scheme is
    job, `python` included. Name any open plan in the reply so the
    maintainer knows what is half-landed.
 2. **Pick the version from `## Unreleased`.** Apply `.agents/rules/git.md`
-   §The version to the last release. During the C13 pilot, including when
-   its checkpoint is complete, a `### Breaking` bullet gives a minor
-   bump, other consumer-visible bullets give a patch, and no bullets
-   stops the release (ADR-0094). Cross-check:
+   §The version to the last release. During the continuous flow pilot,
+   through the C14 checkpoint and its release decision, a `### Breaking`
+   bullet gives a minor bump and other consumer-visible bullets give a
+   patch (ADR-0094, ADR-0106). Cross-check:
    - the commit bodies in `git log $(git describe --tags --match 'v*'
      --abbrev=0)..HEAD` — every public type or signature change they name
      has its `Breaking` bullet;
@@ -40,7 +43,7 @@ prepares the commit the tag points at. The scheme is
 3. **Turn `Unreleased` into the version**: heading `## X.Y.Z — YYYY-MM-DD`,
    a fresh empty `## Unreleased` above. Tighten it for a reader of only
    `README.md` (`.agents/rules/git.md` §The changelog) — it is the release
-   notes. `docs_refs` holds the heading format. During the C13 pilot, run
+   notes. `docs_refs` holds the heading format. During the pilot, run
    the public docs review below against this candidate before packaging.
 4. **Bump** `[workspace.package].version` (drop `-dev`) and the seven
    `=X.Y.Z-dev` pins in `[workspace.dependencies]` — eight places, one

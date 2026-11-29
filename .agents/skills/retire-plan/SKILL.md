@@ -64,9 +64,9 @@ review or waiting on verification.
    plan". A closed `⚠ OPEN:` gets its ADR now, listed in
    `docs/adr/README.md`.
 4. **Drift check** every design doc the plan touched against the code and
-   list the fixes in the reply. During C13, `/close-cycle C13` does the
+   list the fixes in the reply. During the pilot, `/close-cycle` does the
    whole-project design and glossary review at the shared checkpoint
-   (ADR-0094).
+   (ADR-0094, ADR-0106).
 5. `docs/ROADMAP.md`: update the status line. If the plan completes a
    milestone, report it and follow the tag rules in `.agents/rules/git.md`.
 6. `AGENTS.md` "Current state": one milestone-level sentence, under ~15
@@ -108,11 +108,12 @@ review or waiting on verification.
    Report how much it freed.
 11. End with **one recommended next step** from the roadmap's open lines,
     the other plan and the backlog: the skill and its argument, and one
-    sentence on why it beats the alternatives. During C13, retirement
+    sentence on why it beats the alternatives. During the pilot, retirement
     opens a slot. Use current evidence for the recommendation and leave
-    nightly reconciliation and selection to the next `/plan`. When C13
-    is ready for its shared acceptance, recommend `/close-cycle C13`
-    (ADR-0094). Suggest `/retro <slug>`
+    nightly reconciliation and selection to the next `/plan`. When the
+    open cycle can run its shared acceptance, recommend `/close-cycle`
+    with that cycle
+    (ADR-0094, ADR-0106). Suggest `/retro <slug>`
     first if the plan's sessions had friction worth mining (long stalls,
     repeated corrections, the human asking where things stand).
 

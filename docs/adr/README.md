@@ -104,7 +104,7 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0091](0091-an-outside-pull-request-lands-through-the-verified-rebase.md) | An outside pull request lands through the maintainer's verified rebase | accepted |
 | [0092](0092-a-revolved-torus-face-closes-at-a-pole.md) | A revolved torus face closes at a pole on a degenerate edge at the singular `v`; F1 admits the pole at the band's boundary (amends ADR-0080 §3, §5) | accepted |
 | [0093](0093-a-tight-box-is-outer-within-the-linear-tolerance.md) | A separate tight box query contains the entity's geometry with each side within the linear tolerance, using boundary geometry and trimmed face extrema | accepted |
-| [0094](0094-pick-the-next-plan-from-current-evidence.md) | [Plan selection, nightly reconciliation and shared acceptance](0094-pick-the-next-plan-from-current-evidence.md#decision) amend ADR-0020 §§2–3. [The active changelog-led release clause](0094-pick-the-next-plan-from-current-evidence.md#activation-and-context-correction) amends ADR-0027 Decision 3. | active for the C13 pilot |
+| [0094](0094-pick-the-next-plan-from-current-evidence.md) | [Plan selection, nightly reconciliation and shared acceptance](0094-pick-the-next-plan-from-current-evidence.md#decision) amend ADR-0020 §§2–3. [The active changelog-led release clause](0094-pick-the-next-plan-from-current-evidence.md#activation-and-context-correction) amends ADR-0027 Decision 3. | extended through the C14 checkpoint and its release decision by ADR-0106 |
 | [0095](0095-planar-edge-images-read-the-two-trims.md) | Planar edge images read the two trims (amends ADR-0004) | accepted |
 | [0096](0096-tangent-circular-trims-keep-their-order.md) | Tangent circular trims keep their order (amends ADR-0003 and ADR-0052) | accepted |
 | [0097](0097-a-line-inside-a-disc-clears-the-arc-chord.md) | A line inside a disc clears the arc chord (amended by ADR-0098 and ADR-0099) | accepted |
@@ -116,3 +116,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0103](0103-a-planar-corner-can-span-a-wall.md) | A bounded convex planar corner can split a wall at a cut contact (amends ADR-0095) | accepted |
 | [0104](0104-cylinder-supports-order-a-fitted-rim-crossing.md) | Cylinder supports order a fitted rim crossing (amends ADR-0004) | accepted |
 | [0105](0105-s5-reuses-bounds-of-spline-trim-cells.md) | S5 reuses bounds of spline trim cells and quadrature skips boundary pieces whose Green integral is zero | accepted |
+| [0106](0106-extend-continuous-flow-through-c14.md) | Extend continuous flow through C14 (extends ADR-0094) | accepted |

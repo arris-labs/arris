@@ -344,7 +344,7 @@ STEP files Arris did not write: the **committed tier** under `real/`, run by
 Python modelling scripts for hobby and CAE parts run through the public
 binding, with the outcome of each stage recorded. Its histogram informs
 work selection beside the real-part corpus's, including each plan selection
-during C13 (ADR-0094).
+during the continuous flow pilot (ADR-0094, ADR-0106).
 _Avoid_: DIY part corpus
 
 **Determinism corpus**:
@@ -355,7 +355,8 @@ and `wasm32-wasip1` match `digests.json` byte for byte
 **Refusal histogram**:
 Every typed refusal over the real-part corpus, counted by kind. It
 informs cycle selection with consumer regressions (ADR-0020) and is
-considered at each plan selection during C13 (ADR-0094).
+considered at each plan selection during the continuous flow pilot
+(ADR-0094, ADR-0106).
 _Avoid_: refusal table (the code that counts it is `histogram`)
 
 **Battery**:

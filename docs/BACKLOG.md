@@ -306,8 +306,9 @@ row's `ARRIS_PROPTEST_SEED`, `ARRIS_PROPTEST_CASES=5000` and the named
 `ARRIS_ORACLE_CACHE=off` for a differential. The run's `junit-*`
 artifacts carry the original test, report and failing input.
 
-During the C13 pilot (ADR-0094), the author selecting the next plan reviews
-new Nightly runs on `main` after this run, in order of creation. Extend
+During the continuous flow pilot (ADR-0094, ADR-0106), the author
+selecting the next plan reviews new Nightly runs on `main` after this
+run, in order of creation. Extend
 `gh run list --workflow nightly.yml --branch main` with a limit that
 reaches the marker. Account for failing jobs and signatures reported as
 known in green jobs. Append replay evidence to an existing block for the
@@ -315,7 +316,7 @@ same signature or open a new block with the run, commit and seed or
 artifact. Record new evidence even when
 both plan slots are occupied. Advance the marker only through the last
 contiguous reviewed run. An in-progress run or a run without enough
-evidence to account for its jobs leaves a gap. At the C13 checkpoint,
+evidence to account for its jobs leaves a gap. At the shared checkpoint,
 `/close-cycle` reconciles the runs after the marker and reviews the state
 and replay evidence of open blocks.
 
