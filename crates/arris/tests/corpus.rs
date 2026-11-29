@@ -2281,6 +2281,12 @@ corpus_tests! {
     /// both operands undergo the same rotation and large translation.
     #[ignore = "a cycle of f10's arrangement does not turn once"]
     regression_tangent_through_bore_far_pose => run "regression/tangent-through-bore-far-pose";
+    /// A transverse drill meets the filleted end of a collar rounded at both ends.
+    #[ignore = "SplitFault::Turn on the drill seam at the inner torus section"]
+    regression_benchcad_shaft_collar_two_rims => run "regression/benchcad-shaft-collar-two-rims";
+    /// A transverse drill reaches both the fillets and the cylindrical walls of a one-end-rounded collar.
+    #[ignore = "SplitFault::Turn on the drill seam at the inner torus section"]
+    regression_benchcad_shaft_collar_one_rim => run "regression/benchcad-shaft-collar-one-rim";
     /// Open CASCADE's own STEP of `boolean/fuse-end-disc-tangent-to-wall`,
     /// read as a part: two `VERTEX_POINT`s at the touch on the end rim.
     #[ignore = "reader: #15: loop 0 of f0 is open at junction 2, the file's two VERTEX_POINTs at one point, (6, 0, 2), where the loop arrives at one and leaves at the other (docs/BACKLOG.md, the reader's coincident VERTEX_POINTs)"]

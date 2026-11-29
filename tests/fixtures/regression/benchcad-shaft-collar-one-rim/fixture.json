@@ -1,0 +1,20 @@
+{
+  "description": "A transverse cylinder centred in the end plane cuts both sides of a collar with one rim filleted. Its seam lies in the cap plane and the torus section meets it tangentially in the drill wall chart.",
+  "steps": [
+    {"op": "profile", "name": "ring", "plane": {"origin": [0, 0, -10.78], "x": [1, 0, 0], "y": [0, 1, 0]}, "outer": {"circle": {"center": [0, 0], "radius": 47.905}}, "holes": [{"circle": {"center": [0, 0], "radius": 29.94}}]},
+    {"op": "extrude", "name": "stock", "profile": "ring", "direction": [0, 0, 1], "length": 21.56},
+    {"op": "fillet", "name": "round_top", "of": "stock", "edges": [[0, 29.94, 10.78], [0, 47.905, 10.78]], "radius": 0.84},
+    {"op": "profile", "name": "drill_circle", "plane": {"origin": [0, 49.905, 10.78], "x": [1, 0, 0], "y": [0, 0, 1]}, "outer": {"circle": {"center": [0, 0], "radius": 2.215}}},
+    {"op": "extrude", "name": "drill", "profile": "drill_circle", "direction": [0, -1, 0], "length": 99.81},
+    {"op": "cut", "name": "result", "target": "round_top", "tool": "drill"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "positive channel below the cap", "point": [0, 38.9225, 9.6725], "expect": "out"},
+    {"label": "negative channel below the cap", "point": [0, -38.9225, 9.6725], "expect": "out"},
+    {"label": "stock below the channel", "point": [0, 38.9225, 7.4575], "expect": "in"},
+    {"label": "stock beside the channel", "point": [3.3225, 38.9225, 9.6725], "expect": "in"},
+    {"label": "cap beside the seam ruling", "point": [3.3225, 38.9225, 10.78], "expect": "on"},
+    {"label": "axial bore", "point": [0, 0, 0], "expect": "out"}
+  ]
+}

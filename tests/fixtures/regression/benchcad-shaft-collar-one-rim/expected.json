@@ -1,0 +1,107 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "e5236e6149e3e5fa02669777e64ae30777ac8dba1bcbfcfb4b9152e095ad1f29",
+  "results": {
+    "default": {
+      "area": 19221.24365512729,
+      "centroid": [
+        -1.074428601607274e-11,
+        1.6864832466698443e-16,
+        -0.036896616157163775
+      ],
+      "counts": {
+        "edges": 34,
+        "faces": 13,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 22
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          78719328.52759494,
+          2.5436747819185085e-08,
+          8.921138774870928e-06
+        ],
+        [
+          2.5436747819185085e-08,
+          79141520.55786176,
+          -2.6053800782235617e-09
+        ],
+        [
+          8.921138774870928e-06,
+          -2.6053800782235617e-09,
+          150592540.76167455
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 34,
+        "faces": 13,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 22
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "positive channel below the cap",
+          "point": [
+            0.0,
+            38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "out",
+          "label": "negative channel below the cap",
+          "point": [
+            0.0,
+            -38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock below the channel",
+          "point": [
+            0.0,
+            38.9225,
+            7.4575
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock beside the channel",
+          "point": [
+            3.3225,
+            38.9225,
+            9.6725
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cap beside the seam ruling",
+          "point": [
+            3.3225,
+            38.9225,
+            10.78
+          ]
+        },
+        {
+          "class": "out",
+          "label": "axial bore",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 94374.83184285721
+    }
+  }
+}
