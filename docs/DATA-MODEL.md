@@ -2260,7 +2260,8 @@ edges come from both walls and the two rim pieces are `Modified` from
 the source rim edge (ADR-0104). An omitted same-side image leaves the
 origin of each surviving piece on its operand edge (ADR-0095 and ADR-0102).
 An exterior trim touch that places no image keeps the original edge and
-its incident faces wherever no other intersection splits them (ADR-0109).
+its incident faces wherever no other intersection splits them
+(ADR-0109, ADR-0110).
 A wall-spanning corner that separates cut lumps gives each lump a copy of
 the tool edge and its ends, with provenance from that tool edge
 (ADR-0103). On a bounded tangent ruling that separates cut lumps, the two

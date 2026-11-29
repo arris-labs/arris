@@ -1,6 +1,8 @@
 # ADR-0109 — An exterior trim touch places no image
 
 - Status: accepted (2026-11-29)
+- Implementation: `becd9d67`
+- Amended by: [ADR-0110](0110-an-exterior-trim-touch-decides-its-block.md)
 - Extends: ADR-0004 (placement of images in the coincident face arrangement)
 - Follows: ADR-0030 (metering), ADR-0088 and ADR-0090 (touching lumps)
 

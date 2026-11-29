@@ -1208,15 +1208,13 @@ It reproduces the six bucket hole faults and two I-beam turn faults.
 
 ### Bucket selection (2026-11-29)
 
-The six buckets are the largest remaining BenchCAD arrangement family.
-The collar replay reproduces `SplitFault::Hole` on faces `f9`, `f17`
-and `f19`. Each pinned source revolves a hollow frustum with a floor
+The six buckets were the largest remaining BenchCAD arrangement family
+after the collar fix. The collar replay reproduced `SplitFault::Hole` on
+faces `f9`, `f17` and `f19`. Each pinned source revolves a hollow frustum with a floor
 and unions two boxes on opposite sides. The outer rim meets each box
 at one point from the decimal source dimensions. The six pinned oracle
-rows each report three solids and 17 faces. The plan tests whether the
-two unions preserve those contacts as three manifold lumps and whether
-the fix distinguishes them from clearance and overlap.
-[Bucket plan](plans/c14-benchcad-bucket-arrangements.md)
+rows each report three solids and 17 faces. The chained reductions
+compare the touching lumps with clearance and overlap variants.
 [Source traces and reduction](../tests/fixtures/regression/benchcad-buckets.md)
 
 As a planning cross-check, take the difference of the two frustum volumes

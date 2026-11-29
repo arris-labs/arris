@@ -155,6 +155,13 @@ SHA-256 values agree with the pinned fidelity and oracle rows.
 | Fidelity table digest | `9a98b0e5535e20da20d226658b6721c98a9022fd7564e7d51138ff066734001c` |
 | Oracle table digest | `5b67a88ac5cf6bc0c64e0694b4a8ace28efafafa6d6c1d80a8d08e0f245f5382` |
 
+After the seam review fix, the same replay on
+`cfe85c975b4f8d403278d999fd57e5cb93151341` used wheel SHA-256
+`0467e8dcf525673e07b16de2d7cbbb21d6e5318a0422a19eff5afdd4f87c614f`.
+The fidelity and oracle table digests are identical to those above.
+All retained bodies, native measures and Open CASCADE prefix records
+match the first replay.
+
 | Programs | Count | Pinned runner verdict |
 | --- | ---: | --- |
 | Buckets | 6 | `ok / agree` |

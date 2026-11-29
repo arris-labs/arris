@@ -197,8 +197,9 @@ cylinder trims with axial pcurves can leave the receiving plane on the
 same side, suppressing an interior image (ADR-0095, ADR-0102). A convex
 planar corner whose block is attached at both ends can still divide the
 receiving wall (ADR-0103). At an exterior trim touch of coincident
-faces, the edge–edge hit can place a boundary midpoint outside for
-image placement (ADR-0109). A piece is imaged on a face once,
+faces, a recorded hit on the source block supplies the outside verdict
+for a midpoint in the receiving face’s boundary band (ADR-0109, ADR-0110).
+A piece is imaged on a face once,
 whichever pair of faces meets it.
 
 **Stripe**:

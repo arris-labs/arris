@@ -1,6 +1,7 @@
 # ADR-0110 — An exterior trim touch decides its source block
 
 - Status: accepted (2026-11-30)
+- Implementation: `cfe85c97`
 - Amends: [ADR-0109](0109-an-exterior-trim-touch-places-no-image.md)
 
 ## Context
