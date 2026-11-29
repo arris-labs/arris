@@ -1118,8 +1118,9 @@ builds all 15. The corpus evidence puts these failures of existing
 operations ahead of the unused API asks under ADR-0020.
 [Replay evidence and opening decision](ideas/benchcad-boolean-arrangements.md)
 
-**Status: open 2026-11-29.** C14 is the approved shared checkpoint for
-the pilot extension (ADR-0106). Geometry selection uses current
+**Status: open 2026-11-29.** C14 is the approved shared checkpoint under
+[ADR-0106](adr/0106-extend-continuous-flow-through-c14.md), which extends
+the pilot through C14's release decision. Geometry selection uses current
 consumer, corpus and Nightly evidence as slots open.
 
 **In:** the six bucket, seven shaft collar and two I-beam programs and

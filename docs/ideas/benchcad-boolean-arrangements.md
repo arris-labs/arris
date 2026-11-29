@@ -2,7 +2,7 @@
 
 - Status: Accepted (A); opened as [C14](../ROADMAP.md#c14--benchcads-boolean-arrangements).
 - Raised: 2026-11-29
-- Origin: The maintainer agreed to review evidence for the next cycle in [the continuous flow decision](continue-continuous-flow.md#decision).
+- Origin: The maintainer agreed to review evidence for the next cycle during the [continuous flow pilot extension](../adr/0106-extend-continuous-flow-through-c14.md#decision).
 
 ## Problem and evidence
 
@@ -123,7 +123,6 @@ Choose A. It targets live internal errors on oracle-valid consumer
 programs and gives the pilot a measurable shared result. Reconsider the
 scope if a fresh replay changes the 15-row baseline, the reductions show
 a topology outside the contract, or a consumer reports a higher-ranked
-blocker. The maintainer approved option A in
-[Q3](continue-continuous-flow.md#q3--open-benchcads-boolean-arrangements).
-The [C14 roadmap](../ROADMAP.md#c14--benchcads-boolean-arrangements) holds
-the active scope and acceptance criteria.
+blocker. The maintainer approved option A and opened
+[C14](../ROADMAP.md#c14--benchcads-boolean-arrangements) with the scope and
+acceptance criteria recorded there.

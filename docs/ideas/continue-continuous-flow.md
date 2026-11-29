@@ -1,6 +1,6 @@
 # Idea: Continue the continuous flow pilot
 
-- Status: Accepted (A); the pilot extension is absorbed by `plans/continue-continuous-flow`; C14 is open.
+- Status: Accepted (A). [ADR-0106](../adr/0106-extend-continuous-flow-through-c14.md) establishes the pilot extension. [C14](../ROADMAP.md#c14--benchcads-boolean-arrangements) is open.
 - Raised: 2026-11-29
 - Prompt (verbatim from the human): “whether to continue the C13 continuous-flow pilot”
 
@@ -113,9 +113,9 @@ corpus regresses.
 
 Q1 (2026-11-29), as given: “A”. Extend continuous flow, Nightly
 reconciliation at selection, and changelog-led releases through one more
-shared checkpoint. Review the evidence then. The extension is covered by
-[its process plan](../plans/continue-continuous-flow.md). Opening a cycle
-is a separate decision.
+shared checkpoint. Review the evidence then.
+[ADR-0106](../adr/0106-extend-continuous-flow-through-c14.md#decision)
+records the extension. Opening a cycle is a separate decision.
 
 Q2, as given: “i agree”. The evidence review proposes
 [BenchCAD's boolean arrangements](benchcad-boolean-arrangements.md) as

@@ -70,7 +70,8 @@ The three BenchCAD gear loft prefixes meet the 30 s arris-gym body
 worker deadline with Full validation and measurement (ADR-0105).
 **C14 open (2026-11-29).** BenchCAD's boolean arrangements targets 15
 reproduced internal errors in buckets, shaft collars and I-beams.
-**Next:** Rank the first C14 geometry plan from current evidence.
+**Next:** `/plan c14-first-boolean-arrangement` to rank the first geometry
+plan from current evidence.
 
 ## Rules that are not derivable from the code
 
