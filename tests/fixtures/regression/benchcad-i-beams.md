@@ -170,3 +170,136 @@ edge comes from the drill seam and has one use on a piece of the stock
 front face and one on the generated bore wall. Both cuts pass Full and
 produce one genus-zero shell with 16 vertices, 24 edges and ten faces.
 The cut preserves native bytes under budget and caller-poll interruption.
+
+## Pinned 39-row replay
+
+The Arris wheel from `597ec7e469d0284bbf5ab803dd6766edb7ff6696`
+ran in the locked arris-gym environment at
+`fe5a8446823e3e9d144b012dd5b1fc7a4d59708e`. The slice from
+`1d577e97620336a122099bce4d01f66d7b4abe82` matches all 39 stems
+and source SHA-256 values in the pinned fidelity and oracle rows.
+The runner used four workers and a 240 s deadline. The measured
+consumer reduction passed all five fresh sandbox executions and
+matched its pinned oracle.
+
+| Replay identity | Digest |
+| --- | --- |
+| Wheel SHA-256 | `d906af6fd9681bd649e954b803a038d91b9b8fab33d269b3aa46151d0830ecb4` |
+| Fidelity table digest | `ac827448750ca1ba4690e4e8eb97e738581a52086ac288e639aa5856c50c7b11` |
+| Oracle table digest | `5b67a88ac5cf6bc0c64e0694b4a8ace28efafafa6d6c1d80a8d08e0f245f5382` |
+| `008928` native SHA-256 | `bfceae234d71fd5a9f8b991f1e30eeda69497e00a87fa8370a2f70a19f319a7b` |
+| `010860` native SHA-256 | `0b43b1b1b48ea4525be2a31b772b77d1fcba837eb59699738499d16e2f498725` |
+
+All 39 programs built. The six buckets, seven shaft collars and 24
+retainer caps reproduce their bucket retirement rows exactly. The
+buckets and retainers meet the pinned limits. Each collar passes
+Full after native read-back with zero unchecked rows and meets its
+[approved independent comparison](benchcad-shaft-collars.md#independent-integration-of-the-source-geometry).
+
+A second `Sandbox.run_many` using the same wheel, worker count and
+deadline retained both native I-beam bodies. Each passes Full after
+read-back with zero unchecked rows. `arris_check::lumps` finds one
+lump with one outer shell and no voids, with Euler residual zero.
+Both bodies have 42 vertices, 67 edges, 27 faces and 29 loops in one
+genus-one shell. Open CASCADE reports the same counts in one solid
+for each program.
+
+| Beam | Native volume | Native area | Native centroid `(x, y, z)` |
+| --- | ---: | ---: | --- |
+| 008928 | 24955937.674952857 | 4830399.111693684 | `(0, −1717.966551244662, 177.620330079159)` |
+| 010860 | 4206101.175168454 | 1215417.940428473 | `(0, −830.620775579590, 91.557973000045)` |
+
+The native centroid's `x` component has magnitude below `5e-16`
+in both results. The native bounds, rounded to six decimals, are
+`(−88.825, −3434.59, 0)` to `(88.825, 0, 355.3)` for `008928` and
+`(−46.93, −1659.74, 0)` to `(46.93, 0, 183.14)` for `010860`.
+
+| Beam | Pinned verdict | Relative volume delta | Relative area delta | Centroid delta / diagonal | Absolute bounds delta |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 008928 | `ok / agree` | 2.238e-10 | 3.402e-12 | 8.979e-11 | 2.000e-7 |
+| 010860 | `ok / unclassified` | 1.513e-9 | 3.470e-11 | 6.037e-10 | 2.000e-7 |
+
+The pinned Open CASCADE volume for `010860` is `4206101.181531956`.
+The relative volume delta exceeds the pinned limit of `1e-9`.
+
+### Independent integration of the source geometry
+
+At height `z`, the stock has half-width `w` from the I-section
+and extends from `y = −L` to `y = 0`, with `L` the extrusion
+length. The bottom fillet and top chamfer inset the four sides of
+a horizontal slice by the same distance `d(z)`. For fillet radius
+`f` at `0 ≤ z ≤ f`, this distance is
+`f − sqrt(z(2f − z))`. For chamfer width `c` at
+`H − c ≤ z ≤ H`, it is `z − (H − c)`. Elsewhere it is zero.
+The width changes at the two flange-to-web transitions where there
+is no inset.
+
+For drill radius `R`, the inboard bore removes area `πR²` from
+every slice. Its centre is at `y = −p` from the end. The end bore
+removes the circular segment past `y = −d`. With
+`q = sqrt(R² − d²)` and `θ = acos(d/R)`, the removed segment area
+is `R²θ − dq` and its signed first moment in `y` is `−2q³/3`.
+The outboard bore misses the stock. Thus the remaining slice area is
+`A = 2(w − d)(L − 2d) − πR² − (R²θ − dq)` and the first moment in
+`y` is `−L(w − d)(L − 2d) + pπR² + 2q³/3`. Integrate both and
+`zA` across the height. Mirror symmetry fixes the centroid's `x`
+component at zero.
+
+For surface area, integrate the surviving outer perimeter
+`2(L − 2d) + 4(w − d) − 2q` along the side profiles and
+`2R(π + θ)` along the height for the two bore walls. Add the
+top and bottom slice areas and the two exposed flange steps. On the
+fillet use the quarter-circle parameter `t` with
+`z = f(1 − cos(t))` and side arclength `f dt`. The chamfer
+side arclength is `sqrt(2) dz`. The unblended stock still reaches
+the source's full width and length, and both caps remain at their
+original heights, giving bounds `(−w_flange, −L, 0)` to
+`(w_flange, 0, H)`.
+
+| Beam | Integrated volume | Integrated area | Integrated centroid `(x, y, z)` |
+| --- | ---: | ---: | --- |
+| 008928 | 24955937.674956120 | 4830399.111693688 | `(0, −1717.966551244333, 177.620330079156)` |
+| 010860 | 4206101.175169931 | 1215417.940428481 | `(0, −830.620775579174, 91.557973000040)` |
+
+SciPy 1.11.4's quadrature returned the same displayed values at
+relative targets of `1e-9`, `1e-11` and `1e-13`, with the
+integrals split at the fillet, flange and chamfer boundaries.
+Native Arris measures compared with that integration give these
+deltas at the existing fidelity limits.
+
+| Beam | Relative volume delta | Relative area delta | Centroid delta / diagonal | Absolute bounds delta |
+| --- | ---: | ---: | ---: | ---: |
+| 008928 | 1.308e-13 | 7.712e-16 | 9.523e-14 | 2.003e-7 |
+| 010860 | 3.512e-13 | 6.705e-15 | 2.489e-13 | 2.004e-7 |
+
+The locked CadQuery 2.3.0 / Open CASCADE 7.9.3.0 environment
+reproduced the pinned default measurements and STEP hashes exactly.
+On those same shapes the adaptive `VolumePropertiesGK_s` with
+centroid enabled and `SurfaceProperties_s` at `Eps = 1e-13`
+gave volumes `24955937.674936302` and `4206101.175165284`.
+Both kernels agree with the independent integration within the
+original limits. The maximum adaptive Open CASCADE deltas are
+`1.105e-12` for relative volume, `2.587e-14` for relative area,
+`1.297e-13` for normalized centroid and `1.001e-7` for bounds
+using its original bounding box.
+
+The maintainer approved the source-geometry volume for `010860` at
+the existing relative limit of `1e-9`. Its area, centroid and bounds
+meet the limits against the pinned oracle. The replay archive preserves
+the raw `ok / unclassified` verdict.
+
+### Kernel checks and tangent-boss controls
+
+On the replay candidate all 250 boolean corpus tests passed. The
+`boolean_prop`, `multi_tool_prop` and `cancel_prop` suites passed all
+179 selected tests at the default 256 cases per property. The three
+ignored tangent-boss fixtures reproduced the recorded faults when run
+explicitly. The near-bar-edge and past-bar-cap fixtures each return a
+dangling section edge, on `f3` and `f7` respectively. The coplanar cap
+corner still returns a cycle that does not turn once on `f0`.
+
+Replaying the [recorded Nightly chunks and seeds](../../../docs/BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
+with `ARRIS_PROPTEST_CASES=5000` returned the same shrunk inputs and
+faults as the bucket retirement. Chunk 359 returns a dangling section
+edge on `f9` in `fuse(bar, boss)`. Chunk 617 returns a cycle on `f6`
+that does not turn once in `fuse(fuse(bar, first), second)`.

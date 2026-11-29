@@ -82,7 +82,7 @@ the robustness or bound of an algorithm must be established here.
   document the tolerance growth rule, and promote the reduction with
   Full, oracle checks, provenance and public `cut` rollback by budget
   and caller poll.
-- [ ] Step 6 **[2]** — Run the kernel checks and pinned 39-row replay.
+- [x] Step 6 **[2]** — Run the kernel checks and pinned 39-row replay.
   Retain both candidate I-beam bodies, verify Full after native
   read-back, and record topology, measures and replay identities.
   Replay the tangent-boss controls and record their outcomes.
@@ -142,7 +142,10 @@ the robustness or bound of an algorithm must be established here.
   same wheel and deadlines. Require Full with zero unchecked rows and
   one manifold lump each. Record topology against the oracle's one
   solid and 27 faces per beam, along with any explained count difference.
-  Document independent measures if the pinned oracle and a closed form differ.
+  Compare the volume of `010860` to the maintainer-approved
+  [source-geometry integral](../../tests/fixtures/regression/benchcad-i-beams.md#independent-integration-of-the-source-geometry)
+  at the same `1e-9` relative limit. Keep its archived `ok / unclassified`
+  verdict and use the pinned oracle for area, centroid and bounds.
 
 ## Docs to update on completion
 
@@ -185,3 +188,8 @@ the robustness or bound of an algorithm must be established here.
 - Settled in step 5. [ADR-0113](../adr/0113-bound-an-edge-image-by-its-receiving-face-tolerance.md)
   includes the receiving face's tolerance in the edge image's tolerance.
   The existing endpoint floors carry the increase through assembly.
+- Settled in step 6. The maintainer approved the independent volume
+  reference for `010860` at the existing limit. Adaptive Open CASCADE
+  corroborates the integration and isolates the discrepancy to the
+  pinned oracle's default quadrature.
+  [Replay and derivation](../../tests/fixtures/regression/benchcad-i-beams.md#pinned-39-row-replay)

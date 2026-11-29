@@ -1121,9 +1121,10 @@ operations ahead of the unused API asks under ADR-0020.
 **Status: open 2026-11-29.** C14 is the approved shared checkpoint under
 [ADR-0106](adr/0106-extend-continuous-flow-through-c14.md), which extends
 the pilot through C14's release decision. The six buckets and seven
-shaft collars meet their acceptance criteria. Two I-beam faults and
-three tangent-boss regressions remain. Geometry selection uses current
-consumer, corpus and Nightly evidence as slots open.
+shaft collars meet their acceptance criteria. Both I-beams pass Full
+and meet their measurement criteria. Three tangent-boss regressions
+remain. Geometry selection uses current consumer, corpus and Nightly
+evidence as slots open.
 
 **In:** the six bucket, seven shaft collar and two I-beam programs and
 their oracle-backed reductions. The three existing tangent-boss fixtures
@@ -1149,6 +1150,10 @@ For the seven collars, compare mass properties to the source-geometry
 integrals corroborated by adaptive Open CASCADE and tight bounds to the
 exact source extents. Apply the existing fidelity limits and record
 the pinned runner's verdicts.
+For I-beam `010860`, compare volume to the source-geometry integral
+corroborated by adaptive Open CASCADE at the existing `1e-9` relative
+limit. Compare area, centroid and bounds to the pinned oracle and record
+the pinned runner's verdict.
 Bring evidence of any result outside the manifold solid contract back to
 the maintainer for a scope decision. Every new reduction carries its own
 oracle. The three tangent-boss fixtures pass their committed comparisons
@@ -1283,6 +1288,21 @@ findings, three other BenchCAD internal faults, 198 historical bounds
 verdicts, gear loft deltas of −10.21% and −8.85%, four C13 contact
 investigations and plugin CAD API asks remain deferred.
 [Nightly and replay evidence](BACKLOG.md#findings)
+
+### I-beam result
+
+Both I-beams build through the original three-tool hole call and pass
+Full with zero unchecked rows after native read-back. Each contains
+one manifold lump with one genus-one shell and 27 faces, matching Open
+CASCADE. The five fresh consumer reduction runs agree with its oracle.
+The 39-row replay preserves the six bucket, seven collar and 24
+retainer rows. I-beam `008928` meets all pinned comparisons.
+I-beam `010860` meets the approved independent volume comparison and
+the three other pinned comparisons. The archived verdict is
+`ok / unclassified` because the default oracle's relative volume
+delta is `1.513e-9`. The three tangent-boss fixtures and both Nightly
+chunks reproduce their recorded faults.
+[Replay, topology and volume derivation](../tests/fixtures/regression/benchcad-i-beams.md#pinned-39-row-replay)
 
 [benchcad-arrangement-baseline]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
 
