@@ -1,0 +1,30 @@
+{
+  "description": "A hollow conical frustum with coplanar box tops and one rim contact per box. Fuse the positive box first. Vary which contact coincides with the cone seam and move all operands in a common pose.",
+  "params": {"gap": 0, "seam": 0, "pose": 0, "tx": 0, "ty": 0, "tz": 0},
+  "steps": [
+    {"name": "section", "op": "profile", "plane": {"origin": [0, 0, 0], "x": ["cos(radians(seam))", 0, "sin(radians(seam))"], "y": [0, 1, 0]}, "outer": {"start": [0, 0], "segments": [{"line_to": [1, 0]}, {"line_to": [2, 3]}, {"line_to": [1.5, 3]}, {"line_to": ["2 / 3", 0.5]}, {"line_to": [0, 0.5]}, {"line_to": [0, 0]}]}},
+    {"name": "cup", "op": "revolve", "profile": "section", "axis": {"origin": [0, 0, 0], "direction": [0, 1, 0]}, "angle_deg": 360},
+    {"name": "positive", "op": "box", "min": [2, 1.5, -0.75], "max": [3, 3, 0.75]},
+    {"name": "negative", "op": "box", "min": ["-3 - gap", 1.5, -0.75], "max": ["-2 - gap", 3, 0.75]},
+    {"name": "cup_posed", "op": "transform", "of": "cup", "rotate": {"axis": [0, 0, 1], "angle_deg": "pose"}, "translate": ["tx", "ty", "tz"]},
+    {"name": "positive_posed", "op": "transform", "of": "positive", "rotate": {"axis": [0, 0, 1], "angle_deg": "pose"}, "translate": ["tx", "ty", "tz"]},
+    {"name": "negative_posed", "op": "transform", "of": "negative", "rotate": {"axis": [0, 0, 1], "angle_deg": "pose"}, "translate": ["tx", "ty", "tz"]},
+    {"name": "first", "op": "fuse", "a": "cup_posed", "b": "positive_posed"},
+    {"name": "result", "op": "fuse", "a": "first", "b": "negative_posed"}
+  ],
+  "result": "result",
+  "variants": {"seam-at-second-contact": {"seam": 180}, "posed": {"pose": 31, "tx": 4, "ty": -3, "tz": 2}},
+  "probes": [
+    {"label": "cup floor", "point": ["(0) * cos(radians(pose)) - 0.25 * sin(radians(pose)) + tx", "(0) * sin(radians(pose)) + 0.25 * cos(radians(pose)) + ty", "0 + tz"], "expect": "in"},
+    {"label": "cup cavity", "point": ["(0) * cos(radians(pose)) - 2 * sin(radians(pose)) + tx", "(0) * sin(radians(pose)) + 2 * cos(radians(pose)) + ty", "0 + tz"], "expect": "out"},
+    {"label": "positive box", "point": ["(2.5) * cos(radians(pose)) - 2 * sin(radians(pose)) + tx", "(2.5) * sin(radians(pose)) + 2 * cos(radians(pose)) + ty", "0 + tz"], "expect": "in"},
+    {"label": "negative box", "point": ["(-2.5 - gap) * cos(radians(pose)) - 2 * sin(radians(pose)) + tx", "(-2.5 - gap) * sin(radians(pose)) + 2 * cos(radians(pose)) + ty", "0 + tz"], "expect": "in"},
+    {"label": "positive rim contact", "point": ["(2) * cos(radians(pose)) - 3 * sin(radians(pose)) + tx", "(2) * sin(radians(pose)) + 3 * cos(radians(pose)) + ty", "0 + tz"], "expect": "on"},
+    {"label": "negative rim", "point": ["(-2) * cos(radians(pose)) - 3 * sin(radians(pose)) + tx", "(-2) * sin(radians(pose)) + 3 * cos(radians(pose)) + ty", "0 + tz"], "expect": "on"},
+    {"label": "below the negative rim", "point": ["(-1.95) * cos(radians(pose)) - 2.5 * sin(radians(pose)) + tx", "(-1.95) * sin(radians(pose)) + 2.5 * cos(radians(pose)) + ty", "0 + tz"], "expect": "out"},
+    {"label": "below the positive rim", "point": ["(1.9) * cos(radians(pose)) - 2.95 * sin(radians(pose)) + tx", "(1.9) * sin(radians(pose)) + 2.95 * cos(radians(pose)) + ty", "0 + tz"], "expect": "in"},
+    {"label": "clearance below both boxes", "point": ["(-2) * cos(radians(pose)) - 1 * sin(radians(pose)) + tx", "(-2) * sin(radians(pose)) + 1 * cos(radians(pose)) + ty", "0 + tz"], "expect": "out"}
+  ],
+  "analytic": {"counts": {"vertices": 21, "edges": 31, "faces": 17, "loops": 18, "shells": 3, "solids": 3}, "counts_differ": "Open CASCADE imprints coplanar trim tangencies on their incident edges. Arris splits the box edge only where the contact is an existing rim seam vertex, and keeps a copy of that vertex in each shell.",
+    "genus": 0, "occt_odd_euler": "The Open CASCADE solids can share imprinted contact vertices.", "occt_step_counts_differ": "STEP writes the solids with their own copies of any shared vertices."}
+}

@@ -98,3 +98,35 @@ shell has Euler characteristic 2. Keeping the two unchanged Arris
 shells gives 10 vertices and 14 edges with the same 8 faces and two
 genus-zero lumps.
 [Oracle record](../boolean/benchcad-bucket-rim-midpoint/expected.json)
+
+## Chained frustum cases
+
+The frustum reduction keeps the cavity and both boxes. A round profile
+gives a base radius of 1, rim radius of 2 and height of 3. It fuses
+the positive box first, writes the result to native body bytes and
+reads it into a fresh model for the second fuse. The corpus checks
+Full, including zero unchecked rows, and compares counts, measures and
+probes after the second result's native read-back.
+
+| Second fuse | Rim and box edge tolerances | Gap | Coincident trim result | Final lumps |
+| --- | --- | --- | --- | --- |
+| [Contact](../boolean/benchcad-bucket-frustum/fixture.json) | Default for both | 0 | One exterior touch, no image | 3 |
+| [Clearance above tolerance](../boolean/benchcad-bucket-clearance/fixture.json) | `1e-7` each | `4e-7` | No hit or image | 3 |
+| Clearance within both tolerances | `1e-7` each | `5e-8` | One exterior touch, no image | 3 |
+| Clearance within only the box tolerance | `1e-7`, `4e-7` | `2e-7` | One exterior touch, no image | 3 |
+| [Overlap](../boolean/benchcad-bucket-overlap/fixture.json) | `1e-7` each | `−0.03125` | Two trim crossings and images | 2 |
+
+The contact variants put the seam at either rim contact. Moving the
+seam exchanges which box inherits a copy of the rim vertex. A 31° turn
+and translation of all three operands preserve the volumes and
+contacts. At the seam, provenance records both copies of the rim
+vertex. At the opposite midpoint, the exterior trim contributes
+neither a section vertex nor an image. In the overlap case, the
+cup and negative box share a lump, and both incident edges report
+generated section vertices.
+
+The face count and number of lumps agree with Open CASCADE in every
+case. Open CASCADE imprints both exact trim contacts and the clearance
+within its own tolerance. In the contact and clearance cases, Arris
+splits a box edge only at the seam contact and gives each shell its own
+rim vertex there.

@@ -1,0 +1,27 @@
+{
+  "description": "Two chained box fuses on a hollow frustum. The positive box touches the rim and the negative box clears the other side by a known gap on either side of the incident tolerance.",
+  "params": {"gap": 4e-07, "seam": 0},
+  "steps": [
+    {"name": "section", "op": "profile", "plane": {"origin": [0, 0, 0], "x": ["cos(radians(seam))", 0, "sin(radians(seam))"], "y": [0, 1, 0]}, "outer": {"start": [0, 0], "segments": [{"line_to": [1, 0]}, {"line_to": [2, 3]}, {"line_to": [1.5, 3]}, {"line_to": ["2 / 3", 0.5]}, {"line_to": [0, 0.5]}, {"line_to": [0, 0]}]}},
+    {"name": "cup", "op": "revolve", "profile": "section", "axis": {"origin": [0, 0, 0], "direction": [0, 1, 0]}, "angle_deg": 360},
+    {"name": "positive", "op": "box", "min": [2, 1.5, -0.75], "max": [3, 3, 0.75]},
+    {"name": "negative", "op": "box", "min": ["-3 - gap", 1.5, -0.75], "max": ["-2 - gap", 3, 0.75]},
+    {"name": "first", "op": "fuse", "a": "cup", "b": "positive"},
+    {"name": "result", "op": "fuse", "a": "first", "b": "negative"}
+  ],
+  "result": "result",
+  "variants": {"within": {"gap": 5e-08}, "unequal": {"gap": 2e-07}},
+  "probes": [
+    {"label": "cup floor", "point": [0, 0.25, 0], "expect": "in"},
+    {"label": "cup cavity", "point": [0, 2, 0], "expect": "out"},
+    {"label": "positive box", "point": [2.5, 2, 0], "expect": "in"},
+    {"label": "negative box", "point": ["-2.5 - gap", 2, 0], "expect": "in"},
+    {"label": "positive rim contact", "point": [2, 3, 0], "expect": "on"},
+    {"label": "negative rim", "point": [-2, 3, 0]},
+    {"label": "below the negative rim", "point": [-1.95, 2.5, 0], "expect": "out"},
+    {"label": "below the positive rim", "point": [1.9, 2.95, 0], "expect": "in"},
+    {"label": "clearance below both boxes", "point": [-2, 1, 0], "expect": "out"}
+  ],
+  "analytic": {"counts": {"vertices": 21, "edges": 31, "faces": 17, "loops": 18, "shells": 3, "solids": 3}, "counts_differ": "Arris stores a copy of the positive point contact per shell and leaves the negative trim unchanged. Open CASCADE shares the positive contact vertex and also imprints the negative rim when the gap is within its tolerance.",
+    "genus": 0, "occt_odd_euler": "The Open CASCADE solids can share imprinted contact vertices.", "occt_step_counts_differ": "STEP writes the solids with their own copies of any shared vertices."}
+}

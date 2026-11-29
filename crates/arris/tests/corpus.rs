@@ -360,6 +360,15 @@ corpus_tests! {
     /// Coplanar cone and box caps meet at the unsplit circular rim's midpoint.
     boolean_benchcad_bucket_rim_midpoint => custom "boolean/benchcad-bucket-rim-midpoint",
         benchcad_bucket::rim_midpoint;
+    /// Chained rim contacts with different cone seams and a common rigid pose.
+    boolean_benchcad_bucket_frustum => custom "boolean/benchcad-bucket-frustum",
+        benchcad_bucket::frustum;
+    /// Rim clearance on both sides of the incident tolerance.
+    boolean_benchcad_bucket_clearance => custom "boolean/benchcad-bucket-clearance",
+        benchcad_bucket::frustum;
+    /// Overlap with the second box joins it to the frustum.
+    boolean_benchcad_bucket_overlap => custom "boolean/benchcad-bucket-overlap",
+        benchcad_bucket::frustum;
     /// The drill seam meets the rim section tangentially on a collar rounded at both ends.
     boolean_benchcad_shaft_collar_two_rims => custom "boolean/benchcad-shaft-collar-two-rims",
         benchcad_shaft_collar::two_rims;

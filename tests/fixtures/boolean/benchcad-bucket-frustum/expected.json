@@ -1,0 +1,366 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "469a31da12abfab0013d3460710139de319c9cf73852e32490d577448ad74096",
+  "results": {
+    "default": {
+      "area": 78.77685903182086,
+      "centroid": [
+        1.056153532527708e-16,
+        1.801516558672556,
+        3.916197846921422e-17
+      ],
+      "counts": {
+        "edges": 33,
+        "faces": 17,
+        "loops": 18,
+        "shells": 3,
+        "solids": 3,
+        "vertices": 21
+      },
+      "degenerate": false,
+      "euler_characteristic": 4,
+      "genus": 1,
+      "inertia": [
+        [
+          23.437712299185208,
+          1.0305563617891799e-14,
+          -7.923672184834108e-16
+        ],
+        [
+          1.0305563617891799e-14,
+          51.527733216789855,
+          -2.5987437513456825e-16
+        ],
+        [
+          -7.923672184834108e-16,
+          -2.5987437513456825e-16,
+          51.09396229918525
+        ]
+      ],
+      "probes": [
+        {
+          "class": "in",
+          "label": "cup floor",
+          "point": [
+            0.0,
+            0.25,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "cup cavity",
+          "point": [
+            0.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "positive box",
+          "point": [
+            2.5,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "negative box",
+          "point": [
+            -2.5,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "positive rim contact",
+          "point": [
+            2.0,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "negative rim",
+          "point": [
+            -2.0,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "below the negative rim",
+          "point": [
+            -1.95,
+            2.5,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "below the positive rim",
+          "point": [
+            1.9,
+            2.95,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "clearance below both boxes",
+          "point": [
+            -2.0,
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 16.819115636993317
+    },
+    "posed": {
+      "area": 78.77685903182089,
+      "centroid": [
+        3.0721503797027014,
+        -1.4557989142324868,
+        2.000000000000001
+      ],
+      "counts": {
+        "edges": 33,
+        "faces": 17,
+        "loops": 18,
+        "shells": 3,
+        "solids": 3,
+        "vertices": 21
+      },
+      "degenerate": false,
+      "euler_characteristic": 4,
+      "genus": 1,
+      "inertia": [
+        [
+          30.88898974854942,
+          -12.401008176277934,
+          4.263256414560601e-14
+        ],
+        [
+          -12.401008176277934,
+          44.076455767425585,
+          -2.1316282072803006e-14
+        ],
+        [
+          4.263256414560601e-14,
+          -2.1316282072803006e-14,
+          51.09396229918528
+        ]
+      ],
+      "probes": [
+        {
+          "class": "in",
+          "label": "cup floor",
+          "point": [
+            3.8712404812724865,
+            -2.785708174824472,
+            2.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "cup cavity",
+          "point": [
+            2.9699238501798915,
+            -1.2856653985957753,
+            2.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "positive box",
+          "point": [
+            5.112842101935173,
+            0.0019297886793601116,
+            2.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "negative box",
+          "point": [
+            0.827005598424611,
+            -2.5732605858709108,
+            2.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "positive rim contact",
+          "point": [
+            4.169220376674062,
+            0.6015780519264453,
+            2.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "negative rim",
+          "point": [
+            0.740551173865613,
+            -1.4585742477137715,
+            2.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "below the negative rim",
+          "point": [
+            1.0409285763557454,
+            -1.8614059943193246,
+            2.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "below the positive rim",
+          "point": [
+            4.109255550349354,
+            0.5072158794003343,
+            2.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "clearance below both boxes",
+          "point": [
+            1.770627323685721,
+            -3.172908849117996,
+            2.0
+          ]
+        }
+      ],
+      "volume": 16.819115636993317
+    },
+    "seam-at-second-contact": {
+      "area": 78.77685903182086,
+      "centroid": [
+        1.0561535325277083e-16,
+        1.8015165586725557,
+        -2.9842868072829383e-17
+      ],
+      "counts": {
+        "edges": 33,
+        "faces": 17,
+        "loops": 18,
+        "shells": 3,
+        "solids": 3,
+        "vertices": 21
+      },
+      "degenerate": false,
+      "euler_characteristic": 4,
+      "genus": 1,
+      "inertia": [
+        [
+          23.437712299185264,
+          3.200136260290797e-15,
+          -9.07789033973885e-16
+        ],
+        [
+          3.200136260290797e-15,
+          51.52773321678986,
+          -1.0944085173355567e-16
+        ],
+        [
+          -9.07789033973885e-16,
+          -1.0944085173355567e-16,
+          51.09396229918528
+        ]
+      ],
+      "probes": [
+        {
+          "class": "in",
+          "label": "cup floor",
+          "point": [
+            0.0,
+            0.25,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "cup cavity",
+          "point": [
+            0.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "positive box",
+          "point": [
+            2.5,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "negative box",
+          "point": [
+            -2.5,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "positive rim contact",
+          "point": [
+            2.0,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "negative rim",
+          "point": [
+            -2.0,
+            3.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "below the negative rim",
+          "point": [
+            -1.95,
+            2.5,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "below the positive rim",
+          "point": [
+            1.9,
+            2.95,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "clearance below both boxes",
+          "point": [
+            -2.0,
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 16.819115636993313
+    }
+  }
+}

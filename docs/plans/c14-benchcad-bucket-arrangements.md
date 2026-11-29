@@ -66,7 +66,7 @@ the robustness or bound of an algorithm must be established here.
   oracle measures and probes, provenance and deterministic dumps.
   Through public `fuse`, stop in the affected pass by budget and by caller
   poll and assert unchanged native model bytes for both interruptions.
-- [ ] Step 3 **[3]** — Cover the bucket frustum and the second union on
+- [x] Step 3 **[3]** — Cover the bucket frustum and the second union on
   a native-read first result. Use equivalent cone seam placements, a
   common rigid pose, and oracle-backed clearance and overlap variants
   on either side of point contact. Include gaps within and above the
