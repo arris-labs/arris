@@ -56,7 +56,7 @@ the robustness or bound of an algorithm must be established here.
   operands and the arrangement to identify the first wrong incidence.
   Commit the smallest ignored Rust reduction for each distinct cause,
   with its own Open CASCADE record and source stem, hash and span.
-- [ ] Step 2 **[3]** — Fix the first wrong incidence and promote the
+- [x] Step 2 **[3]** — Fix the first wrong incidence and promote the
   corresponding reduction. Record the rule and evidence in the ADR
   if needed. Test Full, oracle measures and probes, provenance,
   deterministic output and budget and caller-poll interruption through
@@ -151,3 +151,7 @@ the robustness or bound of an algorithm must be established here.
 - Settled in step 1. The oracle returns one valid, single-shell solid
   for each original program and the one-bore reductions. Step 4
   checks the candidate full programs after native read-back.
+- Settled in step 2. [ADR-0111](../adr/0111-a-transverse-cylinder-orders-a-section-at-a-ruling.md)
+  certifies the section direction for perpendicular cylindrical
+  supports. Coordinate rounding decides tangency and the larger
+  incident face tolerance bounds the pave's distance along the ruling.

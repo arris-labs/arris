@@ -27,9 +27,10 @@
 //! where the surface is singular, or the edge has no analytic 3D curve —
 //! a NURBS one is fitted as its pcurve is — is the pcurve's own tangent
 //! read. At a fitted crossing's tangent rim pave, the cylindrical
-//! supports supply its tangent and curvature (ADR-0104). A torus and
-//! cylinder likewise supply the order where a section ends on a
-//! tangent ruling in the cylinder's written chart (ADR-0107).
+//! supports supply its tangent and curvature (ADR-0104). A torus or
+//! transverse cylinder likewise supplies the order where a section ends
+//! on a tangent ruling in the receiving cylinder's chart (ADR-0107,
+//! ADR-0111).
 
 use arris_math::real;
 use core::f64::consts::{PI, TAU};
@@ -683,12 +684,66 @@ impl<'m> Arrangement<'m> {
     }
 
     /// The section's second derivative of u with respect to v at a
+    /// ruling tangent to a transverse cylinder. The common normal of
+    /// the ruling and the other axis gives their signed distance. At
+    /// their closest point, differentiating half the squared distance
+    /// to the other axis gives u' = 0 and u'' = -|P S_v|² / (q · S_u),
+    /// where P projects across that axis and q is the radial offset.
+    fn cylinder_ruling_bend(&self, uv: Point2, support: &Surface, tolerance: f64) -> Option<f64> {
+        let (
+            Surface::Cylinder { frame, radius },
+            Surface::Cylinder {
+                frame: transverse,
+                radius: transverse_radius,
+            },
+        ) = (self.surface, support)
+        else {
+            return None;
+        };
+        let axis = frame.z().into_inner();
+        let transverse_axis = transverse.z().into_inner();
+        if !is_negligible(axis.dot(&transverse_axis), 1.0) {
+            return None;
+        }
+
+        let across = axis.cross(&transverse_axis);
+        let normal = across / across.norm();
+        let projected_axis = transverse_axis.cross(&across);
+        let speed_squared = projected_axis.norm_squared();
+        let offset = frame.origin() - transverse.origin();
+        let s = self.surface.eval(uv.x, uv.y);
+        let radial = -s.duu;
+        let distance = normal.dot(&offset) + normal.dot(&radial);
+        let rounding = RELATIVE_ROUNDING
+            * (normal.abs().dot(&offset.abs()) + radius + transverse_radius)
+            + projected_origin_rounding(normal, frame.origin(), transverse.origin());
+        if !rounding.is_finite()
+            || distance.abs() <= rounding
+            || (distance.abs() - transverse_radius).abs() > rounding
+        {
+            return None;
+        }
+
+        // The ruling's exact contact must account for the written pave.
+        let along =
+            projected_axis.dot(&offset) + projected_axis.dot(&radial) + uv.y * speed_squared;
+        let du = normal.dot(&s.du);
+        if !along.is_finite()
+            || along.abs() > tolerance * speed_squared
+            || is_negligible(du, *radius)
+        {
+            return None;
+        }
+        let bend = -speed_squared / transverse_radius.copysign(distance) / du;
+        bend.is_finite().then_some(bend)
+    }
+
+    /// The section's second derivative of u with respect to v at a
     /// cylinder ruling in a plane tangent to the torus along a circle.
     /// Both supports certify the contact to coordinate rounding. The
     /// written pave must also be near one of the two circle intersections
     /// at the incident faces' positional tolerance.
-    fn torus_ruling_bend(&self, uv: Point2, other: FaceId) -> Result<Option<f64>, OpError> {
-        let other = self.m.face(other)?;
+    fn torus_ruling_bend(&self, uv: Point2, support: &Surface, tolerance: f64) -> Option<f64> {
         let (
             Surface::Cylinder { frame, radius },
             Surface::Torus {
@@ -696,16 +751,16 @@ impl<'m> Arrangement<'m> {
                 major_radius,
                 minor_radius,
             },
-        ) = (self.surface, self.m.surface(other.surface())?)
+        ) = (self.surface, support)
         else {
-            return Ok(None);
+            return None;
         };
         let axis = frame.z().into_inner();
         let normal = torus.z().into_inner();
         let (sin, cos) = real::sin_cos(uv.x);
         let radial = frame.x().into_inner() * cos + frame.y().into_inner() * sin;
         if !is_negligible(normal.dot(&axis), 1.0) || !is_negligible(normal.dot(&radial), 1.0) {
-            return Ok(None);
+            return None;
         }
 
         let offset = frame.origin() - torus.origin();
@@ -721,19 +776,18 @@ impl<'m> Arrangement<'m> {
                 + minor_radius,
         );
         if !height_rounding.is_finite() || (height.abs() - minor_radius).abs() > height_rounding {
-            return Ok(None);
+            return None;
         }
         let lateral = (radial.dot(&offset) + radius).abs();
         let reach = major_radius - lateral;
         let reach_rounding = rounding(radial, radius + major_radius);
         if !reach_rounding.is_finite() || reach <= reach_rounding {
-            return Ok(None);
+            return None;
         }
         let half_chord = (reach * (major_radius + lateral)).sqrt();
         let along = axis.dot(&offset) + uv.y;
-        let tolerance = self.m.face(self.face)?.tolerance().max(other.tolerance());
         if half_chord <= tolerance || (along.abs() - half_chord).abs() > tolerance {
-            return Ok(None);
+            return None;
         }
 
         // At the contact circle, the torus height has radial second
@@ -744,7 +798,7 @@ impl<'m> Arrangement<'m> {
         let du = normal.dot(&axis.cross(&radial)) * radius;
         let radial_speed = half_chord / major_radius;
         let bend = -(radial_speed * radial_speed).copysign(height) / minor_radius / du;
-        Ok(bend.is_finite().then_some(bend))
+        bend.is_finite().then_some(bend)
     }
 
     /// Supply the direction of a fitted section at an interior pave of
@@ -795,7 +849,18 @@ impl<'m> Arrangement<'m> {
         {
             return Ok(());
         }
-        let Some(bend) = self.torus_ruling_bend(self.nodes[node].uv, other)? else {
+        let other = self.m.face(other)?;
+        let support = self.m.surface(other.surface())?;
+        let tolerance = self.m.face(self.face)?.tolerance().max(other.tolerance());
+        let uv = self.nodes[node].uv;
+        let bend = if matches!(section.edge, ERef::Section(_))
+            && matches!(support, Surface::Cylinder { .. })
+        {
+            self.cylinder_ruling_bend(uv, support, tolerance)
+        } else {
+            self.torus_ruling_bend(uv, support, tolerance)
+        };
+        let Some(bend) = bend else {
             return Ok(());
         };
         // The section must bend into the trim, on the loop's left.

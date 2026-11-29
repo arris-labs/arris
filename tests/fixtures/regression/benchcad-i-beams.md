@@ -54,7 +54,7 @@ same section vertex.
 | `010860` centre | `f23` | `e53` | `v6` | `s4` | `(2π, 181.42)` |
 | `010860` three tools | `f26` | `e56` | `v6` | `s5` | `(2π, 181.42)` |
 | Consumer reduction | `f19` | `e45` | `v4` | `s2` | `(2π, 352.93)` |
-| [Rust reduction](benchcad-i-beam-fillet-seam/fixture.json) | `f12` | `e21` | `v3` | `s3` | `(2π, 10)` |
+| [Rust reduction](../boolean/benchcad-i-beam-fillet-seam/fixture.json) | `f12` | `e21` | `v3` | `s3` | `(2π, 10)` |
 
 In both full stocks the same ruling block is imaged in the end
 plane, and the fillet section remains a separate edge. The two extra
@@ -97,9 +97,16 @@ Omitting the final fillet or moving the bore centre 0.1 inboard makes
 the cut pass Full. Open CASCADE 8.0.1.0.0 records one solid with one
 genus-zero shell and ten faces for the exact Rust recipe, with volume,
 area, centroid and point probes in its
-[oracle record](benchcad-i-beam-fillet-seam/expected.json).
+[oracle record](../boolean/benchcad-i-beam-fillet-seam/expected.json).
+
+ADR-0111 uses the transverse cylinder supports to order the fitted
+section at the tangent ruling. All five cuts on the captured native
+stocks build and pass Full with zero unchecked rows under this rule.
+The promoted reduction checks the oracle measures and probes, Full,
+section provenance and byte-identical native state after budget and
+caller-poll interruption.
 
 ```sh
-cargo nextest run -p arris --test corpus --run-ignored only \
-  -E 'test(/^regression_benchcad_i_beam_fillet_seam$/)'
+cargo nextest run -p arris --test corpus \
+  -E 'test(=boolean_benchcad_i_beam_fillet_seam)'
 ```

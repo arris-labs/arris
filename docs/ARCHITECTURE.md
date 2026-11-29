@@ -823,6 +823,12 @@ edge between a cylinder and a torus uses the same order when imaged
 on a cylinder with the same support to rounding. The source shell
 supplies the torus, and a common block can replace a piece of the
 ruling in the same chart (ADR-0108).
+A transverse cylinder also supplies the direction of a fitted section
+at the receiving cylinder's ruling. The ruling is tangent to the
+opposite support to coordinate rounding. When the written pave is
+within the larger incident face tolerance of the ruling's closest point
+to the opposite axis, the support derivatives determine the bend into
+the trim (ADR-0111).
 A face with one positively wound loop and no sections, images, or
 touched edges uses its stored coedge order and finds a sample in that
 loop's interior. This preserves a fitted cusp in an operand when the

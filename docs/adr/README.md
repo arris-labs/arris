@@ -121,3 +121,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0108](0108-reuse-torus-support-for-a-coincident-cylinder-image.md) | Order a fitted image with its torus support and locate planar ring-blend meridians from the face support (extends ADR-0107, amends ADR-0036) | accepted |
 | [0109](0109-an-exterior-trim-touch-places-no-image.md) | An exterior trim touch supplies the side for image placement (extends ADR-0004) | accepted |
 | [0110](0110-an-exterior-trim-touch-decides-its-block.md) | The exterior trim touch decides its source block (amends ADR-0109) | accepted |
+| [0111](0111-a-transverse-cylinder-orders-a-section-at-a-ruling.md) | A transverse cylinder orders a fitted section at a tangent ruling (extends ADR-0107) | accepted |

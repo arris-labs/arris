@@ -2031,6 +2031,12 @@ may carry different tolerances.
   and the cylinder supports agree to coordinate rounding. A common
   block replacing one boundary piece must preserve the written ruling
   to rounding (ADR-0108).
+- **Transverse cylinder section at a cylinder ruling.** The ruling's
+  distance to the opposite cylinder's axis agrees with its radius to
+  coordinate rounding. The positional test uses the larger incident
+  face tolerance along the ruling, from the written pave to the closest
+  point to that axis. A resolved support derivative gives the bend
+  used to order the section at that node (ADR-0111).
 - **No literals.** A tolerance in an algorithm is the entity's, or a field
   of `Precision`, or a named constant in `arris-math` with a comment. `1e-6`
   in an algorithm is a bug (`.agents/rules/kernel.md`).
