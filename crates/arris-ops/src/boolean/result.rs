@@ -1340,11 +1340,6 @@ impl<'m> Build<'m> {
                         (flip, partners)
                     }
                 };
-                if piece.below_clearance {
-                    return Err(OpError::Internal(Fault::Split(SplitFault::NoInterior {
-                        face: f.id,
-                    })));
-                }
                 pieces.push(self.kept.len());
                 self.kept.push(Kept {
                     side,
@@ -1356,6 +1351,7 @@ impl<'m> Build<'m> {
                         f.orientation
                     },
                     loops: piece.loops,
+                    seam_section: piece.seam_section,
                     uv: piece.uv,
                     stands_for,
                 });
@@ -2266,6 +2262,36 @@ fn one_result(
         .copied()
         .zip(slots.faces.iter().flatten().map(|&slot| built.faces[&slot]))
         .collect();
+    // A loop with near-joined pcurves can gain or lose sampled area when
+    // assembly rotates its coedges. Check the same stored loop as L4.
+    for (index, piece) in kept.iter().enumerate() {
+        let Some((pcurve, orientation)) = piece.seam_section else {
+            continue;
+        };
+        let face = out_faces
+            .get(&index)
+            .copied()
+            .ok_or(OpError::Internal(Fault::Invariant {
+                what: "the selected seam strip's face",
+            }))?;
+        let face = m.face(face)?;
+        let ring = face
+            .loops()
+            .iter()
+            .find(|ring| {
+                ring.coedges()
+                    .iter()
+                    .any(|u| u.pcurve() == pcurve && u.orientation() == orientation)
+            })
+            .ok_or(OpError::Internal(Fault::Invariant {
+                what: "the selected seam strip's loop",
+            }))?;
+        if !arris_check::loop_clears_l4(m, face, ring)? {
+            return Err(OpError::Internal(Fault::Split(SplitFault::NoInterior {
+                face: piece.face.id,
+            })));
+        }
+    }
     point_slits(m, &kept, &out_faces, point_contacts, meter)?;
     let vertex_id = |v| out_vertex.get(&v).map_or(&[][..], Vec::as_slice);
     let edge_id = |e| {

@@ -149,11 +149,31 @@ The outboard cut has 16 vertices, 24 edges and 10 faces. Each is one
 genus-zero shell. Public `cut` preserves the model's native bytes when
 a budget or a caller poll interrupts piece selection in either case.
 
+The inboard near-plane test also holds the geometry and the incident
+face tolerance fixed while varying the parametric tolerance. The
+stored strip has chart area `2.232802e-5` and perimeter `18.006327`.
+With the drill radius of two these give an L4 limit of `4.960039e-6`
+in the model's linear units. At `4.95e-6` the cut passes Full and
+matches the inboard oracle. At `4.97e-6` the cut returns
+`SplitFault::NoInterior` on the operand drill wall and leaves native
+bytes identical. Before the stored-loop check, rotating the coedges
+for assembly reduced the sampled area enough for L4 to reject the
+output at the latter tolerance.
+
 At the default tolerance of `1e-7`, an inboard gap of `5e-8` resolves
 the same paves. The retained cylinder strip falls below the L4 chart
 clearance, so public `cut` returns `SplitFault::NoInterior` on the drill
 wall and rolls back. Open CASCADE gives one solid with ten faces for
 the [narrow-chart reduction](benchcad-i-beam-fillet-seam-narrow-chart/fixture.json).
+
+With the same `5e-8` gap and a parametric tolerance of `4.9e-8`, the
+cut passes Full in memory with volume `935.8712429465`. Open CASCADE's
+own result has volume `935.8714080355`, one shell and genus zero.
+Open CASCADE reads Arris's exported STEP with volume `912.1347160619`,
+two shells and genus one. The three probe classifications agree.
+The ignored `regression_benchcad_i_beam_fillet_seam_narrow_chart_step`
+test overrides only the Arris parametric tolerance and uses the
+narrow-chart recipe's existing Open CASCADE record.
 
 With the exact tangent geometry, importing a drill whose face tolerance
 is twice the stock's passes Full and matches Open CASCADE. Importing the

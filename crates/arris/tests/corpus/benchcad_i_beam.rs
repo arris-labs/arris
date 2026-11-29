@@ -96,22 +96,54 @@ pub(super) fn near_plane(name: &str) {
         assert!(!paves.coincident.contains(&(seam, faces.a)));
         assert!(!paves.images.iter().any(|image| image.edge == seam));
     }
+
+    // The stored strip has chart area 2.232802e-5 and perimeter
+    // 18.006327 on the radius-two drill. L4's linear limit is
+    // 4 * area / perimeter, about 4.960039e-6.
+    let (mut model, stock, drill) = chart_inputs(name, 4.95e-6);
+    assert_split_rollback(&mut model, stock, drill);
+    let (result, history) = cut(&mut model, stock, drill, &Control::NONE).unwrap();
+    audit(&model, &[stock, drill], result, &history).unwrap();
+    assert_oracle_result(name, "default", "above-chart-clearance", &model, result);
+
+    let (mut model, stock, drill) = chart_inputs(name, 4.97e-6);
+    assert_chart_refusal(&mut model, stock, drill);
 }
 
 pub(super) fn narrow_chart(name: &str) {
     let dir = fixtures::corpus_root().join(name);
-    let inputs = corpus::inputs(&dir, "default").unwrap();
+    let mut inputs = corpus::inputs(&dir, "default").unwrap();
     let (stock, drill) = inputs.operands().unwrap();
-    let mut model = inputs.model;
-    let wall = Face::try_from(cylinder_face(&model, drill)).unwrap();
-    assert_full(&model, stock);
-    assert_full(&model, drill);
-    let before = native::to_bytes(&model).unwrap();
-    let error = cut(&mut model, stock, drill, &Control::NONE).unwrap_err();
+    assert_chart_refusal(&mut inputs.model, stock, drill);
+}
+
+pub(super) fn narrow_chart_step(name: &str) {
+    let (mut model, stock, drill) = chart_inputs(name, 4.9e-8);
+    let (result, history) = cut(&mut model, stock, drill, &Control::NONE).unwrap();
+    audit(&model, &[stock, drill], result, &history).unwrap();
+    assert_oracle_result(name, "default", "narrow-chart-step", &model, result);
+}
+
+fn chart_inputs(name: &str, parametric_tolerance: f64) -> (Model, Body, Body) {
+    let dir = fixtures::corpus_root().join(name);
+    let mut recipe = fixtures::load(&dir).unwrap().recipe;
+    recipe.precision.parametric_tolerance = parametric_tolerance;
+    let inputs = corpus::inputs_for_step(name, &recipe, &recipe.result).unwrap();
+    let (stock, drill) = inputs.operands().unwrap();
+    (inputs.model, stock, drill)
+}
+
+fn assert_chart_refusal(model: &mut Model, stock: Body, drill: Body) {
+    let wall = Face::try_from(cylinder_face(model, drill)).unwrap();
+    assert_full(model, stock);
+    assert_full(model, drill);
+    let before = native::to_bytes(model).unwrap();
+    let error = cut(model, stock, drill, &Control::NONE).unwrap_err();
     assert!(
-        matches!(error, OpError::Internal(Fault::Split(SplitFault::NoInterior { face })) if face == wall.id)
+        matches!(error, OpError::Internal(Fault::Split(SplitFault::NoInterior { face })) if face == wall.id),
+        "expected the drill wall's chart refusal, got {error}"
     );
-    assert_eq!(native::to_bytes(&model).unwrap(), before);
+    assert_eq!(native::to_bytes(model).unwrap(), before);
 }
 
 fn assert_split_rollback(model: &mut Model, stock: Body, drill: Body) -> Interferences {

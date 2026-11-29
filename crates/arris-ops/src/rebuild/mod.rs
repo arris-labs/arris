@@ -53,6 +53,8 @@ pub(crate) struct Kept {
     pub orientation: Orientation,
     /// In the stored sense.
     pub loops: Vec<Vec<PieceUse>>,
+    /// The section use that identifies a loop requiring L4 clearance.
+    pub seam_section: Option<(Curve2Id, Orientation)>,
     /// A point strictly inside the piece in the face's own (u, v): the
     /// split order's tiebreak (ADR-0009).
     pub uv: Point2,

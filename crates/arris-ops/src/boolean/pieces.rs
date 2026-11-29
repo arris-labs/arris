@@ -103,8 +103,8 @@ pub(super) struct FacePiece {
     pub interior: Point3,
     /// Its (u, v).
     pub uv: Point2,
-    /// The loop between a seam and a section is below the chart clearance.
-    pub below_clearance: bool,
+    /// A section use on an outer loop also bounded by the cylinder seam.
+    pub seam_section: Option<(Curve2Id, Orientation)>,
 }
 
 impl FacePiece {
@@ -1117,23 +1117,14 @@ impl<'m> Arrangement<'m> {
             .collect()
     }
 
-    /// L4's mean-width limit for a loop cut between a cylinder's seam
-    /// and a plane section. Selection can still discard this loop.
-    fn below_seam_clearance(&self, cycle: &[usize], polygon: &Polygon2) -> Result<bool, OpError> {
+    /// Identify a loop cut between a cylinder's seam and an axial plane
+    /// section by its section use. Its L4 clearance is checked after
+    /// assembly if selection keeps the loop.
+    fn seam_section(&self, cycle: &[usize]) -> Result<Option<(Curve2Id, Orientation)>, OpError> {
         let Surface::Cylinder { frame, .. } = self.surface else {
-            return Ok(false);
+            return Ok(None);
         };
-        let Some(&point) = polygon.points().first() else {
-            return Ok(false);
-        };
-        let clearance = band(self.surface, point, self.m.precision().parametric_tolerance);
-        let perimeter = |ring: &Polygon2| ring.segments().map(|(a, b)| (b - a).norm()).sum::<f64>();
-        if polygon.signed_area().abs()
-            > perimeter(polygon) * (clearance / 2.0 + polygon.chord_deviation())
-        {
-            return Ok(false);
-        }
-        let mut section = false;
+        let mut section = None;
         let mut seam = false;
         for &i in cycle {
             let half = &self.halves[i];
@@ -1145,7 +1136,7 @@ impl<'m> Arrangement<'m> {
                 && matches!(self.curve_of(half.edge)?, Some(Curve::Line { direction, .. })
                     if is_negligible(direction.cross(&frame.z()).norm(), 1.0))
             {
-                section = true;
+                section = Some((half.pcurve, half.orientation));
             }
             if let EntityId::Edge(id) = half.named.id
                 && self
@@ -1159,11 +1150,7 @@ impl<'m> Arrangement<'m> {
                 seam = true;
             }
         }
-        if !(section && seam) {
-            return Ok(false);
-        }
-        let fine = discretise(&self.walks(cycle)?, clearance);
-        Ok(fine.signed_area().abs() <= clearance * perimeter(&fine) / 2.0)
+        Ok(section.filter(|_| seam))
     }
 
     /// The regions: every counter-clockwise cycle with the clockwise
@@ -1224,7 +1211,7 @@ impl<'m> Arrangement<'m> {
                 loops,
                 interior: self.surface.point(uv.x, uv.y),
                 uv,
-                below_clearance: self.below_seam_clearance(&cycles[*k], &polygons[0])?,
+                seam_section: self.seam_section(&cycles[*k])?,
             });
         }
         Ok(pieces)
@@ -1300,7 +1287,7 @@ pub(super) fn split_face(
                     loops: vec![uses],
                     interior: surface.point(uv.x, uv.y),
                     uv,
-                    below_clearance: false,
+                    seam_section: None,
                 }],
             });
         }

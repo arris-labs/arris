@@ -2358,6 +2358,10 @@ corpus_tests! {
     #[ignore = "the selected drill-wall strip is below the chart clearance"]
     regression_benchcad_i_beam_fillet_seam_narrow_chart => run
         "regression/benchcad-i-beam-fillet-seam-narrow-chart";
+    /// At a tighter parametric tolerance the narrow strip should also survive STEP transfer.
+    #[ignore = "Open CASCADE transfers the written STEP with an additional shell and loses volume"]
+    regression_benchcad_i_beam_fillet_seam_narrow_chart_step => custom
+        "regression/benchcad-i-beam-fillet-seam-narrow-chart", benchcad_i_beam::narrow_chart_step;
     /// Open CASCADE's own STEP of `boolean/fuse-end-disc-tangent-to-wall`,
     /// read as a part: two `VERTEX_POINT`s at the touch on the end rim.
     #[ignore = "reader: #15: loop 0 of f0 is open at junction 2, the file's two VERTEX_POINTs at one point, (6, 0, 2), where the loop arrives at one and leaves at the other (docs/BACKLOG.md, the reader's coincident VERTEX_POINTs)"]

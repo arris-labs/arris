@@ -838,9 +838,9 @@ agrees with its written pcurves and its gap to the plane is resolved to
 rounding, the crossing keeps its own paves and block. The same gap
 distinguishes the seam's hits on the plane's neighboring faces. This
 preserves the separate incidences before the face arrangement is walked
-(ADR-0112). Selection refuses a retained strip between a cylinder's
-seam and an axial section if the strip's mean width is below the L4
-chart clearance.
+(ADR-0112). After assembly, a retained strip between a cylinder's seam
+and an axial section must clear L4 in the stored loop order. A
+refusal names the original cylinder face.
 A face with one positively wound loop and no sections, images, or
 touched edges uses its stored coedge order and finds a sample in that
 loop's interior. This preserves a fitted cusp in an operand when the

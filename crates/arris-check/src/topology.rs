@@ -16,10 +16,10 @@ use arris_geom::region2::{Polygon2, discretise};
 use arris_geom::{Curve2, Surface, torus_v_reaches_axis};
 use arris_math::{DisjointSets, Interval, Point2, Vec2, real, shift_into_range, wrap_signed};
 use arris_topo::entity::{BodyKind, Coedge, Face, Loop};
-use arris_topo::{EdgeId, FaceId, Model, Orientation, ShellId, VertexId};
+use arris_topo::{EdgeId, FaceId, Model, NotFound, Orientation, ShellId, VertexId};
 
 use crate::check::{Checker, coedges};
-use crate::domain::{bands, bounded_pieces, chord};
+use crate::domain::{band, bands, bounded_pieces, chord};
 use crate::violation::{
     EdgeUseFault, FaceFault, LoopBreak, NestingFault, ToleranceBound, Violation, WireFault,
 };
@@ -349,27 +349,12 @@ impl<'m> Checker<'m> {
             let Some(polygon) = self.loop_polygon(l, chord) else {
                 continue;
             };
-            let area = polygon.signed_area();
-            // A loop whose mean width — its area over half its perimeter
-            // — is below the model's parametric tolerance in (u, v)
-            // encloses nothing.
-            let perimeter: f64 = polygon.segments().map(|(a, b)| (b - a).norm()).sum();
-            let width = match polygon.points().first() {
-                Some(&p) => {
-                    let bound = bands(surface, p, self.precision.parametric_tolerance);
-                    bound[0].min(bound[1])
-                }
-                None => return Some(Vec::new()),
+            let Some(&p) = polygon.points().first() else {
+                return Some(Vec::new());
             };
-            if certain {
-                // The fine polygon's perimeter is at most the loop's
-                // length; twice the coarse one stands for it.
-                let margin = polygon.chord_deviation() * perimeter;
-                if !(margin.is_finite() && area.abs() - margin > width * perimeter) {
-                    return None;
-                }
-            }
-            if !area.is_finite() || area.abs() <= width * perimeter / 2.0 {
+            let width = band(surface, p, self.precision.parametric_tolerance);
+            let (area, clears) = l4_loop_area(&polygon, width, certain)?;
+            if !clears {
                 faults.push(NestingFault::ZeroArea { loop_index });
                 continue;
             }
@@ -828,6 +813,48 @@ impl<'m> Checker<'m> {
 /// thirty times the one before, and a face is read only as finely as its
 /// answer needs.
 const L4_COARSENING: [f64; 3] = [f64::INFINITY, 1e6, 1e3];
+
+/// A loop encloses an interior above the L4 chart clearance. The
+/// boolean uses this on a selected strip in the assembled face's stored
+/// loop order, before committing the body. Errors if a reference does
+/// not resolve.
+pub fn loop_clears_l4(model: &Model, face: &Face, ring: &Loop) -> Result<bool, NotFound> {
+    let surface = model.surface(face.surface())?;
+    let Some(pieces) = bounded_pieces(model, ring)? else {
+        return Ok(false);
+    };
+    let tolerance = model.precision().parametric_tolerance;
+    let fine = chord(model, face, surface, tolerance);
+    let clears = |chord, coarse| {
+        let polygon = discretise(&pieces, chord);
+        let &p = polygon.points().first()?;
+        let width = band(surface, p, tolerance);
+        l4_loop_area(&polygon, width, coarse).map(|(_, clears)| clears)
+    };
+    Ok(L4_COARSENING
+        .iter()
+        .find_map(|&k| clears(fine * k, true))
+        .or_else(|| clears(fine, false))
+        .unwrap_or(false))
+}
+
+/// A loop's area and whether its mean width clears the parametric band.
+/// A coarse polygon needs an area margin and an upper bound on the
+/// finer perimeter. Defer to a finer chord without this certificate.
+fn l4_loop_area(polygon: &Polygon2, width: f64, coarse: bool) -> Option<(f64, bool)> {
+    let area = polygon.signed_area();
+    let perimeter: f64 = polygon.segments().map(|(a, b)| (b - a).norm()).sum();
+    if coarse {
+        let margin = polygon.chord_deviation() * perimeter;
+        if !(margin.is_finite() && area.abs() - margin > width * perimeter) {
+            return None;
+        }
+    }
+    Some((
+        area,
+        area.is_finite() && area.abs() > width * perimeter / 2.0,
+    ))
+}
 
 /// `true` when `inner`'s ring lies inside `outer`'s: its first vertex
 /// has a non-zero winding number about `outer`. Two rings that cross are

@@ -32,6 +32,8 @@ pub use classify::{Classification, Classifier, ClassifyError, classify_point};
 pub use full::{TouchingFacePairError, first_touching_face_pair, first_touching_face_pair_metered};
 pub use lumps::{Lump, LumpError, lumps};
 pub use report::Report;
+#[doc(hidden)]
+pub use topology::loop_clears_l4;
 pub use unchecked::Unchecked;
 pub use violation::{
     DegenerateFault, EdgeUseFault, EndMismatch, FaceFault, Level, LoopBreak, NestingFault,

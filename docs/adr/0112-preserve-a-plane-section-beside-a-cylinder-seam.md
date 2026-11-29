@@ -44,10 +44,14 @@ the supports for which the hit stage resolves the separate incidences.
   when the seam satisfies the ordinary whole-curve or block overlap
   test. It uses the analytic section line and its plane and cylinder
   pcurves.
-- If a cylinder loop bounded by the seam and an axial section would
-  survive selection, its mean width must meet the checker's L4 chart
-  clearance. A selected piece below this bound returns
-  `SplitFault::NoInterior` naming the operand face.
+- If a cylinder loop bounded by the seam and an axial section survives
+  selection, apply the checker's L4 mean-width rule to the stored loop
+  after assembly. Assembly can rotate the coedges. At a pcurve junction
+  that closes within tolerance, rotation can change the sampled area
+  by changing which endpoint closes the polygon. The coarse pass uses
+  L4's margin for area error and growth of the perimeter at a finer
+  chord. A selected piece at or below the clearance returns
+  `SplitFault::NoInterior` naming the operand face and rolls back.
 
 The exact tangent ruling in [ADR-0111](0111-a-transverse-cylinder-orders-a-section-at-a-ruling.md)
 uses its existing incidence and support order. The separation rule
@@ -62,6 +66,10 @@ crossing lines survive in each cut. Both solids pass Full and match Open
 CASCADE's topology, measures and probe classifications. The exact
 tangent cut and the ten-tolerance clearance cuts also pass.
 [Signed reductions and controls](../../tests/fixtures/regression/benchcad-i-beams.md#three-tool-cuts-and-tolerance-variants).
+At the same inboard geometry, changing only the model's parametric
+tolerance brackets the L4 limit near `4.960039e-6`. At `4.95e-6`, public
+`cut` passes Full and matches Open CASCADE. At `4.97e-6`, it returns the
+drill wall's named refusal and preserves the model's native bytes.
 An inboard cut at half the default face tolerance resolves the paves
 but leaves a strip below the chart clearance. It returns the named
 refusal and leaves native model bytes identical. Open CASCADE records
