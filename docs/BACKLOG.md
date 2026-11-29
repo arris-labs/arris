@@ -238,7 +238,7 @@ reproduces it.
 
 ## Findings
 
-**Last contiguous Nightly run reviewed:** `46135104871` (2026-11-28).
+**Last contiguous Nightly run reviewed:** `46251923125` (2026-11-29).
 
 C13 selection reviewed the available artifacts from four completed
 Nightlies. The 2026-11-23 differential job
@@ -301,6 +301,17 @@ counts. Known signatures in green jobs are recorded below. The
 [11-29 run](https://github.com/arris-labs/arris/actions/runs/46251923125)
 was still in progress at selection.
 
+The bucket selection reviewed all 13 JUnit reports and the 11-29
+real-part report. Bench, differential and four fuzz targets passed.
+`fuzz (body_read)` ran past the job's four-hour limit during `cargo
+fuzz run`. The job's annotation accounts for the cancellation under
+`fuzz-job-time-limit`. The run has no crash artifact for that job.
+Two property jobs were red for the chained tangent-boss turn and the
+rational-curve bounds assertion below. Real-parts was red for the
+CTC-02 survey timeout. The known property signatures are recorded
+under their findings.
+[Cancelled fuzz job](https://github.com/arris-labs/arris/actions/runs/46251923125/job/141311846988)
+
 | Nightly run | Main commit | Property and differential seed |
 |---|---|---|
 | [`45009073945`](https://github.com/arris-labs/arris/actions/runs/45009073945) (11-22) | `f36198c57397c886461f049192a89cb3b52bbf5c` | `df8e31284b7270530f6b0c4ef892509a2228c765cf5c609e4198670a7ed787e0` |
@@ -310,6 +321,7 @@ was still in progress at selection.
 | [`45805317439`](https://github.com/arris-labs/arris/actions/runs/45805317439) (11-26) | `4408202aa415c12134241461bcc128a94ef987f9` | `e472dc53b936ab404a8bab0bdc186d249d298975cabf26e63ecb8ebd08feb24a` |
 | [`45985475560`](https://github.com/arris-labs/arris/actions/runs/45985475560) (11-27) | `4408202aa415c12134241461bcc128a94ef987f9` | `1630c263a1ca99d273e4319092f2eb6bc265dc208988f8d49db60a24ebed4d42` |
 | [`46135104871`](https://github.com/arris-labs/arris/actions/runs/46135104871) (11-28) | `4408202aa415c12134241461bcc128a94ef987f9` | `4c0d617c974a763f9f8f3bc12947409d1ac8da48216a58e4f2c41d85a0735141` |
+| [`46251923125`](https://github.com/arris-labs/arris/actions/runs/46251923125) (11-29) | `d2a8cda27dfe03dce08679e16b9ac75950e9d248` | `86009cc361823fe705c2609f1be27298d949f513fba96aa7114f7b9b79eeffca` |
 
 The following finding updates use these run dates and commits. Use the
 row's `ARRIS_PROPTEST_SEED`, `ARRIS_PROPTEST_CASES=5000` and the named
@@ -388,6 +400,11 @@ above when it wants a fix; the block moves or is deleted then.
   Replay that draw with the 11-28 seed and case count above,
   `ARRIS_PROPTEST_CHUNK=7`, and
   `cargo nextest run -p arris-ops --test split_prop -E 'test(=a_side_is_an_operand_of_every_operation::shard_3)'`.
+- Bucket selection: 11-29 `junit-boolean-quadric+split` had one known
+  signature. The positive-side fillet in shard 3, chunk 31 leaves
+  cylinder `f67` against NURBS `f68` undecided at S5 in `s13`. The
+  same verdict reproduces on `0ce5007e` with the 11-29 seed, chunk 31
+  and the shard-3 command above.
 - Reproduce: `ARRIS_PROPTEST_SEED=5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test split_prop -E 'test(/a_side_is_an_operand_of_every_operation/)'` (a shard takes 3 to 130 minutes).
 - Evidence: 10-31 shard 2 fillets the negative side of a drilled rounded box (extent 9.98 x 6.45 x 19.90, corner 1.84) and leaves `f117` (plane) against `f135` (NURBS) undecided, shard 3 chamfers the positive side with E8 `e129` self-intersecting at t = 2.66 and 3.62; 11-04 shards 0, 2, 3 (cylinder of radius 7.87, height 13.2 with a multi-cut): `L5 f48`, `S5 s12: f3 and f52`. No shrunk case.
 - State: measured (the triage keys by signature in `tools/nightly-known.txt`; no shrunk case).
@@ -432,6 +449,13 @@ above when it wants a fix; the block moves or is deleted then.
   Replay with the 11-28 seed and cases above, `ARRIS_PROPTEST_CHUNK=359`,
   and the `tangency_prop` command. The signature matches chunks 123
   and 223. Trace its incidence before treating it as the same cause.
+- Bucket selection: 11-29 `junit-blend-seam-high+ops-rest` reports a
+  cycle of `f6` that fails to turn once in `fuse(fuse(bar, first), second)`.
+  The same signature as 11-27 chunk 233 reproduces on `0ce5007e`. Use
+  the 11-29 seed and cases above, `ARRIS_PROPTEST_CHUNK=617` and the
+  `tangency_prop` command. The second boss is `5.66600784e-4` from the
+  bar's side by its unposed coordinates. Compare its incidence with
+  the coplanar cap corner reduction.
 - State: fixture `regression/fuse-tangent-boss-near-bar-edge`,
   `regression/fuse-tangent-boss-past-bar-cap` and
   `regression/fuse-tangent-boss-coplanar-cap-corner`. Replays of
@@ -596,6 +620,9 @@ above when it wants a fix; the block moves or is deleted then.
 - Where: `crates/arris-ops/tests/blend_prop/`, shards 0 to 3 of 4.
 - Seen: runs 39741382716 (10-22), 40073513937 (10-24), 40842304608 (10-29), 41292271476 (11-01), 41421013263 (11-02), 41611704820 (11-03: plane against NURBS twice, torus against torus once), commits `52b039f5` to `bbcea937`; 11-03 seed `5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81`, 5000 cases. Reconciled at C12 close: `four_edge_vertex::fillets_through_a_vertex_of_four_edges_match_their_closed_forms` `nothing unchecked` again on 11-11, 11-13 and 11-20 (runs 42994822093, 43401805679, 44715397671, `blend-rest`), and `oblique_chains_meet_on_the_rulings_offset` ended by the job limit, `process aborted with signal 15`, on 11-20 (`blend-named+corpus`).
 - C13 selection: Known signatures in 11-22 `junit-blend-named+corpus` ×2; 11-23 `junit-blend-named+corpus` ×1; 11-25 `junit-blend-named+corpus` ×2. The four-edge fillet property also reported the same undecided torus pair f35/f36 on 11-22 (chunk 64), 11-23 (chunk 23) and 11-25 (chunk 9) in `junit-blend-rest`. On 11-26 `junit-blend-named+corpus` reported three known signatures.
+- Bucket selection: 11-29 `junit-blend-named+corpus` repeated three
+  known signatures for `oblique_chains_meet_on_the_rulings_offset` in
+  shards 0, 1 and 3 (chunks 5, 18 and 24).
 - Reproduce: `ARRIS_PROPTEST_SEED=5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test blend_prop -E 'test(/^(run_over_edge::oblique_chains_meet_on_the_rulings_offset|four_edge_vertex::fillets_through_a_vertex_of_four_edges)/)'`.
 - At `282761c2`, 11-23 chunk 23 still leaves the torus pair undecided in
   `four_edge_vertex::fillets_through_a_vertex_of_four_edges_match_their_closed_forms::shard_0`.
@@ -613,6 +640,9 @@ above when it wants a fix; the block moves or is deleted then.
   The grid missed extrema in `nurbs_feet` shards 0, 1 and 2
   (chunks 131, 80 and 20). `random_pairs` missed sampled minima
   in shards 0 and 3 (chunks 135 and 118).
+- Bucket selection: 11-29 `junit-boolean-crossing+workspace-rest` had
+  four known signatures in `nurbs_feet` shards 0, 1 and 2 (chunks 3,
+  135 and 5) and `random_pairs` shard 0 (chunk 137).
 - Reproduce: `ARRIS_PROPTEST_SEED=5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test extrema_surfaces`.
 - At `282761c2`, 11-27 chunk 90 still misses the same grid minimum in
   `nurbs_heights::h1`.
@@ -633,10 +663,31 @@ above when it wants a fix; the block moves or is deleted then.
   three or more turning points within tolerance. Replay with the
   11-28 seed and case count above, `ARRIS_PROPTEST_CHUNK=97`, and
   `cargo nextest run -p arris-geom --test trace_torus -E 'test(random_horn_and_spindle_sections_keep_their_band)'`.
+- Bucket selection: 11-29 `junit-boolean-crossing+workspace-rest`
+  repeated the known NURBS and cone turning-point refusal in
+  `random_nurbs_and_cone_pairs_trace`, chunk 472.
 - Reproduce: `ARRIS_PROPTEST_SEED=bb2adb029f2f2ba0f9f8f5bb45346089ce64fde4c649e8b2309a7b96ed72c9cc ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test trace_torus --test trace_nurbs`.
 - Evidence: the backlog's lines on the tracer's turning points (ADR-0061 amendments), on the crease and `MAX_FIT_SPANS` (`every_other_pair_is_unsupported` exempts a creased operand) name the same refusals; here the property draws them anyway. Not shrunk.
 - State: measured.
 - The fix is: shrink each signature; the properties reject the named refusal, or the tracer decides the pair.
+
+### tight-bounds-of-a-trimmed-rational-curve-exceed-sampled-extremum
+
+- What: the tight upper Y bound of a trimmed rational curve exceeds the
+  property test's largest located Y by about `0.0654`.
+- Where: `tight_bounds_of_rational_curves_hold_on_trimmed_ranges` in
+  `crates/arris-geom/tests/bounds.rs`, `junit-boolean-crossing+workspace-rest`.
+- Seen: 11-29 Nightly `46251923125`, commit and seed in the table,
+  5000 cases, chunk 217. Reproduces on `0ce5007e`.
+- Reproduce: set the 11-29 seed, `ARRIS_PROPTEST_CASES=5000` and
+  `ARRIS_PROPTEST_CHUNK=217`, then run `cargo nextest run -p arris-geom
+  --test bounds -E 'test(tight_bounds_of_rational_curves_hold_on_trimmed_ranges)'`.
+- Evidence: degree 4, trim `[0.005048155575541818, 2.1096226587545535]`,
+  upper bound `61.487342230369094` against located `61.42194491823669`.
+  The JUnit artifact and focused replay print the shrunk curve.
+- State: measured. Check the stationary points on each trimmed span to
+  determine whether the bound is loose or the property's search missed
+  the extremum. Use the independently verified extremum in the fixture.
 
 ### nurbs-twin-and-spline-equalities-fail
 
@@ -899,6 +950,9 @@ above when it wants a fix; the block moves or is deleted then.
   existing waits in each of the five reviewed runs. The 11-28 artifact
   repeats the drill counts and the seven waits. Its survey covers
   27 parts and 149 battery stages (142 agree and 7 both refuse).
+  The 11-29 artifact reports the survey timeout and the seven waits.
+  Its 26 parts have zero kernel-row blockers, with 139 of 146 battery
+  stages agreeing and seven where both refuse.
 - Reproduce: `ARRIS_ORACLE_CACHE=off tools/real-parts.sh --jobs 4`.
   Read the `real-parts` artifact's `failures.md` and `histogram.md`, or the
   current files of the same name under `target/real-parts/`.

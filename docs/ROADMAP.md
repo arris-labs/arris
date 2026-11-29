@@ -1206,6 +1206,43 @@ seven `ok / unclassified` collars and 24 `ok / agree` retainer caps.
 It reproduces the six bucket hole faults and two I-beam turn faults.
 [Replay and independent measurements](../tests/fixtures/regression/benchcad-shaft-collars.md#final-39-row-replay-and-independent-measurements)
 
+### Bucket selection (2026-11-29)
+
+The six buckets are the largest remaining BenchCAD arrangement family.
+The collar replay reproduces `SplitFault::Hole` on faces `f9`, `f17`
+and `f19`. Each pinned source revolves a hollow frustum with a floor
+and unions two boxes on opposite sides. The outer rim meets each box
+at one point from the decimal source dimensions. The six pinned oracle
+rows each report three solids and 17 faces. The plan tests whether the
+two unions preserve those contacts as three manifold lumps and whether
+the fix distinguishes them from clearance and overlap.
+[Bucket plan](plans/c14-benchcad-bucket-arrangements.md)
+[Source traces and reduction](../tests/fixtures/regression/benchcad-buckets.md)
+
+As a planning cross-check, take the difference of the two frustum volumes
+and first moments and add both boxes. For a frustum of height `L` with
+bottom radius `a` and radius change `d`, its volume is
+`π L (a² + a d + d²/3)` and its first moment about its bottom is
+`π L² (a²/2 + 2 a d/3 + d²/4)`. Translate the inner moment from the
+floor and each box moment from its centre. Use both lateral areas, the
+bottom and floor disks, the rim annulus and the box areas. The boxes
+give the X extents, the profile the Y extents, and the rim the Z extents.
+The maximum deltas against the six pinned rows are `2.7e-15` for relative
+volume, `3.4e-16` for relative area, `7.6e-16` for normalized centroid,
+and `2.9e-14` for absolute bounds. The planning check matched all 39
+program hashes to their baseline and oracle rows.
+
+The 11-29 survey has zero kernel-row blockers among 26 parts, with CTC-02
+timing out. The C13 checkpoint still provides the 70/71 script baseline.
+The 11-29 chained tangent-boss turn fault still reproduces, as do a
+split-side fillet that leaves S5 undecided and the new rational-curve
+bounds assertion. The two I-beams and the three tangent-boss fixtures
+remain C14 work. The split-side blend remains a candidate for the open
+side slot. The three other BenchCAD internal faults, 198 historical
+cross-hole bounds verdicts, two gear loft fidelity deltas, four C13
+contact investigations and unused plugin CAD asks remain deferred.
+[Nightly and replay evidence](BACKLOG.md#findings)
+
 [benchcad-arrangement-baseline]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
 
 ---

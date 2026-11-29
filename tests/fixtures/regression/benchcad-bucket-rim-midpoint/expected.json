@@ -1,0 +1,81 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "5850d43bb512aebdacb4184046bc4b2d0645434c2f80a6984bf91e5f18670c18",
+  "results": {
+    "default": {
+      "area": 20.166407384630517,
+      "centroid": [
+        -0.7327089655432825,
+        1.5000000000000002,
+        3.3579180000276824e-17
+      ],
+      "counts": {
+        "edges": 16,
+        "faces": 8,
+        "loops": 8,
+        "shells": 2,
+        "solids": 2,
+        "vertices": 11
+      },
+      "degenerate": false,
+      "euler_characteristic": 3,
+      "genus": null,
+      "inertia": [
+        [
+          1.461651864051289,
+          -8.881784197001252e-16,
+          9.290939564684812e-18
+        ],
+        [
+          -8.881784197001252e-16,
+          3.7635249674214455,
+          -5.60159436181034e-17
+        ],
+        [
+          9.290939564684812e-18,
+          -5.60159436181034e-17,
+          3.263524967421443
+        ]
+      ],
+      "probes": [
+        {
+          "class": "in",
+          "label": "cone interior",
+          "point": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "box interior",
+          "point": [
+            -1.5,
+            1.5,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "rim contact",
+          "point": [
+            -1.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "clearance below contact",
+          "point": [
+            -0.875,
+            1.5,
+            0.0
+          ]
+        }
+      ],
+      "volume": 4.094395102393195
+    }
+  }
+}

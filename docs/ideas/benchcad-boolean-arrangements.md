@@ -1,25 +1,21 @@
 # Idea: BenchCAD's boolean arrangements
 
-- Status: Accepted (A); the seven shaft collar cuts meet the C14 acceptance criteria.
+- Status: Accepted (A); bucket portion absorbed by [plans/c14-benchcad-bucket-arrangements](../plans/c14-benchcad-bucket-arrangements.md). The shaft collars meet C14 acceptance.
 - Raised: 2026-11-29
 - Origin: The maintainer agreed to review evidence for the next cycle during the [continuous flow pilot extension](../adr/0106-extend-continuous-flow-through-c14.md#decision).
 
 ## Remaining work
 
-Reduce the six bucket failures and two I-beam failures. The bucket
-arrangement cannot assign a hole to a region. The I-beam arrangement
-cannot complete a one-turn cycle. Trace the first wrong incidence in
-each family. A reduction also determines whether a fix to one family
-applies to another. The baseline programs, hashes and oracle rows are
-pinned for all of C14. The bucket oracle rows each report three solids;
-the I-beam rows each report one.
+Reduce the two I-beam failures. The arrangement cannot complete a
+one-turn cycle. Trace the first wrong incidence and compare it with the
+bucket traces when available. The baseline programs, hashes and oracle
+rows are pinned for all of C14. The I-beam rows each report one solid.
 [Pinned BenchCAD corpus](https://github.com/arris-labs/arris-gym/tree/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad)
 
 C14 also requires the three oracle-backed tangent-boss reductions to
-pass. The November 28 Nightly draw still dangles on the bar end on the
-current kernel. Compare its first wrong incidence with the reduction
-for a boss near the bar edge. The three existing reductions already
-give separate places to investigate.
+pass. The November 28 draw still dangles on the bar end. The November 29
+draw repeats a turn fault after the second fuse. Compare their first
+wrong incidences with the three existing reductions.
 [Arrangement finding and replay](../BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
 
 ## Accepted decision

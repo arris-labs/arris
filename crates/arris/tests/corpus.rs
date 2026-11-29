@@ -2313,6 +2313,9 @@ corpus_tests! {
     regression_benchcad_shaft_collar_seam_within_tolerance => custom
         "regression/benchcad-shaft-collar-seam-within-tolerance",
         benchcad_shaft_collar::seam_within_tolerance;
+    /// Coplanar cone and box caps meet at the unsplit circular rim's midpoint.
+    #[ignore = "SplitFault::Hole on the box cap after the isolated touch admits the entire rim as an image"]
+    regression_benchcad_bucket_rim_midpoint => run "regression/benchcad-bucket-rim-midpoint";
     /// Open CASCADE's own STEP of `boolean/fuse-end-disc-tangent-to-wall`,
     /// read as a part: two `VERTEX_POINT`s at the touch on the end rim.
     #[ignore = "reader: #15: loop 0 of f0 is open at junction 2, the file's two VERTEX_POINTs at one point, (6, 0, 2), where the loop arrives at one and leaves at the other (docs/BACKLOG.md, the reader's coincident VERTEX_POINTs)"]

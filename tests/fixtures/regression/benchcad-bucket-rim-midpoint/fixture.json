@@ -1,0 +1,27 @@
+{
+  "description": "The cone and box have coplanar tops and touch at (-1, 2, 0). The cone's rim seam is on +X, so the unsplit rim midpoint hits the box's boundary at the isolated contact. A fuse should retain both manifold lumps.",
+  "steps": [
+    {"name": "section", "op": "profile",
+     "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]},
+     "outer": {"start": [0, 0], "segments": [{"line_to": [1, 2]}, {"line_to": [0, 2]}, {"line_to": [0, 0]}]}},
+    {"name": "cone", "op": "revolve", "profile": "section", "axis": {"origin": [0, 0, 0], "direction": [0, 1, 0]}, "angle_deg": 360},
+    {"name": "lug", "op": "box", "min": [-2, 1, -1], "max": [-1, 2, 1]},
+    {"name": "result", "op": "fuse", "a": "cone", "b": "lug"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "cone interior", "point": [0, 1, 0], "expect": "in"},
+    {"label": "box interior", "point": [-1.5, 1.5, 0], "expect": "in"},
+    {"label": "rim contact", "point": [-1, 2, 0], "expect": "on"},
+    {"label": "clearance below contact", "point": [-0.875, 1.5, 0], "expect": "out"}
+  ],
+  "analytic": {
+    "volume": "2 * pi / 3 + 2",
+    "area": "pi * (sqrt(5) + 1) + 10",
+    "genus": 0,
+    "counts": {"vertices": 10, "edges": 14, "faces": 8, "loops": 8, "shells": 2, "solids": 2},
+    "counts_differ": "Open CASCADE imprints the contact on the cone rim and box edge. The exterior touch makes no section vertex in Arris, so both operands keep their topology.",
+    "occt_odd_euler": "The two Open CASCADE solids share the imprinted contact vertex.",
+    "occt_step_counts_differ": "Open CASCADE writes each solid with its own copy of the contact vertex."
+  }
+}
