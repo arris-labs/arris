@@ -1120,8 +1120,8 @@ operations ahead of the unused API asks under ADR-0020.
 
 **Status: open 2026-11-29.** C14 is the approved shared checkpoint under
 [ADR-0106](adr/0106-extend-continuous-flow-through-c14.md), which extends
-the pilot through C14's release decision. The seven shaft collars meet
-their acceptance criteria. Six bucket faults, two I-beam faults and
+the pilot through C14's release decision. The six buckets and seven
+shaft collars meet their acceptance criteria. Two I-beam faults and
 three tangent-boss regressions remain. Geometry selection uses current
 consumer, corpus and Nightly evidence as slots open.
 
@@ -1242,6 +1242,19 @@ side slot. The three other BenchCAD internal faults, 198 historical
 cross-hole bounds verdicts, two gear loft fidelity deltas, four C13
 contact investigations and unused plugin CAD asks remain deferred.
 [Nightly and replay evidence](BACKLOG.md#findings)
+
+### Bucket result
+
+All six pinned buckets build through both unions and pass Full with
+zero unchecked rows after native read-back. Each final result is one
+Arris solid with three genus-zero lumps, with one isolated point contact
+between the rim and each box. Each has 17 faces, matching the
+three-solid oracle. The largest relative volume and area deltas are
+`2.22e-15` and `2.66e-16`, the largest centroid delta over the oracle
+diagonal is `6.47e-16`, and the largest absolute bounds delta is `2.26e-7`.
+The pinned 39-row replay keeps the seven collars and 24 retainer results.
+Both I-beams still report an arrangement turn fault on `f36`.
+[Replay and topology](../tests/fixtures/regression/benchcad-buckets.md#final-39-row-replay)
 
 [benchcad-arrangement-baseline]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
 

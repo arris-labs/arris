@@ -456,6 +456,15 @@ above when it wants a fix; the block moves or is deleted then.
   `tangency_prop` command. The second boss is `5.66600784e-4` from the
   bar's side by its unposed coordinates. Compare its incidence with
   the coplanar cap corner reduction.
+- Bucket acceptance on `c4ace373`: the three ignored fixtures still
+  return `SplitFault`. The near-bar-edge and past-bar-cap fixtures
+  report a dangling section edge on `f3` and `f7`, respectively.
+  The coplanar-cap-corner fixture reports a cycle that does not turn
+  once on `f0`. The 11-28 replay at chunk 359 and its recorded seed
+  fails in `fuse(bar, boss)` with a dangling section edge on `f9`.
+  The 11-29 replay at chunk 617 and its recorded seed fails in
+  `fuse(fuse(bar, first), second)` with a cycle that does not turn
+  once on `f6`. Each chunk was replayed with `ARRIS_PROPTEST_CASES=5000`.
 - State: fixture `regression/fuse-tangent-boss-near-bar-edge`,
   `regression/fuse-tangent-boss-past-bar-cap` and
   `regression/fuse-tangent-boss-coplanar-cap-corner`. Replays of

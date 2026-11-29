@@ -72,7 +72,7 @@ the robustness or bound of an algorithm must be established here.
   on either side of point contact. Include gaps within and above the
   incident tolerance and inputs with unequal tolerances. Give any
   independent cause its own fixture, fix and ADR step.
-- [ ] Step 4 **[2]** — Run the kernel checks and the pinned 39-row replay.
+- [x] Step 4 **[2]** — Run the kernel checks and the pinned 39-row replay.
   Check both unions through the original programs and record Full,
   measures, topology and hashes. Replay the tangent-boss controls and
   record the I-beam outcomes for the next selection.

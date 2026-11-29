@@ -130,3 +130,112 @@ case. Open CASCADE imprints both exact trim contacts and the clearance
 within its own tolerance. In the contact and clearance cases, Arris
 splits a box edge only at the seam contact and gives each shell its own
 rim vertex there.
+
+## Final 39-row replay
+
+The pinned runner `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` replayed
+the slice selected from BenchCAD revision
+`1d577e97620336a122099bce4d01f66d7b4abe82` with four workers and a
+240 s deadline. The wheel was built from Arris
+`c4ace3733f6bdd1f65f25f59768e323d3211e42e`. All 39 stems and source
+SHA-256 values agree with the pinned fidelity and oracle rows.
+
+| Replay identity | Digest |
+| --- | --- |
+| Wheel SHA-256 | `d49af08bc6f348b296a5313410c5af4456b9e2784290682138f7868e5c30c255` |
+| Fidelity table digest | `9a98b0e5535e20da20d226658b6721c98a9022fd7564e7d51138ff066734001c` |
+| Oracle table digest | `5b67a88ac5cf6bc0c64e0694b4a8ace28efafafa6d6c1d80a8d08e0f245f5382` |
+
+| Programs | Count | Pinned runner verdict |
+| --- | ---: | --- |
+| Buckets | 6 | `ok / agree` |
+| Shaft collars | 7 | `ok / unclassified` |
+| Bearing retainer caps | 24 | `ok / agree` |
+| I-beams | 2 | `arris_refusal / disagree` |
+
+A second `Sandbox.run_many` with the same wheel, four workers and
+deadline retained native bytes for both union results in all six
+buckets. The first union runs the original program through line 17.
+The second runs the complete source. All successful programs and all
+six prefixes pass Full with zero unchecked rows after native read-back.
+
+`arris_check::lumps` finds two lumps after the first union and three
+after the second, all with one genus-zero outer shell and no voids.
+The shells have separate edges and vertices. For each contact
+`(±R, H, 0)`, the point classifier returns `On` for the cup and that
+box and `Outside` for the opposite box when present. Each box's
+nearest X plane is at the corresponding extreme of the rim, met only
+at that point. The cup has `(V,E,F,L) = (4,6,5,6)`, the positive-X
+box has `(9,13,6,6)` with the seam contact imprinted, and the
+negative-X box has `(8,12,6,6)`. The first union therefore has
+`13/19/11/12` for a positive first box and `12/18/11/12` for a
+negative first box. All finals have `21/31/17/18`. Open CASCADE has
+two solids and 11 faces after the first union and three solids and 17
+faces after the second.
+
+| ID | First union native SHA-256 | Second union native SHA-256 |
+| --- | --- | --- |
+| 000109 | `2a18c60eebb65ab8dfc383b9c2e4058d3550e6004e307b3b55fbdeb7489c8871` | `dcc5e29f9a2948e096a0075303dce93ee01fdb9f02407c1d0e4155d3ec57e3db` |
+| 000303 | `46fa7ebbc4f95c22502b77fc5db9c59dba14f08fe1a079be8d956c6b840fa1a2` | `06b707fe81e630689c11970a8ebb92f062b1039ddd2ef1b6b4797171e2c7eeef` |
+| 013450 | `2d952f1bea67ca86de96faf53dffeec0b8718dfa7dfd93cb4e1d6d088cd747a8` | `c205f92e2a8cfa6ceea8eae062f22b902635dcee4ac298df3453332858278248` |
+| 015785 | `86f7035ddc5b612647caf4b92a1b64e18922652d5c76c4ea45a4da7a695c86da` | `33964d09a5ccf7d6a258bfab5e20378dce60750699731de9c72e1de433d30409` |
+| 016049 | `928c9536cc3f097f398ca645ae8820c1bb7ce9a3b00f92c85233fae1eaeea33c` | `031c406030ae1485b2d5600f1d2a0c24a713411ad2ddf49839e503a597a01c9a` |
+| 016164 | `f35520b5eaaa226e274347e7d4ea68bf7514343d4409809ce6185ff59cb04245` | `a773cf090d6d8ef7ce5bd2dc2181c1a74bb1e0e9a6a42f6c86e40c9af5ea53ac` |
+
+The runner reports the following Arris measures after native read-back.
+
+| ID | Union | Volume | Area | Centroid | Padded bounds |
+| --- | ---: | ---: | ---: | --- | --- |
+| 000109 | 1 | 817775.379111 | 217099.162472 | (0.5094688386, 74.74552789, -9.786982563e-17) | (-91.3000002, -2e-07, -91.3000002) to (100.3600002, 176.2800002, 91.3000002) |
+| 000109 | 2 | 822122.985003 | 218858.534472 | (-2.265652686e-15, 75.21713276, -9.735226385e-17) | (-100.3600002, -2e-07, -91.3000002) to (100.3600002, 176.2800002, 91.3000002) |
+| 000303 | 1 | 685888.507501 | 265228.903649 | (0.3393455657, 65.75359949, 5.766815473e-15) | (-109.1000002, -2e-07, -109.1000002) to (115.3700002, 169.9800002, 109.1000002) |
+| 000303 | 2 | 687962.310001 | 266355.010649 | (-2.707481387e-15, 66.034547, 5.74943191e-15) | (-115.3700002, -2e-07, -109.1000002) to (115.3700002, 169.9800002, 109.1000002) |
+| 013450 | 1 | 616566.186905 | 155186.788038 | (-0.3055505022, 39.86543185, -5.361976234e-16) | (-104.5700002, -2e-07, -97.60000021) to (97.60000021, 105.1700002, 97.60000021) |
+| 013450 | 2 | 618429.886841 | 156198.174238 | (-4.141353991e-15, 40.02896352, -5.345817386e-16) | (-104.5700002, -2e-07, -97.60000021) to (104.5700002, 105.1700002, 97.60000021) |
+| 015785 | 1 | 155111.957084 | 82725.2115637 | (-1.074771693, 40.58999381, 4.632143311e-16) | (-67.5700002, -2e-07, -63.2000002) to (63.2000002, 95.0800002, 63.2000002) |
+| 015785 | 2 | 157661.623533 | 84318.4441637 | (1.476774363e-15, 41.24664835, 4.557233386e-16) | (-67.5700002, -2e-07, -63.2000002) to (67.5700002, 95.0800002, 63.2000002) |
+| 016049 | 1 | 344062.36973 | 161992.659478 | (0.7224529018, 52.32783709, -3.608241927e-15) | (-88.3000002, -2e-07, -88.3000002) to (97.4200002, 128.8000002, 88.3000002) |
+| 016049 | 2 | 346739.182754 | 163217.532678 | (-4.028918367e-15, 52.83721683, -3.580386439e-15) | (-97.4200002, -2e-07, -88.3000002) to (97.4200002, 128.8000002, 88.3000002) |
+| 016164 | 1 | 609038.385156 | 244478.038851 | (-0.7225830218, 90.95349863, 9.118267066e-15) | (-104.3800002, -2e-07, -98.40000021) to (98.40000021, 204.4500002, 98.40000021) |
+| 016164 | 2 | 613378.860516 | 246577.097651 | (-1.13876101e-14, 91.6517314, 9.053743137e-15) | (-104.3800002, -2e-07, -98.40000021) to (104.3800002, 204.4500002, 98.40000021) |
+
+For the buckets, compare volume and area relative to the larger
+measure, centroid distance over the oracle diagonal, and the largest
+absolute difference between corresponding bounds coordinates. Both
+unions meet the limits of `1e-9` for the first three and `1e-6`
+for bounds. The final deltas use the pinned oracle. The prefix
+comparison runs Open CASCADE in the runner's locked oracle environment.
+The largest first-union deltas are `2.68e-15` for relative volume,
+`3.76e-16` for relative area, `1.95e-15` for centroid distance over
+the oracle diagonal and `2.26e-7` for bounds.
+
+| ID | Final relative volume delta | Final relative area delta | Final centroid delta / diagonal | Final bounds delta |
+| --- | ---: | ---: | ---: | ---: |
+| 000109 | 5.66e-16 | 2.66e-16 | 2.22e-16 | 2.05e-7 |
+| 000303 | 1.52e-15 | 0 | 8.11e-17 | 2.25e-7 |
+| 013450 | 1.13e-15 | 0 | 7.62e-17 | 2.12e-7 |
+| 015785 | 2.22e-15 | 1.73e-16 | 1.45e-16 | 2.00e-7 |
+| 016049 | 3.36e-16 | 0 | 5.42e-16 | 2.01e-7 |
+| 016164 | 3.80e-16 | 2.36e-16 | 6.47e-16 | 2.13e-7 |
+
+Each collar keeps its recorded Euler counts and one genus-1 shell.
+Against the [approved independent measures and tight bounds](benchcad-shaft-collars.md#independent-integration-of-the-source-geometry),
+the largest collar deltas are `1.95e-11`, `1.90e-11`, `1.80e-12`
+and `3.89e-8`, in the same order as the table. Across the 24 retainer
+controls the largest pinned-oracle deltas are `8.02e-16`,
+`7.50e-16`, `7.11e-17` and `2.01e-7`.
+
+Both I-beam refusals reproduce the pinned `OpInternalError`:
+`kernel bug: the face arrangement is not a subdivision: a cycle of f36's arrangement does not turn once`.
+Open CASCADE builds each as one solid with 27 faces.
+
+| I-beam stem | Source SHA-256 |
+| --- | --- |
+| `i_beam_008928_s20260505` | `e9f6e27daaae05205ab5d38c679441ba9ea57456d835309d1018957e9fdae22e` |
+| `i_beam_010860_s20260505` | `43d8d2d196e153b092830e29ff34d359bc56b72036f535690114248b81f3b91d` |
+
+On the wheel's kernel revision, all 242 boolean corpus tests and all
+179 tests in `boolean_prop`, `multi_tool_prop` and `cancel_prop` pass
+with the default 256 cases per property. The tangent-boss fixtures
+and Nightly chunks 359 and 617 reproduce their recorded refusals.
+[Tangent-boss control results](../../../docs/BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
