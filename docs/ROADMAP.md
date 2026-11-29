@@ -1163,6 +1163,12 @@ The six buckets, two I-beams and three tangent-boss fixtures repeat
 their known faults. Nightly chunk 359 still dangles on the bar end.
 [Shaft collar replay and controls](../tests/fixtures/regression/benchcad-shaft-collars.md#full-program-replay)
 
+A focused replay with ADR-0108 builds the two remaining collars and
+passes Full after native read-back. Each reduced recipe agrees with
+its fresh oracle. Differences against the pinned full-program
+measurements and the shared 39-row replay remain in the plan.
+[Bore-made rim and repeated drill](../tests/fixtures/regression/benchcad-shaft-collars.md#bore-made-rim-and-repeated-drill)
+
 [benchcad-arrangement-baseline]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
 
 ---

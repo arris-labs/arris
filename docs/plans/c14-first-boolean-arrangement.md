@@ -76,10 +76,11 @@ the robustness or bound of an algorithm must be established here.
   `test(/^regression_fuse_tangent_boss_/)` with `--run-ignored only`
   in the corpus binary and replay Nightly chunk 359 from Findings.
   [Replay results](../../tests/fixtures/regression/benchcad-shaft-collars.md#full-program-replay)
-- [ ] Step 5 **[3]** — Reduce and locate the first wrong incidence in
+- [x] Step 5 **[3]** — Reduce and locate the first wrong incidence in
   `017017`'s first cut and `018706`'s second. Capture Full operands and
   pinned oracle measures, then fix and promote the reductions with
   provenance and native read-back checks.
+  [Reductions and replay](../../tests/fixtures/regression/benchcad-shaft-collars.md#bore-made-rim-and-repeated-drill)
 - [ ] Step 6 **[3]** — Resolve the remaining bounds and mass-property
   differences against independent geometric evidence and rerun the
   39-row replay. Check the seven collars and 24 retainers against the
@@ -172,3 +173,9 @@ the robustness or bound of an algorithm must be established here.
   Tight bounds fit the existing threshold on all five completed
   collars, and their mass-property deltas still need investigation.
   Steps 5 and 6 address the remaining work under the original acceptance.
+- *Settled in step 5.* The bore-made rim shifts the inner torus off
+  the cap by coordinate rounding. The repeated cut meets the same
+  torus through a fitted edge image and common block. ADR-0108 locates
+  the planar blend meridian from its support and applies the existing
+  contact certificate to the image. The focused replay builds both
+  original programs through Full after native read-back.

@@ -67,6 +67,9 @@ pub(super) struct EdgeOnFace {
     pub pcurve: Curve2Id,
     /// The other face of the pair, for an error.
     pub other: FaceId,
+    /// For a section, its paired face. For an image on a coincident
+    /// cylinder, the torus across the source edge, if there is one.
+    pub ruling_support: Option<FaceId>,
 }
 
 /// A piece of an operand edge that the result holds as a piece of
@@ -201,6 +204,7 @@ struct Half {
     orientation: Orientation,
     /// The other side, for a section edge; a loop piece has none.
     twin: Option<usize>,
+    ruling_support: Option<FaceId>,
     /// Leaving `from`.
     start: Dir,
     /// Leaving `to` backwards along this half-edge.
@@ -403,6 +407,7 @@ impl<'m> Arrangement<'m> {
             edge,
             orientation,
             twin: None,
+            ruling_support: None,
             start,
             back,
             named,
@@ -525,6 +530,8 @@ impl<'m> Arrangement<'m> {
             )?;
             self.halves[along].twin = Some(against);
             self.halves[against].twin = Some(along);
+            self.halves[along].ruling_support = s.ruling_support;
+            self.halves[against].ruling_support = s.ruling_support;
         }
         Ok(())
     }
@@ -755,21 +762,36 @@ impl<'m> Arrangement<'m> {
             _ => return Ok(()),
         };
         let section = &self.halves[ray];
-        let (ERef::Sub { edge, .. }, ERef::Sub { edge: previous, .. }) = (out.edge, back.edge)
+        let (Some(twin), Some(other)) = (section.twin, section.ruling_support) else {
+            return Ok(());
+        };
+        let EntityId::Edge(boundary) = out.named.id else {
+            return Ok(());
+        };
+        let Some((curve, _)) = self.m.edge(boundary)?.curve() else {
+            return Ok(());
+        };
+        if out.named != back.named || !matches!(self.m.curve(curve)?, Curve::Line { .. }) {
+            return Ok(());
+        }
+        let (
+            Curve2::Line {
+                origin: a,
+                direction: da,
+            },
+            Curve2::Line {
+                origin: b,
+                direction: db,
+            },
+        ) = (self.m.curve2(out.pcurve)?, self.m.curve2(back.pcurve)?)
         else {
             return Ok(());
         };
-        let (ERef::Section(i), Some(twin), EntityId::Face(other)) =
-            (section.edge, section.twin, section.named.id)
-        else {
-            return Ok(());
-        };
-        if edge != previous
-            || out.pcurve != back.pcurve
-            || !matches!(self.section_curves.get(i), Some(Curve::Nurbs(_)))
-            || !matches!(self.curve_of(out.edge)?, Some(Curve::Line { .. }))
-            || !matches!(self.m.curve2(out.pcurve)?, Curve2::Line { direction, .. }
-                if is_negligible(direction.x, 1.0))
+        // A common block can replace one piece of the written ruling.
+        // Both traces must still be the same constant-u line in this chart.
+        if !is_negligible(da.x, 1.0)
+            || !is_negligible(db.x, 1.0)
+            || !is_negligible(a.x - b.x, a.x.abs().max(b.x.abs()).max(TAU))
         {
             return Ok(());
         }
@@ -1240,6 +1262,7 @@ mod tests {
                 end: VRef::Existing(to.1),
                 pcurve,
                 other: face,
+                ruling_support: None,
             })
             .collect();
         split_face(

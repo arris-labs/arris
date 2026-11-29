@@ -118,3 +118,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0105](0105-s5-reuses-bounds-of-spline-trim-cells.md) | S5 reuses bounds of spline trim cells and quadrature skips boundary pieces whose Green integral is zero | accepted |
 | [0106](0106-extend-continuous-flow-through-c14.md) | Extend continuous flow through C14 (extends ADR-0094) | accepted |
 | [0107](0107-torus-support-orders-a-section-at-a-cylinder-ruling.md) | A torus support orders a section at a cylinder ruling (amends ADR-0004) | accepted |
+| [0108](0108-reuse-torus-support-for-a-coincident-cylinder-image.md) | Order a fitted image with its torus support and locate planar ring-blend meridians from the face support (extends ADR-0107, amends ADR-0036) | accepted |

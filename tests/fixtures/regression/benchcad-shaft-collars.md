@@ -256,3 +256,73 @@ and a turn fault on `f0` for
 still reports a dangling section on `f9` in `fuse(bar, boss)` with
 5,000 cases and seed
 `4c0d617c974a763f9f8f3bc12947409d1ac8da48216a58e4f2c41d85a0735141`.
+
+## Bore-made rim and repeated drill
+
+| Program | Source span | Stock and drill ids on the ADR-0107 candidate | Stock V/E/F/L/S (genus) | Drill V/E/F/L/S (genus) |
+| --- | --- | --- | --- | --- |
+| `017017` | Bore 6–8, fillet 9–10, cut 11–15 | `b3`, `b4` | 6/10/6/8/1 (1) | 2/3/3/3/1 (0) |
+| `018706` | First cut 10–14, repeat cut 15–19 | `b5`, `b6` | 14/22/9/10/1 (1) | 2/3/3/3/1 (0) |
+
+The four captured operands and the four reduced operands have zero
+Full violations and zero unchecked rows. The bore-made rim reduction
+keeps the through bore as a cut. Extruding the annulus directly removes
+the error. The repeated-drill reduction starts from an extruded annulus
+and keeps both transverse cuts. The second drill is the first drill with
+its seam rotated by 180° on the same support.
+
+| Case | First fault in source | First fault in reduction | `(u, v)` at the node | Fitted-ray angle error |
+| --- | --- | --- | --- | --- |
+| Bore-made rim | `f16`, seam `e19`, section `s2` from `f12` | Same entities | (2π, 18.17429487736) | −2.596e-7 rad |
+| Repeated drill | `f25`, seam `e37`, image `e33` from `f21` | `f20`, seam `e33`, image `e27` from `f16` | (0, 3.46592837449) | −5.465e-7 rad |
+
+Both faults arise in the clockwise walk when the fitted ray sorts
+outside the loop and selects an incoming stub. The relevant faces and
+edges carry linear tolerance `1e-7`. In the first source case the
+inner torus extremal plane is about `1.62e-14` off the drill ruling
+at that node, beyond the certificate's `6.11e-15` rounding bound.
+The separate axial bore leaves the circular edge slightly off its cap
+plane. The fillet now reads the plane from its support. In the second
+source case the seam pave is an end of common block `b0`, which
+substitutes `e28` for the seam's incoming piece on the low-`u` chart.
+The imaged edge has a torus as its other incident face (`f20`). The
+certificate now uses that support and checks both written ruling
+pieces after common-block substitution. [ADR-0108](../../../docs/adr/0108-reuse-torus-support-for-a-coincident-cylinder-image.md)
+
+Open CASCADE 8.0.1.0.0 gives one genus-1 solid with 14/22/9/10/1
+for each reduction. The fixtures hold those counts, volume, area,
+centroid and the six classifications to their own oracles. They
+also check the generated torus sections or the preserved origins of
+imaged edges. Each result passes Full after native read-back and
+opens a fresh channel when drilled at a quarter turn.
+
+| Recipe | Recipe SHA-256 | Volume | Area |
+| --- | --- | ---: | ---: |
+| Bore-made rim | `88a83ae755c72a0df07bca951d555524c242a3af57dc830b86cc8367da1d419b` | 123392.618211125 | 25314.620593187 |
+| Repeated drill | `406d76c52d223b3bdfbcd1b23a142a5f965745b1650bffaf7edc3aacba06add5` | 10777.870488056 | 4323.847987893 |
+
+[Bore-made rim oracle](../boolean/benchcad-shaft-collar-bored-rim/expected.json) ·
+[Repeated drill oracle](../boolean/benchcad-shaft-collar-repeated-drill/expected.json)
+
+The two original programs were replayed through the pinned runner's
+CadQuery compatibility layer with the ADR-0108 candidate wheel
+(SHA-256 `ab2269352f77cae01330c99452d906e3037a5317f26a2af4305638bf15779a0f`).
+The program hashes matched the pinned rows above. Both results passed
+Full after native body read-back with 14/22/9/10/1 and genus 1.
+The repeated cut preserved the first cut's measured volume, area and
+centroid. The pinned full-program measurements use CadQuery 2.3.0 and
+OCP 7.9.3.0. Their differences remain part of the 39-row replay.
+
+| ID | Measure | Pinned oracle | Arris |
+| --- | --- | ---: | ---: |
+| 017017 | Volume | 123392.618589733 | 123392.618210967 |
+| 017017 | Area | 25314.620611904 | 25314.620593181 |
+| 017017 | Centroid | (−0.02358816547, −9.700e-10, −3.812e-9) | (−0.02358819540, −2.487e-14, 1.164e-15) |
+| 018706 | Volume | 10777.871603692 | 10777.870488016 |
+| 018706 | Area | 4323.847760047 | 4323.847987888 |
+| 018706 | Centroid | (−1.294e-7, 0.07175570903, 2.767e-7) | (1.599e-14, 0.07175640391, −2.348e-14) |
+
+| ID | Pinned bounds (low; high) | Arris tight bounds after native read-back (low; high) |
+| --- | --- | --- |
+| 017017 | (−10.86, −60.8300001, −60.8300001); (10.8600001000, 60.8300001, 60.8300001) | (−10.86, −60.83, −60.83); (10.8600000043, 60.83, 60.83) |
+| 018706 | (−19.2250001, −7.6900001, −19.2250001); (19.2250001, 7.69, 19.2250001) | (−19.225, −7.6900000171, −19.225); (19.225, 7.69, 19.225) |

@@ -2021,7 +2021,11 @@ may carry different tolerances.
   of the torus's extremal circle to coordinate rounding. The pave must
   lie within the larger incident face tolerance of a resolved
   intersection along the ruling. The support derivatives determine
-  the order at that node (ADR-0107).
+  the order at that node (ADR-0107). A fitted image uses this
+  rule when its source edge also bounds the torus in the source shell
+  and the cylinder supports agree to coordinate rounding. A common
+  block replacing one boundary piece must preserve the written ruling
+  to rounding (ADR-0108).
 - **No literals.** A tolerance in an algorithm is the entity's, or a field
   of `Precision`, or a named constant in `arris-math` with a comment. `1e-6`
   in an algorithm is a bug (`.agents/rules/kernel.md`).

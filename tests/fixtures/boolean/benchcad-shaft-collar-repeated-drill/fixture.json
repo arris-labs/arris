@@ -1,0 +1,22 @@
+{
+  "description": "A second transverse drill removes the same material as the first with its seam turned by half a revolution. The first cut supplied the fitted torus edges imaged on the second drill.",
+  "steps": [
+    {"op": "profile", "name": "stock_profile", "plane": {"origin": [0, 7.69, 0], "x": [1, 0, 0], "y": [0, 0, 1]}, "outer": {"circle": {"center": [0, 0], "radius": 19.225}}, "holes": [{"circle": {"center": [0, 0], "radius": 12.015}}]},
+    {"op": "extrude", "name": "stock", "profile": "stock_profile", "direction": [0, -1, 0], "length": 15.38},
+    {"op": "fillet", "name": "rounded", "of": "stock", "edges": [[0, -7.69, 12.015], [0, -7.69, 19.225]], "radius": 1.44},
+    {"op": "profile", "name": "drill_profile", "plane": {"origin": [0, -7.69, 21.225], "x": [1, 0, 0], "y": [0, -1, 0]}, "outer": {"circle": {"center": [0, 0], "radius": 0.96}}},
+    {"op": "extrude", "name": "drill", "profile": "drill_profile", "direction": [0, 0, -1], "length": 42.45},
+    {"op": "cut", "name": "cut_once", "target": "rounded", "tool": "drill"},
+    {"op": "transform", "name": "repeat_drill", "of": "drill", "rotate": {"axis": [0, 0, 1], "origin": [0, -7.69, 0], "angle_deg": 180}},
+    {"op": "cut", "name": "result", "target": "cut_once", "tool": "repeat_drill"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "channel", "point": [0, -7.2, 16], "expect": "out"},
+    {"label": "opposite channel", "point": [0, -7.2, -16], "expect": "out"},
+    {"label": "beside channel", "point": [2, -7.2, 16], "expect": "in"},
+    {"label": "under channel", "point": [0, -6.5, 16], "expect": "in"},
+    {"label": "cap", "point": [2, -7.69, 16], "expect": "on"},
+    {"label": "axial bore", "point": [0, 0, 0], "expect": "out"}
+  ]
+}

@@ -578,11 +578,11 @@ body +b1 solid
     face -f145 S56 tol 0.0000001
       surface cylinder origin (-133.35, -118.81636813544, -184.15) x (0, 0, -1) y (1, 0, 0) z (0, -1, 0) radius 5.2705
       loop 0
-        coedge -e382 p749 line origin (3.14159265359, -120.81636813544) direction (-1, 0)
+        coedge -e382 p749 line origin (3.14159265359, -120.816368135441) direction (-1, 0)
         coedge +e383 p375 line origin (0, -137.86636813544) direction (0, 1)
         coedge +e219 p374 line origin (6.28318530718, -137.86636813544) direction (-1, 0)
         coedge -e383 p378 line origin (6.28318530718, -137.86636813544) direction (0, 1)
-        coedge -e380 p747 line origin (9.424777960769, -120.81636813544) direction (-1, 0)
+        coedge -e380 p747 line origin (9.424777960769, -120.816368135441) direction (-1, 0)
     face -f57 S57 tol 0.0000001
       surface plane origin (-133.35, 19.05, -184.15) x (0, 0, -1) y (1, 0, 0) z (0, -1, 0)
       loop 0

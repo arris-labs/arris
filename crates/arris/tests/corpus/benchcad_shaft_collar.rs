@@ -2,7 +2,7 @@ use core::f64::consts::FRAC_PI_2;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use arris::check::{Classification, Level, Report, check, classify_point, lumps};
-use arris::geom::{Surface, SurfaceKind};
+use arris::geom::{Curve2, Surface, SurfaceKind};
 use arris::io::{body as body_bytes, native};
 use arris::math::{
     Isometry, Point3, Vec3,
@@ -223,6 +223,83 @@ pub(super) fn seam_within_tolerance(name: &str) {
         };
         assert_eq!(class, probe.class, "{}", probe.label);
     }
+}
+
+pub(super) fn bored_rim(name: &str) {
+    super::run(name);
+    let dir = fixtures::corpus_root().join(name);
+    let mut inputs = corpus::inputs(&dir, "default").unwrap();
+    let (stock, drill) = inputs.operands().unwrap();
+    let model = &mut inputs.model;
+    assert_collar(model, stock);
+    assert_full(model, drill);
+    let paves = interferences(model, stock, drill, &Control::NONE).unwrap();
+    let (result, provenance) = cut(model, stock, drill, &Control::NONE).unwrap();
+
+    let mut rounded_rims = 0;
+    for pair in &paves.pairs {
+        if model
+            .surface(model.face(pair.a).unwrap().surface())
+            .unwrap()
+            .kind()
+            == SurfaceKind::Torus
+        {
+            let torus = Shape::new(pair.a, Orientation::Forward);
+            let wall = Shape::new(pair.b, Orientation::Forward);
+            assert_eq!(provenance.modified_from(torus).len(), 1);
+            let edges = provenance.generated_pair(torus, wall);
+            assert_eq!(
+                edges.iter().filter(|&&s| Edge::try_from(s).is_ok()).count(),
+                2
+            );
+            rounded_rims += 1;
+        }
+    }
+    assert_eq!(rounded_rims, 2);
+    assert_follow_on_cut(
+        model,
+        result,
+        &provenance,
+        drill,
+        &Vec3::x_axis(),
+        Point3::new(10.5, 0.0, 52.0),
+    );
+}
+
+pub(super) fn repeated_drill(name: &str) {
+    super::run(name);
+    let dir = fixtures::corpus_root().join(name);
+    let mut inputs = corpus::inputs(&dir, "default").unwrap();
+    let (stock, drill) = inputs.operands().unwrap();
+    let model = &mut inputs.model;
+    assert_collar(model, stock);
+    assert_full(model, drill);
+    let paves = interferences(model, stock, drill, &Control::NONE).unwrap();
+    assert!(paves.sections.is_empty());
+    assert_eq!(paves.blocks.len(), 2);
+    let (result, provenance) = cut(model, stock, drill, &Control::NONE).unwrap();
+
+    let mut fitted_images = 0;
+    for image in &paves.images {
+        if matches!(image.pcurve, Curve2::Nurbs(_)) {
+            let source = Shape::new(image.edge, Orientation::Forward);
+            let [piece] = provenance.modified_from(source) else {
+                panic!("expected a retained image of {source}");
+            };
+            let edge = Edge::try_from(*piece).unwrap();
+            assert_eq!(model.edge_uses(edge.id).unwrap().len(), 2);
+            fitted_images += 1;
+        }
+    }
+    assert_eq!(fitted_images, 4);
+    assert_follow_on_cut(
+        model,
+        result,
+        &provenance,
+        drill,
+        &Vec3::y_axis(),
+        Point3::new(0.0, -7.2, 16.0),
+    );
 }
 
 fn assert_rim_origins(

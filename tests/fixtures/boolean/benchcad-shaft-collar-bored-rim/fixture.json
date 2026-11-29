@@ -1,0 +1,23 @@
+{
+  "description": "A transverse drill cuts the filleted cap of a collar. An axial through cut created the inner rim before filleting. The drill seam runs in the cap plane.",
+  "steps": [
+    {"op": "profile", "name": "blank_profile", "plane": {"origin": [-10.86, 0, 0], "x": [0, 1, 0], "y": [0, 0, 1]}, "outer": {"circle": {"center": [0, 0], "radius": 60.83}}},
+    {"op": "extrude", "name": "blank", "profile": "blank_profile", "direction": [1, 0, 0], "length": 21.72},
+    {"op": "profile", "name": "bore_profile", "plane": {"origin": [-184.278769657057, 0, 0], "x": [0, 1, 0], "y": [0, 0, 1]}, "outer": {"circle": {"center": [0, 0], "radius": 43.45}}},
+    {"op": "extrude", "name": "bore", "profile": "bore_profile", "direction": [1, 0, 0], "length": 368.557539314114},
+    {"op": "cut", "name": "stock", "target": "blank", "tool": "bore"},
+    {"op": "fillet", "name": "rounded", "of": "stock", "edges": [[10.86, 0, 43.45], [10.86, 0, 60.83]], "radius": 1.22},
+    {"op": "profile", "name": "drill_profile", "plane": {"origin": [10.86, 0, 62.83], "x": [0, 1, 0], "y": [1, 0, 0]}, "outer": {"circle": {"center": [0, 0], "radius": 1.13}}},
+    {"op": "extrude", "name": "drill", "profile": "drill_profile", "direction": [0, 0, -1], "length": 125.66},
+    {"op": "cut", "name": "result", "target": "rounded", "tool": "drill"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "channel", "point": [10.5, 0, 52], "expect": "out"},
+    {"label": "opposite channel", "point": [10.5, 0, -52], "expect": "out"},
+    {"label": "beside channel", "point": [10.5, 2, 52], "expect": "in"},
+    {"label": "under channel", "point": [9, 0, 52], "expect": "in"},
+    {"label": "cap", "point": [10.86, 2, 52], "expect": "on"},
+    {"label": "axial bore", "point": [0, 0, 0], "expect": "out"}
+  ]
+}

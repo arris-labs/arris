@@ -15,6 +15,8 @@ into its version (ADR-0027).
 - A transverse cylindrical cut can open channels across the filleted
   end of a shaft collar when the drill seam lies in the plane of the cap,
   including when the drill reaches the adjoining cylindrical walls.
+  This also works on a collar bored before filleting and when the
+  same drill is applied again with its seam turned.
 
 ## 0.12.1 — 2026-11-28
 

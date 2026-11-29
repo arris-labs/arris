@@ -18,7 +18,8 @@ use arris_geom::{
     Curve, GeomError, GeomKind, MeetKind, Surface, SurfaceIntersection, curves_coincide,
 };
 use arris_math::{
-    Aabb, DisjointSets, Frame, Interval, Meter, Point2, Point3, Precision, Tolerance, Vec3, real,
+    Aabb, DisjointSets, Frame, Interval, Meter, Point2, Point3, Precision, RELATIVE_ROUNDING,
+    Tolerance, Vec3, is_negligible, real,
 };
 use arris_topo::builder::Builder;
 use arris_topo::entity::BodyKind;
@@ -27,7 +28,7 @@ use arris_topo::{
     Provenance, Shape, ShellId, VertexId,
 };
 
-use super::pave::CutContacts;
+use super::pave::{CutContacts, projected_origin_rounding};
 use super::pieces::{Alias, EdgeOnFace, FacePiece, SplitFace, split_face};
 use super::{EdgeImage, Interferences, VertexSource, meet_curves};
 use crate::error::{BooleanReason, Fault, InputReason, OpError, Reason, SplitFault};
@@ -274,6 +275,8 @@ struct Build<'m> {
     edges: Vec<Vec<EdgeId>>,
     /// Each operand's faces with their uses, in iteration order.
     faces: Vec<Vec<FaceHandle>>,
+    /// The source shell of each operand face.
+    shell_of: Vec<BTreeMap<FaceId, ShellId>>,
     curve_ids: Vec<CurveId>,
     section_pcurves: Vec<[Curve2Id; 2]>,
     /// Per section edge, the pcurve of each of its shared uses, in the
@@ -526,10 +529,12 @@ impl<'m> Build<'m> {
     }
 
     /// The section edges and the images as each face sees them.
-    fn edges_by_face(&self) -> BTreeMap<FaceId, Vec<EdgeOnFace>> {
+    fn edges_by_face(&self) -> Result<BTreeMap<FaceId, Vec<EdgeOnFace>>, OpError> {
         let mut on: BTreeMap<FaceId, Vec<EdgeOnFace>> = BTreeMap::new();
         for (k, s) in self.i.sections.iter().enumerate() {
-            let pair = &self.i.pairs[self.i.curves[s.curve].pair];
+            let curve = &self.i.curves[s.curve];
+            let pair = &self.i.pairs[curve.pair];
+            let fitted = matches!(curve.curve, Curve::Nurbs(_));
             for (side, face, other) in [(0, pair.a, pair.b), (1, pair.b, pair.a)] {
                 on.entry(face).or_default().push(EdgeOnFace {
                     edge: ERef::Section(k),
@@ -538,6 +543,7 @@ impl<'m> Build<'m> {
                     end: self.vref_of[s.end],
                     pcurve: self.section_pcurves[k][side],
                     other,
+                    ruling_support: fitted.then_some(other),
                 });
             }
             for (u, &pcurve) in s.shared.iter().zip(&self.shared_pcurves[k]) {
@@ -550,6 +556,7 @@ impl<'m> Build<'m> {
                     end: self.vref_of[s.end],
                     pcurve,
                     other,
+                    ruling_support: fitted.then_some(other),
                 });
             }
         }
@@ -603,9 +610,79 @@ impl<'m> Build<'m> {
                 end: sub.end,
                 pcurve: self.image_pcurves[k],
                 other,
+                ruling_support: self.image_ruling_support(im, face, other)?,
             });
         }
-        on
+        Ok(on)
+    }
+
+    /// A fitted edge between a cylinder and a torus remains their
+    /// intersection when imaged on a coincident cylinder. Read the
+    /// other use in the source shell, since the model also indexes
+    /// faces from earlier operations.
+    fn image_ruling_support(
+        &self,
+        im: &EdgeImage,
+        face: FaceId,
+        other: FaceId,
+    ) -> Result<Option<FaceId>, OpError> {
+        let (
+            Surface::Cylinder {
+                frame: a,
+                radius: ra,
+            },
+            Surface::Cylinder {
+                frame: b,
+                radius: rb,
+            },
+        ) = (
+            self.m.surface(self.m.face(face)?.surface())?,
+            self.m.surface(self.m.face(other)?.surface())?,
+        )
+        else {
+            return Ok(None);
+        };
+        let Some((curve, _)) = self.m.edge(im.edge)?.curve() else {
+            return Ok(None);
+        };
+        if !matches!(self.m.curve(curve)?, Curve::Nurbs(_))
+            || !is_negligible(ra - rb, ra.max(*rb))
+            || !is_negligible(a.z().cross(&b.z()).norm(), 1.0)
+        {
+            return Ok(None);
+        }
+        // Pairing uses entity tolerances. Transferring a direction needs
+        // the same cylinder support to coordinate rounding.
+        let offset = b.origin() - a.origin();
+        for n in [a.x().into_inner(), a.y().into_inner()] {
+            let rounding = RELATIVE_ROUNDING * (n.abs().dot(&offset.abs()) + ra.max(*rb))
+                + projected_origin_rounding(n, a.origin(), b.origin());
+            if !rounding.is_finite() || n.dot(&offset).abs() > rounding {
+                return Ok(None);
+            }
+        }
+        let pair = &self.i.pairs[im.pair];
+        let side = if im.on == pair.operands[1] {
+            pair.operands[0]
+        } else {
+            pair.operands[1]
+        };
+        let shells = &self.shell_of[side];
+        let Some(shell) = shells.get(&other) else {
+            return Ok(None);
+        };
+        for u in self.m.edge_uses(im.edge)? {
+            if u.face != other
+                && shells.get(&u.face) == Some(shell)
+                && matches!(
+                    self.m.surface(self.m.face(u.face)?.surface())?,
+                    Surface::Torus { .. }
+                )
+            {
+                return Ok(Some(u.face));
+            }
+        }
+        Ok(None)
     }
 
     /// The face of another operand that `on` names, when face `f` of
@@ -1111,7 +1188,7 @@ impl<'m> Build<'m> {
     /// Every face of both operands split, each piece classified against
     /// the other operand and kept by the selection table.
     fn select(&mut self, meter: &mut Meter<'_>) -> Result<(), OpError> {
-        let on = self.edges_by_face();
+        let on = self.edges_by_face()?;
         // Every face split first — the step that runs in parallel —
         // then the pieces classified and selected in one order.
         let work: Vec<(usize, FaceHandle)> = (0..self.faces.len())
@@ -2053,6 +2130,7 @@ impl<'m> Build<'m> {
             vertices: operands.vertices.clone(),
             edges: operands.edges.clone(),
             faces: operands.faces.clone(),
+            shell_of: operands.shell_of.clone(),
             curve_ids: geometry.curve_ids,
             section_pcurves: geometry.section_pcurves,
             shared_pcurves: geometry.shared_pcurves,

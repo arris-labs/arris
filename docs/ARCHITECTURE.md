@@ -813,7 +813,11 @@ the two pieces of the same straight boundary edge. When that ruling
 lies in the plane of a torus's extremal circle and the pave is at a
 resolved crossing of the circle, the supports give a tangent along
 the ruling and a signed curvature into the trim (ADR-0107). Both views
-of the section ray use this direction in the clockwise walk.
+of the section ray use this direction in the clockwise walk. A fitted
+edge between a cylinder and a torus uses the same order when imaged
+on a cylinder with the same support to rounding. The source shell
+supplies the torus, and a common block can replace a piece of the
+ruling in the same chart (ADR-0108).
 A face with one positively wound loop and no sections, images, or
 touched edges uses its stored coedge order and finds a sample in that
 loop's interior. This preserves a fitted cusp in an operand when the
@@ -1086,7 +1090,9 @@ bands that overlap or meet, the contacts swapped or one, are `TooLarge`
 naming both edges and the face, before anything is built. A plane against a cone along a
 circle coaxial with it — a frustum's rim, a conical boss's base — is the
 same construction read in the half-plane bounded by the axis (ADR-0036):
-each face's meridian is a line there, the ball's centre is where the two
+each face's meridian is a line there. The plane's line uses the axial
+height of the plane support measured from the rim centre (ADR-0108).
+The ball's centre is where the two
 lines offset by `r` toward the ball cross, and each contact is the foot
 of the centre on its meridian, a parallel of its face; the fillet is the
 torus of the centre's distance from the axis and minor radius `r`, the

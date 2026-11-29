@@ -371,6 +371,12 @@ corpus_tests! {
     /// The drill seam crosses the fillets below the cap by ten incident face tolerances.
     boolean_benchcad_shaft_collar_one_rim_below => custom "boolean/benchcad-shaft-collar-one-rim",
         |name| benchcad_shaft_collar::one_rim_offset(name, "below", -10.0);
+    /// A bore-made rim supplies a fillet tangent to the cap along the drill seam.
+    boolean_benchcad_shaft_collar_bored_rim => custom "boolean/benchcad-shaft-collar-bored-rim",
+        benchcad_shaft_collar::bored_rim;
+    /// The fitted rim edges still order against the seam when imaged by a repeated cut.
+    boolean_benchcad_shaft_collar_repeated_drill => custom "boolean/benchcad-shaft-collar-repeated-drill",
+        benchcad_shaft_collar::repeated_drill;
     /// One ordinary cap and one vertex fan at the tangent rim of a cylinder crossing.
     boolean_cad_recode_dangling_section_union_614 => custom "boolean/cad-recode-dangling-section-union-614",
         cad_recode_dangling_section_union::tangent_rim;

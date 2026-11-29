@@ -836,9 +836,11 @@ fn read_section(env: &Env<'_>, rd: &RingRead<'_>) -> Result<Section, OpError> {
             }
         };
         meridians.push(match *surfaces[i] {
-            Surface::Plane { .. } => Meridian {
+            Surface::Plane { frame } => Meridian {
                 trace: Trace::Line {
-                    point: Vec2::zeros(),
+                    // The rim curve can have arrived from an earlier cut.
+                    // Locate the plane from its support in the rim frame.
+                    point: Vec2::new(0.0, height(frame.origin())),
                     along: Vec2::new(1.0, 0.0),
                 },
                 normal: Vec2::new(0.0, normals[i].dot(&z).signum()),
