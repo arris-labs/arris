@@ -1254,6 +1254,36 @@ The pinned 39-row replay keeps the seven collars and 24 retainer results.
 Both I-beams still report an arrangement turn fault on `f36`.
 [Replay and topology](../tests/fixtures/regression/benchcad-buckets.md#final-39-row-replay)
 
+### I-beam selection (2026-11-30)
+
+The two I-beams are the remaining pinned BenchCAD arrangement faults.
+All 39 source hashes rechecked against the pinned fidelity and oracle
+rows. Both I-beams extrude through line 14, chamfer through line 16,
+and fillet through line 18. The line 21 hole call uses three cylindrical
+tools. In the planning prefix replay, each outer point builds as a
+single cut and the centre alone returns `SplitFault::Turn` on `f33`.
+Both complete programs return it on `f36`. The consumer's unchamfered
+single-bore reduction returns it on `f24` in five fresh runs. Its
+unfilleted control builds. The prefix replay used the collar retirement
+wheel from `ae40547e` with the pinned `fe5a8446` runner. The later
+bucket replay independently confirms the two full-program refusals.
+The pinned Open CASCADE finals each have one solid and 27 faces.
+Trace the first wrong incidence in the reductions and prove both
+original programs pass Full and meet the pinned fidelity limits.
+[Active plan](plans/c14-benchcad-i-beam-arrangements.md) ·
+[Measured consumer reduction](https://github.com/arris-labs/arris-gym/tree/fe5a8446823e3e9d144b012dd5b1fc7a4d59708e/tests/fixtures/regression/cq-filleted-beam-through-bore)
+
+The Nightly list still ends at the reviewed 11-29 run `46251923125`.
+Its survey has zero kernel-row blockers across 26 parts, with CTC-02
+timing out. The script baseline is 70 of 71. The three tangent-boss
+fixtures and two focused Nightly draws serve as controls for the
+I-beam fix, with their C14 acceptance still pending. The second plan
+slot remains open. The split-side fillet and rational-curve bounds
+findings, three other BenchCAD internal faults, 198 historical bounds
+verdicts, gear loft deltas of −10.21% and −8.85%, four C13 contact
+investigations and plugin CAD API asks remain deferred.
+[Nightly and replay evidence](BACKLOG.md#findings)
+
 [benchcad-arrangement-baseline]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
 
 ---

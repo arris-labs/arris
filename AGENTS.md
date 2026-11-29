@@ -72,7 +72,7 @@ worker deadline with Full validation and measurement (ADR-0105).
 pass Full after native read-back and meet their measure comparisons. All
 24 retainer caps agree in the pinned replay. Two I-beam faults and three
 tangent-boss regressions remain.
-**Next:** `/plan c14-benchcad-i-beam-arrangements`.
+**Next:** `/work c14-benchcad-i-beam-arrangements`.
 
 ## Rules that are not derivable from the code
 

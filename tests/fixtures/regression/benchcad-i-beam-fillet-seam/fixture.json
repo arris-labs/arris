@@ -1,0 +1,19 @@
+{
+  "description": "BenchCAD i_beam_008928_s20260505 and i_beam_010860_s20260505, reduced to a box with one lower end edge filleted and one cylindrical notch from above. The drill seam is tangent to the transverse fillet at the front face. See benchcad-i-beams.md for the source identities and incidence.",
+  "params": {},
+  "variants": {},
+  "steps": [
+    {"name": "block", "op": "box", "min": [-5, -10, 0], "max": [5, 0, 10]},
+    {"name": "stock", "op": "fillet", "of": "block", "edges": [[0, 0, 0]], "radius": 1},
+    {"name": "drill", "op": "cylinder", "base": [0, 0, 11], "axis": [0, 0, -1], "radius": 2, "height": 20},
+    {"name": "result", "op": "cut", "target": "stock", "tool": "drill"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "bore", "point": [0, -1, 5], "expect": "out"},
+    {"label": "stock behind bore", "point": [0, -2.5, 5], "expect": "in"},
+    {"label": "wall", "point": [0, -2, 5], "expect": "on"},
+    {"label": "retained flange beside bore", "point": [-3, -0.5, 1], "expect": "in"}
+  ],
+  "analytic": {"genus": 0}
+}

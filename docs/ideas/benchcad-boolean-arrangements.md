@@ -1,17 +1,11 @@
 # Idea: BenchCAD's boolean arrangements
 
-- Status: Accepted (A). The six buckets and seven shaft collars
-  meet C14 acceptance.
+- Status: Accepted (A). I-beam portion absorbed by
+  [plans/c14-benchcad-i-beam-arrangements](../plans/c14-benchcad-i-beam-arrangements.md).
 - Raised: 2026-11-29
 - Origin: The maintainer agreed to review evidence for the next cycle during the [continuous flow pilot extension](../adr/0106-extend-continuous-flow-through-c14.md#decision).
 
 ## Remaining work
-
-Reduce the two I-beam failures. The arrangement cannot complete a
-one-turn cycle. Trace the first wrong incidence and compare it with the
-[bucket traces](../../tests/fixtures/regression/benchcad-buckets.md). The
-baseline programs, hashes and oracle rows are pinned for all of C14. The I-beam rows each report one solid.
-[Pinned BenchCAD corpus](https://github.com/arris-labs/arris-gym/tree/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad)
 
 C14 also requires the three oracle-backed tangent-boss reductions to
 pass. The November 28 draw still dangles on the bar end. The November 29

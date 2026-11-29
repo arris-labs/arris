@@ -2330,6 +2330,9 @@ corpus_tests! {
     regression_benchcad_shaft_collar_seam_within_tolerance => custom
         "regression/benchcad-shaft-collar-seam-within-tolerance",
         benchcad_shaft_collar::seam_within_tolerance;
+    /// A half bore through a box's filleted end meets the transverse fillet at its seam.
+    #[ignore = "the fitted section sorts outside the drill seam's ruling at the fillet tangent, causing SplitFault::Turn"]
+    regression_benchcad_i_beam_fillet_seam => run "regression/benchcad-i-beam-fillet-seam";
     /// Open CASCADE's own STEP of `boolean/fuse-end-disc-tangent-to-wall`,
     /// read as a part: two `VERTEX_POINT`s at the touch on the end rim.
     #[ignore = "reader: #15: loop 0 of f0 is open at junction 2, the file's two VERTEX_POINTs at one point, (6, 0, 2), where the loop arrives at one and leaves at the other (docs/BACKLOG.md, the reader's coincident VERTEX_POINTs)"]

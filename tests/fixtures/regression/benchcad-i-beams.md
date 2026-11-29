@@ -1,0 +1,105 @@
+# BenchCAD I-beam bore reductions
+
+The two sources are from BenchCAD `code_gen` at
+`5919f578ab09ec283603a082fab07c7639ab56eb`. Their bytes match the oracle
+and fidelity rows in arris-gym revision `1d577e97620336a122099bce4d01f66d7b4abe82`.
+The spans are one-based and inclusive.
+
+| Source | SHA-256 | Span |
+|---|---|---|
+| `i_beam_008928_s20260505` | `e9f6e27daaae05205ab5d38c679441ba9ea57456d835309d1018957e9fdae22e` | 14–21, extrusion through `hole(5.92)` |
+| `i_beam_010860_s20260505` | `43d8d2d196e153b092830e29ff34d359bc56b72036f535690114248b81f3b91d` | 14–21, extrusion through `hole(5.15)` |
+| Consumer `cq-filleted-beam-through-bore/program.py` | `50fbae40073f99e9b659ec81517dcc9ae11a8b3baee3cf8e5a180afd73b7960b` | 14–19, extrusion through `hole(5.92)` |
+
+## Replays
+
+With arris-gym runner `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` and
+Arris wheel `c4ace3733f6bdd1f65f25f59768e323d3211e42e`, both stock
+prefixes build. Removing `pushPoints` keeps only the centre point of its
+three-point list, at world `(0, 0, H)`. The projected origin places
+this point on an end of the beam. In the original list, one other bore
+is inboard and one misses the stock. The centre-only cut fails with
+`SplitFault::Turn` on `f33` for both stems. Both original three-tool
+calls fail with the same fault on `f36`. The consumer's one-bore,
+chamfer-free program reaches the same fault on `f24`. Removing the
+fillet from each centre-only program gives a successful cut. These
+three controls each have one genus-zero lump and pass Full with zero
+unchecked rows after native read-back.
+
+The CadQuery 2.3.0 / Open CASCADE 7.9.3.0 results have one solid per
+case. The original three-tool measures match the pinned rows.
+After STEP read-back in Open CASCADE 8.0.1.0.0, each result has one
+shell and passes `BRepCheck_Analyzer`.
+
+| Source | Centre-only faces | Three-tool faces | Unfilleted centre-only faces |
+|---|---:|---:|---:|
+| `008928` | 26 | 27 | 21 |
+| `010860` | 26 | 27 | 21 |
+| Consumer reduction | 21 | | 16 |
+
+## First wrong incidence
+
+Read back each pre-cut stock and build the matching down-axis drills
+in Arris `fe34950364696ec2419669ef3b38fdb904256cf7`. Each operand
+passes Full with zero unchecked rows. The instrumentation uses
+`boolean::interferences_many` and follows the half-edge walk on the
+centre drill. The IDs below come from that native read-back. Each
+pave joins the bottom fillet's end line and the drill ruling to the
+same section vertex.
+
+| Case | Drill face | Ruling edge | Pave | Fillet section | Written chart `(u, v)` |
+|---|---|---|---|---|---|
+| `008928` centre | `f23` | `e53` | `v6` | `s4` | `(2π, 352.93)` |
+| `008928` three tools | `f26` | `e56` | `v6` | `s5` | `(2π, 352.93)` |
+| `010860` centre | `f23` | `e53` | `v6` | `s4` | `(2π, 181.42)` |
+| `010860` three tools | `f26` | `e56` | `v6` | `s5` | `(2π, 181.42)` |
+| Consumer reduction | `f19` | `e45` | `v4` | `s2` | `(2π, 352.93)` |
+| [Rust reduction](benchcad-i-beam-fillet-seam/fixture.json) | `f12` | `e21` | `v3` | `s3` | `(2π, 10)` |
+
+In both full stocks the same ruling block is imaged in the end
+plane, and the fillet section remains a separate edge. The two extra
+tools add an interior drill and a disjoint operand. There are zero
+common blocks at the fault, and the reduction has zero coincident-trim
+crossings. The bucket exterior-touch image rule of ADR-0109 and
+ADR-0110 does not apply.
+
+In the written drill chart, the two forward rays at the pave are the
+boundary ruling and the section. The fitted section ray sorts just
+before the forward ruling's angle of `π/2 = 1.570796326794897`.
+Its angle is `1.570796279198527` in `008928` and the consumer
+reduction, `1.570796282159048` in `010860`, and
+`1.570796104705358` in the Rust reduction. The angular tolerance is
+`1e-12`. The clockwise successor of a half-edge arriving along the
+section is therefore the stub of the incoming ruling, where
+`Arrangement::next` returns `SplitFault::Turn`.
+
+The fillet support of radius `r` has transverse axis and section
+`(y + r)² + (z − r)² = r²`. For drill radius `R`, `y = R sin(u)`
+and `z = H − v` here, with `H` the drill's start height. At
+`u = 2π` and `v = H − r`, the analytic section has `du/dv = 0` and
+`d²u/dv² = −1/(rR)`. The section bends into the written trim and its
+positive signed curvature should order it after the ruling. ADR-0107
+supplies this kind of ordering for a torus support. Here the opposite
+support is a cylinder, whereas the coincident-cylinder image rule in
+ADR-0108 also looks for a torus across the source edge. A diagnostic
+replacement of the section direction at this node alone let all five
+native-source cuts and the Rust reduction build and pass Full.
+The reduction also passed the full corpus comparison with that
+diagnostic replacement.
+
+## Smallest failing recipe
+
+A box with one edge rounded at radius 1 and one end-centred drill of
+radius 2 retains the incidence. The drill starts one unit above the
+top to remove the coincident cap from the case. The other fillets,
+chamfer, beam web and second and third tools can all be omitted.
+Omitting the final fillet or moving the bore centre 0.1 inboard makes
+the cut pass Full. Open CASCADE 8.0.1.0.0 records one solid with one
+genus-zero shell and ten faces for the exact Rust recipe, with volume,
+area, centroid and point probes in its
+[oracle record](benchcad-i-beam-fillet-seam/expected.json).
+
+```sh
+cargo nextest run -p arris --test corpus --run-ignored only \
+  -E 'test(/^regression_benchcad_i_beam_fillet_seam$/)'
+```
