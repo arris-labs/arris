@@ -1116,11 +1116,13 @@ reproduced the same six bucket `SplitFault::Hole`, seven shaft collar
 `SplitFault::Turn` and two I-beam `SplitFault::Turn` errors. Open CASCADE
 builds all 15. The corpus evidence puts these failures of existing
 operations ahead of the unused API asks under ADR-0020.
-[Replay evidence and opening decision](ideas/benchcad-boolean-arrangements.md)
+[Opening decision and remaining work](ideas/benchcad-boolean-arrangements.md)
 
 **Status: open 2026-11-29.** C14 is the approved shared checkpoint under
 [ADR-0106](adr/0106-extend-continuous-flow-through-c14.md), which extends
-the pilot through C14's release decision. Geometry selection uses current
+the pilot through C14's release decision. The seven shaft collars meet
+their acceptance criteria. Six bucket faults, two I-beam faults and
+three tangent-boss regressions remain. Geometry selection uses current
 consumer, corpus and Nightly evidence as slots open.
 
 **In:** the six bucket, seven shaft collar and two I-beam programs and
@@ -1156,25 +1158,52 @@ real-part refusal histogram with no new battery failure, and the 70/71
 script result. At the checkpoint review selection changes, repeated
 deferrals, Nightly coverage and verification-to-publication intervals.
 
-### Shaft collar candidate replay
+### First selection (2026-11-29)
 
-The ADR-0107 candidate builds five of seven full collars through
-native read-back and Full. One first cut and one repeated cut still
-fail subdivision. All 24 retainers agree with the pinned oracle.
-Tight bounds meet the existing bound limit for the five completed
-collars, and all five still exceed the volume and area limits.
-The six buckets, two I-beams and three tangent-boss fixtures repeat
-their known faults. Nightly chunk 359 still dangles on the bar end.
-[Shaft collar replay and controls](../tests/fixtures/regression/benchcad-shaft-collars.md#full-program-replay)
+The first selection covers the seven shaft collars, the largest family
+of consumer faults in the baseline. A replay on the `fcd91c38` wheel and
+arris-gym `fe5a8446` matched all 39 program hashes against the pinned
+oracle rows, reproduced the 15 arrangement faults and passed all 24
+retainer controls. The wheel's kernel and binding sources match
+`f5f0432a`. Its SHA-256 is
+`6aee7d87596acaab3e93f5009e95668da15853ee3db320b074e31ad879b7648a`
+and the 39-row table digest is
+`0ff71aa89c33684e9e26e987c5a9f9472cd28098f37889a76878152d1eaa278c`.
+On that baseline all seven collar prefixes build through rim filleting
+and fail on the first transverse cut. Four two-rim builds report `Turn`
+on `f21` and three one-rim builds report `Turn` on `f16`.
+[Reduced cuts and baseline replay](../tests/fixtures/regression/benchcad-shaft-collars.md)
 
-A focused replay with ADR-0108 builds the two remaining collars and
-passes Full after native read-back. Each reduced recipe agrees with
-its fresh oracle. The 39-row replay passes Full after native
-read-back for all seven collars and agrees for all 24 retainers.
-All seven collars meet the existing numerical limits against the
-independent stock-and-drill integration using tight bounds. The
-pinned runner labels them `ok / unclassified`. The independent
-comparison satisfies the approved collar measurement criterion.
+C13's checkpoint recorded zero parts blocked by a kernel row among 38
+real parts and 70 of 71 script stages building. The November 28 Nightly
+survey also had zero kernel-row blockers among its 27 parts and repeated
+the CTC-02 drill counts disagreement. On the current kernel, the new
+tangent-boss draw still dangles on the bar end. It informs the tangent-boss
+checkpoint work. The same Nightly's negative-side chamfer still returns
+a body that Full rejects. It is a candidate for the open side slot,
+with its focused replay recorded in Findings.
+[Nightly and replay evidence](BACKLOG.md#findings)
+
+Defer the six buckets and two I-beams to later C14 selections. Other
+consumer deferrals are three BenchCAD internal faults (cable routing
+panel, sprocket and dovetail slide), the historical 198 cross-hole
+bounds verdicts pending a consumer `tight_bounds` replay, and the two
+gear loft interpolation deltas of −10.21% and −8.85%. The four C13
+contact investigations and the plugin CAD API asks remain open.
+[Gear loft measurements](../tests/fixtures/loft/benchcad-gear-loft-validation.md)
+
+### Shaft collar result
+
+The four reduced collar cuts agree with their individual oracles and
+support a follow-on cut after native read-back. The torus and cylinder
+supports order the section at the ruling, including a fitted image
+from a previous cut (ADR-0107, ADR-0108).
+
+All seven full collars pass Full after native read-back, each with one
+genus-1 solid, and meet the existing limits against the independent
+mass properties and exact extents. The pinned 39-row replay records
+seven `ok / unclassified` collars and 24 `ok / agree` retainer caps.
+It reproduces the six bucket hole faults and two I-beam turn faults.
 [Replay and independent measurements](../tests/fixtures/regression/benchcad-shaft-collars.md#final-39-row-replay-and-independent-measurements)
 
 [benchcad-arrangement-baseline]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md

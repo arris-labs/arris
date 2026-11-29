@@ -69,10 +69,10 @@ ADR-0094 through ADR-0104 record the pilot and its geometry decisions.
 The three BenchCAD gear loft prefixes meet the 30 s arris-gym body
 worker deadline with Full validation and measurement (ADR-0105).
 **C14 open (2026-11-29).** All seven BenchCAD shaft collars pass Full
-after native read-back and meet the approved independent measurement
-limits. All 24 retainer caps agree in the pinned 39-row replay.
-Six bucket and two I-beam faults remain.
-**Next:** `/retire-plan c14-first-boolean-arrangement`.
+after native read-back and meet the approved measurements. All 24
+retainer caps agree in the pinned replay. Six bucket faults, two
+I-beam faults and three tangent-boss regressions remain.
+**Next:** `/plan c14-benchcad-bucket-arrangements`.
 
 ## Rules that are not derivable from the code
 

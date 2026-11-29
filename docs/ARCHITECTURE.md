@@ -1077,9 +1077,11 @@ coaxial with the cylinder, its centre circle at `R + sσr` for `s` `−1`
 on a convex edge and `σ` the side of the axis the cylinder's outward
 normal points to, minor radius `r`, one quarter of its tube between the
 contacts; it chamfers to the 45° cone through the same two circles at
-`distance`. Each contact is the edge's own circle moved along the axis
-or widened, so it keeps the edge's frame and range. The blend's frame
-has the cylinder's `Z` and its `X` at the edge's vertex, so its `u` seam
+`distance`. Each contact uses the rim circle's frame and range, with
+its radius and axial height read from the meridian construction.
+The planar contact takes its axial height from the cap support
+(ADR-0108). The blend's frame has the cylinder's `Z` and its `X` at the
+edge's vertex, so its `u` seam
 — a tube circle of the torus, a ruling of the cone — runs between the
 two contacts' vertices in the half-plane of the cylinder's own seam,
 which is shortened to the contact on the cylinder; that vertex must
@@ -1089,10 +1091,8 @@ contact — the radius on a plane, the height on a cylinder or a cone — and
 bands that overlap or meet, the contacts swapped or one, are `TooLarge`
 naming both edges and the face, before anything is built. A plane against a cone along a
 circle coaxial with it — a frustum's rim, a conical boss's base — is the
-same construction read in the half-plane bounded by the axis (ADR-0036):
-each face's meridian is a line there. The plane's line uses the axial
-height of the plane support measured from the rim centre (ADR-0108).
-The ball's centre is where the two
+same construction read in the half-plane bounded by the axis (ADR-0036).
+Each face's meridian is a line there. The ball's centre is where the two
 lines offset by `r` toward the ball cross, and each contact is the foot
 of the centre on its meridian, a parallel of its face; the fillet is the
 torus of the centre's distance from the axis and minor radius `r`, the
