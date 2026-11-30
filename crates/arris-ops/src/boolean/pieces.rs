@@ -30,7 +30,9 @@
 //! supports supply its tangent and curvature (ADR-0104). A torus or
 //! transverse cylinder likewise supplies the order where a section ends
 //! on a tangent ruling in the receiving cylinder's chart (ADR-0107,
-//! ADR-0111).
+//! ADR-0111). A circular image whose pave merges into a planar corner
+//! can take the tangent of the trim it touches just past the pave
+//! (ADR-0114).
 
 use arris_math::real;
 use core::f64::consts::{PI, TAU};
@@ -553,6 +555,161 @@ impl<'m> Arrangement<'m> {
         }
     }
 
+    /// At a convex planar corner, a circle crossing one trim can share
+    /// the corner's node while having a resolved tangent point a short
+    /// way along the other trim. Its tangent at the original pave can
+    /// point outside the corner. The tangent to the touched line and
+    /// the circle's bend give the order for the merged incidence.
+    fn tangent_corner(&mut self, node: usize, entries: &[Entry]) -> Result<(), OpError> {
+        let Surface::Plane { frame: plane } = self.surface else {
+            return Ok(());
+        };
+        let [first, second, Entry::Out(arc)] = *entries else {
+            return Ok(());
+        };
+        let (out, back) = match (first, second) {
+            (Entry::Out(out), Entry::Stub(back)) | (Entry::Stub(back), Entry::Out(out)) => {
+                (out, back)
+            }
+            _ => return Ok(()),
+        };
+        let (out, back, image) = (&self.halves[out], &self.halves[back], &self.halves[arc]);
+        let (Some(twin), ERef::Sub { edge, .. }, EntityId::Face(source)) =
+            (image.twin, image.edge, image.named.id)
+        else {
+            return Ok(());
+        };
+        let wedge = turn(out.start.angle, back.back.angle);
+        if out.twin.is_some()
+            || wedge <= self.angular
+            || PI - wedge <= self.angular
+            || !matches!(
+                self.m.surface(self.m.face(source)?.surface())?,
+                Surface::Plane { .. }
+            )
+        {
+            return Ok(());
+        }
+        let (
+            Some(
+                curve @ Curve::Circle {
+                    frame: circle,
+                    radius,
+                },
+            ),
+            Curve2::Circle { frame, .. },
+        ) = (self.curve_of(image.edge)?, self.m.curve2(image.pcurve)?)
+        else {
+            return Ok(());
+        };
+        let (EntityId::Edge(out_edge), EntityId::Edge(back_edge)) = (out.named.id, back.named.id)
+        else {
+            return Ok(());
+        };
+        let (
+            Some(Curve::Line {
+                origin: out_origin,
+                direction: out_axis,
+            }),
+            Some(Curve::Line {
+                origin: back_origin,
+                direction: back_axis,
+            }),
+        ) = (self.curve_of(out.edge)?, self.curve_of(back.edge)?)
+        else {
+            return Ok(());
+        };
+        let normal = plane.z().into_inner();
+        let centre = circle.origin();
+        let relative = centre - plane.origin();
+        let roundoff = RELATIVE_ROUNDING * normal.abs().dot(&relative.abs())
+            + projected_origin_rounding(normal, centre, plane.origin());
+        if !is_negligible(normal.cross(&circle.z()).norm(), 1.0)
+            || normal.dot(&relative).abs() > roundoff
+            || !is_negligible(normal.dot(out_axis), 1.0)
+            || !is_negligible(normal.dot(back_axis), 1.0)
+        {
+            return Ok(());
+        }
+
+        let endpoint = |half: &Half, reversed| {
+            if reversed {
+                half.range.hi()
+            } else {
+                half.range.lo()
+            }
+        };
+        let pave = endpoint(image, image.reversed);
+        let uv = self.uv(image.pcurve, pave)?;
+        let tolerance = self
+            .m
+            .edge(edge)?
+            .tolerance()
+            .max(self.m.edge(out_edge)?.tolerance())
+            .max(self.m.edge(back_edge)?.tolerance());
+        if (uv - self.nodes[node].uv).norm() > tolerance {
+            return Ok(());
+        }
+        let line_distance = |(origin, axis): (Point3, Vec3), point: Point3| {
+            let across = normal.cross(&axis);
+            let delta = point - origin;
+            let rounding = RELATIVE_ROUNDING * (across.abs().dot(&delta.abs()) + radius)
+                + projected_origin_rounding(across, point, origin);
+            (across.dot(&delta).abs(), rounding)
+        };
+        let out_line = (*out_origin, out_axis.into_inner());
+        let back_line = (*back_origin, back_axis.into_inner());
+        let bend = image.start.curvature;
+        let mut ordered = None;
+        // The trim's interior is to the left of its outgoing ray and
+        // to the right of its incoming stub.
+        for (trim, tangent, crossed, dir, reversed, inward_turn) in [
+            (out, out_line, back_line, out.start, out.reversed, 1.0),
+            (back, back_line, out_line, back.back, !back.reversed, -1.0),
+        ] {
+            let Curve2::Line {
+                direction: written, ..
+            } = self.m.curve2(trim.pcurve)?
+            else {
+                continue;
+            };
+            let offset = turn(dir.angle, image.start.angle);
+            if bend * inward_turn <= 0.0
+                || offset * inward_turn >= -self.angular
+                || offset.abs() >= (PI * 0.5).min(image.range.length())
+            {
+                continue;
+            }
+            // The tangent must touch this written trim, ahead of the
+            // corner, and the original pave must lie on the other trim.
+            let forward = if reversed {
+                -written.into_inner()
+            } else {
+                written.into_inner()
+            };
+            let trim_start = self.uv(trim.pcurve, endpoint(trim, reversed))?;
+            let reach = (frame.origin() - trim_start).dot(&forward);
+            if reach <= 0.0 || reach >= trim.range.length() {
+                continue;
+            }
+            let (distance, rounding) = line_distance(tangent, centre);
+            let (crossing, crossing_rounding) = line_distance(crossed, curve.point(pave));
+            if (distance - radius).abs() > rounding || crossing > crossing_rounding {
+                continue;
+            }
+            ordered = Some(Dir {
+                angle: dir.angle,
+                curvature: bend,
+            });
+            break;
+        }
+        if let Some(dir) = ordered {
+            self.halves[arc].start = dir;
+            self.halves[twin].back = dir;
+        }
+        Ok(())
+    }
+
     /// A circular rim is a constant-v line in the cylinder chart.
     /// When the other cylinder is exactly tangent to the rim plane,
     /// its axis lies on the side the crossing bends toward. At the
@@ -905,6 +1062,7 @@ impl<'m> Arrangement<'m> {
         for (node, list) in at.into_iter().enumerate() {
             self.tangent_rim(node, &list)?;
             self.tangent_ruling(node, &list)?;
+            self.tangent_corner(node, &list)?;
             order.push(self.sorted(list)?);
         }
         self.order = order;

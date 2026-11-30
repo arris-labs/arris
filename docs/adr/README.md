@@ -124,3 +124,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0111](0111-a-transverse-cylinder-orders-a-section-at-a-ruling.md) | A transverse cylinder orders a fitted section at a tangent ruling (extends ADR-0107) | accepted |
 | [0112](0112-preserve-a-plane-section-beside-a-cylinder-seam.md) | Preserve a plane section beside a cylinder seam | accepted |
 | [0113](0113-bound-an-edge-image-by-its-receiving-face-tolerance.md) | Bound an edge image by its receiving face tolerance (extends ADR-0004) | accepted |
+| [0114](0114-order-a-circular-image-at-a-merged-planar-corner.md) | Order a circular image at a merged planar corner (extends ADR-0004) | accepted |

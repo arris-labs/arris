@@ -816,6 +816,13 @@ from inside the wall. When the other cylindrical support is tangent
 to the rim plane to rounding and the pave lies on its ruling within
 the face tolerances, the supports give the crossing's tangent and
 signed curvature for the walk (ADR-0104).
+At a convex planar corner, a circular image can cross one straight trim
+within the corner's merge tolerance and touch the other trim farther
+along the same block. The coplanar supports establish the crossing and
+tangency to rounding. When the ray at the original pave points outside
+the corner and the circle bends back into it, the touched trim supplies
+the angle and the rim supplies the signed curvature at the shared
+node. Both views of the ray use that direction (ADR-0114).
 At an interior pave of a cylinder ruling, one fitted section can meet
 the two pieces of the same straight boundary edge. When that ruling
 lies in the plane of a torus's extremal circle and the pave is at a

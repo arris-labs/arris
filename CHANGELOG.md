@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `fuse` can join a bar and a tangent cylindrical boss with coplanar
+  caps when the boss rim crosses the bar's side within its corner
+  tolerance. This also works on a bar that already has a fused boss.
 - `cut_many` can cut a three-hole pattern through a chamfered, filleted
   beam. A single bore can also cross the rounded end when the drill's
   seam is tangent to the fillet or runs just inboard or outboard of the

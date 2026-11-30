@@ -439,7 +439,7 @@ above when it wants a fix; the block moves or is deleted then.
     coplanar pair places images `e33#0` and `e33#2` on `f6`. The near
     crossing merges into the bar's corner, about `1.2e-8` away, while the
     circle touches the bar end about `1.6e-4` from the corner. A
-    [single boss on an unposed bar](../tests/fixtures/regression/fuse-tangent-boss-coplanar-cap-corner/fixture.json)
+    [single boss on an unposed bar](../tests/fixtures/boolean/fuse-tangent-boss-coplanar-cap-corner/fixture.json)
     reproduces the fault. Open CASCADE gives one genus-0 shell of volume
     `19.14099265` and area `45.42357798`.
 - C14 selection: 11-28 chunk 359 fails with the same dangling section
@@ -535,17 +535,37 @@ above when it wants a fix; the block moves or is deleted then.
     Its top cap uses the long arc from the seam to the far crossing.
     Arris reads this STEP as a genus-zero solid with 14 vertices,
     22 edges and 10 faces, clean at Full with zero unchecked rows.
-- State: fixture `regression/fuse-tangent-boss-near-bar-edge`,
-  `regression/fuse-tangent-boss-past-bar-cap` and
-  `regression/fuse-tangent-boss-coplanar-cap-corner`. Replays of
-  chunks 123, 223, 107, 592 and 233 keep their faults after ADR-0104,
+- ADR-0114 repairs the corner walk. The original 11-face reduction and
+  the merged, exact and separate-corner controls agree with Open
+  CASCADE. The two posed fuses from chunk 617 build through native
+  read-back and agree with the closed forms. The 5000-case replays of
+  chunks 617 and 233 pass.
+- State: fixtures `regression/fuse-tangent-boss-near-bar-edge` and
+  `regression/fuse-tangent-boss-past-bar-cap`. Replays of
+  chunks 123, 223, 107 and 592 kept their faults after ADR-0104,
   whose node rule needs a fitted crossing at a cylinder rim. The split,
   section and multi-tool reports still need reductions.
-- The fix is: determine the coplanar rim's departure at the canonical
-  corner, distinguish the short straight section from the nearby rim
+- The remaining fixes distinguish the short straight section from the nearby rim
   on the receiving end, and preserve the circular cap section through
   the side crossing. Shrink and trace the other arrangement reports
   independently.
+
+### a-narrow-unmerged-cap-piece-has-no-selection-verdict
+
+- What: Separate crossings on the side and end trims close a small cap
+  piece between the two trims and the boss rim. Its interior sample is
+  classified on the rim. Piece selection has no transverse side verdict
+  for the loop made of two trim stubs and a coplanar image, and `fuse`
+  returns a typed `Unsupported` naming the cap and circular edge.
+- Evidence: At the default incident tolerance `1e-7`, tested boss
+  offsets from `0.00045` through `0.0008` reach this refusal. Offsets
+  `0.0009` and `0.001` build and pass Full. At `0.001`, raising just
+  the incident tolerance to `1.4e-7` reproduces the refusal with the
+  positive control's oracle measures and topology. The side crossing
+  stays about `5e-7` from the corner. The selection fault occurs
+  before a retained loop can be checked by L4.
+- State: [Ignored reduction](../tests/fixtures/regression/fuse-tangent-boss-coplanar-cap-corner-narrow/fixture.json).
+  The merged-corner order is resolved by [ADR-0114](adr/0114-order-a-circular-image-at-a-merged-planar-corner.md).
 
 ### drill-seam-within-the-collar-cap-tolerance
 

@@ -59,7 +59,7 @@ the robustness or bound of an algorithm must be established here.
   chained fuse. Compare the unmerged hits and paves to the canonical vertex
   and ordered outgoing rays. If either chunk has a distinct cause, capture
   its smallest ignored public-operation fixture with its own oracle.
-- [ ] Step 2 **[3]** — Repair the proved coplanar cap cause and promote
+- [x] Step 2 **[3]** — Repair the proved coplanar cap cause and promote
   `fuse-tangent-boss-coplanar-cap-corner`. Verify a posed chained fuse
   through the second union, including the first union after native read-back.
   Cover a corner crossing on either side of the vertex-merge boundary and
@@ -141,8 +141,13 @@ the robustness or bound of an algorithm must be established here.
   straight-to-circular block substitution as the near-bar-edge fixture.
   Both Nightly draws have existing unposed reductions with oracle values.
   [Written chart evidence](../BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
-- ⚠ OPEN: Does the proved rule need a separate L4 clearance decision for a
-  retained piece near the corner or seam? The agent decides in the relevant
-  fixing step using stored-loop checks and oracle-backed variants. Bring any
-  evidence that an original fixture falls outside the manifold solid contract
-  to the maintainer for a C14 scope decision.
+- *Settled for step 2.* The stored loops of the exact, merged and resolved
+  separate-corner results pass Full after native read-back.
+  [ADR-0114](../adr/0114-order-a-circular-image-at-a-merged-planar-corner.md)
+  records the order certificate. A narrower unmerged cap piece reaches
+  a separate [selection fault](../BACKLOG.md#a-narrow-unmerged-cap-piece-has-no-selection-verdict).
+- ⚠ OPEN: Does a retained piece from a remaining image or section need
+  a separate L4 clearance decision? The agent decides using stored-loop
+  checks and oracle-backed variants. Bring any evidence that an original
+  fixture falls outside the manifold solid contract to the maintainer for
+  a C14 scope decision.

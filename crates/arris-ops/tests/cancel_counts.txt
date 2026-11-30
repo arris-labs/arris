@@ -122,6 +122,9 @@ boolean/fuse-end-disc-tangent-to-wall: 3512
 boolean/fuse-frustum-box-rim-point: 189
 boolean/fuse-frustum-box-rim-point-far-side: 187
 boolean/fuse-many-coaxial-cylinders-and-box: 131
+boolean/fuse-tangent-boss-coplanar-cap-corner: 63
+boolean/fuse-tangent-boss-coplanar-cap-corner-boundary: 63
+boolean/fuse-tangent-boss-coplanar-cap-corner-separate: 62
 boolean/grazing-ball-bar-cut: 17441
 boolean/lump-in-cavity: 280
 boolean/mirror-ball-corner-cut-fuse: 6085

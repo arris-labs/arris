@@ -23,6 +23,8 @@ mod notched_arc;
 mod retainer_plate_arc_union;
 #[path = "corpus/sketch_left_edge_cut.rs"]
 mod sketch_left_edge_cut;
+#[path = "corpus/tangent_boss_corner.rs"]
+mod tangent_boss_corner;
 #[path = "corpus/tangent_sketch_cut.rs"]
 mod tangent_sketch_cut;
 #[path = "corpus/tight_bounds.rs"]
@@ -371,6 +373,16 @@ corpus_tests! {
     /// Rim clearance on both sides of the incident tolerance.
     boolean_benchcad_bucket_clearance => custom "boolean/benchcad-bucket-clearance",
         benchcad_bucket::frustum;
+    /// A circular boss rim meets the side trim within the bar corner's tolerance.
+    boolean_fuse_tangent_boss_coplanar_cap_corner => custom
+        "boolean/fuse-tangent-boss-coplanar-cap-corner", tangent_boss_corner::corner;
+    /// A rim crossing just inside the merge limit and a crossing exactly at the corner.
+    boolean_fuse_tangent_boss_coplanar_cap_corner_boundary => custom
+        "boolean/fuse-tangent-boss-coplanar-cap-corner-boundary", tangent_boss_corner::corner;
+    /// A circular rim crosses the side trim and touches the end trim at separate vertices.
+    boolean_fuse_tangent_boss_coplanar_cap_corner_separate => custom
+        "boolean/fuse-tangent-boss-coplanar-cap-corner-separate",
+        |name| tangent_boss_corner::fixture(name, false);
     /// Overlap with the second box joins it to the frustum.
     boolean_benchcad_bucket_overlap => custom "boolean/benchcad-bucket-overlap",
         benchcad_bucket::frustum;
@@ -2372,9 +2384,10 @@ corpus_tests! {
     /// One boss tangent to a bar's end and extending past its top.
     #[ignore = "the cylinder has a dangling section where the bar top's short circular block is dropped (docs/BACKLOG.md, face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)"]
     regression_fuse_tangent_boss_past_bar_cap => run "regression/fuse-tangent-boss-past-bar-cap";
-    /// A boss rim on a coplanar bar cap has a crossing that merges into the bar's corner.
-    #[ignore = "coplanar rim images make the planar cap arrangement fail with SplitFault::Turn"]
-    regression_fuse_tangent_boss_coplanar_cap_corner => run "regression/fuse-tangent-boss-coplanar-cap-corner";
+    /// A narrow cap piece at a distinct rim crossing must be classified against the boss.
+    #[ignore = "the interior sample is in the rim's band and piece selection cannot decide its side"]
+    regression_fuse_tangent_boss_coplanar_cap_corner_narrow => run
+        "regression/fuse-tangent-boss-coplanar-cap-corner-narrow";
     /// An off-centre section fit moves the resolved rim pave past the ruling's face tolerances.
     #[ignore = "the resolved rim pave is beyond either face tolerance of the ruling; SplitFault::Turn"]
     regression_fuse_cylinder_rim_pave_off_ruling => run "regression/fuse-cylinder-rim-pave-off-ruling";

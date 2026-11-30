@@ -1,0 +1,21 @@
+{
+  "description": "A bar and a tangent boss have coplanar caps. The boss rim crosses near a bar corner outside the vertex-merge limit.",
+  "params": {"y": -0.999},
+  "steps": [
+    {"name": "bar", "op": "box", "min": [-2, -1, -1], "max": [2, 1, 1]},
+    {"name": "boss", "op": "cylinder", "base": [-1, "y", -1], "axis": [0, 0, 1], "radius": 1, "height": 2},
+    {"name": "result", "op": "fuse", "a": "bar", "b": "boss"}
+  ],
+  "result": "result",
+  "analytic": {
+    "counts": {"vertices": 16, "edges": 28, "faces": 14, "loops": 14, "shells": 1},
+    "genus": 0,
+    "counts_differ": "Open CASCADE imprints the end-wall tangent ruling. In Arris the contact stays an incidence of the cap rims and does not split the end wall."
+  },
+  "probes": [
+    {"label": "tangent ruling", "point": [-2, "y", 0], "expect": "on"},
+    {"label": "inside across tangent ruling", "point": [-1.999, "y", 0], "expect": "in"},
+    {"label": "outside across tangent ruling", "point": [-2.001, "y", 0], "expect": "out"},
+    {"label": "exposed boss", "point": [-1, -1.5, 0], "expect": "in"}
+  ]
+}

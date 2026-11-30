@@ -1,0 +1,89 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "9794073312f71bb9b02e6c6952c7338956af7066a062155754e624baa72169fc",
+  "results": {
+    "default": {
+      "area": 45.41677996076993,
+      "centroid": [
+        -0.16394918164164332,
+        -0.23345602948353852,
+        3.190697359774898e-17
+      ],
+      "counts": {
+        "edges": 29,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          17.25021398501555,
+          -3.7352964717366173,
+          -1.0011108597985245e-16
+        ],
+        [
+          -3.7352964717366173,
+          31.119782621749245,
+          -1.9806469377486445e-16
+        ],
+        [
+          -1.0011108597985245e-16,
+          -1.9806469377486445e-16,
+          35.61160150392712
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 29,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "probes": [
+        {
+          "class": "on",
+          "label": "tangent ruling",
+          "point": [
+            -2.0,
+            -0.999,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside across tangent ruling",
+          "point": [
+            -1.999,
+            -0.999,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside across tangent ruling",
+          "point": [
+            -2.001,
+            -0.999,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "exposed boss",
+          "point": [
+            -1.0,
+            -1.5,
+            0.0
+          ]
+        }
+      ],
+      "volume": 19.137592654256473
+    }
+  }
+}
