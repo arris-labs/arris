@@ -635,8 +635,10 @@ is hit at points scattered along them by more than a tolerance. It is the seam's
 the small circle crosses it twice, or a rim circle a fraction of a
 tolerance from the ellipse a turned face cuts from the wall; built as a
 section edge, the block would bound a sliver of zero area on the edge's
-face. An
-edge that lies in a face of the other operand
+face. A circular rim tangent to the section line of two planes meets
+that line at a point (ADR-0115). Matching paves and proximity over
+a short arc leave the line block to the usual inside and boundary
+decisions. An edge that lies in a face of the other operand
 (`Interferences::coincident`) is paved and placed the same way whether
 or not a face of its own is coincident with that face: a seam on the
 ruling two parallel walls cross along splits the other wall as an image,

@@ -1,8 +1,8 @@
 //! The section curves of the face pairs, cut into blocks and kept as section edges with their pcurves, or laid along an operand edge as an image.
 
 use arris_geom::{
-    Curve, Curve2, CurveSurfaceIntersection, MeetKind, SurfaceIntersection, curves_coincide,
-    intersect_curve_surface, pcurve_ending_on, pcurve_on,
+    Curve, Curve2, CurveSurfaceIntersection, MeetKind, Surface, SurfaceIntersection,
+    curves_coincide, intersect_curve_surface, pcurve_ending_on, pcurve_on,
 };
 use arris_math::{
     Interval, Point2, Point3, RELATIVE_ROUNDING, Tolerance, Vec2, period_end, wrap_into,
@@ -742,9 +742,39 @@ impl<'m, 'c> Build<'m, 'c> {
                 return None;
             }
             let e = self.edge_info(side, eid)?;
+            if Self::tangent_to_planar_section(e.curve, fa, fb, curve) {
+                return None;
+            }
             let block = self.piece_along(e, fa, fb, &points, start, end)?;
             Some((eid, block))
         })
+    }
+
+    /// A circle tangent to the line where two planes cross meets that
+    /// section at one point. Shared paves and proximity over a short arc
+    /// do not make it a boundary block of the section.
+    fn tangent_to_planar_section(
+        edge: &Curve,
+        fa: &FaceInfo<'m>,
+        fb: &FaceInfo<'m>,
+        section: &Curve,
+    ) -> bool {
+        let (
+            Surface::Plane { .. },
+            Surface::Plane { .. },
+            Curve::Line { origin, direction },
+            Curve::Circle { frame, radius },
+        ) = (fa.surface, fb.surface, section, edge)
+        else {
+            return false;
+        };
+        let to_centre = frame.origin() - origin;
+        let rounding =
+            RELATIVE_ROUNDING * (frame.origin().coords.norm() + origin.coords.norm() + radius);
+        rounding.is_finite()
+            && frame.z().dot(direction).abs() <= RELATIVE_ROUNDING
+            && frame.z().dot(&to_centre).abs() <= rounding
+            && (to_centre.cross(direction).norm() - radius).abs() <= rounding
     }
 
     /// The piece of `e` between section vertices `start` and `end`, in
@@ -872,6 +902,7 @@ impl<'m, 'c> Build<'m, 'c> {
             .edges()
             .iter()
             .filter_map(|&eid| self.edge_info(side, eid))
+            .filter(|e| !Self::tangent_to_planar_section(e.curve, fa, fb, curve))
             .collect();
         samples(range, self.precision.check_samples)
             .into_iter()

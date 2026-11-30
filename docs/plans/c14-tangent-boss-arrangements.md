@@ -64,7 +64,7 @@ the robustness or bound of an algorithm must be established here.
   through the second union, including the first union after native read-back.
   Cover a corner crossing on either side of the vertex-merge boundary and
   exact coincidence at the corner. Record the rule and oracle evidence.
-- [ ] Step 3 **[3]** — Repair incorrect curved-rim substitution or placement
+- [x] Step 3 **[3]** — Repair incorrect curved-rim substitution or placement
   on the bar end where `along_block` accepts a short straight section.
   Promote `fuse-tangent-boss-near-bar-edge` and exercise chunk 359. Pair the
   reproducer with an oracle-backed true shared edge and a resolved clearance.
@@ -146,6 +146,12 @@ the robustness or bound of an algorithm must be established here.
   [ADR-0114](../adr/0114-order-a-circular-image-at-a-merged-planar-corner.md)
   records the order certificate. A narrower unmerged cap piece reaches
   a separate [selection fault](../BACKLOG.md#a-narrow-unmerged-cap-piece-has-no-selection-verdict).
+- *Settled for step 3.* The bar-end contact remains a ruling and the two
+  plane sections keep their paves for the boundary decision. The fused
+  end has six straight coedges. Open CASCADE's ten faces include a
+  coplanar imprint along the tangent ruling and the two short rim arcs.
+  The nine-face Arris result agrees on the oracle's measures and probes.
+  [ADR-0115](../adr/0115-a-tangent-rim-meets-a-planar-section-at-one-point.md)
 - ⚠ OPEN: Does a retained piece from a remaining image or section need
   a separate L4 clearance decision? The agent decides using stored-loop
   checks and oracle-backed variants. Bring any evidence that an original

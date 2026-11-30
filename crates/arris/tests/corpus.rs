@@ -25,6 +25,8 @@ mod retainer_plate_arc_union;
 mod sketch_left_edge_cut;
 #[path = "corpus/tangent_boss_corner.rs"]
 mod tangent_boss_corner;
+#[path = "corpus/tangent_boss_end.rs"]
+mod tangent_boss_end;
 #[path = "corpus/tangent_sketch_cut.rs"]
 mod tangent_sketch_cut;
 #[path = "corpus/tight_bounds.rs"]
@@ -270,7 +272,7 @@ corpus_tests! {
     boolean_bolt_pattern_8 => run "boolean/bolt-pattern-8";
     /// Two boxes sharing a face: the flush case. The shared face vanishes
     /// and the four edges around it are held once, from the first operand.
-    boolean_flush_union => run "boolean/flush-union";
+    boolean_flush_union => custom "boolean/flush-union", tangent_boss_end::shared_edge;
     boolean_corner_union => run "boolean/corner-union";
     boolean_corner_common => run "boolean/corner-common";
     /// A body united with, minus and intersected with its own mirror image
@@ -383,6 +385,12 @@ corpus_tests! {
     boolean_fuse_tangent_boss_coplanar_cap_corner_separate => custom
         "boolean/fuse-tangent-boss-coplanar-cap-corner-separate",
         |name| tangent_boss_corner::fixture(name, false);
+    /// A circular rim and the nearby plane section have the same canonical ends.
+    boolean_fuse_tangent_boss_near_bar_edge => custom
+        "boolean/fuse-tangent-boss-near-bar-edge", tangent_boss_end::near;
+    /// A resolved gap keeps the bar's corner ruling and the side crossing separate.
+    boolean_fuse_tangent_boss_near_bar_edge_clearance => custom
+        "boolean/fuse-tangent-boss-near-bar-edge-clearance", tangent_boss_end::clearance;
     /// Overlap with the second box joins it to the frustum.
     boolean_benchcad_bucket_overlap => custom "boolean/benchcad-bucket-overlap",
         benchcad_bucket::frustum;
@@ -2378,9 +2386,6 @@ corpus_tests! {
     /// read as a part: two `VERTEX_POINT`s at the touch on the end rim.
     #[ignore = "reader: #15: loop 0 of f0 is open at junction 2, the file's two VERTEX_POINTs at one point, (6, 0, 2), where the loop arrives at one and leaves at the other (docs/BACKLOG.md, the reader's coincident VERTEX_POINTs)"]
     regression_fuse_end_disc_tangent_to_wall_occt_step => run "regression/fuse-end-disc-tangent-to-wall-occt-step";
-    /// One boss tangent to a bar's end, with the nearby rim arcs in the end's tolerance band.
-    #[ignore = "the end face has a dangling image of a near-tangent boss rim (docs/BACKLOG.md, face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)"]
-    regression_fuse_tangent_boss_near_bar_edge => run "regression/fuse-tangent-boss-near-bar-edge";
     /// One boss tangent to a bar's end and extending past its top.
     #[ignore = "the cylinder has a dangling section where the bar top's short circular block is dropped (docs/BACKLOG.md, face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)"]
     regression_fuse_tangent_boss_past_bar_cap => run "regression/fuse-tangent-boss-past-bar-cap";

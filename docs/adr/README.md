@@ -125,3 +125,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0112](0112-preserve-a-plane-section-beside-a-cylinder-seam.md) | Preserve a plane section beside a cylinder seam | accepted |
 | [0113](0113-bound-an-edge-image-by-its-receiving-face-tolerance.md) | Bound an edge image by its receiving face tolerance (extends ADR-0004) | accepted |
 | [0114](0114-order-a-circular-image-at-a-merged-planar-corner.md) | Order a circular image at a merged planar corner (extends ADR-0004) | accepted |
+| [0115](0115-a-tangent-rim-meets-a-planar-section-at-one-point.md) | Keep the independent incidence of a planar section at a tangent rim (extends ADR-0004) | accepted |

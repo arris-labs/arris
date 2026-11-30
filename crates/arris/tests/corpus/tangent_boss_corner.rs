@@ -68,7 +68,7 @@ fn assert_full(model: &Model, body: Body) {
     assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
 }
 
-fn checked_fuse(model: &mut Model, a: Body, b: Body) -> (Body, Model) {
+pub(super) fn checked_fuse(model: &mut Model, a: Body, b: Body) -> (Body, Model) {
     for body in [a, b] {
         assert_full(model, body);
     }
@@ -171,7 +171,7 @@ fn boolean_fuse_tangent_boss_coplanar_cap_corner_chained() {
     );
 }
 
-fn assert_volume(model: &Model, body: Body, volume: f64) {
+pub(super) fn assert_volume(model: &Model, body: Body, volume: f64) {
     let measured = mass_properties(model, body, &Control::NONE).unwrap().volume;
     assert!(
         close_to(measured, volume, volume, REL),

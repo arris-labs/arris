@@ -433,7 +433,7 @@ above when it wants a fix; the block moves or is deleted then.
 - Reproduce: `ARRIS_PROPTEST_SEED=fe6225c1ad164429bd7e859f969988ee04d71f0f58f18274bb4ce4fb20077e53 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test split_prop` (shard 6 of the 8-way properties).
 - Evidence: four draws on three nights, each a different face; the backlog's lines on the plane touching a rim and on coincident quadrics under different frames name the same error for other inputs.
 - C13 tangent-boss replay. Run `cargo nextest run -p arris-ops --test tangency_prop -E 'test(a_bar_with_bosses_tangent_to_its_ends_matches_its_closed_forms)'` with `ARRIS_PROPTEST_CASES=5000` and the run's seed and chunk above. The baseline `2c626718` and the candidate `431761bb` report the same shrunk inputs and dangling-edge refusals for all three draws. The traces show two causes outside [ADR-0095](adr/0095-planar-edge-images-read-the-two-trims.md).
-  - Chunks 123 and 223 dangle on the bar end `f9`. The plane–plane sections of the end and the two boss caps run from the side–end edge to the tangent ruling. `pave/sections.rs` `along_block` reads those short blocks as pieces of the curved boss rims. The rim images `e27#2` and `e29#2` extend to the tangent seam at nodes with no other incident edge on `f9`. [One unposed boss](../tests/fixtures/regression/fuse-tangent-boss-near-bar-edge/fixture.json) reproduces the fault on `f3`. Its rim arc spans about `1e-4` rad. Open CASCADE gives one 10-face solid with volume `16.7852981625` and area `43.7118889804`.
+  - Chunks 123 and 223 dangle on the bar end `f9`. The plane–plane sections of the end and the two boss caps run from the side–end edge to the tangent ruling. `pave/sections.rs` `along_block` reads those short blocks as pieces of the curved boss rims. The rim images `e27#2` and `e29#2` extend to the tangent seam at nodes with no other incident edge on `f9`. [One unposed boss](../tests/fixtures/boolean/fuse-tangent-boss-near-bar-edge/fixture.json) reproduces the fault on `f3` before ADR-0115. Its rim arc spans about `1e-4` rad. Open CASCADE gives one 10-face solid with volume `16.7852981625` and area `43.7118889804`.
   - Chunk 107 dangles on the cylinder wall `f16`. The pave has zero images. The bar cap's circular section is paved at the side crossings and the cylinder seam, but discards the short arc from the near crossing to the seam. In the [unposed reduction](../tests/fixtures/regression/fuse-tangent-boss-past-bar-cap/fixture.json) the arc spans about `5e-4` rad. Its midpoint is classified on the cap boundary and both ends are claimed by cap edges, so `inside_block` discards the arc and the side's vertical section ends alone on the cylinder `f7`. Open CASCADE gives one 10-face solid with volume `19.1405926536` and area `47.4217782109`.
   - Chunk 233 returns `SplitFault::Turn` on the planar cap `f6`. Its
     coplanar pair places images `e33#0` and `e33#2` on `f6`. The near
@@ -540,15 +540,16 @@ above when it wants a fix; the block moves or is deleted then.
   CASCADE. The two posed fuses from chunk 617 build through native
   read-back and agree with the closed forms. The 5000-case replays of
   chunks 617 and 233 pass.
-- State: fixtures `regression/fuse-tangent-boss-near-bar-edge` and
-  `regression/fuse-tangent-boss-past-bar-cap`. Replays of
-  chunks 123, 223, 107 and 592 kept their faults after ADR-0104,
-  whose node rule needs a fitted crossing at a cylinder rim. The split,
-  section and multi-tool reports still need reductions.
-- The remaining fixes distinguish the short straight section from the nearby rim
-  on the receiving end, and preserve the circular cap section through
-  the side crossing. Shrink and trace the other arrangement reports
-  independently.
+- ADR-0115 repairs the bar-end incidence. The original near-edge fuse
+  agrees with the Open CASCADE measures and probes. Arris builds one
+  nine-face genus-zero shell and Open CASCADE adds a coplanar imprint
+  to the end. The saved noncoplanar draws from 359, 421, 123 and 223
+  succeed through public `fuse` and agree with the closed forms
+  after native read-back. All four 5000-case chunk replays pass.
+  [Incidence and imprint](adr/0115-a-tangent-rim-meets-a-planar-section-at-one-point.md)
+- State: `regression/fuse-tangent-boss-past-bar-cap` still needs
+  its circular cap section through the side crossing. The split,
+  section and multi-tool reports still need independent reductions.
 
 ### a-narrow-unmerged-cap-piece-has-no-selection-verdict
 

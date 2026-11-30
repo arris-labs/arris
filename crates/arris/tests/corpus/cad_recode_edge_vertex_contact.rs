@@ -119,7 +119,7 @@ pub(super) fn covered_ruling(name: &str) {
     }
 }
 
-fn translate_cylinder_charts(model: &mut Model, body: Body) -> Body {
+pub(super) fn translate_cylinder_charts(model: &mut Model, body: Body) -> Body {
     let shell = model.shells(body).unwrap()[0];
     let mut faces = model.shell(shell.id).unwrap().faces().to_vec();
     for face_use in &mut faces {

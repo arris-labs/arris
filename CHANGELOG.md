@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `fuse` can join a bar and a cylindrical boss that touches its end and
+  crosses the adjacent side close to the corner ruling.
 - `fuse` can join a bar and a tangent cylindrical boss with coplanar
   caps when the boss rim crosses the bar's side within its corner
   tolerance. This also works on a bar that already has a fused boss.
