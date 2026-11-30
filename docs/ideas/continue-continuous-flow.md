@@ -118,7 +118,7 @@ shared checkpoint. Review the evidence then.
 records the extension. Opening a cycle is a separate decision.
 
 Q2, as given: “i agree”. The evidence review proposes
-[BenchCAD's boolean arrangements](benchcad-boolean-arrangements.md) as
+[BenchCAD's boolean arrangements](../ROADMAP.md#c14--benchcads-boolean-arrangements) as
 the next cycle.
 
 ### Q3 — Open BenchCAD's boolean arrangements

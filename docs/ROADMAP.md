@@ -1116,7 +1116,7 @@ reproduced the same six bucket `SplitFault::Hole`, seven shaft collar
 `SplitFault::Turn` and two I-beam `SplitFault::Turn` errors. Open CASCADE
 builds all 15. The corpus evidence puts these failures of existing
 operations ahead of the unused API asks under ADR-0020.
-[Opening decision and remaining work](ideas/benchcad-boolean-arrangements.md)
+[Opening decision](adr/0106-extend-continuous-flow-through-c14.md#decision)
 
 **Status: open 2026-11-29.** C14 is the approved shared checkpoint under
 [ADR-0106](adr/0106-extend-continuous-flow-through-c14.md), which extends
@@ -1302,6 +1302,28 @@ the three other pinned comparisons. The archived verdict is
 delta is `1.513e-9`. The three tangent-boss fixtures and both Nightly
 chunks reproduce their recorded faults.
 [Replay, topology and volume derivation](../tests/fixtures/regression/benchcad-i-beams.md#pinned-39-row-replay)
+
+### Tangent-boss selection (2026-11-30)
+
+The I-beam acceptance replay on `8562d1db` reproduces the three C14
+fixture failures and both recent Nightly draws. The first two fixtures
+lose incidence at a short rim or cap section. The coplanar cap corner
+and the chained fuse both fail the one-turn check. Comparing the first
+wrong incidence in those two cases determines the first fix. The 39
+pinned program hashes still match their oracle rows in the selection
+table. The 15 arrangement programs and 24 retainer controls serve as
+compatibility checks for changes to the shared pave model.
+[Plan](plans/c14-tangent-boss-arrangements.md) · [Arrangement finding](BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
+
+The Nightly list still ends with reviewed run `46251923125`. Its survey
+has zero kernel-row blockers among 26 parts and a CTC-02 timeout. The
+broader checkpoint baselines are zero kernel-row blockers among 38 parts
+and 70 of 71 script stages. The tangent-boss fixtures are the remaining
+kernel gate for C14. The other three BenchCAD internal errors, 198
+historical cross-hole bounds verdicts pending a `tight_bounds` replay,
+gear loft volume deltas of −10.21% and −8.85%, and the four C13 contact
+investigations remain deferred. The unused plugin CAD asks and unrelated
+Nightly findings remain open. One plan slot remains available.
 
 [benchcad-arrangement-baseline]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
 

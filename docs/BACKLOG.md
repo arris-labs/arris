@@ -470,16 +470,82 @@ above when it wants a fix; the block moves or is deleted then.
   `SplitFault` signatures and faces for the three ignored fixtures.
   Both Nightly chunks preserve their shrunk inputs and faults.
   [Focused replay](../tests/fixtures/regression/benchcad-i-beams.md#kernel-checks-and-tangent-boss-controls).
+- Tangent-boss inspection on `02e6dd04` reproduced all five failures.
+  Every operand passed Full with zero unchecked rows, including chunk
+  617's first union before and after native read-back. Its second union
+  reproduced the same failure after that read-back.
+  - **Coplanar cap corner.** On pair `f0/f6`, the transverse hit
+    `h0` and crossing `x0` put the rim `e12` on the side edge `e0`
+    at `1.125e-8` from the bar corner. Hit `h3` on the corner ruling
+    `e4` and crossing `x2` on end edge `e3` join the same component.
+    Canonical `v0` takes the operand corner and its tolerance grows from
+    `1e-7` to `1.1125e-7`. The corner is already the end of both bar
+    edges and the rim keeps its own pave at `t=3.1417426535903554`.
+    Both in-cap rim images `e12#0` and `e12#2` are present and there
+    are zero common blocks. In the written `f0` chart, `e12#0` ends at
+    `(1.125e-8, 0)` and shares the node at `(0, 0)`. The arc stays on
+    the inner side of the end trim `u=0` and touches it at `t=π`.
+    Reading the raw rim derivative at its pave gives angle
+    `4.712238980384127`, outside the node's interior wedge. The actual
+    order is rim ray, end-edge ray at `4.712388980384690`, then the side
+    stub at `0`. The rim's incoming twin chooses that stub clockwise
+    and returns `Turn` before a cycle is measured.
+  - **Chunk 617.** The same incidence appears in pair `f6/f21` of
+    the second fuse. `h1/x1` put `e33` on side edge `e14` at
+    `5.36415e-8` from the corner. `x2` on end edge `e15` joins
+    the component at operand `v11`. Canonical section vertex `v1`
+    has tolerance `1.53642e-7`. `e33#2` (its pave is at
+    `t=3.14140330862205`) and `e33#0` are both imaged on `f6`,
+    with zero common blocks. The long arc starts near
+    `(5.36415e-8, -3.62313684282399)` and shares the corner node at
+    `(0, -3.62313684282399)`. The order is side ray at `0`, end
+    stub at `1.570796326794897`, then the departing rim ray at
+    `1.570985671762640`. Again its clockwise successor is the stub.
+    In both draws a diagnostic change to use the end-trim tangent for
+    this rim departure and keep the rim's signed curvature restored
+    both cap walks and yielded Full-clean unions with zero unchecked
+    rows. The probe kept the canonical vertices, paves and images.
+  - **Near bar edge and chunk 359.** `along_block` accepts short
+    plane–plane sections as circular rim blocks because the canonical
+    endpoints match and the sampled gap is within `1e-7`. In the
+    unposed reduction it substitutes `e12#2/e14#2` on `f3`, with
+    rim span `1.00000000167e-4` rad. In chunk 359 it substitutes
+    `e27#0/e29#0` on `f9`, with span `1.00330301138e-4` rad.
+    In both written end charts the imaged arcs each have a degree-one
+    node at the contact ruling. The public pave model records that
+    ruling as a contact. Bypassing this substitution in a diagnostic
+    run left the straight blocks to the existing boundary verdict in
+    `inside_block`, which declined them. Both unions passed Full with
+    zero unchecked rows.
+  - **Past bar cap.** `p0 f1/f7` paves the short circular block
+    from side crossing `v0` at `6.2826853071587525` to seam vertex
+    `v4` at `2π`. Its midpoint at `(3.99999996875, 0.000249999992)`
+    in the planar cap chart winds inside. `inside_block` reads it
+    in the boundary band and the ends are claimed by `e8` and `e9`,
+    so it drops the block. In the written cylinder chart the near
+    crossing at `(6.2826853071587525, 1)` has one incident block, the
+    vertical section `s2`. The seam has a separate node at `(2π, 1)`.
+    The circular section that would join them is absent.
+    Retaining just this missing block in a diagnostic run closed both
+    walks. The assembled cap piece `f10` from `f1`, bounded by
+    `e8#0`, `e9#1` and the short arc, then failed L4. Its area is
+    about `2.08e-11` over a perimeter of `1.000125e-3`. The oracle's
+    ten-face STEP shares the bar's corner ruling and short end-trim
+    line with the cylinder at a measured gap of about `1.25e-7`.
+    Its top cap uses the long arc from the seam to the far crossing.
+    Arris reads this STEP as a genus-zero solid with 14 vertices,
+    22 edges and 10 faces, clean at Full with zero unchecked rows.
 - State: fixture `regression/fuse-tangent-boss-near-bar-edge`,
   `regression/fuse-tangent-boss-past-bar-cap` and
   `regression/fuse-tangent-boss-coplanar-cap-corner`. Replays of
   chunks 123, 223, 107, 592 and 233 keep their faults after ADR-0104,
   whose node rule needs a fitted crossing at a cylinder rim. The split,
   section and multi-tool reports still need reductions.
-- The fix is: hold curved rim images to the receiving trim, preserve
-  the circular cap section through the side crossing, and trace the
-  corner merge in the coplanar cap independently. Shrink and trace the
-  other arrangement reports independently.
+- The fix is: determine the coplanar rim's departure at the canonical
+  corner, distinguish the short straight section from the nearby rim
+  on the receiving end, and preserve the circular cap section through
+  the side crossing. Shrink and trace the other arrangement reports
+  independently.
 
 ### drill-seam-within-the-collar-cap-tolerance
 
