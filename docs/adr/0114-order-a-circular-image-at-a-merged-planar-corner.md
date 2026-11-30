@@ -20,14 +20,25 @@ largest incident edge tolerance of the written corner and lies on one
 straight support to rounding. The circle's centre is one radius from
 the other support to rounding. The position of tangency is ahead of
 the corner within that trim piece, and the directed circular block
-reaches it. The ray at the pave points outside the touched trim and
-its signed curvature bends into the corner.
+reaches it. A tangency pave may end both pieces. The written trim
+distance and the circular sweep include their far endpoints to
+coordinate and angle rounding. The ray at the pave points outside
+the touched trim and its signed curvature bends into the corner.
 
 Use the touched trim's angle and the image's signed curvature for the
 angular order and the incoming twin's corner turn. The existing face
 pass charges for the work. Assembly reads the paves, curve ranges and
 pcurves for the boundary. The face walk applies its one-turn check and
 the result's stored loops must pass the ordinary checker.
+
+When the trim and the rim both end at the tangent node, they can
+bound a two-coedge region. Over a circular sweep of length `s` in
+radians, the distance from the tangent is at most `r s² / 2`.
+Use this bound with the written support gap and coordinate rounding
+to bound the loop's L4 mean width. If it falls within the chart
+clearance and the region has no interior sample, report
+`Unsupported` naming the planar cap and circular rim, as in piece
+selection for a resolved sample in that rim's band.
 
 ## Evidence
 
@@ -50,6 +61,17 @@ read-back. The posed Nightly draw 617 builds both fuses, including after
 native read-back of the first, and their volumes agree with the closed
 forms. Budget and caller-poll stops at piece selection leave the model's
 native bytes identical.
+
+When the boss seam lies at the tangency, the short rim image and
+the subdivided trim can both end there. In the posed coplanar
+variant exposed by chunk 359 the angle comparison differs by about
+`2.2e-16` rad and the reach comparison by about `5.3e-15` in the
+written chart. Including the shared endpoint closes the cap walk.
+The [short-seam reduction](../../tests/fixtures/regression/fuse-tangent-boss-coplanar-cap-corner-short-seam/fixture.json)
+has a cap region with width at most `5.01e-9` against the
+`1e-7` chart clearance. Public `fuse` returns the named refusal
+and preserves native model bytes. Open CASCADE supplies the desired
+union's measures and topology.
 
 ## Alternatives considered
 

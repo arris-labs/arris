@@ -566,6 +566,12 @@ above when it wants a fix; the block moves or is deleted then.
   before a retained loop can be checked by L4.
 - State: [Ignored reduction](../tests/fixtures/regression/fuse-tangent-boss-coplanar-cap-corner-narrow/fixture.json).
   The merged-corner order is resolved by [ADR-0114](adr/0114-order-a-circular-image-at-a-merged-planar-corner.md).
+- A tangency at the boss seam can end both the short rim image and
+  the adjoining end-trim piece. Closed endpoint comparisons to
+  rounding restore the cap walk. The resulting two-coedge loop
+  can have width below the chart clearance and no interior sample.
+  The short-seam reduction reaches the same named refusal.
+  [Merged short-seam reduction](../tests/fixtures/regression/fuse-tangent-boss-coplanar-cap-corner-short-seam/fixture.json)
 
 ### drill-seam-within-the-collar-cap-tolerance
 

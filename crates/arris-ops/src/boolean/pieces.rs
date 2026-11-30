@@ -39,7 +39,7 @@ use core::f64::consts::{PI, TAU};
 use std::collections::{BTreeMap, BTreeSet};
 
 use arris_geom::region2::{Piece as Walk, Polygon2, Side, SideIndex, discretise, interior_point};
-use arris_geom::{Curve, Curve2, CurveEval, Surface};
+use arris_geom::{Curve, Curve2, CurveEval, CurveKind, GeomKind, Surface, SurfaceKind};
 use arris_math::{
     ISOLATED_TOUCH_RETRY_DIVISORS, Interval, Point2, Point3, Precision, RELATIVE_ROUNDING, Vec2,
     Vec3, is_negligible, wrap_angle,
@@ -210,6 +210,8 @@ struct Half {
     /// The other side, for a section edge; a loop piece has none.
     twin: Option<usize>,
     ruling_support: Option<FaceId>,
+    /// The other half of a certified, sub-clearance two-edge cap loop.
+    narrow_tangent_trim: Option<usize>,
     /// Leaving `from`.
     start: Dir,
     /// Leaving `to` backwards along this half-edge.
@@ -413,6 +415,7 @@ impl<'m> Arrangement<'m> {
             orientation,
             twin: None,
             ruling_support: None,
+            narrow_tangent_trim: None,
             start,
             back,
             named,
@@ -567,13 +570,17 @@ impl<'m> Arrangement<'m> {
         let [first, second, Entry::Out(arc)] = *entries else {
             return Ok(());
         };
-        let (out, back) = match (first, second) {
+        let (out_index, back_index) = match (first, second) {
             (Entry::Out(out), Entry::Stub(back)) | (Entry::Stub(back), Entry::Out(out)) => {
                 (out, back)
             }
             _ => return Ok(()),
         };
-        let (out, back, image) = (&self.halves[out], &self.halves[back], &self.halves[arc]);
+        let (out, back, image) = (
+            &self.halves[out_index],
+            &self.halves[back_index],
+            &self.halves[arc],
+        );
         let (Some(twin), ERef::Sub { edge, .. }, EntityId::Face(source)) =
             (image.twin, image.edge, image.named.id)
         else {
@@ -597,7 +604,10 @@ impl<'m> Arrangement<'m> {
                     radius,
                 },
             ),
-            Curve2::Circle { frame, .. },
+            Curve2::Circle {
+                frame,
+                radius: chart_radius,
+            },
         ) = (self.curve_of(image.edge)?, self.m.curve2(image.pcurve)?)
         else {
             return Ok(());
@@ -660,13 +670,23 @@ impl<'m> Arrangement<'m> {
         let out_line = (*out_origin, out_axis.into_inner());
         let back_line = (*back_origin, back_axis.into_inner());
         let bend = image.start.curvature;
+        let sweep = image.range.length();
+        let sweep_rounding = RELATIVE_ROUNDING * TAU;
         let mut ordered = None;
         // The trim's interior is to the left of its outgoing ray and
         // to the right of its incoming stub.
-        for (trim, tangent, crossed, dir, reversed, inward_turn) in [
-            (out, out_line, back_line, out.start, out.reversed, 1.0),
-            (back, back_line, out_line, back.back, !back.reversed, -1.0),
+        for (trim_index, tangent, crossed, dir, reversed, inward_turn) in [
+            (out_index, out_line, back_line, out.start, out.reversed, 1.0),
+            (
+                back_index,
+                back_line,
+                out_line,
+                back.back,
+                !back.reversed,
+                -1.0,
+            ),
         ] {
+            let trim = &self.halves[trim_index];
             let Curve2::Line {
                 direction: written, ..
             } = self.m.curve2(trim.pcurve)?
@@ -676,12 +696,16 @@ impl<'m> Arrangement<'m> {
             let offset = turn(dir.angle, image.start.angle);
             if bend * inward_turn <= 0.0
                 || offset * inward_turn >= -self.angular
-                || offset.abs() >= (PI * 0.5).min(image.range.length())
+                || offset.abs() >= PI * 0.5
+                || offset.abs() > sweep + sweep_rounding
             {
                 continue;
             }
             // The tangent must touch this written trim, ahead of the
             // corner, and the original pave must lie on the other trim.
+            // A pave at the tangency can end both the arc and the trim.
+            // The angle and reach tests include those endpoints to
+            // account for rounding in the written chart.
             let forward = if reversed {
                 -written.into_inner()
             } else {
@@ -689,7 +713,12 @@ impl<'m> Arrangement<'m> {
             };
             let trim_start = self.uv(trim.pcurve, endpoint(trim, reversed))?;
             let reach = (frame.origin() - trim_start).dot(&forward);
-            if reach <= 0.0 || reach >= trim.range.length() {
+            let reach_rounding = RELATIVE_ROUNDING
+                * (frame.origin().coords.norm()
+                    + trim_start.coords.norm()
+                    + trim.range.length()
+                    + chart_radius);
+            if reach <= 0.0 || reach > trim.range.length() + reach_rounding {
                 continue;
             }
             let (distance, rounding) = line_distance(tangent, centre);
@@ -697,15 +726,35 @@ impl<'m> Arrangement<'m> {
             if (distance - radius).abs() > rounding || crossing > crossing_rounding {
                 continue;
             }
-            ordered = Some(Dir {
+            let dir = Dir {
                 angle: dir.angle,
                 curvature: bend,
-            });
+            };
+            let (trim_end, rim) = if trim.from == node {
+                (trim.to, twin)
+            } else {
+                (trim.from, arc)
+            };
+            // A circular arc turning through `sweep` from the tangent
+            // stays within r * sweep² / 2 of the line. For this short
+            // two-edge loop that bounds its L4 mean width from above.
+            let across = Vec2::new(-forward.y, forward.x);
+            let chart_gap = (across.dot(&(frame.origin() - trim_start)).abs() - chart_radius).abs();
+            let extent = sweep + sweep_rounding;
+            let max_width = chart_radius * extent * extent / 2.0 + chart_gap + reach_rounding;
+            let narrow = image.to == trim_end
+                && (reach - trim.range.length()).abs() <= reach_rounding
+                && (offset.abs() - sweep).abs() <= sweep_rounding
+                && max_width <= self.m.precision().parametric_tolerance;
+            ordered = Some((dir, narrow.then_some((rim, trim_index))));
             break;
         }
-        if let Some(dir) = ordered {
+        if let Some((dir, narrow)) = ordered {
             self.halves[arc].start = dir;
             self.halves[twin].back = dir;
+            if let Some((rim, trim_index)) = narrow {
+                self.halves[rim].narrow_tangent_trim = Some(trim_index);
+            }
         }
         Ok(())
     }
@@ -1364,7 +1413,7 @@ impl<'m> Arrangement<'m> {
                 .map(Polygon2::chord_deviation)
                 .fold(0.0, f64::max);
             let uv = interior_point(&polygons, clearance)
-                .ok_or_else(|| self.fault(SplitFault::NoInterior { face: self.face }))?;
+                .ok_or_else(|| self.no_piece_interior(&cycles[*k]))?;
             pieces.push(FacePiece {
                 loops,
                 interior: self.surface.point(uv.x, uv.y),
@@ -1373,6 +1422,31 @@ impl<'m> Arrangement<'m> {
             });
         }
         Ok(pieces)
+    }
+
+    /// The narrow tangent cap has a certified loop but no usable sample.
+    /// Name its cap and circular rim as in piece selection.
+    fn no_piece_interior(&self, cycle: &[usize]) -> OpError {
+        if let &[a, b] = cycle {
+            for (trim, rim) in [(a, b), (b, a)] {
+                let rim = &self.halves[rim];
+                if rim.narrow_tangent_trim == Some(trim)
+                    && let ERef::Sub { edge, .. } = rim.edge
+                {
+                    return OpError::Unsupported {
+                        a: (
+                            GeomKind::Surface(SurfaceKind::Plane),
+                            Shape::new(self.face, Orientation::Forward),
+                        ),
+                        b: (
+                            GeomKind::Curve(CurveKind::Circle),
+                            Shape::new(edge, Orientation::Forward),
+                        ),
+                    };
+                }
+            }
+        }
+        self.fault(SplitFault::NoInterior { face: self.face })
     }
 }
 

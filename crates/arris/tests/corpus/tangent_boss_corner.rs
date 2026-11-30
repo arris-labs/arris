@@ -5,13 +5,14 @@ use arris_check::{Level, check};
 use arris_debug::prop::tangent::{BarBosses, Boss};
 use arris_debug::testing::{REL, close_to};
 use arris_debug::{corpus, fixtures};
+use arris_geom::{CurveKind, GeomKind, SurfaceKind};
 use arris_io::native;
 use arris_math::{
     Isometry, Point3, Stop, Vec3,
     nalgebra::{Quaternion, UnitQuaternion},
 };
 use arris_ops::{Control, OpError, boolean::interferences, fuse, measure::mass_properties};
-use arris_topo::{Body, Model, provenance::audit};
+use arris_topo::{Body, EntityId, Model, provenance::audit};
 
 pub(super) fn corner(name: &str) {
     fixture(name, true);
@@ -176,4 +177,42 @@ fn assert_volume(model: &Model, body: Body, volume: f64) {
         close_to(measured, volume, volume, REL),
         "{measured} != {volume}"
     );
+}
+
+const SHORT_TANGENT_CAP: &str = "regression/fuse-tangent-boss-coplanar-cap-corner-short-seam";
+
+/// The circular image ends at the trim's tangent node. The closure at
+/// the other end is a merged corner, and the resulting cap sliver is
+/// below the chart clearance.
+#[test]
+fn boolean_fuse_tangent_boss_coplanar_cap_corner_short_seam_refusal() {
+    let dir = fixtures::corpus_root().join(SHORT_TANGENT_CAP);
+    let mut inputs = corpus::inputs(&dir, "default").unwrap();
+    let (bar, boss) = inputs.operands().unwrap();
+    let model = &mut inputs.model;
+    assert_full(model, bar);
+    assert_full(model, boss);
+    let before = native::to_bytes(model).unwrap();
+    let error = fuse(model, bar, boss, &Control::NONE).unwrap_err();
+    let OpError::Unsupported {
+        a: (GeomKind::Surface(SurfaceKind::Plane), cap),
+        b: (GeomKind::Curve(CurveKind::Circle), rim),
+    } = error
+    else {
+        panic!("expected the cap sliver's planar face and circular rim, got {error}");
+    };
+    let (EntityId::Face(cap), EntityId::Edge(rim)) = (cap.id, rim.id) else {
+        panic!("expected a cap face and a rim edge");
+    };
+    assert!(model.closure(bar).unwrap().faces.contains(&cap));
+    assert!(model.closure(boss).unwrap().edges.contains(&rim));
+    assert_eq!(native::to_bytes(model).unwrap(), before);
+}
+
+/// The coplanar fuse would keep the planar sliver bounded at both ends
+/// by the same trimmed line and short circular image.
+#[test]
+#[ignore = "piece selection cannot resolve the cap sliver within the rim's band"]
+fn regression_fuse_tangent_boss_coplanar_cap_corner_short_seam() {
+    super::run(SHORT_TANGENT_CAP);
 }

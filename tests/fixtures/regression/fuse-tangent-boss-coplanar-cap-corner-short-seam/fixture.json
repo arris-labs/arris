@@ -1,0 +1,15 @@
+{
+  "description": "A boss shares the bar's cap planes and touches the bar's end at its seam. Each side crossing merges into a bar corner. The short rim image and straight end trim share the tangent node, enclosing a cap sliver.",
+  "steps": [
+    {"name": "bar", "op": "box", "min": [-2, -1, -1], "max": [2, 1, 1]},
+    {"name": "boss", "op": "cylinder", "base": [1, 0.9999, -1], "axis": [0, 0, 1], "radius": 1, "height": 2},
+    {"name": "result", "op": "fuse", "a": "bar", "b": "boss"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "bar away from the boss", "point": [0, -0.5, 0], "expect": "in"},
+    {"label": "boss beyond the bar side", "point": [1, 1.5, 0], "expect": "in"},
+    {"label": "outside the boss at the tangent end", "point": [1.9, 1.5, 0], "expect": "out"},
+    {"label": "tangent ruling", "point": [2, 0.9999, 0], "expect": "on"}
+  ]
+}
