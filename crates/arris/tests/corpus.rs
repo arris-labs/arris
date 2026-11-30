@@ -2393,6 +2393,11 @@ corpus_tests! {
     #[ignore = "the interior sample is in the rim's band and piece selection cannot decide its side"]
     regression_fuse_tangent_boss_coplanar_cap_corner_narrow => run
         "regression/fuse-tangent-boss-coplanar-cap-corner-narrow";
+    /// The coplanar fuse would keep the planar sliver bounded at both ends
+    /// by the same trimmed line and short circular image.
+    #[ignore = "piece selection cannot resolve the cap sliver within the rim's band"]
+    regression_fuse_tangent_boss_coplanar_cap_corner_short_seam => run
+        "regression/fuse-tangent-boss-coplanar-cap-corner-short-seam";
     /// An off-centre section fit moves the resolved rim pave past the ruling's face tolerances.
     #[ignore = "the resolved rim pave is beyond either face tolerance of the ruling; SplitFault::Turn"]
     regression_fuse_cylinder_rim_pave_off_ruling => run "regression/fuse-cylinder-rim-pave-off-ruling";

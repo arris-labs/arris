@@ -208,11 +208,3 @@ fn boolean_fuse_tangent_boss_coplanar_cap_corner_short_seam_refusal() {
     assert!(model.closure(boss).unwrap().edges.contains(&rim));
     assert_eq!(native::to_bytes(model).unwrap(), before);
 }
-
-/// The coplanar fuse would keep the planar sliver bounded at both ends
-/// by the same trimmed line and short circular image.
-#[test]
-#[ignore = "piece selection cannot resolve the cap sliver within the rim's band"]
-fn regression_fuse_tangent_boss_coplanar_cap_corner_short_seam() {
-    super::run(SHORT_TANGENT_CAP);
-}
