@@ -25,6 +25,12 @@ coordinate rounding, and the short block winds inside the cap. Match
 the side crossing and the written seam in the wall chart and retain the
 exact block in the pave model. An exterior seam does not supply that
 block. The exact arrangement also supplies `common` and `cut`.
+After placing both pcurves, measure their image residuals over the short
+range at the model's check parameters, including coordinate rounding.
+The seam match establishes chart placement. The larger residual and the
+two incident face tolerances set the edge's floor and raise both endpoints.
+A floor above the model ceiling returns `OpError::Tolerance` for the
+face that exceeds it.
 
 For the fuse, use the cap's chart clearance to decide whether to use
 the end trim in place of the short circle. Let `d` be the circle's
@@ -55,6 +61,10 @@ crossing ruling up to the cap corner. At `4.0e-8` the same inputs
 keep the cap wedge and its circular twin; at `4.2e-8` the end trim
 supplies the twin. The outside control moves the seam beyond the side,
 where the interior short block no longer exists.
+The two interior cases check both placed images and endpoint floors.
+A focused test shifts the ruling's cylinder chart after recognition and
+checks the measured floor and the named refusal on opposite sides of
+the tolerance ceiling.
 [Original](../../tests/fixtures/boolean/fuse-tangent-boss-past-bar-cap/fixture.json) ·
 [Resolved clearance](../../tests/fixtures/boolean/fuse-tangent-boss-past-bar-cap-clearance/fixture.json) ·
 [Outside](../../tests/fixtures/boolean/fuse-tangent-boss-past-bar-cap-outside/fixture.json)

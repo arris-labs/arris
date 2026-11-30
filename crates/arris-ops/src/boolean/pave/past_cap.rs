@@ -5,8 +5,9 @@ use arris_geom::{Curve, Curve2, NurbsCurve2, Surface};
 use arris_math::{
     Interval, Meter, Point2, Point3, RELATIVE_ROUNDING, is_negligible, period_end, real,
 };
-use arris_topo::{EdgeId, FaceId, Model, Shape, VertexId};
+use arris_topo::{EdgeId, FaceId, Model, Orientation, Shape, VertexId};
 
+use super::sections::pcurve_residual;
 use crate::boolean::{Contact, EdgeImage, FacePair, Interferences, Pave, SectionEdge};
 use crate::error::{Fault, OpError};
 
@@ -39,7 +40,8 @@ pub(super) fn complete(
         return Ok(());
     };
     if cap.short.is_none() {
-        let section = cap.short_section(i);
+        meter.tick()?;
+        let section = cap.short_section(m, i)?;
         // The circle may wrap at its seam. Keep its blocks in range order.
         let k = if section.range.lo() < i.sections[cap.long].range.lo() {
             cap.long
@@ -163,10 +165,7 @@ pub(in crate::boolean) fn narrow_tangent_cap(
     let floor = tolerance.max(ruling_floor);
     if floor > m.precision().max_tolerance {
         return Err(OpError::Tolerance {
-            entity: Shape::new(
-                face_at(cap_pair, 1 - cap.wall),
-                arris_topo::Orientation::Forward,
-            ),
+            entity: Shape::new(face_at(cap_pair, 1 - cap.wall), Orientation::Forward),
             wanted: floor,
         });
     }
@@ -216,7 +215,7 @@ pub(in crate::boolean) fn narrow_tangent_cap(
 }
 
 impl Cap {
-    fn short_section(&self, i: &Interferences) -> SectionEdge {
+    fn short_section(&self, m: &Model, i: &Interferences) -> Result<SectionEdge, OpError> {
         let long = &i.sections[self.long];
         let near = &i.sections[self.ruling];
         let mut pcurves = long.pcurves.clone();
@@ -224,20 +223,41 @@ impl Cap {
         let at_near = parameter_at(near, self.near);
         let translate = near.pcurves[self.wall].point(at_near) - pcurves[self.wall].point(t);
         pcurves[self.wall] = pcurves[self.wall].translated(translate);
+        let curve = &i.curves[self.cap_curve];
+        let pair = &i.pairs[curve.pair];
+        let precision = m.precision();
+        let mut tolerance: f64 = 0.0;
+        for (id, pc) in [pair.a, pair.b].into_iter().zip(&pcurves) {
+            let face = m.face(id)?;
+            let wanted = face.tolerance().max(pcurve_residual(
+                m.surface(face.surface())?,
+                &curve.curve,
+                self.short_range,
+                pc,
+                precision.check_samples,
+            ));
+            if wanted > precision.max_tolerance {
+                return Err(OpError::Tolerance {
+                    entity: Shape::new(id, Orientation::Forward),
+                    wanted,
+                });
+            }
+            tolerance = tolerance.max(wanted);
+        }
         let [start, end] = if self.near_first {
             [self.near, self.seam]
         } else {
             [self.seam, self.near]
         };
-        SectionEdge {
+        Ok(SectionEdge {
             curve: self.cap_curve,
             range: self.short_range,
             start,
             end,
-            tolerance: long.tolerance,
+            tolerance,
             pcurves,
             shared: Vec::new(),
-        }
+        })
     }
 }
 
@@ -672,4 +692,62 @@ fn inconsistent_cap() -> OpError {
     OpError::Internal(Fault::Invariant {
         what: "the certified tangent cap incidence",
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use arris_math::{Axis, Precision, Vec2};
+
+    use crate::{Control, boolean::interferences, primitive_box, primitive_cylinder};
+
+    #[test]
+    fn restored_section_checks_the_placed_wall_image() {
+        let base = Precision::DEFAULT.default_tolerance;
+        let shift = 2.0 * base;
+        for max_tolerance in [4.0 * base, 1.5 * base] {
+            let mut model = Model::new(Precision {
+                max_tolerance,
+                ..Precision::DEFAULT
+            })
+            .unwrap();
+            let (bar, _) = primitive_box(
+                &mut model,
+                Point3::new(-2.0, -1.0, -1.0),
+                Point3::new(2.0, 1.0, 1.0),
+                &Control::NONE,
+            )
+            .unwrap();
+            let (boss, _) = primitive_cylinder(
+                &mut model,
+                Axis::z_at(Point3::new(1.0, -0.9995, 0.0)),
+                1.0,
+                1.5,
+                &Control::NONE,
+            )
+            .unwrap();
+            let mut i = interferences(&model, bar, boss, &Control::NONE).unwrap();
+            let cap = find(&model, &i, &mut Meter::new(&Control::NONE))
+                .unwrap()
+                .unwrap();
+            let wall = face_at(&i.pairs[i.curves[cap.cap_curve].pair], cap.wall);
+            let inherited = i.sections[cap.long].tolerance;
+
+            // Perturb the ruling's chart after recognition. Its axial
+            // shift carries over to the restored circle on the cylinder.
+            let ruling = &mut i.sections[cap.ruling].pcurves[cap.wall];
+            *ruling = ruling.translated(Vec2::new(0.0, shift));
+            let section = cap.short_section(&model, &i);
+            if shift < max_tolerance {
+                let wanted = section.unwrap().tolerance;
+                assert!(wanted >= shift && wanted > inherited && wanted < max_tolerance);
+            } else {
+                assert!(matches!(
+                    section,
+                    Err(OpError::Tolerance { entity, wanted })
+                        if entity == Shape::new(wall, Orientation::Forward) && wanted >= shift
+                ));
+            }
+        }
+    }
 }

@@ -6,11 +6,13 @@ use arris_debug::{corpus, fixtures};
 use arris_geom::{Curve, Surface};
 use arris_io::native;
 use arris_math::{
-    Isometry, Point3, Stop, Vec3,
+    Isometry, Point3, RELATIVE_ROUNDING, Stop, Vec3,
     nalgebra::{Quaternion, UnitQuaternion},
 };
 use arris_ops::{
-    BooleanReason, Control, OpError, Reason, boolean::interferences, common, cut, fuse,
+    BooleanReason, Control, OpError, Reason,
+    boolean::{Interferences, SectionEdge, interferences},
+    common, cut, fuse,
     measure::mass_properties,
 };
 use arris_topo::{Model, provenance::audit};
@@ -38,6 +40,7 @@ pub(super) fn past_cap(name: &str) {
     };
     let long = &paves.sections[*long];
     let short = &paves.sections[*short];
+    assert_section_floor(&input.model, &paves, short);
     let near = short.start;
     let seam = short.end;
     assert_eq!(long.start, seam);
@@ -219,6 +222,7 @@ pub(super) fn resolved(name: &str) {
     });
     if name.ends_with("clearance") {
         let arc = arc.expect("the resolved short circle splits the cap");
+        assert_section_floor(&input.model, &paves, arc);
         assert_eq!(face_count, 10);
         assert!(back.closure(solid).unwrap().edges.iter().any(|&id| {
             let e = back.edge(id).unwrap();
@@ -240,6 +244,29 @@ pub(super) fn resolved(name: &str) {
                 Ok(Surface::Cylinder { .. })
             )
         }));
+    }
+}
+
+fn assert_section_floor(model: &Model, paves: &Interferences, section: &SectionEdge) {
+    let arc = &paves.curves[section.curve];
+    let pair = &paves.pairs[arc.pair];
+    let samples = section
+        .range
+        .samples(model.precision().check_samples.max(2));
+    for (face, pc) in [pair.a, pair.b].into_iter().zip(&section.pcurves) {
+        let face = model.face(face).unwrap();
+        let surface = model.surface(face.surface()).unwrap();
+        assert!(section.tolerance >= face.tolerance());
+        for &t in &samples {
+            let uv = pc.point(t);
+            let spatial = arc.curve.point(t);
+            let image = surface.point(uv.x, uv.y);
+            let roundoff = RELATIVE_ROUNDING * spatial.coords.norm().max(image.coords.norm());
+            assert!(section.tolerance >= (spatial - image).norm() + roundoff);
+        }
+    }
+    for v in [section.start, section.end] {
+        assert!(paves.vertices[v].tolerance >= section.tolerance);
     }
 }
 

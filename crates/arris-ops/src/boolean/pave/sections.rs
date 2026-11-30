@@ -25,6 +25,26 @@ use crate::error::{Fault, OpError};
 /// bound on the amplification, not a tolerance.
 const SHALLOW_SECTION_SINE: f64 = 0.01;
 
+/// The largest deviation of the pcurve's image from the spatial curve
+/// at the model's check parameters, including coordinate rounding (E4).
+pub(super) fn pcurve_residual(
+    surface: &Surface,
+    curve: &Curve,
+    range: Interval,
+    pc: &Curve2,
+    check_samples: usize,
+) -> f64 {
+    samples(range, check_samples)
+        .into_iter()
+        .map(|t| {
+            let q = pc.point(t);
+            let (on_surface, on_curve) = (surface.point(q.x, q.y), curve.point(t));
+            (on_surface - on_curve).norm()
+                + RELATIVE_ROUNDING * on_surface.coords.norm().max(on_curve.coords.norm())
+        })
+        .fold(0.0, f64::max)
+}
+
 impl<'m, 'c> Build<'m, 'c> {
     /// The section curves of every pair, paved and cut into blocks, the
     /// blocks interior to both faces kept as section edges. A pair's
@@ -1021,32 +1041,8 @@ impl<'m, 'c> Build<'m, 'c> {
             .metered(|mt| pcurve_on(curve, range, f.surface, tol, mt))
             .map_err(|e| geometry(e, other.shape(), f.shape()))?;
         let pc = self.place(f, other, pc, range, uv_mid, base, ends)?;
-        let residual = self.residual(f, curve, range, &pc);
+        let residual = pcurve_residual(f.surface, curve, range, &pc, self.precision.check_samples);
         Ok((pc, residual))
-    }
-
-    /// The largest deviation of `pc`'s image on `f` from `curve` at the
-    /// model's check parameters over `range`, with the rounding of the
-    /// coordinates it is made of at each (the checker's own allowance
-    /// for E4): a tolerance raised to it holds when the surfaces and the
-    /// curve are evaluated again from the stored model, which rounds
-    /// every point.
-    pub(super) fn residual(
-        &self,
-        f: &FaceInfo<'m>,
-        curve: &Curve,
-        range: Interval,
-        pc: &Curve2,
-    ) -> f64 {
-        samples(range, self.precision.check_samples)
-            .into_iter()
-            .map(|t| {
-                let q = pc.point(t);
-                let (on_surface, on_curve) = (f.surface.point(q.x, q.y), curve.point(t));
-                (on_surface - on_curve).norm()
-                    + RELATIVE_ROUNDING * on_surface.coords.norm().max(on_curve.coords.norm())
-            })
-            .fold(0.0, f64::max)
     }
 
     /// A section edge's placed pcurve on face `f` of operand `side`, with
@@ -1086,7 +1082,7 @@ impl<'m, 'c> Build<'m, 'c> {
         let pc = self
             .metered(|mt| pcurve_ending_on(&pc, range, [start, end], f.surface, base, mt))
             .map_err(|e| geometry(e, other.shape(), f.shape()))?;
-        let residual = self.residual(f, curve, range, &pc);
+        let residual = pcurve_residual(f.surface, curve, range, &pc, self.precision.check_samples);
         Ok((pc, residual))
     }
 
