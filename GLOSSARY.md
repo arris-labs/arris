@@ -199,6 +199,8 @@ planar corner whose block is attached at both ends can still divide the
 receiving wall (ADR-0103). At an exterior trim touch of coincident
 faces, a recorded hit on the source block supplies the outside verdict
 for a midpoint in the receiving face’s boundary band (ADR-0109, ADR-0110).
+A placed image covers the source edge tolerance, the receiving face
+tolerance and the pcurve residual (ADR-0113).
 A piece is imaged on a face once,
 whichever pair of faces meets it.
 

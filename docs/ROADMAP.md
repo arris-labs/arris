@@ -1120,11 +1120,11 @@ operations ahead of the unused API asks under ADR-0020.
 
 **Status: open 2026-11-29.** C14 is the approved shared checkpoint under
 [ADR-0106](adr/0106-extend-continuous-flow-through-c14.md), which extends
-the pilot through C14's release decision. The six buckets and seven
-shaft collars meet their acceptance criteria. Both I-beams pass Full
-and meet their measurement criteria. Three tangent-boss regressions
-remain. Geometry selection uses current consumer, corpus and Nightly
-evidence as slots open.
+the pilot through C14's release decision. All 15 pinned BenchCAD
+arrangement programs meet their acceptance criteria and all 24 retainer
+controls agree. The three tangent-boss regressions and the shared
+checkpoint remain. Geometry selection uses current consumer, corpus
+and Nightly evidence as slots open.
 
 **In:** the six bucket, seven shaft collar and two I-beam programs and
 their oracle-backed reductions. The three existing tangent-boss fixtures
@@ -1261,7 +1261,7 @@ Both I-beams still report an arrangement turn fault on `f36`.
 
 ### I-beam selection (2026-11-30)
 
-The two I-beams are the remaining pinned BenchCAD arrangement faults.
+The two I-beams were the remaining pinned BenchCAD arrangement faults.
 All 39 source hashes rechecked against the pinned fidelity and oracle
 rows. Both I-beams extrude through line 14, chamfer through line 16,
 and fillet through line 18. The line 21 hole call uses three cylindrical
@@ -1273,9 +1273,8 @@ unfilleted control builds. The prefix replay used the collar retirement
 wheel from `ae40547e` with the pinned `fe5a8446` runner. The later
 bucket replay independently confirms the two full-program refusals.
 The pinned Open CASCADE finals each have one solid and 27 faces.
-Trace the first wrong incidence in the reductions and prove both
-original programs pass Full and meet the pinned fidelity limits.
-[Active plan](plans/c14-benchcad-i-beam-arrangements.md) ·
+The reductions isolate a fitted section that orders incorrectly beside
+an exact tangent drill ruling at a transverse cylindrical fillet.
 [Measured consumer reduction](https://github.com/arris-labs/arris-gym/tree/fe5a8446823e3e9d144b012dd5b1fc7a4d59708e/tests/fixtures/regression/cq-filleted-beam-through-bore)
 
 The Nightly list still ends at the reviewed 11-29 run `46251923125`.

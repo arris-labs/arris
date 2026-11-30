@@ -9,6 +9,7 @@ re-brainstormed. A *measured* defect is not a raw idea: it goes under
 reproduces it.
 
 - GitHub setup for outside contributions (ADR-0091). Create `full-ci`, protect `main` from force pushes and deletion, and confirm the two CI tiers on PR #2 after its changelog conflict is resolved.
+- Exercise the ADR-0112 plane and drill seam in a multi-tool cut where a third candidate falls outside the certified seam neighborhood. Check whether proximity merging can connect the two labeled incidences through that candidate.
 - A cheaper `FaceDomain` for a many-faced B-spline part: building the classifier for NIST FTC-07's first solid (269 faces) takes about 0.29 s of the 0.39 s that `classify_points` takes for 10,648 points (release), almost all of it sampling the faces' B-spline pcurves at the model's tolerance (`Piece::sample`, 10^5 points a face) and indexing the polygons (`SideIndex::new`); the 10,648 classifications are 0.1 s. A lazy domain, a coarser sampling for the box only, or a sampler that walks a knot span once would each cut it; `classify_points`' 0.15 s bar was relaxed to 0.6 s on that account
 - The blend's other functions past 150 lines that the refactor review did not name: `walked::spine` 296, `ends::face_end` 244, `ring::face_end_of` 214, `corner::corner_sphere` 190, `ends::fan_end` 189, `ring::blend_surface` 177, `miter::read_miter` 175, `miter::miter_curve` 154; `rolled_of` and `add_run_over` stay. Also small leftovers of `blend-phases`: `stripe.rs`'s `unsupported` closure and method build one error and `StripePair::of` takes a `&dyn Fn` only for it, `junction.rs`'s `kink_exits` writes `blend_refusal(TangentChain)` inline, `ring.rs`'s `ContactPlacement` recomputes `open` in three phases, three `stripe_*` functions in `build/entities.rs` lack doc comments, and `super::super::ends` paths want a `use`
 - `.githooks/*` runs the whole `fast` profile, though only the shell tests the static half already runs read it: place it (ADR-0085)
@@ -465,6 +466,10 @@ above when it wants a fix; the block moves or is deleted then.
   The 11-29 replay at chunk 617 and its recorded seed fails in
   `fuse(fuse(bar, first), second)` with a cycle that does not turn
   once on `f6`. Each chunk was replayed with `ARRIS_PROPTEST_CASES=5000`.
+- The I-beam acceptance run on `8562d1db` reproduces the same
+  `SplitFault` signatures and faces for the three ignored fixtures.
+  Both Nightly chunks preserve their shrunk inputs and faults.
+  [Focused replay](../tests/fixtures/regression/benchcad-i-beams.md#kernel-checks-and-tangent-boss-controls).
 - State: fixture `regression/fuse-tangent-boss-near-bar-edge`,
   `regression/fuse-tangent-boss-past-bar-cap` and
   `regression/fuse-tangent-boss-coplanar-cap-corner`. Replays of
@@ -482,6 +487,16 @@ above when it wants a fix; the block moves or is deleted then.
 - Evidence: The cap receives an image of the drill seam between two torus hits within tolerance. The same drill cuts successfully with the seam on its exposed side. Its Open CASCADE measures preserve the result's symmetry.
 - State: [One-flank regression](../tests/fixtures/regression/benchcad-shaft-collar-seam-within-tolerance/fixture.json).
 - The fix is: resolve near-cap seam images and section crossings consistently when the ruling and the cap plane are separated.
+
+### narrow-i-beam-strip-changes-in-step-transfer
+
+- What: A filleted beam cut with a `5e-8` inboard seam gap passes Full at
+  `4.9e-8` parametric tolerance. Open CASCADE reads the Arris STEP as two
+  shells with volume `912.1347160619`. Its direct recipe gives one shell
+  with volume `935.8714080355`. Arris measures `935.8712429465` in memory.
+- Reproduce: `ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus --run-ignored only -E 'test(=regression_benchcad_i_beam_fillet_seam_narrow_chart_step)'`.
+- State: [Ignored reduction and Open CASCADE record](../tests/fixtures/regression/benchcad-i-beam-fillet-seam-narrow-chart/fixture.json).
+- The fix is: trace the narrow drill-wall strip through STEP transfer and compare the resulting topology against the direct recipe.
 
 ### cylinder-rim-pave-off-tangent-ruling
 

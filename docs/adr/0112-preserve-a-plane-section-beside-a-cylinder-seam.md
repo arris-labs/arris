@@ -39,11 +39,10 @@ the supports for which the hit stage resolves the separate incidences.
   resolved. Nearby candidate points on opposite sides of the bisector
   between the plane and the seam's parallel plane are distinct for
   the proximity test in vertex merging.
-- Only admit nearby paves on the crossing plane when they lie there to
-  rounding. A section of this plane and cylinder retains its block
-  when the seam satisfies the ordinary whole-curve or block overlap
-  test. It uses the analytic section line and its plane and cylinder
-  pcurves.
+- Admit nearby paves for this section when they lie on the crossing
+  plane to rounding. Exclude the certified seam from the whole-curve
+  coincidence and block overlap checks for this section. The section
+  keeps its analytic line and its plane and cylinder pcurves.
 - If a cylinder loop bounded by the seam and an axial section survives
   selection, apply the checker's L4 mean-width rule to the stored loop
   after assembly. Assembly can rotate the coedges. At a pcurve junction

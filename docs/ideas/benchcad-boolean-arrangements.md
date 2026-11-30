@@ -1,7 +1,7 @@
 # Idea: BenchCAD's boolean arrangements
 
-- Status: Accepted (A). I-beam portion absorbed by
-  [plans/c14-benchcad-i-beam-arrangements](../plans/c14-benchcad-i-beam-arrangements.md).
+- Status: Accepted (A). The six buckets, seven shaft collars and two
+  I-beams meet their C14 acceptance criteria.
 - Raised: 2026-11-29
 - Origin: The maintainer agreed to review evidence for the next cycle during the [continuous flow pilot extension](../adr/0106-extend-continuous-flow-through-c14.md#decision).
 

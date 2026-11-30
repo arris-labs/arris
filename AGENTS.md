@@ -68,11 +68,10 @@ internal errors. All 24 BenchCAD retainer programs agree with Open CASCADE.
 ADR-0094 through ADR-0104 record the pilot and its geometry decisions.
 The three BenchCAD gear loft prefixes meet the 30 s arris-gym body
 worker deadline with Full validation and measurement (ADR-0105).
-**C14 open (2026-11-29).** All six BenchCAD buckets, seven shaft collars
-and two I-beams pass Full after native read-back and meet their measure
-comparisons. All 24 retainer caps agree in the pinned replay. Three
-tangent-boss regressions remain.
-**Next:** `/retire-plan c14-benchcad-i-beam-arrangements`.
+**C14 open (2026-11-29).** All 15 pinned BenchCAD arrangement programs
+meet their acceptance criteria, all 24 retainer controls agree, and the
+three tangent-boss regressions remain.
+**Next:** `/plan c14-tangent-boss-arrangements`.
 
 ## Rules that are not derivable from the code
 

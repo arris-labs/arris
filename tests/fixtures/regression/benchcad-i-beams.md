@@ -210,6 +210,13 @@ matched its pinned oracle.
 | `008928` native SHA-256 | `bfceae234d71fd5a9f8b991f1e30eeda69497e00a87fa8370a2f70a19f319a7b` |
 | `010860` native SHA-256 | `0b43b1b1b48ea4525be2a31b772b77d1fcba837eb59699738499d16e2f498725` |
 
+The replay of `8562d1dbc6fd756d71eddd9f2196e6ff08db7a35` includes
+the stored-loop clearance check. Its wheel SHA-256 is
+`7b95c57b83014796982ba977a6d53a989aa6a7a0550d5e92780aa4745e4b4b15`.
+The fidelity and oracle tables, native comparisons and I-beam body
+bytes match the first replay byte for byte. Five fresh runs of the
+consumer reduction again match its oracle.
+
 All 39 programs built. The six buckets, seven shaft collars and 24
 retainer caps reproduce their bucket retirement rows exactly. The
 buckets and retainers meet the pinned limits. Each collar passes

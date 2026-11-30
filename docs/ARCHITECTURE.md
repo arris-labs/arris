@@ -835,12 +835,13 @@ the trim (ADR-0111).
 A plane that crosses a circular cylinder along two rulings can have a
 section within the band of the cylinder's axial seam. When the seam
 agrees with its written pcurves and its gap to the plane is resolved to
-rounding, the crossing keeps its own paves and block. The same gap
-distinguishes the seam's hits on the plane's neighboring faces. This
-preserves the separate incidences before the face arrangement is walked
-(ADR-0112). After assembly, a retained strip between a cylinder's seam
-and an axial section must clear L4 in the stored loop order. A
-refusal names the original cylinder face.
+rounding, the crossing keeps its own paves and block. A neighboring face
+whose shared trim meets the seam's bounds must be planar or circular
+cylindrical. The same gap distinguishes the seam's hits on those faces
+before the face arrangement is walked (ADR-0112). After assembly, a
+retained strip between the seam and an axial section must clear L4 in
+the stored loop order. `SplitFault::NoInterior` identifies the operand
+cylinder face and rolls back the operation.
 A face with one positively wound loop and no sections, images, or
 touched edges uses its stored coedge order and finds a sample in that
 loop's interior. This preserves a fitted cusp in an operand when the
