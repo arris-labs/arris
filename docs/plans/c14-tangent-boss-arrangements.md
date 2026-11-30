@@ -74,10 +74,11 @@ the robustness or bound of an algorithm must be established here.
   `fuse-tangent-boss-past-bar-cap`. Trace the cap arc from the side crossing
   through the seam to its twin uses, and verify inside and outside controls
   with their own oracle values. Record the rule and the L4 outcome.
-- [ ] Step 5 **[2]** — Run the boolean corpus, property suites and recorded
+- [x] Step 5 **[2]** — Run the boolean corpus, property suites and recorded
   tangent-boss chunks. Replay the pinned 39 BenchCAD rows on the candidate
   wheel. Record the replay identities, verdicts and topology with the fixture
   evidence and update the finding with the replays that passed.
+  [Acceptance evidence](../../tests/fixtures/regression/tangent-boss-arrangements.md)
 
 ## Acceptance
 

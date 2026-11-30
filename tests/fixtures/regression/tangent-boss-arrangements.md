@@ -1,0 +1,138 @@
+# C14 tangent-boss acceptance
+
+## Kernel corpus
+
+The three ignored reductions reproduced their arrangement faults on
+`02e6dd040e76372eb7e29922b67891b56653ac87`. The candidate
+`f5a14c18cade5a1edc412446e809dd63cb0cf284` builds all three through
+public `fuse`. Each result passes Full with zero unchecked rows after
+native read-back and has one genus-zero shell with Euler residual zero.
+
+| Reduction | Arris vertices / edges / faces / loops | Open CASCADE faces |
+| --- | --- | ---: |
+| [Coplanar cap corner](../boolean/fuse-tangent-boss-coplanar-cap-corner/fixture.json) | 12 / 21 / 11 / 11 | 11 |
+| [Near the bar edge](../boolean/fuse-tangent-boss-near-bar-edge/fixture.json) | 12 / 19 / 9 / 9 | 10 |
+| [Past the bar cap](../boolean/fuse-tangent-boss-past-bar-cap/fixture.json) | 13 / 20 / 9 / 9 | 10 |
+
+The three results meet the committed volume, area, centroid and probe
+comparisons. Open CASCADE writes a coplanar end imprint in each ten-face
+result. The past-cap inertia comparison uses the exact circular-segment
+integral. [Corner rule](../../../docs/adr/0114-order-a-circular-image-at-a-merged-planar-corner.md) ·
+[Near-edge imprint](../../../docs/adr/0115-a-tangent-rim-meets-a-planar-section-at-one-point.md#evidence) ·
+[Past-cap imprint and inertia](../../../docs/adr/0116-preserve-the-cap-crossing-beside-a-tangent-end.md#evidence)
+
+All 258 registered boolean corpus tests passed with the blessed dumps
+and `ARRIS_ORACLE_CACHE=off`. All seven saved-draw, short-seam refusal
+and fixture-registration checks passed in a separate selection that
+includes the module-qualified tests. The `tangency_prop`, `boolean_prop`,
+`multi_tool_prop` and `cancel_prop` suites passed all 187 selected tests
+with the default `ARRIS_PROPTEST_CASES=256`.
+
+All nine recorded Nightly chunks pass
+`a_bar_with_bosses_tangent_to_its_ends_matches_its_closed_forms` with
+`ARRIS_PROPTEST_CASES=5000`, the recorded seed and the named chunk.
+
+| Nightly date (UTC) | Chunks |
+| --- | --- |
+| 2026-11-20 | 311 |
+| 2026-11-21 | 421 |
+| 2026-11-22 | 123 |
+| 2026-11-23 | 223 |
+| 2026-11-24 | 107 |
+| 2026-11-26 | 592 |
+| 2026-11-27 | 233 |
+| 2026-11-28 | 359 |
+| 2026-11-29 | 617 |
+
+Each saved failing operation also builds in its recorded pose and
+matches the closed-form union volume after native read-back. Chunks
+233 and 617 exercise both fuses, with the second run on the original
+model and on the first union read back from native bytes. The successful
+draws audit provenance and check deterministic bytes and rollback on
+budget and caller-poll interruption. [Chained input tests](../../../crates/arris/tests/corpus/tangent_boss_corner.rs) ·
+[Seeds and replay command](../../../docs/BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
+
+## Pinned 39-row BenchCAD replay
+
+Arris `f5a14c18cade5a1edc412446e809dd63cb0cf284` built the
+`arris-0.13.0.dev0-cp310-abi3-manylinux_2_34_x86_64.whl` candidate.
+An isolated import confirmed Arris `0.13.0.dev0` from the locked
+arris-gym `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` environment.
+The source dataset is BenchCAD `5919f578ab09ec283603a082fab07c7639ab56eb`
+under CC BY 4.0. The 15 arrangement errors and 24 retainer checker
+failures selected from `1d577e97620336a122099bce4d01f66d7b4abe82`
+match all 39 source SHA-256 values in the pinned fidelity and oracle
+rows and in the replay tables. [Pinned input tables](https://github.com/arris-labs/arris-gym/tree/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad)
+
+```sh
+.venv/bin/python -E -s tools/cq_corpus.py --corpus benchcad \
+  --slice "$checkpoint_dir/slice.txt" \
+  --replay-oracle-rows "$checkpoint_dir/pinned-oracle.jsonl.gz" \
+  --out-dir "$checkpoint_dir/out" --work-dir "$checkpoint_dir/chunks" \
+  --workers 4 --timeout 240
+```
+
+| Artefact | SHA-256 or runner table digest |
+| --- | --- |
+| I-beam retirement wheel (`8562d1dbc6fd756d71eddd9f2196e6ff08db7a35`) | `7b95c57b83014796982ba977a6d53a989aa6a7a0550d5e92780aa4745e4b4b15` |
+| Tangent-boss candidate wheel | `f97d7a8b88ab57ed7fbd80cd9da3fbc05a42cefa41de37f41d46246f90504967` |
+| Selected stems, newline-delimited | `be2ef35b6b8217b5965337107c09680a1d52da34527f52c1194897d2ba870adf` |
+| Pinned `fidelity.json.gz` | `1ecd08b9e7134af41ee5ec0e62b4dbfa22c81867f494f372810de3ccdefc6620` |
+| Pinned `oracle.jsonl.gz` | `dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d` |
+| 39-row fidelity digest | `ac827448750ca1ba4690e4e8eb97e738581a52086ac288e639aa5856c50c7b11` |
+| 39-row oracle digest | `5b67a88ac5cf6bc0c64e0694b4a8ace28efafafa6d6c1d80a8d08e0f245f5382` |
+| Native report with body hashes, counts and measurements | `99e8166abe376e1a854c26f7d084f1827419942f385a107dd09750da55ab1323` |
+
+The candidate's fidelity and oracle tables match the I-beam retirement
+replay byte for byte. All 39 built, passed the runner's Full check
+after native read-back within the 240 s deadline and returned measures.
+A second sandbox run retained the native bytes for all 39 and the six
+first bucket unions. The Full rechecks after read-back had zero unchecked
+rows. All 45 native SHA-256 values, counts and measurements match the
+I-beam retirement replay. [I-beam retirement replay](benchcad-i-beams.md#pinned-39-row-replay)
+
+| Programs | Pinned runner verdict | C14 comparison |
+| --- | --- | --- |
+| Six buckets | `ok / agree` | Pinned oracle |
+| Seven shaft collars | `ok / unclassified` | Source-geometry mass integrals corroborated by adaptive Open CASCADE, with exact extents |
+| I-beam `008928` | `ok / agree` | Pinned oracle |
+| I-beam `010860` | `ok / unclassified` | Source-geometry volume corroborated by adaptive Open CASCADE, with pinned area, centroid and bounds |
+| 24 bearing retainer caps | `ok / agree` | Pinned oracle |
+
+All eight independent comparisons meet the existing limits. The largest
+collar deltas are `1.949e-11` for relative volume, `1.892e-11` for
+relative area, `1.797e-12` for centroid normalized by the diagonal,
+and `3.883e-8` for absolute bounds. The relative volume delta to the
+approved reference for `010860` is `3.512e-13`, within the `1e-9`
+limit. The pinned oracle's volume yields `1.513e-9` and the runner's
+raw `unclassified` verdict. [Collar integration](benchcad-shaft-collars.md#independent-integration-of-the-source-geometry) ·
+[I-beam integration](benchcad-i-beams.md#independent-integration-of-the-source-geometry)
+
+### Native topology
+
+Each source stem is the program family, the numeric ID below and the
+suffix `s20260505`, separated by underscores. The final six buckets
+have three genus-zero lumps with the two isolated rim contacts.
+Each I-beam has one outer shell and no voids. All rows have Euler
+residual zero.
+
+| Program family | IDs or stage | Vertices | Edges | Faces | Loops | Shells | Genus |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `bucket` | First union, 000109, 000303, 016049 | 13 | 19 | 11 | 12 | 2 | 0 |
+| `bucket` | First union, 013450, 015785, 016164 | 12 | 18 | 11 | 12 | 2 | 0 |
+| `bucket` | Final union, all six | 21 | 31 | 17 | 18 | 3 | 0 |
+| `shaft_collar` | 001810 | 28 | 44 | 17 | 18 | 1 | 1 |
+| `shaft_collar` | 003754 | 16 | 26 | 11 | 12 | 1 | 1 |
+| `shaft_collar` | 013346 | 24 | 38 | 15 | 16 | 1 | 1 |
+| `shaft_collar` | 016133 | 27 | 42 | 16 | 17 | 1 | 1 |
+| `shaft_collar` | 017017, 018706 | 14 | 22 | 9 | 10 | 1 | 1 |
+| `shaft_collar` | 017799 | 22 | 34 | 13 | 14 | 1 | 1 |
+| `i_beam` | 008928, 010860 | 42 | 67 | 27 | 29 | 1 | 1 |
+| `bearing_retainer_cap` | 000183, 003250, 005195, 006593, 013380 | 26 | 40 | 16 | 22 | 1 | 3 |
+| `bearing_retainer_cap` | 001271, 017991 | 28 | 43 | 18 | 25 | 1 | 3 |
+| `bearing_retainer_cap` | 002590, 004656, 009827, 013795, 017480 | 30 | 46 | 20 | 28 | 1 | 3 |
+| `bearing_retainer_cap` | 004154, 006460 | 32 | 49 | 22 | 31 | 1 | 3 |
+| `bearing_retainer_cap` | 002809, 006881 | 34 | 52 | 20 | 26 | 1 | 3 |
+| `bearing_retainer_cap` | 004169, 007918, 012997 | 34 | 52 | 24 | 34 | 1 | 3 |
+| `bearing_retainer_cap` | 007380, 013103, 015340, 015370 | 38 | 58 | 24 | 32 | 1 | 3 |
+| `bearing_retainer_cap` | 003030 | 42 | 64 | 28 | 38 | 1 | 3 |

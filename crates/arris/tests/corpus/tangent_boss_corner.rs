@@ -139,21 +139,55 @@ fn boolean_fuse_tangent_boss_coplanar_cap_corner_chained() {
         across: 1.811001820627632,
         z: (-thickness, thickness),
     };
-    let case = BarBosses {
+    assert_chained_fuse(BarBosses {
         half_length: 9.656477465396735,
         half_width: 1.811568421411995,
         half_thickness: thickness,
         first,
         second: Some(second),
         pose,
-    };
+    });
+}
+
+/// Nightly chunk 233. A radius-one boss crosses the opposite side of
+/// the bar and reaches the coplanar cap corner of the first union.
+#[test]
+fn boolean_fuse_tangent_boss_coplanar_cap_corner_historical() {
+    let thickness = 1.833546427474747;
+    assert_chained_fuse(BarBosses {
+        half_length: 14.1862407686666,
+        half_width: 2.1207868134449663,
+        half_thickness: thickness,
+        first: Boss {
+            radius: 1.0,
+            across: 0.0,
+            z: (0.0, 0.5),
+        },
+        second: Some(Boss {
+            radius: 1.0,
+            across: -2.120630313570325,
+            z: (-thickness, thickness),
+        }),
+        pose: Isometry::new(
+            UnitQuaternion::new_unchecked(Quaternion::new(
+                0.877186453844987,
+                -0.20120525351383012,
+                0.4251660701363137,
+                0.0964063481008125,
+            )),
+            Vec3::new(31.465041329595746, 31.58243339662936, -66.61267730196191),
+        ),
+    });
+}
+
+fn assert_chained_fuse(case: BarBosses) {
     let mut model = Model::default();
     let (bar, bosses) = case.build(&mut model).unwrap();
     let [first_body, second_body] = *bosses.as_slice() else {
         panic!("expected two bosses");
     };
-    let (v1, shared1) = case.boss_volumes(&first);
-    let (v2, shared2) = case.boss_volumes(&second);
+    let (v1, shared1) = case.boss_volumes(&case.first);
+    let (v2, shared2) = case.boss_volumes(&case.second.unwrap());
     let first_volume = case.bar_volume() + v1 - shared1;
     let (one, mut read) = checked_fuse(&mut model, bar, first_body);
     assert_volume(&read, one, first_volume);
