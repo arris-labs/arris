@@ -32,13 +32,20 @@ pcurves for the boundary. The face walk applies its one-turn check and
 the result's stored loops must pass the ordinary checker.
 
 When the trim and the rim both end at the tangent node, they can
-bound a two-coedge region. Over a circular sweep of length `s` in
-radians, the distance from the tangent is at most `r s² / 2`.
-Use this bound with the written support gap and coordinate rounding
-to bound the loop's L4 mean width. If it falls within the chart
-clearance and the region has no interior sample, report
-`Unsupported` naming the planar cap and circular rim, as in piece
-selection for a resolved sample in that rim's band.
+bound a two-coedge region. At the merged corner, compare the written
+pcurve endpoints using the L2 chart bands. A junction outside its
+band cannot close the stored loop.
+
+Over a circular sweep of length `s` in radians, the distance from
+the tangent is at most `r s² / 2`. Up to a quarter turn the arc is
+a convex graph along the tangent. The triangle bounded by the chord,
+tangent and end gap encloses the arc. The loop perimeter is at least
+twice its span along the tangent, so the L4 mean width is bounded
+by half the maximum distance. Include the written support gap and
+coordinate rounding in the bound. If the region has no interior
+sample and either the junction falls outside L2 or the mean width
+falls within the L4 clearance, report `Unsupported` naming the
+planar cap and circular rim.
 
 ## Evidence
 
@@ -68,10 +75,16 @@ variant exposed by chunk 359 the angle comparison differs by about
 `2.2e-16` rad and the reach comparison by about `5.3e-15` in the
 written chart. Including the shared endpoint closes the cap walk.
 The [short-seam reduction](../../tests/fixtures/regression/fuse-tangent-boss-coplanar-cap-corner-short-seam/fixture.json)
-has a cap region with width at most `5.01e-9` against the
-`1e-7` chart clearance. Public `fuse` returns the named refusal
-and preserves native model bytes. Open CASCADE supplies the desired
-union's measures and topology.
+has a written gap of about `5e-9` and an L4 mean width bounded
+by `2.51e-9`. The nominal chart band is `1e-7`. At chart
+bands of `2e-9`, `4.9e-9`, the written gap itself, and `5.1e-9`,
+both operands pass Full and have identical paves and images.
+The two tighter charts leave a junction beyond L2. At `2e-9`
+the L4 bound exceeds the band, so L2 certifies the refusal.
+The other charts have a region below L4 clearance. Public `fuse`
+returns the same named refusal and preserves native model bytes
+in all five cases. Open CASCADE supplies the desired union's
+measures and topology for the common geometry.
 
 ## Alternatives considered
 

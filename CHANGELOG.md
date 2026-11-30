@@ -15,9 +15,9 @@ into its version (ADR-0027).
 - `fuse` can join a bar and a tangent cylindrical boss with coplanar
   caps when the boss rim crosses the bar's side within its corner
   tolerance. This also works on a bar that already has a fused boss.
-  If the seam and end trim enclose a cap sliver below chart clearance
-  with no usable interior sample, `fuse` identifies the cap and rim
-  with `Unsupported`.
+  If the seam and end trim enclose a cap sliver with no usable interior
+  sample and the written loop is too narrow or has a junction outside
+  chart tolerance, `fuse` identifies the cap and rim with `Unsupported`.
 - `cut_many` can cut a three-hole pattern through a chamfered, filleted
   beam. A single bore can also cross the rounded end when the drill's
   seam is tangent to the fillet or runs just inboard or outboard of the

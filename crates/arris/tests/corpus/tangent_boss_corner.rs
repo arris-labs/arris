@@ -5,7 +5,7 @@ use arris_check::{Level, check};
 use arris_debug::prop::tangent::{BarBosses, Boss};
 use arris_debug::testing::{REL, close_to};
 use arris_debug::{corpus, fixtures};
-use arris_geom::{CurveKind, GeomKind, SurfaceKind};
+use arris_geom::{Curve2, CurveKind, GeomKind, Surface, SurfaceKind};
 use arris_io::native;
 use arris_math::{
     Isometry, Point3, Stop, Vec3,
@@ -215,30 +215,77 @@ pub(super) fn assert_volume(model: &Model, body: Body, volume: f64) {
 
 const SHORT_TANGENT_CAP: &str = "regression/fuse-tangent-boss-coplanar-cap-corner-short-seam";
 
-/// The circular image ends at the trim's tangent node. The closure at
-/// the other end is a merged corner, and the resulting cap sliver is
-/// below the chart clearance.
+/// Keep the merged corner and tangent seam fixed while the chart band
+/// crosses the written junction gap of the two-coedge cap.
 #[test]
 fn boolean_fuse_tangent_boss_coplanar_cap_corner_short_seam_refusal() {
     let dir = fixtures::corpus_root().join(SHORT_TANGENT_CAP);
-    let mut inputs = corpus::inputs(&dir, "default").unwrap();
-    let (bar, boss) = inputs.operands().unwrap();
-    let model = &mut inputs.model;
-    assert_full(model, bar);
-    assert_full(model, boss);
-    let before = native::to_bytes(model).unwrap();
-    let error = fuse(model, bar, boss, &Control::NONE).unwrap_err();
-    let OpError::Unsupported {
-        a: (GeomKind::Surface(SurfaceKind::Plane), cap),
-        b: (GeomKind::Curve(CurveKind::Circle), rim),
-    } = error
-    else {
-        panic!("expected the cap sliver's planar face and circular rim, got {error}");
+    let mut recipe = fixtures::load(&dir).unwrap().recipe;
+    let nominal = corpus::inputs(&dir, "default").unwrap();
+    let (bar, boss) = nominal.operands().unwrap();
+    let paves = interferences(&nominal.model, bar, boss, &Control::NONE).unwrap();
+    let image = paves
+        .images
+        .iter()
+        .find(|image| {
+            image.on == 0
+                && image.range.length() < FRAC_PI_2
+                && matches!(image.pcurve, Curve2::Circle { .. })
+        })
+        .expect("the bar cap receives the short rim image");
+    let cap = paves.pairs[image.pair].a;
+    let rim = nominal.model.edge(image.edge).unwrap();
+    assert_eq!(image.range.lo(), rim.range().lo(), "arc starts on the seam");
+    let crossing = paves.paves[&image.edge]
+        .iter()
+        .find(|pave| pave.t == image.range.hi())
+        .expect("arc ends at the side crossing");
+    let corner = &paves.vertices[crossing.vertex];
+    let bar_vertices = nominal.model.closure(bar).unwrap().vertices;
+    assert!(corner.existing.iter().any(|id| bar_vertices.contains(id)));
+    let face = nominal.model.face(cap).unwrap();
+    let Surface::Plane { frame } = nominal.model.surface(face.surface()).unwrap() else {
+        panic!("expected the planar cap");
     };
-    let (EntityId::Face(cap), EntityId::Edge(rim)) = (cap.id, rim.id) else {
-        panic!("expected a cap face and a rim edge");
-    };
-    assert!(model.closure(bar).unwrap().faces.contains(&cap));
-    assert!(model.closure(boss).unwrap().edges.contains(&rim));
-    assert_eq!(native::to_bytes(model).unwrap(), before);
+    let trim_end = frame.to_local(corner.point);
+    let rim_end = image.pcurve.point(image.range.hi());
+    let gap = (trim_end.x - rim_end.x)
+        .abs()
+        .max((trim_end.y - rim_end.y).abs());
+    let tight = 4.9e-9;
+    let loose = 5.1e-9;
+    assert!(tight < gap && gap < loose, "written gap {gap}");
+
+    // At 2e-9 even the upper bound on mean width exceeds the band.
+    // The refusal there depends on the written junction falling outside L2.
+    for clearance in [
+        recipe.precision.parametric_tolerance,
+        loose,
+        gap,
+        tight,
+        2e-9,
+    ] {
+        recipe.precision.parametric_tolerance = clearance;
+        let mut inputs =
+            corpus::inputs_for_step(SHORT_TANGENT_CAP, &recipe, &recipe.result).unwrap();
+        let (bar, boss) = inputs.operands().unwrap();
+        let model = &mut inputs.model;
+        assert_full(model, bar);
+        assert_full(model, boss);
+        assert_eq!(
+            interferences(model, bar, boss, &Control::NONE).unwrap(),
+            paves
+        );
+
+        let before = native::to_bytes(model).unwrap();
+        let error = fuse(model, bar, boss, &Control::NONE).unwrap_err();
+        assert!(
+            matches!(error, OpError::Unsupported {
+                a: (GeomKind::Surface(SurfaceKind::Plane), face),
+                b: (GeomKind::Curve(CurveKind::Circle), edge),
+            } if face.id == EntityId::Face(cap) && edge.id == EntityId::Edge(image.edge)),
+            "expected the cap and rim at chart clearance {clearance}, got {error}"
+        );
+        assert_eq!(native::to_bytes(model).unwrap(), before);
+    }
 }

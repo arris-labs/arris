@@ -46,7 +46,7 @@ use arris_math::{
 };
 use arris_topo::{Curve2Id, EdgeId, EntityId, FaceId, Model, Orientation, Shape};
 
-use arris_check::domain::{band, chord};
+use arris_check::domain::{band, bands, chord};
 
 use crate::error::{BooleanReason, Fault, OpError, Reason, SplitFault};
 use crate::rebuild::{ERef, PieceUse, SubEdge, VRef};
@@ -212,8 +212,9 @@ struct Half {
     /// The other side, for a section edge; a loop piece has none.
     twin: Option<usize>,
     ruling_support: Option<FaceId>,
-    /// The other half of a certified, sub-clearance two-edge cap loop.
-    narrow_tangent_trim: Option<usize>,
+    /// The trim paired with this rim in a two-edge cap loop below L4
+    /// clearance or with an open chart junction.
+    unresolved_tangent_trim: Option<usize>,
     /// Leaving `from`.
     start: Dir,
     /// Leaving `to` backwards along this half-edge.
@@ -430,7 +431,7 @@ impl<'m> Arrangement<'m> {
             orientation,
             twin: None,
             ruling_support: None,
-            narrow_tangent_trim: None,
+            unresolved_tangent_trim: None,
             start,
             back,
             named,
@@ -762,25 +763,43 @@ impl<'m> Arrangement<'m> {
             } else {
                 (trim.from, arc)
             };
-            // A circular arc turning through `sweep` from the tangent
-            // stays within r * sweep² / 2 of the line. For this short
-            // two-edge loop that bounds its L4 mean width from above.
-            let across = Vec2::new(-forward.y, forward.x);
-            let chart_gap = (across.dot(&(frame.origin() - trim_start)).abs() - chart_radius).abs();
-            let extent = sweep + sweep_rounding;
-            let max_width = chart_radius * extent * extent / 2.0 + chart_gap + reach_rounding;
-            let narrow = image.to == trim_end
+            let meets_at_tangent = image.to == trim_end
                 && (reach - trim.range.length()).abs() <= reach_rounding
-                && (offset.abs() - sweep).abs() <= sweep_rounding
-                && max_width <= self.m.precision().parametric_tolerance;
-            ordered = Some((dir, narrow.then_some((rim, trim_index))));
+                && (offset.abs() - sweep).abs() <= sweep_rounding;
+            let unresolved = meets_at_tangent && {
+                let [u, v] = bands(
+                    self.surface,
+                    trim_start,
+                    self.m.precision().parametric_tolerance,
+                );
+                // L2 reads the two pcurve endpoints, even though they
+                // use the same topological vertex.
+                let gap = uv - trim_start;
+                let open_junction = gap.x.abs() > u || gap.y.abs() > v;
+
+                // A sweep of s from the tangent stays within r*s²/2
+                // of the line. Up to a quarter turn it is a convex
+                // graph along the line and lies within the triangle
+                // bounded by the tangent, the chord and the end gap.
+                // The perimeter is at least twice the longitudinal
+                // span, so L4's mean width is at most half the sag.
+                let across = Vec2::new(-forward.y, forward.x);
+                let chart_gap =
+                    (across.dot(&(frame.origin() - trim_start)).abs() - chart_radius).abs();
+                let extent = sweep + sweep_rounding;
+                let divisor = if extent <= PI * 0.5 { 4.0 } else { 2.0 };
+                let max_width =
+                    chart_radius * extent * extent / divisor + chart_gap + reach_rounding;
+                open_junction || max_width <= u.min(v)
+            };
+            ordered = Some((dir, unresolved.then_some((rim, trim_index))));
             break;
         }
-        if let Some((dir, narrow)) = ordered {
+        if let Some((dir, unresolved)) = ordered {
             self.halves[arc].start = dir;
             self.halves[twin].back = dir;
-            if let Some((rim, trim_index)) = narrow {
-                self.halves[rim].narrow_tangent_trim = Some(trim_index);
+            if let Some((rim, trim_index)) = unresolved {
+                self.halves[rim].unresolved_tangent_trim = Some(trim_index);
             }
         }
         Ok(())
@@ -1451,13 +1470,13 @@ impl<'m> Arrangement<'m> {
         Ok(pieces)
     }
 
-    /// The narrow tangent cap has a certified loop but no usable sample.
-    /// Name its cap and circular rim as in piece selection.
+    /// The certified two-edge cap has no usable sample and its written
+    /// boundary fails L2 or L4. Name its cap and rim as in piece selection.
     fn no_piece_interior(&self, cycle: &[usize]) -> OpError {
         if let &[a, b] = cycle {
             for (trim, rim) in [(a, b), (b, a)] {
                 let rim = &self.halves[rim];
-                if rim.narrow_tangent_trim == Some(trim)
+                if rim.unresolved_tangent_trim == Some(trim)
                     && let ERef::Sub { edge, .. } = rim.edge
                 {
                     return OpError::Unsupported {
