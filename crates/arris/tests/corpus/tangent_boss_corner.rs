@@ -89,9 +89,13 @@ pub(super) fn checked_fuse(model: &mut Model, a: Body, b: Body) -> (Body, Model)
     ] {
         let error = fuse(model, a, b, &control).unwrap_err();
         let OpError::Interrupted(stopped) = error else {
-            panic!("expected interruption after the arrangements, got {error}");
+            panic!("expected interruption by {cause:?}, got {error}");
         };
-        assert_eq!((stopped.by, stopped.steps), (cause, after_split));
+        assert_eq!(stopped.by, cause);
+        // Parallel workers can poll out of order. Budgets are charged in order.
+        if cause == Stop::Budget || !cfg!(feature = "parallel") {
+            assert_eq!(stopped.steps, after_split);
+        }
         assert_eq!(native::to_bytes(model).unwrap(), before);
     }
 
