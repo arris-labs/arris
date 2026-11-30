@@ -541,13 +541,15 @@ inside both faces, or, where one face's polygons put the midpoint on its
 boundary, whose end off that boundary is inside it and past which the
 curve goes on inside it, since a block crosses no boundary between its
 paves (a section circle tangent inside a rim hugs it from the touch to
-the other operand's seam) — a block on both faces' boundaries, or one
-whose curve never leaves the band there, would cut only a sliver and is
-dropped — a closed curve with no pave seeded at the start of
-its domain when it is interior to both, and a periodic one's last block
-wrapping round to its first pave, one period on — a traced loop's
-period being its own length, not a turn — each with a pcurve on each
-face by `pcurve_on`, translated by whole periods into the copy of the
+the other operand's seam) — a block on both faces' boundaries or one
+whose curve never leaves the band is ordinarily dropped. An exact
+circular section from a side crossing to a cylinder seam at a tangent
+planar corner uses winding in the straight trim to establish its side
+(ADR-0116). A closed curve with no pave gets one at the start of its
+domain when it is interior to both faces. A periodic curve's last block
+wraps to its first pave one period on. For a traced loop that period is
+its own length. Each section edge carries a pcurve on each face,
+translated by whole periods into the copy of the
 domain the face's loops are written in and ending on its vertex's own
 (u, v) on the face — where an edge of the face is paved at the vertex
 or ends on an operand vertex it holds, that edge's pcurve there, else
@@ -851,6 +853,12 @@ before the face arrangement is walked (ADR-0112). After assembly, a
 retained strip between the seam and an axial section must clear L4 in
 the stored loop order. `SplitFault::NoInterior` identifies the operand
 cylinder face and rolls back the operation.
+A fuse that would retain a narrow circular cap wedge can represent it
+with the adjoining straight end trim when the exact retreat bounds
+the wedge below L4. The end trim uses the short circle's cylinder chart,
+and only the upper end of the neighboring crossing ruling continues
+to the written planar corner. Its local pcurve supplies the order at
+that corner (ADR-0116).
 A face with one positively wound loop and no sections, images, or
 touched edges uses its stored coedge order and finds a sample in that
 loop's interior. This preserves a fitted cusp in an operand when the

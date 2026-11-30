@@ -31,8 +31,11 @@ use crate::rebuild::ERef;
 mod coincident;
 mod cut;
 mod hits;
+mod past_cap;
 mod seam;
 mod sections;
+
+pub(super) use past_cap::narrow_tangent_cap;
 
 /// Each certified tangent split, by edge reference and contact index.
 pub(super) type CutContacts = BTreeMap<ERef, usize>;
@@ -376,7 +379,12 @@ fn decompose<'c>(
     };
     build.coincident()?;
     *meter = build.meter.lock().map_or_else(|e| *e.into_inner(), |g| *g);
-    Ok((build.finish(), cut_contacts))
+    let mut interference = build.finish();
+    // An existing cut ruling keeps its section indices.
+    if cut_contacts.is_empty() {
+        past_cap::complete(m, &mut interference, meter)?;
+    }
+    Ok((interference, cut_contacts))
 }
 
 /// The region every face pair of two operands is intersected in: the

@@ -1,0 +1,89 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "14eea12a126bc4552ae73c1f8959bcad06e04591a00316816797a1fadecb6607",
+  "results": {
+    "default": {
+      "area": 47.432579650037766,
+      "centroid": [
+        0.16423741182881163,
+        -0.19927427336060252,
+        0.14365680608183853
+      ],
+      "counts": {
+        "edges": 21,
+        "faces": 9,
+        "loops": 9,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 14
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          17.79575617404173,
+          3.188388373769641,
+          -2.2985088973094165
+        ],
+        [
+          3.188388373769641,
+          32.69720568678014,
+          2.53905848593495
+        ],
+        [
+          -2.2985088973094165,
+          2.53905848593495,
+          34.59334399111379
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 21,
+        "faces": 9,
+        "loops": 9,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 14
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "bar away from the boss",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "boss beyond the bar side",
+          "point": [
+            1.0,
+            -1.5,
+            0.25
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside the boss at the tangent end",
+          "point": [
+            1.9,
+            -1.5,
+            0.25
+          ]
+        },
+        {
+          "class": "in",
+          "label": "boss above the bar",
+          "point": [
+            1.0,
+            -0.9,
+            1.25
+          ]
+        }
+      ],
+      "volume": 19.144192652857463
+    }
+  }
+}

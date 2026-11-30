@@ -2231,10 +2231,17 @@ fn lint_closed_forms(
             .flatten()
             .fold(0.0f64, |s, x| s.max(x.abs()))
             .max(f64::MIN_POSITIVE);
+        // A declared override can be needed sooner than the convention
+        // cross-check. Use the executable tensor comparison in that case.
+        let tolerance = if a.measure_differs.is_some() {
+            ANALYTIC_REL.min(r.tolerances.inertia_rel)
+        } else {
+            ANALYTIC_REL
+        };
         for (i, row) in tensor.iter().enumerate() {
             for (j, n) in row.iter().enumerate() {
                 match n.eval(params) {
-                    Ok(av) if (av - oi[i][j]).abs() > ANALYTIC_REL * scale => {
+                    Ok(av) if (av - oi[i][j]).abs() > tolerance * scale => {
                         differs.push(format!(
                             "analytic inertia[{i}][{j}] {av} vs oracle {}",
                             oi[i][j]

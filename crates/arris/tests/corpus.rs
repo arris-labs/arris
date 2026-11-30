@@ -27,6 +27,8 @@ mod sketch_left_edge_cut;
 mod tangent_boss_corner;
 #[path = "corpus/tangent_boss_end.rs"]
 mod tangent_boss_end;
+#[path = "corpus/tangent_boss_past_cap.rs"]
+mod tangent_boss_past_cap;
 #[path = "corpus/tangent_sketch_cut.rs"]
 mod tangent_sketch_cut;
 #[path = "corpus/tight_bounds.rs"]
@@ -391,6 +393,15 @@ corpus_tests! {
     /// A resolved gap keeps the bar's corner ruling and the side crossing separate.
     boolean_fuse_tangent_boss_near_bar_edge_clearance => custom
         "boolean/fuse-tangent-boss-near-bar-edge-clearance", tangent_boss_end::clearance;
+    /// The short cap arc gives its cylinder chart to the end trim below L4.
+    boolean_fuse_tangent_boss_past_bar_cap => custom
+        "boolean/fuse-tangent-boss-past-bar-cap", tangent_boss_past_cap::past_cap;
+    /// The same cap wedge clears L4 and keeps both circular twin uses.
+    boolean_fuse_tangent_boss_past_bar_cap_clearance => custom
+        "boolean/fuse-tangent-boss-past-bar-cap-clearance", tangent_boss_past_cap::resolved;
+    /// The seam outside the bar does not supply an interior cap block.
+    boolean_fuse_tangent_boss_past_bar_cap_outside => custom
+        "boolean/fuse-tangent-boss-past-bar-cap-outside", tangent_boss_past_cap::resolved;
     /// Overlap with the second box joins it to the frustum.
     boolean_benchcad_bucket_overlap => custom "boolean/benchcad-bucket-overlap",
         benchcad_bucket::frustum;
@@ -2386,9 +2397,6 @@ corpus_tests! {
     /// read as a part: two `VERTEX_POINT`s at the touch on the end rim.
     #[ignore = "reader: #15: loop 0 of f0 is open at junction 2, the file's two VERTEX_POINTs at one point, (6, 0, 2), where the loop arrives at one and leaves at the other (docs/BACKLOG.md, the reader's coincident VERTEX_POINTs)"]
     regression_fuse_end_disc_tangent_to_wall_occt_step => run "regression/fuse-end-disc-tangent-to-wall-occt-step";
-    /// One boss tangent to a bar's end and extending past its top.
-    #[ignore = "the cylinder has a dangling section where the bar top's short circular block is dropped (docs/BACKLOG.md, face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)"]
-    regression_fuse_tangent_boss_past_bar_cap => run "regression/fuse-tangent-boss-past-bar-cap";
     /// A narrow cap piece at a distinct rim crossing must be classified against the boss.
     #[ignore = "the interior sample is in the rim's band and piece selection cannot decide its side"]
     regression_fuse_tangent_boss_coplanar_cap_corner_narrow => run

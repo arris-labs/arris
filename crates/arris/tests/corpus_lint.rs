@@ -187,6 +187,19 @@ fn measure_differs_needs_every_closed_form_and_a_difference() {
         "{problems:?}"
     );
 
+    // The tensor gate can distinguish two measurements that agree at
+    // the coarser closed-form convention cross-check.
+    let adjust_inertia = |a: &mut serde_json::Value| {
+        a["inertia"] = inertia.clone();
+        a["inertia"][1][1] = format!("2 * {transverse} - 128 * R^5 / 45 + 0.00001").into();
+    };
+    assert!(edit("inertia-convention", &adjust_inertia).is_empty());
+    let problems = edit("inertia-differs-at-acceptance", &|a| {
+        adjust_inertia(a);
+        a["measure_differs"] = "a resolved tensor discrepancy".into();
+    });
+    assert!(problems.is_empty(), "{problems:?}");
+
     // Claimed and borne out: the volume differs, and is not reported as
     // a problem.
     let problems = edit("measure-differs-differs", &|a| {

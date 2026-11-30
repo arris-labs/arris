@@ -319,8 +319,10 @@ of the step that made the fixture pass, and a later change to it is a
   the runner (measure stage and mesh volume) and `compare.py` hold
   Arris to; the oracle's values stay in `expected.json` as the record,
   and the lint fails a variant in which none of them differs from its
-  closed form. Before using it an author shows, in the key's text and
-  the description, a closed form derived rather than read off a run,
+  closed form. For inertia the lint also recognizes discrepancies at
+  a tighter executable tensor tolerance (ADR-0116). Before using it an
+  author shows in the key's text and the description how the closed
+  form is derived,
   why the oracle is wrong rather than following a convention — an
   invariance it breaks, such as a motion that is the identity on the
   solid changing its volume — and the size of its error.

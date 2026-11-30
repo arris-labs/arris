@@ -73,6 +73,8 @@ pub(super) struct EdgeOnFace {
     /// For a section, its paired face. For an image on a coincident
     /// cylinder, the torus across the source edge, if there is one.
     pub ruling_support: Option<FaceId>,
+    /// This certified endpoint continuation orders its written pcurve.
+    pub written_direction: bool,
 }
 
 /// A piece of an operand edge that the result holds as a piece of
@@ -345,12 +347,24 @@ impl<'m> Arrangement<'m> {
 
     /// The direction `edge`, over `pcurve`, leaves `t` in: its analytic
     /// 3D curve's through the surface at the pcurve's (u, v), the
-    /// pcurve's own where that has none, or the arrangement's fault.
-    fn dir(&self, edge: ERef, pcurve: Curve2Id, t: f64, reversed: bool) -> Result<Dir, OpError> {
+    /// pcurve's own where that has none or carries a certified endpoint
+    /// continuation, or the arrangement's fault.
+    fn dir(
+        &self,
+        edge: ERef,
+        pcurve: Curve2Id,
+        t: f64,
+        reversed: bool,
+        written: bool,
+    ) -> Result<Dir, OpError> {
         let c = self.m.curve2(pcurve)?;
-        let exact = self
-            .curve_of(edge)?
-            .and_then(|curve| leaving_through(self.surface, c.point(t), &curve.eval(t), reversed));
+        let exact = if written {
+            None
+        } else {
+            self.curve_of(edge)?.and_then(|curve| {
+                leaving_through(self.surface, c.point(t), &curve.eval(t), reversed)
+            })
+        };
         exact
             .or_else(|| leaving(c, t, reversed))
             .ok_or_else(|| self.fault(SplitFault::Turn { face: self.face }))
@@ -397,14 +411,15 @@ impl<'m> Arrangement<'m> {
         edge: ERef,
         orientation: Orientation,
         named: Shape,
+        written: bool,
     ) -> Result<usize, OpError> {
         let (t0, t1) = if reversed {
             (range.hi(), range.lo())
         } else {
             (range.lo(), range.hi())
         };
-        let start = self.dir(edge, pcurve, t0, reversed)?;
-        let back = self.dir(edge, pcurve, t1, !reversed)?;
+        let start = self.dir(edge, pcurve, t0, reversed, written)?;
+        let back = self.dir(edge, pcurve, t1, !reversed, written)?;
         self.halves.push(Half {
             from,
             to,
@@ -499,7 +514,17 @@ impl<'m> Arrangement<'m> {
             {
                 let from = nodes[k];
                 let to = nodes[(k + 1) % n];
-                self.half(from, to, pcurve, range, reversed, edge, orientation, named)?;
+                self.half(
+                    from,
+                    to,
+                    pcurve,
+                    range,
+                    reversed,
+                    edge,
+                    orientation,
+                    named,
+                    false,
+                )?;
             }
         }
         Ok(())
@@ -525,6 +550,7 @@ impl<'m> Arrangement<'m> {
                 edge,
                 Orientation::Forward,
                 named,
+                s.written_direction,
             )?;
             let against = self.half(
                 end,
@@ -535,6 +561,7 @@ impl<'m> Arrangement<'m> {
                 edge,
                 Orientation::Reversed,
                 named,
+                s.written_direction,
             )?;
             self.halves[along].twin = Some(against);
             self.halves[against].twin = Some(along);
@@ -1600,6 +1627,7 @@ mod tests {
                 pcurve,
                 other: face,
                 ruling_support: None,
+                written_direction: false,
             })
             .collect();
         split_face(

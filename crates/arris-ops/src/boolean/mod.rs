@@ -542,7 +542,9 @@ pub struct Interferences {
 /// hit at the point by the same rule; a section
 /// vertex paves every edge that hit it and every section curve it lies
 /// on; a section curve's blocks between consecutive paves are kept when
-/// their midpoint is inside both faces, and each kept block carries a
+/// their midpoint is inside both faces. A certified short cap block at
+/// a tangent end uses the winding of its straight trims to decide a
+/// midpoint in the boundary band (ADR-0116). Each kept block carries a
 /// pcurve on each face that is same-parameter with the curve within the
 /// edge's tolerance, translated into the copy of the domain the face's
 /// loops are written in. A touching curve is paved by the touches —

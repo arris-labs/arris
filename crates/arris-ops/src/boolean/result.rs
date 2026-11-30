@@ -28,7 +28,7 @@ use arris_topo::{
     Provenance, Shape, ShellId, VertexId,
 };
 
-use super::pave::{CutContacts, projected_origin_rounding};
+use super::pave::{CutContacts, narrow_tangent_cap, projected_origin_rounding};
 use super::pieces::{Alias, EdgeOnFace, FacePiece, SplitFace, split_face};
 use super::{EdgeImage, Interferences, VertexSource, meet_curves};
 use crate::error::{BooleanReason, Fault, InputReason, OpError, Reason, SplitFault};
@@ -268,6 +268,7 @@ struct Build<'m> {
     precision: Precision,
     i: &'m Interferences,
     op: Op,
+    written_direction: Option<(FaceId, usize)>,
     bodies: Vec<Body>,
     /// Each operand's vertices, ascending.
     vertices: Vec<Vec<VertexId>>,
@@ -544,6 +545,7 @@ impl<'m> Build<'m> {
                     pcurve: self.section_pcurves[k][side],
                     other,
                     ruling_support: fitted.then_some(other),
+                    written_direction: self.written_direction == Some((face, k)),
                 });
             }
             for (u, &pcurve) in s.shared.iter().zip(&self.shared_pcurves[k]) {
@@ -557,6 +559,7 @@ impl<'m> Build<'m> {
                     pcurve,
                     other,
                     ruling_support: fitted.then_some(other),
+                    written_direction: false,
                 });
             }
         }
@@ -611,6 +614,7 @@ impl<'m> Build<'m> {
                 pcurve: self.image_pcurves[k],
                 other,
                 ruling_support: self.image_ruling_support(im, face, other)?,
+                written_direction: false,
             });
         }
         Ok(on)
@@ -2127,6 +2131,7 @@ impl<'m> Build<'m> {
             precision: m.precision(),
             i,
             op,
+            written_direction: None,
             bodies: operands.bodies.clone(),
             vertices: operands.vertices.clone(),
             edges: operands.edges.clone(),
@@ -2217,8 +2222,15 @@ fn one_result(
     meter: &mut Meter<'_>,
 ) -> Result<(Body, Provenance, Vec<bool>), OpError> {
     let precision = m.precision();
+    let adjusted = if op == Op::Fuse {
+        narrow_tangent_cap(m, i, meter)?
+    } else {
+        None
+    };
+    let i = adjusted.as_ref().map_or(i, |cap| &cap.interferences);
     let geometry = SectionGeometry::add(m, i);
     let mut b = Build::new(m, i, op, operands, geometry, contacts);
+    b.written_direction = adjusted.as_ref().map(|cap| (cap.side, cap.ruling));
     let Selected {
         shells,
         lump_of,

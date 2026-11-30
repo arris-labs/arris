@@ -69,7 +69,7 @@ the robustness or bound of an algorithm must be established here.
   Promote `fuse-tangent-boss-near-bar-edge` and exercise chunk 359. Pair the
   reproducer with an oracle-backed true shared edge and a resolved clearance.
   Record the rule and the expected paves and edges on the receiving end.
-- [ ] Step 4 **[3]** — Repair the past-cap section decision in `inside_block`
+- [x] Step 4 **[3]** — Repair the past-cap section decision in `inside_block`
   or its upstream pave if the trace locates it there. Promote
   `fuse-tangent-boss-past-bar-cap`. Trace the cap arc from the side crossing
   through the seam to its twin uses, and verify inside and outside controls
@@ -152,8 +152,13 @@ the robustness or bound of an algorithm must be established here.
   coplanar imprint along the tangent ruling and the two short rim arcs.
   The nine-face Arris result agrees on the oracle's measures and probes.
   [ADR-0115](../adr/0115-a-tangent-rim-meets-a-planar-section-at-one-point.md)
-- ⚠ OPEN: Does a retained piece from a remaining image or section need
-  a separate L4 clearance decision? The agent decides using stored-loop
-  checks and oracle-backed variants. Bring any evidence that an original
-  fixture falls outside the manifold solid contract to the maintainer for
-  a C14 scope decision.
+- *Settled for step 4.* The exact short circular cap block joins the
+  side crossing to the seam. Below L4, the short end trim takes the
+  cylinder use and the side chart continues to the upper corner.
+  Open CASCADE writes a coplanar end imprint and reports ten faces.
+  The nine-face Arris solid preserves the committed volume, area,
+  centroid and probes and matches the exact inertia tensor. The lint
+  checks declared closed-form inertia discrepancies at the fixture's
+  executable tensor tolerance when it is tighter than the convention
+  cross-check.
+  [ADR-0116](../adr/0116-preserve-the-cap-crossing-beside-a-tangent-end.md)

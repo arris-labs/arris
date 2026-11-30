@@ -2042,6 +2042,14 @@ may carry different tolerances.
   face tolerance along the ruling, from the written pave to the closest
   point to that axis. A resolved support derivative gives the bend
   used to order the section at that node (ADR-0111).
+- **Circular cap block beside a tangent end.** Exact winding between
+  the side crossing and the written seam gives the section's side.
+  The cap's parametric clearance compares against an area and perimeter
+  bound. When that bound fits below L4, the fuse gives the short straight
+  end trim the cylinder pcurve of the arc. The edge and vertex tolerances
+  cover the normal retreat and the tangent interpolation residual. The
+  neighboring ruling's planar pcurve continues to the corner over one
+  displacement and its tolerance covers that displacement (ADR-0116).
 - **Plane crossing beside a cylinder seam.** A straight axial seam with
   two pcurves on the same ruling can lie in a crossing plane's
   tolerance band. When their separation exceeds the coordinate rounding

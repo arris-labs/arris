@@ -1,0 +1,80 @@
+{
+  "description": "Move the boss axis 0.0013 outside the bar side. The tangent seam at x = 2 lies outside the top, so the cap has no interior short block to that seam. The two ordinary side crossings and the boss above the bar remain.",
+  "steps": [
+    {
+      "name": "bar",
+      "op": "box",
+      "min": [
+        -2,
+        -1,
+        -1
+      ],
+      "max": [
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "boss",
+      "op": "cylinder",
+      "base": [
+        1,
+        -1.0013,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "radius": 1,
+      "height": 1.5
+    },
+    {
+      "name": "result",
+      "op": "fuse",
+      "a": "bar",
+      "b": "boss"
+    }
+  ],
+  "result": "result",
+  "probes": [
+    {
+      "label": "bar away from the boss",
+      "point": [
+        0,
+        0,
+        0
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "boss beyond the bar side",
+      "point": [
+        1,
+        -1.5,
+        0.25
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "outside the boss at the tangent end",
+      "point": [
+        1.9,
+        -1.5,
+        0.25
+      ],
+      "expect": "out"
+    },
+    {
+      "label": "boss above the bar",
+      "point": [
+        1,
+        -0.9,
+        1.25
+      ],
+      "expect": "in"
+    }
+  ]
+}

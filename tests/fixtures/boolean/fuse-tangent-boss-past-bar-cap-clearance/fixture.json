@@ -1,0 +1,111 @@
+{
+  "description": "The past-bar-cap boss has the original geometric gap and a chart clearance just below twice the wedge area divided by its perimeter. The narrow cap face clears L4 and retains its short circular section.",
+  "steps": [
+    {
+      "name": "bar",
+      "op": "box",
+      "min": [
+        -2,
+        -1,
+        -1
+      ],
+      "max": [
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "boss",
+      "op": "cylinder",
+      "base": [
+        1,
+        -0.9995,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "radius": 1,
+      "height": 1.5
+    },
+    {
+      "name": "result",
+      "op": "fuse",
+      "a": "bar",
+      "b": "boss"
+    }
+  ],
+  "result": "result",
+  "probes": [
+    {
+      "label": "bar away from the boss",
+      "point": [
+        0,
+        0,
+        0
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "boss beyond the bar side",
+      "point": [
+        1,
+        -1.5,
+        0.25
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "outside the boss at the tangent end",
+      "point": [
+        1.9,
+        -1.5,
+        0.25
+      ],
+      "expect": "out"
+    },
+    {
+      "label": "boss above the bar",
+      "point": [
+        1,
+        -0.9,
+        1.25
+      ],
+      "expect": "in"
+    }
+  ],
+  "analytic": {
+    "genus": 0,
+    "volume": 19.14059265363146,
+    "area": 47.42177821081106,
+    "centroid": [
+      0.1640802200048706,
+      -0.1988281576667528,
+      0.1435897843732891
+    ],
+    "inertia": [
+      [
+        17.78122414144872,
+        3.1812505226680448,
+        -2.2974365499726255
+      ],
+      [
+        3.1812505226680448,
+        32.692733402857385,
+        2.533894553012898
+      ],
+      [
+        -2.2974365499726255,
+        2.533894553012898,
+        34.57585410562542
+      ]
+    ],
+    "measure_differs": "Closed-form circular segment and box moments (ADR-0116) give Iyy = 32.692733402857385 and Izz = 34.57585410562542. Open CASCADE’s direct boolean reports those entries low by 4.89e-8 and 5.20e-8. Both kernels measuring the Arris STEP recover the closed forms."
+  },
+  "precision": {
+    "parametric_tolerance": 4e-08
+  }
+}
