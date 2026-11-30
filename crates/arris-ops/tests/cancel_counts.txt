@@ -127,8 +127,8 @@ boolean/fuse-tangent-boss-coplanar-cap-corner-boundary: 69
 boolean/fuse-tangent-boss-coplanar-cap-corner-separate: 68
 boolean/fuse-tangent-boss-near-bar-edge: 40
 boolean/fuse-tangent-boss-near-bar-edge-clearance: 40
-boolean/fuse-tangent-boss-past-bar-cap: 52
-boolean/fuse-tangent-boss-past-bar-cap-clearance: 53
+boolean/fuse-tangent-boss-past-bar-cap: 53
+boolean/fuse-tangent-boss-past-bar-cap-clearance: 54
 boolean/fuse-tangent-boss-past-bar-cap-outside: 34
 boolean/grazing-ball-bar-cut: 17441
 boolean/lump-in-cavity: 280
