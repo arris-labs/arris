@@ -70,8 +70,8 @@ The three BenchCAD gear loft prefixes meet the 30 s arris-gym body
 worker deadline with Full validation and measurement (ADR-0105).
 **C14 open (2026-11-29).** All 15 pinned BenchCAD arrangement programs
 meet their acceptance criteria, all 24 retainer controls agree, and the
-three tangent-boss regressions remain.
-**Next:** `/plan c14-tangent-boss-arrangements`.
+three tangent-boss regressions pass.
+**Next:** `/close-cycle C14`.
 
 ## Rules that are not derivable from the code
 

@@ -136,3 +136,31 @@ residual zero.
 | `bearing_retainer_cap` | 004169, 007918, 012997 | 34 | 52 | 24 | 34 | 1 | 3 |
 | `bearing_retainer_cap` | 007380, 013103, 015340, 015370 | 38 | 58 | 24 | 32 | 1 | 3 |
 | `bearing_retainer_cap` | 003030 | 42 | 64 | 28 | 38 | 1 | 3 |
+
+## Reviewed-tip acceptance
+
+Arris `585ff65dd928df8b97284c6806ea19c917c19ae3` passes
+post-commit verification, all 258 boolean corpus tests, the seven
+saved-draw and registration checks, all 187 property tests and all nine
+seeded Nightly chunk replays. The affected corpus selection passes
+30 tests with the oracle cache disabled. The restored short section's
+residual check exercises both sides of the model tolerance ceiling.
+The merged short-seam refusal preserves native bytes and names the cap
+and rim across the L2 chart gap threshold.
+
+The full workspace gate passes all six stages, including 3,300
+nextest tests and the exhaustive cancellation replay. Restoring the
+short cap section takes one additional budget step. The original and
+clearance fixtures take 53 and 54 steps respectively.
+
+The wheel built at the reviewed SHA is
+`arris-0.13.0.dev0-cp310-abi3-manylinux_2_34_x86_64.whl`
+with SHA-256
+`9c5854d467cdc64f19acda72ac05219629e09f64f946df059072d471aa36486c`.
+The locked runner reproduces the 39 source hashes, fidelity table and
+oracle rows. The Full rechecks have zero unchecked rows for all 45
+native bodies, including the first six bucket unions. The fidelity,
+oracle and native reports match the I-beam retirement replay byte for
+byte. The seven collars and I-beam `010860` meet the independent
+comparisons above. All 24 retainer programs agree with the pinned
+oracle.

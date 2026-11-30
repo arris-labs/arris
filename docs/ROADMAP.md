@@ -1122,14 +1122,14 @@ operations ahead of the unused API asks under ADR-0020.
 [ADR-0106](adr/0106-extend-continuous-flow-through-c14.md), which extends
 the pilot through C14's release decision. All 15 pinned BenchCAD
 arrangement programs meet their acceptance criteria and all 24 retainer
-controls agree. The three tangent-boss regressions and the shared
-checkpoint remain. Geometry selection uses current consumer, corpus
-and Nightly evidence as slots open.
+controls agree. The three tangent-boss regressions pass their committed
+comparisons and all nine recorded Nightly draws pass their focused
+replays. The shared checkpoint remains.
 
 **In:** the six bucket, seven shaft collar and two I-beam programs and
-their oracle-backed reductions. The three existing tangent-boss fixtures
-are a kernel corpus gate. The Nov 28 Nightly's tangent-boss draw can
-inform selection after replay on the current kernel.
+their oracle-backed reductions. The three tangent-boss fixtures are
+a kernel corpus gate, backed by the nine recorded tangent-boss
+Nightly replays.
 [Arrangement finding](BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
 
 **Out:** the other three BenchCAD internal errors in the baseline, the
@@ -1313,17 +1313,33 @@ wrong incidence in those two cases determines the first fix. The 39
 pinned program hashes still match their oracle rows in the selection
 table. The 15 arrangement programs and 24 retainer controls serve as
 compatibility checks for changes to the shared pave model.
-[Plan](plans/c14-tangent-boss-arrangements.md) · [Arrangement finding](BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
+[Arrangement finding](BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
 
 The Nightly list still ends with reviewed run `46251923125`. Its survey
 has zero kernel-row blockers among 26 parts and a CTC-02 timeout. The
 broader checkpoint baselines are zero kernel-row blockers among 38 parts
-and 70 of 71 script stages. The tangent-boss fixtures are the remaining
-kernel gate for C14. The other three BenchCAD internal errors, 198
+and 70 of 71 script stages. The tangent-boss fixtures supply the
+kernel gate for this selection. The other three BenchCAD internal errors, 198
 historical cross-hole bounds verdicts pending a `tight_bounds` replay,
 gear loft volume deltas of −10.21% and −8.85%, and the four C13 contact
 investigations remain deferred. The unused plugin CAD asks and unrelated
-Nightly findings remain open. One plan slot remains available.
+Nightly findings remain open. The selection leaves one plan slot available.
+
+### Tangent-boss result
+
+All three reductions build through public `fuse` and pass Full with
+zero unchecked rows after native read-back. Each has one genus-zero
+shell. The coplanar cap corner has 11 faces. The near-edge and past-cap
+results each have nine faces and meet the committed measures and probes.
+Open CASCADE writes a tenth face at their coplanar end imprint. All
+nine saved Nightly draws agree with their closed-form volumes in their
+recorded poses. The two chained draws also build the second fuse after
+native read-back of the first.
+
+The pinned 39-row replay preserves the accepted bucket, collar and
+I-beam results and all 24 retainer agreements. The CAD-Recode,
+real-part and script replays run at the shared checkpoint.
+[Fixture and replay evidence](../tests/fixtures/regression/tangent-boss-arrangements.md)
 
 [benchcad-arrangement-baseline]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
 

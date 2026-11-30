@@ -545,12 +545,14 @@ the other operand's seam) — a block on both faces' boundaries or one
 whose curve never leaves the band is ordinarily dropped. An exact
 circular section from a side crossing to a cylinder seam at a tangent
 planar corner uses winding in the straight trim to establish its side
-(ADR-0116). A closed curve with no pave gets one at the start of its
-domain when it is interior to both faces. A periodic curve's last block
-wraps to its first pave one period on. For a traced loop that period is
-its own length. Each section edge carries a pcurve on each face,
-translated by whole periods into the copy of the
-domain the face's loops are written in and ending on its vertex's own
+(ADR-0116). The wall pcurve is placed at the crossing in the written
+chart. The residual measured over the restored block contributes to
+the tolerance of the section and its endpoints. A closed curve with no
+pave gets one at the start of its domain when it is interior to both
+faces. A periodic curve's last block wraps to its first pave one period
+on. For a traced loop that period is its own length. Each section edge
+carries a pcurve on each face, translated by whole periods into the
+copy of the domain the face's loops use and ending on its vertex's own
 (u, v) on the face — where an edge of the face is paved at the vertex
 or ends on an operand vertex it holds, that edge's pcurve there, else
 the vertex point's — wherever it lies further from it than half the
@@ -822,11 +824,15 @@ the face tolerances, the supports give the crossing's tangent and
 signed curvature for the walk (ADR-0104).
 At a convex planar corner, a circular image can cross one straight trim
 within the corner's merge tolerance and touch the other trim farther
-along the same block. The coplanar supports establish the crossing and
-tangency to rounding. When the ray at the original pave points outside
-the corner and the circle bends back into it, the touched trim supplies
-the angle and the rim supplies the signed curvature at the shared
-node. Both views of the ray use that direction (ADR-0114).
+along the same block, including at its far endpoint. The coplanar
+supports establish the crossing and tangency to rounding. When the ray
+at the original pave points outside the corner and the circle bends
+back into it, the touched trim supplies the angle and the rim supplies
+the signed curvature at the shared node. Both views of the ray use
+that direction. If both pieces end at tangency and the two-coedge
+region has no interior sample, a junction outside the L2 band or a
+width bound below L4 clearance yields `Unsupported` naming the cap and rim
+(ADR-0114).
 At an interior pave of a cylinder ruling, one fitted section can meet
 the two pieces of the same straight boundary edge. When that ruling
 lies in the plane of a torus's extremal circle and the pave is at a
@@ -855,10 +861,10 @@ the stored loop order. `SplitFault::NoInterior` identifies the operand
 cylinder face and rolls back the operation.
 A fuse that would retain a narrow circular cap wedge can represent it
 with the adjoining straight end trim when the exact retreat bounds
-the wedge below L4. The end trim uses the short circle's cylinder chart,
-and only the upper end of the neighboring crossing ruling continues
-to the written planar corner. Its local pcurve supplies the order at
-that corner (ADR-0116).
+the wedge below L4. The end trim interpolates between the short
+circle's endpoints in the cylinder chart. Only the cap end of the
+neighboring crossing ruling continues to the written planar corner.
+Its local pcurve supplies the order at that corner (ADR-0116).
 A face with one positively wound loop and no sections, images, or
 touched edges uses its stored coedge order and finds a sample in that
 loop's interior. This preserves a fitted cusp in an operand when the

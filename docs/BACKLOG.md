@@ -555,15 +555,17 @@ above when it wants a fix; the block moves or is deleted then.
   measurement. The saved posed fuses from chunks 107, 311 and 592 pass
   Full after native read-back and agree with their closed forms.
   [Cap crossing and L4](adr/0116-preserve-the-cap-crossing-beside-a-tangent-end.md)
-- On the tangent-boss candidate `f5a14c18`, the recorded draws from
-  chunks 107, 123, 223, 233, 311, 359, 421, 592 and 617 pass their
+- On the reviewed tangent-boss candidate `585ff65d`, the recorded draws
+  from chunks 107, 123, 223, 233, 311, 359, 421, 592 and 617 pass their
   Nightly replays with `ARRIS_PROPTEST_CASES=5000` and the recorded
   seeds. Each saved failing fuse also succeeds in its recorded pose and
   agrees with its closed-form volume. For both chained draws, the second
   fuse also builds after native read-back of the first.
   [Replay and fixture evidence](../tests/fixtures/regression/tangent-boss-arrangements.md)
-- State: all three tangent-boss fixtures are promoted. The split,
-  section and multi-tool reports still need independent reductions.
+- State: all three tangent-boss fixtures pass their committed
+  comparisons and the nine tangent-boss chunks pass their focused
+  replays. The split, section and multi-tool reports still need
+  independent reductions.
 
 ### a-narrow-unmerged-cap-piece-has-no-selection-verdict
 
@@ -583,9 +585,10 @@ above when it wants a fix; the block moves or is deleted then.
   The merged-corner order is resolved by [ADR-0114](adr/0114-order-a-circular-image-at-a-merged-planar-corner.md).
 - A tangency at the boss seam can end both the short rim image and
   the adjoining end-trim piece. Closed endpoint comparisons to
-  rounding restore the cap walk. The resulting two-coedge loop
-  can have width below the chart clearance and no interior sample.
-  The short-seam reduction reaches the same named refusal.
+  rounding restore the cap walk. When the two-coedge loop has no
+  interior sample, a written junction beyond L2 or a mean width
+  below L4 yields the same named refusal. The short-seam reduction
+  exercises both reasons with identical paves and images.
   [Merged short-seam reduction](../tests/fixtures/regression/fuse-tangent-boss-coplanar-cap-corner-short-seam/fixture.json)
 
 ### drill-seam-within-the-collar-cap-tolerance
