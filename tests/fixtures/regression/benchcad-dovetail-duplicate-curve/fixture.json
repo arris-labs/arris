@@ -1,0 +1,60 @@
+{
+  "description": "Rectangular stock with two overlapping blind cylindrical pockets cut from the same face in one call. The middle two counterbores of the BenchCAD dovetail slide reproduce the arrangement fault without the chamfer, outer sites or through bores.",
+  "params": {
+    "half_width": 25.05,
+    "thickness": 9.55,
+    "length": 47.09,
+    "offset": 4.709,
+    "radius": 5.6,
+    "depth": 3.82
+  },
+  "steps": [
+    {
+      "name": "outline",
+      "op": "profile",
+      "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]},
+      "outer": {
+        "start": ["-half_width", 0],
+        "segments": [
+          {"line_to": ["half_width", 0]},
+          {"line_to": ["half_width", "thickness"]},
+          {"line_to": ["-half_width", "thickness"]},
+          {"line_to": ["-half_width", 0]}
+        ]
+      }
+    },
+    {
+      "name": "stock",
+      "op": "extrude",
+      "profile": "outline",
+      "direction": [0, 0, 1],
+      "length": "length"
+    },
+    {
+      "name": "first",
+      "op": "cylinder",
+      "base": [0, 0, "-offset"],
+      "axis": [0, 1, 0],
+      "radius": "radius",
+      "height": "depth"
+    },
+    {
+      "name": "second",
+      "op": "cylinder",
+      "base": [0, 0, "offset"],
+      "axis": [0, 1, 0],
+      "radius": "radius",
+      "height": "depth"
+    },
+    {"name": "result", "op": "cut", "target": "stock", "tools": ["first", "second"]}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "overlap", "point": [0, "depth / 2", "(radius - offset) / 2"], "expect": "out"},
+    {"label": "second_pocket", "point": [0, "depth / 2", "offset"], "expect": "out"},
+    {"label": "floor", "point": [0, "depth", "(radius - offset) / 2"], "expect": "on"},
+    {"label": "behind_floor", "point": [0, "(depth + thickness) / 2", "(radius - offset) / 2"], "expect": "in"},
+    {"label": "beside_overlap", "point": [10, "depth / 2", "(radius - offset) / 2"], "expect": "in"}
+  ],
+  "analytic": {"genus": 0}
+}

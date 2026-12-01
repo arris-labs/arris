@@ -1,0 +1,98 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "f77da6bbc9606ba6bc7d36896733658d978b85da9df713ff35297ec8f8974ad2",
+  "results": {
+    "default": {
+      "area": 6661.535438426881,
+      "centroid": [
+        2.1184811716661397e-16,
+        4.821831204827843,
+        23.849694646022396
+      ],
+      "counts": {
+        "edges": 23,
+        "faces": 10,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 15
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          4200610.352611264,
+          -2.0774866325515182e-11,
+          2.1983759041168213e-11
+        ],
+        [
+          -2.0774866325515182e-11,
+          8742550.550361872,
+          19667.956416169647
+        ],
+        [
+          2.1983759041168213e-11,
+          19667.956416169647,
+          4877485.199859737
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 23,
+        "faces": 10,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 15
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "overlap",
+          "point": [
+            0.0,
+            1.91,
+            0.4455
+          ]
+        },
+        {
+          "class": "out",
+          "label": "second_pocket",
+          "point": [
+            0.0,
+            1.91,
+            4.709
+          ]
+        },
+        {
+          "class": "on",
+          "label": "floor",
+          "point": [
+            0.0,
+            3.82,
+            0.4455
+          ]
+        },
+        {
+          "class": "in",
+          "label": "behind_floor",
+          "point": [
+            0.0,
+            6.6850000000000005,
+            0.4455
+          ]
+        },
+        {
+          "class": "in",
+          "label": "beside_overlap",
+          "point": [
+            10.0,
+            1.91,
+            0.4455
+          ]
+        }
+      ],
+      "volume": 22168.087057974375
+    }
+  }
+}

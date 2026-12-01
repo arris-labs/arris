@@ -585,6 +585,10 @@ corpus_tests! {
     boolean_repeated_hole_cut_many => run "boolean/repeated-hole-cut-many";
     /// Two pockets overlapping on a plate's top, flush with it: a piece of the top on both tools' tops at once, decided on the face's two sides.
     boolean_overlapping_pockets_cut_many => run "boolean/overlapping-pockets-cut-many";
+    /// Two overlapping blind cylindrical pockets of the BenchCAD dovetail
+    /// slide, cut from one side of a rectangular extrusion in one call.
+    #[ignore = "kernel bug: the arrangement enters one curve twice on a face"]
+    regression_benchcad_dovetail_duplicate_curve => run "regression/benchcad-dovetail-duplicate-curve";
     /// Two bosses overlapping on a plate's top fused in one call: the top flush with both bosses' bottoms at once.
     boolean_overlapping_bosses_fuse_many => run "boolean/overlapping-bosses-fuse-many";
     /// Both material sectors at the pockets’ shared edge remain in one lump: `NonManifold`.
