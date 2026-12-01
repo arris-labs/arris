@@ -18,11 +18,7 @@ prepares the commit the tag points at. The scheme is
 
 Read `## Unreleased` first. If it has no bullets, stop before
 preparing a candidate. During the pilot, a completed batch can enter
-preparation while checkpoint work remains. Record when the first such
-batch passes steps 1–5 in the open cycle's roadmap section. Include the
-candidate commit when handing over the tag. Put the eligible batch
-before the maintainer for a publication decision and record the answer
-and reason (ADR-0117). A decision to wait leaves the batch untagged.
+preparation while checkpoint work remains.
 
 1. **Check the tree.** On `main`, clean, the full gate green on this code
    (`.agents/rules/git.md`): `tools/gate-reuse.sh` first. A sha it prints is
@@ -31,7 +27,9 @@ and reason (ADR-0117). A decision to wait leaves the batch untagged.
    background. And the last CI run on `main` green in every
    job, `python` included. Name any open plan in the reply so the
    maintainer knows what is half-landed.
-2. **Pick the version from `## Unreleased`.** Apply `.agents/rules/git.md`
+2. **Pick the version from `## Unreleased`.** Pin the source commit from
+   step 1 and do steps 2–5 in a temporary detached worktree at that
+   commit. Apply `.agents/rules/git.md`
    §The version to the last release. During the continuous flow pilot,
    through the C15 checkpoint and its release decision, a `### Breaking`
    bullet gives a minor bump and other consumer-visible bullets give a
@@ -52,27 +50,45 @@ and reason (ADR-0117). A decision to wait leaves the batch untagged.
    the public docs review below against this candidate before packaging.
 4. **Bump** `[workspace.package].version` (drop `-dev`) and the seven
    `=X.Y.Z-dev` pins in `[workspace.dependencies]` — eight places, one
-   edit; `cargo check` catches a miss. `arris-debug` has no version.
-5. **Prove it publishes.** `cargo package --workspace --exclude arris-py`
+   edit. Run `cargo check` to catch a missed pin and refresh `Cargo.lock`.
+   `arris-debug` has no version.
+5. **Prove it publishes.** Stage the candidate release edits in the
+   temporary worktree and save the staged diff against the pinned source
+   as a patch. Run `cargo package --workspace --exclude arris-py --allow-dirty`
    — every crate packages and verifies (a failure in the workflow comes
    after some crates are already up, and a version can't be replaced).
    Then the wheel: `tools/py-test.sh`, then in its environment
    (`target/py-venv`, `twine` added) `maturin build --release`, `maturin
    sdist`, `twine check --strict` on both; the wheel's version is `X.Y.Z`,
-   no `.dev0`.
-6. **Commit** the bump, changelog and public docs edits as
+   no `.dev0`. Confirm that the checked tree still matches the saved
+   patch. If a check updated a release input, include the update and
+   repeat the package checks on the final candidate.
+6. **Get the publication decision.** Once steps 1–5 have passed,
+   bring the candidate to the maintainer with the source commit, version
+   derivation and check results. For the first eligible pilot batch,
+   capture the eligibility time, candidate source commit, decision and
+   reason for the open cycle's roadmap (ADR-0117). If the maintainer
+   defers, record that decision in the roadmap, remove the temporary
+   worktree and stop here. The batch remains in `## Unreleased` on
+   `main` for the next `/release`.
+7. **Commit the approved candidate.** Check that `main` is clean and
+   still at the pinned source commit. If it has advanced, rerun
+   preparation and present the new candidate for decision. Apply the
+   saved patch and commit the bump, changelog and public docs edits as
    `chore(arris): release X.Y.Z`. The body gives step 2's derivation and
    the breaking list. `AGENTS.md`'s *Current state* records the release in
-   the same commit. When a release follows `/close-cycle`, its `docs: close
+   the same commit. Include the pilot's eligibility and approval
+   record in the roadmap here. When a release follows `/close-cycle`, its `docs: close
    <cycle>` commit comes first. During the pilot the maintainer can also
    release before the checkpoint.
-7. **Open the next `-dev`** in its own commit: `chore(arris): open
+   Remove the temporary worktree once its checked edits are committed.
+8. **Open the next `-dev`** in its own commit: `chore(arris): open
    X.(Y+1).0-dev`, same eight places. (Tagging this one by mistake is safe:
    `release.yml` refuses a pre-release.)
-8. **Hand over the tag**:
+9. **Hand over the tag.** Include the source commit used for the checks.
 
    ```sh
-   git tag vX.Y.Z <sha of step 6>
+   git tag vX.Y.Z <sha of step 7>
    git push origin main
    git push origin vX.Y.Z
    ```
@@ -81,7 +97,7 @@ and reason (ADR-0117). A decision to wait leaves the batch untagged.
    front of them (short when it rests on a green base; its summary says which) — each is the last checkpoint before a version exists
    forever. The first PyPI upload also needs the pending publisher
    registered (`release.yml`'s header).
-9. **After they push, read the runs.** If the diff stays within the
+10. **After they push, read the runs.** If the diff stays within the
    `tools/ci-reuse.sh` allow-list (ADR-0069), the release commit, the tag
    and the `-dev` commit rest on the nearest green commit of `main`.
    Their runs are minutes, and the `reused` job's summary names the base.
