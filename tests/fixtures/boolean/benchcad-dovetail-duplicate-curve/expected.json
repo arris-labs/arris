@@ -1,0 +1,282 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "d2c7566ac92c0faefd94cecd561fce879fc58e8a774fa6568d936e3ad870bbae",
+  "results": {
+    "default": {
+      "area": 6661.535438426881,
+      "centroid": [
+        2.1184811716661397e-16,
+        4.821831204827843,
+        23.849694646022396
+      ],
+      "counts": {
+        "edges": 23,
+        "faces": 10,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 15
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          4200610.352611264,
+          -2.0774866325515182e-11,
+          2.1983759041168213e-11
+        ],
+        [
+          -2.0774866325515182e-11,
+          8742550.550361872,
+          19667.956416169647
+        ],
+        [
+          2.1983759041168213e-11,
+          19667.956416169647,
+          4877485.199859737
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 23,
+        "faces": 10,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 15
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "overlap",
+          "point": [
+            0.0,
+            1.91,
+            0.4455
+          ]
+        },
+        {
+          "class": "out",
+          "label": "second_pocket",
+          "point": [
+            0.0,
+            1.91,
+            4.709
+          ]
+        },
+        {
+          "class": "on",
+          "label": "floor",
+          "point": [
+            0.0,
+            3.82,
+            0.4455
+          ]
+        },
+        {
+          "class": "in",
+          "label": "behind_floor",
+          "point": [
+            0.0,
+            6.6850000000000005,
+            0.4455
+          ]
+        },
+        {
+          "class": "in",
+          "label": "beside_overlap",
+          "point": [
+            10.0,
+            1.91,
+            0.4455
+          ]
+        }
+      ],
+      "volume": 22168.087057974375
+    },
+    "interior-overlap": {
+      "area": 6794.633417810349,
+      "centroid": [
+        2.883457613604027e-16,
+        4.8702188542159845,
+        23.544999999999998
+      ],
+      "counts": {
+        "edges": 24,
+        "faces": 12,
+        "loops": 13,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 15
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          4305000.434998967,
+          -9.776666587979236e-12,
+          3.813592644535944e-12
+        ],
+        [
+          -9.776666587979236e-12,
+          8847580.328388926,
+          -9.313225746154785e-10
+        ],
+        [
+          3.813592644535944e-12,
+          -9.313225746154785e-10,
+          4870996.795337479
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 24,
+        "faces": 12,
+        "loops": 13,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 15
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "overlap",
+          "point": [
+            0.0,
+            1.91,
+            23.9905
+          ]
+        },
+        {
+          "class": "out",
+          "label": "second_pocket",
+          "point": [
+            0.0,
+            1.91,
+            28.254
+          ]
+        },
+        {
+          "class": "on",
+          "label": "floor",
+          "point": [
+            0.0,
+            3.82,
+            23.9905
+          ]
+        },
+        {
+          "class": "in",
+          "label": "behind_floor",
+          "point": [
+            0.0,
+            6.6850000000000005,
+            23.9905
+          ]
+        },
+        {
+          "class": "in",
+          "label": "beside_overlap",
+          "point": [
+            10.0,
+            1.91,
+            23.9905
+          ]
+        }
+      ],
+      "volume": 21805.72816594875
+    },
+    "separated": {
+      "area": 6843.566800182371,
+      "centroid": [
+        -4.913239507478692e-18,
+        4.874021817525337,
+        23.544999999999995
+      ],
+      "counts": {
+        "edges": 18,
+        "faces": 10,
+        "loops": 12,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          4284524.504534699,
+          5.8148456957672065e-11,
+          -3.979827062356719e-12
+        ],
+        [
+          5.8148456957672065e-11,
+          8827331.476562673,
+          -9.313225746154785e-10
+        ],
+        [
+          -3.979827062356719e-12,
+          -9.313225746154785e-10,
+          4870664.869958073
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 18,
+        "faces": 10,
+        "loops": 12,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "overlap",
+          "point": [
+            0.0,
+            1.91,
+            22.845000000000002
+          ]
+        },
+        {
+          "class": "out",
+          "label": "second_pocket",
+          "point": [
+            0.0,
+            1.91,
+            30.545
+          ]
+        },
+        {
+          "class": "in",
+          "label": "floor",
+          "point": [
+            0.0,
+            3.82,
+            22.845000000000002
+          ]
+        },
+        {
+          "class": "in",
+          "label": "behind_floor",
+          "point": [
+            0.0,
+            6.6850000000000005,
+            22.845000000000002
+          ]
+        },
+        {
+          "class": "in",
+          "label": "beside_overlap",
+          "point": [
+            10.0,
+            1.91,
+            22.845000000000002
+          ]
+        }
+      ],
+      "volume": 21777.750509489364
+    }
+  }
+}

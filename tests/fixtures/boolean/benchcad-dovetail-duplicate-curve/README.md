@@ -70,7 +70,36 @@ centroid approximately `(0, 4.821831204828, 23.849694646022)`. The
 probes include the overlap, the pocket floor and remaining stock behind
 and beside it.
 
+On the step 1 commit `33b193df`, the ignored test reproduces the fault.
+
 ```sh
 ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
   --run-ignored only -E 'test(=regression_benchcad_dovetail_duplicate_curve)'
+```
+
+## Fixed reduction
+
+[ADR-0118](../../../../docs/adr/0118-reuse-an-existing-straight-section-in-both-face-charts.md)
+keeps the first written section and references it from the wall–wall
+pair. The result has one genus-zero lump and 15 vertices, 23 edges,
+10 faces and 10 loops. Each ruling on the stock's end is generated
+from the end and both walls. Arris measures volume `22168.087057974382`,
+area `6661.535438426882` and centroid
+`(0, 4.821831204827842, 23.849694646022392)` to the shown precision.
+The overlap and second pocket probes are outside, the floor probe is on
+the boundary, and the probes behind and beside the overlap are inside.
+The corpus test checks Full with zero unchecked rows
+before and after native read-back. It exercises both tool orders,
+determinism, a rigid pose, whole-period chart translates, either wall
+at four times the original tolerance, and an interruption at each
+preparation tick by both budget and caller poll.
+
+Moving both pockets inside the stock end leaves two distinct wall
+sections. Separating them removes both wall sections. The
+`interior-overlap` and `separated` variants record their own oracle
+measurements, counts and probe classifications.
+
+```sh
+ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
+  -E 'test(=boolean_benchcad_dovetail_duplicate_curve)'
 ```

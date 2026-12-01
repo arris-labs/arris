@@ -9,6 +9,8 @@ use arris_debug::fixtures;
 
 #[path = "corpus/benchcad_bucket.rs"]
 mod benchcad_bucket;
+#[path = "corpus/benchcad_dovetail.rs"]
+mod benchcad_dovetail;
 #[path = "corpus/benchcad_i_beam.rs"]
 mod benchcad_i_beam;
 #[path = "corpus/benchcad_shaft_collar.rs"]
@@ -587,8 +589,8 @@ corpus_tests! {
     boolean_overlapping_pockets_cut_many => run "boolean/overlapping-pockets-cut-many";
     /// Two overlapping blind cylindrical pockets of the BenchCAD dovetail
     /// slide, cut from one side of a rectangular extrusion in one call.
-    #[ignore = "kernel bug: the arrangement enters one curve twice on a face"]
-    regression_benchcad_dovetail_duplicate_curve => run "regression/benchcad-dovetail-duplicate-curve";
+    boolean_benchcad_dovetail_duplicate_curve => custom "boolean/benchcad-dovetail-duplicate-curve",
+        benchcad_dovetail::duplicate_curve;
     /// Two bosses overlapping on a plate's top fused in one call: the top flush with both bosses' bottoms at once.
     boolean_overlapping_bosses_fuse_many => run "boolean/overlapping-bosses-fuse-many";
     /// Both material sectors at the pockets’ shared edge remain in one lump: `NonManifold`.

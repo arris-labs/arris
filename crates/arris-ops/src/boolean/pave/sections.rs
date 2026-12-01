@@ -25,6 +25,71 @@ use crate::error::{Fault, OpError};
 /// bound on the amplification, not a tolerance.
 const SHALLOW_SECTION_SINE: f64 = 0.01;
 
+enum SectionReuse {
+    /// Add the missing chart incidence to an earlier section edge.
+    Add(usize, SharedSection, f64),
+    /// Both chart incidences are already present.
+    Existing(usize),
+}
+
+/// Compare two straight blocks in corresponding pave order. Matching
+/// endpoints within tolerance bounds the entire affine difference.
+/// First require the same analytic support to rounding: distinct lines
+/// can pass within the endpoint tolerances at both paves.
+fn same_line_block(a: &Curve, ta: [f64; 2], b: &Curve, tb: [f64; 2], within: f64) -> bool {
+    let (
+        Curve::Line {
+            origin: oa,
+            direction: da,
+        },
+        Curve::Line {
+            origin: ob,
+            direction: db,
+        },
+    ) = (a, b)
+    else {
+        return false;
+    };
+    let rounding = RELATIVE_ROUNDING * (oa.coords.norm() + ob.coords.norm());
+    rounding.is_finite()
+        && da.cross(db).norm() <= RELATIVE_ROUNDING
+        && (ob - oa).cross(da).norm() <= rounding
+        && ta
+            .into_iter()
+            .zip(tb)
+            .all(|(ta, tb)| (a.point(ta) - b.point(tb)).norm() <= within)
+}
+
+/// For affine pcurves on planes and circular cylinders the chart bands
+/// are constant. If both corresponding endpoints agree in the written
+/// chart, the entire traces agree there. Placement selects the period
+/// translate first, so opposite uses of a seam stay distinct.
+fn same_written_line(
+    surface: &Surface,
+    a: &Curve2,
+    ta: [f64; 2],
+    b: &Curve2,
+    tb: [f64; 2],
+    within: f64,
+) -> bool {
+    let periods = surface.period();
+    matches!(surface, Surface::Plane { .. } | Surface::Cylinder { .. })
+        && matches!((a, b), (Curve2::Line { .. }, Curve2::Line { .. }))
+        && ta.into_iter().zip(tb).all(|(ta, tb)| {
+            let pa = a.point(ta);
+            let pb = b.point(tb);
+            let d = pa - pb;
+            bands(surface, pa, within)
+                .into_iter()
+                .zip(periods)
+                .enumerate()
+                .all(|(axis, (band, period))| {
+                    let distance = d[axis].abs();
+                    distance <= band && period.is_none_or(|p| distance < p / 2.0)
+                })
+        })
+}
+
 /// The largest deviation of the pcurve's image from the spatial curve
 /// at the model's check parameters, including coordinate rounding (E4).
 pub(super) fn pcurve_residual(
@@ -499,19 +564,24 @@ impl<'m, 'c> Build<'m, 'c> {
                 self.along.extend(placed);
                 continue;
             }
-            // A section edge another pair already made on a face this one
-            // holds: that edge, given its pcurve on this pair's other face.
-            if let Some((k, shared, tolerance)) =
-                self.shared_section(pi, [(oa, fa), (ob, fb)], curve, range, start, end)?
-            {
-                let s = &mut self.sections[k];
-                s.tolerance = s.tolerance.max(tolerance);
-                s.shared.push(shared);
-                for v in [s.start, s.end] {
-                    let floor = &mut self.vertices[v].floor;
-                    *floor = floor.max(tolerance);
+            match self.shared_section(pi, [(oa, fa), (ob, fb)], curve, range, uv, [start, end])? {
+                Some(SectionReuse::Existing(k)) => {
+                    // This curve supplies a source pair as well. Assembly
+                    // uses the edge's existing pcurve on each face.
+                    edges.push(k);
+                    continue;
                 }
-                continue;
+                Some(SectionReuse::Add(k, shared, tolerance)) => {
+                    let s = &mut self.sections[k];
+                    s.tolerance = s.tolerance.max(tolerance);
+                    s.shared.push(shared);
+                    for v in [s.start, s.end] {
+                        let floor = &mut self.vertices[v].floor;
+                        *floor = floor.max(tolerance);
+                    }
+                    continue;
+                }
+                None => {}
             }
             let section = self.section_edge(
                 [oa, ob],
@@ -542,27 +612,20 @@ impl<'m, 'c> Build<'m, 'c> {
         Ok(())
     }
 
-    /// The section edge of an earlier pair that the block `range` of
-    /// `curve` of pair `pi`, from section vertex `start` to `end`, is
-    /// (ADR-0050, landed with step 5): one whose pair holds one of `pi`'s
-    /// faces, between the same two vertices in either order, every point
-    /// the model checks the block at within the edge's tolerance of its
-    /// curve, and the
-    /// edge's own midpoint on the block — so two arcs of one circle
-    /// between the same two vertices stay two. With the index, the
-    /// [`SharedSection`] on `pi`'s other face — the edge's pcurve there,
-    /// fitted, placed and ended as a section edge's own — and the
-    /// tolerance it needs. `None` when no edge is that block.
-    pub(super) fn shared_section(
+    /// Reuse an earlier edge between the same paves. With one new face,
+    /// add its pcurve under ADR-0050's existing sharing rule. With neither
+    /// face new, require a straight block and matching written pcurves
+    /// over its entire length (ADR-0118).
+    fn shared_section(
         &self,
         pi: usize,
         faces: [(usize, &FaceInfo<'m>); 2],
         curve: &Curve,
         range: Interval,
-        start: usize,
-        end: usize,
-    ) -> Result<Option<(usize, SharedSection, f64)>, OpError> {
-        let [(_, fa), (_, fb)] = faces;
+        uv: [Point2; 2],
+        [start, end]: [usize; 2],
+    ) -> Result<Option<SectionReuse>, OpError> {
+        let [(oa, fa), (ob, fb)] = faces;
         let base = fa.tolerance.max(fb.tolerance);
         let points: Vec<Point3> = samples(range, self.precision.check_samples)
             .into_iter()
@@ -578,6 +641,53 @@ impl<'m, 'c> Build<'m, 'c> {
                 continue;
             }
             let held = &self.pairs[c.pair];
+            let placed = |face| {
+                if held.a == face {
+                    Some(&s.pcurves[0])
+                } else if held.b == face {
+                    Some(&s.pcurves[1])
+                } else {
+                    s.shared.iter().find(|u| u.face == face).map(|u| &u.pcurve)
+                }
+            };
+            if let [Some(a), Some(b)] = [placed(fa.id), placed(fb.id)] {
+                let incoming = [range.lo(), range.hi()];
+                let mut existing = [s.range.lo(), s.range.hi()];
+                if s.start != start {
+                    existing.reverse();
+                }
+                if start == end
+                    || !same_line_block(&c.curve, existing, curve, incoming, s.tolerance.max(base))
+                {
+                    continue;
+                }
+                self.tick()?;
+                let proposed = self.section_edge(
+                    [oa, ob],
+                    (fa, fb),
+                    curve,
+                    range,
+                    uv,
+                    self.curves.len(),
+                    start,
+                    end,
+                )?;
+                if [fa, fb].into_iter().zip([a, b]).zip(&proposed.pcurves).all(
+                    |((f, stored), new)| {
+                        same_written_line(
+                            f.surface,
+                            stored,
+                            existing,
+                            new,
+                            incoming,
+                            f.tolerance.min(self.precision.parametric_tolerance),
+                        )
+                    },
+                ) {
+                    return Ok(Some(SectionReuse::Existing(k)));
+                }
+                continue;
+            }
             let Some(own) = [0, 1]
                 .into_iter()
                 .find(|&i| faces[1 - i].1.id == held.a || faces[1 - i].1.id == held.b)
@@ -585,9 +695,6 @@ impl<'m, 'c> Build<'m, 'c> {
                 continue;
             };
             let ((operand, f), (_, shared)) = (faces[own], faces[1 - own]);
-            if held.a == f.id || held.b == f.id || s.shared.iter().any(|u| u.face == f.id) {
-                continue;
-            }
             let within = s.tolerance.max(base);
             let along = points
                 .iter()
@@ -633,7 +740,7 @@ impl<'m, 'c> Build<'m, 'c> {
                 face: f.id,
                 pcurve,
             };
-            return Ok(Some((k, shared, tolerance)));
+            return Ok(Some(SectionReuse::Add(k, shared, tolerance)));
         }
         Ok(None)
     }
@@ -1236,5 +1343,97 @@ impl<'m, 'c> Build<'m, 'c> {
             }
         }
         Ok(pc)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use arris_math::{Frame, Precision, UnitVec2, UnitVec3, Vec3};
+    use core::f64::consts::TAU;
+
+    #[test]
+    fn line_blocks_require_bounded_agreement_and_one_support() {
+        let tolerance = Precision::default().default_tolerance;
+        let line = |origin, direction| Curve::Line { origin, direction };
+        let a = line(Point3::new(1.0, 0.0, 0.0), Vec3::x_axis());
+        let b = line(
+            Point3::new(3.0, 0.0, 0.0),
+            UnitVec3::new_unchecked(-Vec3::x()),
+        );
+        for (factor, matches) in [(0.5, true), (2.0, false)] {
+            assert_eq!(
+                same_line_block(&a, [0.0, 2.0], &b, [2.0, factor * tolerance], tolerance),
+                matches,
+            );
+            let parallel = line(
+                Point3::new(1.0, factor * 2.0 * RELATIVE_ROUNDING, 0.0),
+                Vec3::x_axis(),
+            );
+            assert_eq!(
+                same_line_block(&a, [0.0, 2.0], &parallel, [0.0, 2.0], tolerance),
+                matches,
+            );
+            let turned = line(
+                Point3::new(1.0, 0.0, 0.0),
+                UnitVec3::new_normalize(Vec3::new(1.0, factor * RELATIVE_ROUNDING, 0.0)),
+            );
+            assert_eq!(
+                same_line_block(&a, [0.0, 2.0], &turned, [0.0, 2.0], tolerance),
+                matches,
+            );
+        }
+        // A distinct straight branch can approach both ends closely
+        // enough for them to have the same canonical paves.
+        let branch = line(Point3::new(1.0, tolerance / 2.0, 0.0), Vec3::x_axis());
+        assert!(!same_line_block(
+            &a,
+            [0.0, 2.0],
+            &branch,
+            [0.0, 2.0],
+            tolerance
+        ));
+    }
+
+    #[test]
+    fn line_pcurves_require_agreement_in_the_written_chart() {
+        let tolerance = Precision::default().parametric_tolerance;
+        let surface = Surface::Cylinder {
+            frame: Frame::world(),
+            radius: 4.0,
+        };
+        let line = |u| Curve2::Line {
+            origin: Point2::new(u, 0.0),
+            direction: UnitVec2::new_unchecked(Vec2::y()),
+        };
+        let t = [0.0, 2.0];
+        for u in [0.0, TAU, -TAU] {
+            for (factor, matches) in [(0.5, true), (2.0, false)] {
+                let uv_step = tolerance / 4.0;
+                let shifted = line(u + factor * uv_step);
+                assert_eq!(
+                    same_written_line(&surface, &line(u), t, &shifted, t, tolerance),
+                    matches,
+                );
+            }
+        }
+        assert!(!same_written_line(
+            &surface,
+            &line(0.0),
+            t,
+            &line(TAU),
+            t,
+            tolerance
+        ));
+        let narrow = Surface::Cylinder {
+            frame: Frame::world(),
+            radius: tolerance / TAU,
+        };
+        for (factor, matches) in [(0.25, true), (0.75, false), (1.0, false)] {
+            assert_eq!(
+                same_written_line(&narrow, &line(0.0), t, &line(factor * TAU), t, tolerance),
+                matches,
+            );
+        }
     }
 }

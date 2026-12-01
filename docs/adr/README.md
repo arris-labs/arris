@@ -128,3 +128,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0115](0115-a-tangent-rim-meets-a-planar-section-at-one-point.md) | Keep the independent incidence of a planar section at a tangent rim (extends ADR-0004) | accepted |
 | [0116](0116-preserve-the-cap-crossing-beside-a-tangent-end.md) | Preserve the cap crossing beside a tangent end (extends ADR-0004) | accepted |
 | [0117](0117-extend-continuous-flow-through-c15.md) | Extend continuous flow through C15 (extends ADR-0094 and ADR-0106) | accepted |
+| [0118](0118-reuse-an-existing-straight-section-in-both-face-charts.md) | Reuse an existing straight section in both face charts and retain its later source pair (extends ADR-0050) | accepted |

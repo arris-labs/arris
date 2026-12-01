@@ -9,7 +9,7 @@ use arris_topo::{EdgeId, FaceId};
 
 use super::{Block, Build, End, g_face_of, geometry, projected_origin_rounding};
 use crate::boolean::faces::{EdgeInfo, FaceInfo};
-use crate::boolean::{CommonBlock, EdgeImage, Pave, meet_curves};
+use crate::boolean::{CommonBlock, EdgeImage, Pave, meet_curves, pairs_reusing_section};
 use crate::error::{Fault, OpError};
 
 enum TrimSides {
@@ -415,14 +415,15 @@ impl<'m, 'c> Build<'m, 'c> {
             return Ok(false);
         }
         let mut joins = [[false; 2]; 2];
-        for section in &self.sections {
+        for (k, section) in self.sections.iter().enumerate() {
             let curve = &self.curves[section.curve];
             let crossing = self.pairs[curve.pair].intersection.curves()[curve.index].kind
                 == MeetKind::Crossing;
             // A cap section may have been stored under a third operand's
             // pair first. Shared uses are added only by crossing curves.
             let uses = std::iter::once((curve.pair, crossing))
-                .chain(section.shared.iter().map(|use_| (use_.pair, true)));
+                .chain(section.shared.iter().map(|use_| (use_.pair, true)))
+                .chain(pairs_reusing_section(&self.curves, k, section).map(|pair| (pair, true)));
             for (pair, crossing) in uses {
                 self.tick()?;
                 let pair = &self.pairs[pair];

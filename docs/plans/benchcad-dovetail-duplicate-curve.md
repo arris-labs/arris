@@ -56,7 +56,7 @@ the robustness or bound of an algorithm must be established here.
   against the original four sites. Commit the ignored fixture under
   `regression/benchcad-dovetail-duplicate-curve` with the desired result,
   its independently built oracle and the baseline invariant reproduction.
-- [ ] Step 2 **[3]** — Fix the proved incidence and promote the fixture
+- [x] Step 2 **[3]** — Fix the proved incidence and promote the fixture
   to `boolean/` with its blessed dump. Run the decisive controls below
   and exercise deterministic provenance, native read-back and interruption
   through `cut_many`. Record the rule and its limits in an ADR in this commit
@@ -144,5 +144,6 @@ The stock–wall pairs already share that section between all three faces
 when the wall–wall pair arrives. `shared_section` skips the existing
 block because its other face already has a chart incidence, and the
 wall–wall pair emits a second section edge. Preserve the wall–wall pair's
-source relation while reusing the existing chart incidences. Step 2
+source relation while reusing the existing chart incidences.
+[ADR-0118](../adr/0118-reuse-an-existing-straight-section-in-both-face-charts.md)
 records the rule and its tolerance and chart limits.

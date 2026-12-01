@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `cut_many` can cut overlapping cylindrical pockets whose walls meet
+  along the stock's end face.
+
 ## 0.12.2 — 2026-12-01
 
 - `fuse` can join a tangent cylindrical boss that extends beyond the bar

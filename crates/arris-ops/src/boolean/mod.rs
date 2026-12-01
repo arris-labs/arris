@@ -221,7 +221,31 @@ pub struct SectionCurve {
     /// The paves, ascending by `t`.
     pub paves: Vec<Pave>,
     /// The section edges on it, indices into [`Interferences::sections`].
+    /// An edge owned by an earlier curve can appear here when the block
+    /// reuses both of that edge's face incidences. The edge's range and
+    /// pcurves stay in its owning curve's parameter (ADR-0118).
     pub edges: Vec<usize>,
+}
+
+/// The crossing pairs that reuse both of a section edge's chart uses.
+fn pairs_reusing_section<'a>(
+    curves: &'a [SectionCurve],
+    edge: usize,
+    section: &SectionEdge,
+) -> impl Iterator<Item = usize> + 'a {
+    // Both faces of another pair can be present only when the edge
+    // already gained a shared pcurve.
+    let curves = if section.shared.is_empty() {
+        &[]
+    } else {
+        curves
+    };
+    let owner = section.curve;
+    curves
+        .iter()
+        .enumerate()
+        .filter(move |(k, c)| *k != owner && c.edges.contains(&edge))
+        .map(|(_, c)| c.pair)
 }
 
 /// One point where two section curves of one pair cross

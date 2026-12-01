@@ -30,7 +30,7 @@ use arris_topo::{
 
 use super::pave::{CutContacts, narrow_tangent_cap, projected_origin_rounding};
 use super::pieces::{Alias, EdgeOnFace, FacePiece, SplitFace, split_face};
-use super::{EdgeImage, Interferences, VertexSource, meet_curves};
+use super::{EdgeImage, Interferences, VertexSource, meet_curves, pairs_reusing_section};
 use crate::error::{BooleanReason, Fault, InputReason, OpError, Reason, SplitFault};
 use crate::pass::pass;
 use crate::rebuild::{
@@ -1002,15 +1002,21 @@ impl<'m> Build<'m> {
                 .find(|u| u.face == f.id)
                 .and_then(|u| self.i.pairs.get(u.pair))
                 .unwrap_or(pair);
-            let (g, other) = if pair.operands[0] == side {
-                (pair.b, pair.operands[1])
-            } else {
-                (pair.a, pair.operands[0])
+            let across = |pair: &super::FacePair| {
+                if pair.operands == [side, against] && pair.a == f.id {
+                    Some(pair.b)
+                } else if pair.operands == [against, side] && pair.b == f.id {
+                    Some(pair.a)
+                } else {
+                    None
+                }
             };
-            if other != against {
-                continue;
-            }
-            let Some(g) = self.faces[other].iter().copied().find(|h| h.id == g) else {
+            let g = across(pair).or_else(|| {
+                pairs_reusing_section(&self.i.curves, k, s)
+                    .find_map(|pair| across(self.i.pairs.get(pair)?))
+            });
+            let Some(g) = g.and_then(|id| self.faces[against].iter().copied().find(|h| h.id == id))
+            else {
                 continue;
             };
             let e = curve.curve.eval(s.range.midpoint());

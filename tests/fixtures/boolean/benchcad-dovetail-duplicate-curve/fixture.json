@@ -5,8 +5,13 @@
     "thickness": 9.55,
     "length": 47.09,
     "offset": 4.709,
+    "station": 0,
     "radius": 5.6,
     "depth": 3.82
+  },
+  "variants": {
+    "interior-overlap": {"station": 23.545},
+    "separated": {"station": 23.545, "offset": 7}
   },
   "steps": [
     {
@@ -33,7 +38,7 @@
     {
       "name": "first",
       "op": "cylinder",
-      "base": [0, 0, "-offset"],
+      "base": [0, 0, "station - offset"],
       "axis": [0, 1, 0],
       "radius": "radius",
       "height": "depth"
@@ -41,7 +46,7 @@
     {
       "name": "second",
       "op": "cylinder",
-      "base": [0, 0, "offset"],
+      "base": [0, 0, "station + offset"],
       "axis": [0, 1, 0],
       "radius": "radius",
       "height": "depth"
@@ -50,11 +55,11 @@
   ],
   "result": "result",
   "probes": [
-    {"label": "overlap", "point": [0, "depth / 2", "(radius - offset) / 2"], "expect": "out"},
-    {"label": "second_pocket", "point": [0, "depth / 2", "offset"], "expect": "out"},
-    {"label": "floor", "point": [0, "depth", "(radius - offset) / 2"], "expect": "on"},
-    {"label": "behind_floor", "point": [0, "(depth + thickness) / 2", "(radius - offset) / 2"], "expect": "in"},
-    {"label": "beside_overlap", "point": [10, "depth / 2", "(radius - offset) / 2"], "expect": "in"}
+    {"label": "overlap", "point": [0, "depth / 2", "station + (radius - offset) / 2"]},
+    {"label": "second_pocket", "point": [0, "depth / 2", "station + offset"], "expect": "out"},
+    {"label": "floor", "point": [0, "depth", "station + (radius - offset) / 2"]},
+    {"label": "behind_floor", "point": [0, "(depth + thickness) / 2", "station + (radius - offset) / 2"], "expect": "in"},
+    {"label": "beside_overlap", "point": [10, "depth / 2", "station + (radius - offset) / 2"], "expect": "in"}
   ],
   "analytic": {"genus": 0}
 }

@@ -23,6 +23,7 @@ boolean/benchcad-bucket-frustum: 275
 boolean/benchcad-bucket-overlap: 8913
 boolean/benchcad-bucket-rim-midpoint: 197
 boolean/benchcad-bucket-rim-offset: 417
+boolean/benchcad-dovetail-duplicate-curve: 100
 boolean/benchcad-i-beam-fillet-seam: 9438
 boolean/benchcad-i-beam-fillet-seam-clearance: 56705
 boolean/benchcad-i-beam-fillet-seam-near-plane: 81934

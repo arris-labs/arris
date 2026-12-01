@@ -2301,11 +2301,14 @@ operand's vertex is `Generated` from the edge and the face of every hit
 it merges, and from both edges of every crossing (from both faces of
 the pair for a section crossing — two section curves of one pair
 crossing each other — and for a closed section curve no hit paves); a section edge is
-`Generated` from both faces of its pair, so `generated_pair(wall, cap)`
-is the hole's rim. At a tangent cylinder rim, the retained section
-edges come from both walls and the two rim pieces are `Modified` from
-the source rim edge (ADR-0104). An omitted same-side image leaves the
-origin of each surviving piece on its operand edge (ADR-0095 and ADR-0102).
+`Generated` from both faces of its owning pair and every face added by
+section sharing. When a later pair reuses two existing chart incidences,
+the edge retains both of its source faces (ADR-0118).
+`generated_pair(wall, cap)` is the hole's rim. At a tangent cylinder rim,
+the retained section edges come from both walls and the two rim pieces
+are `Modified` from the source rim edge (ADR-0104). An omitted same-side
+image leaves the origin of each surviving piece on its operand edge
+(ADR-0095 and ADR-0102).
 An exterior trim touch that places no image keeps the original edge and
 its incident faces wherever no other intersection splits them
 (ADR-0109, ADR-0110).
