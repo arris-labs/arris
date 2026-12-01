@@ -350,8 +350,20 @@ on `263156f1829bb8138973d1eb23c06f9a3869924d` is still in progress.
 The five differential tests and four fuzz jobs pass, and bench reports
 zero shared cases past 3×. Real-parts repeats the known [CTC-02 drill-count
 disagreement](#ctc-02-ap242-e2-survey-timeout-and-drill-counts) and seven
-existing waits. The body-read fuzz and property jobs are still in flight.
-The last contiguous reviewed run remains Nov 30.
+existing waits.
+
+At dovetail selection, the Dec 1 run is still in progress. The five
+available JUnit reports have no new triage signature. The
+`boolean-quadric+split` job repeats four
+[split-side blend failures](#split-side-of-a-body-is-not-an-operand-clean-at-full)
+and one [split area disagreement](#split-sides-differ-from-the-body-by-1e-8).
+The other four reports contain zero failures. Body-read fuzz and the
+remaining property jobs are still in flight, so the contiguous reviewed
+marker stays at Nov 30.
+
+| Nightly run | Main commit | Property and differential seed |
+|---|---|---|
+| [`46724009680`](https://github.com/arris-labs/arris/actions/runs/46724009680) (12-01, partial review) | `263156f1829bb8138973d1eb23c06f9a3869924d` | `50282632e318d12a748762e16b408ef6de64b4e3c2f987ac1e247a27c9314de7` |
 
 During the continuous flow pilot (ADR-0094, ADR-0117), the author
 selecting the next plan reviews new Nightly runs on `main` after the
@@ -443,6 +455,14 @@ interruption assertions in the tangent-boss corpus tests.
   gives L5 on f91 and S5 on f35/f100. The same three signatures
   reproduced on `263156f1` in 185 s, 321 s and 391 s, respectively.
   The Nightly JUnit retains all three shrunk inputs and checker reports.
+- Dovetail selection: Dec 1 `junit-boolean-quadric+split` records four
+  known signatures. Positive-side chamfer (shard 0, chunk 102) gives
+  E8 on e159. Negative-side fillet (shard 1, chunk 11) leaves NURBS
+  f98/f99 undecided at S5. Negative-side fillet (shard 2, chunk 12)
+  gives L5 on f123 and S5 on f35/f128. Positive-side fillet (shard 3,
+  chunk 89) leaves cylinder f79 and NURBS f80 undecided at S5. Use the
+  Dec 1 seed and each chunk and shard to replay. The JUnit holds the
+  shrunk inputs and reports.
 - Reproduce: `ARRIS_PROPTEST_SEED=5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test split_prop -E 'test(/a_side_is_an_operand_of_every_operation/)'` (a shard takes 3 to 130 minutes).
   To replay the newer draws, use the 11-30 seed, each chunk and
   the exact `a_side_is_an_operand_of_every_operation::shard_N` above.
@@ -827,9 +847,23 @@ interruption assertions in the tangent-boss corpus tests.
   and dovetail slide still reproduce their distinct `OpInternalError`
   messages. The replay fidelity table has digest
   `be0f996be4e324528289c86e22e0ba268849e24cd0e725b89562bb4d9b35220f`.
-- State: measured. The two remaining faults enter C15 with reductions
-  at their first refusing operation. The cable-routing panel becomes
-  a control.
+- Dovetail selection (2026-12-02): on the same wheel and runner the
+  chamfer-only prefix builds, and `cboreHole` passes the bore and
+  counterbore cylinders to one cut. Of the 15 nonempty site subsets,
+  only the four containing both middle sites reproduce the fault.
+  A rectangular extrusion cut by just those two counterbore cylinders
+  also reproduces it. The oracle builds that reduction as one solid
+  with eight faces and volume `22168.08705797438`.
+  [Active plan](plans/benchcad-dovetail-duplicate-curve.md)
+- Dovetail candidate: Arris `6bd69a1b` builds and agrees with the
+  pinned oracle on the 41-row replay. The 40 controls retain their C15
+  verdicts. All 41 bodies pass Full after native read-back with zero
+  unchecked rows. The dovetail result is one solid with 20 faces.
+  The oracle reports one solid with 16 faces.
+  [Reduction and replay](../tests/fixtures/boolean/benchcad-dovetail-duplicate-curve/README.md#pinned-41-row-replay)
+- State: the cable-routing panel is a control and the dovetail fix
+  passes its bounded replay. The double-simplex sprocket remains open
+  for C15's shared checkpoint.
   [C15 acceptance](ROADMAP.md#c15--benchcads-remaining-pinned-boolean-faults)
 
 ### benchcad-cross-hole-bounds-on-the-pinned-baseline
@@ -876,6 +910,12 @@ interruption assertions in the tangent-boss corpus tests.
   `the_sides_fused_are_the_body` reports volume `591.1488295300647`
   against `591.1488245454838` (relative gap `8.43e-9`). Both chunks
   reproduce with identical measurements on `6bd8932d`.
+- Dovetail selection: Dec 1 `junit-boolean-quadric+split` repeats the
+  known reversed-plane area signature in shard 1, chunk 102.
+  The areas are `87.42638128922853` and `87.4263816573626`.
+  Replay with the Dec 1 seed, `ARRIS_PROPTEST_CASES=5000`,
+  `ARRIS_PROPTEST_CHUNK=102` and
+  `cargo nextest run -p arris-ops --test split_prop -E 'test(=a_reversed_plane_turns_the_sheet::shard_1)'`.
 - Reproduce: use the 11-30 seed, case count and either chunk with
   `cargo nextest run -p arris-ops --test split_prop -E 'test(/^(a_reversed_plane_turns_the_sheet|the_sides_fused_are_the_body)::shard_0$/)'`.
   The 11-10 fused-volume draw uses its seed above, chunk 122 and

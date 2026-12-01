@@ -61,7 +61,7 @@ the robustness or bound of an algorithm must be established here.
   and exercise deterministic provenance, native read-back and interruption
   through `cut_many`. Record the rule and its limits in an ADR in this commit
   and write the consumer-visible Unreleased bullet.
-- [ ] Step 3 **[2]** — Run the boolean and property suites and replay the
+- [x] Step 3 **[2]** — Run the boolean and property suites and replay the
   pinned dovetail plus all 40 controls on a fresh candidate wheel. Record
   the source, wheel and oracle identities, Full reports and verdicts in
   the fixture README, and update the finding with the results.

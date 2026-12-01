@@ -103,3 +103,93 @@ measurements, counts and probe classifications.
 ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
   -E 'test(=boolean_benchcad_dovetail_duplicate_curve)'
 ```
+
+## Pinned 41-row replay
+
+Arris `6bd69a1ba515659b0a18440f9533d57b71067dcf` builds the
+`0.13.0.dev0` wheel with `maturin build --release --locked` from
+`crates/arris-py`. Install it in arris-gym
+`fe5a8446823e3e9d144b012dd5b1fc7a4d59708e`. Take the oracle and
+baseline fidelity files from `1d577e97620336a122099bce4d01f66d7b4abe82`.
+The pinned BenchCAD data revision is
+`5919f578ab09ec283603a082fab07c7639ab56eb`. The oracle rows were
+recorded with CadQuery 2.3.0 and Open CASCADE 7.9.3.0 on Python 3.12.3.
+
+Select the [39 C14 programs](../../regression/benchcad-i-beams.md#pinned-39-row-replay)
+plus `cable_routing_panel_010569_s20260505` and
+`dovetail_slide_019418_s20260505`. Use a fresh output and chunk directory
+in the locked runner.
+
+```sh
+.venv/bin/python -E -s tools/cq_corpus.py --corpus benchcad \
+  --slice "$replay/slice.txt" --replay-oracle-rows "$replay/oracle.jsonl.gz" \
+  --out-dir "$replay/out" --work-dir "$replay/chunks" --workers 4 --timeout 240
+```
+
+| Replay identity | SHA-256 |
+| --- | --- |
+| Candidate wheel | `3022b360f8dfba481d7d506c0479b6f9139e81e0c5e55d6fa477d13bb2cca875` |
+| Slice | `8c0c92cba04c23025768e9b9080a6fc7b461bd7650c6e1333dbb1dcc3afe8e7a` |
+| Pinned oracle archive | `dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d` |
+| Pinned baseline fidelity archive | `1ecd08b9e7134af41ee5ec0e62b4dbfa22c81867f494f372810de3ccdefc6620` |
+| Replayed oracle table digest | `52a3ca6a92b362c562dd9ad4eef00ad5745d6eba2332fdf4a13ea1682da4e180` |
+| Candidate fidelity table digest | `5a45a3c214a43d5167228a365afdd785fe704c3d4fe66eee109a022660f72a7b` |
+| Dovetail source | `ac06d30d97ca0f1198036e61732c104f2d668a52f43fb92051467cb6a6aabcfd` |
+| Dovetail oracle STEP | `0f82cea77c1c7af97886645ea5e6e9d417fbfb90fc46356fa13da87806010f70` |
+| Dovetail native body | `26db0bb7dd4842bd3b4b6a344f7569a2a1f3cf2cecf51d19d805b0012896c2a3` |
+| Native reports (JSON) | `e8302f7aa9976ef4d93d07ef75dcb89593eff76a246cea1b4f926521578e935e` |
+
+All 41 stems and source hashes match the pinned fidelity and oracle
+rows, and the replayed oracle rows match the pinned archive exactly.
+All 41 programs build. The 39 C14 fidelity rows match the checkpoint
+rows field for field. The cable-routing panel matches its C15 opening row.
+
+A second `Sandbox.run_many` with the same wheel, worker count and
+deadline keeps each native body. Reading each into a fresh `Model`
+and running Full gives zero violations and zero unchecked rows.
+The 39 C14 bodies retain their checkpoint hashes and topology.
+
+| Programs | Pinned runner verdict | Full passes | Shells per body | Genus |
+| --- | --- | ---: | ---: | ---: |
+| Buckets | `ok / agree` | 6 | 3 | 0 |
+| Bearing retainer caps | `ok / agree` | 24 | 1 | 3 |
+| I-beam 008928 | `ok / agree` | 1 | 1 | 1 |
+| I-beam 010860 | `ok / unclassified` | 1 | 1 | 1 |
+| Shaft collars | `ok / unclassified` | 7 | 1 | 1 |
+| Cable-routing panel | `ok / agree` | 1 | 1 | 11 |
+| Dovetail slide | `ok / agree` | 1 | 1 | 2 |
+
+With tight bounds, the seven collars meet their
+[C14 independent reference](../../regression/benchcad-shaft-collars.md#independent-integration-of-the-source-geometry)
+with maximum deltas of `1.954e-11` relative volume, `1.890e-11`
+relative area, `1.798e-12` normalized centroid and `3.883e-8`
+absolute bounds. I-beam 010860 meets its
+[independent volume](../../regression/benchcad-i-beams.md#independent-integration-of-the-source-geometry)
+at a relative delta of `3.512e-13`. Its area, centroid and bounds
+meet the pinned limits.
+
+The dovetail has one solid with 32 vertices, 50 edges, 20 faces and
+24 loops in one genus-two shell. Open CASCADE has one solid with
+16 faces. Measurements below use the native Arris body's padded bounds
+and round the printed values.
+
+| Quantity | Arris | Pinned oracle | Delta | Limit |
+| --- | --- | --- | ---: | ---: |
+| Volume (relative) | `13981.105426406128` | `13981.10542640613` | `1.301e-16` | `1e-9` |
+| Area (relative) | `5851.3451550300715` | `5851.345155030076` | `7.772e-16` | `1e-9` |
+| Centroid (distance / box diagonal) | `(0, 4.015145583185705, 24.60635040908546)` | `(0, 4.015145583185704, 24.60635040908545)` | `1.772e-16` | `1e-9` |
+| Bounds (largest absolute coordinate difference) | `(−25.0500002, −0.0000002, −0.0000002)` to `(25.0500002, 9.5500002, 47.0900002)` | `(−25.05, 0, 0)` to `(25.05, 9.55, 47.09)` | `2.000e-7` | `1e-6` |
+
+## Kernel checks
+
+All 259 boolean corpus tests and the duplicate-input invariant unit
+test pass. The three property suites pass all 179 selected tests at the
+default 256 cases per property.
+
+```sh
+ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
+  -E 'test(/^boolean_/)'
+cargo nextest run -p arris-ops --lib \
+  -E 'test(=boolean::pieces::tests::one_curve_entered_twice_is_a_fault_not_a_contact)'
+cargo nextest run -p arris-ops --test boolean_prop --test multi_tool_prop --test cancel_prop
+```
