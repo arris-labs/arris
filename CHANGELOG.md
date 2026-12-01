@@ -8,16 +8,18 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+## 0.12.2 — 2026-12-01
+
 - `fuse` can join a tangent cylindrical boss that extends beyond the bar
-  cap when its side crossing is close to the bar end.
+  cap when the boss crosses the side close to the bar end.
 - `fuse` can join a bar and a cylindrical boss that touches its end and
-  crosses the adjacent side close to the corner ruling.
+  crosses the adjacent side close to the corner.
 - `fuse` can join a bar and a tangent cylindrical boss with coplanar
-  caps when the boss rim crosses the bar's side within its corner
-  tolerance. This also works on a bar that already has a fused boss.
-  If the seam and end trim enclose a cap sliver with no usable interior
-  sample and the written loop is too narrow or has a junction outside
-  chart tolerance, `fuse` identifies the cap and rim with `Unsupported`.
+  caps when the boss rim crosses the bar's side within tolerance of
+  the corner. This also works on a bar that already has a fused boss.
+  If the seam and end trim leave a cap sliver with no usable interior
+  sample and its boundary is too narrow or fails to meet within
+  tolerance, `fuse` returns `Unsupported` and names the cap and rim.
 - `cut_many` can cut a three-hole pattern through a chamfered, filleted
   beam. A single bore can also cross the rounded end when the drill's
   seam is tangent to the fillet or runs just inboard or outboard of the
@@ -26,11 +28,10 @@ into its version (ADR-0027).
 - When two solids meet only at a point on the rims of coplanar caps,
   `fuse` preserves separate lumps, `cut` preserves the target, and
   `common` reports an empty result. This works when the contact is at
-  or near the midpoint of an unsplit rim.
-- Full validation and mass properties are faster on lofts with many NURBS
-  faces, including when reading a native body. The BenchCAD gear lofts
-  finish validation and measurement within the arris-gym worker's 30 s
-  deadline.
+  or near the midpoint of an unsplit rim edge.
+- Full validation and mass-property calculations are faster on lofts
+  with many NURBS faces, including after loading a body from the native
+  format.
 - A transverse cylindrical cut can open channels across the filleted
   end of a shaft collar when the drill seam lies in the plane of the cap,
   including when the drill reaches the adjoining cylindrical walls.

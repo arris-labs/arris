@@ -154,7 +154,7 @@ body, _ = model.chamfer(body, [lip], 1.5)
 |---|---|
 | **Modelling** | Primitives, rigid transforms and mirroring; extrude (in any direction) and revolve of profiles of lines, arcs and elliptic arcs, including the horn and spindle tori an arc clear of the axis or ending on it makes; offset faces, shell to a wall, split by a plane; a profile as a one-face sheet body |
 | **Sweep and loft** | Sweep a profile along lines, arcs, helix arcs and B-spline curves, with rotation-minimising or fixed-binormal frames; loft through two or more profiles, ruled or smooth |
-| **Booleans** | Cut, fuse and common, one tool or many in one call, in any pose, over planes, cylinders, elliptic cylinders, cones, spheres, tori and NURBS faces — free-form against analytic and free-form against free-form. Results can have cavities, split pieces and disjoint shells. Fuses and through-cuts can produce touching lumps, each keeping its own contact edges and vertices. |
+| **Booleans** | Cut, fuse and common, in any pose, over planes, cylinders, elliptic cylinders, cones, spheres, tori and NURBS faces. Cut and fuse also take multiple tools in one call. Results can have cavities, split pieces and disjoint shells. Fuses and through-cuts can produce touching lumps, each keeping its own contact edges and vertices. |
 | **Fillet and chamfer** | Constant-radius fillets and single-distance chamfers along chains of edges, with miters, corners, steps, hole rims, seam crossings (square or slanted) and tangent cusps. A fillet can use a ball as large as the wall it rolls on (horn and spindle tori) or roll over the face's edge or a hole's rim. Blends on free-form faces use fitted NURBS surfaces. |
 | **Queries** | Ray hits, exact point classification in a batch (inside, outside, on or undecided), minimum distance, interference with the shared volume, clash screening of an assembly and planar sections. Volume, centroid and inertia for a solid, and area, centroid and surface inertia for a body or face. A tight world-axis-aligned box of any entity, face frames and plane projection. |
 | **Meshing** | Tessellation to a chord tolerance, per face or for the whole body. Meshes from the same body's faces weld along their shared edges. NumPy arrays from Python. |
@@ -170,6 +170,9 @@ body, _ = model.chamfer(body, [lip], 1.5)
 - Booleans refuse NURBS faces that lie flush against another face over an
   area, and report `NonManifold` or `TangentContact` for contacts that
   would leave a single lump touching itself.
+- A tangent boss fuse can return `Unsupported` and name the cap and rim
+  when the seam and end trim leave a cap sliver that cannot be resolved
+  within tolerance.
 - The STEP reader refuses surface models whose faces need sewing.
 
 Arris is narrower than Open CASCADE and is not aiming for feature parity.

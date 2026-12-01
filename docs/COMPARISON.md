@@ -18,7 +18,7 @@ not the latest.
 |---|---|---|
 | Surfaces | Plane, cylinder, cone, sphere, torus, NURBS, offsets, and more | Plane, cylinder, elliptic cylinder, cone, sphere, torus; NURBS surfaces read, checked, sectioned against analytic surfaces and against each other (ADR-0061, ADR-0068), and swept/lofted (ADR-0063, ADR-0065) |
 | Curves | Lines, circles, ellipses, parabolas, hyperbolas, NURBS | Lines, circles, ellipses, NURBS (for sections, extrema, sweep paths, and lofts) |
-| Booleans (cut, fuse, common) | Over all of the above, NURBS included | Multi-tool operations over analytic faces in any pose, NURBS against analytic surfaces (ADR-0061) and NURBS against NURBS (ADR-0068). A NURBS face flush with another over an area is refused. A fuse or through-cut can produce touching lumps of one solid, with separate contact edges and vertices. |
+| Booleans (cut, fuse, common) | Over all of the above, NURBS included | Operates over analytic faces in any pose, NURBS against analytic surfaces (ADR-0061) and NURBS against NURBS (ADR-0068). Cut and fuse support multiple tools. A NURBS face flush with another over an area is refused. A fuse or through-cut can produce touching lumps of one solid, with separate contact edges and vertices. |
 | Sections | Full general sections | Exact for conic pairs; traced in a NURBS surface's parameter plane against an analytic one and marched between two NURBS surfaces, fitted elsewhere; planar section of a body as a sheet |
 | Fillet and chamfer | Constant and variable radius, on most face pairs | Constant radius (a chamfer: one distance), on chains of edges: in closed form between planes and cylinders (coaxial and parallel-axis pairs included) and on cone, sphere and torus rims, a ball large enough to make a horn or spindle torus included; elsewhere a walked NURBS stripe, on NURBS faces, between two of them and on analytic pairs no closed form holds (ADR-0062); runs over a hole's rim or a face's edge, across a seam, and into a cusp of two tangent walls; no variable radius, and some corners and tangent chains refused by name (`VertexBlend`, `TangentChain`, `BlendTooLarge`) |
 | Shell and offset | Yes, including on NURBS | Offset faces and shell on analytic faces (refuses elliptic cylinder and NURBS for offset and shell) |
@@ -102,7 +102,8 @@ or assert a typed refusal. [Fixture format](../tests/fixtures/README.md)
 - [`boolean/grazing-ball-bar-cut`](../tests/fixtures/boolean/grazing-ball-bar-cut/fixture.json): OCCT's section edge is at 2.8e-6, a
   model tolerance of 1e-7 widened after the fact; Arris's is at 1e-7.
 - [`regression/singular-bore-cut`](../tests/fixtures/regression/singular-bore-cut/fixture.json): OCCT builds a shell pinched to a point.
-  Arris returns `InputReason::NonManifold` and names the vertex.
+  Arris returns `InputReason::NonManifold` and names the two operand
+  faces whose intersection produced the pinched vertex.
 
 These are specific cases, not a failure rate. The tolerance-band survey
 (`crates/arris-ops/tests/tolerance_band.rs`) perturbs contacts a quarter tolerance to
