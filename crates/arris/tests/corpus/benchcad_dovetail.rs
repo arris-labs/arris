@@ -22,10 +22,6 @@ pub(super) fn duplicate_curve(name: &str) {
     let tools: [Body; 2] = tools.try_into().unwrap();
     let [first, second] = tools;
     let measure = &fixture.expected.results["default"];
-    let pose = Isometry::new(
-        UnitQuaternion::from_axis_angle(&UnitVec3::new_normalize(Vec3::repeat(1.0)), FRAC_PI_3),
-        Vec3::new(7.0, -4.0, 11.0),
-    );
 
     check_interruption(&inputs.model, stock, tools);
 
@@ -67,15 +63,31 @@ pub(super) fn duplicate_curve(name: &str) {
     };
     assert_eq!(history(&record), history(&reverse_record));
 
-    let [posed_stock, posed_first, posed_second] =
-        [stock, first, second].map(|b| transform(&mut model, b, &pose, &Control::NONE).unwrap().0);
-    cut_reused(
-        &mut model,
-        posed_stock,
-        [posed_first, posed_second],
-        measure,
-        pose,
-    );
+    let axis = UnitVec3::new_normalize(Vec3::repeat(1.0));
+    let rotation = UnitQuaternion::from_axis_angle(&axis, 0.2);
+    // Move the negative-x ruling to the world origin, where its computed
+    // line origins cancel despite rounding at the scale of the surfaces.
+    let radius = fixture.recipe.params["radius"];
+    let offset = fixture.recipe.params["offset"];
+    let ruling_x = (radius * radius - offset * offset).sqrt();
+    let poses = [
+        Isometry::new(
+            UnitQuaternion::from_axis_angle(&axis, FRAC_PI_3),
+            Vec3::new(7.0, -4.0, 11.0),
+        ),
+        Isometry::new(rotation, rotation * Vec3::new(ruling_x, 0.0, 0.0)),
+    ];
+    for pose in poses {
+        let [posed_stock, posed_first, posed_second] = [stock, first, second]
+            .map(|b| transform(&mut model, b, &pose, &Control::NONE).unwrap().0);
+        cut_reused(
+            &mut model,
+            posed_stock,
+            [posed_first, posed_second],
+            measure,
+            pose,
+        );
+    }
 
     let chart_first = translate_cylinder_charts(&mut model, first);
     let chart_second = translate_cylinder_charts(&mut model, second);

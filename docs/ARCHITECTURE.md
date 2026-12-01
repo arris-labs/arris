@@ -804,11 +804,12 @@ one curve — the block is that edge (`SectionEdge::shared`), given its
 pcurve on the later pair's other face, and generated from all three faces.
 When both faces already have a pcurve on the edge, a straight block
 between the same paves reuses both incidences if the analytic lines
-agree to rounding, their bounded ends agree within incident tolerances,
-and their affine pcurves agree throughout both written charts. The first
-curve owns the edge and the later curve also references it for its source
-pair. Placement uses each chart's whole-period translate and keeps
-opposite uses of a seam distinct (ADR-0118).
+agree to rounding at the scale of their source surfaces, their bounded
+ends agree within incident tolerances, and their affine pcurves agree
+throughout both written charts. The first curve owns the edge and the
+later curve also references it for its source pair. Placement uses each
+chart's whole-period translate and keeps opposite uses of a seam
+distinct (ADR-0118).
 An image of a tool's edge piece that is a common block of another tool's
 piece imaged on the same face is held once, as that piece. An image is
 placed on a face once, whichever pair of faces meets it (two coplanar faces

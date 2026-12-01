@@ -59,3 +59,14 @@ The tangent rim in ADR-0115 gives a pair of different branches with
 shared paves and proximity over a short arc. A midpoint sample or a
 face-id check cannot certify the bounded chart trace. Fitted and
 nonaffine curves require a separate certificate.
+
+## Rounding scale for line supports
+
+The perpendicular offset test includes the frame origins and cylinder
+radii of both pairs' source surfaces, together with the computed line
+origins. A line origin can be the small difference of lengths at the
+source scale. The fixture rotates the three operands and translates one
+ruling to the world origin, where the independently constructed supports
+have a perpendicular residual of about `9.76e-17`. Scaling by the computed
+line origins alone allows about `5.16e-31` in that pose. The same angle,
+bounded-end and chart comparisons apply in either pose.

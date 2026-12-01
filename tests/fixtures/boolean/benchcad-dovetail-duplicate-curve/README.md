@@ -90,9 +90,12 @@ The overlap and second pocket probes are outside, the floor probe is on
 the boundary, and the probes behind and beside the overlap are inside.
 The corpus test checks Full with zero unchecked rows
 before and after native read-back. It exercises both tool orders,
-determinism, a rigid pose, whole-period chart translates, either wall
-at four times the original tolerance, and an interruption at each
-preparation tick by both budget and caller poll.
+determinism, whole-period chart translates, either wall at four times the
+original tolerance, and interruption at each preparation tick by both
+budget and caller poll. Both rigid poses agree with the Open CASCADE
+measurements and transformed probes. One rotates about `(1, 1, 1)` by
+`0.2` radians and translates the negative-x ruling to the world origin.
+That pose exercises cancellation in the two formulae for the line origin.
 
 Moving both pockets inside the stock end leaves two distinct wall
 sections. Separating them removes both wall sections. The

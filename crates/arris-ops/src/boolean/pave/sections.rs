@@ -32,11 +32,34 @@ enum SectionReuse {
     Existing(usize),
 }
 
+/// Lengths entering the analytic line intersections. A ruling origin
+/// can be near zero after subtracting offsets of this scale.
+fn line_source_scale(surface: &Surface) -> f64 {
+    let origin = surface.frame().map_or(0.0, |f| f.origin().coords.norm());
+    let radius = match surface {
+        Surface::Cylinder { radius, .. } => *radius,
+        Surface::EllipticCylinder {
+            major_radius,
+            minor_radius,
+            ..
+        } => major_radius.max(*minor_radius),
+        _ => 0.0,
+    };
+    origin + radius
+}
+
 /// Compare two straight blocks in corresponding pave order. Matching
 /// endpoints within tolerance bounds the entire affine difference.
 /// First require the same analytic support to rounding: distinct lines
 /// can pass within the endpoint tolerances at both paves.
-fn same_line_block(a: &Curve, ta: [f64; 2], b: &Curve, tb: [f64; 2], within: f64) -> bool {
+fn same_line_block(
+    a: &Curve,
+    ta: [f64; 2],
+    b: &Curve,
+    tb: [f64; 2],
+    source_scale: f64,
+    within: f64,
+) -> bool {
     let (
         Curve::Line {
             origin: oa,
@@ -50,7 +73,7 @@ fn same_line_block(a: &Curve, ta: [f64; 2], b: &Curve, tb: [f64; 2], within: f64
     else {
         return false;
     };
-    let rounding = RELATIVE_ROUNDING * (oa.coords.norm() + ob.coords.norm());
+    let rounding = RELATIVE_ROUNDING * (source_scale + oa.coords.norm() + ob.coords.norm());
     rounding.is_finite()
         && da.cross(db).norm() <= RELATIVE_ROUNDING
         && (ob - oa).cross(da).norm() <= rounding
@@ -651,13 +674,25 @@ impl<'m, 'c> Build<'m, 'c> {
                 }
             };
             if let [Some(a), Some(b)] = [placed(fa.id), placed(fb.id)] {
+                let (held_a, held_b) = self.pair_infos(c.pair);
+                let source_scale = [held_a, held_b, fa, fb]
+                    .into_iter()
+                    .map(|f| line_source_scale(f.surface))
+                    .sum();
                 let incoming = [range.lo(), range.hi()];
                 let mut existing = [s.range.lo(), s.range.hi()];
                 if s.start != start {
                     existing.reverse();
                 }
                 if start == end
-                    || !same_line_block(&c.curve, existing, curve, incoming, s.tolerance.max(base))
+                    || !same_line_block(
+                        &c.curve,
+                        existing,
+                        curve,
+                        incoming,
+                        source_scale,
+                        s.tolerance.max(base),
+                    )
                 {
                     continue;
                 }
@@ -1355,6 +1390,7 @@ mod tests {
     #[test]
     fn line_blocks_require_bounded_agreement_and_one_support() {
         let tolerance = Precision::default().default_tolerance;
+        let source_scale = 4.0;
         let line = |origin, direction| Curve::Line { origin, direction };
         let a = line(Point3::new(1.0, 0.0, 0.0), Vec3::x_axis());
         let b = line(
@@ -1363,15 +1399,29 @@ mod tests {
         );
         for (factor, matches) in [(0.5, true), (2.0, false)] {
             assert_eq!(
-                same_line_block(&a, [0.0, 2.0], &b, [2.0, factor * tolerance], tolerance),
+                same_line_block(
+                    &a,
+                    [0.0, 2.0],
+                    &b,
+                    [2.0, factor * tolerance],
+                    source_scale,
+                    tolerance,
+                ),
                 matches,
             );
             let parallel = line(
-                Point3::new(1.0, factor * 2.0 * RELATIVE_ROUNDING, 0.0),
+                Point3::new(1.0, factor * (source_scale + 2.0) * RELATIVE_ROUNDING, 0.0),
                 Vec3::x_axis(),
             );
             assert_eq!(
-                same_line_block(&a, [0.0, 2.0], &parallel, [0.0, 2.0], tolerance),
+                same_line_block(
+                    &a,
+                    [0.0, 2.0],
+                    &parallel,
+                    [0.0, 2.0],
+                    source_scale,
+                    tolerance
+                ),
                 matches,
             );
             let turned = line(
@@ -1379,7 +1429,7 @@ mod tests {
                 UnitVec3::new_normalize(Vec3::new(1.0, factor * RELATIVE_ROUNDING, 0.0)),
             );
             assert_eq!(
-                same_line_block(&a, [0.0, 2.0], &turned, [0.0, 2.0], tolerance),
+                same_line_block(&a, [0.0, 2.0], &turned, [0.0, 2.0], source_scale, tolerance),
                 matches,
             );
         }
@@ -1391,6 +1441,7 @@ mod tests {
             [0.0, 2.0],
             &branch,
             [0.0, 2.0],
+            source_scale,
             tolerance
         ));
     }
