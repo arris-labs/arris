@@ -345,9 +345,17 @@ row's `ARRIS_PROPTEST_SEED`, `ARRIS_PROPTEST_CASES=5000` and the named
 `ARRIS_ORACLE_CACHE=off` for a differential. The run's `junit-*`
 artifacts carry the original test, report and failing input.
 
-During the continuous flow pilot (ADR-0094, ADR-0106), the author
-selecting the next plan reviews new Nightly runs on `main` after this
-run, in order of creation. Extend
+C15 opening review (2026-12-02): the [Dec 1 run](https://github.com/arris-labs/arris/actions/runs/46724009680)
+on `263156f1829bb8138973d1eb23c06f9a3869924d` is still in progress.
+The five differential tests and four fuzz jobs pass, and bench reports
+zero shared cases past 3×. Real-parts repeats the known [CTC-02 drill-count
+disagreement](#ctc-02-ap242-e2-survey-timeout-and-drill-counts) and seven
+existing waits. The body-read fuzz and property jobs are still in flight.
+The last contiguous reviewed run remains Nov 30.
+
+During the continuous flow pilot (ADR-0094, ADR-0117), the author
+selecting the next plan reviews new Nightly runs on `main` after the
+contiguous marker above, in order of creation. Extend
 `gh run list --workflow nightly.yml --branch main` with a limit that
 reaches the marker. Account for failing jobs and signatures reported as
 known in green jobs. Append replay evidence to an existing block for the
@@ -813,9 +821,16 @@ interruption assertions in the tangent-boss corpus tests.
 
 - Reproduce: use the three stems in `--slice` with the pinned oracle
   rows and the BenchCAD replay command. [Pinned replay][benchcad-c14-pinned-replay]
-- State: measured on the baseline. All three are outside the C14
-  acceptance slice and await a candidate replay and, for failures that
-  persist, reductions at the first refusing operation.
+- C15 opening replay (2026-12-02): Arris `263156f1`, locked arris-gym
+  `fe5a8446` and the same three pinned oracle rows. All hashes match.
+  The cable-routing panel builds and agrees. The double-simplex sprocket
+  and dovetail slide still reproduce their distinct `OpInternalError`
+  messages. The replay fidelity table has digest
+  `be0f996be4e324528289c86e22e0ba268849e24cd0e725b89562bb4d9b35220f`.
+- State: measured. The two remaining faults enter C15 with reductions
+  at their first refusing operation. The cable-routing panel becomes
+  a control.
+  [C15 acceptance](ROADMAP.md#c15--benchcads-remaining-pinned-boolean-faults)
 
 ### benchcad-cross-hole-bounds-on-the-pinned-baseline
 
@@ -836,9 +851,14 @@ interruption assertions in the tangent-boss corpus tests.
   exact bounds `[-2, -2, 0]` to `[2, 2, 2]` for a cross-drilled
   cylinder. [Pinned replay][benchcad-c14-pinned-replay] ·
   [Consumer reduction](https://github.com/arris-labs/arris-gym/tree/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/regression/cq-cross-hole-bounds)
-- State: measured on the baseline and outside C14 acceptance. The 198
-  rows await a consumer replay that measures `Model.tight_bounds`
-  and rechecks the verdicts against their geometric references.
+- C15 opening replay (2026-12-02): Arris `263156f1` and locked
+  arris-gym `fe5a8446`. All 198 programs build with hashes matching the
+  baseline and oracle. Read each native body back and compare
+  `Model.tight_bounds` against the pinned oracle. All 126 clevis pins
+  and 72 collars meet the `1e-6` absolute limit, with a maximum delta
+  of `1.24e-7`. The historical verdicts used ordinary bounds.
+- State: measured with tight bounds. The consumer rescore stays
+  outside C15.
 
 [benchcad-c14-pinned-report]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
 [benchcad-c14-pinned-replay]: https://github.com/arris-labs/arris-gym/tree/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad
@@ -1288,7 +1308,10 @@ interruption assertions in the tangent-boss corpus tests.
   gives the same timeout, seven waits, part count and battery verdicts.
   The local C14 checkpoint at `263156f1` completed all 27 surveys
   and reproduced the drill counts. Across 153 battery stages,
-  146 agree and seven both refuse.
+  146 agree and seven both refuse. The Dec 1 artifact at the same
+  commit repeats the drill-count disagreement and those totals
+  across 27 parts.
+  [Dec 1 Nightly](https://github.com/arris-labs/arris/actions/runs/46724009680)
 - Reproduce: `ARRIS_ORACLE_CACHE=off tools/real-parts.sh --jobs 4`.
   Read the `real-parts` artifact's `failures.md` and `histogram.md`, or the
   current files of the same name under `target/real-parts/`.

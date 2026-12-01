@@ -68,11 +68,12 @@ internal errors. All 24 BenchCAD retainer programs agree with Open CASCADE.
 ADR-0094 through ADR-0104 record the pilot and its geometry decisions.
 The three BenchCAD gear loft prefixes meet the 30 s arris-gym body
 worker deadline with Full validation and measurement (ADR-0105).
-**C14 done and released (2026-12-01).** The shared checkpoint retired 15 pinned
+**C14 done and tagged (2026-12-01).** The shared checkpoint retired 15 pinned
 BenchCAD arrangement faults and three tangent-boss regressions and
 preserved all 24 retainer controls and 938 C13 CAD-Recode builds.
-**Next:** decide whether to continue the pilot.
-Opening the next cycle requires a separate decision.
+**C15 open (2026-12-02).** The next shared checkpoint covers two pinned
+BenchCAD faults with 40 BenchCAD controls and the 968-program CAD-Recode replay.
+**Next:** select the first bounded plan from current evidence.
 
 ## Rules that are not derivable from the code
 
@@ -89,16 +90,17 @@ Opening the next cycle requires a separate decision.
   Kickoff decisions are in `SEED.md` §9 and are not re-litigated.
 - Closure before breadth: a cycle keeps its own output operable before the
   kernel takes new input. An unopened cycle carries a name, never a
-  number — `/close-cycle` assigns that — and the cycle after the reader's
+  number. It takes its number when opened. The cycle after the reader's
   is picked from its refusal histogram and the first consumer's
   regressions, not from a list (ADR-0020).
-- During the continuous flow pilot, extended through the C14 checkpoint
-  and its release decision (ADR-0094, ADR-0106), select each plan from
+- During the continuous flow pilot, extended through the C15 checkpoint
+  and its release decision (ADR-0094, ADR-0117), select each plan from
   current evidence under the two-plan cap. Reconcile Nightly in
   `docs/BACKLOG.md` §Findings at selection and record the reason and
   measured consumer deferrals in `docs/ROADMAP.md`. `/close-cycle` checks
-  C14's shared acceptance and reviews the pilot. Opening the next cycle
-  takes a separate decision.
+  C15's shared acceptance and reviews the pilot. Bring the first eligible
+  release batch to the maintainer before the checkpoint. Opening the next
+  cycle takes a separate decision.
 - Update this file's "Current state" when a milestone lands; keep it under
   ~15 lines — the roadmap holds the detail.
 - Backlog line → `/idea` (brainstorm, `docs/ideas/`) → `/plan` (todo,

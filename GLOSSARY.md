@@ -379,12 +379,13 @@ STEP files Arris did not write: the **committed tier** under `real/`, run by
 Python modelling scripts for hobby and CAE parts run through the public
 binding, with the outcome of each stage recorded. Its histogram informs
 work selection beside the real-part corpus's, including each plan selection
-during the continuous flow pilot (ADR-0094, ADR-0106).
+during the continuous flow pilot (ADR-0094, ADR-0117).
 _Avoid_: DIY part corpus
 
 **Retainer controls**:
 The 24 pinned BenchCAD retainer-cap programs that must continue to agree
-with Open CASCADE in the C14 shared checkpoint.
+with Open CASCADE at the C14 shared checkpoint and as part of the C15
+BenchCAD controls (ADR-0117).
 
 **Determinism corpus**:
 The recipes whose body dump digests are held equal on every target: native
@@ -395,7 +396,7 @@ and `wasm32-wasip1` match `digests.json` byte for byte
 Every typed refusal over the real-part corpus, counted by kind. It
 informs cycle selection with consumer regressions (ADR-0020) and is
 considered at each plan selection during the continuous flow pilot
-(ADR-0094, ADR-0106).
+(ADR-0094, ADR-0117).
 _Avoid_: refusal table (the code that counts it is `histogram`)
 
 **Battery**:
@@ -539,14 +540,14 @@ _Avoid_: sprint, milestone (a milestone is a cycle's part, `m1`)
 **Continuous flow**:
 Select each bounded plan from current evidence as a slot opens. A shared
 acceptance target and a release may span different sets of plans
-(ADR-0094).
+(ADR-0094, ADR-0117).
 
 **Shared checkpoint**:
 A cycle close during the continuous flow pilot. It runs the cycle's
 shared acceptance criteria, reconciles Nightly findings and checks the
 living design docs and glossary against the current implementation.
 The maintainer reviews the recorded evidence before deciding whether
-to continue the pilot (ADR-0094, ADR-0106).
+to continue the pilot (ADR-0094, ADR-0117).
 
 **Closure**:
 The rule that what Arris builds, Arris takes as an operand, before the

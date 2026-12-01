@@ -32,8 +32,8 @@ doubts is reverted, not argued.
 
 ## Do
 
-The continuous flow pilot uses C14 as its shared checkpoint
-(ADR-0094, ADR-0106). Use the pilot instructions below for that close.
+The continuous flow pilot uses C15 as its shared checkpoint
+(ADR-0094, ADR-0117). Use the pilot instructions below for that close.
 
 1. **Check it is finished.** Every line of the section done or moved to
    `docs/BACKLOG.md`; `docs/plans/` holds only `TEMPLATE.md`; the full gate
@@ -48,9 +48,9 @@ The continuous flow pilot uses C14 as its shared checkpoint
    read again at the end of the close, and a red one stops it then.
    Stop and report any open acceptance requirement.
    At the shared checkpoint, run all acceptance in its roadmap section.
-   Use the pinned BenchCAD slice and controls for C14, the committed
-   oracle comparisons, the CAD-Recode replay checked against the C13
-   builds by stem, and `tools/real-parts.sh` and `tools/script-corpus.sh`.
+   Use C15's two target BenchCAD programs, one oracle-backed reduction
+   per fault, 40 BenchCAD controls and the 968-program CAD-Recode replay.
+   Apply the roadmap's Full, oracle and continuity criteria.
    Record the candidate and corpus identities with the results.
 2. **Reconcile the findings** (`docs/BACKLOG.md` §Findings). At the shared
    checkpoint, start after the last contiguous reviewed run and advance
@@ -83,7 +83,9 @@ The continuous flow pilot uses C14 as its shared checkpoint
    At the shared checkpoint, use `**Status: done <date>.**` and record
    corpus results, which evidence changed plan selection, recurring
    deferrals, Nightly coverage and verification-to-publication intervals
-   where applicable. Date any publication evidence added after the close.
+   where applicable. Record the first eligible batch's eligibility time,
+   decision and reason, or that no batch reached eligibility before the
+   checkpoint. Date any publication evidence added after the close.
    Keep the maintainer's decision on whether to continue the pilot open
    until made.
 6. **Open the next section and number it** (ADR-0020). At the shared

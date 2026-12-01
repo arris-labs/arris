@@ -66,7 +66,7 @@ review or waiting on verification.
 4. **Drift check** every design doc the plan touched against the code and
    list the fixes in the reply. During the pilot, `/close-cycle` does the
    whole-project design and glossary review at the shared checkpoint
-   (ADR-0094, ADR-0106).
+   (ADR-0094, ADR-0117).
 5. `docs/ROADMAP.md`: update the status line. If the plan completes a
    milestone, report it and follow the tag rules in `.agents/rules/git.md`.
 6. `AGENTS.md` "Current state": one milestone-level sentence, under ~15
@@ -77,6 +77,9 @@ review or waiting on verification.
    notice (`.agents/rules/git.md` §The changelog). Every public type or
    signature the commit bodies name goes under `### Breaking` with its fix;
    merge with bullets commits already added. Never the plan's history.
+   During the pilot, when this retirement gives the first completed batch
+   with release bullets while checkpoint work remains, record the batch
+   and its release opportunity in the open cycle's roadmap (ADR-0117).
 8. Deferred work: one line each in `docs/BACKLOG.md`.
 9. Once acceptance is green and HEAD is verified, `git rm docs/plans/<slug>.md`; commit all as `docs: retire plan <slug>`,
    the body listing the docs updated. `git grep -n <slug> -- ':!docs/plans'`
@@ -108,12 +111,13 @@ review or waiting on verification.
    Report how much it freed.
 11. End with **one recommended next step** from the roadmap's open lines,
     the other plan and the backlog: the skill and its argument, and one
-    sentence on why it beats the alternatives. During the pilot, retirement
-    opens a slot. Use current evidence for the recommendation and leave
-    nightly reconciliation and selection to the next `/plan`. When the
-    open cycle can run its shared acceptance, recommend `/close-cycle`
-    with that cycle
-    (ADR-0094, ADR-0106). Suggest `/retro <slug>`
+    sentence on why it beats the alternatives. If the retirement records
+    the first release opportunity while checkpoint work remains, surface
+    `/release` for the existing gate and eligibility checks. Otherwise
+    use current evidence for the recommendation and leave Nightly
+    reconciliation and selection to the next `/plan`. When the open
+    cycle can run its shared acceptance, recommend `/close-cycle` with
+    that cycle (ADR-0094, ADR-0117). Suggest `/retro <slug>`
     first if the plan's sessions had friction worth mining (long stalls,
     repeated corrections, the human asking where things stand).
 

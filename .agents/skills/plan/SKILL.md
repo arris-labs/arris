@@ -17,7 +17,7 @@ and the human can read in two minutes: under ~150 lines and ~10 steps.
    the next plan. A confirmed panic or successful
    operation yielding a checker-refused body can justify interrupting
    active work in an existing slot. To add a separate plan, retire one
-   first (ADR-0094, ADR-0106). Outside the pilot, when both slots are full, report
+   first (ADR-0094, ADR-0117). Outside the pilot, when both slots are full, report
    which plans occupy them and ask which to retire first.
 2. **Gather.** Read `docs/ROADMAP.md` for the milestone's in/out/accept
    lists, the design docs the work touches, the relevant ADRs,

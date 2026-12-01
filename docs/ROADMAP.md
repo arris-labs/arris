@@ -27,10 +27,11 @@ refusals: the programs it runs that Open CASCADE builds, re-scoped
 done 2026-11-22, ADR-0085 to ADR-0093), then **C13** (the harness's sketch
 contacts: the CAD-Recode sketch programs, done 2026-11-28, ADR-0094 to
 ADR-0104), then **C14** (BenchCAD's boolean arrangements, done
-2026-12-01, ADR-0106 to ADR-0116).
+2026-12-01, ADR-0106 to ADR-0116), then **C15** (BenchCAD's remaining
+pinned boolean faults, open 2026-12-02, ADR-0117).
 An unopened cycle carries
 a name, not a number: it takes its number when its approved section
-opens (ADR-0020, ADR-0106).
+opens (ADR-0020, ADR-0117).
 
 ---
 
@@ -1199,9 +1200,16 @@ contact investigations and the plugin CAD's remaining API requests.
   The first C14-selected fix, `91fead58`, passed local verification
   on 2026-11-29 at 12:50 UTC. Gear-loft work landed beside the cycle.
   Its quadrature fix `122c46a9` passed verification on 2026-11-28 at
-  23:54 UTC. Publication and the verification-to-publication interval
-  for the batch remain pending. The maintainer will decide whether
-  to continue the pilot.
+  23:54 UTC. Use that earlier verification for the batch containing
+  both fixes under ADR-0106. The maintainer approved continuing the
+  pilot and separately opened C15 (ADR-0117).
+
+**Publication follow-up (2026-12-02).** The `v0.12.2` tag-triggered run
+started 2026-12-01 at 20:10:53 UTC, after the checkpoint. The crates.io
+job is waiting for approval. The PyPI publication job was skipped
+after cancellation of the macOS determinism job and x86_64 wheel job.
+Neither registry has a successful publication completion to measure yet.
+[Publication run](https://github.com/arris-labs/arris/actions/runs/46734764434)
 
 | Checkpoint identity | Digest |
 | --- | --- |
@@ -1217,6 +1225,69 @@ contact investigations and the plugin CAD's remaining API requests.
 | NIST part manifest | `89936a2541b34ba93a4f4b653540666a7865b39e6022280f14544fae7076c83b` |
 
 [benchcad-arrangement-baseline]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
+
+---
+
+## C15 — BenchCAD's remaining pinned boolean faults
+
+*Goal: the two remaining pinned BenchCAD boolean faults build, pass Full
+after native read-back and agree with Open CASCADE.* The C14 wheel at
+`263156f1829bb8138973d1eb23c06f9a3869924d` and locked runner at arris-gym
+`fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` replayed the three internal
+errors deferred by C14 against the committed BenchCAD oracle rows. The
+cable-routing panel agrees. The double-simplex sprocket still reports
+a missing single-point shared-face contact, and the dovetail slide a
+curve entered twice on a face. Both are `OpInternalError`. These failures
+of existing operations are the closest continuation of C14's closure work
+under ADR-0020.
+[Pinned programs and replay](BACKLOG.md#benchcad-internal-faults-outside-the-c14-slice)
+
+**Status: open 2026-12-02.** The maintainer separately approved the
+pilot extension and this shared checkpoint.
+[ADR-0117](adr/0117-extend-continuous-flow-through-c15.md)
+
+**In:** `double_simplex_sprocket_006913_s20260505` and
+`dovetail_slide_019418_s20260505`, with one oracle-backed reduction per
+fault. At each plan selection, record the evidence that determined
+the choice, what it aims to prove and measured consumer deferrals.
+
+**Out:** positive uniform solid scale (14 frozen Vision2Code records
+need it, with Gym-side placement calls still to be admitted), the
+consumer rescore of the 198 historical cross-hole bounds verdicts,
+two gear-loft volume deltas of −10.21% and −8.85%, and the remaining
+CAD-Recode contact investigations. All 198 cross-hole replays pass
+using `Model.tight_bounds` at the pinned absolute limit of `1e-6`.
+[Gym Vision2Code replay context](https://github.com/arris-labs/arris-gym/blob/9f5274c216560e87b73c753d73e35c84f4c00874/docs/reports/benchcad-vision2code-workplane-clean.md#vision2code) ·
+[Cross-hole replay](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline) ·
+[Gear loft measurements](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
+[CAD-Recode contacts](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
+
+**Accept:**
+
+- **BenchCAD.** Replay both targets, one oracle-backed reduction per
+  target and 40 controls: all 39 C14 programs plus
+  `cable_routing_panel_010569_s20260505`. Match the pinned program
+  hashes. Each result passes Full with zero unchecked rows after
+  native read-back and agrees with the pinned oracle, or with the
+  independent references and limits already accepted for C14 controls.
+- **CAD-Recode.** Replay all 968 pinned programs with the C14 replay's
+  runner and committed oracle rows. Preserve the 938 C13 builds by
+  stem and hash, with zero checker failures or internal errors.
+- **Checkpoint.** Verify the candidate under `/close-cycle`, record
+  corpus identities and results, reconcile Nightly from the contiguous
+  marker and review the design docs and glossary. Record changed
+  selections, recurring deferrals and the first eligible batch's
+  decision and timings, or that no batch reached eligibility before
+  the checkpoint. The maintainer reviews the pilot and separately
+  decides whether to open another cycle.
+
+**Release opportunity.** Track the first completed batch with release
+bullets from its retirement while checkpoint work remains. Record its
+eligibility time and candidate, the maintainer's decision and reason,
+and, if published, the tag time and each successful registry job's
+completion and elapsed time from the earliest local verification of
+an included pilot fix. Preparation follows the existing release gates.
+[ADR-0117](adr/0117-extend-continuous-flow-through-c15.md#decision)
 
 ---
 
@@ -1358,9 +1429,9 @@ These candidates are unordered. ADR-0020's ranking uses the refusal
 histogram over the real-part corpus and current evidence from consumers.
 It prioritises a consumer's blocking regressions while it waits on a
 swap, and applies the amendments for missing API and measured refusals.
-Each cycle takes its number when approved and opened. At the C14
+Each cycle takes its number when approved and opened. At the shared
 checkpoint, the maintainer considers pilot continuation and opening
-another cycle as separate decisions (ADR-0020, ADR-0106).
+another cycle as separate decisions (ADR-0020, ADR-0117).
 
 - **The plugin CAD's remaining asks**: draft, faces tapered about a
   neutral plane or a parting line (a plane turned about a line on planes,

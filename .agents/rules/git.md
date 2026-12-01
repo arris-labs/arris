@@ -132,9 +132,9 @@ Name any public type or signature it changes.
   the guard: a bump that misses one fails `cargo check`, and `release.yml`
   refuses a pre-release. PyPI reads it as PEP 440 (`0.5.0.dev0`).
 - Pre-1.0, `0.y.z` is `y` breaking. Determine the default bump from the
-  last release. During the continuous flow pilot, through the C14
+  last release. During the continuous flow pilot, through the C15
   checkpoint and its release decision, the `## Unreleased` section of
-  `CHANGELOG.md` decides the bump (ADR-0094, ADR-0106):
+  `CHANGELOG.md` decides the bump (ADR-0094, ADR-0117):
 
   | `Unreleased` | Decision |
   |---|---|

@@ -17,7 +17,12 @@ prepares the commit the tag points at. The scheme is
 ## Do
 
 Read `## Unreleased` first. If it has no bullets, stop before
-preparing a candidate.
+preparing a candidate. During the pilot, a completed batch can enter
+preparation while checkpoint work remains. Record when the first such
+batch passes steps 1–5 in the open cycle's roadmap section. Include the
+candidate commit when handing over the tag. Put the eligible batch
+before the maintainer for a publication decision and record the answer
+and reason (ADR-0117). A decision to wait leaves the batch untagged.
 
 1. **Check the tree.** On `main`, clean, the full gate green on this code
    (`.agents/rules/git.md`): `tools/gate-reuse.sh` first. A sha it prints is
@@ -28,9 +33,9 @@ preparing a candidate.
    maintainer knows what is half-landed.
 2. **Pick the version from `## Unreleased`.** Apply `.agents/rules/git.md`
    §The version to the last release. During the continuous flow pilot,
-   through the C14 checkpoint and its release decision, a `### Breaking`
+   through the C15 checkpoint and its release decision, a `### Breaking`
    bullet gives a minor bump and other consumer-visible bullets give a
-   patch (ADR-0094, ADR-0106). Cross-check:
+   patch (ADR-0094, ADR-0117). Cross-check:
    - the commit bodies in `git log $(git describe --tags --match 'v*'
      --abbrev=0)..HEAD` — every public type or signature change they name
      has its `Breaking` bullet;
@@ -81,7 +86,11 @@ preparing a candidate.
    and the `-dev` commit rest on the nearest green commit of `main`.
    Their runs are minutes, and the `reused` job's summary names the base.
    If `reuse` prints `false`, say which paths left the allow-list and
-   expect the full run.
+   expect the full run. During the pilot, add the tag time and each
+   registry's publication status to the cycle's roadmap. For each
+   successful job, record its completion time and the interval from the
+   earliest local verification of any included pilot fix (ADR-0106,
+   ADR-0117). Date any follow-up added after the checkpoint.
 
 ## Public docs review
 
