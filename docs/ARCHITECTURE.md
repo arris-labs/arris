@@ -59,13 +59,12 @@ forwarded to `arris-topo/serde` and nothing of its own, the one path `io`
 has there without depending on `topo`'s own default features), `parallel`
 (`rayon` inside `ops` and `mesh`; never enabled on
 `wasm32`), `paranoid` (`ops`: run the checker after every operation in
-release builds too, §The checker), `rerun` (`debug` only). Every internal
-workspace dependency is declared `default-features = false` at
-`[workspace.dependencies]`, so `default = [...]` on a member (`topo`,
-`io`, `arris`) is what a plain path or version dependency on it actually
-gets; a consumer that wants the layer-legal path without a crate's own
-defaults depends on it directly with `default-features = false` and
-forwards the feature itself, as `arris`'s own `serde` feature and
+release builds too, §The checker), `rerun` (`debug` only). The seven
+kernel dependencies from `arris-math` through `arris-io` are declared
+with `default-features = false` in `[workspace.dependencies]`. A plain
+path or version dependency on `topo`, `io` or `arris` enables that
+crate's defaults. A consumer can opt out with `default-features = false`
+and forward features explicitly, as `arris`'s own `serde` feature and
 `cargo check -p arris --no-default-features` do (`arris-ops`, `-mesh`
 and `-io` reach no serde type at all with it off — `cargo tree -p arris
 --no-default-features -e normal` has neither `serde` nor `serde_json`;
@@ -150,10 +149,11 @@ Boolean operations use it to free scratch topology. **Slots are never
 renumbered** (ADR-0010): every entity
 reachable from `keep` keeps its id, so a consumer's stored ids — a
 selection, an undo entry, a name derived from provenance — survive a
-compaction untouched, and a handle to a freed entity stays `NotFound` for
-ever rather than resolving to whatever refilled its slot. Importing into
-a fresh model creates a dense copy and returns its `IdMap`. The native
-format preserves freed slots and their generations.
+compaction untouched. The generation is a wrapping `u32`, so a freed
+handle fails to resolve while the slot is empty or its generation
+differs. Importing into a fresh model creates a dense copy and returns
+its `IdMap`. The native format preserves freed slots and their
+generations.
 
 ## Operations
 
@@ -200,13 +200,12 @@ pub fn cut(m: &mut Model, target: Body, tool: Body, control: &Control) -> Result
 filled itself — through the Euler operators or `Builder::assemble` —
 into a `Solid`, and records every entity `Generated` from
 `Role::Consumer` of the key `BuildKeys` gives its slot (data-model
-§Provenance, ADR-0028). It is the one operation whose output is the
-consumer's input rather than the kernel's work, so it checks the body at
-`Level::Full` in every build profile — not only in debug builds, as the
-other operations check theirs — and refuses a body that fails. The
-other operations that create from nothing take no key: their roles
-already name each part, and `Provenance::rerooted` puts the consumer's
-key in their place.
+§Provenance, ADR-0028). It checks the consumer's topology at
+`Level::Full` in every build profile and refuses a body that fails.
+`offset_faces` and `shell` also check their results at `Full` in every
+build (§The checker). The other operations that create from nothing
+take no key. Their roles already name each part, and
+`Provenance::rerooted` puts the consumer's key in their place.
 
 `ops::transform(m, body, motion: &Isometry, control)` moves a body rigidly. Every
 curve and surface is appended transformed and every pcurve id is reused as
@@ -411,11 +410,23 @@ a value, computed without building anything. It is the two-operand case
 of `interferences_many(&Model, &[Body], &Control)`. The decomposition is
 indexed by operand (`Interferences::operands`, `FacePair::operands`,
 `EdgeImage::operand` and `on`), one build over every pair of operands
-(ADR-0050). **No guard stands before
-the intersector**: every face pair, and every edge against a face, whose
-boxes overlap is asked about, whatever analytic surface either lies on,
-and `OpError::Unsupported` names a pair only where the intersector
-itself has no arm — a NURBS face flush with another face over an area. Two NURBS faces are paved over their marched section (ADR-0068): its ends against each face's edges by the curve × surface arm, its crossings of either face's seam paved, its pcurves the walk's own; S5 and B1 decide the pair over the same section (`boolean/` sweep × sweep, loft × loft and sweep × walked-blend fixtures against Open CASCADE). A NURBS face against an analytic one is paved like any other: the section is traced in the NURBS face's own (u, v) and its pcurve there is `pcurve_on`'s projection. A cone, an elliptic cylinder, a
+(ADR-0050). The pave model selects face pairs and edge–face candidates
+by their overlapping boxes. Its intersector maps unsupported geometry
+to `OpError::Unsupported` with the entities, for example when a NURBS
+face is flush with another over an area. Splitting and selection can
+also return `Unsupported` for unresolved contacts and trim
+arrangements (§Errors).
+Two NURBS faces are paved over their marched section (ADR-0068). The
+curve–surface hits guide paves at the face edges, including crossings
+of either seam. The pave model places pcurves from `pcurve_on` on
+each face and adjusts their ends where they meet the trim. For pairs
+with a NURBS surface, S5 and B1 sample traced branches directly and
+also test exact isolines and singular points.
+The `boolean/` corpus covers sweep × sweep, loft × loft and sweep ×
+walked-blend fixtures against Open CASCADE.
+A NURBS face against an analytic one is paved like any other. The
+section is traced in the NURBS face's own (u, v) and its pcurve there
+is `pcurve_on`'s projection. A cone, an elliptic cylinder, a
 sphere and a torus face are paved like any other, each with its corpus
 (`boolean/frustum-*`, `boolean/chamfered-boss-slot-cut`,
 `boolean/elliptic-*`, `boolean/ball-*`, `boolean/ring-*`,
@@ -546,15 +557,18 @@ whose curve never leaves the band is ordinarily dropped. An exact
 circular section from a side crossing to a cylinder seam at a tangent
 planar corner uses winding in the straight trim to establish its side
 (ADR-0116). The wall pcurve is placed at the crossing in the written
-chart. The residual measured over the restored block contributes to
-the tolerance of the section and its endpoints. A closed curve with no
-pave gets one at the start of its domain when it is interior to both
-faces. A periodic curve's last block wraps to its first pave one period
-on. For a traced loop that period is its own length. Each section edge
-carries a pcurve on each face, translated by whole periods into the
-copy of the domain the face's loops use and ending on its vertex's own
-(u, v) on the face — where an edge of the face is paved at the vertex
-or ends on an operand vertex it holds, that edge's pcurve there, else
+chart. The section tolerance covers both incident face tolerances and
+the residual sampled on each pcurve over the restored block. It sets
+a floor for both endpoint tolerances. If either pcurve would require
+more than `Precision::max_tolerance`, `Tolerance` names its face.
+A closed curve with no pave gets one at the start of its domain when
+it is interior to both faces. A periodic curve's last block wraps to
+its first pave one period on. For a traced loop that period is its own
+length. Each section edge carries a pcurve on each face, translated
+by whole periods into the domain the face's loops use and ending on
+its vertex's own (u, v) on the face — where an edge of the face is
+paved at the vertex or ends on an operand vertex it holds, that
+edge's pcurve there, else
 the vertex point's — wherever it lies further from it than half the
 band L2 holds a junction to, the end control points of a clamped
 spline moved: a vertex whose members lie further apart than a face's
@@ -857,7 +871,8 @@ whose shared trim meets the seam's bounds must be planar or circular
 cylindrical. The same gap distinguishes the seam's hits on those faces
 before the face arrangement is walked (ADR-0112). After assembly, a
 retained strip between the seam and an axial section must clear L4 in
-the stored loop order. `SplitFault::NoInterior` identifies the operand
+the stored loop order. A failure returns
+`Internal(Fault::Split(SplitFault::NoInterior))` with the operand
 cylinder face and rolls back the operation.
 A fuse that would retain a narrow circular cap wedge can represent it
 with the adjoining straight end trim when the exact retreat bounds
@@ -1778,9 +1793,10 @@ that constructs it and sees it reported, and a level:
   after every operation. Booleans separately sweep each result shell for
   new pairs of coincident vertices (V4, ADR-0090).
 - `Level::Full` — adds the global checks: an edge does not cross itself,
-  the loops of a face do not cross, faces of a shell intersect only at
-  shared edges, shells nest or only touch (ADR-0088), a solid encloses positive volume. Not
-  linear. Runs on demand, in the fixture corpus and in `/close-cycle`.
+  the loops of a face do not cross, meetings of faces in a shell stay
+  on shared topology, shells nest or touch (ADR-0088), and a solid
+  encloses positive volume. Runs on demand, in the fixture corpus
+  and in `/close-cycle`.
 
 L5 sweeps the face's loop polygons and resolves candidates between
 internally tangent circular trims on a plane against the two supporting
@@ -1789,17 +1805,17 @@ by arithmetic rounding. The vertex's tolerance bounds the junction's
 location and the contact region's depth behind the inner circle's
 tangent line (ADR-0096).
 
-S5 first tests each pair's face boxes. For two unit-weight NURBS
-faces of degree one or two in each direction over a single unit span,
-it also tests a per-face hierarchy of dyadic cells that reach the
-trim's (u, v) rectangle. Outward-rounded de Casteljau splits enclose
-the surface, and arithmetic allowances cover the rounded evaluator
-and projection distance. Cells must be separated by more than twice
-the larger face tolerance plus those allowances to rule the pair out.
-Overlapping leaf boxes, ineligible surfaces and missing bounds go
-through the ordinary trace and its subdivision fallback. B1 and the
-boolean's inherited contact search use their usual pair predicates
-(ADR-0105).
+S5 also tests a pair's hierarchical bounds when both faces have
+bounded boxes and both surfaces are nonperiodic, unit-weight NURBS
+of degree one or two in each direction with a single clamped unit
+span. The hierarchy keeps the dyadic cells that reach each trim's
+(u, v) rectangle. Outward-rounded de Casteljau splits enclose the
+surface. Arithmetic allowances cover the rounded evaluator and
+projection distance. The test rules out the pair if its cell boxes
+stay disjoint after expansion by these allowances and twice the
+larger face tolerance. The ordinary face-pair test handles any
+remaining pair. B1 and the boolean's inherited contact search
+continue to use their usual pair predicates (ADR-0105).
 
 `arris_check::domain::FaceDomain::of(&model, face_id, tolerance) ->
 Result<FaceDomain, NotFound>` is the one answer to "where is this (u, v)
@@ -1817,15 +1833,16 @@ zero padding to decide a boundary point that no vertex or edge claims.
 `FaceDomain::boundary_entity` checks the entity tolerances, trying periods
 on a closed edge. The free `domain::boundary_entity(model,
 edges, point)` does the same over a whole body's edges, which the
-classifier below asks of one. It is the only definition of a face's
-(u, v) domain: the checker, the classifier, the boolean's `FaceInfo` and
-mesh all ask it, none keeps polygons or a padded box of its own (ADR-0004). The checker's `Full` rows and the
-classifier build it at the model's parametric tolerance; a boolean builds
-it at the pair's own face tolerance — S5's `regions_overlap` and
-`curve_is_interior_to_both`, and the classifier's boundary and ray tests,
-take the larger of the two faces' own tolerances at a pair, not the
-model's, so a face modelled looser than the default is judged by its own
-tolerance there too. It lives in `check` because the classifier and B1
+classifier below asks of one. The checker, the classifier and the boolean's
+`FaceInfo` use this domain for operand faces (ADR-0004). The checker's
+`Full` rows and the classifier build it at the model's parametric
+tolerance. A boolean builds it at each face's tolerance. Tessellation
+reads the domain box at the requested chord and builds its triangulation
+polygons from the shared edge parameters. S5's `regions_overlap`
+and `curve_is_interior_to_both` use the larger tolerance of the two
+faces. The classifier tests each face with its own tolerance and
+uses the corresponding entity tolerances for edges and vertices.
+It lives in `check` because the classifier and B1
 are already there, and `ops` and `mesh` already depend on `check`.
 
 `arris_check::classify::Classifier` is B1's ray cast made public and
@@ -1841,10 +1858,10 @@ eight fixed directions are tried in order, a direction abandoned on a
 boundary, tangent or coincident hit, with all eight abandoned reported as
 `ClassifyError::Undecided` naming the body and the point. A ray meets
 every analytic surface by closed form (ADR-0008) and a NURBS one through
-its Bézier patches (data-model §Curves), so `ClassifyError::Geometry` is
-only a stop or a degenerate operand; a hit at a cone's apex or a sphere's pole lands
-on that face's degenerate edge, a boundary like any other, and abandons
-its direction. The ray is tried only against the faces whose boxes it
+its Bézier patches (data-model §Curves). A failed intersection returns
+`ClassifyError::Geometry`. A hit at a cone's apex or a sphere's pole
+lands on that face's degenerate edge and abandons its direction.
+The ray is tried only against the faces whose boxes it
 enters, through `arris_check::tree::FaceTree` (ADR-0053), so a face the ray
 cannot reach neither costs a surface intersection nor abandons a direction
 by lying in a plane it is far from. B1 is the same
@@ -1880,14 +1897,13 @@ else, so it is `Ok` exactly where B1 passes and decides, and otherwise
 names B1's first fault or its undecided rows; a body of one shell is one
 lump and casts no ray. Lumps are derived, never stored on the body.
 
-A `Full` row the kernel has no closed form for — a face pair whose
-surfaces the intersector cannot intersect, a shell no containment ray
-could be classified against — is never guessed at and never quietly
-passed: it is listed by `Report::unchecked()`, printed with a `?` after
-its row number, and left out of `is_ok()`. An operation that cannot afford
-an undecided row asks for the list. A plane against a spindle torus is one
-such pair today: the two-edge cusp fillet over a spindle builds at the
-right volume and `Full` lists the pair.
+A `Full` row the kernel cannot decide — for example, a shell for which
+every containment ray was abandoned — is listed by `Report::unchecked()`
+and printed with a `?` after its row number. `is_ok()` checks the reported
+violations. A caller that requires a decision for every row also checks
+`unchecked()`. For a spindle face and a plane along its axis, S5 and B1
+can sample the two meridian arcs on the regular band even though the
+public surface intersector refuses this pair (ADR-0092).
 
 **In debug builds every operation runs `Level::Fast` on its output before
 returning `Ok`, and panics with the report if it fails.** A checker failure
@@ -1918,11 +1934,12 @@ body already in the model.
 
 ## Geometry dispatch
 
-`Surface` and `Curve` are open enums, not trait objects (`SEED.md` §9).
-Every intersection, projection and classification is an exhaustive `match`
-over the pair of variants, so adding a variant makes every dispatch fail to
-compile until it is handled. A pair without a closed form is traced
-exactly and fitted (below), and a pair nothing decides — a NURBS surface flush with another over an area — is a `GeomError::Unsupported` arm
+`Surface` and `Curve` are exhaustive enums (`SEED.md` §9).
+Geometry dispatch matches the participating variants. Adding a variant
+requires an explicit case in the affected dispatches. A pair without a
+closed form is traced exactly and fitted (below), and a pair nothing
+decides — a NURBS surface flush with another over an area — is a
+`GeomError::Unsupported` arm
 naming both kinds (`OpError::Unsupported` once an operation wraps it with
 the entities) — never a wildcard falling back to a generic marcher where
 a closed form exists. The results are
@@ -1949,7 +1966,8 @@ one arm over the meridian sections in the plane through the axis rather
 than a table of pairwise closed forms (ADR-0008): circles about the axis,
 points on it, `Coincident` or `Empty` — and where a plane holds a cone's
 or a torus's axis, its meridian: two rulings through the apex, or two
-tube circles, a partial revolve's flat ends. In general position a
+tube circles. The checker handles a spindle's axial meridian
+(§The checker). In general position a
 plane meets a cone in an exact conic — an ellipse, or a parabola's or a
 hyperbola's branches as rational quadratic NURBS over the region — and
 a cylinder, a cone or a sphere meets a cone or a sphere in a traced and
@@ -2132,14 +2150,10 @@ across faces by none:
   the outward one there — so the whole corpus covers it, at no
   measurable cost to the run.
 
-No adaptive refinement: interior points, where a face needs them, lie on
-a uniform (u, v) grid sized by the chord bound. No `f32` output
-(ADR-0011: positions are `f64`, the corner block is `f64`, and the cast
-is the consumer's, one line over `TriMesh::positions` at its own
-boundary), no smooth shading — a corner's normal is its own face's, and
-averaging across a tangent edge is a consumer's pass over this block —
-and no mesh-based mass properties (`ops::measure` integrates the
-B-Rep).
+Positions and corner data use `f64` (ADR-0011). The consumer casts
+`TriMesh::positions` at its own boundary and can average corner
+normals across tangent edges for smooth shading. `ops::measure`
+integrates mass properties over the B-Rep.
 
 ## Threading and wasm
 
@@ -2152,36 +2166,37 @@ B-Rep).
   Today that is `arris-mesh`'s faces after the sequential edge pass, and
   `arris-ops`'s two read-only passes over a boolean: the intersection of
   every candidate face pair, and the splitting of every face in its own
-  (u, v). Each collects its results in the sequential order before
-  anything mutable sees them, which is what makes a result byte-identical
-  either way — its error included: every item is evaluated and the first
-  error *in order* is returned, since a `Result` collected straight from
-  `rayon` is whichever error a thread met first. Parallelism *across* operations is clone-evaluate-import,
-  above.
+  (u, v). Both builds consume results in item order, so geometry,
+  ids and the choice of ordinary error are identical. The parallel
+  build evaluates every item before settling the outcomes. The
+  sequential build settles each outcome as it goes and stops at
+  the first error. Parallelism *across* operations is
+  clone-evaluate-import, above.
 - A running operation is stopped through the `&Control` it was handed and
   nothing else: no clock, no thread, no callback beyond the poll, so wasm
   has it. The poll is `&(dyn Fn() -> bool + Sync)` — `Sync` because the
   parallel passes poll from several threads — and reads whatever the
   consumer has (an atomic, a `SharedArrayBuffer`, its own clock for a
-  timeout). The budget is deterministic: a parallel pass hands each item a
-  meter split off the budget left when the pass starts, and afterwards
-  sums the items' steps in sequential order and stops at the first item
-  whose running sum crosses the cap. The sequential build runs the same
-  rule, so both stop on the same item at the same count and only a
-  budget's result is exact; where a poll lands under `parallel` is the
-  schedule's, and only its rollback is promised.
+  timeout). A parallel pass gives each
+  item the budget left at the start of the pass and charges the items'
+  steps in sequential order. A sequential pass gives each item the
+  budget left when it starts that item. With a budget alone both
+  builds stop on the same item at the same step count. With a poll,
+  the schedule can affect where cancellation occurs and the reported
+  step count. A stop still rolls back the operation.
 - `wasm32-unknown-unknown` builds every crate with default features; CI
-  checks it. `arris-py` is empty there (pyo3 does not build for it) and
-  its dependency is gated, so the job is unchanged. No kernel crate touches the filesystem, the clock, threads or
-  randomness; `arris-debug` is the only crate that writes files, and the
-  oracle is not a crate at all.
+  checks it. `arris-py` is empty there and gates its pyo3 dependency.
+  The kernel works on caller-supplied values, strings and buffers.
+  Its native `parallel` feature uses worker threads. Development
+  tools in `arris-debug` handle files and invoke the oracle.
 - Every transcendental (`sin`, `atan2`, `exp`, `powf`, …) goes through
   `arris_math::real`, free functions over the pure Rust `libm` crate, pinned
   exactly, and `nalgebra` runs on its `libm-force` feature; `clippy.toml`
   bans the `std` methods in every crate, tests, benches and fuzz targets
   included (ADR-0064). `std`'s own math is the platform's (glibc natively,
-  wasi-libc or Rust's `libm` port on wasm) and differs in the last place,
-  which changes a body's bytes and so its ids. The **determinism corpus**
+  wasi-libc or Rust's `libm` port on wasm) can differ in the last place,
+  which can change serialized geometry or a decision that assigns ids.
+  The **determinism corpus**
   (`crates/arris/tests/determinism.rs`) builds a gear outline of 40 lines
   and 200 arcs extruded and one recipe per operation family, and holds each
   body's SHA-256 over its native-format bytes to `digests.json`; CI's
@@ -2412,9 +2427,13 @@ B-Rep).
   nextest config, regression fixtures and the oracle's files are placed
   too: a workflow or the config runs no nextest, only its tool test; a
   regression fixture runs the lint and the tests that read its slug; an
-  oracle file runs the packages and binaries that call it. The pre-commit
-  hook runs what it says and never waits on an earlier verification: a
-  queued run is covered by the next one over its range (ADR-0085).
+  oracle file runs the packages and binaries that call it. By default
+  the pre-commit hook defers the test half when the parent passed or
+  its verification is in flight. A queued run is covered by the next
+  one over its range. A failed or missing verdict runs the test half
+  inline over the changes since the last verified commit.
+  `ARRIS_VERIFY=inline` waits for an in-flight verdict and runs the test
+  half before committing (ADR-0078, ADR-0085).
   `/retire-plan` runs the full profile at 256 cases and records the
   verdict (`tools/gate-reuse.sh`), which `/close-cycle` and `/release`
   reuse while no code path differs. Full CI runs 1000 cases. A pull

@@ -26,7 +26,8 @@ refusals: the programs it runs that Open CASCADE builds, re-scoped
 2026-11-16 from the plugin CAD's remaining asks by ADR-0020's amendment;
 done 2026-11-22, ADR-0085 to ADR-0093), then **C13** (the harness's sketch
 contacts: the CAD-Recode sketch programs, done 2026-11-28, ADR-0094 to
-ADR-0104), then **C14** (BenchCAD's boolean arrangements, open).
+ADR-0104), then **C14** (BenchCAD's boolean arrangements, done
+2026-12-01, ADR-0106 to ADR-0116).
 An unopened cycle carries
 a name, not a number: it takes its number when its approved section
 opens (ADR-0020, ADR-0106).
@@ -41,11 +42,10 @@ The unit of acceptance. A fixture is a directory
 - `fixture.json` — the **recipe**: operands as primitives, profiles and
   poses, the operations applied to them in order, the classification probe
   points, the comparison tolerances, the `precision` the model is built
-  with — `Precision::DEFAULT` unless the fixture is in another unit — and
-  the closed-form `analytic` values where a formula exists. Both sides evaluate the recipe: the oracle in
-  Open CASCADE, the test in Arris. A recipe, not a STEP file, so the corpus
-  never depends on a reader that does not exist yet and so a change to an
-  operand is a one-line diff.
+  with — `Precision::DEFAULT` unless the fixture sets it — and the
+  closed-form `analytic` values where a formula exists. Arris and Open
+  CASCADE each evaluate the recipe. A recipe can also read a STEP
+  operand to reproduce an operation on an imported body.
 - `expected.json` — the **oracle's answer**, one per recipe variant:
   volume, area, centroid, the inertia tensor about the centroid, counts
   (vertices, edges, faces, loops, shells), the Euler characteristic and
@@ -79,36 +79,33 @@ provenance accounting (data-model §Provenance), and diffs the dump
 (`ARRIS_BLESS=1` writes it). The
 [fixture guide](../tests/fixtures/README.md) describes the permitted
 unchecked pairs on NURBS bodies and the oracle STEP and NURBS read-backs.
-A fixture whose result is no solid does not reach those stages: one the
-oracle recorded none for (`degenerate`) must fail with
-`OpError::Degenerate`, and one whose recipe says `analytic.expect_error`
-must fail with that typed refusal — `tangent-contact`, `non-manifold`,
-`blend-too-large`, `tangent-chain`, `vertex-blend`,
-`elliptic-revolve`, `vanishes` or `vertex-splits`. For an interior revolve
-arc contact, `{"arc-touches-axis": {"loop_index": 0, "segment": 1}}` also
-asserts the indices in the refusal. The oracle's numbers record what Open
-CASCADE builds instead. A recipe can use `analytic.counts_differ: "why"`
+A fixture with `analytic.expect_error` must produce that typed error.
+Otherwise a fixture whose oracle records `degenerate` must produce
+`OpError::Degenerate`. The runner checks the named result step or the
+earlier step specified by `analytic.refuses_at`. An interior revolve arc
+contact also checks the loop and segment indices. The oracle records
+what Open CASCADE builds for the same recipe.
+A recipe can use `analytic.counts_differ: "why"`
 and supply Arris's counts when the two kernels represent the same result
 with different topology. `analytic.measure_differs: "why"` records a
 measurement disagreement and uses closed forms (ADR-0015) or a second
 oracle (ADR-0073) for the Arris comparison. A recipe can use
 `analytic.step_differs: "why"` for a result whose own STEP Open CASCADE
-does not read back as itself, which only the oracle's self-test skips
-(ADR-0023).
+does not read back as itself (ADR-0023). The oracle self-test and the
+Arris corpus skip the Open CASCADE export for this case. Open CASCADE
+still checks Arris's STEP at the fixture's tolerances.
 Tolerances are the fixture's: relative 1e-9 on volume and area for
 analytic results, exact on counts and classifications. The oracle is run,
 never linked (`SEED.md` §7).
 
 A `part` fixture (ADR-0026) holds an external STEP file under `real/`,
-with its licence and SHA-256 in `fixture.json`. It records each solid's
-outcome, `read` or
-the `RefusalKind` it is refused as, and for each solid read the battery's
-operands and the class each stage lands in: tessellate and measure,
-write and read back, a box cut, three drills along the principal axes,
-and a fillet. Each refusal it holds records the cycle it blocks. A read
-solid is held to Open CASCADE's healed reading of the same file and has
-a dump. A part waiting on a kernel bug names its `regression/` fixture
-and is not read until that fixture moves. The format is
+with its licence and SHA-256 in `fixture.json`. It records each solid as
+`read` or with its `RefusalKind`. A read solid is tessellated and
+measured against Open CASCADE's healed reading of the same file and has
+a dump. When it has a battery, the fixture records the operands and
+outcomes of the STEP round trip, box cut, three principal-axis drills
+and fillet. Each recorded refusal names the cycle it blocks. A part
+waiting on a kernel bug names its `regression/` fixture. The format is
 `tests/fixtures/README.md` §Part fixtures.
 
 The committed tier's refusal histogram (`cargo run -p arris-debug
@@ -1109,237 +1106,115 @@ oracle self-test.
 
 ## C14 — BenchCAD's boolean arrangements
 
-*Goal: the 15 pinned BenchCAD programs that reach face arrangement
-internal errors build in Arris, pass Full and agree with their oracle
-measures.* The C13 release build and the post-loft wheel at `fcd91c38`
-reproduced the same six bucket `SplitFault::Hole`, seven shaft collar
-`SplitFault::Turn` and two I-beam `SplitFault::Turn` errors. Open CASCADE
-builds all 15. The corpus evidence puts these failures of existing
-operations ahead of the unused API asks under ADR-0020.
-[Opening decision](adr/0106-extend-continuous-flow-through-c14.md#decision)
+*Goal: the 15 pinned BenchCAD programs with face arrangement errors
+build in Arris, pass Full after native read-back and agree with their
+oracle measures.* The C13 release and the post-loft wheel reproduced
+six bucket hole faults, seven shaft collar turn faults and two I-beam
+turn faults. The slice selects `OpInternalError` messages starting
+`kernel bug: the face arrangement is not a subdivision`. Open CASCADE
+built all 15. ADR-0020 ranked these failures of existing operations
+ahead of the unused API requests.
+[Pinned baseline][benchcad-arrangement-baseline]
 
-**Status: open 2026-11-29.** C14 is the approved shared checkpoint under
-[ADR-0106](adr/0106-extend-continuous-flow-through-c14.md), which extends
-the pilot through C14's release decision. All 15 pinned BenchCAD
-arrangement programs meet their acceptance criteria and all 24 retainer
-controls agree. The three tangent-boss regressions pass their committed
-comparisons and all nine recorded Nightly draws pass their focused
-replays. The shared checkpoint remains.
+**Status: done 2026-12-01.** Retired those 15 arrangement faults and
+the three tangent-boss regressions at the shared checkpoint
+(ADR-0106 through ADR-0116).
 
-**In:** the six bucket, seven shaft collar and two I-beam programs and
-their oracle-backed reductions. The three tangent-boss fixtures are
-a kernel corpus gate, backed by the nine recorded tangent-boss
-Nightly replays.
-[Arrangement finding](BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
+**In:** the six buckets, seven shaft collars and two I-beams, their
+oracle-backed reductions, and three tangent-boss fixtures with the
+recorded Nightly draws.
 
-**Out:** the other three BenchCAD internal errors in the baseline, the
-invalid hex-nut controls, tight box reporting, gear loft interpolation,
-blends, unrelated Nightly traces and the plugin CAD's remaining API asks.
-The four C13 contact investigations stay open.
+**Out:** three other BenchCAD internal errors (cable routing panel,
+sprocket and dovetail slide), invalid hex-nut controls, blends and
+unrelated Nightly traces. Repeated deferrals include 198 historical
+cross-hole bounds verdicts pending a consumer `tight_bounds` replay,
+gear loft interpolation volume deltas of −10.21% and −8.85%, four C13
+contact investigations and the plugin CAD's remaining API requests.
+[Other BenchCAD errors](BACKLOG.md#benchcad-internal-faults-outside-the-c14-slice) ·
+[Cross-hole bounds](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline) ·
+[Gear loft measurements](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
+[C13 contact findings](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
 
-**Accept:** select the `OpInternalError` rows in the [pinned BenchCAD
-report][benchcad-arrangement-baseline] whose message begins `kernel bug:
-the face arrangement is not a subdivision`. Match the 6/7/2 family counts
-and every program SHA-256 to the pinned oracle rows. All 15 build and pass Full
-after native read-back within the pinned replay deadline, with zero
-internal errors, checker failures, timeouts or crashes. Compare volume,
-area, centroid and bounds under the existing fidelity rules and record
-topology. If the oracle disagrees with a closed form, document the
-independent reference.
-For the seven collars, compare mass properties to the source-geometry
-integrals corroborated by adaptive Open CASCADE and tight bounds to the
-exact source extents. Apply the existing fidelity limits and record
-the pinned runner's verdicts.
-For I-beam `010860`, compare volume to the source-geometry integral
-corroborated by adaptive Open CASCADE at the existing `1e-9` relative
-limit. Compare area, centroid and bounds to the pinned oracle and record
-the pinned runner's verdict.
-Bring evidence of any result outside the manifold solid contract back to
-the maintainer for a scope decision. Every new reduction carries its own
-oracle. The three tangent-boss fixtures pass their committed comparisons
-and all 24 retainer caps still agree. Preserve the 938 C13 CAD-Recode
-builds by stem with zero checker failures or internal errors, the
-real-part refusal histogram with no new battery failure, and the 70/71
-script result. At the checkpoint review selection changes, repeated
-deferrals, Nightly coverage and verification-to-publication intervals.
+**Accept:**
 
-### First selection (2026-11-29)
+- **BenchCAD.** At Arris `263156f1829bb8138973d1eb23c06f9a3869924d`,
+  the locked runner `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e`
+  matched all 39 program hashes to the pinned baseline and oracle
+  rows. All built within 240 s and passed Full with zero unchecked rows
+  after native read-back. The six buckets, I-beam `008928` and 24
+  retainer controls agree with the pinned oracle. The seven collars
+  meet the existing limits for mass properties against source-geometry
+  integration corroborated by adaptive Open CASCADE, and for tight
+  bounds against exact source extents. I-beam `010860` agrees with its
+  independent volume to `3.512e-13` relative and with the pinned area,
+  centroid and bounds. These eight rows retain their raw
+  `ok / unclassified` verdicts. Native topology gives three genus-zero
+  lumps for each touching bucket and one genus-one shell per collar or
+  I-beam. Each retainer has one genus-three shell. The I-beam and
+  retainer consumer reductions each matched their own oracle in five
+  fresh sandbox runs.
+  [Bucket evidence](../tests/fixtures/regression/benchcad-buckets.md#final-39-row-replay) ·
+  [Collar evidence](../tests/fixtures/regression/benchcad-shaft-collars.md#final-39-row-replay-and-independent-measurements) ·
+  [I-beam evidence](../tests/fixtures/regression/benchcad-i-beams.md#pinned-39-row-replay)
+- **Tangent bosses.** All three fixtures pass their committed oracle
+  comparisons. All ten recorded Nightly draws, including 11-30
+  chunk 277, pass the focused replay with the original 5000-case
+  settings. The 31 focused corpus tests for C14 pass with the oracle
+  cache disabled.
+  [Fixture evidence](../tests/fixtures/regression/tangent-boss-arrangements.md) ·
+  [Nightly draws](BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
+- **CAD-Recode.** The same wheel replayed the 968 pinned programs on
+  arris-gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`. All 938
+  C13 builds still build by stem and hash. The other 30 return
+  `OpDegenerateError`. All Open CASCADE builds succeed, with zero
+  Arris checker failures, internal errors or timeouts. Both archives
+  match C13 byte for byte.
+- **Real parts and scripts.** The 38-part refusal histogram matches C13
+  with zero parts blocked by kernel rows. The fetched tier recorded
+  146 agreements and seven mutual refusals across 153 battery stages.
+  Its exit 1 is the previously recorded CTC-02 AP242 drill-count
+  disagreement. No new battery failure occurred. All 22 script tests
+  passed. The script histogram retains 70 builds in 71 stages, with
+  the same `SurfaceCollapses` shell refusal.
+  [CTC-02 finding](BACKLOG.md#ctc-02-ap242-e2-survey-timeout-and-drill-counts)
+- **Verification.** The local full gate passed all six stages on
+  the candidate, including 3,300 nextest tests. Main CI passed all 32
+  applicable jobs. The Nightly review is contiguous through
+  11-30 run `46410379211`. The 11-28 through 11-30 selection and
+  checkpoint reviews account for 39 JUnit reports and three real-part
+  reports. Two body-read fuzz jobs reached the four-hour limit.
+  [Main CI 46595571367](https://github.com/arris-labs/arris/actions/runs/46595571367) ·
+  [Findings and exclusions](BACKLOG.md#findings)
+- **Plan selection and publication.** The pinned 7/6/2 refusal counts
+  put collars first, then buckets, then I-beams as replays showed what
+  still failed. Integrating the two frusta and adding the boxes
+  cross-checked the six bucket oracle rows before selection. The
+  maximum volume, area, normalized centroid and bounds deltas were
+  `2.7e-15`, `3.4e-16`, `7.6e-16` and `2.9e-14`, respectively.
+  [Bucket calculation](https://github.com/arris-labs/arris/blob/263156f1829bb8138973d1eb23c06f9a3869924d/docs/ROADMAP.md#bucket-selection-2026-11-29)
+  Nightly draws and the three reductions reproduced during I-beam
+  acceptance made tangent bosses the final plan. The split-side
+  blend and rational-curve bounds findings stayed open. The
+  real-part histogram and script replay provided continuity checks.
+  The first C14-selected fix, `91fead58`, passed local verification
+  on 2026-11-29 at 12:50 UTC. Gear-loft work landed beside the cycle.
+  Its quadrature fix `122c46a9` passed verification on 2026-11-28 at
+  23:54 UTC. Publication and the verification-to-publication interval
+  for the batch remain pending. The maintainer will decide whether
+  to continue the pilot.
 
-The first selection covers the seven shaft collars, the largest family
-of consumer faults in the baseline. A replay on the `fcd91c38` wheel and
-arris-gym `fe5a8446` matched all 39 program hashes against the pinned
-oracle rows, reproduced the 15 arrangement faults and passed all 24
-retainer controls. The wheel's kernel and binding sources match
-`f5f0432a`. Its SHA-256 is
-`6aee7d87596acaab3e93f5009e95668da15853ee3db320b074e31ad879b7648a`
-and the 39-row table digest is
-`0ff71aa89c33684e9e26e987c5a9f9472cd28098f37889a76878152d1eaa278c`.
-On that baseline all seven collar prefixes build through rim filleting
-and fail on the first transverse cut. Four two-rim builds report `Turn`
-on `f21` and three one-rim builds report `Turn` on `f16`.
-[Reduced cuts and baseline replay](../tests/fixtures/regression/benchcad-shaft-collars.md)
-
-C13's checkpoint recorded zero parts blocked by a kernel row among 38
-real parts and 70 of 71 script stages building. The November 28 Nightly
-survey also had zero kernel-row blockers among its 27 parts and repeated
-the CTC-02 drill counts disagreement. On the current kernel, the new
-tangent-boss draw still dangles on the bar end. It informs the tangent-boss
-checkpoint work. The same Nightly's negative-side chamfer still returns
-a body that Full rejects. It is a candidate for the open side slot,
-with its focused replay recorded in Findings.
-[Nightly and replay evidence](BACKLOG.md#findings)
-
-Defer the six buckets and two I-beams to later C14 selections. Other
-consumer deferrals are three BenchCAD internal faults (cable routing
-panel, sprocket and dovetail slide), the historical 198 cross-hole
-bounds verdicts pending a consumer `tight_bounds` replay, and the two
-gear loft interpolation deltas of −10.21% and −8.85%. The four C13
-contact investigations and the plugin CAD API asks remain open.
-[Gear loft measurements](../tests/fixtures/loft/benchcad-gear-loft-validation.md)
-
-### Shaft collar result
-
-The four reduced collar cuts agree with their individual oracles and
-support a follow-on cut after native read-back. The torus and cylinder
-supports order the section at the ruling, including a fitted image
-from a previous cut (ADR-0107, ADR-0108).
-
-All seven full collars pass Full after native read-back, each with one
-genus-1 solid, and meet the existing limits against the independent
-mass properties and exact extents. The pinned 39-row replay records
-seven `ok / unclassified` collars and 24 `ok / agree` retainer caps.
-It reproduces the six bucket hole faults and two I-beam turn faults.
-[Replay and independent measurements](../tests/fixtures/regression/benchcad-shaft-collars.md#final-39-row-replay-and-independent-measurements)
-
-### Bucket selection (2026-11-29)
-
-The six buckets were the largest remaining BenchCAD arrangement family
-after the collar fix. The collar replay reproduced `SplitFault::Hole` on
-faces `f9`, `f17` and `f19`. Each pinned source revolves a hollow frustum with a floor
-and unions two boxes on opposite sides. The outer rim meets each box
-at one point from the decimal source dimensions. The six pinned oracle
-rows each report three solids and 17 faces. The chained reductions
-compare the touching lumps with clearance and overlap variants.
-[Source traces and reduction](../tests/fixtures/regression/benchcad-buckets.md)
-
-As a planning cross-check, take the difference of the two frustum volumes
-and first moments and add both boxes. For a frustum of height `L` with
-bottom radius `a` and radius change `d`, its volume is
-`π L (a² + a d + d²/3)` and its first moment about its bottom is
-`π L² (a²/2 + 2 a d/3 + d²/4)`. Translate the inner moment from the
-floor and each box moment from its centre. Use both lateral areas, the
-bottom and floor disks, the rim annulus and the box areas. The boxes
-give the X extents, the profile the Y extents, and the rim the Z extents.
-The maximum deltas against the six pinned rows are `2.7e-15` for relative
-volume, `3.4e-16` for relative area, `7.6e-16` for normalized centroid,
-and `2.9e-14` for absolute bounds. The planning check matched all 39
-program hashes to their baseline and oracle rows.
-
-The 11-29 survey has zero kernel-row blockers among 26 parts, with CTC-02
-timing out. The C13 checkpoint still provides the 70/71 script baseline.
-The 11-29 chained tangent-boss turn fault still reproduces, as do a
-split-side fillet that leaves S5 undecided and the new rational-curve
-bounds assertion. The two I-beams and the three tangent-boss fixtures
-remain C14 work. The split-side blend remains a candidate for the open
-side slot. The three other BenchCAD internal faults, 198 historical
-cross-hole bounds verdicts, two gear loft fidelity deltas, four C13
-contact investigations and unused plugin CAD asks remain deferred.
-[Nightly and replay evidence](BACKLOG.md#findings)
-
-### Bucket result
-
-All six pinned buckets build through both unions and pass Full with
-zero unchecked rows after native read-back. Each final result is one
-Arris solid with three genus-zero lumps, with one isolated point contact
-between the rim and each box. Each has 17 faces, matching the
-three-solid oracle. The largest relative volume and area deltas are
-`2.22e-15` and `2.66e-16`, the largest centroid delta over the oracle
-diagonal is `6.47e-16`, and the largest absolute bounds delta is `2.26e-7`.
-The pinned 39-row replay keeps the seven collars and 24 retainer results.
-Both I-beams still report an arrangement turn fault on `f36`.
-[Replay and topology](../tests/fixtures/regression/benchcad-buckets.md#final-39-row-replay)
-
-### I-beam selection (2026-11-30)
-
-The two I-beams were the remaining pinned BenchCAD arrangement faults.
-All 39 source hashes rechecked against the pinned fidelity and oracle
-rows. Both I-beams extrude through line 14, chamfer through line 16,
-and fillet through line 18. The line 21 hole call uses three cylindrical
-tools. In the planning prefix replay, each outer point builds as a
-single cut and the centre alone returns `SplitFault::Turn` on `f33`.
-Both complete programs return it on `f36`. The consumer's unchamfered
-single-bore reduction returns it on `f24` in five fresh runs. Its
-unfilleted control builds. The prefix replay used the collar retirement
-wheel from `ae40547e` with the pinned `fe5a8446` runner. The later
-bucket replay independently confirms the two full-program refusals.
-The pinned Open CASCADE finals each have one solid and 27 faces.
-The reductions isolate a fitted section that orders incorrectly beside
-an exact tangent drill ruling at a transverse cylindrical fillet.
-[Measured consumer reduction](https://github.com/arris-labs/arris-gym/tree/fe5a8446823e3e9d144b012dd5b1fc7a4d59708e/tests/fixtures/regression/cq-filleted-beam-through-bore)
-
-The Nightly list still ends at the reviewed 11-29 run `46251923125`.
-Its survey has zero kernel-row blockers across 26 parts, with CTC-02
-timing out. The script baseline is 70 of 71. The three tangent-boss
-fixtures and two focused Nightly draws serve as controls for the
-I-beam fix, with their C14 acceptance still pending. The second plan
-slot remains open. The split-side fillet and rational-curve bounds
-findings, three other BenchCAD internal faults, 198 historical bounds
-verdicts, gear loft deltas of −10.21% and −8.85%, four C13 contact
-investigations and plugin CAD API asks remain deferred.
-[Nightly and replay evidence](BACKLOG.md#findings)
-
-### I-beam result
-
-Both I-beams build through the original three-tool hole call and pass
-Full with zero unchecked rows after native read-back. Each contains
-one manifold lump with one genus-one shell and 27 faces, matching Open
-CASCADE. The five fresh consumer reduction runs agree with its oracle.
-The 39-row replay preserves the six bucket, seven collar and 24
-retainer rows. I-beam `008928` meets all pinned comparisons.
-I-beam `010860` meets the approved independent volume comparison and
-the three other pinned comparisons. The archived verdict is
-`ok / unclassified` because the default oracle's relative volume
-delta is `1.513e-9`. The three tangent-boss fixtures and both Nightly
-chunks reproduce their recorded faults.
-[Replay, topology and volume derivation](../tests/fixtures/regression/benchcad-i-beams.md#pinned-39-row-replay)
-
-### Tangent-boss selection (2026-11-30)
-
-The I-beam acceptance replay on `8562d1db` reproduces the three C14
-fixture failures and both recent Nightly draws. The first two fixtures
-lose incidence at a short rim or cap section. The coplanar cap corner
-and the chained fuse both fail the one-turn check. Comparing the first
-wrong incidence in those two cases determines the first fix. The 39
-pinned program hashes still match their oracle rows in the selection
-table. The 15 arrangement programs and 24 retainer controls serve as
-compatibility checks for changes to the shared pave model.
-[Arrangement finding](BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
-
-The Nightly list still ends with reviewed run `46251923125`. Its survey
-has zero kernel-row blockers among 26 parts and a CTC-02 timeout. The
-broader checkpoint baselines are zero kernel-row blockers among 38 parts
-and 70 of 71 script stages. The tangent-boss fixtures supply the
-kernel gate for this selection. The other three BenchCAD internal errors, 198
-historical cross-hole bounds verdicts pending a `tight_bounds` replay,
-gear loft volume deltas of −10.21% and −8.85%, and the four C13 contact
-investigations remain deferred. The unused plugin CAD asks and unrelated
-Nightly findings remain open. The selection leaves one plan slot available.
-
-### Tangent-boss result
-
-All three reductions build through public `fuse` and pass Full with
-zero unchecked rows after native read-back. Each has one genus-zero
-shell. The coplanar cap corner has 11 faces. The near-edge and past-cap
-results each have nine faces and meet the committed measures and probes.
-Open CASCADE writes a tenth face at their coplanar end imprint. All
-nine saved Nightly draws agree with their closed-form volumes in their
-recorded poses. The two chained draws also build the second fuse after
-native read-back of the first.
-
-The pinned 39-row replay preserves the accepted bucket, collar and
-I-beam results and all 24 retainer agreements. The CAD-Recode,
-real-part and script replays run at the shared checkpoint.
-[Fixture and replay evidence](../tests/fixtures/regression/tangent-boss-arrangements.md)
+| Checkpoint identity | Digest |
+| --- | --- |
+| Candidate wheel | `74a74bda8cccdf007aa23c6029180bd5e950f2528266542db2e0850249c849cf` |
+| Opening BenchCAD wheel (`fcd91c38`) | `6aee7d87596acaab3e93f5009e95668da15853ee3db320b074e31ad879b7648a` |
+| Opening BenchCAD fidelity table | `0ff71aa89c33684e9e26e987c5a9f9472cd28098f37889a76878152d1eaa278c` |
+| BenchCAD selected stems | `be2ef35b6b8217b5965337107c09680a1d52da34527f52c1194897d2ba870adf` |
+| BenchCAD replay fidelity / oracle table | `ac827448750ca1ba4690e4e8eb97e738581a52086ac288e639aa5856c50c7b11` / `5b67a88ac5cf6bc0c64e0694b4a8ace28efafafa6d6c1d80a8d08e0f245f5382` |
+| BenchCAD native topology and measures | `8a8512d81d4c19516bd161192c93c67750c0ea654c166ffa82b2d823a72715bf` |
+| CAD-Recode fidelity archive | `ca52966c3466ca85bbde491f0d74d6041a99e630f8c2dc5d4790b5caf8d9fe63` |
+| CAD-Recode oracle archive | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| Script corpus git tree | `332f2b894a0f70c8403dd497981bf9c45085ec1a` |
+| NIST part manifest | `89936a2541b34ba93a4f4b653540666a7865b39e6022280f14544fae7076c83b` |
 
 [benchcad-arrangement-baseline]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
 

@@ -68,10 +68,11 @@ internal errors. All 24 BenchCAD retainer programs agree with Open CASCADE.
 ADR-0094 through ADR-0104 record the pilot and its geometry decisions.
 The three BenchCAD gear loft prefixes meet the 30 s arris-gym body
 worker deadline with Full validation and measurement (ADR-0105).
-**C14 open (2026-11-29).** All 15 pinned BenchCAD arrangement programs
-meet their acceptance criteria, all 24 retainer controls agree, and the
-three tangent-boss regressions pass.
-**Next:** `/close-cycle C14`.
+**C14 done (2026-12-01).** The shared checkpoint retired 15 pinned
+BenchCAD arrangement faults and three tangent-boss regressions and
+preserved all 24 retainer controls and 938 C13 CAD-Recode builds.
+**Next:** decide on C14's release and whether to continue the pilot.
+Opening the next cycle requires a separate decision.
 
 ## Rules that are not derivable from the code
 

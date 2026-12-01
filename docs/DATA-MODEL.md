@@ -25,12 +25,12 @@ operation contract are in [architecture](ARCHITECTURE.md).
   through). The first two scale a direction by its largest coordinate before normalising it, so
   an axis given at `1e-154` is as unit as one given at `1`, and
   `Frame::new` refuses a hint that is along `z` to rounding, whose
-  residue has no direction. Every
-  analytic surface and curve is placed by a frame, so a transform is a
-  frame change and nothing else: an **`Isometry`** (a rotation then a
-  translation) moves geometry through `Frame::transformed`. A **`Frame2`**
-  is the (u, v)-plane analogue and may be of either handedness, which is
-  how a pcurve records its direction of traversal. A **reflection**
+  residue has no direction. An **`Isometry`** (a rotation then a
+  translation) moves an analytic surface or conic through
+  `Frame::transformed`. It moves a line by transforming its origin
+  and direction, and a NURBS by transforming its control points.
+  A **`Frame2`** is the (u, v)-plane analogue. A conic pcurve uses its
+  handedness to record the direction of traversal. A **reflection**
   (`arris_math::Reflection`) is not an `Isometry` and gives no
   left-handed frame: a mirrored surface is the same kind over a
   right-handed frame with its `u` reflected (`u ↦ 2π − u` for a quadric, the
@@ -42,11 +42,10 @@ operation contract are in [architecture](ARCHITECTURE.md).
   predicates (`arris_math::predicates::{orient2d, incircle}`) return a
   `Sign` and take no tolerance.
 - **Root finding** is `arris_math::roots`: `quadratic`, `cubic` and
-  `quartic` return the real roots ascending with multiplicity, a multiple
-  root reported once and decided to rounding (`POLYNOMIAL_ROUNDING`, a
-  statement about `f64`, never a tolerance); `newton_in_interval` is the
-  Newton that never leaves its bracket, for every iteration in the kernel
-  that has one.
+  `quartic` return the real roots in ascending order, each once with
+  its multiplicity. `POLYNOMIAL_ROUNDING` bounds the evaluation error used
+  to recognize a multiple root at a critical point. `newton_in_interval`
+  bisects when the derivative is zero or a Newton step would leave the bracket.
 - **Orientation** is the two-valued `Orientation::{Forward, Reversed}` and
   composes by XOR: `Forward ∘ o = o`, `Reversed ∘ o = !o`.
 - **Parametrisations match Open CASCADE's `Geom` classes** for the analytic
@@ -124,11 +123,12 @@ frame so that `u` and every seam stay put: a plane's origin moves `d` along
 `Z`; a cylinder's radius is `R + d`; a cone keeps its half-angle and has
 radius `R + d / cos α` at `v = 0` (its `v` moves by `−d tan α`); a sphere's
 radius is `R + d`; a torus keeps `R` and has `r + d`. It is `None` for an
-elliptic cylinder (an ellipse's parallel curve is no ellipse), a NURBS
-surface, a non-finite `d`, and a radius driven to or through zero (a
-cylinder or sphere with `R + d` not positive, a torus with `r + d` not
-positive; a torus offset may reach or pass `R`, a horn or a spindle being a
-surface too, ADR-0080).
+elliptic cylinder, a NURBS surface, a non-finite `d`, or a radius that is
+zero, negative or negligible relative to the larger magnitude of the
+original radius and the offset distance. The radius checked is `R + d`
+for a cylinder or sphere and `r + d` for a torus. A torus offset may
+reach or pass `R` and form a horn or spindle surface (ADR-0080).
+An offset plane requires a representable translated frame.
 
 A NURBS surface's offset has no closed form and is fitted:
 `NurbsSurface::offset_fitted(d, over, tol)` (ADR-0062). The result is a
@@ -174,11 +174,12 @@ wraps, and so does a NURBS direction closed without being periodic, by
 its domain's length); `normal(u, v)` is `None` where the parametrisation is singular —
 the apex, the poles, a zero radius, a NURBS point whose two derivatives
 are parallel or vanish — decided to rounding (`arris_math::is_negligible`),
-never a direction made of noise. `domain()`
-gives the closed fundamental interval of a periodic direction, `[0, 2π]`,
-and `Interval::REAL` where the table says ℝ; `period()` the period per
-direction — for a `Nurbs`, its `closure()`: the knots' period, or the
-domain's length where the direction is closed without it.
+never a direction made of noise. `domain()` gives the intervals in the
+surface table, including `[0, 2π]` for a periodic analytic direction,
+`Interval::REAL` where the table says ℝ, and the active knot intervals for
+a NURBS. `period()` gives the period per direction. For a `Nurbs` it uses
+`closure()`, which gives the knots' period or the domain's length where
+the direction is closed without periodic knots.
 
 `Surface::project(p)` returns the nearest point of the whole parametric
 surface (both nappes of a cone) as `SurfaceProjection { uv, point,
@@ -1313,7 +1314,8 @@ section edge's pcurve on a periodic surface into the copy of the domain
 the face's loops are written in, by whole periods in each periodic direction.
 `integrate::region_integral(pieces, grid, f)` is `∬ f du dv` over
 the region by Green's theorem — `∮ G dv` with `G = ∫_{u₀}^{u} f ds` —
-with Gauss–Legendre quadrature of `GAUSS_ORDER` points per interval, a
+where `u₀` is the least `u` sampled on the boundary. It uses
+Gauss–Legendre quadrature of `GAUSS_ORDER` points per interval, a
 conic piece split at quarter turns and a NURBS at its knots — a
 periodic one's repeated by whole periods, since a block of a closed
 section wraps past the knots' end (`NurbsCurve2::breaks_within`) — signed by
@@ -1335,13 +1337,16 @@ own `u` knots, repeated by its closure — where its derivatives jump at a
 knot of multiplicity its degree, which Open CASCADE's converted
 quadrics have at every arc's end, and which a grid of its smallest span
 anchored at zero put inside an interval, off by `1e-5` of a volume — and
-`Grid::NONE` (one interval, exact for a polynomial `f`) on a plane. On
-a NURBS the grid's `outer` breaks, its knots in `u` and `v`, also split
+`Grid::NONE` on a plane. With that grid one inner interval integrates
+a polynomial in `u` of degree below `2 · GAUSS_ORDER` exactly.
+For NURBS, each direction's grid includes its knots and subdivides spans
+as needed to give at least as many panels as the degree. A horn torus
+also places quarter-turn breaks in `v`. The grid's `outer` breaks split
 boundary panels at crossings and at search samples exactly on a grid
-line. The sample breaks also preserve resolution for nonpolynomial
-densities along trims that follow a grid line. A line or NURBS piece
-with constant `v` gives `dv = 0`. A piece with constant `u = u₀` gives
-`G = 0`. Both contribute zero and bypass the quadrature (ADR-0105).
+line. The sample breaks preserve resolution for nonpolynomial densities
+along trims that follow a grid line. A line or NURBS piece with constant
+`v` gives `dv = 0`. One with constant `u = u₀` gives `G = 0`. Both
+contribute zero and bypass the quadrature (ADR-0105).
 
 `project_to_plane(curve, plane)` is the orthogonal projection onto a plane
 for a consumer's sketch (architecture §How a consumer's kernel facade maps on): a point-set projection
@@ -1496,6 +1501,11 @@ every vertex, on the knot vector shared by that loop in every section.
 `sources` gives, per matched segment, the consumer's segment it came from,
 so a split segment's pieces stay traceable.
 
+A ruled loft keeps a ring at every section and builds a span between
+consecutive rings. A smooth loft of three or more sections interpolates
+each matched segment through the sections in one span. It keeps both
+end rings when open and the first ring when closed.
+
 `Profile::area_and_centroid(tol)` is the region's area and (u, v) centroid
 by `integrate::region_integral` over those oriented edges, so the holes
 subtract themselves.
@@ -1642,9 +1652,10 @@ test scaffolding that stores a dangling reference as given), the builder
 
 - A **vertex** is a point and a tolerance.
 - An **edge** is a bounded piece of a 3D curve between two vertices, oriented
-  by its curve's parameter direction. `range` is a sub-interval of the
-  curve's domain; on a periodic curve it may cross the period (`[3π/2,
-  5π/2]`). A **degenerate edge** has no 3D curve: both vertices are the same
+  by its curve's parameter direction. `range` lies in the curve's domain
+  for a nonperiodic curve. On a periodic curve the range can be in any
+  translate and spans at most one period (for example `[3π/2, 5π/2]`).
+  A **degenerate edge** has no 3D curve and both vertices are the same
   vertex at a surface singularity (a sphere's pole, a cone's apex, a horn
   or spindle torus's pole) and it
   exists only to give the face's loop a pcurve across the singularity; it
@@ -1698,11 +1709,11 @@ test scaffolding that stores a dangling reference as given), the builder
 
 ### Orientation
 
-A handle is an id and an orientation, and every reference from an entity to
-a sub-entity carries one (a body's shell uses, a shell's face uses, a
-coedge's edge use). Orientation composes by XOR along the path from the
-handle down to the entity, and every rule in this document is stated in
-terms of the *effective* orientation at the end of that path:
+A handle is an id and an orientation. A body's shell and free-edge uses,
+a shell's face uses and a coedge's edge use carry orientation. Edge
+endpoints and free vertices carry vertex ids. Orientation composes by
+XOR along the path from the handle down to the entity. The rules use
+the *effective* orientation at the end of that path.
 
 - effective face normal = surface normal, flipped if the composed
   orientation down to the face use is `Reversed`;
@@ -1905,7 +1916,8 @@ yielded carries its *effective* orientation, composed by XOR from the
 body handle down the path it was first reached by (§Orientation); a
 vertex's is the orientation of the edge use that reached it — its
 effective start first, then its end — which means nothing geometrically
-and is there so every handle composes alike. A reference that does not
+and is there so every handle composes alike. A free vertex inherits the
+body handle's orientation. A reference that does not
 resolve is skipped; only the body handle itself is `NotFound`.
 `closure(body)` is the same reach as sorted, duplicate-free id lists per
 kind, geometry included: what the checker, `import`, `retain` and the
@@ -1922,11 +1934,9 @@ statement about *this* entity, not about the model, so two edges of one face
 may carry different tolerances.
 
 - **Ordering.** For every incidence, `vertex.tolerance ≥ edge.tolerance ≥
-  face.tolerance`: an edge's tube contains its vertices' balls in the sense
-  that the edge's ends are within the vertices' tolerances, and a face's slab
-  is at least as tight as any edge in it. This is the Open CASCADE ordering
-  and it is what makes "is this point on this edge" answerable with the
-  edge's tolerance alone.
+  face.tolerance`. The edge's curve endpoints must also lie within the
+  tolerance balls of the vertices they name (V2). A point-on-edge query
+  uses the edge's own tolerance.
 - **Boolean edge images.** Placing a block on another face gives its
   edge a tolerance of at least the receiving face's tolerance. The
   edge also covers its source tolerance and the measured pcurve
@@ -2044,21 +2054,28 @@ may carry different tolerances.
   used to order the section at that node (ADR-0111).
 - **Circular cap block beside a tangent end.** Exact winding between
   the side crossing and the written seam gives the section's side.
-  The restored block and its endpoints carry the measured pcurve
-  residual on its own parameter range.
-  The cap's parametric clearance compares against an area and perimeter
-  bound. When that bound fits below L4, the fuse gives the short
-  straight end trim a cylinder pcurve interpolating between the arc's
-  chart endpoints. The edge and vertex tolerances cover the normal
-  retreat and the interpolation residual along the tangent. The
-  neighboring ruling's planar pcurve continues to the corner over
-  one displacement and its tolerance covers that displacement (ADR-0116).
+  The restored block's tolerance covers both incident face tolerances
+  and the pcurve residuals sampled over its own range. Its endpoints
+  inherit this floor. A floor above the model ceiling returns
+  `OpError::Tolerance` naming the face that exceeds it.
+  When an upper bound on the cap wedge's mean width fits within L4's
+  chart clearance, the fuse gives the short straight end trim a
+  cylinder pcurve interpolating between the arc's chart endpoints. The
+  edge and vertex tolerances cover the normal retreat and the
+  interpolation residual along the tangent. The neighboring ruling's
+  planar pcurve continues to the corner over one displacement and its
+  tolerance covers the local residual (ADR-0116).
 - **Plane crossing beside a cylinder seam.** A straight axial seam with
   two pcurves on the same ruling can lie in a crossing plane's
   tolerance band. When their separation exceeds the coordinate rounding
   bound, the seam and the section have distinct incidences. Nearby hit
   and trim decisions use the certified support geometry and the resulting
-  entities carry their ordinary tolerances (ADR-0112).
+  entities carry their ordinary tolerances. A retained strip between the
+  seam and an axial section must clear L4 in the assembled face's stored
+  loop order. A strip at or below the clearance returns
+  `OpError::Internal(Fault::Split(SplitFault::NoInterior { face }))`,
+  with `face` naming the operand cylinder wall. The boolean rolls back
+  its changes (ADR-0112).
 - **No literals.** A tolerance in an algorithm is the entity's, or a field
   of `Precision`, or a named constant in `arris-math` with a comment. `1e-6`
   in an algorithm is a bug (`.agents/rules/kernel.md`).
@@ -2091,7 +2108,7 @@ reference tree) mapped onto this representation.
 | # | Invariant | Level |
 |---|---|---|
 | V1 | `Precision::min_tolerance ≤ tolerance` (`max_tolerance` bounds what an operation grows, not what a body holds: ADR-0060) | Fast |
-| V2 | For every incident edge, the edge's curve at the end of its range is within the vertex's tolerance of the vertex's point | Fast |
+| V2 | For every incident non-degenerate edge, each endpoint of the curve range that names the vertex is within the vertex's tolerance of its point | Fast |
 | V3 | For every face the vertex lies on (through any coedge), the surface at the pcurve's end is within the vertex's tolerance of the point | Fast |
 | V4 | Distinct vertices of one shell are farther apart than the larger of their tolerances. The two ends of a non-degenerate edge can be closer if they are at different points (E2, ADR-0074 and ADR-0090). A boolean can preserve an unchanged pair from one operand shell. | Boolean result guard and explicit V4 check |
 
@@ -2099,25 +2116,25 @@ reference tree) mapped onto this representation.
 
 | # | Invariant | Level |
 |---|---|---|
-| E1 | A non-degenerate edge has a curve and a non-empty range inside the curve's domain (crossing the period at most once) | Fast |
-| E2 | `start == end` exactly when the curve returns to its start over the range within the edge's tolerance: a closed curve names one vertex, an open one two. An edge whose whole range lies within its tolerance of its start never returns to it: a short edge between two vertices, such as the remnant of a blended edge (ADR-0074), is not closed. The geometric match of each end to its vertex is V2's | Fast |
+| E1 | A non-degenerate edge has a curve and a range of positive length. The range is at most one period long on a periodic curve and is inside the domain on a nonperiodic curve | Fast |
+| E2 | An edge with one vertex has its curve endpoints within the edge's tolerance of each other. An edge with two vertices and curve endpoints within that tolerance is accepted if all seven interior samples stay within tolerance of the curve's start. This admits short remnants left by blends (ADR-0074). V2 checks each curve endpoint against its vertex | Fast |
 | E3 | Every edge in a body is used by at least one coedge, or is a free edge of a wire/general body | Fast |
-| E4 | For every coedge, the surface evaluated along the pcurve is within the edge's tolerance of the 3D curve at the same parameter (and the rounding of their coordinates, since a tolerance raised to a measured gap, or a body moved rigidly, leaves it there), at `Precision::check_samples` parameters including both ends — the pcurve and the curve share the edge's parameter (same-parameter, same-range, always) | Fast |
+| E4 | For every coedge of a non-degenerate edge, the surface evaluated along the pcurve is within the edge's tolerance of the 3D curve at the same parameter (and the rounding of their coordinates, since a tolerance raised to a measured gap, or a body moved rigidly, leaves it there), at `Precision::check_samples` evenly spaced parameters with both ends included when the count is at least two. A count of one samples the midpoint. The pcurve and 3D curve share the edge's parameter and range | Fast |
 | E5 | `edge.tolerance ≥ face.tolerance` for every face it bounds; `≤ vertex.tolerance` of both vertices | Fast |
 | E6 | A degenerate edge has `start == end` and lies on faces whose surface is singular along its pcurve over its range (the image at `check_samples` parameters spans at most the vertex's tolerance) | Fast |
-| E7 | A seam edge (used twice by one loop) has its two coedges in opposite orientation and pcurves that differ by exactly the surface's period in the periodic parameter | Fast |
-| E8 | The edge does not self-intersect within its range. An analytic curve over a range E1 accepted cannot; a NURBS is tested as a polyline of `check_samples` points per knot span, two non-adjacent segments closer than the edge's tolerance being the crossing when more than that tolerance of polyline runs between them and the polyline between them leaves the tolerance ball round the nearer point (around a closed edge, either way) — otherwise they are one stretch of the curve, as a periodic section edge's few units in the last place past its knots' end are, or a read edge bending through its first tolerance's length, whose chord across the bend is shorter than the arc | Full |
+| E7 | A seam edge has two oppositely oriented coedges in one loop. At both ends and the midpoint of the edge range, their pcurves differ by one surface period in a periodic direction and agree in the other, within the speed-scaled `parametric_tolerance` | Fast |
+| E8 | The edge does not self-intersect within its range. An analytic curve over a range E1 accepted cannot; a NURBS is tested as a polyline of `check_samples` points per knot span, with at least two per span, two non-adjacent segments closer than the edge's tolerance being the crossing when more than that tolerance of polyline runs between them and the polyline between them leaves the tolerance ball round the nearer point (around a closed edge, either way) — otherwise they are one stretch of the curve, as a periodic section edge's few units in the last place past its knots' end are, or a read edge bending through its first tolerance's length, whose chord across the bend is shorter than the arc | Full |
 
 **Loop and face**
 
 | # | Invariant | Level |
 |---|---|---|
 | L1 | A loop has at least one coedge and is closed: coedge *i*'s effective end vertex is coedge *i+1*'s effective start vertex, cyclically. Reported once per loop, at the first junction that breaks | Fast |
-| L2 | The pcurves are continuous in (u, v) at every coedge junction within `parametric_tolerance` scaled to the surface's speed, or jump by exactly one period in a periodic parameter — across a seam edge, and where a closed edge's pcurve wraps the parameter once. Every junction that is neither is reported | Fast |
-| L3 | No edge is used twice in one loop except as a seam (E7); no edge is used by two loops of the same face except as a seam | Fast |
-| L4 | Each loop's signed area in (u, v) is non-zero — its mean width, the area over half its perimeter, is above `parametric_tolerance` — and the loops of a face have exactly one outer loop (positive winding) per connected component of the domain, holes with negative winding inside one of them, asked at the hole's first polygon point clear of the outer loop's polygon, since a hole may meet it at a vertex. Two outer loops are one component exactly when one contains the other; disjoint ones are two. Decided on the coarsest polygons of the loops that answer beyond their deviation — the minimum segment counts, then 10⁶ and 10³ times the chord `parametric_tolerance` makes on the surface — and at that chord otherwise | Fast |
+| L2 | At each coedge junction the pcurves agree in (u, v) or differ by one surface period in a single periodic direction, within `parametric_tolerance` scaled to the surface speed at the preceding pcurve's end. Every junction outside these bands is reported | Fast |
+| L3 | An edge occurs once on a face or twice in the same loop of a periodic face as a seam (E7) | Fast |
+| L4 | Each loop's mean width in (u, v), twice the absolute area divided by its perimeter, exceeds the chart clearance. The clearance is the smaller of the two bands obtained by scaling `parametric_tolerance` to the surface speed at the polygon's first point. Every face has one positive outer loop per connected component, with each negatively wound hole inside an outer loop. For containment, the checker uses the first polygon vertex of the inner loop clear of the outer polygon. At the finest chord it falls back to the first vertex when none is clear. Two outer loops belong to one component when one contains the other. The checker uses the coarsest polygons that answer beyond their deviation, trying the minimum segment counts, then 10⁶ and 10³ times the chord derived from `parametric_tolerance`, and finally that chord | Fast |
 | L5 | The loops of a face do not intersect each other or themselves in (u, v). The sweep uses polygons within `parametric_tolerance` of the pcurves. A crossing within a face vertex's tolerance is a meeting at that vertex. A chord crossing of two planar circular trims that are internally tangent to rounding is a meeting at their shared endpoint when both pcurves reach that vertex within its tolerance and the crossing and endpoint sagittas fit its tolerance (ADR-0096). A crescent whose arcs touch can use one loop through the vertex twice, or an outer loop and a hole through it | Full |
-| F1 | The face has a surface and at least one loop; every pcurve lies within the surface's non-periodic domain bounds, to `parametric_tolerance`; the unwrapped `v` hull of a torus face lies on the regular band (ADR-0080) up to its poles. An endpoint on a pole adjoins a degenerate coedge at the same vertex (ADR-0092). Reported once per face, at the first coedge that leaves these bounds | Fast |
+| F1 | The face has a surface and at least one non-empty loop. The checker samples pcurves against the surface's non-periodic domain bounds using the speed-scaled `parametric_tolerance`. It checks a torus face's entire unwrapped `v` hull against the regular band (ADR-0080), allowing a pcurve endpoint on a pole if its neighbor is a degenerate coedge at the same vertex (ADR-0092). It reports at most one F1 fault per face | Fast |
 | F2 | `face.tolerance ≥ Precision::min_tolerance` and ≤ every incident edge's | Fast |
 
 **Shell and body**
@@ -2128,9 +2145,9 @@ reference tree) mapped onto this representation.
 | S2 | In a `Solid` body every non-degenerate edge of the shell is used by exactly two coedges, with opposite effective orientation (the two faces agree on which side the material is); in a `Sheet` by one or two; in `General` by any number. A degenerate edge is a singular point of a surface, not a boundary between two faces — a sphere's pole is used once by the one face that closes on it — so it is not counted here. The orientations pair up in every kind: as many forward uses as reversed, but for an odd count, where exactly one is left over. A `Wire` body's shell is not judged here — B3 says it should have none | Fast |
 | S3 | A shell is connected through its edges | Fast |
 | S4 | A shell of a `Solid` is closed: no non-degenerate edge with one coedge (S2's exemption) | Fast |
-| S5 | The faces of a shell intersect only along their shared edges and vertices: their surfaces' intersection is empty, or every point of it that is interior to both faces is within the tolerance of an edge or vertex they share; two coincident surfaces must not carry faces whose interiors overlap. Surfaces meeting in isolated points (the points of a `Meets`: a touch, or a crossing through an apex) are held to the same rule point by point, and every curve is held to it whether it crosses or touches — a point inside both faces that is not within tolerance of a vertex both faces reach, or of an edge they share, is a violation; the vertex clause covers two cones closing on one apex, or a blend sphere touching a plane at the corner of its contact lines, which share a vertex but no edge. A pair whose boxes — each face's edges' curve boxes and its surface's box over its loops, grown by the tolerances — are apart shares no point and is decided without an intersector; for two nonperiodic unit-weight Bézier faces of degree one or two per axis on the unit square, outward-rounded boxes of dyadic cells that reach their trim rectangles also decide them apart when all cell boxes clear twice the larger face tolerance plus the arithmetic allowances (ADR-0105). Every pair of analytic surfaces is decided in every pose, over its exact conics, over the curves a ruled pair's tracer fits in the overlap of the two faces' boxes (ADR-0018) — two blend cylinders on skew axes, a corner's sphere against a blend cylinder off its centre, two cylinders a boolean left meeting in a loop — or over the section a torus's tracer walks in its own parameter plane and fits whole, that overlap ignored (ADR-0019): a pin through the tube of a ring, a bend of pipe tangent to the straight one it runs into along a tube circle, a torus and a torus interlocked. A `Nurbs` face against an analytic one is decided over the section traced in the `Nurbs` surface's (u, v), whole (ADR-0061): a line of it the other surface runs along — a walked blend against the face it is tangent to along a contact, or against the table stripe it shares its end arc with — is divided out and returned exact, a crossing on an edge of its domain is traced from a cell cut at the edge, and a touch of an edge it does not cross is a point, or that edge's line over the stretch rounding cannot sign (a walked blend's contact against the table stripe's cylinder at a concave junction, where they agree to fourth order). At a convex junction the cylinder carried on enters the blend beside that corner, a branch the tracer refuses, and the pair is unchecked. Two `Nurbs` faces are decided over their marched section (ADR-0068); a pair with a `Nurbs` face in it is held to the rule at the traced branches' own points, isolines and singular points, never the fits of them. A pair the intersector refuses is still decided apart when the same quartering of the two patches separates them (as for B1, below). What neither decides — the tracers' and the marcher's refusals, poses of measure zero (`SectionFault`), among them the neighbours of a shared edge flush over an area or crowded with singular points — is **unchecked**: listed by `Report::unchecked`, never passed and never a violation | Full |
-| B1 | A `Solid` body has at least one shell, and its shells nest into lumps (ADR-0006): every shell enclosing positive volume is an outer shell and every one enclosing negative volume — its effective normals turned into the void — a void, a shell enclosing none being neither; no face of one shell crosses or overlaps a face of another, by S5's test with nothing shared but a touch admitted — a curve or a point where the surfaces are tangent and do not cross (`MeetKind::Touch`, and for a `Nurbs` pair a tangent isoline or an isolated singular point), so lumps may touch (ADR-0088); and, one shell lying inside another when a point of it does — a vertex clear of the other shell's faces and edges by their tolerance, else an interior point of one of its faces, the first sixty-four points of the shell the ray cast decides — by the parity of a ray cast against the other's faces alone, each void's innermost container is an outer shell and each outer shell's is none or a void. `arris_check::lumps` returns the lumps this proves — each outer shell with the voids whose innermost container it is. A face pair of two shells S5's test leaves undecided — a tracer's refusal the faces' patches do not separate, the two faces' (u, v) boxes quartered together wherever their clipped boxes overlap, down to a 256th of each face across and at most 20 000 boxes — or a shell no ray could be classified against, is **unchecked**; every pair of analytic surfaces is decided as S5 decides it, a ruled pair's traced section over the overlap of the two faces' boxes and a torus's over the whole torus. A ray meets every analytic surface by closed form and a `Nurbs` one through its Bézier patches, and one whose hit lands at a cone's apex, a sphere's pole or a torus pole lands on that face's degenerate edge, a boundary, and is abandoned for the next direction — so a solid of analytic faces — plane, circular or elliptic cylinder, cone, sphere and torus — is decided in every pose (ADR-0008, ADR-0019), and a shell with `Nurbs` faces is placed by its rays, its pairs the tracer refuses and the boxes do not separate being unchecked | Full |
-| B2 | A `Solid` body encloses positive volume: `∬ p · (r_u × r_v) / 3` over each face's region in (u, v), summed with the sign of each face use. The value is reported with the violation | Full |
+| S5 | The faces of a shell intersect only along their shared edges and vertices: their surfaces' intersection is empty, or every point of it that is interior to both faces is within the tolerance of an edge or vertex they share; two coincident surfaces must not carry faces whose interiors overlap. Surfaces meeting in isolated points (the points of a `Meets`: a touch, or a crossing through an apex) are held to the same rule point by point, and every curve is held to it whether it crosses or touches — a point inside both faces that is not within tolerance of a vertex both faces reach, or of an edge they share, is a violation; the vertex clause covers two cones closing on one apex, or a blend sphere touching a plane at the corner of its contact lines, which share a vertex but no edge. A pair whose boxes — each face's edges' curve boxes and its surface's box over its loops, grown by the tolerances — are apart shares no point and is decided without an intersector; for two nonperiodic unit-weight Bézier faces of degree one or two per axis on the unit square, outward-rounded boxes of dyadic cells that reach their trim rectangles also decide them apart when all cell boxes clear twice the larger face tolerance plus the arithmetic allowances (ADR-0105). Analytic pairs are tested over their exact conics, over the curves a ruled pair's tracer fits in the overlap of the two faces' boxes (ADR-0018) — two blend cylinders on skew axes, a corner's sphere against a blend cylinder off its centre, two cylinders a boolean left meeting in a loop — or over the section a torus's tracer walks in its own parameter plane and fits whole, that overlap ignored (ADR-0019): a pin through the tube of a ring, a bend of pipe tangent to the straight one it runs into along a tube circle, a torus and a torus interlocked. For a plane through a spindle torus's axis, the checker samples the two circular arcs clipped at the poles and adds midpoints between their trim crossings. Analytic pairs the checker cannot resolve remain unchecked. A `Nurbs` face against an analytic one is decided over the section traced in the `Nurbs` surface's (u, v), whole (ADR-0061): a line of it the other surface runs along — a walked blend against the face it is tangent to along a contact, or against the table stripe it shares its end arc with — is divided out and returned exact, a crossing on an edge of its domain is traced from a cell cut at the edge, and a touch of an edge it does not cross is a point, or that edge's line over the stretch rounding cannot sign (a walked blend's contact against the table stripe's cylinder at a concave junction, where they agree to fourth order). At a convex junction the cylinder carried on enters the blend beside that corner, a branch the tracer refuses, and the pair is unchecked. Two `Nurbs` faces are decided over their marched section (ADR-0068); a pair with a `Nurbs` face in it is held to the rule at the traced branches' own points, isolines and singular points, never the fits of them. A pair the intersector refuses is still decided apart when the same quartering of the two patches separates them (as for B1, below). What neither decides — the tracers' and the marcher's refusals, poses of measure zero (`SectionFault`), among them the neighbours of a shared edge flush over an area or crowded with singular points — is **unchecked**: listed by `Report::unchecked`, never passed and never a violation | Full |
+| B1 | A `Solid` body has at least one shell, and its shells nest into lumps (ADR-0006): every shell enclosing positive volume is an outer shell and every one enclosing negative volume — its effective normals turned into the void — a void, a shell enclosing none being neither; no face of one shell crosses or overlaps a face of another, by S5's test with nothing shared but a touch admitted — a curve or a point where the surfaces are tangent and do not cross (`MeetKind::Touch`, and for a `Nurbs` pair a tangent isoline or an isolated singular point), so lumps may touch (ADR-0088). For containment, the checker considers the first sixty-four candidate points of one shell, starting with vertices and then trying face interiors. The first point that clears the other shell's boundary and yields a ray parity decides containment. Each void's innermost container is an outer shell. An outer shell has either a void as its innermost container or no container. `arris_check::lumps` returns the lumps this proves — each outer shell with the voids whose innermost container it is. A face pair the intersector cannot resolve is **unchecked** unless a fallback proves separation. When one face is NURBS, the fallback quarters the two faces' (u, v) boxes wherever their clipped boxes overlap, down to a 256th of each face across and with a budget of 20 000 boxes. A shell no ray could be classified against is also unchecked. A ray meets every analytic surface by closed form and a `Nurbs` one through its Bézier patches, and one whose hit lands at a cone's apex, a sphere's pole or a torus pole lands on that face's degenerate edge, a boundary, and is abandoned for the next direction — so a shell can still be placed by a subsequent ray (ADR-0008, ADR-0019) | Full |
+| B2 | A `Solid` body encloses finite positive volume. Each shell integrates `∬ p · (r_u × r_v) / 3` over its faces, with `p` relative to the center of the shell's vertex box, and sums the fluxes with the effective face-use signs. The reported volume is the sum over shells | Full |
 | B3 | A `Wire` body has no shells; `free_edges` form chains (each vertex used by at most two free edges) — `General` bodies exempt | Fast |
 
 **Euler–Poincaré** (every level, reported as one line, never a violation on
@@ -2214,10 +2231,12 @@ pub struct Provenance {
   span; and `Body`, `Shell` and a hole's `Cavity` are span `0`'s. A path
   that closes has no caps and no ends, and each hole of its profile
   closes into a `Cavity`. A loft names its entities the same way,
-  `Role::Loft(PathPart { span, part })` with span `k` the span from loft
-  section `k` to `k + 1` (a closed loft's last span runs back to section
-  `0`, and it has no caps), `segment` and `vertex` indexing the *matched*
-  segments in the loop's walk (ADR-0065 §4). A solid a reader reads (ADR-0025) has every
+  `Role::Loft(PathPart { span, part })`. In a ruled loft, span `k` runs
+  from loft section `k` to `k + 1`, with the last span of a closed loft
+  running back to section `0`. A smooth loft of three or more sections
+  uses span `0` for the whole loft. Closed lofts have no caps.
+  `segment` and `vertex` index the *matched* segments in the loop's
+  walk (ADR-0065 §4). A solid a reader reads (ADR-0025) has every
   entity `Generated` from its own file entity, `Role::File(FileEntity {
   id, instance })` — the `#id` and which placement of it an assembly
   makes: the body from its `MANIFOLD_SOLID_BREP` or `BREP_WITH_VOIDS`,
@@ -2541,16 +2560,15 @@ its pieces, `Deleted` only when neither left one.
 order — each slot its generation and, when live, its entity with its ids
 as integer pairs — freed slots included, so the model read back has the
 same ids and mints the same next one; the adjacency indices are derived
-and rebuilt on the way in. Every value with an invariant is validated as
-it is read (`Frame::from_orthonormal`, `NurbsCurve::new`, `Interval::new`,
-`Precision::is_consistent`), so a stored model is never less of a model
-than a built one; a dangling reference is stored as it is and is the
-checker's M1 to report. Deterministic byte-for-byte for the same model
-(`BTreeMap`s, the shortest round-trip decimal in JSON); a model that
-round-trips through it dumps identically before and after, with the
-same ids (`arris-io`'s native tests). Two encodings, a `serde` choice per call:
-`to_bytes`/`from_bytes` over `postcard` for storage, `to_json`/`from_json`
-for diffs. The schema is the model; for the whole model a file of another
+and rebuilt on the way in. Decoding validates the representations of
+frames, NURBS, intervals and precision. The checker still owns geometric
+and topological invariants. A dangling reference is stored as written
+and is the checker's M1 to report. Deterministic byte-for-byte for the
+same model (`BTreeMap`s and the shortest round-trip decimal in JSON). A
+model that round-trips through it dumps identically before and after,
+with the same ids (`arris-io`'s native tests). Use `to_bytes`/`from_bytes`
+over `postcard` for storage or `to_json`/`from_json` for diffs. The schema
+is the model; for the whole model a file of another
 version is `NativeError::Version`, a refusal, since a version bump there
 is a design delta that comes with a migration or with exactly this
 refusal. Body bytes take the other road: every earlier version reads.
