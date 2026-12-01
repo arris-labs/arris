@@ -73,7 +73,7 @@ BenchCAD arrangement faults and three tangent-boss regressions and
 preserved all 24 retainer controls and 938 C13 CAD-Recode builds.
 **C15 open (2026-12-02).** The next shared checkpoint covers two pinned
 BenchCAD faults with 40 BenchCAD controls and the 968-program CAD-Recode replay.
-**Next:** select the first bounded plan from current evidence.
+**Next:** `/plan benchcad-dovetail-duplicate-curve`.
 
 ## Rules that are not derivable from the code
 

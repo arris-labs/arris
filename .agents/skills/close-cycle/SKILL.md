@@ -51,6 +51,8 @@ The continuous flow pilot uses C15 as its shared checkpoint
    Use C15's two target BenchCAD programs, one oracle-backed reduction
    per fault, 40 BenchCAD controls and the 968-program CAD-Recode replay.
    Apply the roadmap's Full, oracle and continuity criteria.
+   Run `tools/real-parts.sh` and `tools/script-corpus.sh`. Compare their
+   results to the C14 baselines and account for any differences.
    Record the candidate and corpus identities with the results.
 2. **Reconcile the findings** (`docs/BACKLOG.md` §Findings). At the shared
    checkpoint, start after the last contiguous reviewed run and advance

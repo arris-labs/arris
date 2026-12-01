@@ -63,24 +63,26 @@ preparation while checkpoint work remains.
    no `.dev0`. Confirm that the checked tree still matches the saved
    patch. If a check updated a release input, include the update and
    repeat the package checks on the final candidate.
-6. **Get the publication decision.** Once steps 1–5 have passed,
-   bring the candidate to the maintainer with the source commit, version
-   derivation and check results. For the first eligible pilot batch,
-   capture the eligibility time, candidate source commit, decision and
-   reason for the open cycle's roadmap (ADR-0117). If the maintainer
-   defers, record that decision in the roadmap, remove the temporary
-   worktree and stop here. The batch remains in `## Unreleased` on
-   `main` for the next `/release`.
-7. **Commit the approved candidate.** Check that `main` is clean and
+6. **Record the first pilot publication decision.** When steps 1–5
+   make the pilot's first batch eligible before the shared checkpoint,
+   use the maintainer's decision for this candidate if already given.
+   Otherwise bring the maintainer the candidate source commit, version
+   derivation and check results for a decision. Capture the eligibility
+   time, candidate source commit, decision and reason for the open
+   cycle's roadmap (ADR-0117).
+   If the maintainer defers, record that decision in the roadmap, remove
+   the temporary worktree and stop here. The batch remains in
+   `## Unreleased` on `main` for the next `/release`.
+7. **Commit the release candidate.** Check that `main` is clean and
    still at the pinned source commit. If it has advanced, rerun
-   preparation and present the new candidate for decision. Apply the
-   saved patch and commit the bump, changelog and public docs edits as
+   preparation from the new tip. Apply the saved patch and commit the
+   bump, changelog and public docs edits as
    `chore(arris): release X.Y.Z`. The body gives step 2's derivation and
    the breaking list. `AGENTS.md`'s *Current state* records the release in
-   the same commit. Include the pilot's eligibility and approval
-   record in the roadmap here. When a release follows `/close-cycle`, its `docs: close
-   <cycle>` commit comes first. During the pilot the maintainer can also
-   release before the checkpoint.
+   the same commit. Include any eligibility and approval record from
+   step 6 in the roadmap here. When a release follows `/close-cycle`, its
+   `docs: close <cycle>` commit comes first. During the pilot the
+   maintainer can also release before the checkpoint.
    Remove the temporary worktree once its checked edits are committed.
 8. **Open the next `-dev`** in its own commit: `chore(arris): open
    X.(Y+1).0-dev`, same eight places. (Tagging this one by mistake is safe:

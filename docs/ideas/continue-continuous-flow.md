@@ -1,6 +1,6 @@
 # Idea: Continue the continuous flow pilot
 
-- Status: Accepted (Q4: A, Q5: A). The extension and cycle opening are absorbed by [the process plan](../plans/extend-continuous-flow-after-c14.md). C14 publication timing remains open.
+- Status: Accepted (Q4: A, Q5: A). [ADR-0117](../adr/0117-extend-continuous-flow-through-c15.md) records the pilot extension and C15 opening. [C14 publication timing](../ROADMAP.md#c14--benchcads-boolean-arrangements) remains open.
 - Raised: 2026-11-29
 - Prompt (verbatim from the human): “whether to continue the C13 continuous-flow pilot”
 - Follow-up (2026-12-01), as given: “whether to continue continuous flow after C14”

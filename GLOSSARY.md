@@ -533,8 +533,9 @@ The first consumer's recorded kernel failures, each a fixture Arris must
 pass before the swap (the application gate, ADR-0017).
 
 **Cycle**:
-A roadmap section (`C1`, …) with goal, in, out and accept; an unopened one
-has a name and no number until `/close-cycle` opens it.
+A roadmap section (`C1`, …) with goal, in, out and accept. A cycle takes
+its number when its section opens. During the continuous flow pilot,
+opening a cycle requires a separate maintainer decision (ADR-0117).
 _Avoid_: sprint, milestone (a milestone is a cycle's part, `m1`)
 
 **Continuous flow**:

@@ -1243,7 +1243,8 @@ under ADR-0020.
 [Pinned programs and replay](BACKLOG.md#benchcad-internal-faults-outside-the-c14-slice)
 
 **Status: open 2026-12-02.** The maintainer separately approved the
-pilot extension and this shared checkpoint.
+pilot extension and this shared checkpoint. Both geometry fixes await
+bounded plans.
 [ADR-0117](adr/0117-extend-continuous-flow-through-c15.md)
 
 **In:** `double_simplex_sprocket_006913_s20260505` and
@@ -1273,6 +1274,8 @@ using `Model.tight_bounds` at the pinned absolute limit of `1e-6`.
 - **CAD-Recode.** Replay all 968 pinned programs with the C14 replay's
   runner and committed oracle rows. Preserve the 938 C13 builds by
   stem and hash, with zero checker failures or internal errors.
+- **Real parts and scripts.** Run the real-part and script corpora and
+  account for changes from the C14 checkpoint results.
 - **Checkpoint.** Verify the candidate under `/close-cycle`, record
   corpus identities and results, reconcile Nightly from the contiguous
   marker and review the design docs and glossary. Record changed
