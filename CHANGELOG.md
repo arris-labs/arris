@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+## 0.13.0 — 2026-12-02
+
 - `chamfer` can bevel adjacent straight cap edges whose contact lines meet
   at a shallow angle, including the nearly straight joints on a sprocket.
 - `cut_many` can cut overlapping cylindrical pockets whose walls meet
@@ -16,7 +18,8 @@ into its version (ADR-0027).
   `Model.scale_body` using one positive, finite factor about the world
   origin. The copy keeps its analytic supports, trims and shell order
   and records a one-to-one provenance map.
-  Images that exceed the model's precision or tolerance cap are refused.
+  Scaling returns a typed error if the copy exceeds the model's precision
+  or tolerance cap.
 
 ### Breaking
 

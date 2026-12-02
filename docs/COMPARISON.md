@@ -22,6 +22,7 @@ not the latest.
 | Sections | Full general sections | Exact for conic pairs; traced in a NURBS surface's parameter plane against an analytic one and marched between two NURBS surfaces, fitted elsewhere; planar section of a body as a sheet |
 | Fillet and chamfer | Constant and variable radius, on most face pairs | Constant radius (a chamfer: one distance), on chains of edges: in closed form between planes and cylinders (coaxial and parallel-axis pairs included) and on cone, sphere and torus rims, a ball large enough to make a horn or spindle torus included; elsewhere a walked NURBS stripe, on NURBS faces, between two of them and on analytic pairs no closed form holds (ADR-0062); runs over a hole's rim or a face's edge, across a seam, and into a cusp of two tangent walls; no variable radius, and some corners and tangent chains refused by name (`VertexBlend`, `TangentChain`, `BlendTooLarge`) |
 | Shell and offset | Yes, including on NURBS | Offset faces and shell on analytic faces (refuses elliptic cylinder and NURBS for offset and shell) |
+| Solid scaling | Uniform scaling with `gp_Trsf::SetScale` and `BRepBuilderAPI_Transform` | Uniform scaling about the world origin by a positive, finite factor. The copy preserves analytic supports, trims and shell order, and records one-to-one provenance. Scaled copies that exceed the model’s precision or tolerance cap receive a typed refusal. |
 | Sweep, loft, pipe | Yes | Sweep along a path (lines, arcs, helix arcs, B-spline curves, ADR-0063); loft across sections by arc-length matching (ruled and smooth polynomial, ADR-0065) |
 | Distance, interference, clash | Yes (`BRepExtrema`, `BRepAlgoAPI`) | Yes, with a typed refusal for pairs without a formula |
 | Point classification | Yes (`BRepClass3d_SolidClassifier`) | Yes, a batch of points against a solid, exact, in order; a point no ray decides is reported as undecided |
@@ -102,8 +103,8 @@ or assert a typed refusal. [Fixture format](../tests/fixtures/README.md)
 - [`boolean/grazing-ball-bar-cut`](../tests/fixtures/boolean/grazing-ball-bar-cut/fixture.json): OCCT's section edge is at 2.8e-6, a
   model tolerance of 1e-7 widened after the fact; Arris's is at 1e-7.
 - [`regression/singular-bore-cut`](../tests/fixtures/regression/singular-bore-cut/fixture.json): OCCT builds a shell pinched to a point.
-  Arris returns `InputReason::NonManifold` and names the two operand
-  faces whose intersection produced the pinched vertex.
+  Arris returns `InputReason::NonManifold` and names the source entities
+  at the pinch (ADR-0022).
 
 These are specific cases, not a failure rate. The tolerance-band survey
 (`crates/arris-ops/tests/tolerance_band.rs`) perturbs contacts a quarter tolerance to

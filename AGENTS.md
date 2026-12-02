@@ -71,11 +71,11 @@ worker deadline with Full validation and measurement (ADR-0105).
 **C14 done and tagged (2026-12-01).** The shared checkpoint retired 15 pinned
 BenchCAD arrangement faults and three tangent-boss regressions and
 preserved all 24 retainer controls and 938 C13 CAD-Recode builds.
-**C15 done (2026-12-02).** The shared checkpoint retired the dovetail
+**C15 done and release prepared (2026-12-02).** The shared checkpoint retired the dovetail
 and sprocket faults and preserved the 40 BenchCAD controls and 938
 CAD-Recode builds. Uniform solid scale landed in Rust and Python.
 The decision to continue the pilot is pending.
-**Next:** `/release` for the C15 batch.
+**Next:** Tag and publish the prepared C15 batch.
 
 ## Rules that are not derivable from the code
 

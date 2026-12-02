@@ -152,7 +152,7 @@ body, _ = model.chamfer(body, [lip], 1.5)
 
 | Area | What you get |
 |---|---|
-| **Modelling** | Primitives, rigid transforms and mirroring; extrude (in any direction) and revolve of profiles of lines, arcs and elliptic arcs, including the horn and spindle tori an arc clear of the axis or ending on it makes; offset faces, shell to a wall, split by a plane; a profile as a one-face sheet body |
+| **Modelling** | Primitives, rigid transforms, mirroring and uniform solid scaling about the world origin; extrude (in any direction) and revolve of profiles of lines, arcs and elliptic arcs, including the horn and spindle tori an arc clear of the axis or ending on it makes; offset faces, shell to a wall, split by a plane; a profile as a one-face sheet body |
 | **Sweep and loft** | Sweep a profile along lines, arcs, helix arcs and B-spline curves, with rotation-minimising or fixed-binormal frames; loft through two or more profiles, ruled or smooth |
 | **Booleans** | Cut, fuse and common, in any pose, over planes, cylinders, elliptic cylinders, cones, spheres, tori and NURBS faces. Cut and fuse also take multiple tools in one call. Results can have cavities, split pieces and disjoint shells. Fuses and through-cuts can produce touching lumps, each keeping its own contact edges and vertices. |
 | **Fillet and chamfer** | Constant-radius fillets and single-distance chamfers along chains of edges, with miters, corners, steps, hole rims, seam crossings (square or slanted) and tangent cusps. A fillet can use a ball as large as the wall it rolls on (horn and spindle tori) or roll over the face's edge or a hole's rim. Blends on free-form faces use fitted NURBS surfaces. |
@@ -173,6 +173,8 @@ body, _ = model.chamfer(body, [lip], 1.5)
 - A tangent boss fuse can return `Unsupported` and name the cap and rim
   when the seam and end trim leave a cap sliver that cannot be resolved
   within tolerance.
+- Uniform scaling requires a solid and a positive, finite factor. It refuses
+  scaled copies that exceed the model’s precision or tolerance cap.
 - The STEP reader refuses surface models whose faces need sewing.
 
 Arris is narrower than Open CASCADE and is not aiming for feature parity.
