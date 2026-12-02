@@ -193,9 +193,8 @@ impl Uses {
             .iter()
             .map(|&id| model.surface(id))
             .collect::<Result<Vec<_>, _>>()?;
-        // fit_curve2's deviation callback also sees unsuccessful refinements.
-        // A refinement's final check is held to half the target, so the
-        // target bounds the fit between check samples as well.
+        // The fit checks samples at half this target. Measure the accepted
+        // spline separately since the callback also sees rejected refinements.
         let target = SECTION_FIT_FRACTION * fit_precision;
         let deviation = |t, q: Point2| {
             let p = expected(t);
@@ -221,8 +220,8 @@ impl Uses {
             | FitError::Diverged { .. } => unrepresentable(source),
         })?;
 
-        // Read the successful fit at the checker's sample density. The fit
-        // target also bounds the deviation between fit samples.
+        // Read the successful fit at the checker's sample density and
+        // reserve at least the fit target in the edge's tolerance.
         let mut measured = 0.0_f64;
         let samples = model.precision().check_samples.max(2);
         for i in 0..samples {

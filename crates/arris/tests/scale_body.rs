@@ -5,13 +5,19 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use arris::{
     Control, Stop,
     check::{Level, check},
-    geom::{Profile, ProfileLoop},
+    geom::{Curve, Curve2, NurbsCurve, Profile, ProfileLoop, SECTION_FIT_FRACTION},
     io::native,
-    math::{Frame, Point2, Point3, Precision},
+    math::{Axis, Frame, Frame2, Handedness, Point2, Point3, Precision, Vec2, real},
     ops::{
-        InputReason, OpError, Reason, planar_face, primitive_box, query::tight_bounds, scale_body,
+        InputReason, OpError, Reason, planar_face, primitive_box, primitive_cylinder,
+        query::tight_bounds, scale_body,
     },
-    topo::{Body, EntityId, Model},
+    topo::{
+        Body, Edge, EdgeId, EntityId, Face, FaceId, Model, Role,
+        builder::{Assembly, Builder, EdgeKey, EdgeSpec, FaceSpec, KeepGeometry},
+        entity::{BodyKind, EdgeGeometry},
+        provenance::CylinderPart,
+    },
 };
 
 fn box_at(m: &mut Model, min: Point3, max: Point3) -> Body {
@@ -157,4 +163,153 @@ fn placed_box_scales_about_the_world_origin() {
         .unwrap();
     assert_eq!(bounds.min, [8.0, -10.0, -2.0]);
     assert_eq!(bounds.max, [12.0, -2.0, 10.0]);
+}
+
+/// Put a slightly bowed circular pcurve on each translate of the seam.
+/// The ends agree with the straight seam exactly and the arc agrees with
+/// its 3D image to the model's tolerance. The 3D edge is represented as a
+/// linear B-spline, so scale keeps its parameter and the mixed chart map
+/// itself makes the pcurve's conic basis oblique.
+fn cylinder_with_conic_seam(m: &mut Model) -> (Body, FaceId, EdgeId) {
+    let height = 0.05;
+    let (cylinder, p) =
+        primitive_cylinder(m, Axis::z_at(Point3::origin()), 2.0, height, &Control::NONE).unwrap();
+    let (mut assembly, index) = Assembly::of_body(m, cylinder, &mut KeepGeometry).unwrap();
+    let EntityId::Face(wall) = p.generated_from(Role::Cylinder(CylinderPart::Wall))[0].id else {
+        unreachable!();
+    };
+    let EntityId::Edge(seam) = p.generated_from(Role::Cylinder(CylinderPart::Seam))[0].id else {
+        unreachable!();
+    };
+    let (curve, range) = m.edge(seam).unwrap().curve().unwrap();
+    let ends = [range.lo(), range.hi()];
+    let points = ends.map(|t| m.curve(curve).unwrap().point(t));
+    let spline = NurbsCurve::new(
+        1,
+        vec![ends[0], ends[0], ends[1], ends[1]],
+        points.to_vec(),
+        vec![1.0; 2],
+    )
+    .unwrap();
+    let edge_slot = index.edges[&seam];
+    let EdgeSpec::New { geometry, .. } = &mut assembly.edges[edge_slot] else {
+        unreachable!();
+    };
+    *geometry = EdgeGeometry::Curve {
+        curve: m.add_curve(Curve::Nurbs(spline)),
+        range,
+    };
+
+    let (shell, slot) = index.faces[&wall];
+    let FaceSpec::New { loops, .. } = &mut assembly.shells[shell][slot] else {
+        unreachable!();
+    };
+    let half = height * 0.5;
+    let radius = half / real::sin(half);
+    for coedge in loops.iter_mut().flatten() {
+        if coedge.edge != EdgeKey::New(edge_slot) {
+            continue;
+        }
+        let middle = m.curve2(coedge.pcurve).unwrap().point(half);
+        let frame = Frame2::new(
+            middle - Vec2::new(radius * real::cos(half), 0.0),
+            Vec2::new(real::cos(half), -real::sin(half)),
+            Handedness::Right,
+        )
+        .unwrap();
+        coedge.pcurve = m.add_curve2(Curve2::Circle { frame, radius });
+    }
+
+    let (builder, slots) = Builder::assemble(m, m.precision().default_tolerance, assembly).unwrap();
+    let built = builder.finish(m, BodyKind::Solid).unwrap();
+    (
+        built.body,
+        built.faces[&slots.faces[shell][slot]],
+        built.edges[&slots.edges[edge_slot]],
+    )
+}
+
+#[test]
+fn analytic_conic_seam_fit_is_checked_charged_and_propagated() {
+    let precision = Precision {
+        default_tolerance: 1e-3,
+        ..Precision::DEFAULT
+    };
+    let mut m = Model::new(precision).unwrap();
+    let (body, wall, seam) = cylinder_with_conic_seam(&mut m);
+    let report = check(&m, body, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    let factor = 1.5;
+    let steps = AtomicU64::new(0);
+    let poll = || {
+        steps.fetch_add(1, Ordering::Relaxed);
+        false
+    };
+    let (copy, p) = scale_body(&mut m, body, factor, &Control::poll(&poll)).unwrap();
+    let report = check(&m, copy, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    let EntityId::Face(new_wall) = p.modified_from(Face::forward(wall).shape())[0].id else {
+        unreachable!();
+    };
+    let EntityId::Edge(new_seam) = p.modified_from(Edge::forward(seam).shape())[0].id else {
+        unreachable!();
+    };
+    let old = m.edge(seam).unwrap();
+    let new = m.edge(new_seam).unwrap();
+    let range = old.range();
+    assert_eq!(new.range(), range);
+    let required = factor * old.tolerance() * (1.0 + SECTION_FIT_FRACTION);
+    assert!(
+        new.tolerance() >= required,
+        "{} < {required}",
+        new.tolerance()
+    );
+    for v in [new.start(), new.end()] {
+        assert_eq!(m.vertex(v).unwrap().tolerance(), new.tolerance());
+    }
+
+    let old_wall = m.face(wall).unwrap();
+    let new_wall = m.face(new_wall).unwrap();
+    assert!(new_wall.tolerance() < new.tolerance());
+    let surface = m.surface(new_wall.surface()).unwrap();
+    let uses = |face: &arris::topo::entity::Face, edge| {
+        face.loops()
+            .iter()
+            .flat_map(|lp| lp.coedges())
+            .filter(|coedge| coedge.edge() == edge)
+            .map(|coedge| (coedge.orientation(), coedge.pcurve()))
+            .collect::<std::collections::BTreeMap<_, _>>()
+    };
+    let before = uses(old_wall, seam);
+    let after = uses(new_wall, new_seam);
+    assert_eq!(before.len(), 2);
+    assert_eq!(after.len(), 2);
+    for (orientation, original) in before {
+        let a = m.curve2(original).unwrap();
+        let b = m.curve2(after[&orientation]).unwrap();
+        assert!(matches!(a, Curve2::Circle { .. }));
+        let Curve2::Nurbs(fit) = b else {
+            panic!("the mixed chart needs a same-parameter conic fit");
+        };
+        assert!(fit.degree() > 1);
+        let map = |t| {
+            let uv = a.point(t);
+            Point2::new(uv.x, factor * uv.y)
+        };
+        for t in [range.lo(), range.hi()] {
+            assert_eq!(b.point(t), map(t));
+        }
+        for t in range.samples(precision.check_samples) {
+            let (qa, qb) = (map(t), b.point(t));
+            let d = (surface.point(qa.x, qa.y) - surface.point(qb.x, qb.y)).norm();
+            assert!(d <= new.tolerance() - factor * old.tolerance());
+        }
+    }
+
+    // This leaves more than the work after the final fit on this cylinder.
+    let budget = steps.load(Ordering::Relaxed) - precision.check_samples as u64;
+    assert!(matches!(
+        rollback(&mut m, |m| scale_body(m, body, factor, &Control::budget(budget)).unwrap_err()),
+        OpError::Interrupted(stop) if stop.by == Stop::Budget && stop.steps == budget
+    ));
 }
