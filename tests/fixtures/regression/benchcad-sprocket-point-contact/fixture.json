@@ -1,0 +1,33 @@
+{
+  "description": "Two nearly parallel cap edges of a sprocket tooth chamfered together. The cap contacts cross at a unique point on both bounded runs.",
+  "steps": [
+    {
+      "name": "tooth",
+      "op": "profile",
+      "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 0, 1]},
+      "outer": {
+        "start": [24.7494, 21.4543],
+        "segments": [
+          {"line_to": [20.8659, 19.7707]},
+          {"line_to": [20.2039, 19.4837]},
+          {"line_to": [24.5, 16]},
+          {"line_to": [24.7494, 21.4543]}
+        ]
+      }
+    },
+    {"name": "prism", "op": "extrude", "profile": "tooth", "direction": [0, -1, 0], "length": 7.7},
+    {
+      "name": "result",
+      "op": "chamfer",
+      "of": "prism",
+      "edges": [[22.80765, 0, 20.6125], [20.5349, 0, 19.6272]],
+      "distance": 1.155
+    }
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "miter", "point": [21.09560629012, -0.5775, 19.24084976618], "expect": "on"},
+    {"label": "below_miter", "point": [21.09560629012, -0.5875, 19.24084976618], "expect": "in"},
+    {"label": "above_miter", "point": [21.09560629012, -0.5675, 19.24084976618], "expect": "out"}
+  ]
+}

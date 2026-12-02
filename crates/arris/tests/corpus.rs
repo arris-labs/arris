@@ -1461,6 +1461,19 @@ corpus_tests! {
     /// takes it; the third edge is cut at its end (ADR-0044) — Open CASCADE's 12
     /// vertices, 18 edges and 8 faces.
     blend_miter_unequal_dihedrals_chamfer => run "blend/miter-unequal-dihedrals-chamfer";
+    /// Two nearly parallel sprocket tooth chamfers whose cap contacts meet
+    /// within both runs.
+    #[ignore = "the miter's line solve reports separated points on crossing contacts"]
+    regression_benchcad_sprocket_point_contact => custom "regression/benchcad-sprocket-point-contact",
+        |name| {
+            use arris::check::{Level, check};
+
+            let dir = fixtures::corpus_root().join(name);
+            let inputs = corpus::inputs(&dir, "default").unwrap();
+            let report = check(&inputs.model, inputs.bodies["prism"], Level::Full);
+            assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+            run(name);
+        };
     /// A half disc's chord edge: a plane against a cylinder along a ruling,
     /// convex, the blend cylinder tangent to the arc face along a ruling —
     /// S5 decides the pair by the parallel-axis arm's inside tangency.
