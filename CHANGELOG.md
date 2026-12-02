@@ -20,6 +20,9 @@ into its version (ADR-0027).
 
 - `InputReason` adds `UnrepresentableScale`. Handle it in exhaustive
   matches on operation input errors.
+- The workspace's `arris_debug::fixtures` module adds `Step::ScaleBody`
+  and `ExpectError::UnrepresentableScale`. Handle the new variants in
+  exhaustive matches on fixture steps and expected errors.
 
 ## 0.12.2 — 2026-12-01
 

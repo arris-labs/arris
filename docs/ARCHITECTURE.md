@@ -233,15 +233,20 @@ toggled where told to. Their defaults are the identity, which is all a
 rigid motion needs.
 
 `ops::scale_body(m, body, factor: f64, control)` copies a solid about the
-world origin by a positive finite factor. It preserves supports, shell
-order, orientation and one-to-one Modified provenance. It remaps the
+world origin by a positive finite factor and returns
+`Result<(Body, Provenance), OpError>`. Factor one still copies. The
+operation preserves analytic support kinds, shell order and effective face
+orientation, and records one-to-one `Modified` provenance using the
+same forward handles as the rigid copies. It remaps the
 `KeepGeometry` assembly and uses the same finish as `transform` and
 `mirror`. It checks the image at Fast in every build before it commits.
-A precision refusal names source entities, and a stop or refusal leaves
-the model and its next ids unchanged. See [ADR-0119](adr/0119-uniform-body-scale.md)
-for the chart maps and tolerance law. Python exposes the same operation as
+It checks for new coincident analytic face interiors when the tolerance
+floor or rounding dominates a face's proportional tolerance. A precision
+refusal names source entities, and a stop or refusal leaves the model
+and its next ids unchanged. Python exposes the same operation as
 `Model.scale_body(body, factor, *, cancel=None, budget=None)`, returning
 the new body and its provenance.
+[Chart maps and tolerance law](adr/0119-uniform-body-scale.md)
 
 `ops::mirror(m, body, plane: &Reflection, control)` is `transform`'s
 sibling over the same seam (ADR-0031): the image of a body in a plane,

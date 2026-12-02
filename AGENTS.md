@@ -73,6 +73,8 @@ BenchCAD arrangement faults and three tangent-boss regressions and
 preserved all 24 retainer controls and 938 C13 CAD-Recode builds.
 **C15 open (2026-12-02).** The dovetail fix passes its 41-program BenchCAD
 replay. The sprocket fix and shared checkpoint remain.
+The uniform body scale side milestone delivers Rust and Python copies
+and tested Linux x86-64 and arm64 candidate wheels for Gym.
 **Next:** `/release` for the first C15 candidate.
 
 ## Rules that are not derivable from the code

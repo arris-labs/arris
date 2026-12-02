@@ -1252,8 +1252,8 @@ pinned replay and the double-simplex sprocket remains open.
 fault. At each plan selection, record the evidence that determined
 the choice, what it aims to prove and measured consumer deferrals.
 
-**Out:** positive uniform solid scale (14 frozen Vision2Code records
-need it, with Gym-side placement calls still to be admitted), the
+**Out:** Gym's placement form admission, candidate wheel pin and frozen
+Vision2Code replay for the 14 records that need uniform solid scale, the
 consumer rescore of the 198 historical cross-hole bounds verdicts,
 two gear-loft volume deltas of −10.21% and −8.85%, and the remaining
 CAD-Recode contact investigations. All 198 cross-hole replays pass
@@ -1289,6 +1289,53 @@ investigations remain outside this plan.
 [C14 results](#c14--benchcads-boolean-arrangements) ·
 [Nightly review](BACKLOG.md#findings)
 
+### Uniform body scale selection (2026-12-02)
+
+Gym's frozen Vision2Code replay drove this side-slot selection. It has
+720 records, 310 upstream scores and 250 paired scores. Of the 60
+upstream-scored unpaired records, ten first reach scale and four first
+reach translation then scale. All fourteen need a positive factor. Two
+query fresh bounds after scaling. The Rust and Python operations copy
+solids with their trims and shells, report typed precision refusals and
+produce reusable boolean operands. Gym owns placement form admission,
+the wheel pin and the replay.
+[Uniform scale design](adr/0119-uniform-body-scale.md) ·
+[Val replay](https://github.com/arris-labs/arris-gym/blob/84957bf20f80dadf95392fcb1adeab4cb08e64dc/docs/reports/benchcad-vision2code-workplane-val.md#changed-records) ·
+[Frozen program identities](https://github.com/arris-labs/arris-gym/blob/b31aaec202c720e9b83ab4b38a4d401ef050689e/tests/fixtures/workplane-val/vision2code.jsonl)
+
+The sprocket remains the open C15 checkpoint target. The side plan leaves
+the other slot available for closure work. The Dec 1 real-part histogram
+has zero kernel-row blockers across 27 surveyed parts, 146 agreements and
+seven mutual refusals. The latest script corpus has 70 of 71 stages built
+and one shell refusal. Dec 1 Nightly adds a meridian twin checker report
+whose exact draw needs isolating, plus reproduced tangent-bore, section
+fit and CDT findings. The 198 historical bounds rows still need the
+consumer rescore, both gear-loft volume deltas remain open, and the
+CAD-Recode contact investigations stay deferred.
+[Nightly findings](BACKLOG.md#findings)
+
+**Status: done 2026-12-02.** The reviewed code at `6a002c56` passes the
+full workspace gate and 21 transform cases, including
+11 uniform scale cases, and reproduces all 11 Open CASCADE records with
+oracle caching disabled. The scale property suite passes at 256 draws,
+the native body and provenance digests agree with the committed values,
+and Python passes 888 tests with two skips and a clean mypy check.
+
+The recorded Gym wheels predate the review fix for clearance lost at the
+model's tolerance floor. They are built from
+`e3ff92f279bd19ae6eac8e037304ef87c75171b3`. Linux x86-64 and arm64 each
+pass 890 tests with the installed manylinux2014 `arris-0.13.0.dev0`
+wheel. The arm64 run also matches the committed body and provenance
+digests for `scale-oblique-cylinder`. The Wheels workflow passes all
+platform jobs.
+[Wheels run](https://github.com/arris-labs/arris/actions/runs/46846043648) ·
+[Arm64 determinism](https://github.com/arris-labs/arris/actions/runs/46846043648/job/143338471547)
+
+- Linux x86-64 [test job](https://github.com/arris-labs/arris/actions/runs/46846043648/job/143338471771) ·
+  [wheel artifact](https://github.com/arris-labs/arris/actions/runs/46846043648/artifacts/15589650198)
+- Linux arm64 [test job](https://github.com/arris-labs/arris/actions/runs/46846043648/job/143338472200) ·
+  [wheel artifact](https://github.com/arris-labs/arris/actions/runs/46846043648/artifacts/15587024634)
+
 **Accept:**
 
 - **BenchCAD.** Replay both targets, one oracle-backed reduction per
@@ -1319,9 +1366,10 @@ an included pilot fix. Preparation follows the existing release gates.
 [ADR-0117](adr/0117-extend-continuous-flow-through-c15.md#decision)
 
 The dovetail fix is the first completed batch with an Unreleased bullet.
-The reviewed candidate is `bb37f24f`. The sprocket and shared checkpoint
-remain open. Release gate eligibility and the maintainer's publication
-decision are pending.
+Its reviewed fix is `bb37f24f`. Uniform body scale adds an Unreleased
+capability and an exhaustive-match break to the candidate on the tip.
+The sprocket and shared checkpoint remain open. Release gate
+eligibility and the maintainer's publication decision are pending.
 
 ---
 
