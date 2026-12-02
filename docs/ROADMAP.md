@@ -1230,21 +1230,21 @@ Neither registry has a successful publication completion to measure yet.
 
 ## C15 — BenchCAD's remaining pinned boolean faults
 
-*Goal: the two remaining pinned BenchCAD boolean faults build, pass Full
-after native read-back and agree with Open CASCADE.* The C14 wheel at
-`263156f1829bb8138973d1eb23c06f9a3869924d` and locked runner at arris-gym
+*Goal: both remaining pinned BenchCAD targets build, pass Full after
+native read-back and agree with their accepted references.* The C14 wheel
+at `263156f1829bb8138973d1eb23c06f9a3869924d` and locked runner at arris-gym
 `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` replayed the three internal
 errors deferred by C14 against the committed BenchCAD oracle rows. The
-cable-routing panel agrees. The double-simplex sprocket still reports
-a missing single-point shared-face contact, and the dovetail slide a
-curve entered twice on a face. Both are `OpInternalError`. These failures
-of existing operations are the closest continuation of C14's closure work
-under ADR-0020.
+cable-routing panel agreed. The double-simplex sprocket reported a
+missing single-point shared-face contact, and the dovetail slide a
+curve entered twice on a face. Both returned `OpInternalError`. These
+failures of existing operations are the closest continuation of C14's
+closure work under ADR-0020.
 [Pinned programs and replay](BACKLOG.md#benchcad-internal-faults-outside-the-c14-slice)
 
 **Status: open 2026-12-02.** The maintainer separately approved the
-pilot extension and this shared checkpoint. The dovetail fix passes its
-pinned replay and the double-simplex sprocket remains open.
+pilot extension and this shared checkpoint. Both fixes pass their
+bounded replays with 40 controls. The shared checkpoint remains open.
 [ADR-0117](adr/0117-extend-continuous-flow-through-c15.md)
 
 **In:** `double_simplex_sprocket_006913_s20260505` and
@@ -1303,10 +1303,10 @@ the wheel pin and the replay.
 [Val replay](https://github.com/arris-labs/arris-gym/blob/84957bf20f80dadf95392fcb1adeab4cb08e64dc/docs/reports/benchcad-vision2code-workplane-val.md#changed-records) ·
 [Frozen program identities](https://github.com/arris-labs/arris-gym/blob/b31aaec202c720e9b83ab4b38a4d401ef050689e/tests/fixtures/workplane-val/vision2code.jsonl)
 
-The sprocket remains the open C15 checkpoint target. The side plan leaves
-the other slot available for closure work. The Dec 1 real-part histogram
-has zero kernel-row blockers across 27 surveyed parts, 146 agreements and
-seven mutual refusals. The latest script corpus has 70 of 71 stages built
+At scale selection, the sprocket remains the open C15 checkpoint target
+and the other plan slot is available for closure work. The Dec 1 real-part
+histogram has zero kernel-row blockers across 27 surveyed parts, 146
+agreements and seven mutual refusals. The latest script corpus has 70 of 71 stages built
 and one shell refusal. Dec 1 Nightly adds a meridian twin checker report
 whose exact draw needs isolating, plus reproduced tangent-bore, section
 fit and CDT findings. The 198 historical bounds rows still need the
@@ -1336,14 +1336,45 @@ platform jobs.
 - Linux arm64 [test job](https://github.com/arris-labs/arris/actions/runs/46846043648/job/143338472200) ·
   [wheel artifact](https://github.com/arris-labs/arris/actions/runs/46846043648/artifacts/15587024634)
 
+### Double-simplex sprocket selection (2026-12-02)
+
+The sprocket is the last pinned C15 program with a reproduced
+`OpInternalError`. Its pinned diagnostic also occurs in the blend miter
+and junction code. The program census records four chamfers, two unions
+and a hole. The first cap chamfer fails when two straight contacts cross
+at a shallow angle. The common-normal solve recovers their crossing in
+the reduction and the pinned sprocket. Both targets build with the
+40 controls in the pinned 42-program replay, and every native read-back
+passes Full with zero unchecked rows.
+[Sprocket reduction and replay](../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md) ·
+[ADR-0120](adr/0120-solve-straight-blend-contacts-with-their-common-normal.md) ·
+[Pinned replay](BACKLOG.md#benchcad-internal-faults-outside-the-c14-slice)
+
+Nightly still ends at the reviewed Dec 1 run `46724009680`. The meridian
+twin checker report still needs its exact draw. The latest real-part
+survey covers 27 parts with zero kernel-row blockers, 146 agreements and
+seven mutual refusals. The script corpus builds 70 of 71 stages, with
+one shell refusal. Deferred consumer work includes Gym's 14 scale
+records, the 198 cross-hole verdicts awaiting a consumer rescore, both
+gear-loft volume deltas (−10.21% and −8.85%), and the outstanding
+CAD-Recode contact investigations.
+[Nightly findings](BACKLOG.md#findings)
+
 **Accept:**
 
 - **BenchCAD.** Replay both targets, one oracle-backed reduction per
   target and 40 controls: all 39 C14 programs plus
   `cable_routing_panel_010569_s20260505`. Match the pinned program
   hashes. Each result passes Full with zero unchecked rows after
-  native read-back and agrees with the pinned oracle, or with the
-  independent references and limits already accepted for C14 controls.
+  native read-back. Compare to the pinned oracle, using the previously
+  accepted independent references and limits where C14 controls require
+  them. For the double-simplex sprocket, require one solid and use the
+  maintainer-approved analytic volume, area and centroid. Apply `1e-9`
+  to the relative volume and area deltas and to centroid distance
+  divided by the box diagonal. Keep the pinned bounds at the `1e-6`
+  absolute limit and retain the pinned mass properties and raw Gym
+  verdict in the replay record.
+  [Sprocket reference values](../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md#sprocket-result)
 - **CAD-Recode.** Replay all 968 pinned programs with the C14 replay's
   runner and committed oracle rows. Preserve the 938 C13 builds by
   stem and hash, with zero checker failures or internal errors.
@@ -1368,8 +1399,9 @@ an included pilot fix. Preparation follows the existing release gates.
 The dovetail fix is the first completed batch with an Unreleased bullet.
 Its reviewed fix is `bb37f24f`. Uniform body scale adds an Unreleased
 capability and an exhaustive-match break to the candidate on the tip.
-The sprocket and shared checkpoint remain open. Release gate
-eligibility and the maintainer's publication decision are pending.
+The sprocket fix adds an Unreleased bullet. The shared checkpoint,
+release gate eligibility and the maintainer's publication decision
+remain pending.
 
 ---
 

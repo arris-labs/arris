@@ -71,8 +71,8 @@ worker deadline with Full validation and measurement (ADR-0105).
 **C14 done and tagged (2026-12-01).** The shared checkpoint retired 15 pinned
 BenchCAD arrangement faults and three tangent-boss regressions and
 preserved all 24 retainer controls and 938 C13 CAD-Recode builds.
-**C15 open (2026-12-02).** The dovetail fix passes its 41-program BenchCAD
-replay. The sprocket fix and shared checkpoint remain.
+**C15 open (2026-12-02).** The dovetail and sprocket fixes pass the
+42-program BenchCAD replay. The shared checkpoint remains.
 The uniform body scale side milestone delivers Rust and Python copies
 and tested Linux x86-64 and arm64 candidate wheels for Gym.
 **Next:** `/release` for the first C15 candidate.
