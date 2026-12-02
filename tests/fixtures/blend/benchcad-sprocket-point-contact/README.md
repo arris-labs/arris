@@ -1,7 +1,8 @@
 # BenchCAD sprocket chamfer contact
 
-The pinned `double_simplex_sprocket_006913_s20260505` program first fails
-at line 13, `.edges(">Y").chamfer(1.155)` on the first 7.7-deep
+On the two pre-fix revisions, the pinned
+`double_simplex_sprocket_006913_s20260505` program first fails at line 13,
+`.edges(">Y").chamfer(1.155)` on the first 7.7-deep
 sprocket plate. Gym passes all 252 cap edges to `Solid.chamfer`, which
 calls `Model.chamfer` and the public Rust `ops::chamfer`. The two
 extrusions before this call build. The second chamfer and the first union
@@ -88,12 +89,62 @@ miter classifies on the oracle's boundary. At the same `x, z`,
 moving it by 0.01 along −Y classifies inside, and along +Y outside.
 The [oracle record](expected.json) includes those three probes.
 
+## Fixed crossing
+
+The line solve projects each cross product of the contact origins'
+displacement and a stripe direction onto the directions' common normal.
+The same angular test selects parallel lines and the same incident
+linear tolerance checks the gap. The common-normal solve recovers the
+crossing inside both runs and the resulting miter passes Full.
+[ADR-0120](../../../../docs/adr/0120-solve-straight-blend-contacts-with-their-common-normal.md)
+
+Open CASCADE's cap vertex is `(21.325308884899, 0, 18.710997930324)`,
+the end of the first edge's inset run before the miter trim. It differs
+from the intersection of the two inset supports. For the exact solid,
+write the counterclockwise or clockwise profile in `(x,z)`. At depth
+`h = −y`, shift the two selected supports inward by `max(1.155 − h, 0)`
+and keep the other two fixed. Intersect consecutive supports to obtain
+the section polygon. Its vertices are affine in `h` over `[0, 1.155]`
+and constant over `[1.155, 7.7]`.
+
+Join corresponding vertices at the ends of those intervals to form
+planar faces. A signed triangle fan gives each face's vector area.
+For each oriented fan triangle `(a,b,c)`, set `V = a · (b × c) / 6`
+and `s = a + b + c`. Its signed tetrahedron contributes `V` to volume,
+`V s / 4` to the first moment and
+`V (sᵢsⱼ + aᵢaⱼ + bᵢbⱼ + cᵢcⱼ) / 20` to the second moments.
+Sum them and shift the second moments to the centroid. Evaluating with
+65-digit arithmetic gives volume `90.51394863612202`, area
+`141.95450667657977`, and centroid
+`(23.16867420695441, −3.9662982038501595, 18.940515681553187)`.
+The direct Open CASCADE build exceeds these by `4.41e-6` in volume and
+`6.23e-6` in area. The corpus uses the closed forms for mass properties
+and holds the counts and boundary probes to Open CASCADE. Open CASCADE
+also reads Arris's STEP and confirms the closed forms.
+[ADR-0015](../../../../docs/adr/0015-a-fixture-may-declare-the-oracle-wrong.md)
+
+The reduction checks Full before chamfer and after native read-back,
+including a rotation and translation of the stock. Each selected edge
+generates its own cap contact, the miter and its endpoints have both
+origins, and the retained cap is `Modified`. Reversing the selection
+produces byte-identical model state and identical provenance. Budget and
+caller poll interrupt at each of the 11 metered ticks and leave the input
+and next IDs unchanged. The wider-turn control takes the same miter solve and the
+collinear control takes the tangent junction. An oversized chamfer is
+`BlendTooLarge`.
+
+The unequal-dihedral miter and the three-chamfer box corner exercise
+the crossing solve at an ordinary turn. The spandrel's straight-edge
+cusp fillet exercises the contact-to-spine call. The roof fan chamfer
+and overhang-tip chamfer exercise the fan and circular-end routes. The
+point-touch bucket and dovetail are boolean controls.
+
 ```sh
 uv run --project tools/oracle tools/oracle/expected.py \
-  tests/fixtures/regression/benchcad-sprocket-point-contact
+  tests/fixtures/blend/benchcad-sprocket-point-contact
 ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
-  --run-ignored only -E 'test(=regression_benchcad_sprocket_point_contact)'
+  -E 'test(=blend_benchcad_sprocket_point_contact)'
 ```
 
-The ignored test reaches `result` and reproduces the pinned
-shared-face crossing fault after its Full input check.
+The ignored test at `296c7358` reaches `result` and reproduces the
+pinned shared-face crossing fault after its Full input check.

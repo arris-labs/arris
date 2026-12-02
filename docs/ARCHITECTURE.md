@@ -1308,7 +1308,13 @@ property, not an edge's), the far face takes the arc in its loop, and the
 third edge ends at the arc's end; equal dihedrals are the case of an empty
 arc. Two chamfers at such a corner meet in the line between the same two
 points, and unequal angles with the third edge give the same two pieces
-with a chord for the arc. Three blended edges at
+with a chord for the arc. For two straight contacts, the line solve
+projects cross products of the origin displacement onto the directions'
+common normal. The normal's length tests angular parallelism and the two
+solved points must meet within the incident linear tolerance. This also
+supplies the contact-to-spine crossing at a stripe end
+([ADR-0120](adr/0120-solve-straight-blend-contacts-with-their-common-normal.md)).
+Three blended edges at
 a vertex of three planes, every blend convex or every one concave, meet
 in a corner, and no corner edge is cut: each face's two contacts cross at
 one point, the corner's three points, and each blend ends on the

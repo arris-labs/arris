@@ -124,14 +124,19 @@ pub(super) fn lines_cross(
     d2: Vec3,
     tol: Tolerance,
 ) -> Option<(f64, f64)> {
-    let c = d1.dot(&d2);
-    if d1.cross(&d2).norm() <= tol.angular {
+    let normal = d1.cross(&d2);
+    if normal.norm() <= tol.angular {
         return None;
     }
-    let denom = 1.0 - c * c;
-    let w = o2 - o1;
-    let (w1, w2) = (w.dot(&d1), w.dot(&d2));
-    Some(((w1 - c * w2) / denom, (c * w1 - w2) / denom))
+    // Cross the line-to-line displacement with each direction and project
+    // onto the common normal. This avoids subtracting nearly equal unit
+    // dot products when the directions are nearly parallel.
+    let separation = o2 - o1;
+    let denom = normal.norm_squared();
+    Some((
+        separation.cross(&d2).dot(&normal) / denom,
+        separation.cross(&d1).dot(&normal) / denom,
+    ))
 }
 
 /// The origin of a contact line.

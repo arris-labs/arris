@@ -25,6 +25,17 @@
     }
   ],
   "result": "result",
+  "analytic": {
+    "measure_differs": "The cap's two inset lines intersect 4.03e-6 from Open CASCADE's cap vertex at the end of one untrimmed inset edge. Intersect the inward-shifted support lines and integrate the resulting planar solid as described in README.md. Open CASCADE's volume exceeds the closed form by 4.41e-6 and its area by 6.23e-6.",
+    "volume": 90.51394863612202,
+    "area": 141.95450667657977,
+    "centroid": [23.16867420695441, -3.9662982038501595, 18.940515681553187],
+    "inertia": [
+      [538.1485146310284, -5.639319265368121, 12.053425078704612],
+      [-5.639319265368121, 210.1583744646753, 12.455646944382755],
+      [12.053425078704612, 12.455646944382755, 520.8461444592629]
+    ]
+  },
   "probes": [
     {"label": "miter", "point": [21.09560629012, -0.5775, 19.24084976618], "expect": "on"},
     {"label": "below_miter", "point": [21.09560629012, -0.5875, 19.24084976618], "expect": "in"},

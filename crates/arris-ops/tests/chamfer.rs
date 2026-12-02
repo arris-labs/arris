@@ -205,6 +205,48 @@ fn forward(e: Edge) -> Shape {
     Shape::new(e.id, Orientation::Forward)
 }
 
+/// A wider profile turn gives a unique contact crossing. A collinear
+/// subdivision uses a tangent junction instead and retains both stripes.
+#[test]
+fn adjacent_cap_chamfers_handle_a_wider_turn_and_a_collinear_joint() {
+    let a = (24.7494, 21.4543);
+    let c = (20.2039, 19.4837);
+    let midpoint =
+        |(u, v): (f64, f64), (s, t): (f64, f64)| Point3::new((u + s) * 0.5, (v + t) * 0.5, 0.0);
+    let collinear = (0.25 * a.0 + 0.75 * c.0, 0.25 * a.1 + 0.75 * c.1);
+    for (b, label) in [((20.86, 19.78), "wider turn"), (collinear, "collinear")] {
+        let mut model = Model::default();
+        let stock = prism(&mut model, &[a, b, c, (24.5, 16.0)]);
+        let selected = [
+            edge_at(&model, stock, midpoint(a, b)),
+            edge_at(&model, stock, midpoint(b, c)),
+        ];
+        let report = check(&model, stock, Level::Full);
+        assert!(
+            report.is_ok() && report.unchecked().is_empty(),
+            "{label}: {report}"
+        );
+        let (body, record) =
+            chamfer(&mut model, stock, &selected, 1.155).unwrap_or_else(|e| panic!("{label}: {e}"));
+        let report = check(&model, body, Level::Full);
+        assert!(
+            report.is_ok() && report.unchecked().is_empty(),
+            "{label}: {report}"
+        );
+        audit(&model, &[stock], body, &record).unwrap();
+        for edge in selected {
+            assert_eq!(
+                record
+                    .generated_from(forward(edge))
+                    .iter()
+                    .filter(|s| matches!(s.id, EntityId::Face(_)))
+                    .count(),
+                1
+            );
+        }
+    }
+}
+
 /// `body` clean at `Full` with nothing unchecked, with the Euler line's
 /// `(V, E, F, L)` and `volume` to 1e-9 relative.
 fn assert_clean(m: &Model, body: Body, counts: (usize, usize, usize, usize), volume: f64) {

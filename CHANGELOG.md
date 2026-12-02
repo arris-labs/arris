@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `chamfer` can bevel adjacent straight cap edges whose contact lines meet
+  at a shallow angle, including the nearly straight joints on a sprocket.
 - `cut_many` can cut overlapping cylindrical pockets whose walls meet
   along the stock's end face.
 - Rust and Python callers can copy a solid with `ops::scale_body` or

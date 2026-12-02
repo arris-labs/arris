@@ -130,3 +130,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0117](0117-extend-continuous-flow-through-c15.md) | Extend continuous flow through C15 (extends ADR-0094 and ADR-0106) | accepted |
 | [0118](0118-reuse-an-existing-straight-section-in-both-face-charts.md) | Reuse an existing straight section in both face charts and retain its later source pair (extends ADR-0050) | accepted |
 | [0119](0119-uniform-body-scale.md) | Uniform body scale preserves supports and maps tolerances in world units | accepted |
+| [0120](0120-solve-straight-blend-contacts-with-their-common-normal.md) | Solve straight blend contacts with their common normal (extends ADR-0044) | accepted |

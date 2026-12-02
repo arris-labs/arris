@@ -57,7 +57,7 @@ the robustness or bound of an algorithm must be established here.
   the failure through that public entry point. Commit the ignored fixture
   `regression/benchcad-sprocket-point-contact` with the desired result,
   independently built oracle values and the reproducing trace.
-- [ ] Step 2 **[3]** — Fix the evidenced contact decision and promote the
+- [x] Step 2 **[3]** — Fix the evidenced contact decision and promote the
   fixture to `blend/` or `boolean/` according to the failing operation.
   Check the adjacent cases and interruption through the public operation.
   Record any new geometric rule in an ADR and add the consumer-visible
@@ -140,4 +140,4 @@ the robustness or bound of an algorithm must be established here.
   an oversized chamfer that returns `BlendTooLarge`. Check the
   ordinary unequal-dihedral miter and overhang-tip controls as well.
   The reduction and pinned call use planar charts.
-  [Trace and independent oracle](../../tests/fixtures/regression/benchcad-sprocket-point-contact/README.md)
+  [Trace and independent oracle](../../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md)

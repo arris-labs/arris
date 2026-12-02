@@ -15,6 +15,8 @@ mod benchcad_dovetail;
 mod benchcad_i_beam;
 #[path = "corpus/benchcad_shaft_collar.rs"]
 mod benchcad_shaft_collar;
+#[path = "corpus/benchcad_sprocket.rs"]
+mod benchcad_sprocket;
 #[path = "corpus/cad_recode_dangling_section_union.rs"]
 mod cad_recode_dangling_section_union;
 #[path = "corpus/cad_recode_edge_vertex_contact.rs"]
@@ -1463,17 +1465,8 @@ corpus_tests! {
     blend_miter_unequal_dihedrals_chamfer => run "blend/miter-unequal-dihedrals-chamfer";
     /// Two nearly parallel sprocket tooth chamfers whose cap contacts meet
     /// within both runs.
-    #[ignore = "the miter's line solve reports separated points on crossing contacts"]
-    regression_benchcad_sprocket_point_contact => custom "regression/benchcad-sprocket-point-contact",
-        |name| {
-            use arris::check::{Level, check};
-
-            let dir = fixtures::corpus_root().join(name);
-            let inputs = corpus::inputs(&dir, "default").unwrap();
-            let report = check(&inputs.model, inputs.bodies["prism"], Level::Full);
-            assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
-            run(name);
-        };
+    blend_benchcad_sprocket_point_contact => custom "blend/benchcad-sprocket-point-contact",
+        benchcad_sprocket::point_contact;
     /// A half disc's chord edge: a plane against a cylinder along a ruling,
     /// convex, the blend cylinder tangent to the arc face along a ruling —
     /// S5 decides the pair by the parallel-axis arm's inside tangency.
