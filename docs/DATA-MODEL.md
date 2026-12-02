@@ -1091,12 +1091,13 @@ and bracketed Newton for a NURBS.
 
 A uniformly scaled body maps each coedge's pcurve through its surface
 chart and each 3D line's parameter through the scale factor. NURBS knots
-follow the edge parameter and control points follow the chart. The
-image retains seam offsets and uses the original endpoints of each trim.
-A mapped line at a different speed is a degree-one NURBS. A conic whose
-mapped basis cannot keep its parameter is fitted over the bounded range
-at the same parameter, with both ends interpolated and deviation
-measured in 3D (ADR-0119).
+follow the edge parameter and control points follow the chart. The image
+retains seam offsets. Uses of the same pcurve with the same chart and
+edge maps share an image over their union range. A mapped line whose
+speed differs from one beyond roundoff is a degree-one NURBS. A conic
+whose mapped basis cannot keep its parameter is fitted over that range
+at the same parameter. The fit interpolates the range ends and measures
+deviation in 3D on each receiving surface (ADR-0119).
 
 `pcurve_on(curve, range, surface, tol)` builds the pcurve, exhaustively
 over (curve, surface), and its image under the surface is the curve *at
@@ -1782,8 +1783,10 @@ operation's.
 
 `scale_body` starts with `Assembly::of_body` and `KeepGeometry`, maps
 the new specs in source-id order and uses its `BodyIndex` for one-to-one
-provenance. Its transaction contains the geometry, the topology finish
-shared with rigid motion, and the Fast image check (ADR-0119).
+`Modified` provenance from the source body, shells, faces, edges and
+vertices. Its transaction contains the geometry, the topology finish
+shared with rigid motion, the Fast image check and the face clearance
+check (ADR-0119).
 
 | Operator | Makes / kills | Inverse |
 |---|---|---|
@@ -1994,13 +1997,16 @@ may carry different tolerances.
   the edge carries its faces' tolerance as an edge on a closed-form curve
   does.
 - **Uniform scale.** `scale_body` scales each copied tolerance, adds
-  image rounding and floors the result at `min_tolerance`. Its fitted
-  pcurves add an allowance to the edge, and each incident vertex carries
-  at least that edge's tolerance. A factor of one copies every tolerance
-  as stored. The output cap applies to all copied tolerances. A floor or
-  rounding allowance that dominates a face's proportional tolerance
-  triggers a check for newly coincident analytic face interiors within
-  and across shells (ADR-0119).
+  image rounding and floors the result at `min_tolerance`. Each edge
+  first meets the largest incident face tolerance, then adds the largest
+  allowance among its fitted pcurves. Each vertex meets the largest
+  incident edge tolerance. A factor of one copies every tolerance as
+  stored. The output cap applies to all copied tolerances. When a face's
+  proportional tolerance is below the floor or at most the rounding
+  allowance, the operation checks its pairs with other analytic faces
+  within and across shells. An overlap of coincident interiors at the
+  image tolerances that the S5/B1 witness did not find on the source
+  pair gives `UnrepresentableScale` with both source faces (ADR-0119).
 - **Read from a file**, tolerances are measured, never taken from the
   file's global uncertainty (ADR-0025 §4). The STEP reader rebuilds every
   pcurve, fitting one at the gap where an edge curve lies off its face's
@@ -2184,6 +2190,13 @@ reference tree) mapped onto this representation.
 | B2 | A `Solid` body encloses finite positive volume. Each shell integrates `∬ p · (r_u × r_v) / 3` over its faces, with `p` relative to the center of the shell's vertex box, and sums the fluxes with the effective face-use signs. The reported volume is the sum over shells | Full |
 | B3 | A `Wire` body has no shells; `free_edges` form chains (each vertex used by at most two free edges) — `General` bodies exempt | Fast |
 
+For coincident analytic supports, the S5 and B1 interior overlap witness
+samples a deterministic grid over each face's polygon bounds in its
+chart, with `max(2, check_samples)` samples per direction. A sample
+inside one face witnesses overlap when its surface point projects within
+the linear tolerance and into the interior of the other face. Uniform
+body scale uses the same witness for its face clearance check (ADR-0119).
+
 **Euler–Poincaré** (every level, reported as one line, never a violation on
 its own): `V − E + F − (L − F) − 2(S − G) = 0` with `L` the number of loops
 and `S` the number of shells. `E` leaves degenerate edges out: a cone's apex
@@ -2336,8 +2349,8 @@ it merges, and from both edges of every crossing (from both faces of
 the pair for a section crossing — two section curves of one pair
 crossing each other — and for a closed section curve no hit paves); a section edge is
 `Generated` from both faces of its owning pair and every face added by
-section sharing. When a later pair reuses two existing chart incidences,
-the edge retains both of its source faces (ADR-0118).
+section sharing. A later pair that reuses two existing chart incidences
+can query the same edge from either of those faces (ADR-0118).
 `generated_pair(wall, cap)` is the hole's rim. At a tangent cylinder rim,
 the retained section edges come from both walls and the two rim pieces
 are `Modified` from the source rim edge (ADR-0104). An omitted same-side

@@ -240,7 +240,7 @@ reproduces it.
 
 ## Findings
 
-**Last contiguous Nightly run reviewed:** `46410379211` (2026-11-30).
+**Last contiguous Nightly run reviewed:** `46724009680` (2026-12-01).
 
 C13 selection reviewed the available artifacts from four completed
 Nightlies. The 2026-11-23 differential job
@@ -362,9 +362,42 @@ The other four reports contain zero failures. Body-read fuzz and the
 remaining property jobs are still in flight, so the contiguous reviewed
 marker stays at Nov 30.
 
+At uniform body scale selection, the Dec 1 run had completed. The
+review covers all 13 JUnit reports and the real-part report. Bench,
+differential and four fuzz targets passed. The
+[body-read fuzz job](https://github.com/arris-labs/arris/actions/runs/46724009680/job/142916837605)
+hit its four-hour limit during `cargo fuzz run` and has no crash
+artifact. The C15 review records a coverage exclusion for that job.
+Real-parts repeated the counts disagreement and seven waits above.
+The marker advances to Dec 1.
+
+Of 25 property failures, 21 match the known list. Replay uses the
+seed below with 5000 cases and the indicated shard and chunk.
+
+| Finding | Dec 1 draws |
+|---|---|
+| [Split-side blend Full check](#split-side-of-a-body-is-not-an-operand-clean-at-full) | shard/chunk pairs 0/102, 1/11, 2/12, 3/89 |
+| [Split area](#split-sides-differ-from-the-body-by-1e-8) | shard 1, chunk 102 |
+| [Oblique blend unchecked](#blend-properties-leave-s5-undecided) | shard/chunk pairs 1/50 and 2/95 |
+| [Cusp corner torus pair](#cusp-corner-complement-fillets-no-closed-form-torus-pair) | shard/chunk pairs 0/236 and 1/225 |
+| [Analytic twins](#nurbs-twin-and-spline-equalities-fail) | equality at shard 2, chunk 64 |
+| [Sweep S5](#sweep-props-leave-faces-crossing-away-from-their-edges) | checker property shard 1, chunk 7 |
+| [Timeouts](#nightly-tests-time-out-at-four-hours) | sweep STEP shard 1 and `every_other_pair_is_unsupported` |
+| [Extrema](#extrema-surfaces-and-neighbours-fail-on-nurbs-grids) | `random_nurbs_pairs::n3` 65, `nurbs_feet::n0/n1/n2` 13/42/122, `random_pairs::s3` 127 |
+| [Torus traces](#nurbs-trace-and-section-properties) | horn/spindle chunk 191 and torus/cone chunk 309 |
+| [Plane intersection origin](#two-random-planes-line-origin-off-the-frame) | chunk 528 |
+
+Triage also flags four signatures outside the known list. Local chunk
+replays reproduce the [tangent-bore arrangement fault](#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties),
+the [analytic twin fit limit](#nurbs-twin-and-spline-equalities-fail)
+and the [CDT area mismatch](#cdt-area-mismatch-for-a-star-with-a-hole).
+The [meridian twin checker panic and timeout](#meridian-twin-blend-reports-invalid-edge-ranges)
+has a checker report and shard in the artifact. The C15 checkpoint
+replays the checker panic on shard 6, chunk 2.
+
 | Nightly run | Main commit | Property and differential seed |
 |---|---|---|
-| [`46724009680`](https://github.com/arris-labs/arris/actions/runs/46724009680) (12-01, partial review) | `263156f1829bb8138973d1eb23c06f9a3869924d` | `50282632e318d12a748762e16b408ef6de64b4e3c2f987ac1e247a27c9314de7` |
+| [`46724009680`](https://github.com/arris-labs/arris/actions/runs/46724009680) (12-01) | `263156f1829bb8138973d1eb23c06f9a3869924d` | `50282632e318d12a748762e16b408ef6de64b4e3c2f987ac1e247a27c9314de7` |
 
 During the continuous flow pilot (ADR-0094, ADR-0117), the author
 selecting the next plan reviews new Nightly runs on `main` after the
@@ -407,8 +440,14 @@ On `6bd8932d`, the ignored collar seam, I-beam STEP
 transfer, two tangent-boss cap slivers, two-cylinder rim pave, two CAD-Recode
 near-contact reductions, posed through-bore, near-pole cut, four coplanar
 fuses, six retainer controls and turned-dome STEP import reproduce the
-failures below. The checkpoint candidate `263156f1` changes only
+failures below. The C14 checkpoint candidate `263156f1` changes only
 interruption assertions in the tangent-boss corpus tests.
+
+On the C15 checkpoint code `a968dece`, the ignored collar seam,
+I-beam STEP transfer, two tangent-boss cap slivers, two-cylinder rim
+pave, two CAD-Recode near-contact reductions, posed through-bore,
+near-pole cut, six retainer controls and turned-dome STEP import
+still reproduce their recorded failures.
 
 ### coplanar-solids-property-finds-four-faults
 
@@ -465,7 +504,7 @@ interruption assertions in the tangent-boss corpus tests.
   Dec 1 seed and each chunk and shard to replay. The JUnit holds the
   shrunk inputs and reports.
 - Reproduce: `ARRIS_PROPTEST_SEED=5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test split_prop -E 'test(/a_side_is_an_operand_of_every_operation/)'` (a shard takes 3 to 130 minutes).
-  To replay the newer draws, use the 11-30 seed, each chunk and
+  To replay the newer draws, use the seed for the run, its chunk and
   the exact `a_side_is_an_operand_of_every_operation::shard_N` above.
 - Evidence: 10-31 shard 2 fillets the negative side of a drilled rounded box (extent 9.98 x 6.45 x 19.90, corner 1.84) and leaves `f117` (plane) against `f135` (NURBS) undecided, shard 3 chamfers the positive side with E8 `e129` self-intersecting at t = 2.66 and 3.62; 11-04 shards 0, 2, 3 (cylinder of radius 7.87, height 13.2 with a multi-cut): `L5 f48`, `S5 s12: f3 and f52`. No shrunk case.
 - State: measured (the triage keys by signature in `tools/nightly-known.txt`; no shrunk case).
@@ -492,6 +531,12 @@ interruption assertions in the tangent-boss corpus tests.
 - Where: `the_geometry_is_independent_of_the_order_of_the_tools::shard_3` (`multi_tool_prop.rs`), `a_section_is_the_splits_cap`, `the_sides_add_up_to_the_body`, `each_side_is_the_common_with_its_half_space::shard_6`, `a_side_is_an_operand_of_every_operation::shard_2` (`split_prop.rs`).
 - Seen: runs 40073513937 (10-24, `83b4152d`, seed `fe6225c1ad164429bd7e859f969988ee04d71f0f58f18274bb4ce4fb20077e53`), 40469593843 (10-27, seed `7491dd33aafb5e7c3e75d9fbd1a0f704030f9370d9ab33dbf4ff3dccf59101af`), 41184510611 (10-31, seed `95d17cab42b9c0ff1c9a10c44cef534e01e57635ffe1d795124538a8ba8575d5`), 5000 cases. Reconciled at C12 close: again on 11-20 (run 44715397671, seed `87069b0c5b390896ef8fa40ad644380a3e4210a0f0bc17df665b64431599ed14`): `cut_many_is_the_chain_of_cuts` chunk 8, `a cycle of f4's arrangement does not turn once`, and `tangency_prop::a_bar_with_bosses_tangent_to_its_ends_matches_its_closed_forms` chunk 311, `fuse(bar, boss)`: `a section edge of f16 ends at a node nothing else reaches`; and 11-21 (run 44891309220, seed `82f092903953279ea0c40b5afd8d0b2a07b20e89fb811fc07bdd1596b1ce6ccd`) the same tangency property, chunk 421, `a section edge of f9 ends at a node nothing else reaches`, replayed by `ARRIS_PROPTEST_SEED=82f092903953279ea0c40b5afd8d0b2a07b20e89fb811fc07bdd1596b1ce6ccd ARRIS_PROPTEST_CHUNK=421 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test tangency_prop`. The tangency property is a second reporter of this block (the `blend-seam-high+ops-rest` job).
 - C13 selection: The same `tangency_prop` assertion returned a dangling edge on 11-22 (chunk 123, f9), 11-23 (chunk 223, f9) and 11-24 (chunk 107, f16). On 11-25, `boolean_prop::a_plane_through_an_apex_or_a_pole_cuts_additively` (chunk 41) returned an arrangement cycle that does not turn once in `common(a, b)`, f1. Replay with `cargo nextest run -p arris-ops --test boolean_prop -E 'test(/a_plane_through_an_apex_or_a_pole_cuts_additively/)'`. On 11-26 `junit-blend-seam-high+ops-rest` repeated the tangent-boss dangling section on f16 in chunk 592, under the same test and replay command as above. On 11-27, `junit-blend-seam-high+ops-rest` reported a new signature in the same tangent-boss property. Chunk 233 returned a cycle of f6 that does not turn once in `fuse(fuse(bar, first), second)`. The artifact preserves the shrunk input and the tangent-boss command below replays it.
+- Dec 1 scale selection: `a_column_tangent_to_a_bore_matches_its_closed_forms`
+  in `junit-blend-seam-high+ops-rest`, chunk 300, returns a dangling
+  section on `f26` in `cut(bored, column)`. The artifact and local
+  replay give the same shrunk bore radius 0.4 and turn
+  1.57065983722179 rad. Use the Dec 1 seed and chunk with
+  `cargo nextest run -p arris-ops --test tangency_prop -E 'test(=a_column_tangent_to_a_bore_matches_its_closed_forms)'`.
 - Reproduce: `ARRIS_PROPTEST_SEED=fe6225c1ad164429bd7e859f969988ee04d71f0f58f18274bb4ce4fb20077e53 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test split_prop` (shard 6 of the 8-way properties).
 - Evidence: four draws on three nights, each a different face; the backlog's lines on the plane touching a rim and on coincident quadrics under different frames name the same error for other inputs.
 - C13 tangent-boss replay. Run `cargo nextest run -p arris-ops --test tangency_prop -E 'test(a_bar_with_bosses_tangent_to_its_ends_matches_its_closed_forms)'` with `ARRIS_PROPTEST_CASES=5000` and the run's seed and chunk above. The baseline `2c626718` and the candidate `431761bb` report the same shrunk inputs and dangling-edge refusals for all three draws. The traces show two causes outside [ADR-0095](adr/0095-planar-edge-images-read-the-two-trims.md).
@@ -869,8 +914,11 @@ interruption assertions in the tangent-boss corpus tests.
   measurements. All 42 pass Full after native read-back with zero
   unchecked rows.
   [Reduction and replay](../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay)
-- State: the cable-routing panel is a control. The dovetail and sprocket
-  fixes pass their bounded replays and await C15's shared checkpoint.
+- State: closed. C15's candidate at `db787eb8` passes the 42-program
+  replay, including the cable-routing panel control, and both
+  oracle-backed reductions. The passing fixtures are
+  `boolean/benchcad-dovetail-duplicate-curve` and
+  `blend/benchcad-sprocket-point-contact`.
   [C15 acceptance](ROADMAP.md#c15--benchcads-remaining-pinned-boolean-faults)
 
 ### benchcad-cross-hole-bounds-on-the-pinned-baseline
@@ -1056,6 +1104,12 @@ interruption assertions in the tangent-boss corpus tests.
   `t=100.00019363885137`, marked tangent) and shard 3 chunk 142
   (nearest reported hit at `t=100.00000000031088`, marked transverse).
   Both chunks replay with the same hits on `263156f1`.
+- Dec 1 scale selection: shard 5, chunk 33 of the analytic twin
+  property reaches a cone–cylinder section fit limit at 3729 spans and
+  residual `1.8868967426893694e-8`. The JUnit holds the shrunk pair and
+  the local replay returns the same residual. Use the Dec 1 seed and
+  chunk with `cargo nextest run -p arris-geom --test nurbs_nurbs_prop
+  -E 'test(=the_twins_of_two_analytic_surfaces_meet_where_the_pair_does::shard_5)'`.
 - Reproduce: `ARRIS_PROPTEST_SEED=fc72dc4e5cf7e6f0cd4773a1e32cf26574d0a31f2ff33a98d7de0b643169db98 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test nurbs_nurbs_prop`.
   For the 11-30 draws use that run's seed and the named chunk with
   `--test line_nurbs -E 'test(=a_random_nurbs_is_met_where_its_grid_is_pierced::shard_0)'`
@@ -1228,6 +1282,39 @@ interruption assertions in the tangent-boss corpus tests.
 - The fix is: review the tracer's turning-point rule for a torus
   against a cone, covered by the [trace finding](#nurbs-trace-and-section-properties).
   Pin the shrunk pair in a `regression/` fixture first.
+
+### Meridian twin blend reports invalid edge ranges
+
+- What: a debug output-check panic reports `E1 e26` and
+  `E1 e27: no curve or an invalid range`. The test times out at 7200 s.
+- Where: `meridian_rows_blend_as_their_twins::shard_6` in
+  `crates/arris-ops/tests/twin_prop.rs`.
+- Seen: Dec 1 Nightly above, `junit-blend-rest`.
+  [Job](https://github.com/arris-labs/arris/actions/runs/46724009680/job/142916918498)
+- Reproduce: use the Dec 1 seed and 5000 cases with
+  `ARRIS_PROPTEST_CHUNK=2 PROPTEST_VERBOSE=2 PROPTEST_MAX_SHRINK_TIME=1000
+  cargo nextest run -p arris-ops --test twin_prop
+  -E 'test(=meridian_rows_blend_as_their_twins::shard_6)' --no-capture`.
+- Evidence: `junit-blend-rest` retains the checker panic. The timeout
+  left no chunk or shrunk input in Nightly. The first draw of chunk 2
+  prints the same `E1` rows. It fillets corner 3 of a turned part with
+  both faces twinned and fraction `0.07098228651492282`.
+- State: measured, fixture pending.
+
+### CDT area mismatch for a star with a hole
+
+- What: triangulated area is 1.810193359837562 against polygon area
+  1.8112234259395341.
+- Where: `random_stars_with_holes_and_interior_points_triangulate_validly`
+  in `crates/arris-mesh/tests/cdt.rs`.
+- Seen: Dec 1 Nightly above, `junit-boolean-crossing+workspace-rest`,
+  chunk 276.
+- Reproduce: use the Dec 1 seed and chunk with
+  `cargo nextest run -p arris-mesh --test cdt
+  -E 'test(=random_stars_with_holes_and_interior_points_triangulate_validly)'`.
+- Evidence: the JUnit and local replay shrink to an eight-vertex outer
+  ring with a triangular hole and no interior points.
+- State: measured, fixture pending.
 
 ### nightly-tests-time-out-at-four-hours
 

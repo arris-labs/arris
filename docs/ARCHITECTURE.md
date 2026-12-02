@@ -21,7 +21,7 @@ re-exports the public API. Lower crates never name types from upper ones.
 | `arris-geom` | `Surface`, `Curve`, `Curve2` (analytic + NURBS): evaluation, derivatives, point projection, curve/curve, curve/surface and surface/surface intersection (`trace_quadrics`, the exact section of two quadrics by the rulings of one, and `trace_torus`, the exact section of a torus in its own parameter plane, its walk over a NURBS surface's Bézier patches against an analytic surface, and the marched section of two NURBS surfaces between seeds certified by Bernstein isolation, with the NURBS curve arms beside it — all fitted by the intersector), bounding boxes over a parameter range, the critical feet and pairs of the distance (`Curve::feet`, `Surface::feet`, `extrema_curve_curve`, `extrema_curve_surface`, `extrema_surface_surface`), pcurves and the NURBS fit behind them; the (u, v) toolkit `region2` and `integrate` shared by the checker, tessellation, mass properties and classification; `Profile`, the planar sketch of lines, arcs and elliptic arcs a sweep takes, validated and oriented by `Profile::edges`; `Path`, `FrameLaw` and `FrameField`, the G1 chain a sweep follows and the frames along it; `LoopNurbs`, `match_sections` and `interpolate_skin`, the loft sections matched into one knot vector and the surface through them; `GeomError` | `arris-math`, `thiserror`, `serde` (feature) | 0 — representation |
 | `arris-topo` | `Model` (the arena), typed ids, `Shape`/`Body`/`Face`/… handles, orientation, entities, pcurves, per-entity tolerances, Euler operators including the assembly seam (`Assembly::of_body`, `effective_uses`, `AssemblySlots`), the Euler line (`euler::EulerLine`), adjacency and iteration, `Provenance` and its audit | `arris-geom`, `arris-math`, `thiserror`, `serde` (feature) | 0 — representation |
 | `arris-check` | The invariant checker: `check(&Model, Body, Level) -> Report` and the `Violation` list of data-model §Invariants; the shared face domain (`domain::FaceDomain`), point classifier (`classify::Classifier`, `classify_point`), face-box hierarchy (`tree::FaceTree`: `near`, `nearest`) and region flux (`flux::face_flux`) every `Full` row, the boolean and tessellation read a face through | `arris-math`, `arris-geom`, `arris-topo`, `serde` (feature, forwarded to `arris-topo`) | 1 |
-| `arris-ops` | Primitives, extrude and revolve of a `Profile`, `planar_face` (a `Profile` as a one-face sheet), transform, mirror, booleans, the blends, each returning `Provenance`; the queries `measure` (mass and surface properties) and `query` (projection onto a plane, a face's outward frame, `ray_fire`, `distance`, `interference`, `interference_many`, `classify_points`, `tight_bounds`), `section` (a solid's planar section as a sheet) | `arris-math`, `arris-geom`, `arris-topo`, `arris-check`, `thiserror`, `rayon` (feature) | 2 — algorithms |
+| `arris-ops` | Primitives, extrude and revolve of a `Profile`, `planar_face` (a `Profile` as a one-face sheet), transform, uniform solid scale, mirror, booleans, the blends, each returning `Provenance`; the queries `measure` (mass and surface properties) and `query` (projection onto a plane, a face's outward frame, `ray_fire`, `distance`, `interference`, `interference_many`, `classify_points`, `tight_bounds`), `section` (a solid's planar section as a sheet) | `arris-math`, `arris-geom`, `arris-topo`, `arris-check`, `thiserror`, `rayon` (feature) | 2 — algorithms |
 | `arris-mesh` | `TriMesh`, `Polyline`, the constrained Delaunay triangulation in (u, v) (`cdt`, ADR-0003), tessellation of faces and edges with shared edge discretisation; re-exports `arris-math`'s `Aabb` and `Interval`, which its signatures use | `arris-math`, `arris-geom`, `arris-topo`, `arris-check`, `thiserror`, `rayon` (feature) | 2 — algorithms |
 | `arris-io` | STEP AP214 Part 21 writer and reader (`step::write`, `step::read`, ADR-0025) over the Part 21 parser (`step::part21`), the native format (`native`), body bytes (`body`, ADR-0029), STL and OBJ mesh writers (`stl`, `obj`, ADR-0013) | `arris-math`, `arris-geom`, `arris-topo`, `arris-check`, `arris-mesh`, `thiserror`, `serde`, `serde_json`, `postcard` (the last three behind the `serde` feature) | 2 — algorithms |
 | `arris-debug` | Text dump, the hand-built sample bodies (`sample`), PNG render (own software rasteriser over `image`), Rerun stream (feature), the fixture loader and corpus lint, the corpus runner (`corpus`), the part fixtures' runner and lint (`part`), the battery run on every part's solid (`battery`), the refusal histogram and ADR-0026's table (`histogram`), a fetched part surveyed (`survey`), a STEP file seen solid by solid (`step_file`) and the oracle seam (`oracle`), the fillet column by part (`census`), the script-corpus refusal histogram (the `script_corpus` example), the seeded property-test runner and strategies (`prop`, `prop::recipe` among them), the differential over both kernels (`differential`), the benchmark timer (`bench`) | `arris-ops`, `arris-mesh`, `arris-io`, `arris-check`, `arris-topo`, `arris-geom`, `arris-math`, `image`, `serde`, `serde_json`, `sha2`, `thiserror`, `proptest` (not on `wasm32`), `rerun` (feature) | 3 — dev-facing |
@@ -194,7 +194,9 @@ pub fn cut(m: &mut Model, target: Body, tool: Body, control: &Control) -> Result
   included. Steps include tracer iterations, fit refinements, boolean
   pairs and face splits, blend corners, CDT insertions and reader
   entities. STEP assembly export also takes a control and meters
-  occurrences and bodies. The checker runs without a meter.
+  occurrences and bodies. The public `check` function takes no control.
+  The clearance search used by uniform scale charges the operation's
+  meter.
 
 `ops::build(m, builder, &BuildKeys, control)` finishes a `Builder` the consumer
 filled itself — through the Euler operators or `Builder::assemble` —
@@ -234,17 +236,18 @@ rigid motion needs.
 
 `ops::scale_body(m, body, factor: f64, control)` copies a solid about the
 world origin by a positive finite factor and returns
-`Result<(Body, Provenance), OpError>`. Factor one still copies. The
-operation preserves analytic support kinds, shell order and effective face
-orientation, and records one-to-one `Modified` provenance using the
+`Result<(Body, Provenance), OpError>`. Factor one still copies the
+topology and preserves its tolerances. The operation preserves analytic
+support kinds, shell order and effective face orientation, and records
+one-to-one `Modified` provenance using the
 same forward handles as the rigid copies. It remaps the
 `KeepGeometry` assembly and uses the same finish as `transform` and
-`mirror`. It checks the image at Fast in every build before it commits.
-It checks for new coincident analytic face interiors when the tolerance
-floor or rounding dominates a face's proportional tolerance. A precision
-refusal names source entities, and a stop or refusal leaves the model
-and its next ids unchanged. Python exposes the same operation as
-`Model.scale_body(body, factor, *, cancel=None, budget=None)`, returning
+`mirror`. It checks the image at `Level::Fast` in every build before
+committing. When a face's proportional tolerance falls below the floor
+or is at most the rounding allowance, a metered search tests its analytic
+face pairs for new coincident interior overlap (§The checker). A stop or
+refusal leaves the model and its next ids unchanged.
+`Model.scale_body(body, factor, *, cancel=None, budget=None)` returns
 the new body and its provenance.
 [Chart maps and tolerance law](adr/0119-uniform-body-scale.md)
 
@@ -819,13 +822,17 @@ already made on a face both hold — two tools' walls cutting one face along
 one curve — the block is that edge (`SectionEdge::shared`), given its
 pcurve on the later pair's other face, and generated from all three faces.
 When both faces already have a pcurve on the edge, a straight block
-between the same paves reuses both incidences if the analytic lines
-agree to rounding at the scale of their source surfaces, their bounded
-ends agree within incident tolerances, and their affine pcurves agree
-throughout both written charts. The first curve owns the edge and the
-later curve also references it for its source pair. Placement uses each
-chart's whole-period translate and keeps opposite uses of a seam
-distinct (ADR-0118).
+between the same two distinct paves in either order reuses both incidences
+if the analytic lines agree to rounding at the scale of their source surfaces,
+their bounded ends agree within the larger of the stored edge and
+incoming face tolerances, and their affine pcurves agree throughout both
+written charts. This test covers planes and circular cylinders and
+compares the endpoints after placement in the written chart. It caps the
+face tolerance at the model's parametric tolerance before converting to
+chart bands and requires less than half a period of difference on each
+periodic axis to keep opposite seam uses distinct. The first curve owns
+the edge and the later curve references it in its block order, retaining
+the source pair for image placement and piece selection (ADR-0118).
 An image of a tool's edge piece that is a common block of another tool's
 piece imaged on the same face is held once, as that piece. An image is
 placed on a face once, whichever pair of faces meets it (two coplanar faces
@@ -1311,8 +1318,9 @@ points, and unequal angles with the third edge give the same two pieces
 with a chord for the arc. For two straight contacts, the line solve
 projects cross products of the origin displacement onto the directions'
 common normal. The normal's length tests angular parallelism and the two
-solved points must meet within the incident linear tolerance. This also
-supplies the contact-to-spine crossing at a stripe end
+solved points must meet within the incident linear tolerance. The same
+solve serves the three-stripe corners and the contact-to-spine crossing
+at a stripe end
 ([ADR-0120](adr/0120-solve-straight-blend-contacts-with-their-common-normal.md)).
 Three blended edges at
 a vertex of three planes, every blend convex or every one concave, meet
@@ -1754,20 +1762,21 @@ by name; self-intersection of a twisted loft is left to the checker.
 
 ### Errors
 
-`OpError` is a `thiserror` enum and every variant names the entities
-involved, so the message a consumer shows — or the agent reads — says
-*which* face pair, *which* edge, not "boolean failed":
+`OpError` is a `thiserror` enum. Errors carry the entities involved
+when available, along with details such as which sketch segment failed
+or how many steps an interruption allowed.
 
 | Variant | When | Carries |
 |---|---|---|
 | `InvalidInput` | an input body fails the checker (checked in debug builds before the operation starts, and in release when the `paranoid` feature is on) | `Body`, the `Report` |
 | `Unsupported` | the exhaustive dispatch reached a surface or curve pair the kernel has no formula for yet — a boolean's face pair of a NURBS face flush with another, a tangent contact or an `On` piece whose side the classification rules and isolated-touch retry leave undecided, a blend's face pair outside its table or the face across a blend's end | the two `GeomKind`s with their entities |
-| `Degenerate` | the requested result has no valid representation: a parameter that makes no geometry (`InputReason::NonFinite`, `InputReason::NotPositive` naming it — a zero radius, a box whose `min` is not below its `max`, a revolve angle at or below zero, a zero extrude direction; `SweepReason::AngleAboveTurn` past `2π`), a zero-thickness intersection or an extrude of zero length (`InputReason::ZeroThickness`), a revolve whose axis is off the profile's plane (`SweepReason::AxisNotInProfilePlane`), whose profile crosses its axis (`SweepReason::ProfileCrossesAxis`) or lies within the tolerance of it everywhere (`InputReason::ZeroThickness`), or whose arc touches the axis in its interior (`SweepReason::ArcTouchesAxis` naming the loop and segment), or whose profile has an elliptic segment (`SweepReason::EllipticRevolve` naming the loop and segment, ADR-0014); a sweep whose profile's plane holds the path's start tangent (`SweepReason::ProfileAlongPath`), whose profile reaches a curved span's radius of curvature (`SweepReason::SweepFolds` naming the span and the arc length, ADR-0063) or whose closed path's rotation-minimising frame comes back turned (`SweepReason::FrameDoesNotClose { angle }`); a boolean that selects no material (`BooleanReason::Empty`: a target inside its tool, a `common` of disjoint operands or operands that touch only at a point); a `cut_many` with no tool or a `fuse_many` of fewer than two bodies (`BooleanReason::NoTools`) and a body twice among a boolean's operands (`BooleanReason::RepeatedOperand`, naming it, ADR-0050 §8); a shell or lump whose boundary would touch itself at a shared edge or vertex, an edge contact whose radial order is ambiguous, a shell that would touch itself at a vertex whose faces close into more than one fan — a wall pinched at a singular point of a section — or a full revolve touching its axis at a vertex with no segment along it (`InputReason::NonManifold`, naming the shared edges or vertices, none for a sweep); faces of one lump retaining a tangent curve, including a bounded ruling whose material sectors reconnect, or an isolated touch away from shared topology (`BooleanReason::TangentContact`, ADR-0088, ADR-0089 and ADR-0101); a section passing a face's apex or pole without running through it, nearer than the face's (u, v) polygons resolve (`BooleanReason::BesideSingularity`, naming the two faces and the vertex, ADR-0021); a blend asked for no edges (`BlendReason::NoEdges`), for an edge twice (`BlendReason::RepeatedEdge`) or for an edge of another body (`BlendReason::EdgeNotInBody`), one that leaves its face, outruns a corner edge or a seam, or around a closed edge would need a contact reaching the axis or an arc of the tube running onto it (`BlendReason::TooLarge`), one at a tangent dihedral or ending on a tangent corner edge (`BlendReason::TangentChain`), or one at a corner the closed forms do not cover (`BlendReason::VertexBlend`, ADR-0007); an offset of no faces, of a face twice or of another body's face (`OffsetReason::NoFaces`, `RepeatedFace`, `FaceNotInBody`), one that makes an edge or face vanish or turn inside out (`Vanishes`) or splits a vertex into an edge (`VertexSplits`), moves a face with no exact offset of its kind (`NoExactOffset`) or drives a surface through zero (`SurfaceCollapses`), pulls a dragged face clear of a fixed neighbour (`Gap`), or builds a body whose faces run into each other (`SelfIntersects`, found by the checker's global level), ADR-0048 §3, §6, §7; a query on a body that is not a `Solid` (`InputReason::NotSolid`); a projection handed a face, shell or body (`QueryReason::NotProjectable`), a degenerate edge (`QueryReason::DegenerateEdge`), or a curve that projects to a point or a segment (`QueryReason::ProjectionCollapses`); a `tight_bounds` whose edge or face box cannot be certified within the linear tolerance (`QueryReason::BoundsUncertified`); `face_frame` on a curved face (`QueryReason::NotPlanar`); `frame_at` at a `(u, v)` outside the face's domain (`QueryReason::OutOfDomain`) or at a singular one with no normal (`QueryReason::Singular`); a `ray_fire` with a direction of no length (`QueryReason::ZeroDirection`, naming the body) or a ray lying in a face (`QueryReason::RayInFace`, naming the face, ADR-0053 §4); a `distance` handed a shell or a body that is not a solid (`QueryReason::NotMeasurable`, naming it, ADR-0054) | the entities (none for a primitive or a sweep) and a `Reason`, grouped by the operation that raises it: `Input` (`NonFinite`, `NotPositive`, `ZeroThickness`, `NonManifold`, `NotSolid`), `Sweep`, `Boolean`, `Blend`, `Offset`, `Shell`, `Query` and `Split`, each its own enum. `Reason::name()` is the leaf's stable name (`BlendTooLarge`), which the refusal histograms key on; `Display` is the leaf's own message |
+| `Degenerate` | the requested result has no valid representation: a parameter that makes no geometry (`InputReason::NonFinite`, `InputReason::NotPositive` naming it — a non-finite or non-positive scale factor, a zero radius, a box whose `min` is not below its `max`, a revolve angle at or below zero, a zero extrude direction; `SweepReason::AngleAboveTurn` past `2π`), a zero-thickness intersection or an extrude of zero length (`InputReason::ZeroThickness`), a revolve whose axis is off the profile's plane (`SweepReason::AxisNotInProfilePlane`), whose profile crosses its axis (`SweepReason::ProfileCrossesAxis`) or lies within the tolerance of it everywhere (`InputReason::ZeroThickness`), or whose arc touches the axis in its interior (`SweepReason::ArcTouchesAxis` naming the loop and segment), or whose profile has an elliptic segment (`SweepReason::EllipticRevolve` naming the loop and segment, ADR-0014); a sweep whose profile's plane holds the path's start tangent (`SweepReason::ProfileAlongPath`), whose profile reaches a curved span's radius of curvature (`SweepReason::SweepFolds` naming the span and the arc length, ADR-0063) or whose closed path's rotation-minimising frame comes back turned (`SweepReason::FrameDoesNotClose { angle }`); a boolean that selects no material (`BooleanReason::Empty`: a target inside its tool, a `common` of disjoint operands or operands that touch only at a point); a `cut_many` with no tool or a `fuse_many` of fewer than two bodies (`BooleanReason::NoTools`) and a body twice among a boolean's operands (`BooleanReason::RepeatedOperand`, naming it, ADR-0050 §8); a shell or lump whose boundary would touch itself at a shared edge or vertex, an edge contact whose radial order is ambiguous, a shell that would touch itself at a vertex whose faces close into more than one fan — a wall pinched at a singular point of a section — or a full revolve touching its axis at a vertex with no segment along it (`InputReason::NonManifold`, naming the shared edges or vertices, none for a sweep); faces of one lump retaining a tangent curve, including a bounded ruling whose material sectors reconnect, or an isolated touch away from shared topology (`BooleanReason::TangentContact`, ADR-0088, ADR-0089 and ADR-0101); a section passing a face's apex or pole without running through it, nearer than the face's (u, v) polygons resolve (`BooleanReason::BesideSingularity`, naming the two faces and the vertex, ADR-0021); a blend asked for no edges (`BlendReason::NoEdges`), for an edge twice (`BlendReason::RepeatedEdge`) or for an edge of another body (`BlendReason::EdgeNotInBody`), one that leaves its face, outruns a corner edge or a seam, or around a closed edge would need a contact reaching the axis or an arc of the tube running onto it (`BlendReason::TooLarge`), one at a tangent dihedral or ending on a tangent corner edge (`BlendReason::TangentChain`), or one at a corner the closed forms do not cover (`BlendReason::VertexBlend`, ADR-0007); an offset of no faces, of a face twice or of another body's face (`OffsetReason::NoFaces`, `RepeatedFace`, `FaceNotInBody`), one that makes an edge or face vanish or turn inside out (`Vanishes`) or splits a vertex into an edge (`VertexSplits`), moves a face with no exact offset of its kind (`NoExactOffset`) or drives a surface through zero (`SurfaceCollapses`), pulls a dragged face clear of a fixed neighbour (`Gap`), or builds a body whose faces run into each other (`SelfIntersects`, found by the checker's global level), ADR-0048 §3, §6, §7; a solid operation or query given another body kind (`InputReason::NotSolid`); a projection handed a face, shell or body (`QueryReason::NotProjectable`), a degenerate edge (`QueryReason::DegenerateEdge`), or a curve that projects to a point or a segment (`QueryReason::ProjectionCollapses`); a `tight_bounds` whose edge or face box cannot be certified within the linear tolerance (`QueryReason::BoundsUncertified`); `face_frame` on a curved face (`QueryReason::NotPlanar`); `frame_at` at a `(u, v)` outside the face's domain (`QueryReason::OutOfDomain`) or at a singular one with no normal (`QueryReason::Singular`); a `ray_fire` with a direction of no length (`QueryReason::ZeroDirection`, naming the body) or a ray lying in a face (`QueryReason::RayInFace`, naming the face, ADR-0053 §4); a `distance` handed a shell or a body that is not a solid (`QueryReason::NotMeasurable`, naming it, ADR-0054) | the entities (none for a primitive or a sweep) and a `Reason`, grouped by the operation that raises it: `Input` (`NonFinite`, `NotPositive`, `ZeroThickness`, `NonManifold`, `NotSolid`, `UnrepresentableScale`), `Sweep`, `Boolean`, `Blend`, `Offset`, `Shell`, `Query` and `Split`, each its own enum. `Reason::name()` is the leaf's stable name (`BlendTooLarge`), which the refusal histograms key on; `Display` is the leaf's own message |
 | `Profile` | `Profile::edges` refused a sketch used by a sweep or `planar_face` (data-model §Profiles). `SelfIntersecting` names a retained polygon candidate. A candidate cleared by the same-loop line and circular arc test may be retained if hole containment still cannot be certified (ADR-0097 through ADR-0099) | the `ProfileError`, identifying the written loop and any offending segments |
 | `Path` | a sweep's path is not one: `Path::frames` refused it — no segments (`Empty`), a value not finite (`NotFinite`), a segment with no usable geometry (`Degenerate`), a NURBS segment starting away from the one before (`Gap`), a joint that is not G1 (`Corner`, its arc length and angle), a fixed binormal along the tangent (`BinormalAlongTangent`), a NURBS segment's frames needing a step below the floor at a cusp or jump (`FrameStep`). Like an invalid profile it has no entities to name | the `PathError`, naming the segment |
 | `Loft` | a loft's sections cannot be matched or joined: too few (`TooFewSections`), unequal loop counts (`LoopCount`), an invalid profile (`Profile`), a loop no rational quadratic holds (`Loop`), two consecutive sections equal (`Coincident`), too many for a smooth loft (`TooManySections`), a segment's surface that cannot be interpolated (`Smooth`), ADR-0065 §5 | the `LoftError`, naming the section |
 | `Degenerate` (`SplitReason::NoCrossing`) | a split's plane misses the body or only touches it along a face, an edge or a vertex, so one side would be empty; the body is named | the body |
-| `Tolerance` | the result would need an entity tolerance above `Precision::max_tolerance` | the entity, the tolerance it wanted |
+| `Degenerate` (`InputReason::UnrepresentableScale`) | a scaled solid overflows, loses a feature, produces an unrepresentable trim, fails the Fast check or gains coincident analytic face interiors at the model's precision (ADR-0119) | the affected source entities. Python exposes them on `OpDegenerateError` with `reason == "UnrepresentableScale"` |
+| `Tolerance` | the result would need an entity tolerance above `Precision::max_tolerance` | the entity, the tolerance it wanted. For uniform scale this is the source entity and the required image tolerance |
 | `NotFound` | an id does not resolve in this model (wrong model, or compacted away) | the `AnyId` that failed to resolve itself, never an entity that merely holds it |
 | `Unkeyed` | `build` was handed a live slot of its builder that its `BuildKeys` gives no key: the record would have an output with no origin | the `BuildSlot` (a vertex, edge or face slot, or a shell index) |
 | `Rejected` | `build` refuses the consumer's topology as a solid: `Builder::finish` refused it (`Rejection::Builder`), a slot is an entity `assemble` kept from another body (`Rejection::Kept`), or the finished body fails the checker at `Full`, in every build profile (`Rejection::Checker`). The input's fault | a `Rejection` — the `BuildError`, the `BuildSlot` or the `Report` |
@@ -1793,9 +1802,10 @@ or a body the checker rejects (`Invalid`, carrying the `Report`).
 
 The ordinary output guard panics in debug builds and returns
 `Internal(Fault::Checker)` in release builds with `paranoid`. The full
-checks in `build`, `offset_faces` and `shell` have their own error rules
-(§The checker). A request for a solid whose intersection is only a face
-returns `Degenerate` with a reason. Transactions roll back appends when
+checks in `build`, `offset_faces` and `shell` and the image check in
+`scale_body` have their own error rules (§The checker). A request for a
+solid whose intersection is only a face returns `Degenerate` with a
+reason. Transactions roll back appends when
 their closure returns an error. An `Interrupted` from the consumer's
 poll or budget leaves the model and ids as they were. The interruption
 carries its cause and step count in `OpError`, `GeomError`, `MeshError`,
@@ -1935,23 +1945,27 @@ violations. A caller that requires a decision for every row also checks
 can sample the two meridian arcs on the regular band even though the
 public surface intersector refuses this pair (ADR-0092).
 
-**In debug builds every operation runs `Level::Fast` on its output before
-returning `Ok`, and panics with the report if it fails.** A checker failure
-after an operation is a kernel bug, and the kernel's own invariants are the
-one place a panic is allowed (`.agents/rules/kernel.md`). A test that needs
-to build an invalid body — every checker test does — constructs it through
-`arris-topo`'s raw insert, which the checker does not guard, and says so by
-name. `ops::build` is the exception: the body it finishes is the
-consumer's topology, not the kernel's work, so it runs `Level::Full` in
-every build and refuses a failure as `OpError::Rejected` instead of
-panicking.
-`ops::offset_faces` and `ops::shell` are the others: a push can build a body that is well
-formed edge by edge and crosses itself far from the face it moved, which
-no local step sees, so it checks its own result at `Level::Full` in every
-build (skipping the debug guard, which `Full` includes) and refuse what
-the global level finds as `OffsetReason::SelfIntersects`, naming the
-entities the report names and leaving the model untouched (ADR-0048 §7, ADR-0049 §6). A violation the
-global level does not own is still `Internal`.
+**The ordinary output guard runs `Level::Fast` in debug builds before
+returning `Ok` and panics with the report if it fails.** An ordinary
+output guard failure is a kernel bug (`.agents/rules/kernel.md`). A test
+that needs an invalid body constructs it through `arris-topo`'s raw
+insert, which the checker does not guard, and says so by
+name. `ops::build` checks the consumer's topology at `Level::Full` in
+every build and returns `OpError::Rejected` on failure.
+`ops::offset_faces` and `ops::shell` also run `Level::Full` in every
+build. A push can build a body that is well formed edge by edge and
+crosses itself far from the face it moved. The full check includes the
+Fast rows and returns `OffsetReason::SelfIntersects` for a global
+violation, naming the entities from the report and leaving the model
+untouched (ADR-0048 §7, ADR-0049 §6). A local violation is still `Internal`.
+
+`ops::scale_body` runs the Fast rows in every build and maps a failed
+image check back to source entities in `UnrepresentableScale`. The
+clearance search uses the S5 and B1 witness for coincident regions, a
+deterministic grid of chart interior samples projected into the other
+face. It tests analytic pairs within and across shells, using the larger
+face tolerance of the pair. An image overlap absent from the source
+names both source faces in the same refusal (ADR-0119).
 
 In release builds the ordinary input and output guards run with the
 `paranoid` feature. A failed output check returns `OpError::Internal`.
@@ -2228,8 +2242,9 @@ integrates mass properties over the B-Rep.
   which can change serialized geometry or a decision that assigns ids.
   The **determinism corpus**
   (`crates/arris/tests/determinism.rs`) builds a gear outline of 40 lines
-  and 200 arcs extruded and one recipe per operation family, and holds each
-  body's SHA-256 over its native-format bytes to `digests.json`; CI's
+  and 200 arcs extruded and recipes from the operation families, including
+  the uniform-scale image of an oblique cylinder trim. It holds each
+  body's SHA-256 over its native-format bytes to `digests.json`. CI's
   `wasm` job runs it on `wasm32-wasip1` under Node, and native and wasm
   match byte for byte.
 - `f64` everywhere inside, the tessellation boundary included (ADR-0011):
@@ -2428,7 +2443,7 @@ integrates mass properties over the B-Rep.
   another, each mesh's own `f` indices offset by the running total of
   the meshes before it. Every real is the shortest
   round-trip decimal, `f64` throughout, so two writes of the same meshes
-  are byte-identical; `write` never fails.
+  are byte-identical. The writer returns `Result<String, MeshWriteError>`.
 - **Text dump** (`arris-debug::dump_text`): the deterministic, diffable
   rendering of a body that fixtures store and tests compare. Not a format:
   it has no reader.
@@ -2644,7 +2659,9 @@ integrates mass properties over the B-Rep.
   no file — checker, counts, measure, mesh, probes, provenance — run
   together by `corpus::stages` before the STEP round trip and the dump — a `profile` step built into a `geom::Profile` kept
   beside the bodies for the sweep steps that name it, no body and no
-  accounting of its own; a `fillet` or `chamfer` step's edges named by a point each,
+  accounting of its own; a `scale_body` step finds its source by `of` and
+  applies its positive finite `factor` about the world origin, using
+  `gp_Trsf.SetScale` in the Open CASCADE oracle; a `fillet` or `chamfer` step's edges named by a point each,
   the edge `classify_point` answers `On(Edge)` for when no second edge of
   the body passes within the fixture's `probe` of the point, a
   `CorpusError::EdgePoint` otherwise; a `step` step's solid read by
@@ -2842,7 +2859,7 @@ refusal histogram, what picks the cycle after the reader's.
 | A face's outward-oriented frame | `ops::query::face_frame(&model, face)` for a plane (stable across re-evaluation, since a primitive's frame or a sweep's profile plane is), `ops::query::frame_at(&model, face, uv)` for any face at a `(u, v)` its domain contains |
 | Mass properties (volume, area, centroid, inertia) | `ops::measure::mass_properties` → `MassProperties` (integrated over the B-Rep, the tensor about the centroid), for a solid; `ops::measure::surface_properties` → `SurfaceProperties` (area, centroid, inertia at unit area density) over the faces of any body, a sheet's included, and `ops::measure::face_surface_properties` → the same of one face (see §Operations for combining face properties) |
 | A profile as a flat sheet (a face to fill, hatch or sweep from) | `ops::planar_face(&mut model, &profile, &control)` → a one-face `Sheet` (holes included, its front along the plane's normal), each entity `Generated` under `Role::PlanarFace`, naming the sketch's vertex or segment it came from |
-| A sheet body as an operand | `transform` and `mirror` take a sheet and return one of its kind (a mirror turns its fronts); tessellation, the body bytes, the native format and the checker take it at `Full`. `fuse`, `cut`, `common`, `split`, the blends, `shell`, `offset_faces`, `section` and `mass_properties` refuse it as `InputReason::NotSolid`, naming it (`crates/arris/tests/sheet_operands.rs`) |
+| A sheet body as an operand | `transform` and `mirror` take a sheet and return one of its kind (a mirror turns its fronts); tessellation, the body bytes, the native format and the checker take it at `Full`. `fuse`, `cut`, `common`, `split`, the blends, `shell`, `offset_faces`, `section` and `mass_properties` refuse it as `InputReason::NotSolid`, naming it (`crates/arris/tests/sheet_operands.rs`). `scale_body` uses that same refusal for sheet operands (ADR-0119) |
 | STEP export of several bodies, or of an assembly | `io::step::write(&model, &[bodies])` (a sheet body as a `SHELL_BASED_SURFACE_MODEL`, ADR-0057 §6); `io::step::write_products(&model, &[bodies], &tree, &control)` for products, placements, names and colours (ADR-0033) |
 | STEP import | `io::step::read(&mut model, &text, &ReadOptions { length_unit, heal }, &control)` → one `ReadSolid` per solid or surface model (`SHELL_BASED_SURFACE_MODEL`, `FACE_BASED_SURFACE_MODEL`: a `Sheet` body, ADR-0057) and placement, and `Read::products` the product tree over them (names, placements, colours): a checker-clean body with provenance naming its file entity (`Role::File`), or a typed `Refusal` whose `RefusalKind` a histogram counts (`RefusalKind::ALL`); a parse error or interruption fails the read (ADR-0025, ADR-0030) |
 | A render mesh as STL or OBJ of several bodies, beside STEP | `io::stl::write_ascii`/`write_binary(&meshes, name)`, `io::obj::write(&meshes)` — one `TriMesh` per body, `vt`/`vn` written when a mesh carries the corner block (ADR-0012, ADR-0013) |

@@ -149,9 +149,9 @@ bug, never a refusal.
 
 ## Operations
 
-**Uniform body scale**
-Copying a solid by multiplying every world coordinate by one positive
-finite factor. The copy keeps the shape's orientation and incidences
+**Uniform body scale**:
+Copying a solid by multiplying its world coordinates by one positive
+finite factor. The copy keeps the solid's orientation and incidences
 (ADR-0119).
 
 **Pave**:
@@ -171,7 +171,14 @@ when its ends meet existing section vertices at the target wall's boundary
 (ADR-0101).
 
 **Section edge**:
-An edge a boolean makes where two faces cross.
+An edge a boolean makes along a bounded section of two faces. A cut can
+also make one along a bounded tangent ruling (ADR-0101).
+
+**Section sharing**:
+Reuse of a section edge by another face pair. The pair can add a pcurve
+on a new face or reuse both existing pcurves when the bounded straight
+section agrees in both written charts. Every incident face remains a
+generator of the section edge (ADR-0050, ADR-0118).
 
 **Seam strip**:
 A region on a circular cylinder wall bounded by its axial seam and a
@@ -254,9 +261,10 @@ The curve a stripe's ball centre runs along. Not the roadmap's `Spine:`
 line.
 
 **Contact**:
-The curve where a stripe's ball touches one of its two faces, an edge of the
-blend; a stripe has two, and an end arc joins them (ADR-0007). Not the
-boolean's contact curve, where two surfaces touch without crossing.
+An edge where a blend stripe meets one of its two source faces. A
+fillet's contact is where its ball touches the face. A chamfer's
+contact lies at the chamfer distance on the face. A stripe has two
+contacts, joined at either end by its end trim (ADR-0007).
 _Avoid_: bare "contact curve" for this (the boolean's word)
 
 **Run-over**:
@@ -293,9 +301,11 @@ meet on their mean ball's arc within the vertex's tolerance (ADR-0075), or,
 at a vertex on a seam, at the ball whose contact is on it (ADR-0083).
 
 **Miter**:
-Where two stripes of equal radius meet at a vertex whose third edge stays
-sharp: their end arcs are one edge, the intersection of the two blend
-surfaces, shared by both and recorded as generated from both blended edges
+Where two fillet stripes of equal radius or two chamfer stripes of equal
+distance meet at a vertex where the third edge stays sharp. Both stripes
+share the edge where their surfaces intersect, generated from both
+blended edges. When their far contacts meet the third edge at different
+points, a trim arc or chord joins the wider stripe to that edge
 (ADR-0007, ADR-0044).
 
 **Remnant**:

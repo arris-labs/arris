@@ -28,7 +28,7 @@ done 2026-11-22, ADR-0085 to ADR-0093), then **C13** (the harness's sketch
 contacts: the CAD-Recode sketch programs, done 2026-11-28, ADR-0094 to
 ADR-0104), then **C14** (BenchCAD's boolean arrangements, done
 2026-12-01, ADR-0106 to ADR-0116), then **C15** (BenchCAD's remaining
-pinned boolean faults, open 2026-12-02, ADR-0117).
+pinned boolean faults, done 2026-12-02, ADR-0117 to ADR-0120).
 An unopened cycle carries
 a name, not a number: it takes its number when its approved section
 opens (ADR-0020, ADR-0117).
@@ -1206,9 +1206,10 @@ contact investigations and the plugin CAD's remaining API requests.
 
 **Publication follow-up (2026-12-02).** The `v0.12.2` tag-triggered run
 started 2026-12-01 at 20:10:53 UTC, after the checkpoint. The crates.io
-job is waiting for approval. The PyPI publication job was skipped
-after cancellation of the macOS determinism job and x86_64 wheel job.
-Neither registry has a successful publication completion to measure yet.
+job completed 2026-12-02 at 06:00:35 UTC, 78 h 06 min after the earliest
+local verification of an included fix. After the cancelled wheel jobs
+were rerun, PyPI completed at 08:55:49 UTC, 81 h 01 min after that
+verification.
 [Publication run](https://github.com/arris-labs/arris/actions/runs/46734764434)
 
 | Checkpoint identity | Digest |
@@ -1230,178 +1231,106 @@ Neither registry has a successful publication completion to measure yet.
 
 ## C15 — BenchCAD's remaining pinned boolean faults
 
-*Goal: both remaining pinned BenchCAD targets build, pass Full after
-native read-back and agree with their accepted references.* The C14 wheel
-at `263156f1829bb8138973d1eb23c06f9a3869924d` and locked runner at arris-gym
-`fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` replayed the three internal
-errors deferred by C14 against the committed BenchCAD oracle rows. The
-cable-routing panel agreed. The double-simplex sprocket reported a
-missing single-point shared-face contact, and the dovetail slide a
-curve entered twice on a face. Both returned `OpInternalError`. These
-failures of existing operations are the closest continuation of C14's
-closure work under ADR-0020.
-[Pinned programs and replay](BACKLOG.md#benchcad-internal-faults-outside-the-c14-slice)
+*Goal: retire the two remaining pinned BenchCAD internal faults with
+Full validation after native read-back and agreement with accepted
+references.* The opening replay cleared the cable-routing panel and
+reproduced the dovetail and sprocket faults (ADR-0020, ADR-0117).
+[Pinned opening evidence](BACKLOG.md#benchcad-internal-faults-outside-the-c14-slice)
 
-**Status: open 2026-12-02.** The maintainer separately approved the
-pilot extension and this shared checkpoint. Both fixes pass their
-bounded replays with 40 controls. The shared checkpoint remains open.
-[ADR-0117](adr/0117-extend-continuous-flow-through-c15.md)
+**Status: done 2026-12-02.** Retired the duplicate-section dovetail cut
+and the shallow straight-contact sprocket chamfer (ADR-0117 to ADR-0120).
 
-**In:** `double_simplex_sprocket_006913_s20260505` and
-`dovetail_slide_019418_s20260505`, with one oracle-backed reduction per
-fault. At each plan selection, record the evidence that determined
-the choice, what it aims to prove and measured consumer deferrals.
+**In:** `dovetail_slide_019418_s20260505` and
+`double_simplex_sprocket_006913_s20260505`, their oracle-backed
+reductions, and the shared continuity corpora. Uniform solid scale
+landed in the side slot.
 
-**Out:** Gym's placement form admission, candidate wheel pin and frozen
-Vision2Code replay for the 14 records that need uniform solid scale, the
-consumer rescore of the 198 historical cross-hole bounds verdicts,
-two gear-loft volume deltas of −10.21% and −8.85%, and the remaining
-CAD-Recode contact investigations. All 198 cross-hole replays pass
-using `Model.tight_bounds` at the pinned absolute limit of `1e-6`.
-[Gym Vision2Code replay context](https://github.com/arris-labs/arris-gym/blob/9f5274c216560e87b73c753d73e35c84f4c00874/docs/reports/benchcad-vision2code-workplane-clean.md#vision2code) ·
+**Out:** Gym's placement admission, wheel pin and rescore for 14
+frozen scale records, the consumer rescore of the 198 cross-hole verdicts,
+gear-loft volume deltas of −10.21% and −8.85%, and the remaining
+CAD-Recode contact investigations. All 198 cross-hole rows agree when
+measured with tight bounds at the pinned absolute limit of `1e-6`.
 [Cross-hole replay](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline) ·
-[Gear loft measurements](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
+[Gear-loft measurements](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
 [CAD-Recode contacts](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
-
-### Dovetail selection (2026-12-02)
-
-The pinned BenchCAD replay leaves two internal faults. Select the
-dovetail first because the locked runner reproduces its fault with two
-out of the four bore sites, and a rectangular stock and two overlapping
-counterbore cylinders suffice. Open CASCADE builds the box reduction
-as one solid with eight faces. Both cases trace to a duplicate straight
-section in `cut_many`.
-The fix reuses that bounded section and preserves its face-pair
-provenance. Uniform solid scale is planned beside C15. The dovetail
-and sprocket are the C15 checkpoint targets.
-[Dovetail reduction and replay](../tests/fixtures/boolean/benchcad-dovetail-duplicate-curve/README.md) ·
-[BenchCAD replay](BACKLOG.md#benchcad-internal-faults-outside-the-c14-slice)
-
-The C14 real-part baseline has zero parts blocked by kernel rows, with
-146 agreements and seven mutual refusals in the fetched battery. The
-script corpus retains 70 builds in 71 stages with its single shell
-refusal. The available Dec 1 Nightly
-reports repeat the known split and real-part findings. The measured
-consumer deferrals in the C15 out list stay open. The 198 historical
-bounds rows agree when measured with tight bounds. The 14 frozen scale
-records, two gear-loft volume deltas and outstanding CAD-Recode contact
-investigations remain outside this plan.
-[C14 results](#c14--benchcads-boolean-arrangements) ·
-[Nightly review](BACKLOG.md#findings)
-
-### Uniform body scale selection (2026-12-02)
-
-Gym's frozen Vision2Code replay drove this side-slot selection. It has
-720 records, 310 upstream scores and 250 paired scores. Of the 60
-upstream-scored unpaired records, ten first reach scale and four first
-reach translation then scale. All fourteen need a positive factor. Two
-query fresh bounds after scaling. The Rust and Python operations copy
-solids with their trims and shells, report typed precision refusals and
-produce reusable boolean operands. Gym owns placement form admission,
-the wheel pin and the replay.
-[Uniform scale design](adr/0119-uniform-body-scale.md) ·
-[Val replay](https://github.com/arris-labs/arris-gym/blob/84957bf20f80dadf95392fcb1adeab4cb08e64dc/docs/reports/benchcad-vision2code-workplane-val.md#changed-records) ·
-[Frozen program identities](https://github.com/arris-labs/arris-gym/blob/b31aaec202c720e9b83ab4b38a4d401ef050689e/tests/fixtures/workplane-val/vision2code.jsonl)
-
-At scale selection, the sprocket remains the open C15 checkpoint target
-and the other plan slot is available for closure work. The Dec 1 real-part
-histogram has zero kernel-row blockers across 27 surveyed parts, 146
-agreements and seven mutual refusals. The latest script corpus has 70 of 71 stages built
-and one shell refusal. Dec 1 Nightly adds a meridian twin checker report
-whose exact draw needs isolating, plus reproduced tangent-bore, section
-fit and CDT findings. The 198 historical bounds rows still need the
-consumer rescore, both gear-loft volume deltas remain open, and the
-CAD-Recode contact investigations stay deferred.
-[Nightly findings](BACKLOG.md#findings)
-
-**Status: done 2026-12-02.** The reviewed code at `6a002c56` passes the
-full workspace gate and 21 transform cases, including
-11 uniform scale cases, and reproduces all 11 Open CASCADE records with
-oracle caching disabled. The scale property suite passes at 256 draws,
-the native body and provenance digests agree with the committed values,
-and Python passes 888 tests with two skips and a clean mypy check.
-
-The recorded Gym wheels predate the review fix for clearance lost at the
-model's tolerance floor. They are built from
-`e3ff92f279bd19ae6eac8e037304ef87c75171b3`. Linux x86-64 and arm64 each
-pass 890 tests with the installed manylinux2014 `arris-0.13.0.dev0`
-wheel. The arm64 run also matches the committed body and provenance
-digests for `scale-oblique-cylinder`. The Wheels workflow passes all
-platform jobs.
-[Wheels run](https://github.com/arris-labs/arris/actions/runs/46846043648) ·
-[Arm64 determinism](https://github.com/arris-labs/arris/actions/runs/46846043648/job/143338471547)
-
-- Linux x86-64 [test job](https://github.com/arris-labs/arris/actions/runs/46846043648/job/143338471771) ·
-  [wheel artifact](https://github.com/arris-labs/arris/actions/runs/46846043648/artifacts/15589650198)
-- Linux arm64 [test job](https://github.com/arris-labs/arris/actions/runs/46846043648/job/143338472200) ·
-  [wheel artifact](https://github.com/arris-labs/arris/actions/runs/46846043648/artifacts/15587024634)
-
-### Double-simplex sprocket selection (2026-12-02)
-
-The sprocket is the last pinned C15 program with a reproduced
-`OpInternalError`. Its pinned diagnostic also occurs in the blend miter
-and junction code. The program census records four chamfers, two unions
-and a hole. The first cap chamfer fails when two straight contacts cross
-at a shallow angle. The common-normal solve recovers their crossing in
-the reduction and the pinned sprocket. Both targets build with the
-40 controls in the pinned 42-program replay, and every native read-back
-passes Full with zero unchecked rows.
-[Sprocket reduction and replay](../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md) ·
-[ADR-0120](adr/0120-solve-straight-blend-contacts-with-their-common-normal.md) ·
-[Pinned replay](BACKLOG.md#benchcad-internal-faults-outside-the-c14-slice)
-
-Nightly still ends at the reviewed Dec 1 run `46724009680`. The meridian
-twin checker report still needs its exact draw. The latest real-part
-survey covers 27 parts with zero kernel-row blockers, 146 agreements and
-seven mutual refusals. The script corpus builds 70 of 71 stages, with
-one shell refusal. Deferred consumer work includes Gym's 14 scale
-records, the 198 cross-hole verdicts awaiting a consumer rescore, both
-gear-loft volume deltas (−10.21% and −8.85%), and the outstanding
-CAD-Recode contact investigations.
-[Nightly findings](BACKLOG.md#findings)
 
 **Accept:**
 
-- **BenchCAD.** Replay both targets, one oracle-backed reduction per
-  target and 40 controls: all 39 C14 programs plus
-  `cable_routing_panel_010569_s20260505`. Match the pinned program
-  hashes. Each result passes Full with zero unchecked rows after
-  native read-back. Compare to the pinned oracle, using the previously
-  accepted independent references and limits where C14 controls require
-  them. For the double-simplex sprocket, require one solid and use the
-  maintainer-approved analytic volume, area and centroid. Apply `1e-9`
-  to the relative volume and area deltas and to centroid distance
-  divided by the box diagonal. Keep the pinned bounds at the `1e-6`
-  absolute limit and retain the pinned mass properties and raw Gym
-  verdict in the replay record.
-  [Sprocket reference values](../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md#sprocket-result)
-- **CAD-Recode.** Replay all 968 pinned programs with the C14 replay's
-  runner and committed oracle rows. Preserve the 938 C13 builds by
-  stem and hash, with zero checker failures or internal errors.
-- **Real parts and scripts.** Run the real-part and script corpora and
-  account for changes from the C14 checkpoint results.
-- **Checkpoint.** Verify the candidate under `/close-cycle`, record
-  corpus identities and results, reconcile Nightly from the contiguous
-  marker and review the design docs and glossary. Record changed
-  selections, recurring deferrals and the first eligible batch's
-  decision and timings, or that no batch reached eligibility before
-  the checkpoint. The maintainer reviews the pilot and separately
-  decides whether to open another cycle.
+- **BenchCAD.** Both targets and all 40 controls match the pinned
+  hashes and pass Full with zero unchecked rows after native read-back.
+  The replay holds them to the pinned oracle and the previously accepted
+  independent references. The sprocket is one solid, meets the analytic
+  `1e-9` relative volume, area and normalized centroid limits and the
+  pinned `1e-6` absolute bounds limit. Its deltas are `3.74e-14` volume,
+  `1.06e-13` area, `1.04e-14` normalized centroid and `2.00e-7` absolute
+  bounds. The replay retains the raw `ok / unclassified` verdict and
+  the pinned mass properties. Both Rust reductions pass with the oracle
+  cache disabled.
+  [Dovetail reduction](../tests/fixtures/boolean/benchcad-dovetail-duplicate-curve/README.md) ·
+  [Sprocket reduction and replay](../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md)
+- **CAD-Recode.** All 968 Open CASCADE rows build. Arris preserves the 938
+  C13 builds by stem and hash. The other 30 return `OpDegenerateError`,
+  with zero checker failures, internal errors or timeouts. The fidelity
+  and oracle archives match C13 and C14 byte for byte.
+- **Real parts and scripts.** The 38-part refusal histogram matches C14
+  with zero kernel-row blockers. The 27 fetched parts again give 146
+  agreements and seven mutual refusals across 153 battery stages.
+  The only unexcluded failure remains the CTC-02 AP242 drill-count
+  disagreement. The excluded CTC-02 AP203 read improved from 269.8 s to
+  192.3 s and remains above the 60 s limit. The script histogram is
+  identical, with 70 of 71 stages built and one `SurfaceCollapses`
+  shell refusal. All 22 Python script-corpus tests passed.
+  [CTC-02 finding](BACKLOG.md#ctc-02-ap242-e2-survey-timeout-and-drill-counts)
+- **Verification and Nightly.** Reused the full gate on
+  `a968dece15c0092ff813a8dfa08b563a06be8768`. The latest finished
+  CI on remote `main` (`a53684d3`) passed all 32 applicable jobs after
+  retrying the Linux x86-64 wheel job. Its first attempt failed while
+  unpacking the maturin download, before compiling Arris.
+  Nightly review is contiguous through the Dec 1 run `46724009680`.
+  It accounts for 13 JUnit reports and the real-part report, with 21
+  known property failures and four further signatures. All four replayed,
+  including the meridian twin checker report on the first draw of shard
+  6, chunk 2. Body-read fuzz reached its four-hour limit without a crash
+  artifact.
+  [Main CI 46734747760](https://github.com/arris-labs/arris/actions/runs/46734747760) ·
+  [Nightly findings](BACKLOG.md#findings)
+- **Uniform solid scale.** Reviewed code at `6a002c56` passed the full
+  gate, 21 transform cases (including 11 scale cases), all 11 scale oracle
+  checks with caching disabled, 256 property draws and the committed
+  native body and provenance digests. Python passed 888 tests with two
+  skips and a clean mypy check. The Gym candidate wheels from `e3ff92f2`
+  predate the final clearance fix. Each manylinux2014 wheel passed 890
+  tests on its target (x86-64 or arm64), and arm64 matched the oblique
+  cylinder digests.
+  [Wheel workflow](https://github.com/arris-labs/arris/actions/runs/46846043648) ·
+  [Uniform scale design](adr/0119-uniform-body-scale.md)
+- **Selection and release decision.** The two-site dovetail reproducer
+  made the duplicate-section fix the first plan. Gym's 720-record frozen
+  replay had 310 upstream scores and 250 paired scores. Of the 60
+  unpaired records, 10 reach scale first and four reach translation then
+  scale. Two query fresh bounds after scaling. This drove the side-slot
+  choice. The sprocket was the last reproduced
+  internal fault. The dovetail batch became a candidate on retirement
+  (`229dd741`, 2026-12-02 00:06 UTC). No batch completed the release
+  gates before the checkpoint. The maintainer chose to close C15
+  before preparing `0.13.0`. The decision to continue the pilot is open.
+  [Frozen Gym replay](https://github.com/arris-labs/arris-gym/blob/84957bf20f80dadf95392fcb1adeab4cb08e64dc/docs/reports/benchcad-vision2code-workplane-val.md#changed-records) ·
+  [Selection evidence and scale wheel results](https://github.com/arris-labs/arris/blob/db787eb85dee30dd516a68468ac524a66c8e7fd9/docs/ROADMAP.md#c15--benchcads-remaining-pinned-boolean-faults) ·
+  [Pilot terms](adr/0117-extend-continuous-flow-through-c15.md)
 
-**Release opportunity.** Track the first completed batch with release
-bullets from its retirement while checkpoint work remains. Record its
-eligibility time and candidate, the maintainer's decision and reason,
-and, if published, the tag time and each successful registry job's
-completion and elapsed time from the earliest local verification of
-an included pilot fix. Preparation follows the existing release gates.
-[ADR-0117](adr/0117-extend-continuous-flow-through-c15.md#decision)
-
-The dovetail fix is the first completed batch with an Unreleased bullet.
-Its reviewed fix is `bb37f24f`. Uniform body scale adds an Unreleased
-capability and an exhaustive-match break to the candidate on the tip.
-The sprocket fix adds an Unreleased bullet. The shared checkpoint,
-release gate eligibility and the maintainer's publication decision
-remain pending.
+| Checkpoint identity | Revision or SHA-256 |
+| --- | --- |
+| Candidate Arris | `db787eb85dee30dd516a68468ac524a66c8e7fd9` |
+| Candidate wheel | `db44aaf5a4d69574b7bda700b7291fc2f23f61f125ae3ec098d494a9fe70e559` |
+| BenchCAD runner and corpus | `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` / `5919f578ab09ec283603a082fab07c7639ab56eb` |
+| BenchCAD baseline and oracle pin | `1d577e97620336a122099bce4d01f66d7b4abe82` |
+| BenchCAD slice | `05ef942843acdc1a147d6266d0ebaad05089fc4cd94f53da007268bed9745c5c` |
+| BenchCAD replay fidelity / oracle table | `11aa25699f38f3706900751172fb8050effb7663da7a942875766ace6d7628ae` / `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` |
+| BenchCAD native results | `8da5ffd931e3f3b8f3864524bcae86f5d8d5f713004bd925f3f0c5053d1e52e7` |
+| CAD-Recode runner and corpus | `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e` / `17d554bbc50a23de6cf6a742a3e0ed867f000153` |
+| CAD-Recode fidelity / oracle archive | `ca52966c3466ca85bbde491f0d74d6041a99e630f8c2dc5d4790b5caf8d9fe63` / `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| Script corpus git tree | `332f2b894a0f70c8403dd497981bf9c45085ec1a` |
+| NIST part manifest | `89936a2541b34ba93a4f4b653540666a7865b39e6022280f14544fae7076c83b` |
 
 ---
 
