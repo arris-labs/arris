@@ -1243,8 +1243,8 @@ under ADR-0020.
 [Pinned programs and replay](BACKLOG.md#benchcad-internal-faults-outside-the-c14-slice)
 
 **Status: open 2026-12-02.** The maintainer separately approved the
-pilot extension and this shared checkpoint. Both geometry fixes await
-bounded plans.
+pilot extension and this shared checkpoint. The dovetail fix passes its
+pinned replay and the double-simplex sprocket remains open.
 [ADR-0117](adr/0117-extend-continuous-flow-through-c15.md)
 
 **In:** `double_simplex_sprocket_006913_s20260505` and
@@ -1262,6 +1262,32 @@ using `Model.tight_bounds` at the pinned absolute limit of `1e-6`.
 [Cross-hole replay](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline) ·
 [Gear loft measurements](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
 [CAD-Recode contacts](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
+
+### Dovetail selection (2026-12-02)
+
+The pinned BenchCAD replay leaves two internal faults. Select the
+dovetail first because the locked runner reproduces its fault with two
+out of the four bore sites, and a rectangular stock and two overlapping
+counterbore cylinders suffice. Open CASCADE builds the box reduction
+as one solid with eight faces. Both cases trace to a duplicate straight
+section in `cut_many`.
+The fix reuses that bounded section and preserves its face-pair
+provenance. Uniform solid scale is planned beside C15. The dovetail
+and sprocket are the C15 checkpoint targets.
+[Dovetail reduction and replay](../tests/fixtures/boolean/benchcad-dovetail-duplicate-curve/README.md) ·
+[BenchCAD replay](BACKLOG.md#benchcad-internal-faults-outside-the-c14-slice)
+
+The C14 real-part baseline has zero parts blocked by kernel rows, with
+146 agreements and seven mutual refusals in the fetched battery. The
+script corpus retains 70 builds in 71 stages with its single shell
+refusal. The available Dec 1 Nightly
+reports repeat the known split and real-part findings. The measured
+consumer deferrals in the C15 out list stay open. The 198 historical
+bounds rows agree when measured with tight bounds. The 14 frozen scale
+records, two gear-loft volume deltas and outstanding CAD-Recode contact
+investigations remain outside this plan.
+[C14 results](#c14--benchcads-boolean-arrangements) ·
+[Nightly review](BACKLOG.md#findings)
 
 **Accept:**
 
@@ -1291,6 +1317,11 @@ and, if published, the tag time and each successful registry job's
 completion and elapsed time from the earliest local verification of
 an included pilot fix. Preparation follows the existing release gates.
 [ADR-0117](adr/0117-extend-continuous-flow-through-c15.md#decision)
+
+The dovetail fix is the first completed batch with an Unreleased bullet.
+The reviewed candidate is `bb37f24f`. The sprocket and shared checkpoint
+remain open. Release gate eligibility and the maintainer's publication
+decision are pending.
 
 ---
 

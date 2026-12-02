@@ -142,6 +142,12 @@ in the locked runner.
 | Dovetail native body | `26db0bb7dd4842bd3b4b6a344f7569a2a1f3cf2cecf51d19d805b0012896c2a3` |
 | Native reports (JSON) | `e8302f7aa9976ef4d93d07ef75dcb89593eff76a246cea1b4f926521578e935e` |
 
+The reviewed Arris tip `bb37f24f510531f9b22398a7a9dee3abf654ebcc` repeats
+the replay with wheel SHA-256
+`535078edacc0456dab07ee112a07b25caecafed33fdbc284110f7789faab0cfb`.
+Its fidelity and oracle tables, native bodies, and Full reports match
+the first replay.
+
 All 41 stems and source hashes match the pinned fidelity and oracle
 rows, and the replayed oracle rows match the pinned archive exactly.
 All 41 programs build. The 39 C14 fidelity rows match the checkpoint

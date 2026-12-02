@@ -8,6 +8,7 @@ re-brainstormed. A *measured* defect is not a raw idea: it goes under
 [Findings](#findings) below, in the fixed shape, with the number that
 reproduces it.
 
+- Compare the face-piece boundary key against the full generated edge origins when a boolean section is shared. ADR-0009 describes all boundary origins, while the key currently uses the owner pair for a shared section. Seek an ordering regression before changing the key.
 - GitHub setup for outside contributions (ADR-0091). Create `full-ci`, protect `main` from force pushes and deletion, and confirm the two CI tiers on PR #2 after its changelog conflict is resolved.
 - Exercise the ADR-0112 plane and drill seam in a multi-tool cut where a third candidate falls outside the certified seam neighborhood. Check whether proximity merging can connect the two labeled incidences through that candidate.
 - A cheaper `FaceDomain` for a many-faced B-spline part: building the classifier for NIST FTC-07's first solid (269 faces) takes about 0.29 s of the 0.39 s that `classify_points` takes for 10,648 points (release), almost all of it sampling the faces' B-spline pcurves at the model's tolerance (`Piece::sample`, 10^5 points a face) and indexing the polygons (`SideIndex::new`); the 10,648 classifications are 0.1 s. A lazy domain, a coarser sampling for the box only, or a sampler that walks a knot span once would each cut it; `classify_points`' 0.15 s bar was relaxed to 0.6 s on that account
@@ -854,8 +855,7 @@ interruption assertions in the tangent-boss corpus tests.
   A rectangular extrusion cut by just those two counterbore cylinders
   also reproduces it. The oracle builds that reduction as one solid
   with eight faces and volume `22168.08705797438`.
-  [Active plan](plans/benchcad-dovetail-duplicate-curve.md)
-- Dovetail candidate: Arris `6bd69a1b` builds and agrees with the
+- Dovetail fix: reviewed Arris `bb37f24f` builds and agrees with the
   pinned oracle on the 41-row replay. The 40 controls retain their C15
   verdicts. All 41 bodies pass Full after native read-back with zero
   unchecked rows. The dovetail result is one solid with 20 faces.
