@@ -149,6 +149,11 @@ bug, never a refusal.
 
 ## Operations
 
+**Uniform body scale**
+Copying a solid by multiplying every world coordinate by one positive
+finite factor. The copy keeps the shape's orientation and incidences
+(ADR-0119).
+
 **Pave**:
 A parameter on an edge or section curve where something meets it; paves
 are shared between operands, never matched (ADR-0004).

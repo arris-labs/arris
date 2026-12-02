@@ -1032,6 +1032,13 @@ def _build_step(
             t.SetTranslation(gp_Vec(*vector(step["translate"], params)))
             trsf = t.Multiplied(trsf)
         return _checked(BRepBuilderAPI_Transform(ref(step["of"]), trsf, True), "transform")
+    if op == "scale_body":
+        factor = number(step["factor"], params)
+        if not math.isfinite(factor) or factor <= 0:
+            raise OracleError("scale_body needs a positive finite factor")
+        trsf = gp_Trsf()
+        trsf.SetScale(gp_Pnt(0, 0, 0), factor)
+        return _checked(BRepBuilderAPI_Transform(ref(step["of"]), trsf, True), "scale_body")
     if op == "mirror":
         plane = step["plane"]
         trsf = gp_Trsf()

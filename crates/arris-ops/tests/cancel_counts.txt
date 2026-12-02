@@ -503,6 +503,9 @@ transform/mirror-hollow-ring: 8
 transform/mirror-posed-cylinder: 3
 transform/moved-hollow-ring: 8
 transform/posed-cylinder: 3
+transform/scale-cone-apex: 35
+transform/scale-oblique-cylinder: 78
+transform/scale-placed-box: 149
 primitive/box: 1
 primitive/cylinder: 1
 split/box-corner: 105

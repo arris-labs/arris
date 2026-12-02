@@ -1,6 +1,6 @@
 //! Operations of the Arris kernel: primitives, `build` for a consumer's
 //! own topology, planar profiles, extrude,
-//! revolve, transform, the booleans (and `boolean::interferences`, their
+//! revolve, transform, uniform scale, the booleans (and `boolean::interferences`, their
 //! decomposition as a value), the blends (`fillet`, `chamfer`), `offset_faces`, `shell`, `measure` for
 //! mass properties, and `query` for the projection of edges and vertices
 //! onto a plane.
@@ -58,7 +58,7 @@ pub use offset::offset_faces;
 pub use primitive::{primitive_box, primitive_cylinder};
 pub use shell::{ShellSide, shell};
 pub use sweep::{LoftKind, extrude, loft, planar_face, revolve, sweep};
-pub use transform::transform;
+pub use transform::{scale_body, transform};
 
 use arris_topo::{Body, Model};
 

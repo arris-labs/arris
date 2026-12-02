@@ -457,6 +457,16 @@ pub enum Step {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         rotate: Option<Rotate>,
     },
+    /// A positive uniform scale about the world origin (`ops::scale_body`).
+    #[serde(rename = "scale_body")]
+    ScaleBody {
+        /// Step name.
+        name: String,
+        /// The solid body to copy.
+        of: String,
+        /// The factor applied to all three coordinates.
+        factor: Num,
+    },
     /// The reflection of a step's shape in a plane (`ops::mirror`).
     Mirror {
         /// Step name.
@@ -647,6 +657,7 @@ impl Step {
             | Step::Sweep { name, .. }
             | Step::Loft { name, .. }
             | Step::Transform { name, .. }
+            | Step::ScaleBody { name, .. }
             | Step::Mirror { name, .. }
             | Step::Split { name, .. }
             | Step::Fuse { name, .. }
@@ -663,7 +674,7 @@ impl Step {
 
     /// The `op` tag of every variant, in declaration order: what a recipe
     /// file spells and what the oracle's `recipe.py` dispatches on.
-    pub const TAGS: [&'static str; 20] = [
+    pub const TAGS: [&'static str; 21] = [
         "box",
         "cylinder",
         "profile",
@@ -673,6 +684,7 @@ impl Step {
         "sweep",
         "loft",
         "transform",
+        "scale_body",
         "mirror",
         "split",
         "fuse",
@@ -700,6 +712,7 @@ impl Step {
             Step::Sweep { .. } => "sweep",
             Step::Loft { .. } => "loft",
             Step::Transform { .. } => "transform",
+            Step::ScaleBody { .. } => "scale_body",
             Step::Mirror { .. } => "mirror",
             Step::Split { .. } => "split",
             Step::Fuse { .. } => "fuse",
@@ -2374,7 +2387,7 @@ mod tests {
     use super::*;
 
     /// One real step per variant, copied from the corpus's recipes.
-    const STEP_SAMPLES: [&str; 20] = [
+    const STEP_SAMPLES: [&str; Step::TAGS.len()] = [
         r#"{"name": "a", "op": "box", "min": [1, 2, 3], "max": [4, 7, 5]}"#,
         r#"{"name": "a", "op": "cylinder", "base": [0, 0, 0], "axis": [0, 0, 1], "radius": 2, "height": 2}"#,
         r#"{"name": "ring", "op": "profile", "plane": {"origin": [25, 0, 0], "x": [1, 0, 0], "y": [0, 0, 1]}, "outer": {"circle": {"center": [5, 0], "radius": 2}}}"#,
@@ -2384,6 +2397,7 @@ mod tests {
         r#"{"name": "r", "op": "sweep", "profile": "sketch", "path": {"start": [0, 0, 0], "segments": [{"line_to": [0, 0, 10]}]}, "law": "rotation_minimizing"}"#,
         r#"{"name": "r", "op": "loft", "sections": ["a"], "kind": "ruled"}"#,
         r#"{"name": "o", "op": "transform", "of": "b"}"#,
+        r#"{"name": "b", "op": "scale_body", "of": "a", "factor": 2}"#,
         r#"{"name": "b", "op": "mirror", "of": "a", "plane": {"origin": [0, 0, 0], "normal": [1, 0, 0]}}"#,
         r#"{"name": "h", "op": "split", "of": "p", "plane": {"origin": [0, 0, 100], "normal": [0.3, 0.2, 1]}}"#,
         r#"{"name": "t", "op": "fuse", "a": "a", "b": "b"}"#,

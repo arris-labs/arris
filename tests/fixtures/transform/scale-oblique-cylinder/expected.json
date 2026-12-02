@@ -1,0 +1,89 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "64ef9df0f3aa9be59afe5659e93049e3f813e6c0f4ee6c0d2b4bdd8f9f258c3a",
+  "results": {
+    "default": {
+      "area": 176.00051479852976,
+      "centroid": [
+        0.18750000031493586,
+        0.18750000001411354,
+        8.90625000008665
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "loops": 3,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 2
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          978.612247470608,
+          5.964117326537013,
+          92.44381824988304
+        ],
+        [
+          5.964117326537013,
+          978.6122474333552,
+          92.44381822628034
+        ],
+        [
+          92.44381824988304,
+          92.44381822628034,
+          751.4787800038924
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 3,
+        "faces": 3,
+        "loops": 3,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 2
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "inside",
+          "point": [
+            0.0,
+            0.0,
+            9.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "on_cap",
+          "point": [
+            1.0,
+            1.0,
+            5.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "below_cap",
+          "point": [
+            1.0,
+            1.0,
+            4.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "on_ellipse",
+          "point": [
+            3.0,
+            0.0,
+            4.5
+          ]
+        }
+      ],
+      "volume": 169.64600324793926
+    }
+  }
+}

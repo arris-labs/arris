@@ -819,6 +819,7 @@ class OpUnsupportedError(OpError):
     b: _Entity
 
 class OpDegenerateError(OpError):
+    """A refused operation. An unrepresentable scale has reason "UnrepresentableScale"."""
     entities: list[_Entity]
     reason: str
 

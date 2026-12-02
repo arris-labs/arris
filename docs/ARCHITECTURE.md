@@ -232,6 +232,15 @@ the face's use and copying its stored loops backwards with each coedge use
 toggled where told to. Their defaults are the identity, which is all a
 rigid motion needs.
 
+`ops::scale_body(m, body, factor: f64, control)` copies a solid about the
+world origin by a positive finite factor. It preserves supports, shell
+order, orientation and one-to-one Modified provenance. It remaps the
+`KeepGeometry` assembly and uses the same finish as `transform` and
+`mirror`. It checks the image at Fast in every build before it commits.
+A precision refusal names source entities, and a stop or refusal leaves
+the model and its next ids unchanged. See [ADR-0119](adr/0119-uniform-body-scale.md)
+for the chart maps and tolerance law.
+
 `ops::mirror(m, body, plane: &Reflection, control)` is `transform`'s
 sibling over the same seam (ADR-0031): the image of a body in a plane,
 frames kept right-handed. Every curve and surface is appended as its
@@ -2809,6 +2818,7 @@ refusal histogram, what picks the cycle after the reader's.
 | Boolean union / intersect / cut | `ops::fuse`, `ops::common`, `ops::cut` |
 | Cut or fuse many tools at once (a pattern of holes or bosses) | `ops::cut_many`, `ops::fuse_many` (ADR-0050): one decomposition over the body and every tool, provenance naming each tool; tools that overlap one another and the triple points where three operands' sections cross included, tools flush with one another and with the target, a tool repeated by value; tools touching along a ruling or shared edge can fuse as touching lumps (ADR-0088, ADR-0090); a ruling contact or shared edge within one lump is refused (`TangentContact`, `NonManifold`) |
 | Transform (geometry only, topology and index order preserved) | `ops::transform` — new ids, provenance `Modified` one-to-one in iteration order |
+| Positive uniform solid scale about the world origin | `ops::scale_body` copies the solid with one-to-one `Modified` provenance (ADR-0119) |
 | Mirror a body in a plane | `ops::mirror` — new ids, provenance `Modified` one-to-one, the image a solid with its material inside (ADR-0031) |
 | Fillet / chamfer of named edges, one call for all edges | `ops::fillet`, `ops::chamfer` (ADR-0007) |
 | Press-pull: chosen faces moved along their normals, neighbours extended or trimmed | `ops::offset_faces` (ADR-0048) — each moved face `Modified` from itself, the whole body's offset when every face moves |

@@ -92,6 +92,12 @@ With `O, X, Y, Z` the frame and `c = cos`, `s = sin`:
 | Torus | `O + (R + r c v)(c u·X + s u·Y) + r s v·Z` | u, v ∈ [0, 2π) | u and v | seams at u = 0 and v = 0; `R, r > 0` (ADR-0080): a face lies on the regular band, where `R + r c v` exceeds the face's tolerance, and can reach the axis only at a torus pole (ADR-0092). At a pole of a horn (`R = r`) or spindle (`R < r`) torus, a degenerate edge holds the singular row `R + r c v = 0` |
 | Nurbs | Piegl & Tiller, rational; clamped or not (§NURBS) | knot range | either, where the knots and net wrap or a clamped direction's end rows are one row (its closure) | as the knots say; a clamped end row that is one point is a collapsed row, a singularity |
 
+Under positive uniform scale by `s`, frame origins, radii and NURBS
+control points scale. Axes, angles, knots and weights stay fixed. The
+surface's chart image is `(su, sv)` on a plane, `(u, sv)` on a cylinder,
+elliptic cylinder or cone, and `(u, v)` on a sphere, torus or NURBS
+(ADR-0119).
+
 `Surface::singularities()` lists a surface's singular points as
 `Singularity { point, fixed, value }` — the cone's apex, the sphere's two
 poles, a horn torus's pole (`R = r`) or a spindle torus's two (`R < r`),
@@ -349,6 +355,11 @@ pub enum Curve {
 | Circle | `O + R(c t·X + s t·Y)` | [0, 2π) | 2π |
 | Ellipse | `O + a c t·X + b s t·Y`, `a ≥ b` | [0, 2π) | 2π |
 | Nurbs | rational; clamped or not (§NURBS) | knot range | where the knots and control points wrap |
+
+A uniform scale by `s` maps every origin, radius and NURBS control point
+by `s`. A 3D line's range scales with it because its direction is unit.
+The other curves' edge ranges and the ranges of degenerate edges stay
+fixed (ADR-0119).
 
 The tangent is `dP/dt`, never normalised in the enum's own evaluation; a
 line's parameter is arc length because `D` is unit. `Curve::eval(t)` returns
@@ -1078,6 +1089,15 @@ the closed forms of the 3D variants in the plane, `GeomError::AmbiguousUv`
 at a circle's centre and on an ellipse's ambiguous loci, and by sampling
 and bracketed Newton for a NURBS.
 
+A uniformly scaled body maps each coedge's pcurve through its surface
+chart and each 3D line's parameter through the scale factor. NURBS knots
+follow the edge parameter and control points follow the chart. The
+image retains seam offsets and uses the original endpoints of each trim.
+A mapped line at a different speed is a degree-one NURBS. A conic whose
+mapped basis cannot keep its parameter is fitted over the bounded range
+at the same parameter, with both ends interpolated and deviation
+measured in 3D (ADR-0119).
+
 `pcurve_on(curve, range, surface, tol)` builds the pcurve, exhaustively
 over (curve, surface), and its image under the surface is the curve *at
 the same parameter*. On a plane every 3D curve lying in it has an exact
@@ -1760,6 +1780,11 @@ builder is the only way an operation makes topology; the raw insert and
 `import` are the other two paths into the arena, and neither is an
 operation's.
 
+`scale_body` starts with `Assembly::of_body` and `KeepGeometry`, maps
+the new specs in source-id order and uses its `BodyIndex` for one-to-one
+provenance. Its transaction contains the geometry, the topology finish
+shared with rigid motion, and the Fast image check (ADR-0119).
+
 | Operator | Makes / kills | Inverse |
 |---|---|---|
 | `mvfs(Seed)` | the first vertex, a face with one loop of no coedges at it, the shell | `kvfs()` |
@@ -1942,8 +1967,9 @@ may carry different tolerances.
   edge also covers its source tolerance and the measured pcurve
   residual. The same maximum is a floor for its endpoint vertices
   (ADR-0113).
-- **Growth.** An operation never emits an entity with a tolerance smaller
-  than that of the input entity it was `Modified` from, and it raises a
+- **Growth.** With the uniform scale exception below, an operation never
+  emits an entity with a tolerance smaller than that of the input entity
+  it was `Modified` from, and it raises a
   tolerance only for a reason it can name: an intersection whose curves
   agree only to `t`, a vertex merged from two points `t` apart — the
   section vertices of a boolean being the connected components of its
@@ -1967,6 +1993,11 @@ may carry different tolerances.
   within that tolerance, so its edge's tube holds the true section and
   the edge carries its faces' tolerance as an edge on a closed-form curve
   does.
+- **Uniform scale.** `scale_body` scales each copied tolerance, adds
+  image rounding and floors the result at `min_tolerance`. Its fitted
+  pcurves add an allowance to the edge, and each incident vertex carries
+  at least that edge's tolerance. A factor of one copies every tolerance
+  as stored. The output cap applies to all copied tolerances (ADR-0119).
 - **Read from a file**, tolerances are measured, never taken from the
   file's global uncertainty (ADR-0025 §4). The STEP reader rebuilds every
   pcurve, fitting one at the gap where an edge curve lies off its face's

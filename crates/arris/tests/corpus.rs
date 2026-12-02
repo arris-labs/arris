@@ -242,6 +242,9 @@ corpus_tests! {
     /// Faces with an inner loop, genus 1.
     build_frame => run "build/frame";
     transform_posed_cylinder => run "transform/posed-cylinder";
+    transform_scale_cone_apex => run "transform/scale-cone-apex";
+    transform_scale_oblique_cylinder => run "transform/scale-oblique-cylinder";
+    transform_scale_placed_box => run "transform/scale-placed-box";
     /// The hollow ring moved: two shells carried whole, the cavity still the
     /// one lump's void.
     transform_moved_hollow_ring => run "transform/moved-hollow-ring";

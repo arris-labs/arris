@@ -1,0 +1,80 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "e75ac22fff4194f7b9f2647c01965f43c9a1310ff7926c81b4d33689f5e68d00",
+  "results": {
+    "default": {
+      "area": 10.16640738463052,
+      "centroid": [
+        3.975693351829395e-17,
+        -3.548501651908866e-17,
+        -0.5
+      ],
+      "counts": {
+        "edges": 2,
+        "faces": 2,
+        "loops": 2,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 2
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          0.6283185307179684,
+          4.928638598412655e-17,
+          0.0
+        ],
+        [
+          4.928638598412655e-17,
+          0.6283185307179557,
+          2.392212639752228e-18
+        ],
+        [
+          0.0,
+          2.392212639752228e-18,
+          0.6283185307179653
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 2,
+        "faces": 2,
+        "loops": 2,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 2
+      },
+      "probes": [
+        {
+          "class": "on",
+          "label": "apex",
+          "point": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "above",
+          "point": [
+            0.0,
+            0.0,
+            2.0
+          ]
+        }
+      ],
+      "volume": 2.0943951023931957
+    }
+  }
+}

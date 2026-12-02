@@ -1,4 +1,4 @@
-//! The steps that move or cut one body: transform, mirror and split.
+//! The steps that transform, scale, mirror or split one body.
 
 use super::*;
 use crate::fixtures::{MirrorPlane, SplitPlane};
@@ -33,6 +33,19 @@ pub(super) fn mirror(
         })?;
     solid(
         arris_ops::mirror(cx.m, of_body, &reflection, cx.control).map_err(|e| cx.op(e))?,
+        vec![of_body],
+    )
+}
+
+pub(super) fn scale_body(
+    cx: &mut Cx<'_, '_>,
+    of: &str,
+    factor: &Num,
+) -> Result<Option<Made>, CorpusError> {
+    let of_body = cx.reference(of)?;
+    let factor = cx.number(factor)?;
+    solid(
+        arris_ops::scale_body(cx.m, of_body, factor, cx.control).map_err(|e| cx.op(e))?,
         vec![of_body],
     )
 }

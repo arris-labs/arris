@@ -156,6 +156,7 @@ pub(super) fn build_step(
             rotate,
             ..
         } => motion::transform(cx, of, translate, rotate),
+        Step::ScaleBody { of, factor, .. } => motion::scale_body(cx, of, factor),
         Step::Mirror { of, plane, .. } => motion::mirror(cx, of, plane),
         Step::Split {
             of, plane, side, ..

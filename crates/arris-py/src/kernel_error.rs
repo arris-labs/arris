@@ -20,7 +20,7 @@ use arris::io::body::BodyError;
 use arris::io::native::NativeError;
 use arris::io::step::{ReadError, StepError};
 use arris::mesh::MeshError;
-use arris::ops::{OpError, Reason, SweepReason};
+use arris::ops::{InputReason, OpError, Reason, SweepReason};
 use arris::topo::{AnyId, EntityId, Shape, TopoError};
 use arris::{Interrupted, Stop};
 use pyo3::IntoPyObjectExt;
@@ -181,6 +181,12 @@ pub fn op_error(error: &OpError) -> Mapped {
             .text("reason", reason)
             .with("loop_index", Attr::Uint(*loop_index as u64))
             .with("segment", Attr::Uint(*segment as u64)),
+        OpError::Degenerate {
+            entities,
+            reason: Reason::Input(reason @ InputReason::UnrepresentableScale),
+        } => Mapped::new(Class::OpDegenerateError, message)
+            .with("entities", Attr::Shapes(entities.clone()))
+            .text("reason", reason.name()),
         OpError::Degenerate { entities, reason } => Mapped::new(Class::OpDegenerateError, message)
             .with("entities", Attr::Shapes(entities.clone()))
             .text("reason", reason),
@@ -521,6 +527,10 @@ mod tests {
             }),
             op_error(&OpError::Degenerate {
                 entities: vec![shape()],
+                reason: Reason::Input(InputReason::UnrepresentableScale),
+            }),
+            op_error(&OpError::Degenerate {
+                entities: vec![shape()],
                 reason: Reason::Sweep(SweepReason::AngleAboveTurn),
             }),
             op_error(&OpError::Degenerate {
@@ -772,6 +782,22 @@ mod tests {
             of(Class::Interrupted),
             7,
             "the Interrupted of every one of the six enums, and the STEP reader's"
+        );
+    }
+
+    #[test]
+    fn an_unrepresentable_scale_has_a_stable_reason_and_source_entities() {
+        let mapped = op_error(&OpError::Degenerate {
+            entities: vec![shape()],
+            reason: Reason::Input(InputReason::UnrepresentableScale),
+        });
+        assert_eq!(mapped.class, Class::OpDegenerateError);
+        assert_eq!(
+            mapped.attrs,
+            [
+                ("entities", Attr::Shapes(vec![shape()])),
+                ("reason", Attr::Str(String::from("UnrepresentableScale"))),
+            ]
         );
     }
 

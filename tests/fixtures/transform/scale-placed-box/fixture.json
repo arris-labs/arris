@@ -1,0 +1,20 @@
+{
+  "description": "A 2 by 4 by 6 box translated to centre (5, -3, 2), then scaled by two about the world origin.",
+  "steps": [
+    {"name": "box", "op": "box", "min": [-1, -2, -3], "max": [1, 2, 3]},
+    {"name": "placed", "op": "transform", "of": "box", "translate": [5, -3, 2]},
+    {"name": "result", "op": "scale_body", "of": "placed", "factor": 2}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "centre", "point": [10, -6, 4], "expect": "in"},
+    {"label": "minimum", "point": [8, -10, -2], "expect": "on"},
+    {"label": "maximum", "point": [12, -2, 10], "expect": "on"},
+    {"label": "source_centre", "point": [5, -3, 2], "expect": "out"}
+  ],
+  "analytic": {
+    "volume": 384, "area": 352, "centroid": [10, -6, 4],
+    "counts": {"vertices": 8, "edges": 12, "faces": 6, "loops": 6, "shells": 1},
+    "genus": 0
+  }
+}

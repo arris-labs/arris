@@ -113,6 +113,7 @@ impl Inputs {
             | Step::Sweep { .. }
             | Step::Loft { .. }
             | Step::Transform { .. }
+            | Step::ScaleBody { .. }
             | Step::Mirror { .. }
             | Step::Split { .. }
             | Step::Fillet { .. }

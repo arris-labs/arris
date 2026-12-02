@@ -10,6 +10,15 @@ into its version (ADR-0027).
 
 - `cut_many` can cut overlapping cylindrical pockets whose walls meet
   along the stock's end face.
+- Rust callers can copy a solid with `ops::scale_body` using one positive,
+  finite factor about the world origin. The copy keeps its analytic
+  supports, trims and shell order and records a one-to-one provenance map.
+  Images that exceed the model's precision or tolerance cap are refused.
+
+### Breaking
+
+- `InputReason` adds `UnrepresentableScale`. Handle it in exhaustive
+  matches on operation input errors.
 
 ## 0.12.2 — 2026-12-01
 

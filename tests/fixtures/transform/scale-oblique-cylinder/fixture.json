@@ -1,0 +1,16 @@
+{
+  "description": "The top of a radius-2 cylinder above the oblique plane x + y + 2z = 8, scaled by a factor of three halves.",
+  "steps": [
+    {"name": "cylinder", "op": "cylinder", "base": [0, 0, 0], "axis": [0, 0, 1], "radius": 2, "height": 8},
+    {"name": "section", "op": "split", "of": "cylinder", "plane": {"origin": [0, 0, 4], "normal": [1, 1, 2]}},
+    {"name": "result", "op": "scale_body", "of": "section", "factor": 1.5}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "inside", "point": [0, 0, 9], "expect": "in"},
+    {"label": "on_cap", "point": [1, 1, 5], "expect": "on"},
+    {"label": "below_cap", "point": [1, 1, 4], "expect": "out"},
+    {"label": "on_ellipse", "point": [3, 0, 4.5], "expect": "on"}
+  ],
+  "analytic": {"volume": "54 * pi", "area": "(45 + 9 * sqrt(1.5)) * pi", "genus": 0}
+}

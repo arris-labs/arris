@@ -338,6 +338,9 @@ pub fn blocks_reason(stage: Stage, error: &OpError) -> Option<Cycle> {
             // raise: a count here is a battery bug to read.
             Reason::Input(InputReason::NonFinite { .. }) => Cycle::Itself("NonFinite"),
             Reason::Input(InputReason::NotPositive { .. }) => Cycle::Itself("NotPositive"),
+            Reason::Input(InputReason::UnrepresentableScale) => {
+                Cycle::Itself("UnrepresentableScale")
+            }
             Reason::Blend(BlendReason::NoEdges) => Cycle::Itself("NoEdges"),
             Reason::Blend(BlendReason::RepeatedEdge) => Cycle::Itself("RepeatedEdge"),
             Reason::Blend(BlendReason::EdgeNotInBody) => Cycle::Itself("EdgeNotInBody"),

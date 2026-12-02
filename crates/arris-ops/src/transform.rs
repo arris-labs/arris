@@ -1,8 +1,12 @@
-//! `transform`: a rigid motion of a body (`docs/ARCHITECTURE.md`
+//! Rigid motion and uniform scale of a body (`docs/ARCHITECTURE.md`
 //! §Operations).
 
+mod scale;
+
+pub use scale::scale_body;
+
 use arris_math::{Control, Isometry, Meter, Point3, RELATIVE_ROUNDING};
-use arris_topo::builder::{Assembly, Builder, EdgeSpec, GeometryRemap, VertexSpec};
+use arris_topo::builder::{Assembly, BodyIndex, Builder, EdgeSpec, GeometryRemap, VertexSpec};
 use arris_topo::entity::BodyKind;
 use arris_topo::{Body, CurveId, EntityId, Model, Orientation, Provenance, Shape, SurfaceId};
 
@@ -96,7 +100,7 @@ pub(crate) fn copy_body(
     for _ in m.faces(body)? {
         meter.tick()?;
     }
-    let entity = m.body(body.id)?.clone();
+    let kind = m.body(body.id)?.kind();
     let tolerance = m.precision().default_tolerance;
     let old_points = (m.vertices(body)?.into_iter())
         .map(|v| Ok(m.vertex(v.id)?.point()))
@@ -122,33 +126,46 @@ pub(crate) fn copy_body(
                 *tolerance += grown;
             }
         }
-        let (b, slots) = match entity.kind() {
-            BodyKind::Sheet => Builder::assemble_sheet(m, tolerance, assembly)?,
-            _ => Builder::assemble(m, tolerance, assembly)?,
-        };
-        let built = b.finish(m, entity.kind())?;
-
-        fn forward(id: impl Into<EntityId>) -> Shape {
-            Shape::new(id, Orientation::Forward)
-        }
-        let mut provenance = Provenance::new();
-        for (&old, &i) in &index.vertices {
-            provenance.add_modified(forward(old), forward(built.vertices[&slots.vertices[i]]));
-        }
-        for (&old, &i) in &index.edges {
-            provenance.add_modified(forward(old), forward(built.edges[&slots.edges[i]]));
-        }
-        for (&old, &(si, fi)) in &index.faces {
-            provenance.add_modified(forward(old), forward(built.faces[&slots.faces[si][fi]]));
-        }
-        for (&old, &si) in &index.shells {
-            provenance.add_modified(forward(old), forward(built.shells[si]));
-        }
-        provenance.add_modified(forward(body.id), forward(built.body.id));
-
-        verify(m, built.body)?;
-        Ok((built.body, provenance))
+        let (copied, provenance) = finish_copy(m, body, kind, assembly, index)?;
+        verify(m, copied)?;
+        Ok((copied, provenance))
     })
+}
+
+/// Finishes a copy and records its topology inside the caller's transaction.
+fn finish_copy(
+    m: &mut Model,
+    source: Body,
+    kind: BodyKind,
+    assembly: Assembly,
+    index: BodyIndex,
+) -> Result<(Body, Provenance), OpError> {
+    let tolerance = m.precision().default_tolerance;
+    let (b, slots) = match kind {
+        BodyKind::Sheet => Builder::assemble_sheet(m, tolerance, assembly)?,
+        _ => Builder::assemble(m, tolerance, assembly)?,
+    };
+    let built = b.finish(m, kind)?;
+
+    let mut provenance = Provenance::new();
+    for (old, i) in index.vertices {
+        provenance.add_modified(forward(old), forward(built.vertices[&slots.vertices[i]]));
+    }
+    for (old, i) in index.edges {
+        provenance.add_modified(forward(old), forward(built.edges[&slots.edges[i]]));
+    }
+    for (old, (si, fi)) in index.faces {
+        provenance.add_modified(forward(old), forward(built.faces[&slots.faces[si][fi]]));
+    }
+    for (old, si) in index.shells {
+        provenance.add_modified(forward(old), forward(built.shells[si]));
+    }
+    provenance.add_modified(forward(source.id), forward(built.body.id));
+    Ok((built.body, provenance))
+}
+
+fn forward(id: impl Into<EntityId>) -> Shape {
+    Shape::new(id, Orientation::Forward)
 }
 
 /// The growth a copy gives every vertex's and edge's tolerance above the

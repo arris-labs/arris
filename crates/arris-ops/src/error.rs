@@ -153,9 +153,12 @@ pub enum InputReason {
     /// vertex with no segment along it. The error names the contact's
     /// source entities. For a revolve it names no entities.
     NonManifold,
-    /// The query needs an enclosed volume and the body is not a solid:
+    /// The operation needs an enclosed volume and the body is not a solid:
     /// a sheet, a wire, a general body.
     NotSolid,
+    /// Uniform scale would overflow, collapse a feature, or leave a trim
+    /// that cannot be represented at the model's precision.
+    UnrepresentableScale,
 }
 
 impl InputReason {
@@ -168,6 +171,7 @@ impl InputReason {
             InputReason::ZeroThickness => "ZeroThickness",
             InputReason::NonManifold => "NonManifold",
             InputReason::NotSolid => "NotSolid",
+            InputReason::UnrepresentableScale => "UnrepresentableScale",
         }
     }
 }
@@ -184,6 +188,9 @@ impl core::fmt::Display for InputReason {
                 "a result shell or lump would touch itself, or the contact cannot be split into manifold shells",
             ),
             InputReason::NotSolid => f.write_str("the body is not a solid"),
+            InputReason::UnrepresentableScale => {
+                f.write_str("the scaled image cannot be represented at the model's precision")
+            }
         }
     }
 }
