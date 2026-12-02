@@ -62,7 +62,7 @@ the robustness or bound of an algorithm must be established here.
   Check the adjacent cases and interruption through the public operation.
   Record any new geometric rule in an ADR and add the consumer-visible
   Unreleased entry in this commit.
-- [ ] Step 3 **[2]** — Replay the 42 pinned BenchCAD programs with the
+- [x] Step 3 **[2]** — Replay the 42 pinned BenchCAD programs with the
   candidate wheel. Record identities, Full reports and fidelity verdicts
   in the fixture README, and update the finding with the results.
 
@@ -83,9 +83,19 @@ the robustness or bound of an algorithm must be established here.
   Interrupt the changed path by budget and caller poll and verify the
   input model and next ids are preserved.
 
+  Run the historical red at `296c7358`, where the reduction is still an
+  ignored regression.
+
   ```sh
   ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
     --run-ignored only -E 'test(=regression_benchcad_sprocket_point_contact)'
+  ```
+
+  Run the promoted test and the neighboring coverage on the fixed tip.
+
+  ```sh
+  ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
+    -E 'test(=blend_benchcad_sprocket_point_contact)'
   ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
     -E 'test(/^(blend|boolean)_/)'
   cargo nextest run -p arris-ops --test chamfer --test boolean \
@@ -99,21 +109,21 @@ the robustness or bound of an algorithm must be established here.
   `crates/arris-py` and install it in locked Gym `fe5a8446`. Use the
   [41-row dovetail slice and replay inputs](../../tests/fixtures/boolean/benchcad-dovetail-duplicate-curve/README.md#pinned-41-row-replay)
   plus `double_simplex_sprocket_006913_s20260505`. Extract pinned oracle
-  and fidelity archives from Gym `1d577e976`.
-
-  ```sh
-  .venv/bin/python -E -s tools/cq_corpus.py --corpus benchcad \
-    --slice "$replay/slice.txt" --replay-oracle-rows "$replay/oracle.jsonl.gz" \
-    --out-dir "$replay/out" --work-dir "$replay/chunks" --workers 4 --timeout 240
-  ```
+  and fidelity archives from Gym `1d577e976`. Run the wheel, fidelity
+  and native read-back commands in the
+  [42-row replay](../../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay).
 
   Match all 42 source hashes. Repeat with `Sandbox.run_many` to retain
   native bodies and require Full with zero unchecked rows after read-back.
   Keep the 41 prior verdicts and the C14 independent references for the
   seven collars and I-beam `010860`. For the sprocket, hash
   `6bbf8daa9497bf7315cd776eecd76a8bb21c68d9101d97918acebda24dfe5d9f`,
-  require one solid and agreement with pinned volume `48936.358448752086`,
-  area `15511.632133944937`, and the pinned centroid and bounds.
+  require one solid and agreement with independent volume
+  `48864.3438513468918`, area `15467.4757580886633` and centroid
+  `(0, -17.345, 0)`, and with the pinned bounds. Keep pinned volume
+  `48936.358448752086`, area `15511.632133944937` and centroid
+  `(4.073023113021723e-6, -17.345000000000105, 1.0454205951655115e-17)`
+  in the replay record.
   Apply `1e-9` to relative volume and area and centroid distance divided
   by the box diagonal, and `1e-6` to absolute bounds. Record the face count
   alongside the oracle's 1518 faces and explain any representation delta.
@@ -141,3 +151,15 @@ the robustness or bound of an algorithm must be established here.
   ordinary unequal-dihedral miter and overhang-tip controls as well.
   The reduction and pinned call use planar charts.
   [Trace and independent oracle](../../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md)
+- **Settled.** The maintainer approved the independently integrated
+  volume and area for the full program. The locked Open CASCADE build
+  reproduces the pinned measurements. The first divergence appears at the
+  first chamfer, and writing and rereading its result through STEP moves
+  both measurements toward the independent values. The recorded oracle
+  values remain in the replay record.
+- **Settled.** The maintainer separately approved the independent
+  centroid `(0, -17.345, 0)`. The source's transverse half-turn and
+  axial reflection fix it. The locked Open CASCADE build reproduces
+  the pinned transverse offset, giving a normalized centroid delta of
+  `4.148e-8`. The original centroid tolerance and all remaining criteria
+  apply.

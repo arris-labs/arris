@@ -861,9 +861,16 @@ interruption assertions in the tangent-boss corpus tests.
   unchecked rows. The dovetail result is one solid with 20 faces.
   The oracle reports one solid with 16 faces.
   [Reduction and replay](../tests/fixtures/boolean/benchcad-dovetail-duplicate-curve/README.md#pinned-41-row-replay)
-- State: the cable-routing panel is a control and the dovetail fix
-  passes its bounded replay. The double-simplex sprocket remains open
-  for C15's shared checkpoint.
+- Sprocket fix: Arris `9cabf519` builds all 42 pinned programs. All
+  41 controls retain their fidelity verdicts. The sprocket builds one
+  solid with 1519 faces and agrees with the approved independent
+  volume, area and centroid and with the pinned bounds. The raw Gym
+  row is `ok / unclassified` against the pinned Open CASCADE
+  measurements. All 42 pass Full after native read-back with zero
+  unchecked rows.
+  [Reduction and replay](../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay)
+- State: the cable-routing panel is a control. The dovetail and sprocket
+  fixes pass their bounded replays and await C15's shared checkpoint.
   [C15 acceptance](ROADMAP.md#c15--benchcads-remaining-pinned-boolean-faults)
 
 ### benchcad-cross-hole-bounds-on-the-pinned-baseline
