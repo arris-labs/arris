@@ -1,0 +1,16 @@
+{
+  "description": "A radius-2, height-3 cylinder with a radius-1 through bore, scaled by one half.",
+  "steps": [
+    {"name": "stock", "op": "cylinder", "base": [0, 0, 0], "axis": [0, 0, 1], "radius": 2, "height": 3},
+    {"name": "tool", "op": "cylinder", "base": [0, 0, -1], "axis": [0, 0, 1], "radius": 1, "height": 5},
+    {"name": "bored", "op": "cut", "target": "stock", "tool": "tool"},
+    {"name": "result", "op": "scale_body", "of": "bored", "factor": 0.5}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "bore", "point": [0, 0, 0.75], "expect": "out"},
+    {"label": "ring", "point": [0.75, 0, 0.75], "expect": "in"},
+    {"label": "inner_wall", "point": [0.5, 0, 0.75], "expect": "on"}
+  ],
+  "analytic": {"volume": "9 * pi / 8", "area": "6 * pi", "centroid": [0, 0, 0.75], "genus": 1}
+}

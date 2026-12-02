@@ -1,0 +1,80 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "200b17741f63582c1bb613bd7e4b22489ad0ca82c4658aa391b3f318cea4491c",
+  "results": {
+    "default": {
+      "area": 30.0,
+      "centroid": [
+        1.0000000000000002,
+        1.0,
+        1.0
+      ],
+      "counts": {
+        "edges": 24,
+        "faces": 12,
+        "loops": 12,
+        "shells": 2,
+        "solids": 1,
+        "vertices": 16
+      },
+      "degenerate": false,
+      "euler_characteristic": 4,
+      "genus": 0,
+      "inertia": [
+        [
+          5.166666666666668,
+          1.7763568394002505e-15,
+          1.7763568394002505e-15
+        ],
+        [
+          1.7763568394002505e-15,
+          5.166666666666661,
+          0.0
+        ],
+        [
+          1.7763568394002505e-15,
+          0.0,
+          5.166666666666664
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 24,
+        "faces": 12,
+        "loops": 12,
+        "shells": 2,
+        "solids": 1,
+        "vertices": 16
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "cavity",
+          "point": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "material",
+          "point": [
+            0.25,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "cavity_wall",
+          "point": [
+            0.5,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "volume": 6.9999999999999964
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Two disjoint unit cubes in one body each have side length two after scaling.",
+  "steps": [
+    {"name": "a", "op": "box", "min": [0, 0, 0], "max": [1, 1, 1]},
+    {"name": "b", "op": "box", "min": [3, 0, 0], "max": [4, 1, 1]},
+    {"name": "pair", "op": "fuse", "a": "a", "b": "b"},
+    {"name": "result", "op": "scale_body", "of": "pair", "factor": 2}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "left", "point": [1, 1, 1], "expect": "in"},
+    {"label": "right", "point": [7, 1, 1], "expect": "in"},
+    {"label": "gap", "point": [4, 1, 1], "expect": "out"}
+  ],
+  "analytic": {"volume": 16, "area": 48, "centroid": [4, 1, 1], "counts": {"vertices": 16, "edges": 24, "faces": 12, "loops": 12, "shells": 2, "solids": 2}, "genus": 0}
+}

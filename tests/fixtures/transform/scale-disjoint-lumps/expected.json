@@ -1,0 +1,80 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "f4127e65d5cfd7b0795344077e00f84e2cc178faa612a390aaae0fdc6336959c",
+  "results": {
+    "default": {
+      "area": 48.0,
+      "centroid": [
+        4.0,
+        1.0,
+        1.0
+      ],
+      "counts": {
+        "edges": 24,
+        "faces": 12,
+        "loops": 12,
+        "shells": 2,
+        "solids": 2,
+        "vertices": 16
+      },
+      "degenerate": false,
+      "euler_characteristic": 4,
+      "genus": 0,
+      "inertia": [
+        [
+          10.666666666666679,
+          -1.4210854715202004e-14,
+          -7.105427357601002e-15
+        ],
+        [
+          -1.4210854715202004e-14,
+          154.66666666666674,
+          0.0
+        ],
+        [
+          -7.105427357601002e-15,
+          0.0,
+          154.66666666666674
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 24,
+        "faces": 12,
+        "loops": 12,
+        "shells": 2,
+        "solids": 2,
+        "vertices": 16
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "left",
+          "point": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "right",
+          "point": [
+            7.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "gap",
+          "point": [
+            4.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "volume": 15.999999999999993
+    }
+  }
+}

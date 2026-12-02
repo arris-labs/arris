@@ -1,0 +1,13 @@
+{
+  "description": "An Open CASCADE box with NURBS supports scaled by one half.",
+  "steps": [
+    {"name": "part", "op": "step", "file": "nurbs-box.step", "sha256": "6b82040113d9e6e721448e56165210d78963621e6b4a13e7b68c1c9598a2a107", "id": 15},
+    {"name": "result", "op": "scale_body", "of": "part", "factor": 0.5}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "inside", "point": [10, 7.5, 2.5], "expect": "in"},
+    {"label": "outside", "point": [-1, 7.5, 2.5], "expect": "out"}
+  ],
+  "analytic": {"volume": 1500, "area": 950, "centroid": [10, 7.5, 2.5], "genus": 0}
+}

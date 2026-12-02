@@ -1,0 +1,20 @@
+{
+  "description": "Three coplanar cylinders fused in a chain, bored about their common centroid, then scaled by two.",
+  "steps": [
+    {"name": "a", "op": "cylinder", "base": [0, 0, 0], "axis": [0, 0, 1], "radius": 1, "height": 1},
+    {"name": "b", "op": "cylinder", "base": [1, 0, 0], "axis": [0, 0, 1], "radius": 1, "height": 1},
+    {"name": "c", "op": "cylinder", "base": [0.5, "sqrt(3) / 2", 0], "axis": [0, 0, 1], "radius": 1, "height": 1},
+    {"name": "ab", "op": "fuse", "a": "a", "b": "b"},
+    {"name": "lobed", "op": "fuse", "a": "ab", "b": "c"},
+    {"name": "tool", "op": "cylinder", "base": ["1 / 2", "sqrt(3) / 6", -1], "axis": [0, 0, 1], "radius": 0.25, "height": 3},
+    {"name": "knob", "op": "cut", "target": "lobed", "tool": "tool"},
+    {"name": "result", "op": "scale_body", "of": "knob", "factor": 2}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "bore", "point": [1, "sqrt(3) / 3", 1], "expect": "out"},
+    {"label": "lobe", "point": [-1, 0, 1], "expect": "in"},
+    {"label": "wall", "point": [-2, 0, 1], "expect": "on"}
+  ],
+  "analytic": {"volume": "8 * (3 * pi / 2 + sqrt(3) - pi / 16)", "area": "4 * (2 * (3 * pi / 2 + sqrt(3) - pi / 16) + 7 * pi / 2)", "centroid": [1, "sqrt(3) / 3", 1], "genus": 1}
+}

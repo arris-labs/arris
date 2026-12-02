@@ -503,9 +503,15 @@ transform/mirror-hollow-ring: 8
 transform/mirror-posed-cylinder: 3
 transform/moved-hollow-ring: 8
 transform/posed-cylinder: 3
+transform/scale-boolean-tool: 26
+transform/scale-cavity: 297
 transform/scale-cone-apex: 35
+transform/scale-disjoint-lumps: 297
+transform/scale-lobed-knob: 367
+transform/scale-nurbs-solid: 149
 transform/scale-oblique-cylinder: 78
 transform/scale-placed-box: 149
+transform/scale-through-bore: 77
 primitive/box: 1
 primitive/cylinder: 1
 split/box-corner: 105

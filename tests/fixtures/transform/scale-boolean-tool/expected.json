@@ -1,0 +1,80 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "8966eca8dfdbe193fd30a4c32c601231ca93ee8c5a4529e1c9456c8066aceceb",
+  "results": {
+    "default": {
+      "area": 274.8495559215388,
+      "centroid": [
+        1.1356094629543836e-16,
+        1.3163858484112678e-17,
+        2.0000000000000004
+      ],
+      "counts": {
+        "edges": 15,
+        "faces": 7,
+        "loops": 9,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          1686.7699131939307,
+          -1.1235699881716886e-14,
+          -2.2204460492501869e-16
+        ],
+        [
+          -1.1235699881716886e-14,
+          1686.7699131939316,
+          1.781930715941979e-15
+        ],
+        [
+          -2.2204460492501869e-16,
+          1.781930715941979e-15,
+          2724.383481359487
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 15,
+        "faces": 7,
+        "loops": 9,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "bore",
+          "point": [
+            0.0,
+            0.0,
+            2.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "stock",
+          "point": [
+            3.0,
+            0.0,
+            2.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "bore_wall",
+          "point": [
+            1.0,
+            0.0,
+            2.0
+          ]
+        }
+      ],
+      "volume": 243.43362938564078
+    }
+  }
+}

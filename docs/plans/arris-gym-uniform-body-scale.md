@@ -87,7 +87,7 @@ design. **[3]** unproven algorithm or bound. Grades select execution tiers in
   passing. Test stop by poll and budget through the facade, invalid
   factors, non-solid bodies, overflow, range collapse and tolerance-cap
   rollback, comparing model bytes and next ids.
-- [ ] Step 2 **[2]** Prove closure with the through bore, cavity, disjoint
+- [x] Step 2 **[2]** Prove closure with the through bore, cavity, disjoint
   lumps, scaled boolean tool and a NURBS solid. Include a lobed knob
   with a bore using the chained-cylinder fixture as a starting point.
   Add oracle records, check shell order and provenance, and test Full

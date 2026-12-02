@@ -1,0 +1,16 @@
+{
+  "description": "A scaled radius-1 cylinder bores through live 8 by 8 by 4 stock.",
+  "steps": [
+    {"name": "stock", "op": "box", "min": [-4, -4, 0], "max": [4, 4, 4]},
+    {"name": "tool", "op": "cylinder", "base": [0, 0, -0.5], "axis": [0, 0, 1], "radius": 0.5, "height": 3},
+    {"name": "scaled", "op": "scale_body", "of": "tool", "factor": 2},
+    {"name": "result", "op": "cut", "target": "stock", "tool": "scaled"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "bore", "point": [0, 0, 2], "expect": "out"},
+    {"label": "stock", "point": [3, 0, 2], "expect": "in"},
+    {"label": "bore_wall", "point": [1, 0, 2], "expect": "on"}
+  ],
+  "analytic": {"volume": "256 - 4 * pi", "area": "256 + 6 * pi", "centroid": [0, 0, 2], "genus": 1}
+}

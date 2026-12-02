@@ -1,0 +1,16 @@
+{
+  "description": "A closed cubical cavity remains a void of the same lump after scaling.",
+  "steps": [
+    {"name": "stock", "op": "box", "min": [0, 0, 0], "max": [4, 4, 4]},
+    {"name": "tool", "op": "box", "min": [1, 1, 1], "max": [3, 3, 3]},
+    {"name": "hollow", "op": "cut", "target": "stock", "tool": "tool"},
+    {"name": "result", "op": "scale_body", "of": "hollow", "factor": 0.5}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "cavity", "point": [1, 1, 1], "expect": "out"},
+    {"label": "material", "point": [0.25, 1, 1], "expect": "in"},
+    {"label": "cavity_wall", "point": [0.5, 1, 1], "expect": "on"}
+  ],
+  "analytic": {"volume": 7, "area": 30, "centroid": [1, 1, 1], "counts": {"vertices": 16, "edges": 24, "faces": 12, "loops": 12, "shells": 2, "solids": 1}, "genus": 0}
+}
