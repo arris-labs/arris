@@ -100,11 +100,28 @@ design. **[3]** unproven algorithm or bound. Grades select execution tiers in
   refusals, cancellation, budget and source reuse. Add a committed
   body-byte and provenance digest to the determinism corpus and verify
   it locally.
-- [ ] Step 4 **[1] [CI]** Dispatch `wheels.yml` on the verified
+- [x] Step 4 **[1] [CI]** Dispatch `wheels.yml` on the verified
   `plan/arris-gym-uniform-body-scale` ref once authorized. Record the
   candidate SHA, arm64 digest check and x86-64/arm64 wheel test results
   with artifact links for Gym's pin plan. Use
   `gh workflow run wheels.yml --ref plan/arris-gym-uniform-body-scale`.
+
+## Wheel candidate for Gym
+
+The candidate is `e3ff92f279bd19ae6eac8e037304ef87c75171b3`.
+[Wheels run](https://github.com/arris-labs/arris/actions/runs/46846043648)
+
+- Linux arm64 passed both determinism tests, including the committed
+  `scale-oblique-cylinder` body and provenance digests.
+  [Determinism job](https://github.com/arris-labs/arris/actions/runs/46846043648/job/143338471547)
+- Linux x86-64 passed all 890 pytest tests against the installed manylinux2014
+  `arris-0.13.0.dev0` wheel.
+  [Wheel test job](https://github.com/arris-labs/arris/actions/runs/46846043648/job/143338471771) ·
+  [Wheel artifact](https://github.com/arris-labs/arris/actions/runs/46846043648/artifacts/15589650198)
+- Linux arm64 passed all 890 pytest tests against the installed manylinux2014
+  `arris-0.13.0.dev0` wheel.
+  [Wheel test job](https://github.com/arris-labs/arris/actions/runs/46846043648/job/143338472200) ·
+  [Wheel artifact](https://github.com/arris-labs/arris/actions/runs/46846043648/artifacts/15587024634)
 
 ## Acceptance
 
