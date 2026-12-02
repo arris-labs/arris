@@ -59,6 +59,16 @@ image data, collapsed ranges or edges and imprecise trims yield
 the image with Fast in every build. The transaction rolls back every
 appended entity and the next ids on error or interruption.
 
+When a face's proportional tolerance falls below the floor or is at most
+the image rounding allowance, test its analytic face pairs for coincident
+interior overlap. Use the S5 and B1 coincidence witness at the image
+faces' own tolerances and compare any hit with the same pair on the
+source. A new overlap within or across shells names both source faces
+in `UnrepresentableScale`. A point or edge touch across shells has no
+such interior overlap. This pass meters face pairs, analytic
+intersections and the sampled interior witness. Other Full rows and
+NURBS face pairs are outside this clearance check.
+
 ## Evidence
 
 Open CASCADE's `gp_Trsf::SetScale` gives the placed box a volume of 384,
@@ -68,3 +78,11 @@ has an ellipse on its cap, a same-parameter spline on its wall and
 seam uses a full turn apart. At factor 0.5 the cone has its base at
 `z = −1` and its singular apex at `z = 1`. The three pinned fixture
 records pass the oracle self-test and their Rust images pass Full.
+At a tolerance floor of 0.01, a radius-1 annulus with a radius-0.9 bore
+and height 2 retains its clearance at factor 0.101. At 0.099 its walls
+are coincident to that precision and scale refuses the pair. Open
+CASCADE at its finer precision retains the wall and measures a volume
+of 0.001158348. At factor 0.5 both kernels retain the wall and the common
+with a box through its axis has volume 0.07461282552.
+Two separate boxes with parallel faces 0.1 apart also lose their gap at
+factor 0.099. The oracle still measures two solids and volume 0.007762392.

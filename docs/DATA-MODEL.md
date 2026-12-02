@@ -1997,7 +1997,10 @@ may carry different tolerances.
   image rounding and floors the result at `min_tolerance`. Its fitted
   pcurves add an allowance to the edge, and each incident vertex carries
   at least that edge's tolerance. A factor of one copies every tolerance
-  as stored. The output cap applies to all copied tolerances (ADR-0119).
+  as stored. The output cap applies to all copied tolerances. A floor or
+  rounding allowance that dominates a face's proportional tolerance
+  triggers a check for newly coincident analytic face interiors within
+  and across shells (ADR-0119).
 - **Read from a file**, tolerances are measured, never taken from the
   file's global uncertainty (ADR-0025 §4). The STEP reader rebuilds every
   pcurve, fitting one at the gap where an edge curve lies off its face's

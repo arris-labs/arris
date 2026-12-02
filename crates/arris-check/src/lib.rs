@@ -29,6 +29,8 @@ pub use check::check;
 #[doc(hidden)]
 pub use check::{check_boolean_result, coincident_vertices};
 pub use classify::{Classification, Classifier, ClassifyError, classify_point};
+#[doc(hidden)]
+pub use full::first_new_coincident_face_overlap;
 pub use full::{TouchingFacePairError, first_touching_face_pair, first_touching_face_pair_metered};
 pub use lumps::{Lump, LumpError, lumps};
 pub use report::Report;

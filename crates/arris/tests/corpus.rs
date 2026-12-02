@@ -249,7 +249,9 @@ corpus_tests! {
     transform_scale_lobed_knob => run "transform/scale-lobed-knob";
     transform_scale_nurbs_solid => run "transform/scale-nurbs-solid";
     transform_scale_oblique_cylinder => run "transform/scale-oblique-cylinder";
+    transform_scale_parallel_shells_refusal => run "transform/scale-parallel-shells-refusal";
     transform_scale_placed_box => run "transform/scale-placed-box";
+    transform_scale_thin_annulus_refusal => run "transform/scale-thin-annulus-refusal";
     transform_scale_through_bore => run "transform/scale-through-bore";
     /// The hollow ring moved: two shells carried whole, the cavity still the
     /// one lump's void.

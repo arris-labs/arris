@@ -4,13 +4,13 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use arris::{
     Control, Stop,
-    check::{Level, check},
-    geom::{Curve, Curve2, NurbsCurve, Profile, ProfileLoop, SECTION_FIT_FRACTION},
+    check::{Level, check, lumps},
+    geom::{Curve, Curve2, NurbsCurve, Profile, ProfileLoop, SECTION_FIT_FRACTION, Surface},
     io::native,
     math::{Axis, Frame, Frame2, Handedness, Point2, Point3, Precision, Vec2, real},
     ops::{
-        InputReason, OpError, Reason, planar_face, primitive_box, primitive_cylinder,
-        query::tight_bounds, scale_body,
+        InputReason, OpError, Reason, common, fuse, measure::mass_properties, planar_face,
+        primitive_box, primitive_cylinder, query::tight_bounds, scale_body,
     },
     topo::{
         Body, Edge, EdgeId, EntityId, Face, FaceId, Model, Role,
@@ -19,6 +19,7 @@ use arris::{
         provenance::CylinderPart,
     },
 };
+use arris_debug::{corpus, fixtures};
 
 fn box_at(m: &mut Model, min: Point3, max: Point3) -> Body {
     primitive_box(m, min, max, &Control::NONE).unwrap().0
@@ -163,6 +164,90 @@ fn placed_box_scales_about_the_world_origin() {
         .unwrap();
     assert_eq!(bounds.min, [8.0, -10.0, -2.0]);
     assert_eq!(bounds.max, [12.0, -2.0, 10.0]);
+}
+
+#[test]
+fn thin_annulus_keeps_clearance_only_above_the_floor() {
+    let dir = fixtures::corpus_root().join("transform/scale-thin-annulus-refusal");
+    let input = corpus::inputs(&dir, "default").unwrap();
+    let stock = input.bodies["stock"];
+    let mut m = input.model;
+    let report = check(&m, stock, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    let walls = m
+        .faces(stock)
+        .unwrap()
+        .into_iter()
+        .filter(|f| {
+            let face = m.face(f.id).unwrap();
+            matches!(m.surface(face.surface()).unwrap(), Surface::Cylinder { .. })
+        })
+        .map(|f| Face::forward(f.id).shape())
+        .collect::<Vec<_>>();
+    assert_eq!(walls.len(), 2);
+    let error = rollback(&mut m, |m| {
+        scale_body(m, stock, 0.099, &Control::NONE).unwrap_err()
+    });
+    assert!(
+        matches!(
+            &error,
+            OpError::Degenerate { entities, reason: Reason::Input(InputReason::UnrepresentableScale) }
+                if *entities == walls
+        ),
+        "{error}"
+    );
+
+    let steps = AtomicU64::new(0);
+    let poll = || {
+        steps.fetch_add(1, Ordering::Relaxed);
+        false
+    };
+    let (near, _) = scale_body(&mut m, stock, 0.101, &Control::poll(&poll)).unwrap();
+    let report = check(&m, near, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    let budget = steps.load(Ordering::Relaxed) - 1;
+    assert!(matches!(
+        rollback(&mut m, |m| scale_body(m, stock, 0.101, &Control::budget(budget)).unwrap_err()),
+        OpError::Interrupted(stop) if stop.by == Stop::Budget && stop.steps == budget
+    ));
+
+    let (scaled, _) = scale_body(&mut m, stock, 0.5, &Control::NONE).unwrap();
+    let tool = box_at(
+        &mut m,
+        Point3::new(-1.0, -1.0, -1.0),
+        Point3::new(0.0, 1.0, 2.0),
+    );
+    let (half, _) = common(&mut m, scaled, tool, &Control::NONE).unwrap();
+    for body in [scaled, half] {
+        let report = check(&m, body, Level::Full);
+        assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    }
+    let measured = mass_properties(&m, half, &Control::NONE).unwrap().volume;
+    // OCCT 8.0.1, gp_Trsf::SetScale followed by BRepAlgoAPI_Common.
+    let oracle = 0.074_612_825_522_757_58;
+    assert!((measured - oracle).abs() <= Precision::DEFAULT.parametric_tolerance * oracle);
+}
+
+#[test]
+fn a_touching_edge_survives_the_clearance_check() {
+    let mut m = Model::new(Precision {
+        default_tolerance: 0.01,
+        min_tolerance: 0.01,
+        max_tolerance: 0.1,
+        ..Precision::DEFAULT
+    })
+    .unwrap();
+    let a = box_at(&mut m, Point3::origin(), Point3::new(1.0, 1.0, 1.0));
+    let b = box_at(
+        &mut m,
+        Point3::new(1.0, 1.0, 0.0),
+        Point3::new(2.0, 2.0, 1.0),
+    );
+    let (touching, _) = fuse(&mut m, a, b, &Control::NONE).unwrap();
+    let (scaled, _) = scale_body(&mut m, touching, 0.1, &Control::NONE).unwrap();
+    let report = check(&m, scaled, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    assert_eq!(lumps(&m, scaled).unwrap().len(), 2);
 }
 
 /// Put a slightly bowed circular pcurve on each translate of the seam.

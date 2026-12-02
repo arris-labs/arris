@@ -940,6 +940,9 @@ pub enum ExpectError {
     /// compound of solids sharing it has an odd Euler characteristic, so
     /// it records no genus and the recipe states none.
     NonManifold,
+    /// `OpError::Degenerate` with `InputReason::UnrepresentableScale`:
+    /// a scaled solid would lose a feature at the model's precision.
+    UnrepresentableScale,
     /// `OpError::Degenerate` with `BlendReason::TooLarge`: a blend's
     /// contact or end arc leaves its face (ADR-0007).
     BlendTooLarge,

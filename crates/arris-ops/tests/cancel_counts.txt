@@ -510,7 +510,9 @@ transform/scale-disjoint-lumps: 297
 transform/scale-lobed-knob: 367
 transform/scale-nurbs-solid: 149
 transform/scale-oblique-cylinder: 78
+transform/scale-parallel-shells-refusal: refused
 transform/scale-placed-box: 149
+transform/scale-thin-annulus-refusal: refused
 transform/scale-through-bore: 77
 primitive/box: 1
 primitive/cylinder: 1

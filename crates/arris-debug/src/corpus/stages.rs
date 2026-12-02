@@ -22,6 +22,9 @@ impl Refusal {
             Refusal::Error(ExpectError::NonManifold) => {
                 "OpError::Degenerate with Reason::NonManifold".into()
             }
+            Refusal::Error(ExpectError::UnrepresentableScale) => {
+                "OpError::Degenerate with Reason::UnrepresentableScale".into()
+            }
             Refusal::Error(ExpectError::BlendTooLarge) => {
                 "OpError::Degenerate with Reason::BlendTooLarge".into()
             }
@@ -113,6 +116,9 @@ impl Refusal {
                     }
                     Refusal::Error(ExpectError::NonManifold) => {
                         reason == Reason::Input(InputReason::NonManifold)
+                    }
+                    Refusal::Error(ExpectError::UnrepresentableScale) => {
+                        reason == Reason::Input(InputReason::UnrepresentableScale)
                     }
                     Refusal::Error(ExpectError::BlendTooLarge) => {
                         reason == Reason::Blend(BlendReason::TooLarge)

@@ -1,0 +1,20 @@
+{
+  "description": "Scaling a radius-1 annulus with a radius-0.9 bore by 0.099 leaves a 0.0099 wall, below the model's 0.01 tolerance floor. Open CASCADE, at its own finer precision, retains the wall.",
+  "precision": {"default_tolerance": 0.01, "min_tolerance": 0.01, "max_tolerance": 0.1},
+  "steps": [
+    {"name": "annulus", "op": "profile", "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]},
+     "outer": {"circle": {"center": [0, 0], "radius": 1}},
+     "holes": [{"circle": {"center": [0, 0], "radius": 0.9}}]},
+    {"name": "stock", "op": "extrude", "profile": "annulus", "direction": [0, 0, 1], "length": 2},
+    {"name": "result", "op": "scale_body", "of": "stock", "factor": 0.099}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "midwall", "point": [0.09405, 0, 0.099], "expect": "in"}
+  ],
+  "analytic": {
+    "expect_error": "unrepresentable-scale",
+    "volume": "2 * pi * (1 - 0.9 * 0.9) * 0.099 * 0.099 * 0.099",
+    "genus": 1
+  }
+}

@@ -1,13 +1,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use arris_check::Level;
+use arris_check::{Level, first_new_coincident_face_overlap};
 use arris_geom::Curve;
 use arris_math::{Control, Interval, Meter, Precision, real};
 use arris_topo::builder::{
     Assembly, BodyIndex, EdgeKey, EdgeSpec, FaceSpec, KeepGeometry, VertexSpec,
 };
 use arris_topo::entity::{BodyKind, EdgeGeometry};
-use arris_topo::{Body, Curve2Id, EdgeId, FaceId, Model, Origin, Provenance, Shape};
+use arris_topo::{Body, Curve2Id, EdgeId, EntityId, FaceId, Model, Origin, Provenance, Shape};
 
 use super::{finish_copy, forward};
 use crate::{InputReason, OpError, Reason};
@@ -25,7 +25,9 @@ use pcurve::{Chart, Parameters, Uses};
 /// the topology and keeps its tolerances.
 ///
 /// The factor must be positive and finite. The image is checked at
-/// [`Level::Fast`] before it is returned. A solid whose image overflows,
+/// [`Level::Fast`] before it is returned. When a face tolerance is floored
+/// or dominated by rounding, the image is also checked for newly
+/// coincident analytic face interiors. A solid whose image overflows,
 /// loses a feature, or has a trim that cannot be represented at the
 /// model's precision is refused with [`InputReason::UnrepresentableScale`].
 /// A finite required tolerance above the model's limit is
@@ -73,13 +75,15 @@ pub fn scale_body(
 
     m.transaction(|m| {
         let (mut assembly, index) = Assembly::of_body(m, body, &mut KeepGeometry)?;
-        if factor == 1.0 {
+        let enlarged = if factor == 1.0 {
             check_original_tolerances(m, &index, &mut meter)?;
+            BTreeSet::new()
         } else {
-            remap(m, source, &mut assembly, &index, factor, &mut meter)?;
-        }
+            remap(m, source, &mut assembly, &index, factor, &mut meter)?
+        };
         let (copy, provenance) = finish_copy(m, body, BodyKind::Solid, assembly, index)?;
         check_image(m, source, copy, &provenance)?;
+        check_clearance(m, &provenance, &enlarged, &mut meter)?;
         Ok((copy, provenance))
     })
 }
@@ -124,6 +128,43 @@ fn check_image(
         entities,
         reason: Reason::Input(InputReason::UnrepresentableScale),
     })
+}
+
+fn check_clearance(
+    m: &Model,
+    provenance: &Provenance,
+    enlarged: &BTreeSet<FaceId>,
+    meter: &mut Meter<'_>,
+) -> Result<(), OpError> {
+    if enlarged.is_empty() {
+        return Ok(());
+    }
+    let pairs = provenance.origins_recorded().filter_map(|origin| {
+        let Origin::Entity(Shape {
+            id: EntityId::Face(old),
+            ..
+        }) = origin
+        else {
+            return None;
+        };
+        let [
+            Shape {
+                id: EntityId::Face(new),
+                ..
+            },
+        ] = provenance.modified_from(origin)
+        else {
+            return None;
+        };
+        Some((old, *new))
+    });
+    if let Some([a, b]) = first_new_coincident_face_overlap(m, pairs, enlarged, meter)? {
+        return Err(OpError::Degenerate {
+            entities: vec![forward(a), forward(b)],
+            reason: Reason::Input(InputReason::UnrepresentableScale),
+        });
+    }
+    Ok(())
 }
 
 fn check_original_tolerances(
@@ -174,7 +215,7 @@ fn remap(
     index: &BodyIndex,
     factor: f64,
     meter: &mut Meter<'_>,
-) -> Result<(), OpError> {
+) -> Result<BTreeSet<FaceId>, OpError> {
     let mut geometry = Geometry::new(factor);
     for (&id, &slot) in &index.vertices {
         meter.tick()?;
@@ -220,6 +261,7 @@ fn remap(
     }
 
     let mut face_tolerances = BTreeMap::<EdgeId, f64>::new();
+    let mut enlarged = BTreeSet::new();
     for (&id, &(shell, slot)) in &index.faces {
         meter.tick()?;
         let FaceSpec::New {
@@ -231,6 +273,12 @@ fn remap(
         else {
             return Err(unrepresentable(forward(id)));
         };
+        // A proportional tolerance preserves the source clearance. If
+        // the floor or coordinate rounding dominates, revisit that face.
+        let scaled = *tolerance * factor;
+        if scaled < precision.min_tolerance || scaled <= rounding {
+            enlarged.insert(id);
+        }
         *tolerance = check_tolerance(
             image_tolerance(*tolerance, factor, rounding, precision),
             precision,
@@ -292,7 +340,7 @@ fn remap(
             .max(vertex_tolerances.get(&id).copied().unwrap_or_default());
         *tolerance = check_tolerance(wanted, precision, forward(id))?;
     }
-    Ok(())
+    Ok(enlarged)
 }
 
 fn use_edge(edges: &[EdgeImage], key: EdgeKey, source: Shape) -> Result<EdgeImage, OpError> {

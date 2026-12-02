@@ -21,7 +21,8 @@ use arris_geom::{
     intersect_curves, intersect_surfaces, trace_section,
 };
 use arris_math::{
-    Aabb, Frame, Interrupted, Interval, Meter, Point2, Point3, Tolerance, Vec3, real, wrap_into,
+    Aabb, Frame, Interrupted, Interval, Meter, Point2, Point3, Precision, Tolerance, Vec3, real,
+    wrap_into,
 };
 use arris_topo::entity::BodyKind;
 use arris_topo::{Body, EdgeId, EntityId, FaceId, Model, NotFound, Orientation, ShellId, VertexId};
@@ -131,6 +132,86 @@ pub fn first_touching_face_pair_metered(
         }
     }
     Ok(None)
+}
+
+/// Find the first new overlap of coincident analytic face interiors in a
+/// scaled copy. Each pair must include a source face in `enlarged`. The
+/// supplied (source, image) ids are in source order; both same-shell and
+/// cross-shell overlaps are forbidden by S5 and B1. Returns the source ids.
+#[doc(hidden)]
+pub fn first_new_coincident_face_overlap(
+    model: &Model,
+    faces: impl IntoIterator<Item = (FaceId, FaceId)>,
+    enlarged: &BTreeSet<FaceId>,
+    meter: &mut Meter<'_>,
+) -> Result<Option<[FaceId; 2]>, Interrupted> {
+    let precision = model.precision();
+    let read = |id| {
+        let tolerance = model.face(id).ok()?.tolerance();
+        let domain = FaceDomain::of(model, id, precision.parametric_tolerance).ok()?;
+        Some((domain, tolerance))
+    };
+    let mut copies = Vec::new();
+    for (source, image) in faces {
+        meter.tick()?;
+        let Ok(face) = model.face(image) else {
+            continue;
+        };
+        if matches!(model.surface(face.surface()), Ok(Surface::Nurbs(_))) {
+            continue;
+        }
+        if let Some((domain, tolerance)) = read(image) {
+            copies.push((source, domain, tolerance));
+        }
+    }
+
+    for (i, (a, da, ta)) in copies.iter().enumerate() {
+        for (b, db, tb) in &copies[i + 1..] {
+            meter.tick()?;
+            if !(enlarged.contains(a) || enlarged.contains(b)) {
+                continue;
+            }
+            if !coincident_face_overlap([(da, *ta), (db, *tb)], precision, meter)? {
+                continue;
+            }
+            // An overlap already present in the source is not a loss
+            // caused by scaling. Build the old domains only for a hit.
+            let (Some((old_a, ta)), Some((old_b, tb))) = (read(*a), read(*b)) else {
+                continue;
+            };
+            if !coincident_face_overlap([(&old_a, ta), (&old_b, tb)], precision, meter)? {
+                return Ok(Some([*a, *b]));
+            }
+        }
+    }
+    Ok(None)
+}
+
+fn coincident_face_overlap(
+    [(a, ta), (b, tb)]: [(&FaceDomain<'_>, f64); 2],
+    precision: Precision,
+    meter: &mut Meter<'_>,
+) -> Result<bool, Interrupted> {
+    let (Some(ba), Some(bb)) = (a.bounds(), b.bounds()) else {
+        return Ok(false);
+    };
+    if !ba.intersects(&bb) {
+        return Ok(false);
+    }
+    let tolerance = Tolerance::new(ta.max(tb), precision.angular_tolerance);
+    let within = Aabb {
+        min: core::array::from_fn(|i| ba.min[i].max(bb.min[i])),
+        max: core::array::from_fn(|i| ba.max[i].min(bb.max[i])),
+    }
+    .inflated(tolerance.linear);
+    let intersection = intersect_surfaces(a.surface(), b.surface(), &within, tolerance, meter);
+    if let Some(stop) = meter.stopped() {
+        return Err(stop);
+    }
+    if intersection != Ok(SurfaceIntersection::Coincident) {
+        return Ok(false);
+    }
+    regions_overlap([a, b], tolerance.linear, precision.check_samples, meter)
 }
 
 impl<'m> Checker<'m> {
@@ -435,7 +516,15 @@ impl<'m> Checker<'m> {
             Err(_) => return Err((sa.kind(), sb.kind())),
             Ok(SurfaceIntersection::Empty) => false,
             Ok(SurfaceIntersection::Coincident) => {
-                meeting != Meeting::Touching && self.regions_overlap(a, sa, b, sb, tolerance)
+                meeting != Meeting::Touching
+                    && self
+                        .domains
+                        .get(&a)
+                        .zip(self.domains.get(&b))
+                        .is_some_and(|(a, b)| {
+                            regions_overlap([a, b], tolerance, self.precision.check_samples, meter)
+                                .unwrap_or(false)
+                        })
             }
             // Crossing or touching, every curve and every point is held to
             // the one rule, but for the touches `meeting` admits.
@@ -761,64 +850,6 @@ impl<'m> Checker<'m> {
             self.push(v);
         }
         self.unchecked.extend(undecided);
-    }
-
-    /// `true` when two faces on the same surface share interior (u, v):
-    /// a deterministic grid over each face's parameter box, the points
-    /// strictly inside that face carried through 3D and classified
-    /// against the other when within `tolerance` of its surface. An
-    /// overlap smaller than the grid's spacing is not seen; the loops
-    /// crossing is L5's and S5's own curve test.
-    fn regions_overlap(
-        &self,
-        a: FaceId,
-        sa: &Surface,
-        b: FaceId,
-        sb: &Surface,
-        tolerance: f64,
-    ) -> bool {
-        let n = self.precision.check_samples.max(2);
-        for (from, from_surface, to, to_surface) in [(a, sa, b, sb), (b, sb, a, sa)] {
-            let Some(domain) = self.domains.get(&from) else {
-                continue;
-            };
-            let points: Vec<Point2> = domain
-                .polygons()
-                .iter()
-                .flat_map(|p| p.points())
-                .copied()
-                .collect();
-            let (Some(lo), Some(hi)) = (corner(&points, f64::min), corner(&points, f64::max))
-            else {
-                continue;
-            };
-            for i in 0..n {
-                for j in 0..n {
-                    let uv = Point2::new(
-                        lerp(lo.x, hi.x, i as f64 / (n - 1) as f64),
-                        lerp(lo.y, hi.y, j as f64 / (n - 1) as f64),
-                    );
-                    if domain.side(uv).0 != Side::Inside {
-                        continue;
-                    }
-                    let point = from_surface.point(uv.x, uv.y);
-                    let Ok(projection) = to_surface.project(point) else {
-                        continue;
-                    };
-                    if projection.distance > tolerance {
-                        continue;
-                    }
-                    if self
-                        .domains
-                        .get(&to)
-                        .is_some_and(|d| d.side(projection.uv).0 == Side::Inside)
-                    {
-                        return true;
-                    }
-                }
-            }
-        }
-        false
     }
 
     /// `true` when the surfaces' intersection curve has a point interior
@@ -1275,6 +1306,51 @@ fn patches_clear(a: &Patch, b: &Patch, tolerance: f64, depth: u32, budget: &mut 
         }
     }
     true
+}
+
+/// Sample the chart interior of each face on a deterministic grid. A
+/// witness projects into the other chart's interior within tolerance.
+fn regions_overlap(
+    [a, b]: [&FaceDomain<'_>; 2],
+    tolerance: f64,
+    samples: usize,
+    meter: &mut Meter<'_>,
+) -> Result<bool, Interrupted> {
+    let n = samples.max(2);
+    for (from, to) in [(a, b), (b, a)] {
+        let points: Vec<Point2> = from
+            .polygons()
+            .iter()
+            .flat_map(|p| p.points())
+            .copied()
+            .collect();
+        let (Some(lo), Some(hi)) = (corner(&points, f64::min), corner(&points, f64::max)) else {
+            continue;
+        };
+        for i in 0..n {
+            for j in 0..n {
+                meter.tick()?;
+                let uv = Point2::new(
+                    lerp(lo.x, hi.x, i as f64 / (n - 1) as f64),
+                    lerp(lo.y, hi.y, j as f64 / (n - 1) as f64),
+                );
+                if from.side(uv).0 != Side::Inside {
+                    continue;
+                }
+                let point = from.surface().point(uv.x, uv.y);
+                let Ok(projection) = to.surface().project(point) else {
+                    continue;
+                };
+                if projection.distance > tolerance {
+                    continue;
+                }
+                if to.side(projection.uv).0 == Side::Inside {
+                    return Ok(true);
+                }
+            }
+        }
+    }
+    Ok(false)
 }
 
 fn lerp(a: f64, b: f64, s: f64) -> f64 {
