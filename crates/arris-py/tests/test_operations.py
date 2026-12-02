@@ -75,6 +75,90 @@ def test_transform_and_mirror_return_a_body_and_its_record():
     assert record and mirror_record
 
 
+def test_scale_body_copies_world_placement_and_preserves_the_source():
+    model = arris.Model()
+    body, record = box(model, (4, -5, -1), (6, -1, 5))
+    before = model.write_body(body, record)
+
+    image, provenance = model.scale_body(body, 2)
+    assert image != body
+    assert provenance.modified_from(body) == [image]
+    for face in model.faces(body):
+        [mapped] = provenance.modified_from(face)
+        assert mapped in model.faces(image)
+    assert not provenance.generated and not provenance.deleted
+    bounds = model.tight_bounds(image)
+    assert bounds is not None
+    assert bounds[0] == pytest.approx((8, -10, -2))
+    assert bounds[1] == pytest.approx((12, -2, 10))
+    props = model.mass_properties(image)
+    assert props.centroid == pytest.approx((10, -6, 4))
+    assert props.area == pytest.approx(352)
+    assert props.volume == pytest.approx(384)
+    assert model.check(image, "full").ok
+
+    assert model.write_body(body, record) == before
+    again, provenance = model.scale_body(body, 1)
+    assert again not in (body, image)
+    assert provenance.modified_from(body) == [again]
+    assert model.mass_properties(again).volume == pytest.approx(48)
+
+
+@pytest.mark.parametrize("factor", [0.0, -1.0, math.nan, math.inf])
+def test_scale_body_refuses_invalid_factors(factor):
+    model = arris.Model()
+    source, _ = box(model)
+    with pytest.raises(arris.OpDegenerateError) as raised:
+        model.scale_body(source, factor)
+    assert source in raised.value.entities
+
+
+def test_scale_body_refuses_foreign_handles_and_non_solids():
+    model, other = arris.Model(), arris.Model()
+    source, _ = box(model)
+    local, _ = box(other)
+    assert source.index == local.index
+    with pytest.raises(arris.ForeignHandleError):
+        other.scale_body(source, 2)
+    section = model.section(source, (0, 0, 5), (0, 0, 1))
+    assert section is not None
+    with pytest.raises(arris.OpDegenerateError) as raised:
+        model.scale_body(section.sheet, 2)
+    assert section.sheet in raised.value.entities
+
+
+def test_scale_body_reports_overflow_and_the_tolerance_cap():
+    model = arris.Model()
+    source, _ = box(model)
+    with pytest.raises(arris.OpDegenerateError) as raised:
+        model.scale_body(source, 1e308)
+    assert raised.value.reason == "UnrepresentableScale"
+    assert raised.value.entities
+    assert all(model.contains(entity) for entity in raised.value.entities)
+    with pytest.raises(arris.OpToleranceError) as raised:
+        model.scale_body(source, 1e9)
+    assert model.contains(raised.value.entity)
+
+
+def test_scale_body_honours_cancel_and_budget_and_can_retry():
+    model = arris.Model()
+    source, record = box(model)
+    before = model.write_body(source, record)
+    token = arris.Cancel()
+    token.set()
+    with pytest.raises(arris.Interrupted) as raised:
+        model.scale_body(source, 2, cancel=token)
+    assert raised.value.by == "poll"
+    with pytest.raises(arris.Interrupted) as raised:
+        model.scale_body(source, 2, budget=3)
+    assert (raised.value.by, raised.value.steps) == ("budget", 3)
+    assert model.write_body(source, record) == before
+    token.reset()
+    image, _ = model.scale_body(source, 2, cancel=token)
+    assert image.index == source.index + 1
+    assert model.mass_properties(image).volume == pytest.approx(8000)
+
+
 def test_fillet_and_chamfer_take_edges_found_through_provenance():
     model = arris.Model()
     a, record = box(model)

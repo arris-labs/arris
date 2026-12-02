@@ -117,6 +117,40 @@ impl Model {
         })
     }
 
+    /// Copy the solid `body` by multiplying its world coordinates by a
+    /// positive finite `factor`. Even factor 1 makes a separate copy.
+    /// The record maps source entities to their copies as Modified.
+    ///
+    /// Raises `OpDegenerateError` for invalid inputs or an unrepresentable
+    /// image, `OpToleranceError` if the image needs more than the model's
+    /// maximum tolerance, `ForeignHandleError` for a body of another model,
+    /// and `Interrupted` when `cancel` or `budget` stops the copy.
+    ///
+    /// ```python
+    /// import arris
+    ///
+    /// model = arris.Model()
+    /// body, _ = model.primitive_box((4, -5, -1), (6, -1, 5))
+    /// scaled, record = model.scale_body(body, 2)
+    /// assert record.modified_from(body) == [scaled]
+    /// assert abs(model.mass_properties(scaled).volume - 384) < 1e-9
+    /// ```
+    #[pyo3(signature = (body, factor, *, cancel=None, budget=None))]
+    fn scale_body(
+        &self,
+        py: Python<'_>,
+        body: &Body,
+        factor: f64,
+        cancel: Option<&Cancel>,
+        budget: Option<u64>,
+    ) -> PyResult<Made> {
+        let body = body.resolve(&self.shared)?;
+        let limits = Limits::new(cancel, budget);
+        self.operate(py, &limits, move |m, control| {
+            arris::ops::scale_body(m, body, factor, control)
+        })
+    }
+
     /// A copy of `body` reflected in the plane through `origin` with the
     /// given `normal`; its faces face outward again.
     ///

@@ -95,7 +95,7 @@ design. **[3]** unproven algorithm or bound. Grades select execution tiers in
   after scale while keeping both bodies live. Add property tests for
   unequal measured gaps, periodic chart translates, rational knots and
   weights, and factor 1.
-- [ ] Step 3 **[1]** Bind `Model.scale_body` with its stub and example.
+- [x] Step 3 **[1]** Bind `Model.scale_body` with its stub and example.
   Test measures and placement through the wheel, foreign handles, typed
   refusals, cancellation, budget and source reuse. Add a committed
   body-byte and provenance digest to the determinism corpus and verify

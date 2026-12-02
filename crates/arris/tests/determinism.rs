@@ -1,8 +1,9 @@
 //! The determinism corpus (`.agents/rules/kernel.md` §Correctness): each
-//! recipe builds a body whose native-format bytes, volume and area are
-//! held to `determinism/digests.json` bit for bit. The same test runs
-//! natively and on `wasm32-wasip1` under Node (`tools/wasi-run.mjs`), so a
-//! body that differs between targets fails here, not in a consumer.
+//! recipe builds a body whose native-format bytes (including provenance),
+//! volume and area are held to `determinism/digests.json` bit for bit.
+//! The same test runs natively and on `wasm32-wasip1` under Node
+//! (`tools/wasi-run.mjs`), so a body that differs between targets fails
+//! here, not in a consumer.
 //!
 //! The recipes' inputs are computed with `libm`, never `std`'s
 //! transcendentals, so the input bits are the same on every target and
@@ -19,7 +20,7 @@ use arris::math::{Axis, Control, Frame, Point2, Point3, Vec3};
 use arris::topo::Model;
 use arris_debug::unmetered::{
     cut, extrude, face_surface_properties, fillet, mass_properties, primitive_box,
-    primitive_cylinder, revolve, step_read, tessellate,
+    primitive_cylinder, revolve, split, step_read, tessellate,
 };
 use sha2::{Digest, Sha256};
 
@@ -34,8 +35,8 @@ fn sha256(bytes: &[u8]) -> String {
         .collect()
 }
 
-/// One recipe's result: the body's native bytes digested, and its volume
-/// and area printed shortest-round-trip, so a last-ulp move shows.
+/// One recipe's result: the native body and provenance bytes digested,
+/// and its volume and area printed shortest-round-trip.
 fn record(m: &Model, body: arris::topo::Body, prov: &arris::topo::Provenance) -> serde_json::Value {
     let bytes = arris::io::body::write(m, body, prov).expect("a built body writes");
     let hex = sha256(&bytes);
@@ -169,6 +170,17 @@ fn boolean_recipe(m: &mut Model) -> (arris::topo::Body, arris::topo::Provenance)
     cut(m, a, b).expect("the cylinders cut")
 }
 
+/// The scaled upper piece of a cylinder split by an oblique plane. The
+/// copy remaps the cap ellipse and the wall pcurves across the seam.
+fn scale_recipe(m: &mut Model) -> (arris::topo::Body, arris::topo::Provenance) {
+    let (cylinder, _) =
+        primitive_cylinder(m, Axis::z_at(Point3::origin()), 2.0, 8.0).expect("the cylinder builds");
+    let plane = Frame::from_z(Point3::new(0.0, 0.0, 4.0), Vec3::new(1.0, 1.0, 2.0))
+        .expect("the plane has a frame");
+    let split = split(m, cylinder, &plane).expect("the plane splits the cylinder");
+    arris::ops::scale_body(m, split.positive, 1.5, &Control::NONE).expect("the upper piece scales")
+}
+
 /// A box with all twelve edges rounded.
 fn fillet_recipe(m: &mut Model) -> (arris::topo::Body, arris::topo::Provenance) {
     let (b, _) =
@@ -292,10 +304,11 @@ fn recipes() -> BTreeMap<&'static str, serde_json::Value> {
     let (body, prov) =
         extrude(&mut m, &gear_profile(), Vec3::new(0.0, 0.0, 1.0), 8.0).expect("the gear extrudes");
     out.insert("gear-extrude", record(&m, body, &prov));
-    let builds: [(&'static str, Recipe); 6] = [
+    let builds: [(&'static str, Recipe); 7] = [
         ("revolve", revolve_recipe),
         ("boolean-cut", boolean_recipe),
         ("fillet", fillet_recipe),
+        ("scale-oblique-cylinder", scale_recipe),
         ("sweep-analytic", sweep_recipe),
         ("sweep-nurbs", nurbs_sweep_recipe),
         ("step-read", step_recipe),

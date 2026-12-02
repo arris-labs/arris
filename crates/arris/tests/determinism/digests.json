@@ -23,6 +23,11 @@
     "body_sha256": "c2bf669771cb445e77e0393fe66ec601c78099169c3634c93b53e7add7f51908",
     "volume": "100.48348167191281"
   },
+  "scale-oblique-cylinder": {
+    "area": "176.00051482610536",
+    "body_sha256": "76f5d06475f887c369c797d02f3b0575d0e17e32f9bd78dd5dc40b8dd358f1f2",
+    "volume": "169.6460032938489"
+  },
   "step-read": {
     "area": "235.61944901923454",
     "body_sha256": "0ab3a381e5799bcf4a6f51e396334e4c8a6eecf841120a56780201e49897a685",

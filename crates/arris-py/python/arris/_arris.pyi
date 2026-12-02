@@ -553,6 +553,14 @@ class Model:
         cancel: Cancel | None = None,
         budget: int | None = None,
     ) -> _Made: ...
+    def scale_body(
+        self,
+        body: Body,
+        factor: float,
+        *,
+        cancel: Cancel | None = None,
+        budget: int | None = None,
+    ) -> _Made: ...
     def mirror(
         self,
         body: Body,
