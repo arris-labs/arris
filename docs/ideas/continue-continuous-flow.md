@@ -1,6 +1,8 @@
 # Idea: Continue the continuous flow pilot
 
-- Status: Accepted (Q4: A, Q5: A). [ADR-0117](../adr/0117-extend-continuous-flow-through-c15.md) records the pilot extension and C15 opening. [C14 publication timing](../ROADMAP.md#c14--benchcads-boolean-arrangements) remains open.
+- Status: Accepted (Q6: A, Q7: A). The pilot extension and opening scope
+  are absorbed by [the tangent-bore plan](../plans/tangent-bore-arrangement.md).
+  This note retains the evidence for the next pilot review.
 - Raised: 2026-11-29
 - Prompt (verbatim from the human): “whether to continue the C13 continuous-flow pilot”
 - Follow-up (2026-12-01), as given: “whether to continue continuous flow after C14”
@@ -233,3 +235,224 @@ scale and the consumer cross-hole rescore stay outside this scope.
   for either registry.
   [Nightly](https://github.com/arris-labs/arris/actions/runs/46724009680) ·
   [Publication run](https://github.com/arris-labs/arris/actions/runs/46734764434)
+
+## After C15
+
+### Plan selection and shared acceptance
+
+The opening replay cleared the cable-routing panel and left two
+reproducible BenchCAD internal faults. A two-site dovetail reproducer
+put the cut fix first. The frozen Gym replay showed that 14 of 60
+unpaired records reached uniform scale, which justified the second
+slot. The sprocket then took the final geometry plan. Scale shipped
+in Rust and Python. Its impact on paired scores still depends on
+Gym's placement support, wheel pin and rescore.
+[C15 checkpoint and selection evidence](../ROADMAP.md#c15--benchcads-remaining-pinned-boolean-faults)
+
+Both fixes and all 40 BenchCAD controls passed Full after native
+read-back and met the accepted measurement criteria. CAD-Recode kept
+938 of 968 builds and 30 typed degeneracy refusals. The real-part and
+script results preserved the previous checkpoint's outcomes. The Dec 1
+Nightly review accounted for 13 JUnit reports and the real-part report.
+All four property signatures outside the known list reproduced. The
+Dec 3 run failed three jobs and awaits reconciliation from the Dec 1
+marker. Two gear-loft volume deltas (−10.21% and −8.85%) and the
+remaining CAD-Recode contacts still need investigation. All 198
+cross-hole bounds agree in Arris, with a Gym rescore pending.
+[C15 checkpoint](../ROADMAP.md#c15--benchcads-remaining-pinned-boolean-faults) ·
+[Findings](../BACKLOG.md#findings) ·
+[Dec 3 Nightly](https://github.com/arris-labs/arris/actions/runs/47003281338)
+
+### Publication
+
+The dovetail retirement `229dd741` surfaced the first candidate at
+00:06 UTC on Dec 2. No batch cleared the release gates before the
+checkpoint, and the maintainer chose to close C15 before preparing
+`v0.13.0`. The tag-triggered run started Dec 2 at 20:41:05 UTC. The
+earliest local verification of an included fix was the dovetail fix
+`6bd69a1b` on Dec 1 at 23:04:56 UTC, from its local `pass` record.
+Following ADR-0106, measure from that record to both successful jobs.
+[C15 release decision](../ROADMAP.md#c15--benchcads-remaining-pinned-boolean-faults) ·
+[Dovetail fix](https://github.com/arris-labs/arris/commit/6bd69a1b) ·
+[ADR-0106](../adr/0106-extend-continuous-flow-through-c14.md#publication-timing-clarification) ·
+[v0.13.0 release run](https://github.com/arris-labs/arris/actions/runs/46966056717)
+
+| Batch | crates.io elapsed | PyPI elapsed |
+| --- | --- | --- |
+| C13 `v0.12.1` | about 64 h | about 64 h |
+| C14 `v0.12.2` | 78 h 06 min | 81 h 01 min |
+| C15 `v0.13.0` | 31 h 30 min (Dec 3, 06:35:13 UTC) | 31 h 28 min (Dec 3, 06:33:22 UTC) |
+
+Each of the three batches published after its checkpoint. C15 reached
+both registries sooner after local verification, but the three intervals
+alone cannot establish what caused the difference. C15 did establish
+an opportunity to begin preparation at retirement while checkpoint
+work remained. ADR-0117's record of a pre-checkpoint publication
+decision depends on a batch first clearing the release gates.
+[C13 publication](../ROADMAP.md#c13--the-harnesss-sketch-contacts) ·
+[C14 publication follow-up](../ROADMAP.md#c14--benchcads-boolean-arrangements) ·
+[ADR-0117](../adr/0117-extend-continuous-flow-through-c15.md#decision)
+
+### Constraints and terms
+
+Closure before breadth, consumer ranking and separate cycle approval
+still follow ADR-0020. Shared acceptance keeps the checker, oracle and
+corpus criteria from the verification-first charter. Extending the
+changelog-based release rule needs an ADR extending the temporary
+amendment to ADR-0027 Decision 3. Full gate or eligible reuse, green CI,
+semver, packaging, public-docs checks and maintainer-controlled tags
+still apply. In the glossary, **verified** means a commit passed its
+test half. A batch reaches release eligibility after the release
+checks. The existing glossary terms cover the proposal.
+[SEED.md §6](../../SEED.md#6-core-features) ·
+[ADR-0020](../adr/0020-the-direction-after-c3-closure-then-measurement.md) ·
+[ADR-0027](../adr/0027-the-changelog-is-written-when-the-change-lands.md#decision) ·
+[Glossary](../../GLOSSARY.md#consumers-and-process)
+
+### Options
+
+**A — Extend both parts for one more checkpoint and start release
+preparation at first candidate retirement.** Keep the two-plan cap,
+Nightly reconciliation at selection, a shared corpus and changelog-based
+bumps. When a plan's retirement produces the first consumer-visible
+batch, begin the existing release checks against its pinned source.
+Bring the eligible batch to the maintainer while checkpoint work
+remains. Record the start of preparation, the eligibility time or
+outstanding gate, and the maintainer's decision.
+Keep the two registry completion intervals. This gives the delivery
+trial a concrete trigger. It can cost duplicate checks if `main`
+advances, and the checks can compete with checkpoint work. Allow 1–2
+process plan steps plus preparation at the first retirement.
+
+**B — Keep evidence-led selection for one more checkpoint and end the
+release trial.** Keep the two-plan cap, Nightly review at selection and
+shared acceptance. Restore ADR-0027's ordinary bump rule. Between-cycle
+patches remain available when a consumer needs one. This keeps the
+selection behavior C14 and C15 exercised and saves the effort of a
+parallel release attempt. A later evaluation of pre-checkpoint delivery
+would need a fresh trial. Allow 1–2 process plan steps.
+
+**C — Return to scope agreed at cycle opening.** Apply ADR-0020's
+ranking to current evidence at opening, reconcile Nightly at close and
+use ADR-0027 for releases. This gives the cycle a stable scope and
+reduces repeated selection review. New consumer evidence has fewer
+opportunities to redirect a slot. Allow 1–2 process plan steps.
+
+**D — Defer the decision.** Leave C15 closed and revisit when a new
+consumer report or corpus result warrants a decision. This costs zero
+plan steps now. Unreviewed Nightly evidence can accumulate while work
+waits.
+
+### Recommendation
+
+Choose A for one more checkpoint. C14 and C15 show that current
+evidence can change plan selection while the shared corpus holds.
+Starting preparation at retirement tests the delivery question the
+three batches left open. At the next checkpoint, use the recorded
+gate delay and maintainer decision to judge the release trial. If no
+batch clears the release gates before that checkpoint, choose B and
+review selection on its own evidence.
+
+### Decision after C15
+
+❓ **Q6 — Continue continuous flow after C15?** Extend it for one more
+shared checkpoint and begin release preparation at the first candidate
+retirement (A), keep only the selection pilot (B), return to scope
+agreed at cycle opening (C), or defer (D)?
+
+➡️ Choose A. The recorded preparation and gate times will show whether
+a pre-checkpoint publication decision becomes possible.
+
+Q6 (2026-12-03), as given: “yes”. Extend continuous flow for one further
+shared checkpoint. Keep the two-plan cap, Nightly reconciliation at
+selection, a shared corpus and changelog-based bumps. Start release
+preparation at the first retirement that yields a consumer-visible
+batch. Use the existing release gates and bring the eligible batch to
+the maintainer while checkpoint work remains. Record the start,
+eligibility or outstanding gate, the decision and the two publication
+intervals. [ADR-0121](../adr/0121-prepare-the-first-pilot-release-at-retirement.md)
+records the extension. Opening a cycle requires separate approval.
+
+## Proposed next cycle (2026-12-03)
+
+### Evidence for opening
+
+The Dec 3 Nightly on `f13c1f85` found dangling section edges in the
+second fuse of a bar with two tangent bosses (chunk 280, `f22`) and in
+the cut of a bored box by a column tangent to the bore (chunk 444,
+`f28`). The latter repeats the Dec 1 fault at a different column angle
+(chunk 300, `f26`). Local replays on `f13c1f85` reproduced all three
+faults on the same faces with the same shrunk operands. The two
+properties give closed-form volumes, and the C14 tangent-boss
+fixtures give passing controls for nearby contacts. The matching
+error text establishes a shared symptom. The incidence behind each
+failure still needs inspection.
+[Dec 3 property job](https://github.com/arris-labs/arris/actions/runs/47003281338/job/143901500749) ·
+[Dec 1 finding](../BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties) ·
+[C14 controls](../../tests/fixtures/regression/tangent-boss-arrangements.md)
+
+The Dec 3 reports also contain a missed NURBS height minimum and a
+CTC-02 AP242 survey timeout. Body-read fuzz was cancelled. These inform
+the next selection review alongside the known failures reported in
+green jobs. The contiguous Nightly marker in Findings is still Dec 1.
+[Dec 3 Nightly](https://github.com/arris-labs/arris/actions/runs/47003281338) ·
+[CTC-02 finding](../BACKLOG.md#ctc-02-ap242-e2-survey-timeout-and-drill-counts)
+
+The latest published Gym replay predates `v0.13.0`, and the local Gym
+pin work has yet to produce a reviewed corpus result. The known loft
+scope is substantial: 93 three-section BenchCAD rows were deferred at
+the Gym guard, and the two helical prefixes agree with the independent
+drawing-order construction while differing from CadQuery's rephased
+sections. A fidelity cycle needs a pairing and interpolation target.
+The four audited CAD-Recode contacts still return typed refusals and
+need reductions before their mechanisms can be assigned. The C15
+cross-hole rescore and the 14 scale records remain consumer follow-up.
+[Gym loft ADR](https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/docs/adr/0026-a-cq-loft-pairs-world-placed-sections-before-smoothing.md) ·
+[Gear-loft measurements](../../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
+[CAD-Recode contact audit](../BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
+
+### Options and shared acceptance
+
+**A — Tangent-contact face arrangements.** Scope the cycle to those
+three draws and their reductions. Require each to build with Full
+validation and zero unchecked rows after native read-back and to agree
+with the closed-form measures or an accepted independent oracle. Hold
+the earlier tangent-boss replays, all 42 pinned BenchCAD rows, the
+938 CAD-Recode builds out of 968, and the C15 real-part and script
+continuity checks. Allow roughly 4–8 plan steps. Independent causes
+may take separate plans under the two-plan cap. This addresses confirmed
+faults on kernel-built operands while Gym measures the new wheel.
+
+**B — BenchCAD smooth-loft fidelity.** Establish the intended section
+pairing and interpolation first, then hold the reduced rectangle and
+tooth examples and the three pinned gear prefixes to that geometry
+under Full validation and within the measured 30 s body-worker limit.
+Allow roughly 2–3 plan steps to settle the target and 4–8 to implement
+and replay an agreed construction. This addresses a larger known
+consumer deferral and leaves the tangent-contact faults open.
+
+**C — Wait for the Gym release-wheel replay.** Keep the pilot decision
+on record and revisit scope when Gym's `v0.13.0` comparison identifies
+which measured gaps persist. Zero plan steps now. The confirmed
+tangent-contact faults stay open while that evidence arrives.
+
+### Decision for the maintainer
+
+❓ **Q7 — Open the tangent-contact face arrangements cycle?** Approve
+the three draws and shared acceptance in A, choose the loft scope (B),
+or wait for the Gym replay (C)?
+
+➡️ Choose A. The failures affect operations Arris already supports,
+and the shrunk inputs and closed forms give the checkpoint a bounded
+acceptance target under ADR-0020's closure rule.
+
+Q7 (2026-12-03), as given: “yes”. Open **Tangent-contact face
+arrangements** as the next cycle and use it as the pilot's shared
+checkpoint. Scope it to the second tangent-boss fuse from Dec 3 and
+the two tangent-bore cuts from Dec 1 and Dec 3, with oracle-backed
+reductions. Require Full validation with zero unchecked rows after
+native read-back and agreement with the accepted measures. Preserve
+the earlier tangent-boss replays, all 42 BenchCAD rows, the 938
+CAD-Recode builds and the C15 real-part and script continuity checks.
+[C16](../ROADMAP.md#c16--tangent-contact-face-arrangements) opens under
+ADR-0020.

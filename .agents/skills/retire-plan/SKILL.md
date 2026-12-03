@@ -66,7 +66,7 @@ review or waiting on verification.
 4. **Drift check** every design doc the plan touched against the code and
    list the fixes in the reply. During the pilot, `/close-cycle` does the
    whole-project design and glossary review at the shared checkpoint
-   (ADR-0094, ADR-0117).
+   (ADR-0094, ADR-0121).
 5. `docs/ROADMAP.md`: update the status line. If the plan completes a
    milestone, report it and follow the tag rules in `.agents/rules/git.md`.
 6. `AGENTS.md` "Current state": one milestone-level sentence, under ~15
@@ -77,9 +77,9 @@ review or waiting on verification.
    notice (`.agents/rules/git.md` §The changelog). Every public type or
    signature the commit bodies name goes under `### Breaking` with its fix;
    merge with bullets commits already added. Never the plan's history.
-   During the pilot, when this retirement gives the first completed batch
-   with release bullets while checkpoint work remains, record the batch
-   and its release opportunity in the open cycle's roadmap (ADR-0117).
+   During the pilot, when this retirement yields the first batch with
+   consumer-visible bullets, mark the release opportunity in the open
+   cycle's roadmap (ADR-0121).
 8. Deferred work: one line each in `docs/BACKLOG.md`.
 9. Once acceptance is green and HEAD is verified, `git rm docs/plans/<slug>.md`; commit all as `docs: retire plan <slug>`,
    the body listing the docs updated. `git grep -n <slug> -- ':!docs/plans'`
@@ -89,7 +89,12 @@ review or waiting on verification.
    deleted. An idea whose last part this plan absorbed is `git rm`'d in the
    same commit (`docs/README.md`, the idea lifecycle), and `git status
    --short` shows no staged or tracked change left behind.
-10. **Sweep the build cache** (`target/` grows past 100 GB otherwise; build
+10. **Start pilot release preparation** if step 7 identified the first
+    batch. Pin the retirement commit, record its SHA and preparation
+    start in the roadmap, and start the existing checks in the `release`
+    skill. Record eligibility or the outstanding gate. Bring the eligible
+    batch to the maintainer and record the publication decision and reason.
+11. **Sweep the build cache** (`target/` grows past 100 GB otherwise; build
    output only, never `target/oracle-cache`), in the background under the
    verification's lock, so it waits out a verification in flight and none
    starts while it deletes their binaries:
@@ -109,7 +114,7 @@ review or waiting on verification.
    rebuilds the rest.
 
    Report how much it freed.
-11. End with **one recommended next step** from the roadmap's open lines,
+12. End with **one recommended next step** from the roadmap's open lines,
     the other plan and the backlog: the skill and its argument, and one
     sentence on why it beats the alternatives. If the retirement records
     the first release opportunity while checkpoint work remains, surface
@@ -117,7 +122,7 @@ review or waiting on verification.
     use current evidence for the recommendation and leave Nightly
     reconciliation and selection to the next `/plan`. When the open
     cycle can run its shared acceptance, recommend `/close-cycle` with
-    that cycle (ADR-0094, ADR-0117). Suggest `/retro <slug>`
+    that cycle (ADR-0094, ADR-0121). Suggest `/retro <slug>`
     first if the plan's sessions had friction worth mining (long stalls,
     repeated corrections, the human asking where things stand).
 

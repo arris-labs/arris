@@ -28,10 +28,11 @@ done 2026-11-22, ADR-0085 to ADR-0093), then **C13** (the harness's sketch
 contacts: the CAD-Recode sketch programs, done 2026-11-28, ADR-0094 to
 ADR-0104), then **C14** (BenchCAD's boolean arrangements, done
 2026-12-01, ADR-0106 to ADR-0116), then **C15** (BenchCAD's remaining
-pinned boolean faults, done 2026-12-02, ADR-0117 to ADR-0120).
+pinned boolean faults, done 2026-12-02, ADR-0117 to ADR-0120), then
+**C16** (tangent-contact face arrangements, open 2026-12-03, ADR-0121).
 An unopened cycle carries
 a name, not a number: it takes its number when its approved section
-opens (ADR-0020, ADR-0117).
+opens (ADR-0020, ADR-0121).
 
 ---
 
@@ -1313,7 +1314,15 @@ measured with tight bounds at the pinned absolute limit of `1e-6`.
   internal fault. The dovetail batch became a candidate on retirement
   (`229dd741`, 2026-12-02 00:06 UTC). No batch completed the release
   gates before the checkpoint. The maintainer chose to close C15
-  before preparing `0.13.0`. The decision to continue the pilot is open.
+  before preparing `0.13.0`. The Dec 3 decision extends the pilot
+  through C16 (ADR-0121).
+- **Publication follow-up (2026-12-03).** The `v0.13.0` tag-triggered
+  run started Dec 2 at 20:41:05 UTC. The earliest local verification of
+  an included fix was `6bd69a1b` on Dec 1 at 23:04:56 UTC. The crates.io
+  job succeeded Dec 3 at 06:35:13 UTC (31 h 30 min after verification)
+  and PyPI at 06:33:22 UTC (31 h 28 min).
+  [Release run](https://github.com/arris-labs/arris/actions/runs/46966056717)
+  · [ADR-0106 timing](adr/0106-extend-continuous-flow-through-c14.md#publication-timing-clarification)
   [Frozen Gym replay](https://github.com/arris-labs/arris-gym/blob/84957bf20f80dadf95392fcb1adeab4cb08e64dc/docs/reports/benchcad-vision2code-workplane-val.md#changed-records) ·
   [Selection evidence and scale wheel results](https://github.com/arris-labs/arris/blob/db787eb85dee30dd516a68468ac524a66c8e7fd9/docs/ROADMAP.md#c15--benchcads-remaining-pinned-boolean-faults) ·
   [Pilot terms](adr/0117-extend-continuous-flow-through-c15.md)
@@ -1331,6 +1340,60 @@ measured with tight bounds at the pinned absolute limit of `1e-6`.
 | CAD-Recode fidelity / oracle archive | `ca52966c3466ca85bbde491f0d74d6041a99e630f8c2dc5d4790b5caf8d9fe63` / `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
 | Script corpus git tree | `332f2b894a0f70c8403dd497981bf9c45085ec1a` |
 | NIST part manifest | `89936a2541b34ba93a4f4b653540666a7865b39e6022280f14544fae7076c83b` |
+
+## C16 — Tangent-contact face arrangements
+
+*Goal: retire two tangent-bore cut failures and the second tangent-boss
+fuse failure with Full validation after native read-back and agreement
+with independent measures.*
+[Scope and pilot decision](adr/0121-prepare-the-first-pilot-release-at-retirement.md)
+
+**Status: open 2026-12-03.** Tangent-bore cuts selected first. Recheck
+the boss draw after the bore repair before selecting the next plan.
+
+**In:** Dec 1 bore chunk 300, Dec 3 bore chunk 444, Dec 3 boss chunk
+280 and their oracle-backed reductions.
+
+**Out:** two BenchCAD gear-loft volume deltas (−10.21% and −8.85%),
+four CAD-Recode contact reductions, the consumer rescore of 198
+cross-hole verdicts and Gym's 14 scale records. Keep the Dec 3 NURBS
+height minimum and CTC-02 AP242 survey timeout as selection evidence
+for the free plan slot.
+[Gear lofts](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
+[CAD-Recode contacts](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit) ·
+[C15 consumer deferrals](#c15--benchcads-remaining-pinned-boolean-faults)
+
+**Selection.** On `f13c1f85` the same bore construction fails on two
+signed turns around alignment. The aligned bore builds, and the
+box with a square through-hole has closed-form volume, area and
+centroid. The first plan repairs those cuts and repeats the boss draw
+on its candidate. The Dec 3 Nightly review is contiguous through run
+`47003281338`: 13 JUnit reports reviewed, 13 known failures, three
+other signatures replayed and body-read fuzz excluded after its
+four-hour cancellation without artifacts. Real-parts repeated the
+CTC-02 AP242 survey timeout and seven waits. Bench reported zero
+shared cases past 3×.
+[Findings and replays](BACKLOG.md#findings)
+
+**Accept:**
+
+- Both bore draws and the second boss draw build through public operations
+  and pass Full with zero unchecked rows after native read-back. The
+  reductions agree with the accepted closed forms or independent oracle.
+  Preserve the ten earlier tangent-boss replays.
+- Preserve all 42 pinned BenchCAD rows, including the two C15 targets.
+  Preserve the 938 CAD-Recode builds out of 968 by stem and hash, with
+  the remaining 30 typed refusals and zero checker failures or internal
+  errors. Compare the real-part refusal histogram and script replay to
+  C15 and account for differences.
+  [Corpus identities and C15 continuity baselines](#c15--benchcads-remaining-pinned-boolean-faults)
+- At the first retirement with consumer-visible release bullets, pin
+  the source and start release preparation while checkpoint work
+  remains. Record the start, eligibility or outstanding gate and the
+  maintainer's decision and reason. Record tag time and both successful
+  registry intervals if published. At the checkpoint record corpus
+  results, selection evidence, deferrals and Nightly coverage. The
+  maintainer separately decides whether to continue the pilot.
 
 ---
 

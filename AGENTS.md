@@ -71,11 +71,12 @@ worker deadline with Full validation and measurement (ADR-0105).
 **C14 done and tagged (2026-12-01).** The shared checkpoint retired 15 pinned
 BenchCAD arrangement faults and three tangent-boss regressions and
 preserved all 24 retainer controls and 938 C13 CAD-Recode builds.
-**C15 done and release prepared (2026-12-02).** The shared checkpoint retired the dovetail
-and sprocket faults and preserved the 40 BenchCAD controls and 938
-CAD-Recode builds. Uniform solid scale landed in Rust and Python.
-The decision to continue the pilot is pending.
-**Next:** Tag and publish the prepared C15 batch.
+**C15 done and published (2026-12-03).** The shared checkpoint retired the
+dovetail and sprocket faults and preserved the 40 BenchCAD controls and
+938 CAD-Recode builds. Uniform solid scale landed in Rust and Python.
+**C16 open (2026-12-03).** The pilot continues through its tangent-contact
+checkpoint. The first plan repairs the two tangent-bore draws.
+**Next:** `/work tangent-bore-arrangement`.
 
 ## Rules that are not derivable from the code
 
@@ -95,14 +96,15 @@ The decision to continue the pilot is pending.
   number. It takes its number when opened. The cycle after the reader's
   is picked from its refusal histogram and the first consumer's
   regressions, not from a list (ADR-0020).
-- During the continuous flow pilot, extended through the C15 checkpoint
-  and its release decision (ADR-0094, ADR-0117), select each plan from
+- During the continuous flow pilot, extended through the C16 checkpoint
+  and its release decision (ADR-0094, ADR-0121), select each plan from
   current evidence under the two-plan cap. Reconcile Nightly in
   `docs/BACKLOG.md` §Findings at selection and record the reason and
   measured consumer deferrals in `docs/ROADMAP.md`. `/close-cycle` checks
-  C15's shared acceptance and reviews the pilot. Bring the first eligible
-  release batch to the maintainer before the checkpoint. Opening the next
-  cycle takes a separate decision.
+  C16's shared acceptance and reviews the pilot. Start release preparation
+  at the first retirement with consumer-visible bullets and bring the
+  eligible batch to the maintainer. Opening the next cycle takes a
+  separate decision.
 - Update this file's "Current state" when a milestone lands; keep it under
   ~15 lines — the roadmap holds the detail.
 - Backlog line → `/idea` (brainstorm, `docs/ideas/`) → `/plan` (todo,

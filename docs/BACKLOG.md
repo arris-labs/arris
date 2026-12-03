@@ -240,7 +240,7 @@ reproduces it.
 
 ## Findings
 
-**Last contiguous Nightly run reviewed:** `46724009680` (2026-12-01).
+**Last contiguous Nightly run reviewed:** `47003281338` (2026-12-03).
 
 C13 selection reviewed the available artifacts from four completed
 Nightlies. The 2026-11-23 differential job
@@ -398,8 +398,31 @@ replays the checker panic on shard 6, chunk 2.
 | Nightly run | Main commit | Property and differential seed |
 |---|---|---|
 | [`46724009680`](https://github.com/arris-labs/arris/actions/runs/46724009680) (12-01) | `263156f1829bb8138973d1eb23c06f9a3869924d` | `50282632e318d12a748762e16b408ef6de64b4e3c2f987ac1e247a27c9314de7` |
+| [`47003281338`](https://github.com/arris-labs/arris/actions/runs/47003281338) (12-03) | `f13c1f8513e0f177adc7463d321636e7fc304951` | `3efe4bf19de852e6d576009d86c39f6573e0ce708b388a3a9bdc73e8f6cab8e5` |
 
-During the continuous flow pilot (ADR-0094, ADR-0117), the author
+Tangent-bore plan selection reviewed all 13 JUnit reports and the
+real-part and bench reports from Dec 3. Triage matched 13 failures
+to the known list and reported three unmatched signatures. Local
+chunk replays matched all three. Two extend the [face arrangement
+finding](#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
+and one extends the [extrema finding](#extrema-surfaces-and-neighbours-fail-on-nurbs-grids).
+The real-part report repeats the [CTC-02 AP242 survey timeout](#ctc-02-ap242-e2-survey-timeout-and-drill-counts)
+and the seven named waits. The bench report has zero shared cases past
+3×. Four fuzz jobs passed. The [body-read job](https://github.com/arris-labs/arris/actions/runs/47003281338/job/143901461514)
+was cancelled during `cargo fuzz run` after about four hours and skipped
+artifact upload. The review counts that job as a coverage exclusion.
+
+| Finding | Dec 3 known reports |
+|---|---|
+| [Analytic twins](#nurbs-twin-and-spline-equalities-fail) | Shard 0, chunk 74 |
+| [Oblique blend unchecked](#blend-properties-leave-s5-undecided) | Shard 2, chunk 22 |
+| [Sweep STEP timeout](#nightly-tests-time-out-at-four-hours) and [sweep S5](#sweep-props-leave-faces-crossing-away-from-their-edges) | Shard 3 for both, S5 chunk 7 |
+| [Extrema](#extrema-surfaces-and-neighbours-fail-on-nurbs-grids) | `nurbs_feet::n0/n2` chunks 95 and 165, `random_pairs::s2` chunk 43 |
+| [Torus traces](#nurbs-trace-and-section-properties) | Horn/spindle chunk 18 |
+| [Split-side blend Full check](#split-side-of-a-body-is-not-an-operand-clean-at-full) | Shard/chunk pairs 0/18, 2/21 and 3/100 |
+| [Differential counts](#differential-multi-tool-disagreements) and [cut-many counts](#cut-many-differs-from-the-chain-of-cuts) | Case 324 and shard 6, chunk 57, respectively |
+
+During the continuous flow pilot (ADR-0094, ADR-0121), the author
 selecting the next plan reviews new Nightly runs on `main` after the
 contiguous marker above, in order of creation. Extend
 `gh run list --workflow nightly.yml --branch main` with a limit that
@@ -537,6 +560,17 @@ still reproduce their recorded failures.
   replay give the same shrunk bore radius 0.4 and turn
   1.57065983722179 rad. Use the Dec 1 seed and chunk with
   `cargo nextest run -p arris-ops --test tangency_prop -E 'test(=a_column_tangent_to_a_bore_matches_its_closed_forms)'`.
+- Dec 3 [property job](https://github.com/arris-labs/arris/actions/runs/47003281338/job/143901500749)
+  and local replays on `f13c1f85`: the same bore property, chunk 444,
+  returns a dangling section on `f28` in `cut(bored, column)`. The
+  radius is 0.4 and the turn is `4.712688975812453` rad. The Dec 1
+  draw still fails with its earlier face and turn on this revision.
+  `a_bar_with_bosses_tangent_to_its_ends_matches_its_closed_forms`,
+  chunk 280, fails in `fuse(fuse(bar, first), second)` with a dangling
+  section on `f22`. Both Dec 3 replays use the run table's seed, the
+  named chunk and 5000 cases with `cargo nextest run -p arris-ops
+  --test tangency_prop -E 'test(=<property>)'`. The artifact preserves
+  each shrunk input. The causes of the new dangling sections remain open.
 - Reproduce: `ARRIS_PROPTEST_SEED=fe6225c1ad164429bd7e859f969988ee04d71f0f58f18274bb4ce4fb20077e53 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test split_prop` (shard 6 of the 8-way properties).
 - Evidence: four draws on three nights, each a different face; the backlog's lines on the plane touching a rim and on coincident quadrics under different frames name the same error for other inputs.
 - C13 tangent-boss replay. Run `cargo nextest run -p arris-ops --test tangency_prop -E 'test(a_bar_with_bosses_tangent_to_its_ends_matches_its_closed_forms)'` with `ARRIS_PROPTEST_CASES=5000` and the run's seed and chunk above. The baseline `2c626718` and the candidate `431761bb` report the same shrunk inputs and dangling-edge refusals for all three draws. The traces show two causes outside [ADR-0095](adr/0095-planar-edge-images-read-the-two-trims.md).
@@ -1021,6 +1055,12 @@ still reproduce their recorded failures.
   at `[1.9704182942708341, 0.5401407877604167]`, and a missed maximum in
   `nurbs_heights::h0` chunk 178 at `[2.040283203125, 0.9320882161458757]`.
   All three replay with the same witnesses on `263156f1`.
+- Dec 3 [property job](https://github.com/arris-labs/arris/actions/runs/47003281338/job/143901500742):
+  `nurbs_heights::h2` misses the sampled minimum at
+  `[1.59277343749997, 0.7930094401042014]` among three reported points.
+  Chunk 16 reproduces on `f13c1f85` with the run table's seed and
+  5000 cases using the exact-test filter below. The artifact has its
+  shrunk surface and frame.
 - Reproduce: `ARRIS_PROPTEST_SEED=5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test extrema_surfaces`.
   For a focused replay, set the run's seed and chunk and use
   `-E 'test(=nurbs_feet::n0)'` or the other exact test name above.
@@ -1446,6 +1486,10 @@ still reproduce their recorded failures.
   commit repeats the drill-count disagreement and those totals
   across 27 parts.
   [Dec 1 Nightly](https://github.com/arris-labs/arris/actions/runs/46724009680)
+- Dec 3 [real-parts report](https://github.com/arris-labs/arris/actions/runs/47003281338/job/143901461613)
+  records the survey timeout and the seven existing waits. The 26
+  finished surveys have zero kernel-row blockers, with 139 agreements
+  and seven mutual refusals across 146 stages.
 - Reproduce: `ARRIS_ORACLE_CACHE=off tools/real-parts.sh --jobs 4`.
   Read the `real-parts` artifact's `failures.md` and `histogram.md`, or the
   current files of the same name under `target/real-parts/`.

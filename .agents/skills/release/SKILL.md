@@ -17,23 +17,26 @@ prepares the commit the tag points at. The scheme is
 ## Do
 
 Read `## Unreleased` first. If it has no bullets, stop before
-preparing a candidate. During the pilot, a completed batch can enter
-preparation while checkpoint work remains.
+preparing a candidate. During the pilot, start at the first retirement
+that yields a consumer-visible batch. Pin that retirement commit, record
+the preparation start in the roadmap, and run steps 1–5 on the pinned
+source. If a gate is pending at the checkpoint, record that gate and
+continue preparation. For other batches, pin the clean tip of `main`.
 
-1. **Check the tree.** On `main`, clean, the full gate green on this code
-   (`.agents/rules/git.md`): `tools/gate-reuse.sh` first. A sha it prints is
-   a full gate already green on the same code (ADR-0085 §3): name that sha in
-   the reply and reuse it. It prints none: run the full gate at once, in the
-   background. And the last CI run on `main` green in every
-   job, `python` included. Name any open plan in the reply so the
-   maintainer knows what is half-landed.
-2. **Pick the version from `## Unreleased`.** Pin the source commit from
-   step 1 and do steps 2–5 in a temporary detached worktree at that
-   commit. Apply `.agents/rules/git.md`
-   §The version to the last release. During the continuous flow pilot,
-   through the C15 checkpoint and its release decision, a `### Breaking`
-   bullet gives a minor bump and other consumer-visible bullets give a
-   patch (ADR-0094, ADR-0117). Cross-check:
+1. **Check the source.** Verify that the pinned source is on `main`
+   and create a clean temporary detached worktree at that commit for
+   steps 1–5. Run `tools/gate-reuse.sh` there first
+   (`.agents/rules/git.md`). If it prints a SHA, name and reuse that
+   full gate (ADR-0085 §3). Otherwise run the full gate on the pinned
+   tree in the background. Require the last finished CI on `main`
+   green in every job, `python` included, and record its SHA and result
+   with the pinned checks. Record any outstanding release gate while
+   preparation continues. Name any open plan in the reply.
+2. **Pick the version from `## Unreleased`.** Apply
+   `.agents/rules/git.md` §The version to the last release. During the
+   continuous flow pilot, through the C16 checkpoint and its release
+   decision, a `### Breaking` bullet gives a minor bump and other
+   consumer-visible bullets give a patch (ADR-0094, ADR-0121). Cross-check:
    - the commit bodies in `git log $(git describe --tags --match 'v*'
      --abbrev=0)..HEAD` — every public type or signature change they name
      has its `Breaking` bullet;
@@ -64,19 +67,20 @@ preparation while checkpoint work remains.
    patch. If a check updated a release input, include the update and
    repeat the package checks on the final candidate.
 6. **Record the first pilot publication decision.** When steps 1–5
-   make the pilot's first batch eligible before the shared checkpoint,
+   make the pilot's first batch eligible,
    use the maintainer's decision for this candidate if already given.
    Otherwise bring the maintainer the candidate source commit, version
    derivation and check results for a decision. Capture the eligibility
-   time, candidate source commit, decision and reason for the open
-   cycle's roadmap (ADR-0117).
+   time, candidate source commit, decision and reason in the cycle's
+   roadmap (ADR-0121).
    If the maintainer defers, record that decision in the roadmap, remove
    the temporary worktree and stop here. The batch remains in
    `## Unreleased` on `main` for the next `/release`.
-7. **Commit the release candidate.** Check that `main` is clean and
-   still at the pinned source commit. If it has advanced, rerun
-   preparation from the new tip. Apply the saved patch and commit the
-   bump, changelog and public docs edits as
+7. **Commit the release candidate.** Check that `main` is clean.
+   Compare the tip to the pinned source. A roadmap-only update recording
+   preparation or the publication decision can stay on the tip. If the
+   tip has other changes, rerun preparation from that tip. Apply the
+   saved patch and commit the bump, changelog and public docs edits as
    `chore(arris): release X.Y.Z`. The body gives step 2's derivation and
    the breaking list. `AGENTS.md`'s *Current state* records the release in
    the same commit. Include any eligibility and approval record from
@@ -108,7 +112,7 @@ preparation while checkpoint work remains.
    registry's publication status to the cycle's roadmap. For each
    successful job, record its completion time and the interval from the
    earliest local verification of any included pilot fix (ADR-0106,
-   ADR-0117). Date any follow-up added after the checkpoint.
+   ADR-0121). Date any follow-up added after the checkpoint.
 
 ## Public docs review
 

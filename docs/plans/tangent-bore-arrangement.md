@@ -1,0 +1,131 @@
+# Plan: tangent-bore-arrangement
+
+- Started: 2026-12-03
+- Milestone: C16 — Tangent-contact face arrangements
+- Idea: [continue-continuous-flow](../ideas/continue-continuous-flow.md#decision-after-c15), Q6 and Q7 absorbed
+
+## Goal
+
+Open the approved cycle and extend the pilot through its shared checkpoint.
+Make both recorded tangent-bore cuts build through public `cut` and native
+read-back, pass Full with zero unchecked rows, and match the accepted
+measures. Retire this batch while the second tangent-boss fuse and shared
+checkpoint remain, so release preparation can start at retirement.
+
+## Non-goals
+
+The second tangent-boss fuse is the remaining cycle milestone. Recheck its
+recorded draw after this repair and select its plan from that evidence.
+BenchCAD loft fidelity, the four CAD-Recode contact reductions, the 198
+cross-hole rescores and Gym's 14 scale records remain outside this cycle.
+The Dec 3 extrema and CTC-02 findings remain inputs for the free plan slot.
+
+## Design deltas
+
+- [ADR-0121](../adr/0121-prepare-the-first-pilot-release-at-retirement.md)
+  records Q6 and Q7. Keep the two-plan cap, evidence-led
+  selection, contiguous Nightly review and the pilot's changelog-based
+  version rule. Start existing release checks at the first retirement
+  with consumer-visible bullets on the pinned source. Record preparation
+  start, eligibility or the outstanding gate, and the maintainer's
+  decision and reason. Record tag time and both successful registry job
+  completion intervals per ADR-0106. Keep the existing release gates,
+  maintainer control of tags and the separate next-cycle decision.
+- Open the roadmap with the [approved scope](../ideas/continue-continuous-flow.md#decision-for-the-maintainer).
+  Select the bore first because the same construction fails at two turns
+  on `f13c1f85`, the closed form is available, and the aligned bore is a
+  passing control. Keep the boss draw in the checkpoint. Record the
+  [Dec 3 reconciliation](../BACKLOG.md#findings), the deferred consumer
+  counts above, and the C15 publication follow-up from the idea. C15's
+  real-part histogram and script replay supply continuity baselines.
+- Both bore draws subtract a square column that contains the existing
+  circular void. In box-local coordinates the expected remaining solid
+  is a box with a square through-hole, one genus-one shell with its
+  centroid at the box center. With the recorded half-extents `(a,b,c)`
+  and bore radius `r`, volume is `8abc − 8r²c` (7.805483399593908) and
+  area is `8(ab + ac + bc) − 8r² + 16rc` (31.25645019878172).
+  Compare the sequential cut to the direct square cut in Open CASCADE.
+  Use the closed form for measures and probes if the oracle imprints
+  contacts, and record any accepted topology difference.
+- In [Architecture §Operations](../ARCHITECTURE.md#operations), record
+  the confirmed rule at the stage that loses the incidence. Compare the
+  pave model and both face charts against the aligned control before
+  changing the rule. ADR-0101 covers bounded tangent rulings for a planar
+  target against a circular tool, ADR-0112 covers a crossing beside a
+  seam, and ADR-0118 covers shared straight sections. Extend only the
+  decision the evidence reaches. Keep the incidence tolerances and
+  provenance rules in [Data model](../DATA-MODEL.md#tolerances), and the
+  work-budget and rollback guarantees at public `cut`.
+- No planned public Rust or Python type or signature changes, crate
+  boundary changes, or new glossary terms.
+
+## Steps
+
+**[1]** routine with mechanical checks, **[2]** careful work in a given
+design, **[3]** an unproven algorithm or bound. Grades select
+[tiers](../../.agents/tiers.md).
+
+- [x] Step 1 **[1]** — Record the pilot ADR, open the roadmap section
+  with the approved scope and this selection, and align the current
+  process guidance. Hold the release and checkpoint scenarios below.
+- [ ] Step 2 **[2]** — Pin both failing turns as ignored corpus
+  regressions with oracle values. Inspect Full on both operands and
+  compare paves, boundary images and edge uses with the aligned control.
+  Record the first lost incidence and whether the two turns share it.
+- [ ] Step 3 **[3]** — Repair the demonstrated incidence in the boolean
+  pipeline and record the rule in its ADR. Promote the passing fixtures.
+  Cover the two signed offsets, exact alignment, an equivalent periodic
+  chart or rigid pose as applicable, and interruption with rollback.
+  Audit provenance and compare the public cut after native read-back.
+- [ ] Step 4 **[2]** — Replay both saved chunks and the listed controls
+  against the pinned candidate. Recheck the second boss fuse as evidence
+  for the remaining plan and record it in Findings. Record oracle and
+  checker outcomes and write the consumer changelog bullet at retirement.
+
+## Acceptance
+
+- Procedure: `git diff --check` and
+  `cargo nextest run --profile fast -p arris -p arris-check -E 'binary_id(arris::docs_refs) | binary_id(arris-check::doc_drift)'`.
+  Walk candidate retirement with work remaining, gate delay through
+  checkpoint, and a maintainer deferral. Check the empty, ordinary and
+  breaking `Unreleased` cases against the pilot rule.
+- Replay `ARRIS_PROPTEST_CASES=5000` with `ARRIS_PROPTEST_SEED` from
+  [Findings](../BACKLOG.md#findings) and `ARRIS_PROPTEST_CHUNK=300` (Dec 1)
+  or `444` (Dec 3), using `cargo nextest run -p arris-ops --test tangency_prop
+  -E 'test(=a_column_tangent_to_a_bore_matches_its_closed_forms)'`.
+  Both promoted fixtures must build and preserve the accepted measures,
+  Full and provenance. The property alone permits named refusals.
+- Run `ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus
+  -E 'test(cut_bore_tangent_column) | test(fuse_tangent_boss) |
+  test(benchcad_i_beam_fillet_seam) | test(=boolean_benchcad_dovetail_duplicate_curve) |
+  test(=blend_benchcad_sprocket_point_contact)'`. Run the operation's
+  cancellation control with `cargo nextest run -p arris-ops --test cancel
+  -E 'test(a_budget_stops_every_operation)'`. Update the counted polls
+  only if the new path intentionally changes its budget use.
+- On the pinned candidate replay Dec 3 chunk 280 with the same seed
+  and count and `-E 'test(=a_bar_with_bosses_tangent_to_its_ends_matches_its_closed_forms)'`.
+  If it still fails, report its face and symptom for the next plan.
+- The cycle's later `/close-cycle` accepts the three draws and their
+  oracle-backed reductions, the ten earlier tangent-boss replays,
+  all 42 pinned BenchCAD rows, the 938 of 968 CAD-Recode builds by stem
+  and hash, and the C15 real-part and script continuity checks. Use
+  the [C15 corpus identities](../ROADMAP.md#c15--benchcads-remaining-pinned-boolean-faults).
+
+## Docs to update on completion
+
+- ADR index and both decisions, Architecture §Operations, and Findings.
+  Update Data model §Tolerances and §Provenance if their rules change.
+- Roadmap plan selection and acceptance evidence, `AGENTS.md` current
+  state, and the decision link in the idea. Align the active pilot
+  references in the git and docs lifecycle rules, `docs/README.md`,
+  `GLOSSARY.md`, and `next`, `plan`, `retire-plan`, `close-cycle` and
+  `release` skills with the new checkpoint and retirement trigger.
+- Changelog `Unreleased` and the retirement record of the pinned
+  candidate and release preparation start.
+
+## Open questions
+
+- ⚠ OPEN: Do the two offsets lose the same incidence and at which stage?
+  The implementing agent decides from the stage-level traces in step 2.
+- The maintainer already approved the scope and pilot. The eligible
+  batch's publication is the later maintainer decision.

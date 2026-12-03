@@ -44,11 +44,12 @@ The `→` line is one command with its arguments and a reason, and the
 model its grade suggests ([1]/[2] Sonnet, [3] Opus). A step that waits on
 an `⚠ OPEN:` is named as blocked, with what unblocks it. Use
 `.agents/rules/git.md` §The version to report the candidate bump or that
-`Unreleased` is empty. During the pilot through the C15 checkpoint
+`Unreleased` is empty. During the pilot through the C16 checkpoint
 and its release decision, the changelog decides the bump and the
-maintainer chooses when to release (ADR-0094, ADR-0117). Surface the first
-completed candidate while checkpoint work remains and report any gate or
-publication decision it is waiting on.
+maintainer chooses when to release (ADR-0094, ADR-0121). Report the
+first candidate's pinned source, preparation start, and eligibility or
+outstanding gate. Include
+the maintainer's publication decision and reason when given.
 Staged or modified files you did not make are another session's: say so,
 and recommend nothing that would commit them.
 
@@ -60,4 +61,4 @@ selection and recommend an action within the two-plan cap. When the open
 cycle is ready for its shared acceptance, recommend `/close-cycle` with
 that cycle. After the checkpoint, report the maintainer's pilot decision
 if pending. Opening the next cycle takes a separate decision (ADR-0094,
-ADR-0117).
+ADR-0121).

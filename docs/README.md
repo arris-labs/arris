@@ -27,9 +27,9 @@ how long it should stay true.
 | Tier | Files | Lifetime | Rule |
 |---|---|---|---|
 | Charter + decisions | `SEED.md`, `adr/` | Append-only | `SEED.md` is frozen at kickoff. A change of mind is a new ADR that supersedes an old one; the old one is never edited. |
-| Design | `ARCHITECTURE.md`, `DATA-MODEL.md`, `ROADMAP.md` | Living | Present tense describes the system as it is *now*. The commit that changes behaviour updates the doc. Git keeps the history. `ROADMAP.md` carries one status line per milestone. During the continuous flow pilot the roadmap also records plan selection, deferrals and shared acceptance evidence (ADR-0094, ADR-0117). |
+| Design | `ARCHITECTURE.md`, `DATA-MODEL.md`, `ROADMAP.md` | Living | Present tense describes the system as it is *now*. The commit that changes behaviour updates the doc. Git keeps the history. `ROADMAP.md` carries one status line per milestone. During the continuous flow pilot the roadmap also records plan selection, deferrals and shared acceptance evidence (ADR-0094, ADR-0121). |
 | Ideas | `ideas/<slug>.md` | Until decided | A **brainstorm**, not a todo: problem, options with trade-offs, cost, conflicts, recommendation, the decision for the human. From `ideas/TEMPLATE.md`. Accepted → absorbed by its plan and deleted (a plan covering only part of it cuts the file down to the rest); rejected → one line under "Rejected" in `BACKLOG.md` with the reason, file deleted; parked → kept with `Status: Parked`. |
-| Finding | `BACKLOG.md` §Findings | Until fixed | A defect a nightly, a fuzz target or the differential **measured**, in the fixed shape there: what, where, the run and commit and seed it was seen on, how to replay it, the measured numbers, and its state. Written down the moment it is seen — `Seen` and `Reproduce` are what keep it replayable after the run's artifacts age out. Shrinking it to a `regression/` fixture changes its state, not its home. Reconciled at `/close-cycle` and at plan selection during the pilot (ADR-0094, ADR-0117). |
+| Finding | `BACKLOG.md` §Findings | Until fixed | A defect a nightly, a fuzz target or the differential **measured**, in the fixed shape there: what, where, the run and commit and seed it was seen on, how to replay it, the measured numbers, and its state. Written down the moment it is seen — `Seen` and `Reproduce` are what keep it replayable after the run's artifacts age out. Shrinking it to a `regression/` fixture changes its state, not its home. Reconciled at `/close-cycle` and at plan selection during the pilot (ADR-0094, ADR-0121). |
 | Changelog | `../CHANGELOG.md` | Append-only per release | What a consumer can now do, the refusals they will hit, and each break with its fix. The commit that makes a change a consumer would notice writes its bullet under `Unreleased` (a plan's, at `/retire-plan`); `/release` alone turns `Unreleased` into a version (ADR-0027). |
 | Plans | `plans/<slug>.md` | Ephemeral | Created from `plans/TEMPLATE.md` when an idea is picked up; edited together; executed with checkboxes ticked and commits referencing it; on completion its commits are reviewed against it, the durable parts move to tier 1/2 and **the plan is deleted**. Deletion is the "done" signal; git keeps it. At most two plans active, each under ~150 lines and ~10 steps; larger work is milestone plans. |
 
@@ -70,18 +70,18 @@ and the plan being executed.
 touches. Step 3 of `/close-cycle` checks the whole project's design docs
 and glossary against the code. During the pilot the shared
 checkpoint uses that review alongside the cycle's corpus acceptance and
-Nightly reconciliation since the last recorded run (ADR-0094, ADR-0117).
+Nightly reconciliation since the last recorded run (ADR-0094, ADR-0121).
 
 A finished cycle **compresses in place**: `ROADMAP.md` keeps one section per
 cycle with its goal, status line, in/out and acceptance. The next cycle
 is appended below when opened and takes its number at that moment
 (ADR-0020). At the shared checkpoint the maintainer decides whether to
 continue the pilot. Opening another cycle takes a separate decision
-(ADR-0094, ADR-0117).
-The first completed release candidate is surfaced at retirement while
-checkpoint work remains. The roadmap records eligibility and the
-maintainer's publication decision, or that no batch qualified before the
-checkpoint (ADR-0117).
+(ADR-0094, ADR-0121).
+Start release preparation at the first retirement that yields a
+consumer-visible batch. Record its pinned source and start time, its
+eligibility or outstanding gate, and the maintainer's publication decision
+and reason in the roadmap (ADR-0121).
 Keep one roadmap file.
 
 ## What is different from an application's docs
