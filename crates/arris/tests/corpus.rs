@@ -2438,6 +2438,10 @@ corpus_tests! {
     /// read as a part: two `VERTEX_POINT`s at the touch on the end rim.
     #[ignore = "reader: #15: loop 0 of f0 is open at junction 2, the file's two VERTEX_POINTs at one point, (6, 0, 2), where the loop arrives at one and leaves at the other (docs/BACKLOG.md, the reader's coincident VERTEX_POINTs)"]
     regression_fuse_end_disc_tangent_to_wall_occt_step => run "regression/fuse-end-disc-tangent-to-wall-occt-step";
+    /// The near cap touches the upright along a ruling while the cylinder interiors overlap.
+    #[ignore = "the fuse cannot resolve the crossbar cap's piece at the upright rim"]
+    regression_fuse_pull_handle_cylinder_tangency => variant
+        "regression/fuse-pull-handle-cylinder-tangency", "default";
     /// A narrow cap piece at a distinct rim crossing must be classified against the boss.
     #[ignore = "the interior sample is in the rim's band and piece selection cannot decide its side"]
     regression_fuse_tangent_boss_coplanar_cap_corner_narrow => run
