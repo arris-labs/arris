@@ -158,6 +158,11 @@ finite factor. The copy keeps the solid's orientation and incidences
 A parameter on an edge or section curve where something meets it; paves
 are shared between operands, never matched (ADR-0004).
 
+**Tangent pave**:
+The pave where the circular cap section touches the straight end trim at
+the end of a tangent ruling. It can coincide with the cylinder's seam pave
+or lie in the interior of its written chart (ADR-0116, ADR-0123).
+
 **Pave model**:
 `boolean::interferences`, the decomposition every boolean selects from:
 face pairs, section edges, paves and common blocks. A one-tool cut can
@@ -190,6 +195,11 @@ The threshold a loop's mean width must exceed under L4. At the loop
 polygon's first point, the checker divides the model's parametric
 tolerance by the surface speed in each chart direction, using the
 unscaled tolerance for a collapsed direction, and takes the smaller band.
+
+**Cap wedge**:
+The piece of a planar cap bounded by the short circular section of a boss
+and the two straight trims from the side crossing and tangent pave to
+their shared corner (ADR-0116, ADR-0123).
 
 **Extremal circle of a torus**:
 The circle at either extreme along the torus axis, of major radius

@@ -572,15 +572,21 @@ boundary, whose end off that boundary is inside it and past which the
 curve goes on inside it, since a block crosses no boundary between its
 paves (a section circle tangent inside a rim hugs it from the touch to
 the other operand's seam) — a block on both faces' boundaries or one
-whose curve never leaves the band is ordinarily dropped. An exact
-circular section from a side crossing to a tangent planar corner
-uses winding in the straight trim to establish its side (ADR-0116).
-When the contact is interior to the wall's chart, the ordinary cap
-blocks connect the far crossing to the written seam and the seam to
-the tangent point. The wall pcurve placed at the near crossing must
-meet the long cap block at its written tangent point. A remote
-circular cap trim must clear the rectangle bounding the corner wedge
-by its edge tolerance and rounding (ADR-0123).
+whose curve never leaves the band is ordinarily dropped. After ordinary
+paving, the builder can recover an exact short cap arc for a pair of
+operands with one tangent contact and no cut ruling already installed.
+The arc joins the near side crossing to the tangent point on the
+adjoining straight end trim. Its midpoint must wind inside the cap's
+single loop (ADR-0116). At a tangency on the written seam, the long cap
+block connects the far crossing to that same pave.
+At an interior tangency, the ordinary cap blocks connect the far
+crossing to a separate seam pave and the seam to the tangent point.
+The short arc's wall pcurve is placed from the written near ruling and
+must meet the long cap block at its written tangent point to rounding.
+The supporting circle of each circular trim on the cap must clear the
+disk bounding the corner wedge by the trim edge's tolerance and
+rounding. The disk takes the corner as its center and the diagonal
+of the wedge's bounding rectangle as its radius (ADR-0123).
 The section tolerance covers both incident face tolerances and
 the residual sampled on each pcurve over the restored block. It sets
 a floor for both endpoint tolerances. If either pcurve would require
@@ -911,21 +917,26 @@ the stored loop order. A failure returns
 `Internal(Fault::Split(SplitFault::NoInterior))` with the operand
 cylinder face and rolls back the operation.
 An inward circular bore can be tangent to a plane at a ruling beside
-its written seam. When the cylinder axis is on the plane's material
-side and the ruling is tangent to rounding, both seam endpoints can
-certify that the straight seam is strictly inside the plane's material
-side. The hit pass then omits the tolerance-only seam coincidence with
-that plane. The cap–plane section has its pave at the rim touch and an
-exactly aligned seam retains its ordinary incidence
+its written seam. Before collecting hits, the pave builder checks that
+the cylinder axis lies on the plane's material side, that the support
+tangency holds to rounding, and that both written seam uses agree with
+the spatial ruling. When both endpoints clear the plane on its material
+side by more than projected and line evaluation rounding, the entire
+seam misses the plane. The hit pass omits the tolerance-only seam
+coincidence before it can generate endpoint hits or an edge image.
+The cap–plane section paves at the rim touch. A seam coincident to
+rounding retains its ordinary incidence
 ([ADR-0122](adr/0122-keep-a-tangent-bore-seam-out-of-the-column-wall.md)).
 A fuse that would retain a narrow circular cap wedge can represent it
-with the adjoining straight end trim when the exact retreat bounds
-the wedge below L4. The end trim interpolates between the short
-circle's endpoints in the cylinder chart. Only the cap end of the
-neighboring crossing ruling continues to the written planar corner.
-Its local pcurve supplies the order at that corner (ADR-0116).
+with the adjoining straight end trim when the rounded bound on
+`2 × area / perimeter` fits within L4's chart clearance. The end trim
+pcurve interpolates between the short circle's endpoints in the cylinder
+chart. Only the cap end of the neighboring crossing ruling continues to
+the written planar corner. Its local pcurve supplies the order at that
+corner (ADR-0116).
 At a tangent point in the interior of the cylinder chart, the end trim
-meets the long cap circle in that chart (ADR-0123).
+meets the long cap circle in that chart and the separate seam keeps
+its ordinary section paves (ADR-0123).
 A face with one positively wound loop and no sections, images, or
 touched edges uses its stored coedge order and finds a sample in that
 loop's interior. This preserves a fitted cusp in an operand when the
@@ -2494,9 +2505,13 @@ integrates mass properties over the B-Rep.
   inline over the changes since the last verified commit.
   `ARRIS_VERIFY=inline` waits for an in-flight verdict and runs the test
   half before committing (ADR-0078, ADR-0085).
-  `/retire-plan` runs the full profile at 256 cases and records the
-  verdict (`tools/gate-reuse.sh`), which `/close-cycle` and `/release`
-  reuse while no code path differs. Full CI runs 1000 cases. A pull
+  For changes to code or test behavior, `/retire-plan` runs the full
+  profile at 256 cases and records the verdict. `/close-cycle` and
+  `/release` can reuse that verdict through `tools/gate-reuse.sh` while
+  no code path differs. For a tooling-only change limited to shell
+  scripts under `tools/`, workflow YAML and prose, `/retire-plan` runs
+  the affected checks and exercises changed routing. Full CI runs 1000
+  cases. A pull
   request runs the cheap jobs and `pr-fast`, which uses the base
   revision's `tools/pr-check.sh` on the PR head to check its commits and
   run the tests its changes reach. A passing local `pr-check` verifies

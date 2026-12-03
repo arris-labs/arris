@@ -63,20 +63,16 @@ batched point classification, flat-edge and tangency fixes, touching
 lumps, torus-pole revolves, tight bounds and per-face surface properties.
 The cycle status lines are in `docs/ROADMAP.md`.
 **C13 done and released (2026-11-28).** The CAD-Recode checkpoint builds
-938 of 968 programs with 30 typed degeneracy refusals and zero checker failures or
-internal errors. All 24 BenchCAD retainer programs agree with Open CASCADE.
-ADR-0094 through ADR-0104 record the pilot and its geometry decisions.
-The three BenchCAD gear loft prefixes meet the 30 s arris-gym body
-worker deadline with Full validation and measurement (ADR-0105).
+938 of 968 programs with 30 typed refusals. All 24 BenchCAD retainers
+agree with Open CASCADE. Three gear loft prefixes meet the 30 s worker
+deadline with Full validation and measurement (ADR-0094 to ADR-0105).
 **C14 done and tagged (2026-12-01).** The shared checkpoint retired 15 pinned
-BenchCAD arrangement faults and three tangent-boss regressions and
-preserved all 24 retainer controls and 938 C13 CAD-Recode builds.
-**C15 done and published (2026-12-03).** The shared checkpoint retired the
-dovetail and sprocket faults and preserved the 40 BenchCAD controls and
-938 CAD-Recode builds. Uniform solid scale landed in Rust and Python.
-**C16 open (2026-12-03).** Both tangent-bore cuts and the second
-tangent-boss fuse pass. The shared checkpoint remains.
-**Next:** `/close-cycle C16`.
+BenchCAD arrangement faults and three tangent-boss regressions.
+**C15 done and published (2026-12-03).** The checkpoint retired the
+dovetail and sprocket faults, and uniform solid scale landed in Rust and Python.
+**C16 done (2026-12-03).** Both tangent-bore cuts and the second tangent-boss
+fuse pass, with all 42 BenchCAD rows and 938 CAD-Recode builds preserved.
+**Next:** Maintainer decisions on the patch release and pilot continuation.
 
 ## Rules that are not derivable from the code
 

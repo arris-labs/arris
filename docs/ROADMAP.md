@@ -29,7 +29,8 @@ contacts: the CAD-Recode sketch programs, done 2026-11-28, ADR-0094 to
 ADR-0104), then **C14** (BenchCAD's boolean arrangements, done
 2026-12-01, ADR-0106 to ADR-0116), then **C15** (BenchCAD's remaining
 pinned boolean faults, done 2026-12-02, ADR-0117 to ADR-0120), then
-**C16** (tangent-contact face arrangements, open 2026-12-03, ADR-0121).
+**C16** (tangent-contact face arrangements, done 2026-12-03,
+ADR-0121 to ADR-0123).
 An unopened cycle carries
 a name, not a number: it takes its number when its approved section
 opens (ADR-0020, ADR-0121).
@@ -65,8 +66,8 @@ The unit of acceptance. A fixture is a directory
   a fixture under `regression/`, outside them, and moves into its area in
   the commit that makes it pass.
 
-The test for a fixture (`arris_debug::corpus::run`, one `#[test]` per
-fixture in `crates/arris/tests/corpus.rs`) builds the recipe in Arris,
+The test for a fixture (`arris_debug::corpus::run`, with cases in
+`crates/arris/tests/corpus.rs`) builds the recipe in Arris,
 runs the checker at `Level::Full`, compares counts and genus against
 `expected.json`, writes
 STEP and runs `tools/oracle/compare.py` on it (volume, area, centroid
@@ -74,10 +75,11 @@ and every probe, read back by Open CASCADE), tessellates the result at
 the fixture's `mesh_chord` and holds the mesh closed with its signed
 volume within `mesh_volume_rel` of the oracle's, measures it over the
 B-Rep (`ops::measure::mass_properties`) and holds volume, area, centroid
-and inertia to the oracle's within `inertia_rel`, classifies every probe
-point against the result itself (`arris_check::classify::classify_point`)
-and holds it to the oracle's class exactly, asserts each step's
-provenance accounting (data-model §Provenance), and diffs the dump
+and inertia to the fixture's measurement references at its tolerances,
+classifies the probes against the result in one call to
+`arris_ops::query::classify_points` and checks their exact classes,
+asserts each step's provenance accounting (data-model §Provenance),
+and diffs the dump
 (`ARRIS_BLESS=1` writes it). The
 [fixture guide](../tests/fixtures/README.md) describes the permitted
 unchecked pairs on NURBS bodies and the oracle STEP and NURBS read-backs.
@@ -94,8 +96,9 @@ measurement disagreement and uses closed forms (ADR-0015) or a second
 oracle (ADR-0073) for the Arris comparison. A recipe can use
 `analytic.step_differs: "why"` for a result whose own STEP Open CASCADE
 does not read back as itself (ADR-0023). The oracle self-test and the
-Arris corpus skip the Open CASCADE export for this case. Open CASCADE
-still checks Arris's STEP at the fixture's tolerances.
+Arris corpus skip that round trip. With `analytic.occt_step_unread`, a
+separate regression holds Arris's failure to read the Open CASCADE file.
+Open CASCADE checks Arris's STEP at the fixture's tolerances in both cases.
 Tolerances are the fixture's: relative 1e-9 on volume and area for
 analytic results, exact on counts and classifications. The oracle is run,
 never linked (`SEED.md` §7).
@@ -1346,94 +1349,99 @@ measured with tight bounds at the pinned absolute limit of `1e-6`.
 *Goal: retire two tangent-bore cut failures and the second tangent-boss
 fuse failure with Full validation after native read-back and agreement
 with independent measures.*
-[Scope and pilot decision](adr/0121-prepare-the-first-pilot-release-at-retirement.md)
 
-**Status: open 2026-12-03.** Both tangent-bore cuts and the second
-tangent-boss fuse pass. The shared checkpoint remains.
+**Status: done 2026-12-03.** Retired dangling sections next to a tangent
+bore seam and at a boss's interior cap tangency (ADR-0121 to ADR-0123).
 
 **In:** Dec 1 bore chunk 300, Dec 3 bore chunk 444, Dec 3 boss chunk
-280 and their oracle-backed reductions.
+280 and their oracle-backed reductions. The two signed bore turns
+failed around an aligned control that built, and the square-hole
+closed forms made the cuts the first plan. The second fuse still
+failed on the bore candidate `1393a181`, so the second plan restored
+that chain's ability to use the first union as an operand. The saved
+input, independent measures and ten earlier boss draws held the fix.
+One plan slot stayed free.
+[Scope](adr/0121-prepare-the-first-pilot-release-at-retirement.md) ·
+[Bore evidence](adr/0122-keep-a-tangent-bore-seam-out-of-the-column-wall.md#evidence) ·
+[Boss evidence](adr/0123-preserve-a-cap-crossing-at-an-interior-tangency.md#evidence)
 
 **Out:** two BenchCAD gear-loft volume deltas (−10.21% and −8.85%),
 four CAD-Recode contact reductions, the consumer rescore of 198
-cross-hole verdicts and Gym's 14 scale records. Keep the Dec 3 NURBS
-height minimum and CTC-02 AP242 survey timeout as selection evidence
-for the free plan slot.
+cross-hole verdicts and Gym's 14 scale records stayed deferred from
+C15. The Dec 3 NURBS height minimum (chunk 16), recurring CTC-02 AP242
+survey timeout and seven waits remained evidence for plan selection.
+The Open CASCADE STEP import of the reduced second boss remains a
+[reader regression](../tests/fixtures/regression/fuse-tangent-boss-second-union-occt-step/fixture.json).
 [Gear lofts](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
 [CAD-Recode contacts](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit) ·
-[C15 consumer deferrals](#c15--benchcads-remaining-pinned-boolean-faults)
-
-**Selection.** On `f13c1f85` the same bore construction fails on two
-signed turns around alignment. The aligned bore builds, and the
-box with a square through-hole has closed-form volume, area and
-centroid. The first plan repairs those cuts and repeats the boss draw
-on its candidate. The Dec 3 Nightly review is contiguous through run
-`47003281338`: 13 JUnit reports reviewed, 13 known failures, three
-other signatures replayed and body-read fuzz excluded after its
-four-hour cancellation without artifacts. Real-parts repeated the
-CTC-02 AP242 survey timeout and seven waits. Bench reported zero
-shared cases past 3×.
-[Findings and replays](BACKLOG.md#findings)
-
-**Bore acceptance.** The Dec 1 and Dec 3 bore chunks pass on
-`1393a18175aa59d6d93998b89ce5b7fed8cb18f5`.
-Both signed fixtures and the aligned control build with Full
-validation and zero unchecked rows after native read-back. The fixtures
-audit provenance in the original and rigid poses and verify rollback
-with a late work budget. The signed cuts match the closed-form volume
-`7.805483399593908`, area `31.25645019878172`, centroid and probe
-classes confirmed by Open CASCADE. Arris leaves each inner wall whole,
-for 24 vertices, 32 edges, 10 faces and 12 loops in one genus-one shell.
-All 25 uncached corpus controls pass, including the earlier tangent
-bosses, I-beam seams, dovetail and sprocket. The counted cancellation
-control and full gate pass. On this bore candidate, Dec 3 boss
-chunk 280 still dangles on `f22` in the second fuse.
-[Bore oracle evidence](adr/0122-keep-a-tangent-bore-seam-out-of-the-column-wall.md#evidence) ·
-[Boss replay](BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
-
-**First release preparation.** Started 2026-12-03 at 11:00:17 UTC on
-retirement commit `735ae940cf2d34d4c12cc46e693abb271c99a432` while the
-second boss fuse and checkpoint remain open. The tangent-bore fix is
-the only consumer bullet since `v0.13.0` and gives a patch candidate.
-The source reuses the full gate on `1393a181`. The latest completed
-main CI run is green, including Python, on `f13c1f85`.
-`0.13.1` is eligible as of 2026-12-03 at 11:28:11 UTC. Semver
-found no breaks since `v0.13.0`, Cargo verified the Rust packages,
-and Python passed 888 tests with two skips and a clean mypy check.
-Twine strict checks passed for the wheel and source distribution.
-The maintainer's publication decision is pending.
-[Main CI run](https://github.com/arris-labs/arris/actions/runs/46966042007)
-
-**Boss acceptance.** Both fuses build on the saved input and pass Full
-with zero unchecked rows after native read-back. The fixture audits
-provenance for both fuses and checks the accepted measures. The live
-and read-back second fuses write identical native bytes. Exhausting the
-work budget and interrupting through the caller poll both restore the
-input bytes. The eleven boss and two bore replays, 31 uncached oracle
-corpus tests, counted cancellation check, full gate and parallel
-`arris` suite pass on `724e56e8f138e3b7deaa45b6bc366ba184ed502e`.
-[Cap crossing decision and oracle evidence](adr/0123-preserve-a-cap-crossing-at-an-interior-tangency.md) ·
-[Fixture and replay evidence](../tests/fixtures/regression/tangent-boss-arrangements.md#c16-candidate-replay)
+[C15 consumer deferrals](#c15--benchcads-remaining-pinned-boolean-faults) ·
+[Nightly findings](BACKLOG.md#findings)
 
 **Accept:**
 
-- Both bore draws and the second boss draw build through public operations
-  and pass Full with zero unchecked rows after native read-back. The
-  reductions agree with the accepted closed forms or independent oracle.
-  Preserve the ten earlier tangent-boss replays.
-- Preserve all 42 pinned BenchCAD rows, including the two C15 targets.
-  Preserve the 938 CAD-Recode builds out of 968 by stem and hash, with
-  the remaining 30 typed refusals and zero checker failures or internal
-  errors. Compare the real-part refusal histogram and script replay to
-  C15 and account for differences.
-  [Corpus identities and C15 continuity baselines](#c15--benchcads-remaining-pinned-boolean-faults)
-- At the first retirement with consumer-visible release bullets, pin
-  the source and start release preparation while checkpoint work
-  remains. Record the start, eligibility or outstanding gate and the
-  maintainer's decision and reason. Record tag time and both successful
-  registry intervals if published. At the checkpoint record corpus
-  results, selection evidence, deferrals and Nightly coverage. The
-  maintainer separately decides whether to continue the pilot.
+- **Tangent contacts.** All three target chunks and ten earlier boss
+  chunks passed at 5,000 cases each with their original Nightly seeds.
+  The 31 focused corpus tests passed with oracle caching disabled. The
+  saved contact fixtures passed Full after native read-back with zero
+  unchecked rows, agreed with their closed forms and oracle references,
+  audited provenance and preserved input bytes on exercised interruption
+  paths. The counted cancellation check passed.
+  [Fixture and replay evidence](../tests/fixtures/regression/tangent-boss-arrangements.md#c16-candidate-replay)
+- **BenchCAD.** All 42 rows match the pinned source hashes and pass
+  Full after native read-back with zero violations or unchecked rows.
+  The 33 oracle agreements and nine independently accepted rows,
+  including the sprocket, reproduce C15's verdicts and native report.
+  [Pinned replay and acceptance limits](../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay)
+- **CAD-Recode.** All 968 oracle rows build and the same 938 Arris
+  programs build by stem and hash. The other 30 return
+  `OpDegenerateError`, with zero checker failures, internal errors or
+  timeouts. The profile-vertex reduction passed five runs against its
+  pinned oracle. The oracle archive matches C15, and the fidelity rows
+  differ only in the Arris version.
+- **Real parts and scripts.** The 38-part refusal histogram matches C15.
+  The 27 fetched parts again give 146 agreements and seven mutual
+  refusals across 153 battery stages, with zero kernel-row blockers.
+  The runner exited on the same lone unexcluded CTC-02 AP242 drill-count
+  disagreement. The seven named waits match C15, with the excluded
+  CTC-02 AP203 read taking 203.5 s versus 192.3 s (60 s limit). The
+  script histogram matches C15, with 70 of 71 stages built and one
+  `SurfaceCollapses` shell refusal. Twenty-one Python script-corpus
+  controls also passed.
+  [CTC-02 finding](BACKLOG.md#ctc-02-ap242-e2-survey-timeout-and-drill-counts)
+- **Verification and Nightly.** Reused the full gate on
+  `724e56e8f138e3b7deaa45b6bc366ba184ed502e`. The last completed main
+  CI run on `f13c1f85` passed all 32 applicable jobs. Nightly review is
+  contiguous through the Dec 3 run `47003281338`. The review covered
+  13 JUnit reports and the real-part report, with 13 known failures
+  and three additional property signatures. The checkpoint replay cleared
+  both tangent traces. The NURBS height miss remains open. Body-read fuzz
+  reached its four-hour limit without a crash artifact. Bench reported
+  zero shared cases past 3×.
+  [Main CI](https://github.com/arris-labs/arris/actions/runs/46966042007) ·
+  [Nightly coverage](BACKLOG.md#findings)
+- **Release pilot.** First preparation started at 11:00:17 UTC on
+  2026-12-03 at bore retirement `735ae940cf2d34d4c12cc46e693abb271c99a432`.
+  That bore-only `0.13.1` candidate reused the full gate on `1393a181` and
+  was eligible at 11:28:11 UTC after green main CI, semver, Cargo package
+  verification, 888 Python passes with two skips, strict mypy and Twine
+  checks. The boss fix adds a second consumer bullet to the current patch
+  batch. The maintainer's publication and pilot continuation decisions
+  are pending. Publication intervals will be recorded when available.
+  [Pilot decision](adr/0121-prepare-the-first-pilot-release-at-retirement.md)
+
+| Checkpoint identity | Revision or SHA-256 |
+| --- | --- |
+| Arris source | `bc07c586c9e7eb233745b7872eabcc7859025bab` |
+| Candidate wheel | `86d36ca44d0e322445ed54ce23191027e20dba04c6d5c944d3af0d52dc38a28b` |
+| BenchCAD runner and corpus | `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` / `5919f578ab09ec283603a082fab07c7639ab56eb` |
+| BenchCAD baseline and oracle pin | `1d577e97620336a122099bce4d01f66d7b4abe82` |
+| BenchCAD slice | `05ef942843acdc1a147d6266d0ebaad05089fc4cd94f53da007268bed9745c5c` |
+| BenchCAD fidelity and oracle tables | `5f4c424f92df156adc52c22bf760dd5bd345fdd7bd9653e5f112779bb3dcfcc7` / `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` |
+| BenchCAD native report | `8da5ffd931e3f3b8f3864524bcae86f5d8d5f713004bd925f3f0c5053d1e52e7` |
+| CAD-Recode runner and corpus | `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e` / `17d554bbc50a23de6cf6a742a3e0ed867f000153` |
+| CAD-Recode fidelity and oracle archives | `a599ed4e17753847325970fa24eb0ff6f005b4c8bc385597dd1f0c1be6c8ede0` / `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| Script corpus git tree | `332f2b894a0f70c8403dd497981bf9c45085ec1a` |
+| NIST part manifest | `89936a2541b34ba93a4f4b653540666a7865b39e6022280f14544fae7076c83b` |
 
 ---
 
@@ -1525,9 +1533,10 @@ CASCADE's STEP of every solid fixture: over the parser alone its first
 minutes found a page directive that swallowed a line break, and its
 first hour after the fix, on 24 cores, ran 298 million inputs with no
 crash; over the whole reader, fifteen minutes on sixteen cores ran 11.4
-million with none. A fifth, `body_read`, runs `body::read` on any bytes,
-seeded from the guard's files: every input is a checker-green body or a
-typed error, and the model it reads into is unchanged on an error.
+million with none. A fifth, `body_read`, runs `body::read` on any bytes
+and `body::from_json` on UTF-8 input, seeded from the guard's files. Each
+path checks Full validation on success, byte-identical model rollback
+on a typed refusal and identical answers on repeated input.
 
 **The first-party binding.** Code-first and agent-driven modelling is one
 of the consumers `SEED.md` §1 names, and a binding in this repository is

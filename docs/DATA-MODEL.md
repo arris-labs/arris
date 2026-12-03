@@ -2092,11 +2092,20 @@ may carry different tolerances.
   face tolerance along the ruling, from the written pave to the closest
   point to that axis. A resolved support derivative gives the bend
   used to order the section at that node (ADR-0111).
-- **Circular cap block beside a tangent end.** Exact winding between
-  the side crossing and the tangent point gives the section's side.
-  At an interior tangent point the short block meets the long cap
-  circle to coordinate rounding in their written cylinder chart
-  (ADR-0123).
+- **Circular cap block beside a tangent end.** Exact winding at the short
+  arc's midpoint between the near side crossing and the tangent pave
+  certifies that the block belongs to the cap arrangement. At the tangent
+  pave, the contact ruling ends on the straight end trim and the circle
+  touches that trim to coordinate rounding. A tangent pave on the seam
+  uses the seam's written chart points. With a distinct seam pave, the
+  long blocks connect the far crossing to the seam and the seam to the
+  tangent pave, where the short and long blocks meet to coordinate
+  rounding at one interior point in the written cylinder chart. The cap
+  has one loop of straight trims and any circular trims that clear the
+  cap wedge. The diagonal of the rectangle spanned by the corner, near
+  crossing and tangent point bounds the wedge's reach. A circular trim
+  must clear that bound by its edge tolerance and rounding (ADR-0116,
+  ADR-0123).
   The restored block's tolerance covers both incident face tolerances
   and the pcurve residuals sampled over its own range. Its endpoints
   inherit this floor. A floor above the model ceiling returns
@@ -2104,10 +2113,12 @@ may carry different tolerances.
   When an upper bound on the cap wedge's mean width fits within L4's
   chart clearance, the fuse gives the short straight end trim a
   cylinder pcurve interpolating between the arc's chart endpoints. The
-  edge and vertex tolerances cover the normal retreat and the
-  interpolation residual along the tangent. The neighboring ruling's
-  planar pcurve continues to the corner over one displacement and its
-  tolerance covers the local residual (ADR-0116).
+  end trim joins the long circular cap block at the tangent pave. The edge
+  and vertex tolerances cover the normal retreat and the interpolation
+  residual along the tangent. Only the cap endpoint of the neighboring
+  ruling moves to the corner. Its planar pcurve continues to the corner
+  over one displacement and its tolerance covers the local residual. A
+  separate seam keeps its ordinary section paves (ADR-0116, ADR-0123).
 - **Plane crossing beside a cylinder seam.** A straight axial seam with
   two pcurves on the same ruling can lie in a crossing plane's
   tolerance band. When their separation exceeds the coordinate rounding
@@ -2119,6 +2130,17 @@ may carry different tolerances.
   `OpError::Internal(Fault::Split(SplitFault::NoInterior { face }))`,
   with `face` naming the operand cylinder wall. The boolean rolls back
   its changes (ADR-0112).
+- **Inward bore seam beside a tangent plane.** For an inward-facing
+  circular cylinder, the plane's parallelism to the axis and its distance
+  at the radius must hold to coordinate rounding, with the axis on the
+  plane's material side. The two written pcurves must agree with the
+  axial seam's spatial ruling to rounding. When both ends of that straight
+  seam lie on the plane's material side beyond projected rounding and the
+  allowance for line evaluation, the pave builder suppresses seam–plane
+  coincidence before it produces endpoint hits or an edge image. The cap
+  sections meet at the rim touches.
+  A seam lying in the plane to coordinate rounding follows the ordinary
+  hit rules (ADR-0122).
 - **No literals.** A tolerance in an algorithm is the entity's, or a field
   of `Precision`, or a named constant in `arris-math` with a comment. `1e-6`
   in an algorithm is a bug (`.agents/rules/kernel.md`).
@@ -2191,7 +2213,7 @@ reference tree) mapped onto this representation.
 | S5 | The faces of a shell intersect only along their shared edges and vertices: their surfaces' intersection is empty, or every point of it that is interior to both faces is within the tolerance of an edge or vertex they share; two coincident surfaces must not carry faces whose interiors overlap. Surfaces meeting in isolated points (the points of a `Meets`: a touch, or a crossing through an apex) are held to the same rule point by point, and every curve is held to it whether it crosses or touches — a point inside both faces that is not within tolerance of a vertex both faces reach, or of an edge they share, is a violation; the vertex clause covers two cones closing on one apex, or a blend sphere touching a plane at the corner of its contact lines, which share a vertex but no edge. A pair whose boxes — each face's edges' curve boxes and its surface's box over its loops, grown by the tolerances — are apart shares no point and is decided without an intersector; for two nonperiodic unit-weight Bézier faces of degree one or two per axis on the unit square, outward-rounded boxes of dyadic cells that reach their trim rectangles also decide them apart when all cell boxes clear twice the larger face tolerance plus the arithmetic allowances (ADR-0105). Analytic pairs are tested over their exact conics, over the curves a ruled pair's tracer fits in the overlap of the two faces' boxes (ADR-0018) — two blend cylinders on skew axes, a corner's sphere against a blend cylinder off its centre, two cylinders a boolean left meeting in a loop — or over the section a torus's tracer walks in its own parameter plane and fits whole, that overlap ignored (ADR-0019): a pin through the tube of a ring, a bend of pipe tangent to the straight one it runs into along a tube circle, a torus and a torus interlocked. For a plane through a spindle torus's axis, the checker samples the two circular arcs clipped at the poles and adds midpoints between their trim crossings. Analytic pairs the checker cannot resolve remain unchecked. A `Nurbs` face against an analytic one is decided over the section traced in the `Nurbs` surface's (u, v), whole (ADR-0061): a line of it the other surface runs along — a walked blend against the face it is tangent to along a contact, or against the table stripe it shares its end arc with — is divided out and returned exact, a crossing on an edge of its domain is traced from a cell cut at the edge, and a touch of an edge it does not cross is a point, or that edge's line over the stretch rounding cannot sign (a walked blend's contact against the table stripe's cylinder at a concave junction, where they agree to fourth order). At a convex junction the cylinder carried on enters the blend beside that corner, a branch the tracer refuses, and the pair is unchecked. Two `Nurbs` faces are decided over their marched section (ADR-0068); a pair with a `Nurbs` face in it is held to the rule at the traced branches' own points, isolines and singular points, never the fits of them. A pair the intersector refuses is still decided apart when the same quartering of the two patches separates them (as for B1, below). What neither decides — the tracers' and the marcher's refusals, poses of measure zero (`SectionFault`), among them the neighbours of a shared edge flush over an area or crowded with singular points — is **unchecked**: listed by `Report::unchecked`, never passed and never a violation | Full |
 | B1 | A `Solid` body has at least one shell, and its shells nest into lumps (ADR-0006): every shell enclosing positive volume is an outer shell and every one enclosing negative volume — its effective normals turned into the void — a void, a shell enclosing none being neither; no face of one shell crosses or overlaps a face of another, by S5's test with nothing shared but a touch admitted — a curve or a point where the surfaces are tangent and do not cross (`MeetKind::Touch`, and for a `Nurbs` pair a tangent isoline or an isolated singular point), so lumps may touch (ADR-0088). For containment, the checker considers the first sixty-four candidate points of one shell, starting with vertices and then trying face interiors. The first point that clears the other shell's boundary and yields a ray parity decides containment. Each void's innermost container is an outer shell. An outer shell has either a void as its innermost container or no container. `arris_check::lumps` returns the lumps this proves — each outer shell with the voids whose innermost container it is. A face pair the intersector cannot resolve is **unchecked** unless a fallback proves separation. When one face is NURBS, the fallback quarters the two faces' (u, v) boxes wherever their clipped boxes overlap, down to a 256th of each face across and with a budget of 20 000 boxes. A shell no ray could be classified against is also unchecked. A ray meets every analytic surface by closed form and a `Nurbs` one through its Bézier patches, and one whose hit lands at a cone's apex, a sphere's pole or a torus pole lands on that face's degenerate edge, a boundary, and is abandoned for the next direction — so a shell can still be placed by a subsequent ray (ADR-0008, ADR-0019) | Full |
 | B2 | A `Solid` body encloses finite positive volume. Each shell integrates `∬ p · (r_u × r_v) / 3` over its faces, with `p` relative to the center of the shell's vertex box, and sums the fluxes with the effective face-use signs. The reported volume is the sum over shells | Full |
-| B3 | A `Wire` body has no shells; `free_edges` form chains (each vertex used by at most two free edges) — `General` bodies exempt | Fast |
+| B3 | A `Wire` body has no shells. Each vertex receives at most two incidences from the ends of its `free_edges`. A closed edge contributes both ends at the same vertex | Fast |
 
 For coincident analytic supports, the S5 and B1 interior overlap witness
 samples a deterministic grid over each face's polygon bounds in its
@@ -2328,10 +2350,11 @@ recorded — `Modified` into pieces, `Generated` from, `Deleted`, or both
 `Deleted` and `Generated` from (the tool face that is gone and whose
 image is the hole's wall); never both `Deleted` and `Modified`, since a
 piece is an image; and every entity of the output is a kept input or has
-an origin. `arris_topo::provenance::audit(model, inputs, output,
-&provenance) -> Result<(), AuditError>` is that rule, once: the corpus
-runner and the ops property tests call it on every fixture and every
-random case, and that the relations are the same on every run.
+an origin. `arris_topo::provenance::audit_many` checks that rule for a
+record with one or more output bodies. The corpus runner calls it on
+each body-producing step, including both bodies of a split. The
+single-output `audit` delegates to it and is used in operation property
+tests.
 
 A boolean writes its record from the pieces as it makes them
 (ADR-0004). An entity of an operand whose ids are reused is kept when
