@@ -571,7 +571,7 @@ still reproduce their recorded failures.
   named chunk and 5000 cases with `cargo nextest run -p arris-ops
   --test tangency_prop -E 'test(=<property>)'`. The artifact preserves
   each shrunk input.
-- C16 bore candidate `cd208845`: both saved bore chunks pass, and the
+- C16 bore acceptance on `1393a181`: both saved bore chunks pass, and the
   two signed fixture cuts build and agree with the accepted measures.
   In boss chunk 280, `fuse(fuse(bar, first), second)` still returns
   `Internal` because a section edge of `f22` ends at a node nothing

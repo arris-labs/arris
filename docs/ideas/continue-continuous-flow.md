@@ -1,8 +1,10 @@
 # Idea: Continue the continuous flow pilot
 
-- Status: Accepted (Q6: A, Q7: A). The pilot extension and opening scope
-  are absorbed by [the tangent-bore plan](../plans/tangent-bore-arrangement.md).
-  This note retains the evidence for the next pilot review.
+- Status: Accepted (Q6: A, Q7: A). The pilot extension is in
+  [ADR-0121](../adr/0121-prepare-the-first-pilot-release-at-retirement.md).
+  Both tangent-bore cuts pass in [C16](../ROADMAP.md#c16--tangent-contact-face-arrangements).
+  The shared checkpoint still carries the second tangent-boss fuse and
+  the next pilot decision.
 - Raised: 2026-11-29
 - Prompt (verbatim from the human): “whether to continue the C13 continuous-flow pilot”
 - Follow-up (2026-12-01), as given: “whether to continue continuous flow after C14”

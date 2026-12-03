@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `cut` can replace a circular through-bore with a square through-hole
+  when the square walls touch the bore and its seam lies near a contact.
+
 ## 0.13.0 — 2026-12-02
 
 - `chamfer` can bevel adjacent straight cap edges whose contact lines meet

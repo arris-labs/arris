@@ -1348,8 +1348,8 @@ fuse failure with Full validation after native read-back and agreement
 with independent measures.*
 [Scope and pilot decision](adr/0121-prepare-the-first-pilot-release-at-retirement.md)
 
-**Status: open 2026-12-03.** Tangent-bore cuts selected first. Recheck
-the boss draw after the bore repair before selecting the next plan.
+**Status: open 2026-12-03.** Both tangent-bore cuts pass. The second
+tangent-boss fuse and the shared checkpoint remain.
 
 **In:** Dec 1 bore chunk 300, Dec 3 bore chunk 444, Dec 3 boss chunk
 280 and their oracle-backed reductions.
@@ -1375,8 +1375,9 @@ CTC-02 AP242 survey timeout and seven waits. Bench reported zero
 shared cases past 3×.
 [Findings and replays](BACKLOG.md#findings)
 
-**Bore acceptance.** On `cd208845`, the Dec 1 and Dec 3 bore chunks
-pass. Both signed fixtures and the aligned control build with Full
+**Bore acceptance.** The Dec 1 and Dec 3 bore chunks pass on
+`1393a18175aa59d6d93998b89ce5b7fed8cb18f5`.
+Both signed fixtures and the aligned control build with Full
 validation and zero unchecked rows after native read-back. The fixtures
 audit provenance in the original and rigid poses and verify rollback
 with a late work budget. The signed cuts match the closed-form volume
@@ -1385,8 +1386,8 @@ classes confirmed by Open CASCADE. Arris leaves each inner wall whole,
 for 24 vertices, 32 edges, 10 faces and 12 loops in one genus-one shell.
 All 25 uncached corpus controls pass, including the earlier tangent
 bosses, I-beam seams, dovetail and sprocket. The counted cancellation
-control also passes. Dec 3 boss chunk 280 still dangles on `f22` in
-the second fuse, so it remains in the checkpoint.
+control and full gate pass. Dec 3 boss chunk 280 still dangles on
+`f22` in the second fuse, so it remains in the checkpoint.
 [Bore oracle evidence](adr/0122-keep-a-tangent-bore-seam-out-of-the-column-wall.md#evidence) ·
 [Boss replay](BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
 

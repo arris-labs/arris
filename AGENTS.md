@@ -74,9 +74,9 @@ preserved all 24 retainer controls and 938 C13 CAD-Recode builds.
 **C15 done and published (2026-12-03).** The shared checkpoint retired the
 dovetail and sprocket faults and preserved the 40 BenchCAD controls and
 938 CAD-Recode builds. Uniform solid scale landed in Rust and Python.
-**C16 open (2026-12-03).** The pilot continues through its tangent-contact
-checkpoint. The first plan repairs the two tangent-bore draws.
-**Next:** `/work tangent-bore-arrangement`.
+**C16 open (2026-12-03).** Both tangent-bore cuts pass; the second
+tangent-boss fuse and the shared checkpoint remain.
+**Next:** `/plan tangent-boss-arrangement`.
 
 ## Rules that are not derivable from the code
 
