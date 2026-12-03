@@ -71,7 +71,7 @@ design, **[3]** unproven algorithm or bound. Grades select
   controls to `boolean/` with blessed dumps. Test the tolerance boundary,
   equivalent cylinder charts and stop behavior through public `fuse` in
   the same commit, and add the consumer-facing `Unreleased` bullet.
-- [ ] Step 3 **[2]** — Replay the pinned program prefix and all 176 handles
+- [x] Step 3 **[2]** — Replay the pinned program prefix and all 176 handles
   with a wheel from the repaired commit. Add a reproducible check under
   the fixture for hashes, verdicts and native Full reports. If later
   features fail, record their first failing prefixes and independent
@@ -152,5 +152,15 @@ design, **[3]** unproven algorithm or bound. Grades select
   supplies the ordinary rim certificate. The recorded turn that loses
   the lower crossing pave and the shallow overlap that leaves a cap
   segment below chart clearance have separate regression fixtures.
-- ⚠ OPEN: Does the full family expose another failing feature after the
-  shared refusal clears? Step 3 classifies and sizes any additional case.
+- Settled in Step 3. All 176 programs build within the deadline and
+  pass Full after native read-back. The later feet, bores and grips all
+  build. The measured differences already occur at the three-cylinder
+  union in the 27 unclassified rows.
+  [Replay evidence](../../tests/fixtures/boolean/fuse-pull-handle-cylinder-tangency/README.md#pinned-176-row-replay)
+- ⚠ OPEN: The raw pinned comparison gives 149 agreements and 27
+  unclassified rows. All 176 native results meet the pinned limits
+  against the source integrals, whereas the pinned oracle misses the
+  bounds on relative volume or area on those same 27. The maintainer
+  must decide whether to accept the source integrals for those rows or
+  require corrected, newly pinned oracle measurements. The original
+  acceptance remains in force.

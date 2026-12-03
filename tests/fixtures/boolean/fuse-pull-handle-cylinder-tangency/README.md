@@ -122,3 +122,105 @@ selection rule. A [15° turn about y](../../regression/fuse-pull-handle-cylinder
 loses the lower contact's crossing pave with the primitive charts.
 A [penetration of two entity tolerances](../../regression/fuse-pull-handle-cylinder-tangency-narrow/fixture.json)
 leaves the upright top cap with a piece below its chart clearance.
+
+## Pinned 176-row replay
+
+Use the locked Gym checkout and environment from the
+[42-row replay recipe](../../blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay).
+The runner, BenchCAD revision and two pinned archives are the C16 pins.
+Set `gym` to the absolute path of that checkout. Build the candidate
+from its own source with a fresh Cargo target:
+
+```sh
+checkout=$(git rev-parse --show-toplevel)
+fixture="$checkout/tests/fixtures/boolean/fuse-pull-handle-cylinder-tangency"
+candidate=e4476ba8e1d95d54702e60fbdfd6b2ea40beca9d
+pin=1d577e97620336a122099bce4d01f66d7b4abe82
+replay=$(mktemp -d)
+test "$(git -C "$gym" rev-parse HEAD)" = fe5a8446823e3e9d144b012dd5b1fc7a4d59708e
+git -C "$checkout" archive "$candidate" | tar -x -C "$replay" --one-top-level=source
+git -C "$gym" show "${pin}:tests/fixtures/c2/benchcad/oracle.jsonl.gz" > "$replay/oracle.jsonl.gz"
+git -C "$gym" show "${pin}:tests/fixtures/c2/benchcad/fidelity.json.gz" > "$replay/fidelity.json.gz"
+(
+  cd "$replay/source/crates/arris-py"
+  CARGO_TARGET_DIR="$replay/cargo" maturin build --release --locked \
+    -o "$replay/wheel" -i "$gym/.venv/bin/python"
+)
+cd "$gym"
+uv pip install --python .venv/bin/python --reinstall --no-deps "$replay"/wheel/*.whl
+.venv/bin/python -E -s "$fixture/check_replay.py" --prepare "$replay"
+.venv/bin/python -E -s tools/cq_corpus.py --corpus benchcad \
+  --slice "$replay/slice.txt" --replay-oracle-rows "$replay/oracle.jsonl.gz" \
+  --out-dir "$replay/out" --work-dir "$replay/chunks" --workers 4 --timeout 30
+PYTHONPATH=tools .venv/bin/python -s "$fixture/check_replay.py" "$replay"
+PYTHONPATH=tools .venv/bin/python -s "$fixture/analytic_handle.py" "$replay"
+```
+
+The check compares all 176 source hashes across the locked corpus,
+pinned oracle, archive fidelity, candidate fidelity and fresh sandbox
+runs. It saves fresh bodies in `native/` and their Full reports,
+measures and hashes in `pull-handle-native.json`. The strict check
+writes the report and exits 1 on this candidate because 27 raw
+verdicts are `unclassified`. Run the following analytic command even
+when the strict check reports these misses.
+
+| Replay identity | SHA-256 |
+| --- | --- |
+| Candidate wheel (`0.14.0.dev0`, Maturin 1.16.0) | `cc156b4e319b4800615b03fd9d9eb85f0a0028c137f1360d888d0d920a7d7a11` |
+| Slice | `3ef6d24b5c189988fbb0e2a9b6e58c01b80ff03137c43a7c22727e776ef4cf0a` |
+| Replayed oracle table digest | `00b3eca7294255dcd29f4703b24b7a415d088abe94424c6d4efab3b559f62696` |
+| C16 fidelity table digest | `ac03ac6f942a71c4060f96f0a496b1a65f82ee652ab6b7a6376b0b8fe4e7f86d` |
+| Candidate fidelity table digest | `010b622fa8a524f68729feebe9665a6be83e982677a2a8e24abbe215a206efc2` |
+| Native reports | `7fcbe54aacd909574b40429a1a90d3de8c0fac372f785bf1ec4044f381f211c8` |
+| Analytic reports | `0a1bc4333a9af176e78b51224b52e9c32fec738c51fd3f5b570dc6bbcfd4a56f` |
+
+| Construction | Raw `ok / agree` | Raw `ok / unclassified` | Native Full passes |
+| --- | ---: | ---: | ---: |
+| Three cylinders | 38 | 18 | 56 |
+| Three cylinders and two drilled feet | 48 | 9 | 57 |
+| Three cylinders, drilled feet and a coaxial grip | 63 | 0 | 63 |
+| Total | 149 | 27 | 176 |
+
+All 176 builds finish within the 30 s worker deadline and pass
+Full with zero violations and zero unchecked rows on native read-back.
+The named Step 1 prefix, `pull_handle_005424_s20260505`, is the entire
+three-cylinder program for that row. It builds one solid with ten
+vertices, fifteen edges, seven faces and seven loops in one genus-zero
+shell. Its native SHA-256 is
+`21d0b77a823c1acbe219051911daf014af8438acac19741c5e592b3000b50faf`.
+
+### Independent measures
+
+The pinned oracle misses the volume or area limit on 27 rows. All 176
+native bodies agree with the source integrals at the pinned limits,
+and the same 27 frozen rows miss the limits against those integrals.
+The maximum native deltas are `1.211e-12` relative volume,
+`2.097e-12` relative area, `2.464e-13` normalized centroid and
+`2.000001e-7` absolute bounds. The diagnostic script parses the source
+dimensions and writes each reference and both comparisons to
+`pull-handle-analytic.json`.
+
+Each overlap at local transverse coordinate `y` is a rectangle of width
+`2√(r² − y²)` and height `√(r² − y²)`. This removes volume `8r³/3`,
+the upright's top disk and `4r²` of wall from each cylinder at each join.
+For each foot the script adds the part of its rectangular prism outside
+the upright, removes its cylindrical bore, and accounts for the shared
+top and bottom faces. A central grip adds its annular volume and shoulder
+areas outside the crossbar. The script computes first moments in the
+workplane, then maps the centroid and extrema into world coordinates.
+
+| Named prefix | Volume | Area | Centroid height |
+| --- | ---: | ---: | ---: |
+| Native | 11365.633196588782 | 4727.079210648731 | 24.82922919324972 |
+| Source integrals | 11365.633196582241 | 4727.079210658542 | 24.829229193232614 |
+| Pinned oracle | 11365.633209768816 | 4727.079216460981 | 24.829229200189157 |
+
+The live locked Open CASCADE run reproduces the pinned named prefix.
+Adaptive volume and surface integration at `1e-13` on its live result
+also gives `11365.633209768785` and `4727.079216460979`. For the nine
+unclassified drilled-foot rows, live comparisons of their four earlier
+prefixes already miss at the three-cylinder union. At that prefix the
+oracle's relative volume deltas against the source integrals span
+`1.010e-9` to `1.881e-9`, and the area deltas span `1.059e-9` to
+`1.987e-9`. All later features build. The strict archived-verdict
+requirement remains open in the plan.
