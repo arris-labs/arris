@@ -1391,6 +1391,15 @@ control and full gate pass. Dec 3 boss chunk 280 still dangles on
 [Bore oracle evidence](adr/0122-keep-a-tangent-bore-seam-out-of-the-column-wall.md#evidence) ·
 [Boss replay](BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
 
+**First release preparation.** Started 2026-12-03 at 14:00:17 MSK on
+retirement commit `735ae940cf2d34d4c12cc46e693abb271c99a432` while the
+second boss fuse and checkpoint remain open. The tangent-bore fix is
+the only consumer bullet since `v0.13.0` and gives a patch candidate.
+The source reuses the full gate on `1393a181`. The latest completed
+main CI run is green, including Python, on `f13c1f85`.
+Semver, Rust packaging and Python distribution checks are pending.
+[Main CI run](https://github.com/arris-labs/arris/actions/runs/46966042007)
+
 **Accept:**
 
 - Both bore draws and the second boss draw build through public operations
