@@ -1,0 +1,43 @@
+{
+  "description": "Nightly chunk 280. Fuse a contained boss tangent to the far end of the bar, then add a second boss tangent to the near end and crossing the side and top. All three operands share the saved rigid pose.",
+  "params": {
+    "a": 11.234332850380092,
+    "b": 1.758861808003254,
+    "c": 1.0295344025214965,
+    "across": -1.7581576648753987,
+    "height": 3.8544014739698933,
+    "turn": 69.46595743680483
+  },
+  "steps": [
+    {"name": "bar_blank", "op": "box", "min": ["-a", "-b", "-c"], "max": ["a", "b", "c"]},
+    {"name": "bar", "op": "transform", "of": "bar_blank",
+      "rotate": {"axis": [0.8377343952507822, 0.3465132069486391, -0.4220541202547082], "origin": [0, 0, 0], "angle_deg": "turn"},
+      "translate": [-50.25362945269697, 39.63861541539294, 43.77511162787474]},
+    {"name": "first_blank", "op": "cylinder", "base": ["a - 1", 0, 0], "axis": [0, 0, 1], "radius": 1, "height": 0.5},
+    {"name": "first", "op": "transform", "of": "first_blank",
+      "rotate": {"axis": [0.8377343952507822, 0.3465132069486391, -0.4220541202547082], "origin": [0, 0, 0], "angle_deg": "turn"},
+      "translate": [-50.25362945269697, 39.63861541539294, 43.77511162787474]},
+    {"name": "second_blank", "op": "cylinder", "base": ["1 - a", "across", 0], "axis": [0, 0, 1], "radius": 1, "height": "height"},
+    {"name": "second", "op": "transform", "of": "second_blank",
+      "rotate": {"axis": [0.8377343952507822, 0.3465132069486391, -0.4220541202547082], "origin": [0, 0, 0], "angle_deg": "turn"},
+      "translate": [-50.25362945269697, 39.63861541539294, 43.77511162787474]},
+    {"name": "first_union", "op": "fuse", "a": "bar", "b": "first"},
+    {"name": "result", "op": "fuse", "a": "first_union", "b": "second"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "bar_interior", "point": [-50.25362945269697, 39.63861541539294, 43.77511162787474], "expect": "in"},
+    {"label": "outside_both", "point": [-49.96878790133345, 37.000244086596425, 45.174347855965394], "expect": "out"},
+    {"label": "bar_side", "point": [-51.280281757166144, 38.884558743516195, 42.562272627438674], "expect": "on"},
+    {"label": "boss_extension", "point": [-59.342912467323856, 39.24214321716641, 49.16588442432776], "expect": "in"},
+    {"label": "boss_side_extension", "point": [-59.77718456975501, 40.346969610004614, 48.12148680716361], "expect": "in"},
+    {"label": "boss_side_clearance", "point": [-60.12740616185428, 40.089738484132546, 47.70775140342102], "expect": "out"}
+  ],
+  "analytic": {
+    "occt_step_unread": "Arris reads the Open CASCADE export but Full reports L5 on the cap (f1). The imported cap circle terminates at the corner and its rebuilt pcurve crosses the end trim. The reduction of that read is held in regression/fuse-tangent-boss-second-union-occt-step.",
+    "counts": {"vertices": 14, "edges": 21, "faces": 9, "loops": 9, "shells": 1, "solids": 1},
+    "counts_differ": "Arris retains a vertex at the end tangency, with the short planar end trim meeting the long cap circle on the cylinder. Open CASCADE continues the cap circle to the near crossing and follows the original corner ruling.",
+    "volume": 173.23614558185784,
+    "genus": 0
+  }
+}

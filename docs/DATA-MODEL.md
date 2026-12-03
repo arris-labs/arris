@@ -2093,7 +2093,10 @@ may carry different tolerances.
   point to that axis. A resolved support derivative gives the bend
   used to order the section at that node (ADR-0111).
 - **Circular cap block beside a tangent end.** Exact winding between
-  the side crossing and the written seam gives the section's side.
+  the side crossing and the tangent point gives the section's side.
+  At an interior tangent point the short block meets the long cap
+  circle to coordinate rounding in their written cylinder chart
+  (ADR-0123).
   The restored block's tolerance covers both incident face tolerances
   and the pcurve residuals sampled over its own range. Its endpoints
   inherit this floor. A floor above the model ceiling returns

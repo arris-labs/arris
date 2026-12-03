@@ -72,7 +72,7 @@ design, **[3]** an unproven algorithm or bound. Grades select
   under `regression/fuse-tangent-boss-second-union`. Use the inspect
   workflow to check the operands at Full and trace the first lost
   incidence. Record the posed, unposed and bare-bar control outcomes.
-- [ ] Step 2 **[3]** — Repair the demonstrated incidence and record
+- [x] Step 2 **[3]** — Repair the demonstrated incidence and record
   its rule in an ADR. Promote the passing fixture to `boolean/` with
   its blessed dump. Cover the saved pose and a passing neighboring
   control. For any new geometric certificate, exercise its boundary on
@@ -139,7 +139,14 @@ design, **[3]** an unproven algorithm or bound. Grades select
   survives removal of the first union and the pose. Use the bare-bar
   reduction and its wider-clearance control in the
   [fixture evidence](../../tests/fixtures/regression/tangent-boss-arrangements.md#c16-second-boss-baseline).
-- ⚠ OPEN: Does Open CASCADE imprint either union differently, and where
-  does any new incidence certificate stop applying? Step 1 records
-  the oracle topology and measures. Step 2 settles the allowed topology
-  comparison and certificate bounds using the fixture evidence.
+- Settled in step 2. Open CASCADE follows the original corner ruling
+  and runs the cap circle to that corner. Arris keeps the tangent vertex
+  and the upper continuation of the near ruling. The contained first
+  union agrees in topology and measures. The reduced second union uses
+  the independent circular-segment measures. The four-pave certificate
+  requires separate seam and tangent incidences and joins the short
+  block to the long arc in their written cylinder chart. A circular
+  trim left by the first boss must clear the corner wedge. The
+  existing L4 bound governs whether the straight trim supplies
+  the wall twin.
+  [ADR-0123](../adr/0123-preserve-a-cap-crossing-at-an-interior-tangency.md)

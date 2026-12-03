@@ -8,6 +8,7 @@ use arris_io::native;
 use arris_math::{
     Isometry, Point3, RELATIVE_ROUNDING, Stop, Vec3,
     nalgebra::{Quaternion, UnitQuaternion},
+    real,
 };
 use arris_ops::{
     BooleanReason, Control, OpError, Reason,
@@ -268,6 +269,118 @@ fn assert_section_floor(model: &Model, paves: &Interferences, section: &SectionE
     for v in [section.start, section.end] {
         assert!(paves.vertices[v].tolerance >= section.tolerance);
     }
+}
+
+/// At an interior tangent point the short block and the long arc meet
+/// in the same cylinder chart. The cutoff for using the planar end trim
+/// is independent of the amount by which the wall chart is translated.
+#[test]
+fn boolean_fuse_tangent_boss_second_union_cap_clearance() {
+    let name = "boolean/fuse-tangent-boss-second-union-reduced";
+    let dir = fixtures::corpus_root().join(name);
+    let mut recipe = fixtures::load(&dir).unwrap().recipe;
+    for (clearance, across, rechart, collapsed) in [
+        (8.0e-8, -0.9993, false, false),
+        (8.0e-8, -0.9993, true, false),
+        (8.3e-8, -0.9993, false, true),
+        (8.3e-8, -0.9993, true, true),
+        (1.0e-7, -0.999, false, false),
+    ] {
+        recipe.precision.parametric_tolerance = clearance;
+        recipe.params.insert("across".into(), across);
+        let mut inputs = corpus::inputs_for_step(name, &recipe, &recipe.result).unwrap();
+        let (bar, mut boss) = inputs.operands().unwrap();
+        if rechart {
+            boss = translate_cylinder_charts(&mut inputs.model, boss);
+        }
+        let paves = interferences(&inputs.model, bar, boss, &Control::NONE).unwrap();
+        let circle = paves
+            .curves
+            .iter()
+            .find(|c| matches!(c.curve, Curve::Circle { .. }))
+            .unwrap();
+        let [_, tangent, near, _] = circle.paves.as_slice() else {
+            panic!("expected separate seam, tangency and both side crossings:\n{paves}");
+        };
+        let [long, short, _] = circle.edges.as_slice() else {
+            panic!("expected all three interior blocks:\n{paves}");
+        };
+        let long = &paves.sections[*long];
+        let short = &paves.sections[*short];
+        let circle_pair = &paves.pairs[circle.pair];
+        let wall_at_contact = short.pcurves[1].point(short.range.lo());
+        assert_eq!(
+            (long.end, short.start, short.end),
+            (tangent.vertex, tangent.vertex, near.vertex)
+        );
+        assert!((wall_at_contact - long.pcurves[1].point(long.range.hi())).norm() < 1e-12);
+        if rechart {
+            assert!(wall_at_contact.x > std::f64::consts::TAU);
+        }
+        assert_section_floor(&inputs.model, &paves, short);
+
+        let (result, read) = checked_fuse(&mut inputs.model, bar, boss);
+        let faces = read.faces(result).unwrap();
+        assert_eq!(faces.len(), if collapsed { 9 } else { 10 });
+        let output_on = |input_face| {
+            let surface = read.face(input_face).unwrap().surface();
+            faces
+                .iter()
+                .find(|f| read.face(f.id).unwrap().surface() == surface)
+                .unwrap()
+                .id
+        };
+        let wall = output_on(circle_pair.b);
+        let end = output_on(paves.pairs[paves.contacts[0].pair].a);
+        let end_trim_supplies_wall = read.face(end).unwrap().loops()[0]
+            .coedges()
+            .iter()
+            .any(|c| {
+                read.edge_uses(c.edge())
+                    .unwrap()
+                    .iter()
+                    .any(|u| u.face == wall)
+            });
+        assert_eq!(end_trim_supplies_wall, collapsed);
+
+        let offset = 1.0 + across;
+        let overlap =
+            std::f64::consts::PI - real::acos(offset) + offset * (1.0 - offset * offset).sqrt();
+        assert_volume(&read, result, 16.0 + 2.0 * std::f64::consts::PI - overlap);
+    }
+}
+
+/// Common and cut use the exact circular section with its interior tangency.
+#[test]
+fn boolean_fuse_tangent_boss_second_union_exact_section() {
+    let dir = fixtures::corpus_root().join("boolean/fuse-tangent-boss-second-union-reduced");
+    let mut inputs = corpus::inputs(&dir, "default").unwrap();
+    let (bar, boss) = inputs.operands().unwrap();
+    let model = &mut inputs.model;
+    let disk = std::f64::consts::PI;
+    let offset = 0.0007_f64;
+    let overlap = disk - real::acos(offset) + offset * (1.0 - offset * offset).sqrt();
+    for ((body, history), volume) in [
+        (common(model, bar, boss, &Control::NONE).unwrap(), overlap),
+        (
+            cut(model, boss, bar, &Control::NONE).unwrap(),
+            2.0 * disk - overlap,
+        ),
+    ] {
+        let report = check(model, body, Level::Full);
+        assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+        audit(model, &[bar, boss], body, &history).unwrap();
+        assert_volume(model, body, volume);
+    }
+    let before = native::to_bytes(model).unwrap();
+    assert!(matches!(
+        cut(model, bar, boss, &Control::NONE),
+        Err(OpError::Degenerate {
+            reason: Reason::Boolean(BooleanReason::TangentContact),
+            ..
+        })
+    ));
+    assert_eq!(native::to_bytes(model).unwrap(), before);
 }
 
 /// The saved noncoplanar draws from Nightly chunks 107, 311 and 592.

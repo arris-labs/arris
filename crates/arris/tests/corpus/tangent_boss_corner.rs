@@ -11,7 +11,12 @@ use arris_math::{
     Isometry, Point3, Stop, Vec3,
     nalgebra::{Quaternion, UnitQuaternion},
 };
-use arris_ops::{Control, OpError, boolean::interferences, fuse, measure::mass_properties};
+use arris_ops::{
+    Control, OpError,
+    boolean::interferences,
+    fuse,
+    measure::{MassProperties, mass_properties},
+};
 use arris_topo::{Body, EntityId, Model, provenance::audit};
 
 pub(super) fn corner(name: &str) {
@@ -73,18 +78,18 @@ pub(super) fn checked_fuse(model: &mut Model, a: Body, b: Body) -> (Body, Model)
         assert_full(model, body);
     }
     let before = native::to_bytes(model).unwrap();
+    let mut replay = native::from_bytes(&before).unwrap();
     let ticks = AtomicU64::new(0);
     let count = || {
         ticks.fetch_add(1, Ordering::Relaxed);
         false
     };
-    interferences(model, a, b, &Control::poll(&count)).unwrap();
-    let after_split = ticks.load(Ordering::Relaxed)
-        + (model.faces(a).unwrap().len() + model.faces(b).unwrap().len()) as u64;
+    let expected = fuse(&mut replay, a, b, &Control::poll(&count)).unwrap();
+    let last_tick = ticks.load(Ordering::Relaxed) - 1;
     let polls = AtomicU64::new(0);
-    let poll = || polls.fetch_add(1, Ordering::Relaxed) >= after_split;
+    let poll = || polls.fetch_add(1, Ordering::Relaxed) >= last_tick;
     for (control, cause) in [
-        (Control::budget(after_split), Stop::Budget),
+        (Control::budget(last_tick), Stop::Budget),
         (Control::poll(&poll), Stop::Poll),
     ] {
         let error = fuse(model, a, b, &control).unwrap_err();
@@ -94,7 +99,7 @@ pub(super) fn checked_fuse(model: &mut Model, a: Body, b: Body) -> (Body, Model)
         assert_eq!(stopped.by, cause);
         // Parallel workers can poll out of order. Budgets are charged in order.
         if cause == Stop::Budget || !cfg!(feature = "parallel") {
-            assert_eq!(stopped.steps, after_split);
+            assert_eq!(stopped.steps, last_tick);
         }
         assert_eq!(native::to_bytes(model).unwrap(), before);
     }
@@ -108,13 +113,10 @@ pub(super) fn checked_fuse(model: &mut Model, a: Body, b: Body) -> (Body, Model)
     assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
     let line = report.euler().unwrap();
     assert_eq!((line.shells, line.genus), (1, 0));
+    assert_eq!(line.residual(), 0);
     assert_eq!(native::to_bytes(&read).unwrap(), after);
 
-    let mut replay = native::from_bytes(&before).unwrap();
-    assert_eq!(
-        fuse(&mut replay, a, b, &Control::NONE).unwrap(),
-        (result, history)
-    );
+    assert_eq!(expected, (result, history));
     assert_eq!(native::to_bytes(&replay).unwrap(), after);
     (result, read)
 }
@@ -186,9 +188,8 @@ fn boolean_fuse_tangent_boss_coplanar_cap_corner_historical() {
 
 /// Nightly chunk 280, using the property draw's quaternion directly.
 #[test]
-#[ignore = "the boss wall has a dangling section after the first union is read back"]
-fn regression_fuse_tangent_boss_second_union_chained() {
-    assert_chained_fuse(BarBosses {
+fn boolean_fuse_tangent_boss_second_union_chained() {
+    let first = assert_chained_fuse(BarBosses {
         half_length: 11.234332850380092,
         half_width: 1.758861808003254,
         half_thickness: 1.0295344025214965,
@@ -212,9 +213,14 @@ fn regression_fuse_tangent_boss_second_union_chained() {
             Vec3::new(-50.25362945269697, 39.63861541539294, 43.77511162787474),
         ),
     });
+    // The pinned Open CASCADE first union has the bar's analytic measures.
+    let area = 265.0926391071527;
+    let centroid = Point3::new(-50.25362945269696, 39.638615415392934, 43.775111627874736);
+    assert!(close_to(first.area, area, area, REL));
+    assert!((first.centroid - centroid).norm() < REL);
 }
 
-fn assert_chained_fuse(case: BarBosses) {
+fn assert_chained_fuse(case: BarBosses) -> MassProperties {
     let mut model = Model::default();
     let (bar, bosses) = case.build(&mut model).unwrap();
     let [first_body, second_body] = *bosses.as_slice() else {
@@ -224,27 +230,27 @@ fn assert_chained_fuse(case: BarBosses) {
     let (v2, shared2) = case.boss_volumes(&case.second.unwrap());
     let first_volume = case.bar_volume() + v1 - shared1;
     let (one, mut read) = checked_fuse(&mut model, bar, first_body);
-    assert_volume(&read, one, first_volume);
+    let first = assert_volume(&read, one, first_volume);
     let (two, both) = checked_fuse(&mut read, one, second_body);
     assert_volume(&both, two, first_volume + v2 - shared2);
-    assert_eq!(
-        fuse(&mut model, one, second_body, &Control::NONE)
-            .unwrap()
-            .0,
-        two
-    );
+    let (live, history) = fuse(&mut model, one, second_body, &Control::NONE).unwrap();
+    audit(&model, &[one, second_body], live, &history).unwrap();
+    assert_eq!(live, two);
     assert_eq!(
         native::to_bytes(&model).unwrap(),
         native::to_bytes(&both).unwrap()
     );
+    first
 }
 
-pub(super) fn assert_volume(model: &Model, body: Body, volume: f64) {
-    let measured = mass_properties(model, body, &Control::NONE).unwrap().volume;
+pub(super) fn assert_volume(model: &Model, body: Body, volume: f64) -> MassProperties {
+    let measured = mass_properties(model, body, &Control::NONE).unwrap();
     assert!(
-        close_to(measured, volume, volume, REL),
-        "{measured} != {volume}"
+        close_to(measured.volume, volume, volume, REL),
+        "{} != {volume}",
+        measured.volume,
     );
+    measured
 }
 
 const SHORT_TANGENT_CAP: &str = "regression/fuse-tangent-boss-coplanar-cap-corner-short-seam";

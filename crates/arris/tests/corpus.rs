@@ -419,6 +419,15 @@ corpus_tests! {
     /// The seam outside the bar does not supply an interior cap block.
     boolean_fuse_tangent_boss_past_bar_cap_outside => custom
         "boolean/fuse-tangent-boss-past-bar-cap-outside", tangent_boss_past_cap::resolved;
+    /// The two fuses of Nightly chunk 280 in the recorded pose.
+    boolean_fuse_tangent_boss_second_union => run
+        "boolean/fuse-tangent-boss-second-union";
+    /// A bare bar and one boss retain the missing cap block opposite the seam.
+    boolean_fuse_tangent_boss_second_union_reduced => run
+        "boolean/fuse-tangent-boss-second-union-reduced";
+    /// An earlier boss leaves a circular trim clear of the second boss's corner.
+    boolean_fuse_tangent_boss_second_union_imprinted => run
+        "boolean/fuse-tangent-boss-second-union-imprinted";
     /// Overlap with the second box joins it to the frustum.
     boolean_benchcad_bucket_overlap => custom "boolean/benchcad-bucket-overlap",
         benchcad_bucket::frustum;
@@ -2438,14 +2447,10 @@ corpus_tests! {
     #[ignore = "piece selection cannot resolve the cap sliver within the rim's band"]
     regression_fuse_tangent_boss_coplanar_cap_corner_short_seam => run
         "regression/fuse-tangent-boss-coplanar-cap-corner-short-seam";
-    /// The two fuses of Nightly chunk 280 in the recorded pose.
-    #[ignore = "the second fuse drops the cap block from the end tangency to the side crossing, leaving the boss wall's section dangling"]
-    regression_fuse_tangent_boss_second_union => run
-        "regression/fuse-tangent-boss-second-union";
-    /// A bare bar and one boss retain the missing cap block of chunk 280.
-    #[ignore = "the cap band claims the short interior block opposite the cylinder seam, leaving the boss wall's section dangling"]
-    regression_fuse_tangent_boss_second_union_reduced => run
-        "regression/fuse-tangent-boss-second-union-reduced";
+    /// Open CASCADE's export uses the planar corner for the cap circle's end.
+    #[ignore = "the imported long cap circle's rebuilt pcurve crosses the end trim, L5 on cap f3"]
+    regression_fuse_tangent_boss_second_union_occt_step => run
+        "regression/fuse-tangent-boss-second-union-occt-step";
     /// An off-centre section fit moves the resolved rim pave past the ruling's face tolerances.
     #[ignore = "the resolved rim pave is beyond either face tolerance of the ruling; SplitFault::Turn"]
     regression_fuse_cylinder_rim_pave_off_ruling => run "regression/fuse-cylinder-rim-pave-off-ruling";

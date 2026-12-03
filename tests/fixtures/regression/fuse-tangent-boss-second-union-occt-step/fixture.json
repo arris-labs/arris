@@ -1,0 +1,69 @@
+{
+  "description": "Open CASCADE STEP of the reduced second boss union. Open CASCADE reads one solid. Arris reads the solid but the Full checker reports L5 on cap f3, whose rebuilt pcurve of the long circle crosses the planar end trim near the replaced corner incidence.",
+  "steps": [
+    {
+      "name": "part",
+      "op": "step",
+      "file": "operand.step",
+      "sha256": "2794eefcf764e8c288903d9b730f6282daa045d8a35c2d6b3409afbdbc49068a",
+      "id": 15
+    }
+  ],
+  "result": "part",
+  "probes": [
+    {
+      "label": "bar_interior",
+      "point": [
+        0.5,
+        0,
+        0
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "outside_both",
+      "point": [
+        0.5,
+        0,
+        3
+      ],
+      "expect": "out"
+    },
+    {
+      "label": "bar_side",
+      "point": [
+        0.5,
+        -1,
+        0
+      ],
+      "expect": "on"
+    },
+    {
+      "label": "boss_extension",
+      "point": [
+        -1,
+        -1,
+        1.5
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "boss_side_extension",
+      "point": [
+        -1,
+        -1.5,
+        0.5
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "boss_side_clearance",
+      "point": [
+        -1,
+        -2.1,
+        0.5
+      ],
+      "expect": "out"
+    }
+  ]
+}

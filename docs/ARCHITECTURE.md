@@ -573,10 +573,15 @@ curve goes on inside it, since a block crosses no boundary between its
 paves (a section circle tangent inside a rim hugs it from the touch to
 the other operand's seam) — a block on both faces' boundaries or one
 whose curve never leaves the band is ordinarily dropped. An exact
-circular section from a side crossing to a cylinder seam at a tangent
-planar corner uses winding in the straight trim to establish its side
-(ADR-0116). The wall pcurve is placed at the crossing in the written
-chart. The section tolerance covers both incident face tolerances and
+circular section from a side crossing to a tangent planar corner
+uses winding in the straight trim to establish its side (ADR-0116).
+When the contact is interior to the wall's chart, the ordinary cap
+blocks connect the far crossing to the written seam and the seam to
+the tangent point. The wall pcurve placed at the near crossing must
+meet the long cap block at its written tangent point. A remote
+circular cap trim must clear the rectangle bounding the corner wedge
+by its edge tolerance and rounding (ADR-0123).
+The section tolerance covers both incident face tolerances and
 the residual sampled on each pcurve over the restored block. It sets
 a floor for both endpoint tolerances. If either pcurve would require
 more than `Precision::max_tolerance`, `Tolerance` names its face.
@@ -919,6 +924,8 @@ the wedge below L4. The end trim interpolates between the short
 circle's endpoints in the cylinder chart. Only the cap end of the
 neighboring crossing ruling continues to the written planar corner.
 Its local pcurve supplies the order at that corner (ADR-0116).
+At a tangent point in the interior of the cylinder chart, the end trim
+meets the long cap circle in that chart (ADR-0123).
 A face with one positively wound loop and no sections, images, or
 touched edges uses its stored coedge order and finds a sample in that
 loop's interior. This preserves a fitted cusp in an operand when the

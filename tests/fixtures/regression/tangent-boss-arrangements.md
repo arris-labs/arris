@@ -4,7 +4,7 @@
 
 On `b0c220f85e81cdae228f74e6e724bcde1ccd449d`, the 5000-case
 [chunk 280 replay](../../../docs/BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
-shrinks to the [saved posed chain](fuse-tangent-boss-second-union/fixture.json).
+shrinks to the [saved posed chain](../boolean/fuse-tangent-boss-second-union/fixture.json).
 The property and all three explicitly run ignored tests fail at the
 second boss's fuse with a dangling section on its cylinder wall. The
 recipe encodes the pose as axis and angle. The
@@ -17,7 +17,7 @@ the bar's faces, loops, edge ranges and pcurves, and has Euler residual
 zero. The model appends a body and shell for that union. The first
 boss lies inside the bar and touches its far end. Removing that fuse
 and using the bare bar preserves the second fuse's failure in both
-poses. The [unposed reduction](fuse-tangent-boss-second-union-reduced/fixture.json)
+poses. The [unposed reduction](../boolean/fuse-tangent-boss-second-union-reduced/fixture.json)
 uses a `4 × 2 × 2` bar and a radius-one cylinder of height two at
 `(-1, -0.9993, 0)`. The neighboring control changes only the across
 coordinate to `-0.999`. That fuse passes Full with zero unchecked rows,
@@ -74,12 +74,12 @@ extension probes outside. Open CASCADE retains an internal ruling
 on the far end from the contained boss. It does not bound a face
 or count toward the oracle's STEP topology.
 
-The [saved second union](fuse-tangent-boss-second-union/expected.json)
+The [saved second union](../boolean/fuse-tangent-boss-second-union/expected.json)
 records volume `173.23614549106782`, area `287.15443775320097`
 and centroid `(-50.80550942861848, 39.60517911611424, 44.10291723093533)`.
 The two extension probes are inside. The other four classes stay
 the same. Removing the pose gives the same counts and probe classes.
-The [reduction](fuse-tangent-boss-second-union-reduced/expected.json)
+The [reduction](../boolean/fuse-tangent-boss-second-union-reduced/expected.json)
 records volume `20.710988931593363` and area `50.56217085964503`.
 Both second fuses record `13/20/9/9/1` and genus zero. Open
 CASCADE extends the long cap circle to the near crossing and
@@ -98,8 +98,20 @@ segment, plus the exposed cylinder wall and two full disks. It is
 `50.56217110447357`. The reduction's Open CASCADE volume and
 area are below these expressions by about `4.89e-8` and
 `2.45e-7`, respectively. These exceed the default relative
-comparison for this smaller body. The repair step uses the trace
-and the closed forms to settle the fixture comparisons.
+comparison for this smaller body. [ADR-0123](../../../docs/adr/0123-preserve-a-cap-crossing-at-an-interior-tangency.md)
+records the closed forms used for the reduction and the retained
+end tangency in both Arris results. The external analytic STEP
+read-back failure is held in the
+[reduced STEP regression](fuse-tangent-boss-second-union-occt-step/fixture.json).
+
+The [imprinted cap](../boolean/fuse-tangent-boss-second-union-imprinted/fixture.json)
+keeps the saved pose and increases the first boss's height to
+`1.6331551012949455`. It reproduced the same missing block after
+the contained first boss case passed. The first union is Full-valid
+after native read-back and leaves one cap loop with a circular
+trim over 20 units from the suspect corner. The remote-circle
+clearance test brackets the edge tolerance. The volume added by
+the first boss is `π (1.6331551012949455 - c)`.
 
 ## Kernel corpus
 

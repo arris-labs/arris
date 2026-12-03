@@ -1,10 +1,12 @@
 //! Resolve the circular cap block beside a tangent end of a planar corner.
 
 use arris_check::domain::{FaceDomain, band};
+use arris_geom::region2::Side;
 use arris_geom::{Curve, Curve2, NurbsCurve2, Surface};
 use arris_math::{
-    Interval, Meter, Point2, Point3, RELATIVE_ROUNDING, is_negligible, period_end, real,
+    Interval, Meter, Point2, Point3, RELATIVE_ROUNDING, Vec2, is_negligible, period_end, real,
 };
+use arris_topo::entity::Loop;
 use arris_topo::{EdgeId, FaceId, Model, Orientation, Shape, VertexId};
 
 use super::sections::pcurve_residual;
@@ -22,7 +24,7 @@ struct Cap {
     end_trim: EdgeId,
     vertex: VertexId,
     near: usize,
-    seam: usize,
+    tangent: usize,
     wall: usize,
     near_first: bool,
     short_range: Interval,
@@ -43,11 +45,12 @@ pub(super) fn complete(
         meter.tick()?;
         let section = cap.short_section(m, i)?;
         // The circle may wrap at its seam. Keep its blocks in range order.
-        let k = if section.range.lo() < i.sections[cap.long].range.lo() {
-            cap.long
-        } else {
-            cap.long + 1
-        };
+        let edges = &i.curves[cap.cap_curve].edges;
+        let k = edges
+            .iter()
+            .copied()
+            .find(|&edge| section.range.lo() < i.sections[edge].range.lo())
+            .unwrap_or_else(|| edges.last().map_or(cap.long, |edge| edge + 1));
         for curve in &mut i.curves {
             for edge in &mut curve.edges {
                 if *edge >= k {
@@ -103,14 +106,15 @@ pub(in crate::boolean) fn narrow_tangent_cap(
     }
 
     let trim = m.edge(cap.end_trim)?;
-    let seam_t = i.paves[&cap.end_trim][0].t;
+    let tangent_t = i.paves[&cap.end_trim][0].t;
     let from_corner = trim.start() == cap.vertex;
     let trim_end = if from_corner {
         trim.range().lo()
     } else {
         trim.range().hi()
     };
-    let Some(trim_range) = positive_interval(trim_end.min(seam_t), trim_end.max(seam_t)) else {
+    let Some(trim_range) = positive_interval(trim_end.min(tangent_t), trim_end.max(tangent_t))
+    else {
         return Ok(None);
     };
     let mut wall_ends =
@@ -185,7 +189,8 @@ pub(in crate::boolean) fn narrow_tangent_cap(
     vertex.point = corner_point;
     vertex.tolerance = vertex.tolerance.max(floor);
     vertex.existing.push(cap.vertex);
-    adjusted.vertices[cap.seam].tolerance = adjusted.vertices[cap.seam].tolerance.max(tolerance);
+    let tangent = &mut adjusted.vertices[cap.tangent];
+    tangent.tolerance = tangent.tolerance.max(tolerance);
     let ruling = &mut adjusted.sections[cap.ruling];
     ruling.pcurves[side_idx] = side_pcurve;
     ruling.tolerance = ruling_floor;
@@ -221,10 +226,12 @@ impl Cap {
         let mut pcurves = long.pcurves.clone();
         let [t, _] = arc_ends(self.short_range, self.near_first);
         let at_near = parameter_at(near, self.near);
-        let translate = near.pcurves[self.wall].point(at_near) - pcurves[self.wall].point(t);
+        let pair = &i.pairs[i.curves[self.cap_curve].pair];
+        let ruling_pair = &i.pairs[i.curves[near.curve].pair];
+        let slot = on_face(ruling_pair, face_at(pair, self.wall)).ok_or_else(inconsistent_cap)?;
+        let translate = near.pcurves[slot].point(at_near) - pcurves[self.wall].point(t);
         pcurves[self.wall] = pcurves[self.wall].translated(translate);
         let curve = &i.curves[self.cap_curve];
-        let pair = &i.pairs[curve.pair];
         let precision = m.precision();
         let mut tolerance: f64 = 0.0;
         for (id, pc) in [pair.a, pair.b].into_iter().zip(&pcurves) {
@@ -245,9 +252,9 @@ impl Cap {
             tolerance = tolerance.max(wanted);
         }
         let [start, end] = if self.near_first {
-            [self.near, self.seam]
+            [self.near, self.tangent]
         } else {
-            [self.seam, self.near]
+            [self.tangent, self.near]
         };
         Ok(SectionEdge {
             curve: self.cap_curve,
@@ -298,7 +305,7 @@ fn candidate(
     meter: &mut Meter<'_>,
 ) -> Result<Option<Cap>, OpError> {
     let curve = &i.curves[cap_curve];
-    if curve.paves.len() != 3 {
+    if !matches!(curve.paves.len(), 3 | 4) {
         return Ok(None);
     }
     let pair = &i.pairs[curve.pair];
@@ -325,12 +332,24 @@ fn candidate(
     let Some(end_trim) = shared_trim(m, cap, end)? else {
         return Ok(None);
     };
-    let [seam] = paves(i, end_trim) else {
+    let [tangent] = paves(i, end_trim) else {
         return Ok(None);
     };
-    let seam_point = i.vertices[seam.vertex].point;
+    let tangent_point = i.vertices[tangent.vertex].point;
+    let wall_domain = if curve.paves.len() == 4 {
+        let Ok(at_tangent) = surface(m, wall)?.project(tangent_point) else {
+            return Ok(None);
+        };
+        let domain = FaceDomain::of(m, wall, m.face(wall)?.tolerance())?;
+        if domain.side(at_tangent.uv).0 != Side::Inside {
+            return Ok(None);
+        }
+        Some(domain)
+    } else {
+        None
+    };
     let contact_curve = &i.pairs[contact.pair].intersection.curves()[contact.curve].curve;
-    let Ok(tangent) = contact_curve.project(seam_point) else {
+    let Ok(on_contact) = contact_curve.project(tangent_point) else {
         return Ok(None);
     };
     let round = |p: Point3| {
@@ -341,13 +360,10 @@ fn candidate(
                 + end_plane.origin().coords.norm()
                 + radius)
     };
-    let Some(written_seam) = written_seam(m, i, wall, seam.vertex, meter)? else {
-        return Ok(None);
-    };
-    if tangent.distance > round(seam_point)
+    if on_contact.distance > round(tangent_point)
         || ![contact.range.lo(), contact.range.hi()]
             .into_iter()
-            .any(|t| (contact_curve.point(t) - seam_point).norm() <= round(seam_point))
+            .any(|t| (contact_curve.point(t) - tangent_point).norm() <= round(tangent_point))
     {
         return Ok(None);
     }
@@ -356,17 +372,16 @@ fn candidate(
     let [ring] = face.loops() else {
         return Ok(None);
     };
-    for coedge in ring.coedges() {
-        if !matches!(m.curve2(coedge.pcurve())?, Curve2::Line { .. }) {
-            return Ok(None);
-        }
-    }
     let domain = FaceDomain::of(m, cap, face.tolerance())?;
+    let seam_at_tangent = written_seam(m, i, wall, tangent.vertex, meter)?;
+    if seam_at_tangent.is_some() != (curve.paves.len() == 3) {
+        return Ok(None);
+    }
     for (ruling, section) in i.sections.iter().enumerate() {
         meter.tick()?;
         let near = match (section.start, section.end) {
-            (a, _) if a != seam.vertex && curve.paves.iter().any(|p| p.vertex == a) => a,
-            (_, b) if b != seam.vertex && curve.paves.iter().any(|p| p.vertex == b) => b,
+            (a, _) if a != tangent.vertex && curve.paves.iter().any(|p| p.vertex == a) => a,
+            (_, b) if b != tangent.vertex && curve.paves.iter().any(|p| p.vertex == b) => b,
             _ => continue,
         };
         let ruling_curve = &i.curves[section.curve];
@@ -415,21 +430,22 @@ fn candidate(
         let corner = m.vertex(vertex)?.point();
         let crossing = i.vertices[near].point;
         let gap = (crossing - corner).norm();
-        let roundoff = round(corner) + round(crossing) + round(seam_point);
+        let roundoff = round(corner) + round(crossing) + round(tangent_point);
         if gap <= roundoff || !paves_are_local(i, side_trim, end_trim, near) {
             continue;
         }
-        let Some((short_range, near_first)) = arc(curve.paves.as_slice(), near, seam.vertex) else {
+        let Some((short_range, near_first)) = arc(curve.paves.as_slice(), near, tangent.vertex)
+        else {
             continue;
         };
         if short_range.length() >= core::f64::consts::FRAC_PI_2 {
             continue;
         }
-        let [near_t, seam_t] = arc_ends(short_range, near_first);
+        let [near_t, tangent_t] = arc_ends(short_range, near_first);
         let at_near = curve.curve.point(near_t);
-        let at_seam = curve.curve.eval(seam_t);
+        let at_tangent = curve.curve.eval(tangent_t);
         let crossing_t = parameter_at(section, near);
-        let across = (seam_point - corner).norm();
+        let across = (tangent_point - corner).norm();
         let Some((trim_curve, _)) = m.edge(end_trim)?.curve() else {
             continue;
         };
@@ -442,49 +458,93 @@ fn candidate(
         };
         if (crossing - at_near).norm() > roundoff
             || (crossing - ruling_curve.curve.point(crossing_t)).norm() > roundoff
-            || (seam_point - at_seam.point).norm() > roundoff
-            || (seam_point - m.curve(trim_curve)?.point(seam.t)).norm() > roundoff
-            || at_seam.d1.cross(end_direction).norm() > roundoff
+            || (tangent_point - at_tangent.point).norm() > roundoff
+            || (tangent_point - m.curve(trim_curve)?.point(tangent.t)).norm() > roundoff
+            || at_tangent.d1.cross(end_direction).norm() > roundoff
             || (crossing - corner).dot(end_direction).abs() > roundoff
             || across <= roundoff
         {
             continue;
         }
         let midpoint = curve.curve.point(short_range.midpoint());
-        let offset = midpoint - cap_plane.origin();
-        let uv = Point2::new(cap_plane.x().dot(&offset), cap_plane.y().dot(&offset));
+        let chart = |point| {
+            let offset = point - cap_plane.origin();
+            Point2::new(cap_plane.x().dot(&offset), cap_plane.y().dot(&offset))
+        };
         let Some(long) = curve.edges.iter().copied().find(|&k| {
             let s = &i.sections[k];
-            [s.start, s.end].contains(&seam.vertex) && [s.start, s.end].contains(&far)
+            let ends = [s.start, s.end];
+            ends.contains(&tangent.vertex) && !ends.contains(&near)
         }) else {
             continue;
         };
         let short = curve.edges.iter().copied().find(|&k| {
             let s = &i.sections[k];
-            [s.start, s.end].contains(&seam.vertex) && [s.start, s.end].contains(&near)
+            [s.start, s.end].contains(&tangent.vertex) && [s.start, s.end].contains(&near)
         });
         let into_side = crossing - corner;
-        let into_end = seam_point - corner;
+        let into_end = tangent_point - corner;
         if into_side.dot(&(midpoint - corner)) <= 0.0
             || into_end.dot(&(midpoint - corner)) <= 0.0
-            || !domain.winds_around(uv)
+            || !domain.winds_around(chart(midpoint))
             || !matches!(
                 i.sections[long].pcurves[1 - wall_slot],
                 Curve2::Circle { .. }
             )
-            || curve.edges.len() != 1 + usize::from(short.is_some())
-            || !wall_charts_match(
-                i,
-                long,
-                wall_slot,
-                section,
-                slot,
-                near,
-                written_seam,
-                [near_t, seam_t],
-                roundoff / radius.min(1.0),
-            )
+            || !cap_trims_clear(m, ring, chart(corner), real::hypot(gap, across) + roundoff)?
         {
+            continue;
+        }
+        let expected_tangent = if let Some(seam) = seam_at_tangent.as_ref() {
+            if ![i.sections[long].start, i.sections[long].end].contains(&far)
+                || curve.edges.len() != 1 + usize::from(short.is_some())
+            {
+                continue;
+            }
+            seam.as_slice()
+        } else {
+            // The fourth pave must be the actual seam. The ordinary
+            // blocks on either side of it already reach the far ruling
+            // and the interior tangent point, respectively.
+            let Some(seam) = curve
+                .paves
+                .iter()
+                .find(|p| ![near, far, tangent.vertex].contains(&p.vertex))
+            else {
+                continue;
+            };
+            if written_seam(m, i, wall, seam.vertex, meter)?.is_none()
+                || ![i.sections[long].start, i.sections[long].end].contains(&seam.vertex)
+                || !curve.edges.iter().any(|&k| {
+                    let s = &i.sections[k];
+                    [s.start, s.end].contains(&far) && [s.start, s.end].contains(&seam.vertex)
+                })
+                || curve.edges.len() != 2 + usize::from(short.is_some())
+            {
+                continue;
+            }
+            let long = &i.sections[long];
+            let at_tangent = long.pcurves[wall_slot].point(parameter_at(long, tangent.vertex));
+            if !wall_domain
+                .as_ref()
+                .is_some_and(|domain| domain.side(at_tangent) == (Side::Inside, Vec2::zeros()))
+            {
+                continue;
+            }
+            // Both rays at the tangent share one written chart point.
+            &[at_tangent]
+        };
+        if !wall_charts_match(
+            i,
+            long,
+            wall_slot,
+            section,
+            slot,
+            near,
+            expected_tangent,
+            [near_t, tangent_t],
+            roundoff / radius.min(1.0),
+        ) {
             continue;
         }
         return Ok(Some(Cap {
@@ -497,7 +557,7 @@ fn candidate(
             end_trim,
             vertex,
             near,
-            seam: seam.vertex,
+            tangent: tangent.vertex,
             wall: wall_slot,
             near_first,
             short_range,
@@ -533,7 +593,29 @@ fn written_seam(
     Ok(None)
 }
 
-fn arc(paves: &[Pave], near: usize, seam: usize) -> Option<(Interval, bool)> {
+/// A circular rim in the cap loop must miss the whole corner wedge.
+/// The short arc is monotone along each trim. The diagonal of the
+/// resulting rectangle bounds the wedge's reach from the corner.
+fn cap_trims_clear(m: &Model, ring: &Loop, center: Point2, reach: f64) -> Result<bool, OpError> {
+    for coedge in ring.coedges() {
+        let pcurve = m.curve2(coedge.pcurve())?;
+        if matches!(pcurve, Curve2::Line { .. }) {
+            continue;
+        }
+        let Curve2::Circle { frame, radius } = pcurve else {
+            return Ok(false);
+        };
+        let roundoff = RELATIVE_ROUNDING * (frame.origin().coords.norm() + radius);
+        let margin = m.edge(coedge.edge())?.tolerance() + roundoff;
+        let distance_to_circle = ((frame.origin() - center).norm() - radius).abs();
+        if distance_to_circle <= reach + margin {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+fn arc(paves: &[Pave], near: usize, tangent: usize) -> Option<(Interval, bool)> {
     let period = core::f64::consts::TAU;
     let first = *paves.first()?;
     let last = *paves.last()?;
@@ -546,7 +628,7 @@ fn arc(paves: &[Pave], near: usize, seam: usize) -> Option<(Interval, bool)> {
         .map(|w| (w[0], w[1]))
         .chain([(last, wrap)])
         .find_map(|(a, b)| {
-            (a.vertex == near && b.vertex == seam || a.vertex == seam && b.vertex == near)
+            (a.vertex == near && b.vertex == tangent || a.vertex == tangent && b.vertex == near)
                 .then(|| positive_interval(a.t, b.t).map(|range| (range, a.vertex == near)))
                 .flatten()
         })
@@ -560,8 +642,8 @@ fn wall_charts_match(
     ruling: &SectionEdge,
     ruling_wall: usize,
     near: usize,
-    seam: [Point2; 2],
-    [near_t, seam_t]: [f64; 2],
+    tangent: &[Point2],
+    [near_t, tangent_t]: [f64; 2],
     roundoff: f64,
 ) -> bool {
     let Curve2::Line { direction, .. } = &i.sections[long].pcurves[wall] else {
@@ -571,8 +653,8 @@ fn wall_charts_match(
         return false;
     }
     let near = ruling.pcurves[ruling_wall].point(parameter_at(ruling, near));
-    let actual = near + direction.into_inner() * (seam_t - near_t);
-    seam.into_iter().any(|uv| (actual - uv).norm() <= roundoff)
+    let actual = near + direction.into_inner() * (tangent_t - near_t);
+    tangent.iter().any(|uv| (actual - uv).norm() <= roundoff)
 }
 
 fn arc_ends(range: Interval, near_first: bool) -> [f64; 2] {
@@ -700,6 +782,35 @@ mod tests {
     use arris_math::{Axis, Precision, Vec2};
 
     use crate::{Control, boolean::interferences, primitive_box, primitive_cylinder};
+
+    #[test]
+    fn circular_cap_trim_must_clear_the_corner_wedge() {
+        let mut model = Model::default();
+        let (cylinder, _) = primitive_cylinder(
+            &mut model,
+            Axis::z_at(Point3::origin()),
+            1.0,
+            1.0,
+            &Control::NONE,
+        )
+        .unwrap();
+        let closure = model.closure(cylinder).unwrap();
+        let ring = closure
+            .faces
+            .iter()
+            .map(|&face| &model.face(face).unwrap().loops()[0])
+            .find(|ring| ring.coedges().len() == 1)
+            .unwrap();
+        let trim = model.edge(ring.coedges()[0].edge()).unwrap();
+        let reach = 0.5;
+        for (gap, clear) in [
+            (0.5 * trim.tolerance(), false),
+            (1.5 * trim.tolerance(), true),
+        ] {
+            let corner = Point2::new(1.0 + reach + gap, 0.0);
+            assert_eq!(cap_trims_clear(&model, ring, corner, reach).unwrap(), clear);
+        }
+    }
 
     #[test]
     fn restored_section_checks_the_placed_wall_image() {
