@@ -1473,6 +1473,36 @@ Gym had scored all 14 earlier scale records in paired runs.
 [Consumer finding](https://github.com/arris-labs/arris-gym/blob/5774275de8b356b6206dad0189d70dbc64f368aa/docs/BACKLOG.md#fuse-tangent-and-point-contacts) ·
 [Nightly findings](BACKLOG.md#findings)
 
+**Rigid-motion axis normalization.** Python's `Model.transform` and
+`Solid.moved` accept every finite, nonzero axis direction (ADR-0125).
+All three Gym magnitude regressions match the unit-axis Open CASCADE
+reference and pass Full with zero unchecked rows before and after
+native read-back. The binding replay also checks provenance and
+preserves the model on cancellation or budget exhaustion.
+
+Selected 2026-12-04 beside the cycles to restore the rigid-copy contract
+at the binding entry point (ADR-0020). Gym's native Python reports
+reproduce three failures on the 0.13.0 wheel. A large finite direction
+silently leaves a box in place, a direction with subnormal squared length
+produces a Full-refused body, and a direction whose squared length rounds
+to zero is refused.
+[Axis normalization decision](adr/0125-normalise-rigid-motion-axes-in-the-python-binding.md)
+
+The C16 real-part battery has zero kernel-row blockers, with the CTC-02
+survey timeout and seven waits tracked in Findings. Its script corpus
+built 70 of 71 stages, with one shell refusal. The latest main Nightly
+is still the reviewed Dec 3 run. Gym's rotation replay retained all
+15,656 reached BenchCAD and 968 CAD-Recode fidelity rows from its
+scale control. The three strict native-axis regressions exercise the
+binding directly. The provenance lookup misses on 9 of 12 edges and
+all 8 vertices, the two planar shell reductions, 93 gear programs
+under the three-section loft guard, two gear-loft volume deltas and
+four CAD-Recode contact reductions remain deferred. The meridian twin
+blend panic remains an open Nightly finding.
+[Gear reports](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
+[CAD-Recode contacts](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit) ·
+[Nightly findings](BACKLOG.md#findings)
+
 **BenchCAD gear loft body validation.** The three first-loft probes
 finish within the arris-gym 30 s worker deadline with Full validation and
 measurement. All 15 fresh worker runs pass. The checked bodies, provenance
