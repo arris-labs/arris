@@ -1,0 +1,89 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "80da956a93601cc02b788ce8f2467b3135e407436622011fadeda71bdc869ae2",
+  "results": {
+    "default": {
+      "area": 88.0,
+      "centroid": [
+        -4.999999999999999,
+        3.0,
+        6.999999999999998
+      ],
+      "counts": {
+        "edges": 12,
+        "faces": 6,
+        "loops": 6,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 8
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          160.0000000000009,
+          2.2737367544323206e-13,
+          4.547473508864641e-13
+        ],
+        [
+          2.2737367544323206e-13,
+          208.0000000000009,
+          -4.547473508864641e-13
+        ],
+        [
+          4.547473508864641e-13,
+          -4.547473508864641e-13,
+          80.00000000000023
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 12,
+        "faces": 6,
+        "loops": 6,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 8
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "centre",
+          "point": [
+            -5.0,
+            3.0,
+            7.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "source_centre",
+          "point": [
+            3.0,
+            5.0,
+            7.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "minimum",
+          "point": [
+            -7.0,
+            2.0,
+            4.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "maximum",
+          "point": [
+            -3.0,
+            4.0,
+            10.0
+          ]
+        }
+      ],
+      "volume": 47.99999999999999
+    }
+  }
+}

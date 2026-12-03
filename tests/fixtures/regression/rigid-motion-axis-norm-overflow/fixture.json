@@ -1,0 +1,20 @@
+{
+  "description": "Unit-axis reference for the Python axis magnitude regressions: the offset box turns 90 degrees about world +Z.",
+  "steps": [
+    {"name": "box", "op": "box", "min": [2, 3, 4], "max": [4, 7, 10]},
+    {"name": "result", "op": "transform", "of": "box",
+     "rotate": {"axis": [0, 0, 1], "angle_deg": 90}}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "centre", "point": [-5, 3, 7], "expect": "in"},
+    {"label": "source_centre", "point": [3, 5, 7], "expect": "out"},
+    {"label": "minimum", "point": [-7, 2, 4], "expect": "on"},
+    {"label": "maximum", "point": [-3, 4, 10], "expect": "on"}
+  ],
+  "analytic": {
+    "volume": 48, "area": 88, "centroid": [-5, 3, 7],
+    "counts": {"vertices": 8, "edges": 12, "faces": 6, "loops": 6, "shells": 1},
+    "genus": 0
+  }
+}

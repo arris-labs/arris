@@ -75,6 +75,80 @@ def test_transform_and_mirror_return_a_body_and_its_record():
     assert record and mirror_record
 
 
+@pytest.mark.parametrize(
+    "magnitude",
+    [
+        pytest.param(1.0, id="unit"),
+        pytest.param(
+            1e300,
+            id="overflow",
+            marks=pytest.mark.xfail(
+                strict=True, raises=AssertionError, reason="overflow leaves the box unrotated"
+            ),
+        ),
+        pytest.param(
+            1e-160,
+            id="subnormal",
+            marks=pytest.mark.xfail(
+                strict=True, reason="subnormal norm distorts the box and fails the checker"
+            ),
+        ),
+        pytest.param(
+            1e-162,
+            id="underflow",
+            marks=pytest.mark.xfail(
+                strict=True, raises=arris.OpDegenerateError, reason="underflow rejects a nonzero axis"
+            ),
+        ),
+    ],
+)
+def test_transform_axis_magnitude(magnitude):
+    model = arris.Model()
+    source, _ = box(model, (2, 3, 4), (4, 7, 10))
+    result, record = model.transform(source, axis=(0, 0, magnitude), angle=math.pi / 2)
+
+    # Closed forms for the reference box after (x, y, z) -> (-y, x, z).
+    reloaded = arris.Model()
+    copy = reloaded.read_body(model.write_body(result, record)).body
+    for owner, body in ((model, result), (reloaded, copy)):
+        props = owner.mass_properties(body)
+        assert props.volume == pytest.approx(48, rel=1e-9)
+        assert props.area == pytest.approx(88, rel=1e-9)
+        assert props.centroid == pytest.approx((-5, 3, 7), rel=0, abs=owner.tolerance)
+        bounds = owner.tight_bounds(body)
+        assert bounds is not None
+        assert bounds[0] == pytest.approx((-7, 2, 4), rel=0, abs=owner.tolerance)
+        assert bounds[1] == pytest.approx((-3, 4, 10), rel=0, abs=owner.tolerance)
+        report = owner.check(body, "full")
+        assert report.ok and not report.unchecked
+        assert report.euler is not None and report.euler.genus == 0
+        assert len(owner.shells(body)) == 1
+        surfaces = [owner.surface(face).kind for face in owner.faces(body)]
+        assert surfaces == ["plane"] * 6
+
+    assert not record.generated and not record.deleted
+    originals = {
+        source,
+        *model.shells(source),
+        *model.faces(source),
+        *model.edges(source),
+        *model.vertices(source),
+    }
+    images = {
+        result,
+        *model.shells(result),
+        *model.faces(result),
+        *model.edges(result),
+        *model.vertices(result),
+    }
+    modified = record.modified
+    assert len(modified) == len(originals) == len(images)
+    assert {origin for origin, _ in modified} == originals
+    for origin, [image] in modified:
+        assert type(origin) is type(image)
+    assert {image for _, [image] in modified} == images
+
+
 def test_scale_body_copies_world_placement_and_preserves_the_source():
     model = arris.Model()
     body, record = box(model, (4, -5, -1), (6, -1, 5))
