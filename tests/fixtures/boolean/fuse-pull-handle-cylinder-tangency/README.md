@@ -226,3 +226,64 @@ prefixes already miss at the three-cylinder union. At that prefix the
 oracle's relative volume deltas against the source integrals span
 `1.010e-9` to `1.881e-9`, and the area deltas span `1.059e-9` to
 `1.987e-9`. All later features build.
+
+## C16 continuity replay
+
+The continuity replay uses the same wheel as the 176-row replay. Its
+source is Arris `e4476ba8e1d95d54702e60fbdfd6b2ea40beca9d` and its
+SHA-256 is `cc156b4e319b4800615b03fd9d9eb85f0a0028c137f1360d888d0d920a7d7a11`.
+Both corpus runners import `0.14.0.dev0` from fresh locked environments
+at the [C16 runner and corpus pins](../../../../docs/ROADMAP.md#c16--tangent-contact-face-arrangements).
+
+### BenchCAD
+
+The [42-row replay](../../blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay)
+matches every C16 source hash, fidelity row and native body hash. All 42
+bodies pass Full after native read-back with zero violations and zero
+unchecked rows. The nine unclassified rows meet their approved independent
+comparisons.
+
+| Programs | Raw `ok / agree` | Raw `ok / unclassified` | Native Full passes |
+| --- | ---: | ---: | ---: |
+| Buckets | 6 | 0 | 6 |
+| Bearing retainer caps | 24 | 0 | 24 |
+| I-beam 008928 | 1 | 0 | 1 |
+| I-beam 010860 | 0 | 1 | 1 |
+| Shaft collars | 0 | 7 | 7 |
+| Cable-routing panel | 1 | 0 | 1 |
+| Dovetail slide | 1 | 0 | 1 |
+| Double-simplex sprocket | 0 | 1 | 1 |
+| Total | 33 | 9 | 42 |
+
+| Replay identity | SHA-256 |
+| --- | --- |
+| Slice | `05ef942843acdc1a147d6266d0ebaad05089fc4cd94f53da007268bed9745c5c` |
+| Fidelity table digest | `5f4c424f92df156adc52c22bf760dd5bd345fdd7bd9653e5f112779bb3dcfcc7` |
+| Oracle table digest | `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` |
+| Native report | `8da5ffd931e3f3b8f3864524bcae86f5d8d5f713004bd925f3f0c5053d1e52e7` |
+
+### CAD-Recode
+
+The [CAD-Recode replay](../../../../.agents/skills/close-cycle/SKILL.md#cad-recode-on-the-c13-candidate)
+matches all 968 C16 fidelity rows by stem and source hash. The same 938
+programs build, with 916 raw agreements and 22 unclassified outcomes.
+The same 30 programs return `OpDegenerateError`. All 968 oracle rows
+build. The profile-vertex reduction also matches its pinned oracle in all
+five sandbox runs.
+
+| Replay identity | SHA-256 |
+| --- | --- |
+| Fidelity table digest | `fea2012c39605bf56cd0256eb49de82a175b637975d087449f71cc77b89536ee` |
+| Fidelity archive | `a599ed4e17753847325970fa24eb0ff6f005b4c8bc385597dd1f0c1be6c8ede0` |
+| Oracle table digest | `8d28ce1199f0b98f0878bdd63789fcfed2ee2e2648178b9a7289b17f2c1f195f` |
+| Oracle archive | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+
+### Kernel corpus
+
+Arris `bc4848c366f11436ce73cd854cf8c9c4d84c3d3f` passes the
+[C16 tangent replay](../../regression/tangent-boss-arrangements.md#c16-candidate-replay).
+All eleven tangent-boss chunks and both tangent-bore chunks pass with their
+original Nightly seeds and `ARRIS_PROPTEST_CASES=5000`. All 31 focused
+C16 corpus tests and the four pull-handle corpus tests pass with
+`ARRIS_ORACLE_CACHE=off`. The two multi-tool tangent-contact tests and the
+exhaustive operation cancellation test also pass.

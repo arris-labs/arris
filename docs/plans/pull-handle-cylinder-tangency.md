@@ -77,7 +77,7 @@ design, **[3]** unproven algorithm or bound. Grades select
   the fixture for hashes, verdicts and native Full reports. If later
   features fail, record their first failing prefixes and independent
   values before sizing any follow-up within this plan.
-- [ ] Step 4 **[2]** — Run the C16 continuity corpus and document the
+- [x] Step 4 **[2]** — Run the C16 continuity corpus and document the
   pinned wheel, per-family verdicts and replay digests in the fixture
   notes. Run the full gate on the pinned tip at retirement.
 
