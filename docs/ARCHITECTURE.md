@@ -1002,7 +1002,7 @@ The wall next to the ruling lies inside the cap's solid, and the
 crossing sections keep their existing incidences
 ([ADR-0124](adr/0124-a-tangent-ruling-can-end-on-an-ordinary-rim.md)).
 
-Before any face is split, the same rule and the table decide each contact
+Before any face is split, the curvature rule and the table decide each contact
 between operands at the midpoint of each span. Intersections with a third
 operand's faces subdivide the contact before this test. Except where the
 cut represents the contact as a ruling, a contact whose

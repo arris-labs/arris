@@ -72,7 +72,9 @@ BenchCAD arrangement faults and three tangent-boss regressions.
 dovetail and sprocket faults, and uniform solid scale landed in Rust and Python.
 **C16 done (2026-12-03).** Both tangent-bore cuts and the second tangent-boss
 fuse pass, with all 42 BenchCAD rows and 938 CAD-Recode builds preserved.
-**Next:** Maintainer decisions on the patch release and pilot continuation.
+**Pull-handle cylinder tangency done.** All 176 pinned BenchCAD handles build
+and pass Full after native read-back, with C16 continuity preserved.
+**Next:** Select the next idea. The maintainer deferred the patch release.
 
 ## Rules that are not derivable from the code
 

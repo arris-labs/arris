@@ -1425,8 +1425,9 @@ The Open CASCADE STEP import of the reduced second boss remains a
   was eligible at 11:28:11 UTC after green main CI, semver, Cargo package
   verification, 888 Python passes with two skips, strict mypy and Twine
   checks. The boss fix adds a second consumer bullet to the current patch
-  batch. The maintainer's publication and pilot continuation decisions
-  are pending. Publication intervals will be recorded when available.
+  batch. On 2026-12-03 the maintainer deferred publication and chose to
+  work on the next ideas. The batch remains in `Unreleased`. Pilot continuation
+  is pending. Publication intervals will be recorded when available.
   [Pilot decision](adr/0121-prepare-the-first-pilot-release-at-retirement.md)
 
 | Checkpoint identity | Revision or SHA-256 |
@@ -1450,6 +1451,27 @@ The Open CASCADE STEP import of the reduced second boss remains a
 These lines of work stand beside whichever cycle is open (ADR-0020).
 The process and tooling changes follow the release rules in
 `.agents/rules/git.md` §Tags.
+
+**Pull-handle cylinder tangency.** Public fuse joins overlapping cylinders
+when an end cap touches the other cylinder's wall and the ruling ends on
+its circular rim (ADR-0124). All 176 pinned BenchCAD pull handles build
+within 30 s and pass Full after native read-back. The replay agrees with
+149 frozen oracle rows and 27 approved source-integral references at
+the original limits. C16 continuity preserves the 42 BenchCAD native
+bodies and the 938 CAD-Recode builds and 30 typed refusals.
+[Fixture evidence](../tests/fixtures/boolean/fuse-pull-handle-cylinder-tangency/README.md) ·
+[C16 continuity](#c16--tangent-contact-face-arrangements) ·
+[Deferred section cases](BACKLOG.md#pull-handle-cylinder-section-incidences)
+
+Selected 2026-12-03 after C16 to restore closure for a fuse of two
+kernel-built cylinders. At selection, the C16 real-part battery had zero
+kernel-row blockers, the script corpus built 70 of 71 stages, and the
+latest main Nightly was the reviewed Dec 3 run. The fused-box shell
+fault, 93 gear programs under the three-section loft guard and Python
+provenance lookup misses (9 of 12 edges and 8 of 8 vertices) were deferred.
+Gym had scored all 14 earlier scale records in paired runs.
+[Consumer finding](https://github.com/arris-labs/arris-gym/blob/5774275de8b356b6206dad0189d70dbc64f368aa/docs/BACKLOG.md#fuse-tangent-and-point-contacts) ·
+[Nightly findings](BACKLOG.md#findings)
 
 **BenchCAD gear loft body validation.** The three first-loft probes
 finish within the arris-gym 30 s worker deadline with Full validation and
