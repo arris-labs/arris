@@ -570,7 +570,17 @@ still reproduce their recorded failures.
   section on `f22`. Both Dec 3 replays use the run table's seed, the
   named chunk and 5000 cases with `cargo nextest run -p arris-ops
   --test tangency_prop -E 'test(=<property>)'`. The artifact preserves
-  each shrunk input. The causes of the new dangling sections remain open.
+  each shrunk input.
+- C16 bore candidate `cd208845`: both saved bore chunks pass, and the
+  two signed fixture cuts build and agree with the accepted measures.
+  In boss chunk 280, `fuse(fuse(bar, first), second)` still returns
+  `Internal` because a section edge of `f22` ends at a node nothing
+  else reaches. It shrinks to the same posed bar and two bosses as
+  the Dec 3 artifact. The second boss has radius 1, an across offset
+  of `-1.7581576648753987` on a bar of half-width `1.758861808003254`,
+  and spans `z = 0` to `3.8544014739698933` in bar coordinates.
+  The cause of the dangling section remains open.
+  [Bore fixture evidence](adr/0122-keep-a-tangent-bore-seam-out-of-the-column-wall.md#evidence)
 - Reproduce: `ARRIS_PROPTEST_SEED=fe6225c1ad164429bd7e859f969988ee04d71f0f58f18274bb4ce4fb20077e53 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test split_prop` (shard 6 of the 8-way properties).
 - Evidence: four draws on three nights, each a different face; the backlog's lines on the plane touching a rim and on coincident quadrics under different frames name the same error for other inputs.
 - C13 tangent-boss replay. Run `cargo nextest run -p arris-ops --test tangency_prop -E 'test(a_bar_with_bosses_tangent_to_its_ends_matches_its_closed_forms)'` with `ARRIS_PROPTEST_CASES=5000` and the run's seed and chunk above. The baseline `2c626718` and the candidate `431761bb` report the same shrunk inputs and dangling-edge refusals for all three draws. The traces show two causes outside [ADR-0095](adr/0095-planar-edge-images-read-the-two-trims.md).

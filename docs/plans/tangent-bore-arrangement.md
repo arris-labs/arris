@@ -83,7 +83,7 @@ design, **[3]** an unproven algorithm or bound. Grades select
   Cover the two signed offsets, exact alignment, an equivalent periodic
   chart or rigid pose as applicable, and interruption with rollback.
   Audit provenance and compare the public cut after native read-back.
-- [ ] Step 4 **[2]** — Replay both saved chunks and the listed controls
+- [x] Step 4 **[2]** — Replay both saved chunks and the listed controls
   against the pinned candidate. Recheck the second boss fuse as evidence
   for the remaining plan and record it in Findings. Record oracle and
   checker outcomes and write the consumer changelog bullet at retirement.
