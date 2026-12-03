@@ -511,6 +511,7 @@ transform/mirror-hollow-ring: 8
 transform/mirror-posed-cylinder: 3
 transform/moved-hollow-ring: 8
 transform/posed-cylinder: 3
+transform/rigid-motion-axis-norm-overflow: 6
 transform/scale-boolean-tool: 26
 transform/scale-cavity: 297
 transform/scale-cone-apex: 35

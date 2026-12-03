@@ -249,8 +249,7 @@ corpus_tests! {
     build_frame => run "build/frame";
     transform_posed_cylinder => run "transform/posed-cylinder";
     /// The unit-axis placement shared by the Python extreme-axis cases.
-    #[ignore = "reference for the Python rotation axis normalization regression"]
-    regression_rigid_motion_axis_norm_overflow => run "regression/rigid-motion-axis-norm-overflow";
+    transform_rigid_motion_axis_norm_overflow => run "transform/rigid-motion-axis-norm-overflow";
     transform_scale_boolean_tool => run "transform/scale-boolean-tool";
     transform_scale_cavity => run "transform/scale-cavity";
     transform_scale_cone_apex => run "transform/scale-cone-apex";

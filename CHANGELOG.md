@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Python's `Model.transform` and `Solid.moved` accept any finite, nonzero
+  rotation axis, including directions whose squared lengths overflow or
+  underflow.
 - `fuse` can add a cylindrical boss that touches the end of a bar and
   crosses its cap near a corner, including when the bar already has a
   fused boss and the new contact lies away from the cylinder's seam.

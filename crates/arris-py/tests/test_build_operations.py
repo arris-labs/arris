@@ -59,6 +59,20 @@ def test_moved_and_mirrored_place_the_solid():
     assert moved.last != block.last
 
 
+def test_moved_replays_the_extreme_axis_regression():
+    block = Solid.box((2, 3, 4), (4, 7, 10))
+    moved = block.moved(axis=(0, 0, 1e300), angle=math.pi / 2)
+    assert moved.last.modified_from(block.body) == [moved.body]
+    reloaded = arris.Model()
+    copy = reloaded.read_body(moved.model.write_body(moved.body, moved.last)).body
+    for model, body in ((moved.model, moved.body), (reloaded, copy)):
+        props = model.mass_properties(body)
+        assert props.volume == pytest.approx(48, rel=REL)
+        assert props.centroid == pytest.approx((-5, 3, 7), rel=0, abs=model.tolerance)
+        report = model.check(body, "full")
+        assert report.ok and not report.unchecked
+
+
 def test_a_refusal_reaches_the_caller_as_the_bindings_exception():
     block = box()
     with pytest.raises(arris.OpError):

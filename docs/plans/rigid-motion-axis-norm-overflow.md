@@ -61,7 +61,7 @@ careful, a geometric or numeric case to get right within a given design.
   and inspect the local dump. Commit the dump with step 2. Run the Python
   cases with `tools/py-test.sh tests/test_operations.py --runxfail -k
   transform_axis_magnitude` to prove the failures reach the public binding.
-- [ ] Step 2 **[2]** — Repair normalization in `Model.transform`, enable
+- [x] Step 2 **[2]** — Repair normalization in `Model.transform`, enable
   the Python cases and move the reference to `transform/` with its blessed
   dump. Add the signed oblique, representable-limit, input error and
   interruption controls below, plus a `Solid.moved` replay. Record the

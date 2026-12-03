@@ -73,6 +73,8 @@ impl Model {
 
     /// A copy of `body` turned by `angle` radians about the line through
     /// the origin along `axis`, then moved by `translation`.
+    /// The axis can be any finite, nonzero direction, including one whose
+    /// squared length overflows or underflows.
     ///
     /// Raises `OpDegenerateError` for a number that is not finite or an
     /// axis of zero length; `ForeignHandleError` for a body of another model.
@@ -99,10 +101,25 @@ impl Model {
     ) -> PyResult<Made> {
         let body = body.resolve(&self.shared)?;
         let motion = finite("translation", translation)
-            .and_then(|()| direction_of("rotation axis", axis))
-            .and_then(|a| {
+            .and_then(|()| finite("rotation axis", axis))
+            .and_then(|()| {
+                let direction = Vec3::from(axis);
+                let largest = direction.amax();
+                if largest == 0.0 {
+                    return Err(refused(Reason::Input(InputReason::NotPositive {
+                        what: "rotation axis",
+                        value: 0.0,
+                    })));
+                }
                 if angle.is_finite() {
-                    let turn = UnitQuaternion::from_axis_angle(&UnitVec3::new_normalize(a), angle);
+                    let direction = if direction.norm_squared().is_normal() {
+                        direction
+                    } else {
+                        // Divide directly even when the reciprocal would overflow.
+                        Vec3::from(axis.map(|component| component / largest))
+                    };
+                    let turn =
+                        UnitQuaternion::from_axis_angle(&UnitVec3::new_normalize(direction), angle);
                     Ok(Isometry::new(turn, Vec3::from(translation)))
                 } else {
                     Err(refused(Reason::Input(InputReason::NonFinite {

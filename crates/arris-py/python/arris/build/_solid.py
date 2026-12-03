@@ -315,6 +315,8 @@ class Solid:
     ) -> Solid:
         """The solid turned `angle` radians about `axis` through the origin,
         then moved by `translation` (`Model.transform`).
+        The axis can be any finite, nonzero direction, including one whose
+        squared length overflows or underflows.
 
         ```python
         from arris.build import Solid

@@ -1,6 +1,7 @@
 import math
 import os
 import signal
+import sys
 import threading
 import time
 
@@ -79,27 +80,11 @@ def test_transform_and_mirror_return_a_body_and_its_record():
     "magnitude",
     [
         pytest.param(1.0, id="unit"),
-        pytest.param(
-            1e300,
-            id="overflow",
-            marks=pytest.mark.xfail(
-                strict=True, raises=AssertionError, reason="overflow leaves the box unrotated"
-            ),
-        ),
-        pytest.param(
-            1e-160,
-            id="subnormal",
-            marks=pytest.mark.xfail(
-                strict=True, reason="subnormal norm distorts the box and fails the checker"
-            ),
-        ),
-        pytest.param(
-            1e-162,
-            id="underflow",
-            marks=pytest.mark.xfail(
-                strict=True, raises=arris.OpDegenerateError, reason="underflow rejects a nonzero axis"
-            ),
-        ),
+        pytest.param(1e300, id="overflow"),
+        pytest.param(1e-160, id="subnormal"),
+        pytest.param(1e-162, id="underflow"),
+        pytest.param(sys.float_info.max, id="largest-finite"),
+        pytest.param(math.ulp(0.0), id="smallest-subnormal"),
     ],
 )
 def test_transform_axis_magnitude(magnitude):
@@ -147,6 +132,72 @@ def test_transform_axis_magnitude(magnitude):
     for origin, [image] in modified:
         assert type(origin) is type(image)
     assert {image for _, [image] in modified} == images
+
+
+@pytest.mark.parametrize("scale", [1e300, 1e-160, 1e-162])
+def test_transform_preserves_a_signed_oblique_direction_when_rescaled(scale):
+    model = arris.Model()
+    source, _ = box(model, (2, 3, 4), (4, 7, 10))
+    axis = (-3, 2, -1)
+    translation = (11, -7, 2)
+    angle = math.pi / 3
+    reference, _ = model.transform(source, translation, axis=axis, angle=angle)
+    expected_points = [model.point(vertex) for vertex in model.vertices(reference)]
+    result, record = model.transform(
+        source, translation, axis=tuple(c * scale for c in axis), angle=angle
+    )
+    reloaded = arris.Model()
+    copy = reloaded.read_body(model.write_body(result, record)).body
+    for owner, body in ((model, result), (reloaded, copy)):
+        report = owner.check(body, "full")
+        assert report.ok and not report.unchecked
+        points = [owner.point(vertex) for vertex in owner.vertices(body)]
+        for actual, expected in zip(points, expected_points, strict=True):
+            assert actual == pytest.approx(expected, rel=0, abs=owner.tolerance)
+
+
+@pytest.mark.parametrize(
+    ("inputs", "reason"),
+    [
+        ({"axis": (-0.0, 0.0, -0.0)}, "rotation axis must be positive, not 0"),
+        ({"axis": (1.0, math.nan, 0.0)}, "rotation axis is not finite"),
+        ({"axis": (0.0, 1.0, -math.inf)}, "rotation axis is not finite"),
+        ({"angle": math.nan}, "angle is not finite"),
+        ({"angle": math.inf}, "angle is not finite"),
+        ({"translation": (math.nan, 0.0, 0.0)}, "translation is not finite"),
+        ({"translation": (0.0, math.inf, 0.0)}, "translation is not finite"),
+        (
+            {"translation": (math.inf, 0.0, 0.0), "axis": (0.0, 0.0, 0.0), "angle": math.nan},
+            "translation is not finite",
+        ),
+        ({"axis": (0.0, 0.0, 0.0), "angle": math.nan}, "rotation axis must be positive, not 0"),
+    ],
+)
+def test_transform_refuses_invalid_inputs_without_appending(inputs, reason):
+    model = arris.Model()
+    source, _ = box(model)
+    before = model.to_native()
+    with pytest.raises(arris.OpDegenerateError) as raised:
+        model.transform(source, **inputs)
+    assert raised.value.reason == reason
+    assert model.to_native() == before
+
+
+def test_transform_honours_cancel_and_zero_budget_with_an_extreme_axis():
+    model = arris.Model()
+    source, _ = box(model)
+    before = model.to_native()
+    axis = (0, 0, math.ulp(0.0))
+    token = arris.Cancel()
+    token.set()
+    with pytest.raises(arris.Interrupted) as raised:
+        model.transform(source, axis=axis, angle=math.pi / 2, cancel=token)
+    assert raised.value.by == "poll"
+    assert model.to_native() == before
+    with pytest.raises(arris.Interrupted) as raised:
+        model.transform(source, axis=axis, angle=math.pi / 2, budget=0)
+    assert (raised.value.by, raised.value.steps) == ("budget", 0)
+    assert model.to_native() == before
 
 
 def test_scale_body_copies_world_placement_and_preserves_the_source():

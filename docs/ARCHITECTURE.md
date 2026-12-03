@@ -234,6 +234,13 @@ the face's use and copying its stored loops backwards with each coedge use
 toggled where told to. Their defaults are the identity, which is all a
 rigid motion needs.
 
+`Model.transform` and `arris.build.Solid.moved` take any finite, nonzero
+axis direction for a rotation about the world origin, followed by the
+requested translation. A positive rescaling that preserves the axis
+direction gives the same placement within the model's linear tolerance.
+The binding normalises the axis before building the `Isometry`
+([ADR-0125](adr/0125-normalise-rigid-motion-axes-in-the-python-binding.md)).
+
 `ops::scale_body(m, body, factor: f64, control)` copies a solid about the
 world origin by a positive finite factor and returns
 `Result<(Body, Provenance), OpError>`. Factor one still copies the
