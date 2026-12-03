@@ -1,0 +1,37 @@
+{
+  "description": "A centred square column rotated just below a quarter turn encloses a circular through-bore. One tangent ruling is beside the bore seam.",
+  "params": {
+    "a": 1.0656854249492382,
+    "r": 0.4,
+    "turn": 89.99217972351344
+  },
+  "steps": [
+    {"name": "box", "op": "box", "min": ["-a", "-a", -1], "max": ["a", "a", 1]},
+    {"name": "bore", "op": "cylinder", "base": [0, 0, -2], "axis": [0, 0, 1], "radius": "r", "height": 4},
+    {"name": "blank", "op": "box", "min": ["-r", "-r", -1.5], "max": ["r", "r", 1.5]},
+    {"name": "column", "op": "transform", "of": "blank", "rotate": {"axis": [0, 0, 1], "origin": [0, 0, 0], "angle_deg": "turn"}},
+    {"name": "bored", "op": "cut", "target": "box", "tool": "bore"},
+    {"name": "result", "op": "cut", "target": "bored", "tool": "column"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "in the box beyond the hole", "point": [0.8, 0.8, 0], "expect": "in"},
+    {"label": "just outside the hole", "point": [0.41, 0, 0], "expect": "in"},
+    {"label": "in the through-hole", "point": [0, 0, 0], "expect": "out"},
+    {"label": "in the square corner beyond the old bore", "point": [0.39, 0.39, 0], "expect": "out"}
+  ],
+  "analytic": {
+    "volume": "8 * (a^2 - r^2)",
+    "area": "8 * (a^2 + 2 * a - r^2 + 2 * r)",
+    "centroid": [0, 0, 0],
+    "genus": 1,
+    "counts": {
+      "vertices": 24,
+      "edges": 32,
+      "faces": 10,
+      "loops": 12,
+      "shells": 1
+    },
+    "counts_differ": "Open CASCADE imprints four tangent rulings on the square walls. Each wall should remain whole, with each rim split at the four circle contacts and no extra incidence at the nearby bore seam."
+  }
+}

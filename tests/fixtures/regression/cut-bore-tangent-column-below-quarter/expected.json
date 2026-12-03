@@ -1,0 +1,89 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "8ab448af2d78912d8b57a5b92474f1b6dee260cce392ae166a2677602b1242b8",
+  "results": {
+    "default": {
+      "area": 31.256450198781724,
+      "centroid": [
+        1.3334652478285138e-17,
+        4.0003957434855416e-17,
+        -4.233638950593081e-19
+      ],
+      "counts": {
+        "edges": 36,
+        "faces": 14,
+        "loops": 16,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 24
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          5.972978158376988,
+          -3.2092384305570925e-17,
+          -1.7579602370733025e-17
+        ],
+        [
+          -3.2092384305570925e-17,
+          5.972978158376989,
+          1.1793435882849808e-17
+        ],
+        [
+          -1.7579602370733025e-17,
+          1.1793435882849808e-17,
+          6.742300717024707
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 36,
+        "faces": 14,
+        "loops": 16,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 24
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "in the box beyond the hole",
+          "point": [
+            0.8,
+            0.8,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "just outside the hole",
+          "point": [
+            0.41,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "in the through-hole",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "in the square corner beyond the old bore",
+          "point": [
+            0.39,
+            0.39,
+            0.0
+          ]
+        }
+      ],
+      "volume": 7.805483399593909
+    }
+  }
+}

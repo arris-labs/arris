@@ -68,7 +68,7 @@ design, **[3]** an unproven algorithm or bound. Grades select
 - [x] Step 1 **[1]** — Record the pilot ADR, open the roadmap section
   with the approved scope and this selection, and align the current
   process guidance. Hold the release and checkpoint scenarios below.
-- [ ] Step 2 **[2]** — Pin both failing turns as ignored corpus
+- [x] Step 2 **[2]** — Pin both failing turns as ignored corpus
   regressions with oracle values. Inspect Full on both operands and
   compare paves, boundary images and edge uses with the aligned control.
   Record the first lost incidence and whether the two turns share it.
@@ -125,7 +125,43 @@ design, **[3]** an unproven algorithm or bound. Grades select
 
 ## Open questions
 
-- ⚠ OPEN: Do the two offsets lose the same incidence and at which stage?
-  The implementing agent decides from the stage-level traces in step 2.
+- Settled in step 2. Both turns lose the same cap–column section
+  incidence. Removing the common half-turn pose preserves the faults,
+  now on column faces `f17` and `f19`. The bored box and column both
+  pass Full with zero unchecked rows. The bored box has one genus-one
+  shell (10 vertices, 15 edges and 7 faces).
+  - The surface pairs find the true tangent rulings. The first
+    divergence is in edge–face hits. The bore seam `e39` is strictly
+    inside the square, displaced from the wall by about `3.73e-9` and
+    `1.80e-8`, respectively. The line–plane tolerance accepts
+    coincidence and `coincident_ends` makes hits at the two seam
+    ends. The cap–wall sections now each have two distinct paves
+    near the true contact, the seam's projected endpoint and the
+    rim touch, separated along the wall by `5.46e-5` and `1.20e-4`.
+    The rim contacts remain on the bore chart at
+    `u = 2π - 0.00013648957` and `u = 0.00029999543`.
+  - On each planar cap the short block between those paves has
+    its midpoint in the rim's boundary band, and the rim claims
+    both ends. The column chart puts the midpoint inside.
+    `inside_block` drops the short block. The seam is imaged on the
+    column chart at `u = 0.400054595829` or `0.399880001831`, beside
+    the true touch at `u = 0.4`. Its chart use can join the cap
+    sections at the seam's projected endpoints only. Section 8
+    ends alone at the true touch on `f17` at `(0.4, 2.5)`, and
+    section 4 ends alone on `f19` at `(0.4, 0.5)`.
+  - The aligned control also records a coincident seam, but has one
+    shared pave per cap where the seam and touch agree. The two
+    section blocks meet at that pave, and the seam is a contact
+    with no wall image. An exact quarter turn at the recorded
+    dimensions passes as well. There is no duplicate section
+    use to reconcile under ADR-0118.
+  - Open CASCADE 8.0.1.0.0 gives both sequential cuts 24 vertices,
+    36 edges, 14 faces, 16 loops and one genus-one shell. The direct
+    square cut gives 16 vertices, 24 edges, 10 faces and 12 loops
+    on the same one-shell solid. Both constructions agree with the
+    closed form to roundoff and give the same four probe classes.
+    The fixtures record the sequential oracle and specify the
+    aligned control's topology convention, with whole walls and
+    their rim edges split at the four circle contacts.
 - The maintainer already approved the scope and pilot. The eligible
   batch's publication is the later maintainer decision.
