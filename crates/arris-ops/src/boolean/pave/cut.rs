@@ -4,10 +4,10 @@ use std::collections::BTreeSet;
 
 use arris_geom::region2::Side;
 use arris_geom::{Curve, MeetKind, Surface};
-use arris_math::{Point3, RELATIVE_ROUNDING, is_negligible};
+use arris_math::{Point3, is_negligible};
 use arris_topo::{EdgeId, FaceId};
 
-use super::{Along, Block, Build, CutContacts, projected_origin_rounding};
+use super::{Along, Block, Build, CutContacts, tangent_plane_distance};
 use crate::boolean::faces::FaceInfo;
 use crate::boolean::{Pave, SectionCurve};
 use crate::error::OpError;
@@ -27,19 +27,13 @@ impl Build<'_, '_> {
             else {
                 continue;
             };
-            let offset = c.origin() - p.origin();
-            let normal = p.z().into_inner();
-            let signed_distance = normal.dot(&offset);
-            let distance_scale = normal.abs().dot(&offset.abs()) + radius;
-            let distance_rounding = RELATIVE_ROUNDING * distance_scale
-                + projected_origin_rounding(normal, p.origin(), c.origin());
+            let Some(signed_distance) = tangent_plane_distance(p, c, *radius) else {
+                continue;
+            };
             // Both operand faces survive locally when the cylinder is the
             // tool's outer wall and its axis lies inside the target.
             if cylinder.orientation.is_reversed()
                 || signed_distance * plane.orientation.sign() >= 0.0
-                || !distance_rounding.is_finite()
-                || !is_negligible(p.z().dot(&c.z()), 1.0)
-                || (signed_distance.abs() - radius).abs() > distance_rounding
             {
                 continue;
             }

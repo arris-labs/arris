@@ -905,6 +905,14 @@ retained strip between the seam and an axial section must clear L4 in
 the stored loop order. A failure returns
 `Internal(Fault::Split(SplitFault::NoInterior))` with the operand
 cylinder face and rolls back the operation.
+An inward circular bore can be tangent to a plane at a ruling beside
+its written seam. When the cylinder axis is on the plane's material
+side and the ruling is tangent to rounding, both seam endpoints can
+certify that the straight seam is strictly inside the plane's material
+side. The hit pass then omits the tolerance-only seam coincidence with
+that plane. The cap–plane section has its pave at the rim touch and an
+exactly aligned seam retains its ordinary incidence
+([ADR-0122](adr/0122-keep-a-tangent-bore-seam-out-of-the-column-wall.md)).
 A fuse that would retain a narrow circular cap wedge can represent it
 with the adjoining straight end trim when the exact retreat bounds
 the wedge below L4. The end trim interpolates between the short

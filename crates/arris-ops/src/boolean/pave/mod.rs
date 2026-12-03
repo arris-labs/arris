@@ -16,7 +16,8 @@ use std::sync::{Mutex, PoisonError};
 use arris_geom::region2::Side;
 use arris_geom::{Curve, GeomError, Surface};
 use arris_math::{
-    Aabb, DisjointSets, Interval, Meter, Point2, Point3, Precision, Tolerance, Vec2, Vec3,
+    Aabb, DisjointSets, Frame, Interval, Meter, Point2, Point3, Precision, RELATIVE_ROUNDING,
+    Tolerance, Vec2, Vec3, is_negligible,
 };
 use arris_topo::{Body, EdgeId, FaceId, Model, Shape, VertexId};
 
@@ -50,6 +51,20 @@ pub(super) fn projected_origin_rounding(normal: Vec3, a: Point3, b: Point3) -> f
     normal
         .abs()
         .dot(&(a.coords.map(half_ulp) + b.coords.map(half_ulp)))
+}
+
+/// The axis's signed distance from a plane certified tangent to the cylinder.
+fn tangent_plane_distance(plane: &Frame, axis: &Frame, radius: f64) -> Option<f64> {
+    let offset = axis.origin() - plane.origin();
+    let normal = plane.z().into_inner();
+    let distance = normal.dot(&offset);
+    let scale = normal.abs().dot(&offset.abs()) + radius;
+    let rounding = RELATIVE_ROUNDING * scale
+        + projected_origin_rounding(normal, plane.origin(), axis.origin());
+    (rounding.is_finite()
+        && is_negligible(plane.z().dot(&axis.z()), 1.0)
+        && (distance.abs() - radius).abs() <= rounding)
+        .then_some(distance)
 }
 
 /// A section vertex while hits are still being merged into it.
@@ -229,6 +244,8 @@ struct Build<'m, 'c> {
     pair_faces: Vec<(usize, usize)>,
     /// Plane crossings separated from a nearby cylinder seam (ADR-0112).
     resolved_seams: Vec<seam::ResolvedSeam<'m>>,
+    /// Bore seams lying strictly inside a tangent plane (ADR-0122).
+    separated_bore_seams: BTreeSet<(EdgeId, FaceId)>,
     hits: Vec<EdgeFaceHit>,
     /// Per hit, the tolerance of the entities that made it.
     hit_tolerance: Vec<f64>,
@@ -341,6 +358,7 @@ fn decompose<'c>(
         pairs: Vec::new(),
         pair_faces: Vec::new(),
         resolved_seams: Vec::new(),
+        separated_bore_seams: BTreeSet::new(),
         hits: Vec::new(),
         hit_tolerance: Vec::new(),
         crossings: Vec::new(),

@@ -56,6 +56,12 @@ The Dec 3 extrema and CTC-02 findings remain inputs for the free plan slot.
   decision the evidence reaches. Keep the incidence tolerances and
   provenance rules in [Data model](../DATA-MODEL.md#tolerances), and the
   work-budget and rollback guarantees at public `cut`.
+- [ADR-0122](../adr/0122-keep-a-tangent-bore-seam-out-of-the-column-wall.md)
+  extends ADR-0112 at the hit stage. Certify the inward bore's tangent
+  plane to rounding and exclude a written seam strictly inside it at
+  both ends. The aligned seam keeps its shared incidence. The signed
+  fixtures and the aligned control audit those paves and compare the
+  public cut before and after native read-back, also in a rigid pose.
 - No planned public Rust or Python type or signature changes, crate
   boundary changes, or new glossary terms.
 
@@ -72,7 +78,7 @@ design, **[3]** an unproven algorithm or bound. Grades select
   regressions with oracle values. Inspect Full on both operands and
   compare paves, boundary images and edge uses with the aligned control.
   Record the first lost incidence and whether the two turns share it.
-- [ ] Step 3 **[3]** — Repair the demonstrated incidence in the boolean
+- [x] Step 3 **[3]** — Repair the demonstrated incidence in the boolean
   pipeline and record the rule in its ADR. Promote the passing fixtures.
   Cover the two signed offsets, exact alignment, an equivalent periodic
   chart or rigid pose as applicable, and interruption with rollback.

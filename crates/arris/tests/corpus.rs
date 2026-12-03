@@ -27,6 +27,8 @@ mod notched_arc;
 mod retainer_plate_arc_union;
 #[path = "corpus/sketch_left_edge_cut.rs"]
 mod sketch_left_edge_cut;
+#[path = "corpus/tangent_bore_column.rs"]
+mod tangent_bore_column;
 #[path = "corpus/tangent_boss_corner.rs"]
 mod tangent_boss_corner;
 #[path = "corpus/tangent_boss_end.rs"]
@@ -562,15 +564,14 @@ corpus_tests! {
     boolean_retainer_plate_arc_union_seam => run "boolean/retainer-plate-arc-union-seam";
     /// A bored box with a 1 x 1 column cut through the bore it is tangent
     /// to along four lines: V = 184, genus 1, each column wall whole.
-    boolean_cut_bore_tangent_column => run "boolean/cut-bore-tangent-column";
+    boolean_cut_bore_tangent_column => custom
+        "boolean/cut-bore-tangent-column", |name| tangent_bore_column::fixture(name, true);
     /// A column turned just below a quarter turn leaves a square through-hole.
-    #[ignore = "the cap section dangles beside the bore seam on f17"]
-    regression_cut_bore_tangent_column_below_quarter => run
-        "regression/cut-bore-tangent-column-below-quarter";
+    boolean_cut_bore_tangent_column_below_quarter => custom
+        "boolean/cut-bore-tangent-column-below-quarter", |name| tangent_bore_column::fixture(name, false);
     /// A column turned just above three quarters of a turn leaves the same square through-hole.
-    #[ignore = "the cap section dangles on the other side of the bore seam on f19"]
-    regression_cut_bore_tangent_column_above_three_quarters => run
-        "regression/cut-bore-tangent-column-above-three-quarters";
+    boolean_cut_bore_tangent_column_above_three_quarters => custom
+        "boolean/cut-bore-tangent-column-above-three-quarters", |name| tangent_bore_column::fixture(name, false);
     /// A horizontal cylinder whose end disc is tangent to a vertical
     /// cylinder's wall along a line: V = 15 pi - 8/3, the horizontal wall
     /// a crescent through the touch on its end rim, the end disc whole.

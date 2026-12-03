@@ -1,11 +1,13 @@
 //! Keep a resolved plane section and a nearby cylinder seam distinct.
 
+use std::collections::BTreeSet;
+
 use arris_geom::region2::Side;
 use arris_geom::{Curve, Curve2, MeetKind, Surface};
 use arris_math::{Frame, Interval, Point3, RELATIVE_ROUNDING, is_negligible};
 use arris_topo::{Edge, EdgeId, FaceId, Shape};
 
-use super::{Build, projected_origin_rounding};
+use super::{Build, projected_origin_rounding, tangent_plane_distance};
 use crate::boolean::faces::{EdgeInfo, FaceInfo};
 use crate::boolean::meet_curves;
 use crate::error::OpError;
@@ -24,26 +26,42 @@ pub(super) struct ResolvedSeam<'m> {
 
 impl<'m, 'c> Build<'m, 'c> {
     /// Find a straight, two-use cylinder seam whose written ruling is
-    /// separated from a plane that crosses the cylinder beside it.
+    /// separated from a plane that crosses the cylinder beside it or
+    /// lies tangent to the void.
     pub(super) fn find_resolved_seams(&mut self) -> Result<(), OpError> {
         let mut resolved = Vec::new();
+        let mut separated = BTreeSet::new();
         for (pi, pair) in self.pairs.iter().enumerate() {
             let (a, b) = self.pair_infos(pi);
-            let (plane, wall, plane_side, wall_side, frame, axis) = match (a.surface, b.surface) {
-                (Surface::Plane { frame }, Surface::Cylinder { frame: axis, .. }) => {
-                    (a, b, pair.operands[0], pair.operands[1], frame, axis)
-                }
-                (Surface::Cylinder { frame: axis, .. }, Surface::Plane { frame }) => {
-                    (b, a, pair.operands[1], pair.operands[0], frame, axis)
-                }
-                _ => continue,
+            let [a_side, b_side] = pair.operands;
+            let (plane, wall, plane_side, wall_side) = if matches!(a.surface, Surface::Plane { .. })
+            {
+                (a, b, a_side, b_side)
+            } else {
+                (b, a, b_side, a_side)
+            };
+            let (
+                Surface::Plane { frame },
+                Surface::Cylinder {
+                    frame: axis,
+                    radius,
+                },
+            ) = (plane.surface, wall.surface)
+            else {
+                continue;
             };
             let lines = || {
                 meet_curves(&pair.intersection, MeetKind::Crossing)
                     .map(|(_, c)| c)
                     .filter(|c| matches!(c, Curve::Line { .. }))
             };
-            if !is_negligible(frame.z().dot(&axis.z()), 1.0) || lines().next().is_none() {
+            let crossing = is_negligible(frame.z().dot(&axis.z()), 1.0) && lines().next().is_some();
+            let tangent_bore = wall.orientation.is_reversed()
+                && meet_curves(&pair.intersection, MeetKind::Touch)
+                    .any(|(_, curve)| matches!(curve, Curve::Line { .. }))
+                && tangent_plane_distance(frame, axis, *radius)
+                    .is_some_and(|distance| distance * plane.orientation.sign() < 0.0);
+            if !crossing && !tangent_bore {
                 continue;
             }
             for &id in wall.edges() {
@@ -65,6 +83,24 @@ impl<'m, 'c> Build<'m, 'c> {
                     continue;
                 }
                 self.tick()?;
+                let rounding = plane_rounding(frame, at);
+                if height.abs() <= rounding || !written_ruling(wall, edge, axis) {
+                    continue;
+                }
+                if tangent_bore {
+                    // A straight edge on the material side at both ends
+                    // misses the plane over its entire written range.
+                    if [edge.range.lo(), edge.range.hi()].into_iter().all(|t| {
+                        let point = edge.curve.point(t);
+                        let height = frame.z().dot(&(point - frame.origin()));
+                        // Line evaluation also rounds its parameter offset.
+                        let rounding = plane_rounding(frame, point) + RELATIVE_ROUNDING * t.abs();
+                        height * plane.orientation.sign() < -rounding
+                    }) {
+                        separated.insert((edge.id, plane.id));
+                    }
+                    continue;
+                }
                 let record = ResolvedSeam {
                     edge: edge.id,
                     seam: edge.curve,
@@ -76,10 +112,6 @@ impl<'m, 'c> Build<'m, 'c> {
                     height,
                     linear,
                 };
-                let rounding = record.rounding(at);
-                if height.abs() <= rounding || !written_ruling(wall, edge, axis) {
-                    continue;
-                }
                 if lines()
                     .filter(|curve| {
                         curve
@@ -103,6 +135,7 @@ impl<'m, 'c> Build<'m, 'c> {
             }
         }
         self.resolved_seams = resolved;
+        self.separated_bore_seams = separated;
         Ok(())
     }
 
@@ -127,6 +160,12 @@ impl<'m, 'c> Build<'m, 'c> {
                 }
             })
     }
+}
+
+fn plane_rounding(frame: &Frame, point: Point3) -> f64 {
+    let normal = frame.z().into_inner();
+    RELATIVE_ROUNDING * (point - frame.origin()).norm()
+        + projected_origin_rounding(normal, point, frame.origin())
 }
 
 /// Both written pcurves must carry the same spatial ruling.
@@ -155,19 +194,14 @@ impl ResolvedSeam<'_> {
         self.frame.z().dot(&(point - self.frame.origin()))
     }
 
-    fn rounding(&self, point: Point3) -> f64 {
-        let normal = self.frame.z().into_inner();
-        RELATIVE_ROUNDING * (point - self.frame.origin()).norm()
-            + projected_origin_rounding(normal, point, self.frame.origin())
-    }
-
     pub(super) fn on_plane(&self, point: Point3) -> bool {
-        self.height(point).abs() <= self.rounding(point)
+        self.height(point).abs() <= plane_rounding(self.frame, point)
     }
 
     pub(super) fn near(&self, point: Point3) -> bool {
         self.seam.project(point).is_ok_and(|on| {
-            on.distance <= self.linear + self.rounding(point) && self.range.contains(on.t)
+            on.distance <= self.linear + plane_rounding(self.frame, point)
+                && self.range.contains(on.t)
         })
     }
 
@@ -190,7 +224,7 @@ impl ResolvedSeam<'_> {
             return false;
         }
         if edge == self.edge {
-            (self.height(point) - self.height).abs() > self.rounding(point)
+            (self.height(point) - self.height).abs() > plane_rounding(self.frame, point)
         } else {
             !self.on_plane(point)
         }

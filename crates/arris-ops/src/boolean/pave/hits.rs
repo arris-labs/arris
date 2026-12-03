@@ -139,11 +139,10 @@ impl<'m, 'c> Build<'m, 'c> {
     /// `found` makes: each as a hit of its edge on that face, at the
     /// vertex. A vertex of one face of a crossing pair that lies on the
     /// other face is normally where an edge of the first crosses the
-    /// other, but where those edges only touch it — the rim of a cap a
-    /// wall inside touches a hair off the seam, whose seam lies along that
-    /// wall within the tolerance — none does, and the pair's section curve
-    /// through the vertex would end at a node the cap's loops lack. A
-    /// vertex already hit on the face, one no section curve runs through,
+    /// other. If a cap's rim only touches the face and an adjoining seam
+    /// lies in it, no transverse edge hit supplies the endpoint. The
+    /// section curve through the vertex would end at a node the cap's
+    /// loops lack. A vertex already hit on the face, one no section runs through,
     /// and one where an edge of the face runs along the curve (a boss's
     /// rim on a plate, its piece of the boundary) are left as they were,
     /// so the ids they keep do not change.
@@ -244,7 +243,9 @@ impl<'m, 'c> Build<'m, 'c> {
             .map_err(|err| geometry(err, e.shape(), f.shape()))?
         {
             CurveSurfaceIntersection::Coincident => {
-                if !self.resolved_seams.iter().any(|s| s.is_seam_plane(e, f)) {
+                if !self.separated_bore_seams.contains(&(e.id, f.id))
+                    && !self.resolved_seams.iter().any(|s| s.is_seam_plane(e, f))
+                {
                     coincident.push((e.id, f.id));
                 }
                 return Ok(());

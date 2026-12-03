@@ -132,3 +132,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0119](0119-uniform-body-scale.md) | Uniform body scale preserves supports and maps tolerances in world units | accepted |
 | [0120](0120-solve-straight-blend-contacts-with-their-common-normal.md) | Solve straight blend contacts with their common normal (extends ADR-0044) | accepted |
 | [0121](0121-prepare-the-first-pilot-release-at-retirement.md) | Prepare the first pilot release at retirement (extends ADR-0117) | accepted |
+| [0122](0122-keep-a-tangent-bore-seam-out-of-the-column-wall.md) | Keep a tangent bore seam out of the column wall (extends ADR-0112) | accepted |
