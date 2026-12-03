@@ -159,10 +159,13 @@ PYTHONPATH=tools .venv/bin/python -s "$fixture/analytic_handle.py" "$replay"
 The check compares all 176 source hashes across the locked corpus,
 pinned oracle, archive fidelity, candidate fidelity and fresh sandbox
 runs. It saves fresh bodies in `native/` and their Full reports,
-measures and hashes in `pull-handle-native.json`. The strict check
-writes the report and exits 1 on this candidate because 27 raw
-verdicts are `unclassified`. Run the following analytic command even
-when the strict check reports these misses.
+measures and hashes in `pull-handle-native.json`. It requires raw
+`ok / agree` and frozen oracle agreement for 149 rows, and raw
+`ok / unclassified` and source integral agreement for the 27
+[approved stems and source hashes](analytic-references.json). Both
+comparisons apply Gym's pinned limits. The replay retains the raw
+Gym rows and the archived oracle. The analytic command records the
+diagnostic comparison against the source integrals for all 176 rows.
 
 | Replay identity | SHA-256 |
 | --- | --- |
@@ -222,5 +225,4 @@ unclassified drilled-foot rows, live comparisons of their four earlier
 prefixes already miss at the three-cylinder union. At that prefix the
 oracle's relative volume deltas against the source integrals span
 `1.010e-9` to `1.881e-9`, and the area deltas span `1.059e-9` to
-`1.987e-9`. All later features build. The strict archived-verdict
-requirement remains open in the plan.
+`1.987e-9`. All later features build.

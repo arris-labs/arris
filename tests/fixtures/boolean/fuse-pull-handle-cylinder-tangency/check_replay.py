@@ -88,6 +88,7 @@ def check_native(root, programs):
 
 def check_replay(root):
     import arris
+    from analytic_handle import measure
     from arris_gym.fidelity._agreement import figures_agree, measure_deltas
     from arris_gym.fidelity._table import FidelityTable
     from cq_corpus import _read_replay, load
@@ -119,18 +120,36 @@ def check_replay(root):
     oracle = _read_replay(root / "oracle.jsonl.gz", programs, licence, revision)
     assert baseline.keys() == candidate.keys() == oracle.keys() == selected
 
-    native = check_native(root, programs)
-    failed = []
-    for name in sorted(selected):
-        row, rebuilt, pinned = candidate[name], native[name], oracle[name]
+    approved = json.loads(
+        Path(__file__).with_name("analytic-references.json").read_text()
+    )
+    assert len(approved) == 27 and approved.keys() <= selected
+    references = {}
+    for program in programs:
+        name = program.stem
+        row, pinned = candidate[name], oracle[name]
         assert (
             row["program_sha256"]
-            == rebuilt["program_sha256"]
             == baseline[name]["program_sha256"]
             == pinned.program_sha256
         ), name
         assert row["versions"]["arris"] == arris.__version__, name
         assert row["oracle_status"] == pinned.status.value == "ok", name
+        if name in approved:
+            assert approved[name] == pinned.program_sha256, name
+            assert row["outcome"] == "unclassified", (name, row["outcome"])
+            analytic = measure(program.text)
+            assert not figures_agree(pinned.measures, analytic), name
+            references[name] = analytic
+        else:
+            assert row["outcome"] == "agree", (name, row["outcome"])
+            references[name] = pinned.measures
+
+    native = check_native(root, programs)
+    failed = []
+    for name in sorted(selected):
+        row, rebuilt, pinned = candidate[name], native[name], oracle[name]
+        assert rebuilt["program_sha256"] == pinned.program_sha256, name
         assert row["status"] == rebuilt["status"], (name, row["status"], rebuilt)
         if rebuilt["status"] == "ok":
             worker = SimpleNamespace(**rebuilt["worker_measures"])
@@ -146,9 +165,8 @@ def check_replay(root):
             )
             if (
                 native_ok
-                and row["outcome"] == "agree"
                 and worker.solids == pinned.measures.solids
-                and figures_agree(measurement, pinned.measures)
+                and figures_agree(measurement, references[name])
             ):
                 continue
         failed.append(name)
@@ -173,6 +191,9 @@ def check_replay(root):
     if failed:
         print(f"{len(failed)} rows fall short of acceptance", file=sys.stderr)
         return 1
+    print(
+        f"{len(selected) - len(approved)} frozen and {len(approved)} analytic references pass"
+    )
     return 0
 
 

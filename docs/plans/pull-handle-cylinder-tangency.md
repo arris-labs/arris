@@ -10,7 +10,8 @@ The overlapping upright and crossbar build through public `fuse` at
 exact end-cap tangency. The reduced union passes Full after native
 read-back, agrees with its independent measures and audits provenance.
 All 176 pinned BenchCAD pull handles build within their worker deadline,
-pass Full after native read-back and agree with their pinned references.
+pass Full after native read-back and meet Gym's pinned comparison limits
+against their approved references.
 
 ## Non-goals
 
@@ -120,9 +121,13 @@ design, **[3]** unproven algorithm or bound. Grades select
   ```
 
   Require oracle digest `00b3eca7294255dcd29f4703b24b7a415d088abe94424c6d4efab3b559f62696`,
-  all 176 pinned program hashes, `ok / agree` at Gym's pinned comparison
-  limits and zero Full violations or unchecked rows on the retained
-  native bodies. C16 baseline fidelity digest is
+  all 176 pinned program hashes and zero Full violations or unchecked
+  rows on the retained native bodies. Require raw `ok / agree` and frozen
+  oracle agreement on 149 rows. For the other 27, preserve raw
+  `ok / unclassified` and require agreement with the approved source
+  integrals at the same limits. Match each approval by
+  [stem and source hash](../../tests/fixtures/boolean/fuse-pull-handle-cylinder-tangency/analytic-references.json).
+  C16 baseline fidelity digest is
   `ac03ac6f942a71c4060f96f0a496b1a65f82ee652ab6b7a6376b0b8fe4e7f86d`.
 - Replay the [42 BenchCAD rows](../../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay)
   with their existing verdicts and native Full checks. Run the
@@ -157,10 +162,7 @@ design, **[3]** unproven algorithm or bound. Grades select
   build. The measured differences already occur at the three-cylinder
   union in the 27 unclassified rows.
   [Replay evidence](../../tests/fixtures/boolean/fuse-pull-handle-cylinder-tangency/README.md#pinned-176-row-replay)
-- ⚠ OPEN: The raw pinned comparison gives 149 agreements and 27
-  unclassified rows. All 176 native results meet the pinned limits
-  against the source integrals, whereas the pinned oracle misses the
-  bounds on relative volume or area on those same 27. The maintainer
-  must decide whether to accept the source integrals for those rows or
-  require corrected, newly pinned oracle measurements. The original
-  acceptance remains in force.
+- Settled in Step 3. The maintainer approved the source integrals for
+  the 27 disputed rows by stem and source hash. The same Gym limits
+  apply and the other 149 rows require agreement with the frozen
+  oracle. All raw verdicts and the oracle archive are preserved.
