@@ -1348,8 +1348,8 @@ fuse failure with Full validation after native read-back and agreement
 with independent measures.*
 [Scope and pilot decision](adr/0121-prepare-the-first-pilot-release-at-retirement.md)
 
-**Status: open 2026-12-03.** Both tangent-bore cuts pass. The second
-tangent-boss fuse and the shared checkpoint remain.
+**Status: open 2026-12-03.** Both tangent-bore cuts and the second
+tangent-boss fuse pass. The shared checkpoint remains.
 
 **In:** Dec 1 bore chunk 300, Dec 3 bore chunk 444, Dec 3 boss chunk
 280 and their oracle-backed reductions.
@@ -1386,8 +1386,8 @@ classes confirmed by Open CASCADE. Arris leaves each inner wall whole,
 for 24 vertices, 32 edges, 10 faces and 12 loops in one genus-one shell.
 All 25 uncached corpus controls pass, including the earlier tangent
 bosses, I-beam seams, dovetail and sprocket. The counted cancellation
-control and full gate pass. Dec 3 boss chunk 280 still dangles on
-`f22` in the second fuse, so it remains in the checkpoint.
+control and full gate pass. On this bore candidate, Dec 3 boss
+chunk 280 still dangles on `f22` in the second fuse.
 [Bore oracle evidence](adr/0122-keep-a-tangent-bore-seam-out-of-the-column-wall.md#evidence) ·
 [Boss replay](BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
 
@@ -1403,6 +1403,17 @@ and Python passed 888 tests with two skips and a clean mypy check.
 Twine strict checks passed for the wheel and source distribution.
 The maintainer's publication decision is pending.
 [Main CI run](https://github.com/arris-labs/arris/actions/runs/46966042007)
+
+**Boss acceptance.** Both fuses build on the saved input and pass Full
+with zero unchecked rows after native read-back. The fixture audits
+provenance for both fuses and checks the accepted measures. The live
+and read-back second fuses write identical native bytes. Exhausting the
+work budget and interrupting through the caller poll both restore the
+input bytes. The eleven boss and two bore replays, 31 uncached oracle
+corpus tests, counted cancellation check, full gate and parallel
+`arris` suite pass on `724e56e8f138e3b7deaa45b6bc366ba184ed502e`.
+[Cap crossing decision and oracle evidence](adr/0123-preserve-a-cap-crossing-at-an-interior-tangency.md) ·
+[Fixture and replay evidence](../tests/fixtures/regression/tangent-boss-arrangements.md#c16-candidate-replay)
 
 **Accept:**
 
