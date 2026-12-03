@@ -1,8 +1,8 @@
 {
   "occt": "8.0.1.0.0",
-  "recipe_sha256": "a85aa101a46288ef4b2ab57d4a99c7296e1e8e7509e9afe4b85e68d40a7a1136",
+  "recipe_sha256": "72e74abf2b5a67f1d38c9749e14417d5b2a79c95fbca6a42feb1b98bfb34ce25",
   "results": {
-    "clearance": {
+    "default": {
       "area": 46.0353936487834,
       "centroid": [
         0.6230829962769081,
@@ -37,6 +37,14 @@
           28.731873636135273
         ]
       ],
+      "nurbs_counts": {
+        "edges": 8,
+        "faces": 5,
+        "loops": 6,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 6
+      },
       "probes": [
         {
           "class": "in",
@@ -104,108 +112,6 @@
       ],
       "volume": 19.638641175708003
     },
-    "default": {
-      "area": 45.40707512129766,
-      "centroid": [
-        0.6502824071524022,
-        -4.0839425788271925e-13,
-        -0.670603732431156
-      ],
-      "counts": {
-        "edges": 10,
-        "faces": 5,
-        "loops": 6,
-        "shells": 1,
-        "solids": 1,
-        "vertices": 7
-      },
-      "degenerate": false,
-      "euler_characteristic": 1,
-      "genus": null,
-      "inertia": [
-        [
-          26.97886872955287,
-          -1.6806854406028053e-12,
-          -8.42705503716747
-        ],
-        [
-          -1.6806854406028053e-12,
-          44.8093399992743,
-          4.4943156145162e-12
-        ],
-        [
-          -8.42705503716747,
-          4.4943156145162e-12,
-          27.759378892574958
-        ]
-      ],
-      "probes": [
-        {
-          "class": "in",
-          "label": "upright_interior",
-          "point": [
-            0.0,
-            0.0,
-            -2.0
-          ]
-        },
-        {
-          "class": "in",
-          "label": "overlap_interior",
-          "point": [
-            0.0,
-            0.0,
-            -0.5
-          ]
-        },
-        {
-          "class": "in",
-          "label": "crossbar_interior",
-          "point": [
-            2.0,
-            0.0,
-            0.0
-          ]
-        },
-        {
-          "class": "in",
-          "label": "former_upright_cap",
-          "point": [
-            0.0,
-            0.0,
-            0.0
-          ]
-        },
-        {
-          "class": "on",
-          "label": "far_cap",
-          "point": [
-            3.0,
-            0.0,
-            0.0
-          ]
-        },
-        {
-          "class": "out",
-          "label": "past_both",
-          "point": [
-            -1.25,
-            0.0,
-            0.0
-          ]
-        },
-        {
-          "class": "on",
-          "label": "near_cap_plane",
-          "point": [
-            -1.0,
-            0.5,
-            0.5
-          ]
-        }
-      ],
-      "volume": 19.32448191152968
-    },
     "penetration": {
       "area": 44.92586609194664,
       "centroid": [
@@ -241,6 +147,14 @@
           27.01505663680701
         ]
       ],
+      "nurbs_counts": {
+        "edges": 14,
+        "faces": 6,
+        "loops": 6,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
       "probes": [
         {
           "class": "in",

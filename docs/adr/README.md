@@ -134,3 +134,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0121](0121-prepare-the-first-pilot-release-at-retirement.md) | Prepare the first pilot release at retirement (extends ADR-0117) | accepted |
 | [0122](0122-keep-a-tangent-bore-seam-out-of-the-column-wall.md) | Keep a tangent bore seam out of the column wall (extends ADR-0112) | accepted |
 | [0123](0123-preserve-a-cap-crossing-at-an-interior-tangency.md) | Preserve a cap crossing at an interior tangency (extends ADR-0116) | accepted |
+| [0124](0124-a-tangent-ruling-can-end-on-an-ordinary-rim.md) | A bounded tangent ruling can certify a whole circular cap at an ordinary rim (extends ADR-0004 and ADR-0101) | accepted |

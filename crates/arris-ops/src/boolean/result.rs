@@ -28,9 +28,12 @@ use arris_topo::{
     Provenance, Shape, ShellId, VertexId,
 };
 
-use super::pave::{CutContacts, narrow_tangent_cap, projected_origin_rounding};
+use super::pave::{
+    CutContacts, narrow_tangent_cap, projected_origin_rounding, same_contact_point,
+    tangent_plane_distance,
+};
 use super::pieces::{Alias, EdgeOnFace, FacePiece, SplitFace, split_face};
-use super::{EdgeImage, Interferences, VertexSource, meet_curves, pairs_reusing_section};
+use super::{EdgeImage, Interferences, Landing, VertexSource, meet_curves, pairs_reusing_section};
 use crate::error::{BooleanReason, Fault, InputReason, OpError, Reason, SplitFault};
 use crate::pass::pass;
 use crate::rebuild::{
@@ -851,6 +854,186 @@ impl<'m> Build<'m> {
             .find(|h| through(h.id) && bounds(h.id))
     }
 
+    /// An unsplit circular cap can sample the end of a tangent ruling on
+    /// a cylinder's ordinary rim (ADR-0124). The tangent plane lies
+    /// outside the outward cylinder, so keep the cap in a binary fuse.
+    fn exterior_at_tangent_rim(
+        &self,
+        cap: FaceHandle,
+        piece: &FacePiece,
+        other: usize,
+        on: Shape,
+        meter: &mut Meter<'_>,
+    ) -> Result<bool, OpError> {
+        let EntityId::Edge(rim) = on.id else {
+            return Ok(false);
+        };
+        if self.op != Op::Fuse || self.bodies.len() != 2 {
+            return Ok(false);
+        }
+        let (Surface::Plane { frame: plane }, [ring]) =
+            (self.surface_of(cap)?, self.m.face(cap.id)?.loops())
+        else {
+            return Ok(false);
+        };
+        let [coedge] = ring.coedges() else {
+            return Ok(false);
+        };
+        let cap_rim = coedge.edge();
+        let [piece_ring] = piece.loops.as_slice() else {
+            return Ok(false);
+        };
+        if !piece_ring
+            .iter()
+            .all(|u| matches!(u.edge, ERef::Sub { edge, .. } if edge == cap_rim))
+        {
+            return Ok(false);
+        }
+        let Some((cap_curve, _)) = self.m.edge(cap_rim)?.curve() else {
+            return Ok(false);
+        };
+        let Some((rim_curve, _)) = self.m.edge(rim)?.curve() else {
+            return Ok(false);
+        };
+        let (
+            Curve::Circle { .. },
+            Curve::Circle {
+                frame: rim_frame,
+                radius: rim_radius,
+            },
+        ) = (self.m.curve(cap_curve)?, self.m.curve(rim_curve)?)
+        else {
+            return Ok(false);
+        };
+
+        let rim_uses = self.m.edge_uses(rim)?;
+        for contact in &self.i.contacts {
+            meter.tick()?;
+            let Some(pair) = self.i.pairs.get(contact.pair) else {
+                continue;
+            };
+            let wall = if pair.a == cap.id && pair.operands[1] == other {
+                pair.b
+            } else if pair.b == cap.id && pair.operands[0] == other {
+                pair.a
+            } else {
+                continue;
+            };
+            let Some(wall) = self.faces[other].iter().copied().find(|f| f.id == wall) else {
+                continue;
+            };
+            let Surface::Cylinder {
+                frame: axis,
+                radius,
+            } = self.surface_of(wall)?
+            else {
+                continue;
+            };
+            let rim_offset = rim_frame.origin() - axis.origin();
+            let on_axis = axis.origin() + axis.z().into_inner() * axis.z().dot(&rim_offset);
+            if wall.orientation.is_reversed()
+                || !tangent_plane_distance(plane, axis, *radius)
+                    .is_some_and(|distance| distance * cap.orientation.sign() < 0.0)
+                || !is_negligible(rim_frame.z().cross(&axis.z()).norm(), 1.0)
+                || !is_negligible(rim_radius - radius, rim_radius.max(*radius))
+                || !same_contact_point(rim_frame.origin(), on_axis, rim_offset.norm() + radius)
+                || rim_uses.iter().filter(|u| u.face == wall.id).count() != 1
+            {
+                continue;
+            }
+            let Some(touch) = pair.intersection.curves().get(contact.curve) else {
+                continue;
+            };
+            let Curve::Line { origin, .. } = &touch.curve else {
+                continue;
+            };
+            let [lo, hi] = [contact.range.lo(), contact.range.hi()];
+            let ends = [lo, hi].map(|t| touch.curve.point(t));
+            let scale = origin.coords.norm() + lo.abs().max(hi.abs()) + radius;
+            // The cap plane has just one tangent point on this circular
+            // rim. Its tolerance band can reach much further along the
+            // plane than the stored linear rim tolerance.
+            for hit in &self.i.hits {
+                meter.tick()?;
+                if hit.face != cap.id
+                    || hit.edge != rim
+                    || !hit.tangent
+                    || hit.landing != Landing::Interior
+                {
+                    continue;
+                }
+                for (end, far) in [(ends[0], ends[1]), (ends[1], ends[0])] {
+                    if same_contact_point(hit.point, end, scale)
+                        && self.tangent_cap_crossing(cap_rim, wall.id, far, scale, meter)?
+                    {
+                        return Ok(true);
+                    }
+                }
+            }
+        }
+        Ok(false)
+    }
+
+    /// The other end of the ruling reaches a crossing of the two walls
+    /// through a section vertex on the cap's rim.
+    fn tangent_cap_crossing(
+        &self,
+        rim: EdgeId,
+        wall: FaceId,
+        end: Point3,
+        scale: f64,
+        meter: &mut Meter<'_>,
+    ) -> Result<bool, OpError> {
+        let rim_uses = self.m.edge_uses(rim)?;
+        for hit in &self.i.hits {
+            meter.tick()?;
+            let Some(vertex) = hit.vertex else {
+                continue;
+            };
+            if hit.edge != rim || hit.face != wall || !same_contact_point(hit.point, end, scale) {
+                continue;
+            }
+            if !self
+                .i
+                .vertices
+                .get(vertex)
+                .is_some_and(|v| same_contact_point(v.point, end, scale))
+            {
+                continue;
+            }
+            for section in &self.i.sections {
+                meter.tick()?;
+                if section.start != vertex && section.end != vertex {
+                    continue;
+                }
+                let Some(pair) = self
+                    .i
+                    .curves
+                    .get(section.curve)
+                    .and_then(|c| self.i.pairs.get(c.pair))
+                else {
+                    continue;
+                };
+                let crossing_wall = if pair.a == wall {
+                    pair.b
+                } else if pair.b == wall {
+                    pair.a
+                } else {
+                    continue;
+                };
+                if rim_uses.iter().any(|u| u.face == crossing_wall)
+                    && matches!(
+                        self.m.surface(self.m.face(crossing_wall)?.surface())?,
+                        Surface::Cylinder { .. }
+                    )
+                {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    }
+
     fn surface_of(&self, h: FaceHandle) -> Result<&'m Surface, OpError> {
         let face = self.m.face(h.id)?;
         Ok(self.m.surface(face.surface())?)
@@ -1313,13 +1496,19 @@ impl<'m> Build<'m> {
                             // Within the tolerance of a face its own is
                             // transversal to, or of an edge or a vertex:
                             // read at a section edge the piece has instead.
-                            let Some(transversal) =
-                                self.transversal_side(side, other, f, &piece.loops)?
-                            else {
-                                return Err(unsupported(self.m, f.id, shape));
-                            };
-                            inside[other] = transversal;
-                            if !transversal {
+                            let within =
+                                match self.transversal_side(side, other, f, &piece.loops)? {
+                                    Some(inside) => inside,
+                                    None if self.exterior_at_tangent_rim(
+                                        f, &piece, other, shape, meter,
+                                    )? =>
+                                    {
+                                        false
+                                    }
+                                    None => return Err(unsupported(self.m, f.id, shape)),
+                                };
+                            inside[other] = within;
+                            if !within {
                                 self.outside[side] = true;
                             }
                             let Some(flip) = self.op.select(side, &inside).flip() else {

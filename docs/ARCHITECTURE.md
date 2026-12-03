@@ -990,6 +990,18 @@ are `−1/R₁` against `+1/R₂` outside and two distinct radii inside, never
 equal, since equal radii touching inside share their axis and are
 `Coincident`. Equal curvatures, compared exactly, are a touch of higher
 order the rule cannot decide, `OpError::Unsupported` naming the pair.
+
+A binary fuse can also decide an unsplit circular cap whose interior
+sample is `On` an ordinary rim of the other cylinder. The plane must
+be tangent to the outward wall to coordinate rounding, with the
+cylinder axis on the cap's material side. One end of the bounded
+ruling must match the rim's tangent hit inside the cap. The other
+must meet a crossing section of the two walls at a section vertex on
+the cap's own rim. The cap lies outside the cylinder and survives whole.
+The wall next to the ruling lies inside the cap's solid, and the
+crossing sections keep their existing incidences
+([ADR-0124](adr/0124-a-tangent-ruling-can-end-on-an-ordinary-rim.md)).
+
 Before any face is split, the same rule and the table decide each contact
 between operands at the midpoint of each span. Intersections with a third
 operand's faces subdivide the contact before this test. Except where the

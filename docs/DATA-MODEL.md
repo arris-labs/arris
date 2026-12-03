@@ -2141,6 +2141,17 @@ may carry different tolerances.
   sections meet at the rim touches.
   A seam lying in the plane to coordinate rounding follows the ordinary
   hit rules (ADR-0122).
+- **A circular rim at the end of a tangent ruling.** In a binary fuse,
+  an unsplit circular cap can classify on the other cylinder's rim.
+  The outward cylinder's axis must be parallel to the cap plane at
+  the radius to coordinate rounding. The rim must be concentric
+  with that cylinder. To rounding, the tangent hit inside the cap
+  must be one end of the bounded ruling, and the other end must have
+  an existing crossing section vertex on the cap's rim. The trim
+  band can give the same rim verdict even when the sample is offset
+  from the tangent hit along the cap plane. It supplies the witness
+  edge, while the geometric certificate supplies the exterior
+  verdict (ADR-0124).
 - **No literals.** A tolerance in an algorithm is the entity's, or a field
   of `Precision`, or a named constant in `arris-math` with a comment. `1e-6`
   in an algorithm is a bug (`.agents/rules/kernel.md`).
@@ -2392,6 +2403,12 @@ copies of a new ruling are `Generated` from both faces. When the ruling
 reuses a tool seam, the two edge copies are `Generated` from the tool
 seam. The endpoint origins follow the ordinary section pave rules
 (ADR-0101).
+When an ordinary rim ends a tangent ruling and certifies a whole cap
+in a fuse, the ruling supplies no output topology. The crossing
+section edges are generated from their two cylinder walls, and
+the surviving pieces of the cap's rim are modified from its operand
+edge. The lower contact vertex has the origins of the crossing pave
+(ADR-0124).
 The tool of a `cut` keeps nothing: every entity of it
 is `Deleted`, and a piece of it that survives — the hole's wall from the
 tool's wall, the floor of a blind hole from the tool's cap, whole or not

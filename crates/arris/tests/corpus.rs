@@ -23,6 +23,8 @@ mod cad_recode_dangling_section_union;
 mod cad_recode_edge_vertex_contact;
 #[path = "corpus/notched_arc.rs"]
 mod notched_arc;
+#[path = "corpus/pull_handle_cylinder.rs"]
+mod pull_handle_cylinder;
 #[path = "corpus/retainer_plate_arc_union.rs"]
 mod retainer_plate_arc_union;
 #[path = "corpus/sketch_left_edge_cut.rs"]
@@ -428,6 +430,12 @@ corpus_tests! {
     /// An earlier boss leaves a circular trim clear of the second boss's corner.
     boolean_fuse_tangent_boss_second_union_imprinted => run
         "boolean/fuse-tangent-boss-second-union-imprinted";
+    /// The near cap ends its bounded tangent ruling on the upright's rim.
+    boolean_fuse_pull_handle_cylinder_tangency => custom
+        "boolean/fuse-pull-handle-cylinder-tangency", pull_handle_cylinder::fixture;
+    /// The same near cap clears or crosses the upright wall, past its tolerance band.
+    boolean_fuse_pull_handle_cylinder_tangency_offsets => custom
+        "boolean/fuse-pull-handle-cylinder-tangency-offsets", pull_handle_cylinder::offsets;
     /// Overlap with the second box joins it to the frustum.
     boolean_benchcad_bucket_overlap => custom "boolean/benchcad-bucket-overlap",
         benchcad_bucket::frustum;
@@ -2438,10 +2446,14 @@ corpus_tests! {
     /// read as a part: two `VERTEX_POINT`s at the touch on the end rim.
     #[ignore = "reader: #15: loop 0 of f0 is open at junction 2, the file's two VERTEX_POINTs at one point, (6, 0, 2), where the loop arrives at one and leaves at the other (docs/BACKLOG.md, the reader's coincident VERTEX_POINTs)"]
     regression_fuse_end_disc_tangent_to_wall_occt_step => run "regression/fuse-end-disc-tangent-to-wall-occt-step";
-    /// The near cap touches the upright along a ruling while the cylinder interiors overlap.
-    #[ignore = "the fuse cannot resolve the crossbar cap's piece at the upright rim"]
-    regression_fuse_pull_handle_cylinder_tangency => variant
-        "regression/fuse-pull-handle-cylinder-tangency", "default";
+    /// A shared turn leaves dangling sections on the crossbar wall.
+    #[ignore = "the lower rim touch does not pave the cylinder crossing after the common turn"]
+    regression_fuse_pull_handle_cylinder_tangency_turned => run
+        "regression/fuse-pull-handle-cylinder-tangency-turned";
+    /// A shallow penetration leaves a top-cap segment below its chart clearance.
+    #[ignore = "the upright cap segment has no interior point at its chart clearance"]
+    regression_fuse_pull_handle_cylinder_tangency_narrow => run
+        "regression/fuse-pull-handle-cylinder-tangency-narrow";
     /// A narrow cap piece at a distinct rim crossing must be classified against the boss.
     #[ignore = "the interior sample is in the rim's band and piece selection cannot decide its side"]
     regression_fuse_tangent_boss_coplanar_cap_corner_narrow => run

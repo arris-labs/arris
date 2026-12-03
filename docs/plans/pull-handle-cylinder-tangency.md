@@ -66,7 +66,7 @@ design, **[3]** unproven algorithm or bound. Grades select
   Run the ignored case explicitly and verify the expected refusal. Trace
   the first divergent incidence in the reduction and pinned program prefix
   with Full-clean inputs, then record it in the fixture notes.
-- [ ] Step 2 **[3]** — Repair the demonstrated incidence and add an ADR if
+- [x] Step 2 **[3]** — Repair the demonstrated incidence and add an ADR if
   the admissible tangent cases change. Promote the passing reduction and
   controls to `boolean/` with blessed dumps. Test the tolerance boundary,
   equivalent cylinder charts and stop behavior through public `fuse` in
@@ -147,6 +147,10 @@ design, **[3]** unproven algorithm or bound. Grades select
   Piece selection recognizes an axial seam edge and a contact-end
   vertex, but has no rule for this ordinary rim edge. Both traces
   retain the expected section blocks at the other end of the ruling.
-  [Fixture evidence](../../tests/fixtures/regression/fuse-pull-handle-cylinder-tangency/README.md)
+  [Fixture evidence](../../tests/fixtures/boolean/fuse-pull-handle-cylinder-tangency/README.md)
+- Settled in Step 2. [ADR-0124](../adr/0124-a-tangent-ruling-can-end-on-an-ordinary-rim.md)
+  supplies the ordinary rim certificate. The recorded turn that loses
+  the lower crossing pave and the shallow overlap that leaves a cap
+  segment below chart clearance have separate regression fixtures.
 - ⚠ OPEN: Does the full family expose another failing feature after the
   shared refusal clears? Step 3 classifies and sizes any additional case.

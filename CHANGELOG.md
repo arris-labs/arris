@@ -13,6 +13,8 @@ into its version (ADR-0027).
   fused boss and the new contact lies away from the cylinder's seam.
 - `cut` can replace a circular through-bore with a square through-hole
   when the square walls touch the bore and its seam lies near a contact.
+- `fuse` can join overlapping cylinders when one cylinder's end cap is
+  tangent to the other's wall and the contact ends on its circular rim.
 
 ## 0.13.0 — 2026-12-02
 

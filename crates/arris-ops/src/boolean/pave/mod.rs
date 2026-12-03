@@ -54,7 +54,7 @@ pub(super) fn projected_origin_rounding(normal: Vec3, a: Point3, b: Point3) -> f
 }
 
 /// The axis's signed distance from a plane certified tangent to the cylinder.
-fn tangent_plane_distance(plane: &Frame, axis: &Frame, radius: f64) -> Option<f64> {
+pub(super) fn tangent_plane_distance(plane: &Frame, axis: &Frame, radius: f64) -> Option<f64> {
     let offset = axis.origin() - plane.origin();
     let normal = plane.z().into_inner();
     let distance = normal.dot(&offset);
@@ -65,6 +65,12 @@ fn tangent_plane_distance(plane: &Frame, axis: &Frame, radius: f64) -> Option<f6
         && is_negligible(plane.z().dot(&axis.z()), 1.0)
         && (distance.abs() - radius).abs() <= rounding)
         .then_some(distance)
+}
+
+/// Match a point to the end of a contact ruling to coordinate rounding.
+pub(super) fn same_contact_point(a: Point3, b: Point3, scale: f64) -> bool {
+    let scale = scale + a.coords.norm() + b.coords.norm();
+    scale.is_finite() && is_negligible((a - b).norm(), scale)
 }
 
 /// A section vertex while hits are still being merged into it.

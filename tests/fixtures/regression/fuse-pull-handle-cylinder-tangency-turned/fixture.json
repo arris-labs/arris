@@ -1,0 +1,26 @@
+{
+  "description": "A common 15-degree turn about y changes the crossing incidence at the lower end of the tangent ruling.",
+  "params": {"near": -1, "turn": 15},
+  "steps": [
+    {"name": "upright", "op": "cylinder", "base": [0, 0, -3], "axis": [0, 0, 1], "radius": 1, "height": 3},
+    {"name": "crossbar", "op": "cylinder", "base": ["near", 0, 0], "axis": [1, 0, 0], "radius": 1, "height": "3 - near"},
+    {"name": "turned_upright", "op": "transform", "of": "upright", "rotate": {"axis": [0, 1, 0], "angle_deg": "turn"}},
+    {"name": "turned_crossbar", "op": "transform", "of": "crossbar", "rotate": {"axis": [0, 1, 0], "angle_deg": "turn"}},
+    {"name": "result", "op": "fuse", "a": "turned_upright", "b": "turned_crossbar"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "upright_interior", "point": ["(0) * cos(radians(turn)) + (-2) * sin(radians(turn))", 0, "(-2) * cos(radians(turn)) - (0) * sin(radians(turn))"], "expect": "in"},
+    {"label": "overlap_interior", "point": ["(0) * cos(radians(turn)) + (-0.5) * sin(radians(turn))", 0, "(-0.5) * cos(radians(turn)) - (0) * sin(radians(turn))"], "expect": "in"},
+    {"label": "crossbar_interior", "point": ["(2) * cos(radians(turn)) + (0) * sin(radians(turn))", 0, "(0) * cos(radians(turn)) - (2) * sin(radians(turn))"], "expect": "in"},
+    {"label": "former_upright_cap", "point": ["(0) * cos(radians(turn)) + (0) * sin(radians(turn))", 0, "(0) * cos(radians(turn)) - (0) * sin(radians(turn))"], "expect": "in"},
+    {"label": "far_cap", "point": ["(3) * cos(radians(turn)) + (0) * sin(radians(turn))", 0, "(0) * cos(radians(turn)) - (3) * sin(radians(turn))"], "expect": "on"},
+    {"label": "past_both", "point": ["(-1.25) * cos(radians(turn)) + (0) * sin(radians(turn))", 0, "(0) * cos(radians(turn)) - (-1.25) * sin(radians(turn))"], "expect": "out"},
+    {"label": "near_cap_plane", "point": ["(-1) * cos(radians(turn)) + (0.5) * sin(radians(turn))", 0.5, "(0.5) * cos(radians(turn)) - (-1) * sin(radians(turn))"]}
+  ],
+  "analytic": {
+    "genus": 0,
+    "occt_odd_euler": "Open CASCADE keeps two wires that meet at the touch vertex on the crossbar wall."
+  },
+  "tolerances": {"volume_rel": 1e-09, "area_rel": 1e-09, "centroid_abs": 1e-09, "probe": 1e-07}
+}

@@ -890,6 +890,21 @@ existing centroid disagreement recorded below.
   -E 'test(=regression_tangent_through_bore_far_pose)'`.
 - State: fixture `regression/tangent-through-bore-far-pose`.
 
+### pull-handle-cylinder-section-incidences
+
+- A common 15° turn about `y` leaves a dangling section on the crossbar
+  wall. Its lower rim touch stays unpaved and both section blocks at
+  that end are dropped before cap selection. The
+  [turned reduction](../tests/fixtures/regression/fuse-pull-handle-cylinder-tangency-turned/fixture.json)
+  records the same Open CASCADE solid and measures as the unturned fuse.
+- A penetration of two entity tolerances leaves a piece of the upright
+  top cap with no interior point at its chart clearance. The
+  [shallow-overlap reduction](../tests/fixtures/regression/fuse-pull-handle-cylinder-tangency-narrow/fixture.json)
+  records the Open CASCADE result, including touching wires on the
+  crossbar wall. Four tolerances clear the arrangement band.
+- Reproduce with `cargo nextest run -p arris --test corpus --run-ignored only
+  -E 'test(/regression_fuse_pull_handle_cylinder_tangency_(turned|narrow)/)'`.
+
 ### cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit
 
 - Seen: the [C13 bottom-edge slice](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#bottom-edge-cut-replay). The

@@ -4,10 +4,10 @@ use std::collections::BTreeSet;
 
 use arris_geom::region2::Side;
 use arris_geom::{Curve, MeetKind, Surface};
-use arris_math::{Point3, is_negligible};
+use arris_math::Point3;
 use arris_topo::{EdgeId, FaceId};
 
-use super::{Along, Block, Build, CutContacts, tangent_plane_distance};
+use super::{Along, Block, Build, CutContacts, same_contact_point, tangent_plane_distance};
 use crate::boolean::faces::FaceInfo;
 use crate::boolean::{Pave, SectionCurve};
 use crate::error::OpError;
@@ -124,7 +124,7 @@ impl Build<'_, '_> {
             for v in [section.start, section.end] {
                 let point = self.vertices[v].point(self.m);
                 for (k, &end) in ends.iter().enumerate() {
-                    if same_point(end, point, roundoff) {
+                    if same_contact_point(end, point, roundoff) {
                         if vertices[k].is_some_and(|old| v != old) {
                             return Ok(None);
                         }
@@ -179,8 +179,8 @@ impl Build<'_, '_> {
                     continue;
                 };
                 let [lo, hi] = [block.range.lo(), block.range.hi()];
-                if same_point(info.curve.point(lo), expected[0], roundoff)
-                    && same_point(info.curve.point(hi), expected[1], roundoff)
+                if same_contact_point(info.curve.point(lo), expected[0], roundoff)
+                    && same_contact_point(info.curve.point(hi), expected[1], roundoff)
                 {
                     return Ok(Some((edge, block)));
                 }
@@ -188,9 +188,4 @@ impl Build<'_, '_> {
         }
         Ok(None)
     }
-}
-
-fn same_point(a: Point3, b: Point3, scale: f64) -> bool {
-    let scale = scale + a.coords.norm() + b.coords.norm();
-    scale.is_finite() && is_negligible((a - b).norm(), scale)
 }

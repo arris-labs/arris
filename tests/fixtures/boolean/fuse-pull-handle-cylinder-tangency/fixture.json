@@ -1,10 +1,6 @@
 {
-  "description": "A radius-one crossbar fuses to an upright of the same radius. The crossbar's near cap touches the upright along a ruling while the interiors overlap. The offset controls move only the near cap.",
+  "description": "A radius-one crossbar fuses to an upright of the same radius. The crossbar's near cap touches the upright along a ruling while the interiors overlap.",
   "params": {"near": -1},
-  "variants": {
-    "clearance": {"near": -1.1},
-    "penetration": {"near": -0.9}
-  },
   "steps": [
     {"name": "upright", "op": "cylinder", "base": [0, 0, -3], "axis": [0, 0, 1], "radius": 1, "height": 3},
     {"name": "crossbar", "op": "cylinder", "base": ["near", 0, 0], "axis": [1, 0, 0], "radius": 1, "height": "3 - near"},
@@ -22,7 +18,10 @@
   ],
   "analytic": {
     "genus": 0,
-    "occt_odd_euler": "Open CASCADE keeps two wires that meet at the touch vertex on the crossbar wall."
+    "counts": {"vertices": 7, "edges": 10, "faces": 5, "loops": 5, "shells": 1, "solids": 1},
+    "counts_differ": "The crossbar wall walks one loop through the lower contact vertex twice. Open CASCADE keeps two wires that meet there.",
+    "occt_odd_euler": "Open CASCADE keeps two wires that meet at the touch vertex on the crossbar wall.",
+    "occt_step_counts_differ": "Open CASCADE writes two vertices at the lower contact (-1, 0, -1), giving eight in STEP and seven in memory."
   },
   "tolerances": {"volume_rel": 1e-9, "area_rel": 1e-9, "centroid_abs": 1e-9, "probe": 1e-7}
 }

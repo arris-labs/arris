@@ -125,6 +125,8 @@ boolean/fuse-end-disc-tangent-to-wall: 3514
 boolean/fuse-frustum-box-rim-point: 189
 boolean/fuse-frustum-box-rim-point-far-side: 187
 boolean/fuse-many-coaxial-cylinders-and-box: 131
+boolean/fuse-pull-handle-cylinder-tangency: 3243
+boolean/fuse-pull-handle-cylinder-tangency-offsets: 3506
 boolean/fuse-tangent-boss-coplanar-cap-corner: 69
 boolean/fuse-tangent-boss-coplanar-cap-corner-boundary: 69
 boolean/fuse-tangent-boss-coplanar-cap-corner-separate: 68

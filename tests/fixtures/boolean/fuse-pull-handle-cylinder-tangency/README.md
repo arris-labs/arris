@@ -36,9 +36,11 @@ sample and lies inside the crossbar.
 | `x = -1` | The bounded contact ends on the upright rim; the ellipse has a crossing pave at its lower end. The whole cap's center lies on the upper rim and selection refuses. |
 | `x = -0.9` | Two crossing rulings at `y = ±0.4358898943540673` meet the cap's crossing chord on the upright top. Their section blocks split the disk and the middle piece classifies inside. |
 
-Both offset fuses audit provenance, survive native read-back with zero
-Full violations and zero unchecked rows, and match the Open CASCADE
-counts and volume, area and centroid within the recipe's limits.
+The [offset fixture](../fuse-pull-handle-cylinder-tangency-offsets/fixture.json)
+keeps both controls and their individual oracle rows. The offsets audit
+provenance, survive native read-back with zero Full violations and zero
+unchecked rows, and match the Open CASCADE counts and measures within
+the recipe's limits.
 
 ## First failing BenchCAD prefix
 
@@ -70,14 +72,18 @@ incidence from the left-hand failure.
 
 ## Oracle
 
-[Raw rows](expected.json) come from `tools/oracle/expected.py` with
+[Exact row](expected.json) and
+[offset rows](../fuse-pull-handle-cylinder-tangency-offsets/expected.json)
+come from `tools/oracle/expected.py` with
 Open CASCADE 8.0.1. All three are valid solids by `BRepCheck_Analyzer`.
 In the exact case the crossbar wall's outer wire and hole meet at the
 lower touch. Counting those wires separately gives characteristic one.
 Open CASCADE also leaves the contact ruling as an internal wire on the
 near cap, which is outside the oracle's boundary counts. The fixture's
 `occt_odd_euler` field retains the raw count and allows the exact row
-to be recorded.
+to be recorded. Its STEP uses two vertices at `(-1, 0, -1)` and
+reads with eight vertices where the oracle shape in memory has seven.
+The corpus checks the import at Full and compares its measures.
 
 At exact contact the overlap integrates to `8/3`. The union volume is
 `V = 7π − 8/3`, area `17π − 8`, centroid
@@ -87,3 +93,32 @@ volume, `2.26e-10` relative area and `1.12e-10` absolute centroid.
 The control rows keep the far cap fixed, and the probe in the exact
 near-cap plane gives `in`, `on` and `out` in the clearance, exact
 and penetration recipes, respectively.
+
+## Result incidence
+
+[ADR-0124](../../../../docs/adr/0124-a-tangent-ruling-can-end-on-an-ordinary-rim.md)
+lets the whole near cap's ordinary rim witness select the exterior
+side. The result has seven vertices, ten edges, five faces and five
+loops in one shell, with Euler residual zero. The crossbar wall's loop
+visits the lower contact vertex twice. Its two cap-rim coedges and two
+elliptic section coedges are the four incidences at that vertex. There
+is no ruling edge. The cap rim pieces inherit the source rim and the
+ellipses inherit the two crossing walls. The upright top cap leaves the
+result. The public test audits provenance and checks the closed forms,
+exact bounds and probe classes after native read-back. Late budget and
+caller-poll stops leave the input bytes intact. The retry gives the same
+ids, provenance and bytes as an uninterrupted fuse.
+
+The chart tests put the upright's seam on and away from the contact
+and apply a common rotation and translation, with both operand orders.
+Changing the cap by either sign of half the entity tolerance leaves a
+bounded touch report but fails the exact support certificate. The fuse
+returns the plane–circle refusal and leaves the input model intact.
+Offsets of four entity tolerances produce the correct gap and overlap
+unions, with the overlap leaving a straight crossing chord on the cap.
+
+Two earlier arrangement failures remain pinned independently of this
+selection rule. A [15° turn about y](../../regression/fuse-pull-handle-cylinder-tangency-turned/fixture.json)
+loses the lower contact's crossing pave with the primitive charts.
+A [penetration of two entity tolerances](../../regression/fuse-pull-handle-cylinder-tangency-narrow/fixture.json)
+leaves the upright top cap with a piece below its chart clearance.
