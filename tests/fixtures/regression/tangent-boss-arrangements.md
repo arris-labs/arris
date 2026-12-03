@@ -113,6 +113,48 @@ trim over 20 units from the suspect corner. The remote-circle
 clearance test brackets the edge tolerance. The volume added by
 the first boss is `π (1.6331551012949455 - c)`.
 
+## C16 candidate replay
+
+Candidate `73b53a94603adf89b30ce2b1085306949dc48339` passes the
+exact `tangency_prop` property for each selected chunk with its original
+Nightly seed and `ARRIS_PROPTEST_CASES=5000`.
+
+| Property | Nightly chunks |
+| --- | --- |
+| `a_bar_with_bosses_tangent_to_its_ends_matches_its_closed_forms` | 280 (Dec 3), 311, 421, 123, 223, 107, 592, 233, 359, 617, 277 (Nov 30) |
+| `a_column_tangent_to_a_bore_matches_its_closed_forms` | 300 (Dec 1), 444 (Dec 3) |
+
+The Nightly dates, seeds and replay commands are in
+[Findings](../../../docs/BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties).
+
+All 31 focused corpus tests pass with `ARRIS_ORACLE_CACHE=off`,
+covering the tangent-boss and tangent-bore fixtures, the BenchCAD
+I-beam fillet seam, dovetail and sprocket. The chained test requires
+both fuses to build in the saved pose. After native read-back, each
+result passes Full with zero unchecked rows and has one genus-zero
+shell with Euler residual zero. Each fuse passes its provenance
+audit and the applicable oracle and closed-form comparisons. The
+second fuse on the live model writes the same native bytes as the
+fuse on the read-back first union. Interrupting the second fuse by
+budget or caller poll at the last tick restores the input bytes.
+
+```sh
+ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
+  -E 'test(fuse_tangent_boss) | test(cut_bore_tangent_column)
+  | test(benchcad_i_beam_fillet_seam)
+  | test(=boolean_benchcad_dovetail_duplicate_curve)
+  | test(=blend_benchcad_sprocket_point_contact)'
+```
+
+The operation-wide cancellation check passes with the committed
+step counts. The saved chain, imprinted cap and bare-bar reduction
+use 96, 100 and 66 steps, respectively.
+
+```sh
+cargo nextest run -p arris-ops --test cancel \
+  -E 'test(a_budget_stops_every_operation)'
+```
+
 ## Kernel corpus
 
 The three ignored reductions reproduced their arrangement faults on

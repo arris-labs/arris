@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `fuse` can add a cylindrical boss that touches the end of a bar and
+  crosses its cap near a corner, including when the bar already has a
+  fused boss and the new contact lies away from the cylinder's seam.
 - `cut` can replace a circular through-bore with a square through-hole
   when the square walls touch the bore and its seam lies near a contact.
 

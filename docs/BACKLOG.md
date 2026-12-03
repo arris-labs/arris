@@ -720,9 +720,27 @@ still reproduce their recorded failures.
   `1.262198656166e-4` inboard of the bar's side. The same seed, chunk
   and 5000-case count pass the focused `tangency_prop` replay on
   `6bd8932d` and `263156f1`.
+- [ADR-0123](adr/0123-preserve-a-cap-crossing-at-an-interior-tangency.md)
+  restores the cap crossing when the tangent pave lies inside the
+  cylinder's written chart. The saved posed chain builds both fuses
+  through native read-back. Both results pass Full with zero unchecked
+  rows, agree with their reference measures and pass the provenance
+  audit. The bare-bar reduction shows the same incidence. The imprinted
+  cap control exercises the repair with a circular trim left by the
+  first boss.
+- On the C16 candidate `73b53a94603adf89b30ce2b1085306949dc48339`,
+  boss chunks 280, 311, 421, 123, 223, 107, 592, 233, 359, 617 and 277
+  and bore chunks 300 and 444 pass with their original Nightly seeds
+  and `ARRIS_PROPTEST_CASES=5000`. The focused corpus passes with the
+  oracle cache disabled. The live and read-back second fuse write
+  identical native bytes. Budget and caller-poll interruption each
+  restore the input bytes. The operation-wide cancellation check
+  passes with the recorded step counts.
+  [Fixture and replay evidence](../tests/fixtures/regression/tangent-boss-arrangements.md#c16-candidate-replay)
 - State: measured for the split, section and multi-tool reports, which
-  still need independent reductions. The three tangent-boss fixtures
-  moved to `boolean/` and all ten chunk replays pass.
+  still need independent reductions. The saved tangent-boss and
+  tangent-bore arrangement faults are repaired and their passing
+  fixtures are in `boolean/`.
 
 ### a-narrow-unmerged-cap-piece-has-no-selection-verdict
 

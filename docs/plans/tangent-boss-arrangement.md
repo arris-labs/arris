@@ -79,7 +79,7 @@ design, **[3]** an unproven algorithm or bound. Grades select
   both sides and an equivalent periodic chart when applicable.
   Audit both fuses and exercise late budget and caller-poll rollback
   on the second fuse using the chained corpus checks.
-- [ ] Step 3 **[2]** — Replay the saved draws and focused corpus on a
+- [x] Step 3 **[2]** — Replay the saved draws and focused corpus on a
   pinned candidate, record the acceptance evidence in Findings and the
   fixture notes, and add the consumer changelog bullet for retirement.
 
