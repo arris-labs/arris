@@ -1,0 +1,107 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "93cf2ddbb5835d1af251b6336fa790cff0effdbe5103c74569dd5922a3e88230",
+  "results": {
+    "default": {
+      "area": 50.56217085964503,
+      "centroid": [
+        -0.22746325249147956,
+        -0.2594930372983117,
+        0.2654188624207261
+      ],
+      "counts": {
+        "edges": 20,
+        "faces": 9,
+        "loops": 9,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 13
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          22.88143481365664,
+          -4.151888578909145,
+          4.2467017931065065
+        ],
+        [
+          -4.151888578909145,
+          37.878193587978096,
+          4.400116418708473
+        ],
+        [
+          4.2467017931065065,
+          4.400116418708473,
+          37.30399304612869
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 20,
+        "faces": 9,
+        "loops": 9,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 13
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "bar_interior",
+          "point": [
+            0.5,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside_both",
+          "point": [
+            0.5,
+            0.0,
+            3.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "bar_side",
+          "point": [
+            0.5,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "boss_extension",
+          "point": [
+            -1.0,
+            -1.0,
+            1.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "boss_side_extension",
+          "point": [
+            -1.0,
+            -1.5,
+            0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "boss_side_clearance",
+          "point": [
+            -1.0,
+            -2.1,
+            0.5
+          ]
+        }
+      ],
+      "volume": 20.710988931593363
+    }
+  }
+}

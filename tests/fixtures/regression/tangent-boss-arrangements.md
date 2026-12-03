@@ -1,4 +1,105 @@
-# C14 tangent-boss acceptance
+# Tangent-boss arrangement evidence
+
+## C16 second boss baseline
+
+On `b0c220f85e81cdae228f74e6e724bcde1ccd449d`, the 5000-case
+[chunk 280 replay](../../../docs/BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
+shrinks to the [saved posed chain](fuse-tangent-boss-second-union/fixture.json).
+The property and all three explicitly run ignored tests fail at the
+second boss's fuse with a dangling section on its cylinder wall. The
+recipe encodes the pose as axis and angle. The
+[chained test](../../../crates/arris/tests/corpus/tangent_boss_corner.rs)
+uses the saved quaternion and runs the second fuse after native read-back.
+
+The posed and identity-pose inputs pass Full with zero unchecked rows.
+The first union audits and passes Full after native read-back, retains
+the bar's faces, loops, edge ranges and pcurves, and has Euler residual
+zero. The model appends a body and shell for that union. The first
+boss lies inside the bar and touches its far end. Removing that fuse
+and using the bare bar preserves the second fuse's failure in both
+poses. The [unposed reduction](fuse-tangent-boss-second-union-reduced/fixture.json)
+uses a `4 × 2 × 2` bar and a radius-one cylinder of height two at
+`(-1, -0.9993, 0)`. The neighboring control changes only the across
+coordinate to `-0.999`. That fuse passes Full with zero unchecked rows,
+audits and agrees with the closed-form volume.
+
+### First lost incidence
+
+In the saved draw, the cap `f7` and wall `f22` meet in a circle
+with four paves. In unposed coordinates, the cap chart uses
+`u = x + a, v = y + b`. The top of the near side ruling is
+`v1` on cap side trim `e20` at `(2.47908803e-7, 0)` in
+that chart. The end tangency is `v5` on cap end trim `e23`
+at `(0, 0.0007041431278553834)`. On the cylinder, the same paves
+are at `(3.142296796775836, c)` and `(π, c)`, with
+`c = 1.0295344025214965` and the seam at `u = 0/2π`.
+The end trim has a resolved touch hit at `v5` and the side
+trim has a crossing hit at `v1`. No images, common blocks or
+shared straight sections participate.
+
+The cap's midpoint for the short block from `v5` to `v1`
+lies about `6.20e-8` inside the end trim, within the `1e-7`
+band. The cylinder chart classifies it inside. Both cap endpoints
+are claimed by their respective trims, so `inside_block` drops
+the block. The ordinary long cap block ends at `v5`. The other
+short cap block reaches the actual cylinder seam and survives.
+The near side ruling starts at `v2` on the lower cylinder rim
+where the rim split and the side–boss-bottom section meet. It ends
+at `v1` where the cap's trim has a pave and the cylinder has no
+continuation. The wall's face walk finds only the incoming ruling's
+twin at that node. The same missing block disconnects the long
+cap arc at the wall's `v5` node.
+
+[ADR-0116](../../../docs/adr/0116-preserve-the-cap-crossing-beside-a-tangent-end.md)
+addresses the loss of a short cap arc at a tangent end. Its recovery
+expects three circle paves and a tangent end on a written cylinder
+seam. This draw has four paves and the tangent end is an interior
+point of the periodic chart. The crossing and tangency are distinct
+paves. The planar side and end supports enter through different
+pairs. [ADR-0114](../../../docs/adr/0114-order-a-circular-image-at-a-merged-planar-corner.md)
+and [ADR-0115](../../../docs/adr/0115-a-tangent-rim-meets-a-planar-section-at-one-point.md)
+address merged incidences and circular edge images. The wider-clearance
+control's short block midpoint is about `1.25e-7` from the cap's end
+trim and the ordinary inside test keeps it.
+
+### Open CASCADE baseline
+
+Open CASCADE 8.0.1 builds both sequential unions. The first union
+records volume `162.74582496406728`, area `265.0926391071527`,
+centroid `(-50.25362945269696, 39.638615415392934, 43.775111627874736)`,
+and `8/12/6/6/1` vertices, edges, faces, loops and shells. The
+posed native-read Arris first union agrees through STEP on all those
+fields, inertia, and the six probes in the saved recipe with both
+extension probes outside. Open CASCADE retains an internal ruling
+on the far end from the contained boss. It does not bound a face
+or count toward the oracle's STEP topology.
+
+The [saved second union](fuse-tangent-boss-second-union/expected.json)
+records volume `173.23614549106782`, area `287.15443775320097`
+and centroid `(-50.80550942861848, 39.60517911611424, 44.10291723093533)`.
+The two extension probes are inside. The other four classes stay
+the same. Removing the pose gives the same counts and probe classes.
+The [reduction](fuse-tangent-boss-second-union-reduced/expected.json)
+records volume `20.710988931593363` and area `50.56217085964503`.
+Both second fuses record `13/20/9/9/1` and genus zero. Open
+CASCADE extends the long cap circle to the near crossing and
+uses the bar's side–end edge as the near ruling, at `3.48e-7`
+edge tolerance for the saved geometry. The true near side section
+lies about `2.48e-7` away from that edge. The far crossing has a
+separate ruling and short arc to the actual cylinder seam.
+
+The saved closed-form volume is `173.23614558185784`. For the
+round reduction, write `d = 0.0007` for the disk center's inward
+offset from the lower side. The overlap disk segment area is
+`A = π - acos(d) + d sqrt(1 - d²)`. Its overlap height is one,
+so volume is `16 + 2π - A = 20.710988980499025`. The union area
+is the box area less the side chord and twice the overlap disk
+segment, plus the exposed cylinder wall and two full disks. It is
+`50.56217110447357`. The reduction's Open CASCADE volume and
+area are below these expressions by about `4.89e-8` and
+`2.45e-7`, respectively. These exceed the default relative
+comparison for this smaller body. The repair step uses the trace
+and the closed forms to settle the fixture comparisons.
 
 ## Kernel corpus
 

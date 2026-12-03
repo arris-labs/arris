@@ -184,6 +184,36 @@ fn boolean_fuse_tangent_boss_coplanar_cap_corner_historical() {
     });
 }
 
+/// Nightly chunk 280, using the property draw's quaternion directly.
+#[test]
+#[ignore = "the boss wall has a dangling section after the first union is read back"]
+fn regression_fuse_tangent_boss_second_union_chained() {
+    assert_chained_fuse(BarBosses {
+        half_length: 11.234332850380092,
+        half_width: 1.758861808003254,
+        half_thickness: 1.0295344025214965,
+        first: Boss {
+            radius: 1.0,
+            across: 0.0,
+            z: (0.0, 0.5),
+        },
+        second: Some(Boss {
+            radius: 1.0,
+            across: -1.7581576648753987,
+            z: (0.0, 3.8544014739698933),
+        }),
+        pose: Isometry::new(
+            UnitQuaternion::new_unchecked(Quaternion::new(
+                -0.8218162348425629,
+                -0.47730138725510307,
+                -0.19742681608445706,
+                0.24046645122407753,
+            )),
+            Vec3::new(-50.25362945269697, 39.63861541539294, 43.77511162787474),
+        ),
+    });
+}
+
 fn assert_chained_fuse(case: BarBosses) {
     let mut model = Model::default();
     let (bar, bosses) = case.build(&mut model).unwrap();

@@ -2438,6 +2438,14 @@ corpus_tests! {
     #[ignore = "piece selection cannot resolve the cap sliver within the rim's band"]
     regression_fuse_tangent_boss_coplanar_cap_corner_short_seam => run
         "regression/fuse-tangent-boss-coplanar-cap-corner-short-seam";
+    /// The two fuses of Nightly chunk 280 in the recorded pose.
+    #[ignore = "the second fuse drops the cap block from the end tangency to the side crossing, leaving the boss wall's section dangling"]
+    regression_fuse_tangent_boss_second_union => run
+        "regression/fuse-tangent-boss-second-union";
+    /// A bare bar and one boss retain the missing cap block of chunk 280.
+    #[ignore = "the cap band claims the short interior block opposite the cylinder seam, leaving the boss wall's section dangling"]
+    regression_fuse_tangent_boss_second_union_reduced => run
+        "regression/fuse-tangent-boss-second-union-reduced";
     /// An off-centre section fit moves the resolved rim pave past the ruling's face tolerances.
     #[ignore = "the resolved rim pave is beyond either face tolerance of the ruling; SplitFault::Turn"]
     regression_fuse_cylinder_rim_pave_off_ruling => run "regression/fuse-cylinder-rim-pave-off-ruling";
