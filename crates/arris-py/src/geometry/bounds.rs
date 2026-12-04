@@ -2,7 +2,7 @@
 
 use arris::check::domain::FaceDomain;
 use arris::geom::{Curve, Curve2, NurbsSurface, Surface};
-use arris::math::{Aabb, Control, Interval, Meter};
+use arris::math::{Aabb, Control, Meter};
 use arris::ops::{OpError, query::tight_bounds};
 use arris::topo::{self, EntityId, FaceId, NotFound};
 
@@ -129,22 +129,42 @@ impl Bounds<'_> {
     }
 
     fn refines_face(&self, face: &topo::entity::Face, surface: &Surface) -> Result<bool, NotFound> {
-        let Surface::Nurbs(nurbs) = surface else {
-            return Ok(false);
-        };
-        let [u, v] = nurbs.domain();
-        let eps = self.model.precision().default_tolerance;
-        if face.loops().is_empty() || !has_ruled_direction(nurbs, eps) {
+        if face.loops().is_empty() {
             return Ok(false);
         }
+        let eps = self.model.precision().default_tolerance;
+        let (eligible_trim, knot_domain): (fn(&Curve2) -> bool, _) = match surface {
+            Surface::Plane { .. } => (
+                |curve| {
+                    matches!(
+                        curve,
+                        Curve2::Line { .. } | Curve2::Circle { .. } | Curve2::Ellipse { .. }
+                    )
+                },
+                None,
+            ),
+            Surface::Cone { .. } => (is_isoline, None),
+            Surface::Nurbs(nurbs) if has_ruled_direction(nurbs, eps) => {
+                (is_isoline, Some(nurbs.domain()))
+            }
+            Surface::Nurbs(_)
+            | Surface::Cylinder { .. }
+            | Surface::EllipticCylinder { .. }
+            | Surface::Sphere { .. }
+            | Surface::Torus { .. } => return Ok(false),
+        };
         for trim in face.loops() {
             let pieces = self.model.loop_pieces(trim)?;
             if pieces.is_empty()
                 || !pieces.iter().all(|p| {
-                    is_isoline(p.curve, p.range)
-                        && [p.first(), p.last()]
-                            .iter()
-                            .all(|p| u.contains(p.x) && v.contains(p.y))
+                    p.range.is_bounded()
+                        && p.range.lo() < p.range.hi()
+                        && eligible_trim(p.curve)
+                        && knot_domain.is_none_or(|[u, v]| {
+                            [p.first(), p.last()]
+                                .iter()
+                                .all(|p| u.contains(p.x) && v.contains(p.y))
+                        })
                 })
             {
                 return Ok(false);
@@ -158,10 +178,8 @@ fn include(acc: &mut Option<Aabb>, b: Aabb) {
     *acc = Some(acc.map_or(b, |a| a.union(b)));
 }
 
-fn is_isoline(curve: &Curve2, range: Interval) -> bool {
-    range.is_bounded()
-        && range.lo() < range.hi()
-        && matches!(curve, Curve2::Line { direction, .. } if direction.x == 0.0 || direction.y == 0.0)
+fn is_isoline(curve: &Curve2) -> bool {
+    matches!(curve, Curve2::Line { direction, .. } if direction.x == 0.0 || direction.y == 0.0)
 }
 
 fn has_ruled_direction(surface: &NurbsSurface, eps: f64) -> bool {
@@ -210,11 +228,14 @@ fn near_elevated_linear_span(surface: &NurbsSurface, axis: usize, eps: f64) -> b
 }
 
 #[cfg(test)]
+mod face_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use arris::check::{Level, check};
     use arris::geom::NurbsCurve;
-    use arris::math::Point3;
+    use arris::math::{Interval, Point3};
     use arris::topo::entity::{Body, BodyKind, Edge, EdgeGeometry, Vertex};
 
     #[test]

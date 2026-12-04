@@ -219,6 +219,80 @@ def test_an_analytic_box_is_tight():
     assert close(lo, (-1, 2, 0), tol) and close(hi, (3, 5, 7), tol)
 
 
+def regular_polygon(sides, radius, rotation=0):
+    angles = (rotation + i * TAU / sides for i in range(sides))
+    return arris.Loop.polygon(
+        [(radius * math.cos(angle), radius * math.sin(angle)) for angle in angles]
+    )
+
+
+def tilted_circle(radius, height):
+    tilt = math.radians(1)
+    normal = (0, -math.sin(tilt), math.cos(tilt))
+    return arris.Profile(
+        arris.Loop.circle((0, 0), radius),
+        origin=tuple(height * axis for axis in normal),
+        normal=normal,
+        x_axis=(1, 0, 0),
+    )
+
+
+@pytest.mark.parametrize(
+    "sections, exact",
+    [
+        (
+            [
+                arris.Profile(regular_polygon(3, 2)),
+                arris.Profile(regular_polygon(3, 1), origin=(0, 0, 3)),
+            ],
+            ((-1, -1.7320508075688772, 0), (2, 1.7320508075688772, 3)),
+        ),
+        (
+            [tilted_circle(1, 0), tilted_circle(2, 1)],
+            (
+                (-2, -2.017147796750066, -0.01745240643728351),
+                (2, 1.9822429838754991, 1.0347525080309583),
+            ),
+        ),
+        (
+            [
+                arris.Profile(regular_polygon(9, 10)),
+                arris.Profile(regular_polygon(9, 8, math.radians(19)), origin=(0, 0, 8)),
+            ],
+            ((-9.396926207859085, -9.848077530122081, 0), (10, 9.84807753012208, 8)),
+        ),
+    ],
+    ids=["triangle", "tilted-cone", "twisted-polygon"],
+)
+def test_padded_loft_boxes_match_the_gym_reductions(sections, exact):
+    # Closed-form bounds from the cq-loft-*-bounds records in Gym ba2c8496.
+    model = arris.Model()
+    body, record = model.loft(sections, kind="smooth")
+    fresh = arris.Model()
+    imported = fresh.read_body(model.write_body(body, record)).body
+    for model, body in ((model, body), (fresh, imported)):
+        report = model.check(body, "full")
+        assert report.ok and not report.violations and not report.unchecked
+        lo, hi = model.bounds(body)
+        exact_lo, exact_hi = exact
+        assert all(0 < want - got <= 1e-6 for got, want in zip(lo, exact_lo, strict=True))
+        assert all(0 < got - want <= 1e-6 for got, want in zip(hi, exact_hi, strict=True))
+        whole = (lo, hi)
+        (shell,) = model.shells(body)
+        assert model.bounds(shell) == whole
+        for face in model.faces(body):
+            face_box = model.bounds(face)
+            assert inside(whole, face_box)
+            assert inside(face_box, positions(model.tessellate_faces(body, [face], 0.01)))
+        for edge in model.edges(body):
+            curve = model.curve(edge)
+            assert inside(model.bounds(edge), (curve.start, curve.end))
+        for vertex in model.vertices(body):
+            point = model.point(vertex)
+            lo, hi = model.bounds(vertex)
+            assert all(a < p < b for a, p, b in zip(lo, point, hi, strict=True))
+
+
 def test_bounds_of_the_three_section_benchcad_helical_gear():
     fixture = CORPUS / "loft" / "benchcad-helical-gear-004294"
     namespace = {}

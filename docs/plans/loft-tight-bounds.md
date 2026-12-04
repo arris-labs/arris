@@ -65,7 +65,7 @@ execution tiers ([tiers](../../.agents/tiers.md)).
   first tests. Its X maximum is 25/8 at `t = 5/8`.
   Compare work and results against the current conservative path and
   record the ADR's eligibility, padding and stopping rules.
-- [ ] Step 2 **[2]** — Bound the planar caps, tilted cone and bilinear
+- [x] Step 2 **[2]** — Bound the planar caps, tilted cone and bilinear
   sides through the same query. Add the three pinned Gym reductions to
   the binding regression tests. Exercise the certificate controls below
   using Rust binding tests for constructed topology and forced fallback.

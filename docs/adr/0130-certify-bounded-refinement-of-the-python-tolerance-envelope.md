@@ -58,3 +58,13 @@ compared with 2.48 ms and 2.54 ms in the saved `b86b69ba` wheel.
 The clipped quadratic rail with X(t) = 10t − 8t² reaches X = 25/8 at
 t = 5/8. Its test checks that the refined box encloses the exact curve
 with the edge padding and both unequal vertex paddings.
+
+## Planar and conical faces
+
+The same bounded face refinement applies when a planar face has bounded
+line, circular or elliptic trims, or when a conical face has bounded
+isoparametric line trims. Each world coordinate on a plane is affine, so
+its extrema occur on the lifted boundary. A conical ruling is a line
+segment between its lifted trim endpoints. The tight query includes the
+trims and their tolerated joins, with period shifts in the cone chart.
+Padding and fallback follow the rules above.

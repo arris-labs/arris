@@ -1330,12 +1330,13 @@ linear tolerance of a point the entity reaches, to rounding. The query
 returns `None` for an empty or unbounded entity and refuses a finite face
 or edge it cannot certify as `QueryReason::BoundsUncertified`.
 
-Python's `Model.bounds` uses that query to refine eligible NURBS side
-faces and the curve query to refine single-span quadratic edges
-(ADR-0130). It pads vertex points by vertex tolerance and curve boxes by
-edge tolerance, then pads the union of the lifted face and its boundary
-boxes by face tolerance. The conservative envelope supplies a box when
-refinement is inapplicable or reaches its work or precision limit.
+Python's `Model.bounds` uses that query to refine bounded planar faces
+with line or conic trims and eligible conical and ruled NURBS faces with
+isoparametric trims. It uses the curve query to refine single-span
+quadratic edges (ADR-0130). It pads vertex points by vertex tolerance and
+curve boxes by edge tolerance, then pads the union of the lifted face and
+its boundary boxes by face tolerance. The conservative envelope supplies a
+box when refinement is inapplicable or reaches its work or precision limit.
 
 `Curve2::translated(by)` (and `Frame2::translated`) is the same pcurve
 moved in (u, v) with its parameter carried along: how a boolean puts a
