@@ -1,0 +1,36 @@
+{
+  "description": "Two 10 x 8 x 6 boxes overlap by 2 along X. Inward shell opens all three coplanar top faces of the fuse. The oracle cuts the cavity from the equivalent single box.",
+  "params": {"t": 1},
+  "steps": [
+    {"name": "left", "op": "box", "min": [-5, -4, -3], "max": [5, 4, 3]},
+    {"name": "right", "op": "box", "min": [3, -4, -3], "max": [13, 4, 3]},
+    {"name": "stock", "op": "fuse", "a": "left", "b": "right"},
+    {
+      "name": "result", "op": "shell", "of": "stock", "openings": [[0, 0, 3], [4, 0, 3], [8, 0, 3]],
+      "thickness": "t", "side": "inward",
+      "oracle_reference": {
+        "steps": [
+          {"name": "stock", "op": "box", "min": [-5, -4, -3], "max": [13, 4, 3]},
+          {"name": "cavity", "op": "box", "min": ["-5 + t", "-4 + t", "-3 + t"], "max": ["13 - t", "4 - t", "3 + t"]},
+          {"name": "cup", "op": "cut", "target": "stock", "tool": "cavity"}
+        ],
+        "result": "cup"
+      }
+    }
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "mouth", "point": [4, 0, 3], "expect": "out"},
+    {"label": "cavity", "point": [4, 0, 0], "expect": "out"},
+    {"label": "rim", "point": [4, 3.5, 3], "expect": "on"},
+    {"label": "wall", "point": [4, 3.5, 0], "expect": "in"},
+    {"label": "inner_floor", "point": [4, 0, "-3 + t"], "expect": "on"}
+  ],
+  "analytic": {
+    "volume": "18 * 8 * 6 - (18 - 2 * t) * (8 - 2 * t) * (6 - t)",
+    "area": "2 * (18 * 8 + 18 * 6 + 8 * 6) + 2 * (18 + 8 - 4 * t) * (6 - t)",
+    "centroid": [4, 0, "-(18 - 2 * t) * (8 - 2 * t) * (6 - t) * t / (2 * (18 * 8 * 6 - (18 - 2 * t) * (8 - 2 * t) * (6 - t)))"],
+    "counts": {"vertices": 16, "edges": 24, "faces": 11, "loops": 12, "shells": 1, "solids": 1},
+    "genus": 0
+  }
+}

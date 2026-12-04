@@ -114,7 +114,8 @@ Operations, by `op`:
                it, as Arris drags the chain; an offset Open CASCADE
                refuses or crashes on, tried in a forked child, is the
                empty compound — ADR-0048)
-    shell      of <name>, openings [[x,y,z], ...], thickness, side
+    shell      of <name>, openings [[x,y,z], ...], thickness, side,
+               oracle_reference {steps, result} (optional)
                (the body hollowed to a wall of `thickness`, `side` "inward"
                — the body's faces kept, the cavity inside them — or
                "outward" — the body's faces the cavity, a skin outside
@@ -126,7 +127,9 @@ Operations, by `op`:
                built as the body less its inward offset, or its outward
                offset less the body (`BRepOffsetAPI_MakeOffsetShape`, a
                cut). Either tried in a forked child, a refusal or a crash
-               recorded as the empty compound — ADR-0049)
+               recorded as the empty compound — ADR-0049. When present,
+               `oracle_reference` builds an independent recipe with the
+               parent's resolved parameters and probe tolerance.)
     polyhedron points [[x,y,z], ...], faces [[[i, j, k, ...], <hole>...], ...],
                namespace <u32>
                (each face its loops of point indices, the outer one
@@ -634,6 +637,16 @@ def build(
     params = resolve_params(fixture, variant)
     probe = float(fixture.get("tolerances", {}).get("probe", 1e-7))
     base = fixture.get(DIR_KEY)
+    return _build_recipe(fixture, params, probe, base, dropped)
+
+
+def _build_recipe(
+    recipe: dict,
+    params: dict[str, float],
+    probe: float,
+    base: str | None,
+    dropped: list[list[float]] | None,
+) -> tuple[TopoDS_Shape, dict[str, TopoDS_Shape]]:
     shapes: dict[str, TopoDS_Shape] = {}
 
     def ref(name: Any) -> TopoDS_Shape:
@@ -642,7 +655,7 @@ def build(
         return shapes[name]
 
     profiles: dict[str, dict] = {}
-    for i, step in enumerate(expand_patterns(fixture.get("steps", []))):
+    for i, step in enumerate(expand_patterns(recipe.get("steps", []))):
         name = step.get("name")
         op = step.get("op")
         if not name or not op:
@@ -679,14 +692,14 @@ def build(
             # A refusal fixture may ask for a blend neither kernel builds.
             # Record no solid only when the final builder reports not done;
             # operand errors and script checkpoints keep their own refusals.
-            if (name == fixture.get("result")
-                    and fixture.get("analytic", {}).get("expect_error")
+            if (name == recipe.get("result")
+                    and recipe.get("analytic", {}).get("expect_error")
                     and op in ("fillet", "chamfer")
                     and str(e) == f"{op}: Open CASCADE reports not done"):
                 shapes[name] = _empty()
             else:
                 raise
-    result = fixture.get("result")
+    result = recipe.get("result")
     if result not in shapes:
         raise OracleError(f"result {result!r} is not a step")
     return shapes[result], shapes
@@ -1121,6 +1134,12 @@ def _build_step(
         if not isinstance(points, list):
             raise OracleError("shell openings must be a list of face points")
         openings = [_face_at(shape, vector(p, params), probe) for p in points]
+        if "oracle_reference" in step:
+            reference = step["oracle_reference"]
+            if not isinstance(reference, dict) or not isinstance(reference.get("steps"), list):
+                raise OracleError("shell oracle_reference needs a recipe with steps and a result")
+            result, _ = _build_recipe(reference, params, probe, base, dropped)
+            return result
         return _shell(shape, openings, -thickness if side == "inward" else thickness)
     if op == "polyhedron":
         return _polyhedron(step, params)

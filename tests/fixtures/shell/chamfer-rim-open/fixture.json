@@ -1,0 +1,19 @@
+{
+  "description": "The 3.9 chamfer of a 10 x 8 x 6 box leaves an open mouth at inward thickness 0.05. The ordinary thick-solid oracle retains the narrow rim.",
+  "params": {"t": 0.05},
+  "steps": [
+    {"name": "box", "op": "box", "min": [-5, -4, -3], "max": [5, 4, 3]},
+    {"name": "stock", "op": "chamfer", "of": "box", "edges": [[-5, 0, 3], [5, 0, 3], [0, -4, 3], [0, 4, 3]], "distance": 3.9},
+    {"name": "result", "op": "shell", "of": "stock", "openings": [[0, 0, 3]], "thickness": "t", "side": "inward"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "mouth", "point": [0, 0, 3], "expect": "out"},
+    {"label": "rim", "point": [0, 0.09, 3], "expect": "on"},
+    {"label": "inner_floor", "point": [0, 0, "-3 + t"], "expect": "on"}
+  ],
+  "analytic": {
+    "counts": {"vertices": 24, "edges": 40, "faces": 19, "loops": 20, "shells": 1, "solids": 1},
+    "genus": 0
+  }
+}

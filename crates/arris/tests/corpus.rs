@@ -29,6 +29,8 @@ mod notched_arc;
 mod pull_handle_cylinder;
 #[path = "corpus/retainer_plate_arc_union.rs"]
 mod retainer_plate_arc_union;
+#[path = "corpus/shell.rs"]
+mod shell;
 #[path = "corpus/sketch_left_edge_cut.rs"]
 mod sketch_left_edge_cut;
 #[path = "corpus/tangent_bore_column.rs"]
@@ -2287,6 +2289,14 @@ corpus_tests! {
     offset_boss_through_side => run "offset/boss-through-side";
     /// A 10-cube hollowed inward to a wall of 2, open on top.
     shell_box_top_in => run "shell/box-top-in";
+    /// An inward shell through the three coplanar top faces of a fuse.
+    #[ignore = "kernel bug: a skin edge appended was not found"]
+    regression_shell_fused_box => custom "regression/shell-fused-box", |dir| shell::run(dir, 3);
+    /// The small cap remains above a sealed cavity at thickness 1.
+    #[ignore = "OffsetReason::Vanishes on +e17, where the cavity closes below the cap"]
+    regression_shell_vanishing_rim => custom "regression/shell-vanishing-rim", |dir| shell::run(dir, 1);
+    /// At thickness 0.05 the chamfered stock still has an open rim.
+    shell_chamfer_rim_open => run "shell/chamfer-rim-open";
     /// A 10-cube hollowed outward to a wall of 2, open on top: the skin runs up to the opening's plane.
     shell_box_top_out => run "shell/box-top-out";
     /// A 10-cube hollowed inward with no opening: a closed void, the second shell reversed.

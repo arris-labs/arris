@@ -1,0 +1,50 @@
+{
+  "description": "The top chamfers of a 10 x 8 x 6 box meet below its small cap at inward thickness 1. The oracle cuts an explicit cavity whose upper boundary closes along a ridge.",
+  "params": {"c": 3.9, "t": 1},
+  "steps": [
+    {"name": "box", "op": "box", "min": [-5, -4, -3], "max": [5, 4, 3]},
+    {"name": "stock", "op": "chamfer", "of": "box", "edges": [[-5, 0, 3], [5, 0, 3], [0, -4, 3], [0, 4, 3]], "distance": "c"},
+    {
+      "name": "result", "op": "shell", "of": "stock", "openings": [[0, 0, 3]],
+      "thickness": "t", "side": "inward",
+      "oracle_reference": {
+        "steps": [
+          {"name": "box", "op": "box", "min": [-5, -4, -3], "max": [5, 4, 3]},
+          {"name": "stock", "op": "chamfer", "of": "box", "edges": [[-5, 0, 3], [5, 0, 3], [0, -4, 3], [0, 4, 3]], "distance": "c"},
+          {
+            "name": "cavity", "op": "polyhedron",
+            "points": [
+              ["-5 + t", "-4 + t", "-3 + t"],
+              ["5 - t", "-4 + t", "-3 + t"],
+              ["5 - t", "4 - t", "-3 + t"],
+              ["-5 + t", "4 - t", "-3 + t"],
+              ["-5 + t", "-4 + t", "3 - c - (sqrt(2) - 1) * t"],
+              ["5 - t", "-4 + t", "3 - c - (sqrt(2) - 1) * t"],
+              ["5 - t", "4 - t", "3 - c - (sqrt(2) - 1) * t"],
+              ["-5 + t", "4 - t", "3 - c - (sqrt(2) - 1) * t"],
+              [-1, 0, "7 - c - sqrt(2) * t"],
+              [1, 0, "7 - c - sqrt(2) * t"]
+            ],
+            "faces": [[[0, 3, 2, 1]], [[0, 1, 5, 4]], [[1, 2, 6, 5]], [[2, 3, 7, 6]], [[3, 0, 4, 7]], [[4, 5, 9, 8]], [[5, 6, 9]], [[6, 7, 8, 9]], [[7, 4, 8]]]
+          },
+          {"name": "sealed", "op": "cut", "target": "stock", "tool": "cavity"}
+        ],
+        "result": "sealed"
+      }
+    }
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "cap", "point": [0, 0, 3], "expect": "on"},
+    {"label": "above_cavity", "point": [0, 0, 2.75], "expect": "in"},
+    {"label": "cavity", "point": [0, 0, 0], "expect": "out"},
+    {"label": "inner_floor", "point": [0, 0, "-3 + t"], "expect": "on"}
+  ],
+  "analytic": {
+    "volume": 198.39425099390857,
+    "area": 403.6391022698653,
+    "centroid": [0, 0, -1.1328399961517155],
+    "counts": {"vertices": 22, "edges": 37, "faces": 19, "loops": 19, "shells": 2, "solids": 1},
+    "genus": 0
+  }
+}

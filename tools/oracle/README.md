@@ -87,10 +87,15 @@ cache; `ci.yml` sets it, so CI always runs the oracle.
   which it answers with the offset solid alone, the closed void is built
   as the body less its inward offset or its outward offset less the body,
   `BRepOffsetAPI_MakeOffsetShape` and a cut; either tried in a forked child
-  as `offset` is, ADR-0049), and `step` (a solid of a
-  STEP file beside the recipe, by `step.solids`, its SHA-256 checked),
-  chained by step name; `params`
-  with string expressions and `variants` overriding them. The grammar is
+  as `offset` is, ADR-0049). A shell step can give `oracle_reference`,
+  a self-contained `{steps, result}` recipe for an independent construction
+  of the expected result. The driver validates the shell's opening points
+  and builds the reference with the parent variant's resolved parameters,
+  probe tolerance and fixture directory. The raw step hash includes the
+  reference. `step` reads a solid of a STEP file beside the recipe by
+  `step.solids` and checks its SHA-256. Steps are chained by name.
+  String expressions use `params`, and `variants` can override those
+  parameters. The grammar is
   the module docstring and `tests/fixtures/README.md`. `fixture.load_fixture`
   records the recipe's directory under `recipe.DIR_KEY`, outside the hash,
   which is where a `step` operand's file is found.

@@ -1,0 +1,98 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "feea14e261e1623325980416e116d50a8e4fc8436db5abede74d992a631c9493",
+  "results": {
+    "default": {
+      "area": 820.0,
+      "centroid": [
+        4.0,
+        1.387778780781446e-17,
+        -0.625
+      ],
+      "counts": {
+        "edges": 24,
+        "faces": 11,
+        "loops": 12,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          4489.999999999999,
+          -2.3570034812792073e-13,
+          0.0
+        ],
+        [
+          -2.3570034812792073e-13,
+          14410.000000000004,
+          -2.942091015256665e-14
+        ],
+        [
+          0.0,
+          -2.942091015256665e-14,
+          16255.999999999996
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 24,
+        "faces": 11,
+        "loops": 12,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "mouth",
+          "point": [
+            4.0,
+            0.0,
+            3.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "cavity",
+          "point": [
+            4.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "rim",
+          "point": [
+            4.0,
+            3.5,
+            3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "wall",
+          "point": [
+            4.0,
+            3.5,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "inner_floor",
+          "point": [
+            4.0,
+            0.0,
+            -2.0
+          ]
+        }
+      ],
+      "volume": 384.0
+    }
+  }
+}
