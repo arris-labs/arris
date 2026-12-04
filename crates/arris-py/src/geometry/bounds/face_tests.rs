@@ -48,7 +48,7 @@ fn before_and_after_readback(
 
 #[test]
 fn planar_trim_uses_padded_boundary_or_the_conservative_envelope() {
-    for curved_parameterization in [false, true] {
+    for (midpoint_offset, eligible) in [(None, true), (Some(0.99), true), (Some(1.01), false)] {
         let mut model = topo::Model::default();
         let tol = model.precision().default_tolerance;
         let face_tol = tol;
@@ -81,9 +81,9 @@ fn planar_trim_uses_padded_boundary_or_the_conservative_envelope() {
                 origin: points[i],
                 direction: UnitVec3::new_normalize(points[j] - points[i]),
             });
-            let trim = if curved_parameterization && i == 0 {
-                // This trim stays within the edge tolerance but its middle
-                // control is too far from the midpoint to select refinement.
+            let trim = if let Some(midpoint_offset) = midpoint_offset.filter(|_| i == 0) {
+                // Both quadratic trims stay within the edge tolerance.
+                // Their middle controls fall on either side of the selection threshold.
                 let (lo, hi) = (range.lo(), range.hi());
                 Curve2::Nurbs(
                     NurbsCurve2::new(
@@ -91,7 +91,7 @@ fn planar_trim_uses_padded_boundary_or_the_conservative_envelope() {
                         vec![lo, lo, lo, hi, hi, hi],
                         vec![
                             uv[i] + offset,
-                            uv[i] + offset + 0.5 * duv + Vec2::new(0.0, 2.0 * tol),
+                            uv[i] + offset + 0.5 * duv + Vec2::new(0.0, midpoint_offset * tol),
                             uv[j] + offset,
                         ],
                         vec![1.0; 3],
@@ -146,21 +146,14 @@ fn planar_trim_uses_padded_boundary_or_the_conservative_envelope() {
             };
             let entity = model.face(face).unwrap();
             let surface = model.surface(entity.surface()).unwrap();
-            assert_eq!(
-                fallback.refines_face(entity, surface).unwrap(),
-                !curved_parameterization
-            );
+            assert_eq!(fallback.refines_face(entity, surface).unwrap(), eligible);
             let envelope = FaceDomain::of(model, face, model.precision().parametric_tolerance)
                 .unwrap()
                 .bounds()
                 .unwrap();
             assert_eq!(fallback.entity_box(face.into()).unwrap(), Some(envelope));
             assert!(envelope.max[1] > padded.max[1] + tol);
-            let expected = if curved_parameterization {
-                envelope
-            } else {
-                padded
-            };
+            let expected = if eligible { padded } else { envelope };
             assert_eq!(bounds(model, face.into()).unwrap(), Some(expected));
         });
     }

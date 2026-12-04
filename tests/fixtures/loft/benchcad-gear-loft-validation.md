@@ -191,9 +191,9 @@ initial series is retained under `with-verification/` in that directory.
 The [Gym replay](gym-explicit-loft-validation.md#tight-bounds-release-wheel-replay)
 records the installed Arris release wheel digest and the pinned Gym
 source. All 15 fresh workers returned `ok` within 30 s at 512 MiB per
-worker. The command runner interrupted the first invocation during its
-ninth worker, after recording eight completed runs. The six outstanding
-repeats used the same wheel, environment and limits.
+worker. The first invocation recorded nine completed runs before the
+command runner interrupted it. The remaining six runs used the same wheel,
+environment and limits.
 
 | Fixture | Run 1 (s) | Run 2 (s) | Run 3 (s) | Run 4 (s) | Run 5 (s) |
 | --- | --- | --- | --- | --- | --- |

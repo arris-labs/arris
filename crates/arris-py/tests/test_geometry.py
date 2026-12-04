@@ -30,6 +30,14 @@ def inside(box, points):
     return all(lo[k] <= p[k] <= hi[k] for p in points for k in range(3))
 
 
+def assert_padded_bounds(box, exact):
+    lo, hi = box
+    exact_lo, exact_hi = exact
+    for axis, (lower, upper) in enumerate(zip(exact_lo, exact_hi, strict=True)):
+        assert 0 < lower - lo[axis] <= 1e-6
+        assert 0 < hi[axis] - upper <= 1e-6
+
+
 def surfaces(model, body):
     return {f: model.surface(f) for f in model.faces(body)}
 
@@ -277,11 +285,8 @@ def test_padded_loft_boxes_match_the_gym_reductions(sections, exact):
     for model, body in ((model, body), (fresh, imported)):
         report = model.check(body, "full")
         assert report.ok and not report.violations and not report.unchecked
-        lo, hi = model.bounds(body)
-        exact_lo, exact_hi = exact
-        assert all(0 < want - got <= 1e-6 for got, want in zip(lo, exact_lo, strict=True))
-        assert all(0 < got - want <= 1e-6 for got, want in zip(hi, exact_hi, strict=True))
-        whole = (lo, hi)
+        whole = model.bounds(body)
+        assert_padded_bounds(whole, exact)
         (shell,) = model.shells(body)
         assert model.bounds(shell) == whole
         for face in model.faces(body):
@@ -297,6 +302,30 @@ def test_padded_loft_boxes_match_the_gym_reductions(sections, exact):
             assert all(a < p < b for a, p, b in zip(lo, point, hi, strict=True))
 
 
+def gear_rail_extrema(fixture):
+    sections = []
+    for step in json.loads((fixture / "fixture.json").read_text())["steps"]:
+        if step["op"] != "profile":
+            continue
+        outer = step["outer"]
+        points = [outer["start"], *(segment["line_to"] for segment in outer["segments"])]
+        assert points[0] == points[-1]
+        y = step["plane"]["origin"][1]
+        sections.append([(x, y, z) for x, z in points[:-1]])
+
+    rails = {}
+    for first, middle, last in zip(*sections, strict=True):
+        # The equal section chords place the middle section at t = 1/2.
+        # The endpoints share X and Z, so the quadratics on those axes
+        # are symmetric about t = 1/2. Y is linear through the sections.
+        assert (first[0], first[2]) == (last[0], last[2])
+        assert middle[1] == (first[1] + last[1]) / 2
+        coords = list(zip(first, middle, last, strict=True))
+        rails[frozenset((first, last))] = (tuple(map(min, coords)), tuple(map(max, coords)))
+    assert len(rails) == 196
+    return rails
+
+
 def test_bounds_of_the_three_section_benchcad_helical_gear():
     fixture = CORPUS / "loft" / "benchcad-helical-gear-004294"
     namespace = {}
@@ -305,18 +334,37 @@ def test_bounds_of_the_three_section_benchcad_helical_gear():
     fresh = arris.Model()
     imported = fresh.read_body(solid.model.write_body(solid.body)).body
     expected = json.loads((fixture / "arris-baseline.json").read_text())["report"]
-    # Extrema of the drawing-order quadratic rails, as derived in
-    # benchcad-gear-loft-validation.md.
-    exact_lo, exact_hi = (-18, -28.42, -17.854), (18, 0, 17.854)
+    rails = gear_rail_extrema(fixture)
+    exact = ((-18, -28.42, -17.854), (18, 0, 17.854))
     for model, body in ((solid.model, solid.body), (fresh, imported)):
         report = model.check(body, "full")
         assert report.ok and not report.violations and not report.unchecked
         assert {k: getattr(report.euler, k) for k in expected["euler"]} == expected["euler"]
-        lo, hi = model.bounds(body)
-        assert all(0 < want - got <= 1e-6 for got, want in zip(lo, exact_lo, strict=True))
-        assert all(0 < got - want <= 1e-6 for got, want in zip(hi, exact_hi, strict=True))
+        whole = model.bounds(body)
+        assert_padded_bounds(whole, exact)
         (shell,) = model.shells(body)
-        assert model.bounds(shell) == (lo, hi)
+        assert model.bounds(shell) == whole
+
+        remaining_rails = rails.copy()
+        side_rails = {}
+        for edge in model.edges(body):
+            start, end = map(model.point, model.vertices_of(edge))
+            if start[1] == end[1]:
+                continue
+            rail = remaining_rails.pop(frozenset((start, end)))
+            assert_padded_bounds(model.bounds(edge), rail)
+            left, right = model.faces_of(body, edge)
+            for face in (left, right):
+                side_rails.setdefault(face, []).append(rail)
+        assert not remaining_rails
+        assert side_rails.keys() == {
+            face for face in model.faces(body) if model.surface(face).kind == "nurbs"
+        }
+        for face, (left, right) in side_rails.items():
+            # Each ruling is a line segment between the two rails.
+            lo = tuple(map(min, left[0], right[0]))
+            hi = tuple(map(max, left[1], right[1]))
+            assert_padded_bounds(model.bounds(face), (lo, hi))
 
 
 def test_a_foreign_handle_is_refused():
