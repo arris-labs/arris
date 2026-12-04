@@ -2367,6 +2367,18 @@ each body-producing step, including both bodies of a split. The
 single-output `audit` delegates to it and is used in operation property
 tests.
 
+**Python provenance lookup** uses the handle's typed id after checking
+that it belongs to the record's model. Standard operation records use
+forward keys, as in the provenance audit. A native body record can
+also carry reversed keys. `generated_from` and `modified_from` read the
+forward list in split order, then append distinct oriented outputs from
+the reversed list in its recorded order. A role selects its own key.
+`is_deleted` checks both orientations. `origins` reports distinct
+recorded pairs for either orientation of an output, ascending by origin
+then relation. Origins and outputs keep their recorded orientations in
+lookup results and bulk lists.
+[ADR-0126](adr/0126-python-provenance-lookups-use-entity-identity.md)
+
 A boolean writes its record from the pieces as it makes them
 (ADR-0004). An entity of an operand whose ids are reused is kept when
 nothing at it changed; a face whose loops changed at all — a split edge,

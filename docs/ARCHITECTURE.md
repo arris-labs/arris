@@ -118,6 +118,12 @@ iteration and errors. `Body`, `Shell`, `Face`, `Edge` and `Vertex`
 pair a kind-specific id with the orientation and convert to `Shape`.
 Orientation composes down the hierarchy (data-model §Orientation).
 
+**A Python handle also carries its model.** Equality and hashing use the
+model and typed id. Python provenance lookups check ownership and use
+that same identity. Handles returned by a lookup carry their recorded
+orientation. [ADR-0034](adr/0034-the-python-binding.md) ·
+[ADR-0126](adr/0126-python-provenance-lookups-use-entity-identity.md)
+
 **Transactions roll back appends on error.** An append in
 `Model::transaction(|m| …)` can extend an arena or fill a freed slot.
 The transaction marks each arena's length and free set at entry. On

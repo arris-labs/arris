@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use arris::topo::Shape;
 use arris::topo::provenance::{Origin as KernelOrigin, Provenance as Kernel};
+use arris::topo::{Orientation, Shape};
 use pyo3::IntoPyObjectExt;
 use pyo3::prelude::*;
 use pyo3::types::{PyList, PyTuple};
@@ -24,6 +24,10 @@ use crate::role::Role;
 /// in the kernel's split order, which is a contract: piece `k` of a split
 /// face means the same piece after an edit that keeps which entities bound
 /// which piece. An entity an operation leaves alone is in no list.
+///
+/// Handle lookups use the entity's identity within its model. They read
+/// records of both orientations and return handles with the recorded
+/// orientations.
 ///
 /// ```python
 /// import arris
@@ -86,10 +90,33 @@ impl Provenance {
         Ok(match origin {
             AnyOrigin::Role(role) => KernelOrigin::Role(role.kernel),
             AnyOrigin::Entity(handle) => {
-                let (id, orientation) = handle.resolve_shape(&self.model)?;
-                KernelOrigin::Entity(Shape::new(id, orientation))
+                let id = handle.resolve(&self.model)?;
+                KernelOrigin::Entity(Shape::new(id, Orientation::Forward))
             }
         })
+    }
+
+    fn outputs_from<'py, 'a>(
+        &self,
+        py: Python<'py>,
+        origin: &AnyOrigin<'_>,
+        lookup: impl Fn(KernelOrigin) -> &'a [Shape],
+    ) -> PyResult<Bound<'py, PyList>> {
+        let origin = self.origin(origin)?;
+        let forward = lookup(origin);
+        let KernelOrigin::Entity(shape) = origin else {
+            return self.py_shapes(py, forward);
+        };
+        let reversed = lookup(KernelOrigin::Entity(shape.reversed()));
+        if reversed.is_empty() {
+            return self.py_shapes(py, forward);
+        }
+        if forward.is_empty() {
+            return self.py_shapes(py, reversed);
+        }
+        let mut outputs = forward.to_vec();
+        outputs.extend(reversed.iter().filter(|shape| !forward.contains(shape)));
+        self.py_shapes(py, &outputs)
     }
 
     fn py_origin<'py>(&self, py: Python<'py>, origin: KernelOrigin) -> PyResult<Bound<'py, PyAny>> {
@@ -170,44 +197,51 @@ impl Provenance {
     }
 
     /// The outputs generated from `origin` (a handle or a `Role`), in split
-    /// order; empty when there are none. Raises `ForeignHandleError` for a
-    /// handle of another model.
+    /// order. For a handle, read the forward origin first, then append any
+    /// additional oriented outputs from the reversed origin. Raises
+    /// `ForeignHandleError` for a handle of another model.
     fn generated_from<'py>(
         &self,
         py: Python<'py>,
         origin: AnyOrigin<'py>,
     ) -> PyResult<Bound<'py, PyList>> {
-        let origin = self.origin(&origin)?;
-        self.py_shapes(py, self.kernel.generated_from(origin))
+        self.outputs_from(py, &origin, |key| self.kernel.generated_from(key))
     }
 
-    /// The pieces of `origin` (a handle or a `Role`), in split order.
+    /// The pieces of `origin` (a handle or a `Role`), in split order, with
+    /// the same orientation and ownership rules as `generated_from`.
     fn modified_from<'py>(
         &self,
         py: Python<'py>,
         origin: AnyOrigin<'py>,
     ) -> PyResult<Bound<'py, PyList>> {
-        let origin = self.origin(&origin)?;
-        self.py_shapes(py, self.kernel.modified_from(origin))
+        self.outputs_from(py, &origin, |key| self.kernel.modified_from(key))
     }
 
-    /// Whether `entity` was deleted: it has no image in the result.
+    /// Whether the record marks `entity` deleted in either orientation.
+    /// Raises `ForeignHandleError` for a handle of another model.
     fn is_deleted(&self, entity: AnyHandle<'_>) -> PyResult<bool> {
-        let (id, orientation) = entity.resolve_shape(&self.model)?;
-        Ok(self.kernel.is_deleted(Shape::new(id, orientation)))
+        let id = entity.resolve(&self.model)?;
+        let forward = Shape::new(id, Orientation::Forward);
+        Ok(self.kernel.is_deleted(forward) || self.kernel.is_deleted(forward.reversed()))
     }
 
-    /// Every `(relation, origin)` that `output` came from, ascending by
-    /// origin. `relation` is `"generated"` or `"modified"`.
+    /// Distinct recorded `(relation, origin)` pairs for either orientation
+    /// of `output`, ascending by origin then relation. Each origin keeps its
+    /// recorded orientation and each relation is `"generated"` or
+    /// `"modified"`. Raises `ForeignHandleError` for a handle of another model.
     fn origins<'py>(
         &self,
         py: Python<'py>,
         output: AnyHandle<'py>,
     ) -> PyResult<Bound<'py, PyList>> {
-        let (id, orientation) = output.resolve_shape(&self.model)?;
-        let items = self
-            .kernel
-            .origins(Shape::new(id, orientation))
+        let id = output.resolve(&self.model)?;
+        let forward = Shape::new(id, Orientation::Forward);
+        let mut origins = self.kernel.origins(forward);
+        origins.extend(self.kernel.origins(forward.reversed()));
+        origins.sort_unstable_by_key(|&(relation, origin)| (origin, relation));
+        origins.dedup();
+        let items = origins
             .into_iter()
             .map(|(relation, origin)| {
                 PyTuple::new(

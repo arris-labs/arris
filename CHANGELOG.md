@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Python provenance lookups accept handles from body enumeration,
+  including reversed edges and vertices after a copy, consumed edges
+  after a chamfer, and reversed result faces after a cut.
 - `fillet` can round a closed cone–cylinder junction when both incident
   faces are exact NURBS surfaces and the part is rotated and translated.
 - Python's `Model.transform` and `Solid.moved` accept any finite, nonzero

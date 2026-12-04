@@ -60,7 +60,7 @@ with mechanical checks. **[2]** careful, within a settled design.
   to capture the baseline, marking only the failing lookup comparisons
   as strict expected failures. Hold the geometry to the saved oracle
   measures and Full checker.
-- [ ] Step 2 **[2]** — Apply entity-based lookup to all four Python
+- [x] Step 2 **[2]** — Apply entity-based lookup to all four Python
   methods and make the regressions pass. Exercise foreign handles,
   unrecorded same-model handles, role queries and both orientations of
   one chamfer edge. Test reversed-only and mixed records through
