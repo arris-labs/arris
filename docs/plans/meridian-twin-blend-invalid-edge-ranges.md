@@ -69,7 +69,7 @@ design, **[3]** unproven algorithm or bound. Grades select
   its twin dump and `cancel_counts.txt`. Check the endpoint, seam, native
   round-trip and interruption assertions below. Update Architecture
   and add the consumer-facing `Unreleased` fix in this commit.
-- [ ] Step 3 **[1]** — Run the affected corpus controls and original
+- [x] Step 3 **[1]** — Run the affected corpus controls and original
   property chunk. Record the pinned SHA, measured oracle deltas, Full
   reports and chunk outcome in the fixture notes. Run the full gate on
   the reviewed tip at retirement.

@@ -70,3 +70,36 @@ against the analytic control, about `1.58e-8` here. Both kernels use
 the same counts and genus. The measured differences are below
 ADR-0015's discrepancy threshold, so the oracle record supplies the
 corpus comparison values.
+
+## Pinned acceptance
+
+The corpus controls and property replay use
+`e8e331daf75292d784c87f564b77f869c31aa6ac`. The promoted fixture
+compares the following Arris measurements with the Open CASCADE record
+above. Volume and area columns give signed differences and their
+relative values. Centroid is the distance between the two results.
+
+| Comparison | Volume difference | Area difference | Centroid distance |
+|---|---:|---:|---:|
+| Analytic − Open CASCADE | +4.525e-7 (+2.036e-8) | +5.739e-7 (+1.255e-8) | 2.850e-8 |
+| Twin − Open CASCADE | +4.521e-7 (+2.034e-8) | +5.733e-7 (+1.253e-8) | 2.850e-8 |
+| Twin − analytic | −3.306e-10 (−1.487e-11) | −5.772e-10 (−1.262e-11) | 2.082e-11 |
+
+The twin also matches the recorded inertia at the fixture's relative
+limit and agrees on all five probe classifications. Full reports zero
+violations on the analytic result, the twin and its native read-back.
+The analytic result has zero undecided rows. The twin has the three S5
+pairs listed above on shell s4. After read-back the import map gives
+f3–f4, f3–f5 and f4–f5 on shell s0.
+
+The fixture and all seven controls pass with the oracle cache off.
+The controls cover the fillet and chamfer on the NURBS cap cylinder
+rim, NURBS slot plate rim and turned shoulder, plus the bicubic top
+box edge fillet. The promoted fixture takes 888 s in that batch.
+The operation-wide budget cancellation test passes in 497 s. The
+fixture also exercises late budget and poll interruption through public
+`fillet` with unchanged native arena bytes and stable retry provenance.
+
+The Nightly-profile replay of shard 6, chunk 2, at the seed and setting
+above passes all four draws in 431 s. The December 1 Nightly full-shard
+timeout remains a separate finding.
