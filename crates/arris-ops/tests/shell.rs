@@ -17,6 +17,8 @@ use arris_topo::{Body, EntityId, Face, Model, Orientation, Provenance, Shape};
 
 #[path = "shell/sealed.rs"]
 mod sealed;
+#[path = "shell/subdivided.rs"]
+mod subdivided;
 
 /// The face of `body` that `at` lies inside.
 fn face_at(m: &Model, body: Body, at: Point3) -> Face {

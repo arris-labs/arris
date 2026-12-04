@@ -74,7 +74,8 @@ pub(super) fn build(
             let entity = m.face(face.id)?;
             if open.contains(&face.id) {
                 has_opening = true;
-                let faces = rim::faces(m, &rw, &view, open, face.id, side, &mut pieces, tol)?;
+                let faces =
+                    rim::faces(m, &rw, &view, open, face.id, side, &mut pieces, tol, meter)?;
                 if faces.is_empty() {
                     vanished.push(face.id);
                 }

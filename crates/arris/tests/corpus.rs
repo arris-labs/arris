@@ -2290,8 +2290,7 @@ corpus_tests! {
     /// A 10-cube hollowed inward to a wall of 2, open on top.
     shell_box_top_in => run "shell/box-top-in";
     /// An inward shell through the three coplanar top faces of a fuse.
-    #[ignore = "kernel bug: a skin edge appended was not found"]
-    regression_shell_fused_box => custom "regression/shell-fused-box", |dir| shell::run(dir, 3);
+    shell_fused_box => custom "shell/fused-box", |dir| shell::run(dir, 3);
     /// The small cap remains above a sealed cavity at thickness 1.
     shell_vanishing_rim => custom "shell/vanishing-rim", |dir| shell::run(dir, 1);
     /// At thickness 0.05 the chamfered stock still has an open rim.

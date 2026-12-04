@@ -73,7 +73,7 @@ numeric case within a given design. **[3]** unproven, an algorithm or bound to e
   rigid poses, unequal tolerances around the near-touch case, an extant opening and an
   empty cavity (thickness 3). Audit provenance and test caller interruption and zero budget
   on the new path. Update the shell Rustdoc and add the sealed-cavity changelog bullet.
-- [ ] Step 3 **[2]** — Repair coplanar rim cancellation and assembly on the three selected
+- [x] Step 3 **[2]** — Repair coplanar rim cancellation and assembly on the three selected
   top faces. Promote and bless the fused-box regression; compare against the single-box
   control. Cover reversed opening order, a fixed coplanar neighbour and the existing
   adjacent noncoplanar rims. Audit provenance and interruption on the repaired rim path.

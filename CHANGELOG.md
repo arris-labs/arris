@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- An inward shell can open the adjacent coplanar faces of a subdivided wall
+  while retaining the surrounding wall subdivisions.
 - An inward shell on convex planar stock can retain the selected cap
   and return a nested cavity when the cavity closes below the opening.
 - Python provenance lookups accept handles from body enumeration,

@@ -9,3 +9,10 @@ the [pinned Gym fixture](https://github.com/arris-labs/arris-gym/tree/e9ce4dfe73
 At baseline the stock passes Full and the opening probes designate all
 three top faces. The shell reports `kernel bug: a skin edge appended was
 not found`. The ordinary thick-solid oracle returns an empty compound.
+
+The three openings leave four rim patches. The middle opening leaves two,
+one along each long wall. Both top seams disappear through the mouth and
+keep a piece at each end. Arris keeps 32 vertices, 56 edges and 26 faces
+in one shell of genus zero. The single-box oracle has 16 vertices, 24
+edges and 11 faces. Both measure volume 384 and area 820 with centroid
+(4, 0, −0.625).

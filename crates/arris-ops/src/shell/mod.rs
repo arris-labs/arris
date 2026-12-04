@@ -35,11 +35,13 @@ pub enum ShellSide {
 /// joined sharp at every edge — by `thickness` to `side`: `Inward` keeps
 /// the body's faces as the outside and puts the skin, reversed, inside
 /// them; `Outward` keeps the body's faces, reversed, as the cavity and
-/// puts the skin outside them. Each loop of an opening becomes a rim face
-/// on the opening's own surface, bounded by the body's loop and the
-/// skin's; where two openings share an edge — or one meets itself across
-/// its seam — the two rims meet along what is left of it at each end,
-/// one loop, and its middle, across the mouth, is in no face. With no openings the cavity is a closed void: the result has
+/// puts the skin outside them. The body's loops and the skin's bound any
+/// rim faces on the opening's own surface. Where
+/// two openings share an edge or one meets itself across a seam, their
+/// rims share the surviving stretches at the ends. The overlapping
+/// stretch lies in the mouth. Selecting adjacent coplanar faces can open
+/// a subdivided wall while retaining the surrounding wall faces and the
+/// separate rim patches. With no openings the cavity is a closed void with
 /// a second shell, nested inside the first. An inward shell on convex
 /// planar stock also keeps its entire exterior when its one selected
 /// opening clears a surviving cavity on the inside. In that case the

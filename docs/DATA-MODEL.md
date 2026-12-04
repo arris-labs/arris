@@ -2516,14 +2516,13 @@ cap, so `retain` or a boolean on one never reaches the other, and an entity
 the plane does not touch keeps its id on the side it lies on.
 
 A shell writes its record beside the offset's, since it adds what the
-offset never does (ADR-0049): a wall face is kept and `Modified` into
-itself (its new id), and its inner copy — the face, and the edges and
-vertices the skin copies — is `Generated` from it, so a consumer names the
-inner face after the face it came from. Each opening is `Modified` into its
-rim face (or `Deleted` where the skin's loop on it is its own and no rim is
-left); an edge two openings share is `Deleted`, the pieces left between
-their rims `Modified` from it where they lie on it and `Generated` from it
-where they lie beyond it on the skin's copy. The shell holding the kept
+offset never does (ADR-0049). A wall face is kept and `Modified` into
+itself, and each skin face, edge and vertex is `Generated` from its source.
+Each opening is `Modified` into its surviving rim patches and `Deleted`
+if none remains. A shared edge leaves pieces between the rim patches.
+Pieces on the original edge are `Modified` from it. Pieces extending beyond
+it on the skin are `Generated` from it. The original edge is `Deleted` if
+no modified piece survives. The shell holding the kept
 faces is `Modified`, a void's second shell is `Generated` from the body, and
 the body `Modified`. A body of two shells so made is one solid with a cavity
 (§Topology, B1).

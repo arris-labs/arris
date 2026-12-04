@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use arris_geom::region2::{Piece as Piece2, Polygon2, discretise};
 use arris_geom::{GeomKind, Surface};
-use arris_math::{Interval, Tolerance};
+use arris_math::{Interval, Meter, Tolerance};
 use arris_topo::builder::{EdgeKey, EdgeSpec, VertexKey};
 use arris_topo::entity::EdgeGeometry;
 use arris_topo::{CurveId, EdgeId, FaceId, Model, Orientation, VertexId};
@@ -73,7 +73,9 @@ fn invariant(what: &'static str) -> OpError {
     OpError::Internal(Fault::Invariant { what })
 }
 
-fn walked(m: &Model, rw: &Rewrite, u: &StoredUse) -> Result<Walked, OpError> {
+/// Resolves the same edge keys the assembly consumes. Winding a spliced
+/// loop needs the range of each rim piece as well as both skins' edges.
+fn walked(m: &Model, rw: &Rewrite, pieces: &Pieces, u: &StoredUse) -> Result<Walked, OpError> {
     let (geometry, start, end) = match u.edge {
         EdgeKey::Kept(e) => {
             let edge = m.edge(e)?;
@@ -83,17 +85,18 @@ fn walked(m: &Model, rw: &Rewrite, u: &StoredUse) -> Result<Walked, OpError> {
                 VertexKey::Kept(edge.end()),
             )
         }
-        EdgeKey::New(k) => match rw.edges.get(k) {
-            Some((
-                EdgeSpec::New {
-                    geometry,
-                    start,
-                    end,
-                    ..
-                },
-                _,
-            )) => (*geometry, *start, *end),
-            _ => return Err(invariant("a skin edge appended")),
+        EdgeKey::New(k) => match rw.edges.get(k).map(|(spec, _)| spec).or_else(|| {
+            k.checked_sub(pieces.base)
+                .and_then(|i| pieces.list.get(i))
+                .map(|piece| &piece.spec)
+        }) {
+            Some(EdgeSpec::New {
+                geometry,
+                start,
+                end,
+                ..
+            }) => (*geometry, *start, *end),
+            _ => return Err(invariant("a new rim edge specified")),
         },
     };
     let (curve, range) = match geometry {
@@ -243,6 +246,7 @@ pub(super) fn faces(
     side: ShellSide,
     pieces: &mut Pieces,
     tol: Tolerance,
+    meter: &mut Meter<'_>,
 ) -> Result<Vec<Vec<Vec<StoredUse>>>, OpError> {
     let entity = m.face(face)?;
     // An opening the rewrite leaves alone has no vertex that moves: its
@@ -290,6 +294,7 @@ pub(super) fn faces(
             if !between_openings {
                 continue;
             }
+            meter.tick()?;
             pair.cancels[j] = true;
             cancel(m, rw, view, open, &mut pair, j, side, e, face, pieces, tol)?;
         }
@@ -309,7 +314,7 @@ pub(super) fn faces(
     if loops.len() <= 1 {
         return Ok(loops.into_iter().map(|l| vec![l]).collect());
     }
-    group(m, rw, face, loops, tol)
+    group(m, rw, pieces, face, loops, tol, meter)
 }
 
 /// The pieces left at position `j` of `pair`, where the body's edge `e`
@@ -335,7 +340,7 @@ fn cancel(
         return Ok(());
     }
     let edge = m.edge(e)?;
-    let (wf, wk) = (walked(m, rw, &f)?, walked(m, rw, &k)?);
+    let (wf, wk) = (walked(m, rw, pieces, &f)?, walked(m, rw, pieces, &k)?);
     let parent = |u: &StoredUse| match u.edge {
         EdgeKey::New(i) => rw.edges.get(i).and_then(|(_, p)| *p),
         EdgeKey::Kept(id) => Some(id),
@@ -358,10 +363,22 @@ fn cancel(
             b: (kind(other)?, forward(other)),
         });
     }
-    let old_range = edge.range();
     let tolerance = edge.tolerance().max(tol.linear);
+    let vanishes = || OpError::Degenerate {
+        entities: vec![forward(e)],
+        reason: Reason::Offset(OffsetReason::Vanishes),
+    };
+    let overlap_lo = wf.range.lo().max(wk.range.lo());
+    let overlap_hi = wf.range.hi().min(wk.range.hi());
+    if overlap_hi - overlap_lo <= tolerance {
+        return Err(vanishes());
+    }
     let forth_is_old = side == ShellSide::Inward;
-    let (old_use, new_use) = if forth_is_old { (f, k) } else { (k, f) };
+    let (old_use, new_use, old_range) = if forth_is_old {
+        (f, k, wf.range)
+    } else {
+        (k, f, wk.range)
+    };
     // `first` runs from the stored walk's start to the walk back's end
     // (the stored back use's start), `second` from the walk back's start
     // (the stored back use's end) to the stored walk's end; each as
@@ -387,10 +404,7 @@ fn cancel(
             other.t >= old_range.lo() - tolerance && other.t <= old_range.hi() + tolerance;
         let (lo, hi) = (from.t.min(to.t), from.t.max(to.t));
         if hi - lo <= tolerance {
-            return Err(OpError::Degenerate {
-                entities: vec![forward(e)],
-                reason: Reason::Offset(OffsetReason::Vanishes),
-            });
+            return Err(vanishes());
         }
         let index = match pieces.by_end.get(&(e, old_end)) {
             Some(&index) => index,
@@ -440,9 +454,11 @@ fn cancel(
 fn group(
     m: &Model,
     rw: &Rewrite,
+    rim_pieces: &Pieces,
     face: FaceId,
     loops: Vec<Vec<StoredUse>>,
     tol: Tolerance,
+    meter: &mut Meter<'_>,
 ) -> Result<Vec<Vec<Vec<StoredUse>>>, OpError> {
     let surface = m.surface(m.face(face)?.surface())?;
     if !matches!(surface, Surface::Plane { .. }) {
@@ -456,7 +472,12 @@ fn group(
     for l in &loops {
         let mut parts = Vec::with_capacity(l.len());
         for u in l {
-            parts.push((m.curve2(u.pcurve)?, walked(m, rw, u)?.range, u.orientation));
+            meter.tick()?;
+            parts.push((
+                m.curve2(u.pcurve)?,
+                walked(m, rw, rim_pieces, u)?.range,
+                u.orientation,
+            ));
         }
         let pieces: Vec<Piece2<'_>> = parts
             .iter()

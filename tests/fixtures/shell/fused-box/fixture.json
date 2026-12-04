@@ -30,7 +30,8 @@
     "volume": "18 * 8 * 6 - (18 - 2 * t) * (8 - 2 * t) * (6 - t)",
     "area": "2 * (18 * 8 + 18 * 6 + 8 * 6) + 2 * (18 + 8 - 4 * t) * (6 - t)",
     "centroid": [4, 0, "-(18 - 2 * t) * (8 - 2 * t) * (6 - t) * t / (2 * (18 * 8 * 6 - (18 - 2 * t) * (8 - 2 * t) * (6 - t)))"],
-    "counts": {"vertices": 16, "edges": 24, "faces": 11, "loops": 12, "shells": 1, "solids": 1},
+    "counts": {"vertices": 32, "edges": 56, "faces": 26, "loops": 26, "shells": 1, "solids": 1},
+    "counts_differ": "Arris preserves the fused stock's wall subdivisions and the separate top rim patches. The oracle cuts a cavity from a single box.",
     "genus": 0
   }
 }
