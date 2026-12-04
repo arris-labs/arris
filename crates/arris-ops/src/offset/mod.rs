@@ -29,6 +29,8 @@ mod faces;
 mod meet;
 mod vertices;
 
+pub(crate) use vertices::{PlaneEq, faces_at, three_plane_point};
+
 /// The moved faces' new surfaces, by face, and the distance they moved.
 pub(crate) struct Moves {
     pub(crate) surfaces: BTreeMap<FaceId, Surface>,

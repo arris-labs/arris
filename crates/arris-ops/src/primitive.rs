@@ -54,7 +54,7 @@ fn length_interval() -> OpError {
 }
 
 /// A line edge's geometry from `p` to `q`, its range the length.
-fn line(m: &mut Model, p: Point3, q: Point3) -> Result<EdgeGeometry, OpError> {
+pub(crate) fn line(m: &mut Model, p: Point3, q: Point3) -> Result<EdgeGeometry, OpError> {
     let d = q - p;
     let length = d.norm();
     let curve = m.add_curve(Curve::Line {
@@ -69,7 +69,12 @@ fn line(m: &mut Model, p: Point3, q: Point3) -> Result<EdgeGeometry, OpError> {
 
 /// The pcurve of the line from `p` to `q` in `plane`, at the edge's own
 /// parameter.
-fn line_in_plane(m: &mut Model, plane: &Frame, p: Point3, q: Point3) -> arris_topo::Curve2Id {
+pub(crate) fn line_in_plane(
+    m: &mut Model,
+    plane: &Frame,
+    p: Point3,
+    q: Point3,
+) -> arris_topo::Curve2Id {
     let origin = plane.to_local(p);
     let direction = plane.vec_to_local(q - p);
     m.add_curve2(Curve2::Line {

@@ -137,3 +137,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0124](0124-a-tangent-ruling-can-end-on-an-ordinary-rim.md) | A bounded tangent ruling can certify a whole circular cap at an ordinary rim (extends ADR-0004 and ADR-0101) | accepted |
 | [0125](0125-normalise-rigid-motion-axes-in-the-python-binding.md) | Normalise every finite, nonzero rigid-motion axis in the Python binding | accepted |
 | [0126](0126-python-provenance-lookups-use-entity-identity.md) | Python provenance lookups use entity identity | accepted |
+| [0127](0127-a-shell-cavity-can-close-below-its-opening.md) | An inward shell can retain its cap over a sealed planar cavity (amends ADR-0049) | accepted |

@@ -15,8 +15,8 @@ returns the cavity as a nested void. Both results carry provenance and pass Full
 
 - Arc joins, topology changes on outward shells, curved or nonconvex stock with a closing rim,
   and closure involving several distinct opening planes.
-- Topology-changing offsets that still reach the selected plane, including the 3.9 chamfer
-  at thickness 0.1. The existing path continues to handle openings it can build.
+- Topology-changing offsets that still reach the selected plane. The existing path continues
+  to handle openings it can build, including the 3.9 chamfer at thickness 0.05.
 - General face merging, opening selection changes, and topology-changing `offset_faces`.
 
 ## Design deltas
@@ -68,7 +68,7 @@ numeric case within a given design. **[3]** unproven, an algorithm or bound to e
   centroid, counts and probes. Run each ignored test explicitly and capture its baseline
   refusal. Check that the input bodies pass Full and that the fused recipe selects all three
   top faces. Add the passing 0.05-thickness chamfer control using the normal thick-solid oracle.
-- [ ] Step 2 **[3]** — Build the sealed cavity through public `shell` and record the
+- [x] Step 2 **[3]** — Build the sealed cavity through public `shell` and record the
   decision in an ADR amending ADR-0049. Promote and bless the chamfered regression. Cover
   rigid poses, unequal tolerances around the near-touch case, an extant opening and an
   empty cavity (thickness 3). Audit provenance and test caller interruption and zero budget
@@ -124,9 +124,12 @@ or a probe class in a scratch record makes the comparator reject each reference.
 - `tests/fixtures/README.md` and `tools/oracle/README.md` for the explicit oracle recipe.
 - `docs/ROADMAP.md` §Beside the cycles, and `AGENTS.md` current state with the results.
 
-## Open questions
+## Settled
 
-- ⚠ OPEN: Which model and entity tolerance bounds certify a positive cavity and separation
-  at a near-touching opening? The executing agent settles and records the bound in step 2
-  from posed and unequal-tolerance replays around the chamfered case's transition
-  `t = 0.1 / (sqrt(2) - 1)`. The in-band case keeps the typed refusal.
+- ADR-0127 requires both a positive interior ball and separation at every extreme vertex.
+  Their common clearance is twice the widest source face, edge, vertex or model default
+  tolerance, plus arithmetic allowances. Three poses straddle the closure and confirm that
+  a gap can pass at default precision and preserve `Vanishes` with unequal tolerances.
+- The transition is `t = 0.1 / sqrt(2)`. The opposing chamfers move from
+  `±y + z = 3.1` to `±y + z = 3.1 - sqrt(2) * t`, so at thickness 0.1 the
+  cavity already clears the opening. The open control is thickness 0.05.

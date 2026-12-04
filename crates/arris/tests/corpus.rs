@@ -2293,8 +2293,7 @@ corpus_tests! {
     #[ignore = "kernel bug: a skin edge appended was not found"]
     regression_shell_fused_box => custom "regression/shell-fused-box", |dir| shell::run(dir, 3);
     /// The small cap remains above a sealed cavity at thickness 1.
-    #[ignore = "OffsetReason::Vanishes on +e17, where the cavity closes below the cap"]
-    regression_shell_vanishing_rim => custom "regression/shell-vanishing-rim", |dir| shell::run(dir, 1);
+    shell_vanishing_rim => custom "shell/vanishing-rim", |dir| shell::run(dir, 1);
     /// At thickness 0.05 the chamfered stock still has an open rim.
     shell_chamfer_rim_open => run "shell/chamfer-rim-open";
     /// A 10-cube hollowed outward to a wall of 2, open on top: the skin runs up to the opening's plane.

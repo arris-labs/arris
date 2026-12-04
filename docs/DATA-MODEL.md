@@ -2528,6 +2528,13 @@ faces is `Modified`, a void's second shell is `Generated` from the body, and
 the body `Modified`. A body of two shells so made is one solid with a cavity
 (§Topology, B1).
 
+When an inward cavity closes below the selected opening (ADR-0127), the
+selected cap is kept and `Modified` into itself. The retained walls generate
+the cavity faces whose shifted supports bound the void. An inner edge or
+vertex with a unique exterior parent on the same set of source walls is
+`Generated` from that parent. New intersections are `Generated` from all
+the source walls defining them.
+
 An offset writes its record against the faces it moved and generates
 nothing, since topology is kept (ADR-0048): a moved face — a chosen one or
 one dragged along a tangent chain — is `Modified` from its old self on its

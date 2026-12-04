@@ -10,11 +10,12 @@ use std::collections::BTreeSet;
 use arris_math::{Control, Meter};
 use arris_topo::{Body, Face, FaceId, Model, Provenance};
 
-use crate::error::{InputReason, OpError, Reason, ShellReason};
+use crate::error::{InputReason, OffsetReason, OpError, Reason, ShellReason};
 use crate::rebuild::forward;
 
 mod assemble;
 mod rim;
+mod sealed;
 
 /// The side of a body's faces a [`shell`]'s wall grows on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -39,8 +40,11 @@ pub enum ShellSide {
 /// skin's; where two openings share an edge — or one meets itself across
 /// its seam — the two rims meet along what is left of it at each end,
 /// one loop, and its middle, across the mouth, is in no face. With no openings the cavity is a closed void: the result has
-/// a second shell, nested inside the first. The result passes the checker
-/// at `Level::Full` in every build profile.
+/// a second shell, nested inside the first. An inward shell on convex
+/// planar stock also keeps its entire exterior when its one selected
+/// opening clears a surviving cavity on the inside. In that case the
+/// selected face stays as the cap and the cavity is a nested void. The
+/// result passes the checker at `Level::Full` in every build profile.
 ///
 /// Provenance: each wall face, and each edge and vertex the skin copies,
 /// is kept and `Modified` into itself, with its skin copy `Generated` from
@@ -52,7 +56,10 @@ pub enum ShellSide {
 /// on the skin's copy; each shell `Modified` into the
 /// shell holding its kept faces, a void's second shell `Generated` from
 /// the body, and the body `Modified`. `arris_topo::provenance::audit`
-/// holds on every result.
+/// holds on every result. When the exterior stays sealed, the selected
+/// face is `Modified` into itself. New edges and vertices of the cavity
+/// that have no corresponding exterior edge or vertex are `Generated`
+/// from the walls whose offsets meet there.
 ///
 /// Errors, the model untouched: [`OpError::Degenerate`] with
 /// [`InputReason::NonFinite`] on a non-finite thickness and
@@ -148,5 +155,21 @@ pub fn shell(
         ShellSide::Outward => thickness,
     };
     let mut meter = Meter::new(control);
-    m.transaction(|m| assemble::build(m, body, &open, &walls, distance, side, &mut meter))
+    m.transaction(|m| {
+        let result =
+            m.transaction(|m| assemble::build(m, body, &open, &walls, distance, side, &mut meter));
+        if let (
+            ShellSide::Inward,
+            [opening],
+            Err(OpError::Degenerate {
+                reason: Reason::Offset(OffsetReason::Vanishes),
+                ..
+            }),
+        ) = (side, openings, &result)
+            && let Some(sealed) = sealed::build(m, body, opening.id, thickness, &mut meter)?
+        {
+            return Ok(sealed);
+        }
+        result
+    })
 }

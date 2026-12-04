@@ -4,6 +4,7 @@
 - Plan: `shell` step 1 (⚠ OPEN: does Open CASCADE's thick solid give the
   closed void and the adjacent-openings case)
 - Idea: `docs/ideas/shell-and-offset.md` (option A), through ADR-0048
+- Amended in §§2–4 and 7 by [ADR-0127](0127-a-shell-cavity-can-close-below-its-opening.md) for a cavity that clears its selected opening.
 
 ## Context
 

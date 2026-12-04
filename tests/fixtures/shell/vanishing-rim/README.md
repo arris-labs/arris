@@ -19,3 +19,8 @@ The regression baseline is `OffsetReason::Vanishes` on `+e17` after the
 stock and its single selected opening pass their checks. The ordinary
 thick-solid oracle returns the stock at thickness 1 and builds the
 open mouth at thickness 0.05 in `shell/chamfer-rim-open`.
+
+The Arris result has 22 vertices, 37 edges, 19 faces, 19 loops and two
+shells in one solid of genus zero. The selected cap keeps its original
+face id. Native body read-back preserves the cap and void provenance and
+passes Full in the original pose and in two rotated and translated poses.

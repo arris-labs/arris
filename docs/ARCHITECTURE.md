@@ -1634,7 +1634,8 @@ reversed, inside them; `Outward` makes the body's faces the cavity,
 reversed, and grows the skin outside them. The skin is the offset of every
 face but the openings, each on the offset of its own surface and joined
 sharp, so what the offset refuses reaches the caller as `Reason::Offset`
-naming the entity. The result goes through `Builder::assemble`, not
+naming the entity unless an inward shell with one opening can certify a
+sealed cavity after `Vanishes` (ADR-0127). The result goes through `Builder::assemble`, not
 `rewrite`, since it adds faces and a shell (`shell/assemble.rs`): the body's
 faces, the skin, and for each opening one rim face on the opening's own
 surface bounded by the body's loop and the skin's. Where two openings share
@@ -1642,7 +1643,12 @@ an edge, or one meets itself across its seam, the rims cancel along it
 (`shell/rim.rs`): what is left at each end is a piece of the one curve
 shared by both rims, one loop each, and the edge's middle, across the mouth,
 is in no face. With no openings the skin closes on itself and the body has
-two shells, the void inside the outer (`ShellNesting`). `Reason::Shell`
+two shells, the void inside the outer (`ShellNesting`). On a single convex
+planar shell with straight edges, `shell/sealed.rs` can construct the cavity
+as the intersection of the shifted wall half-spaces and the opening's fixed
+half-space. When the cavity has positive volume and clears the opening, the
+result keeps all exterior faces and adds the reversed cavity shell.
+`Reason::Shell`
 holds what only the shell can get wrong: `NoWalls` (every face an
 opening), `RepeatedOpening`, `OpeningNotInBody` and `OpeningDragged` (an
 opening tangent to a wall, which the wall's move would drag). The result is
@@ -2912,7 +2918,7 @@ refusal histogram, what picks the cycle after the reader's.
 | Mirror a body in a plane | `ops::mirror` — new ids, provenance `Modified` one-to-one, the image a solid with its material inside (ADR-0031) |
 | Fillet / chamfer of named edges, one call for all edges | `ops::fillet`, `ops::chamfer` (ADR-0007) |
 | Press-pull: chosen faces moved along their normals, neighbours extended or trimmed | `ops::offset_faces` (ADR-0048) — each moved face `Modified` from itself, the whole body's offset when every face moves |
-| Hollow a solid to a wall of constant thickness, inward or outward, faces opened or none (a closed void) | `ops::shell` (ADR-0049) — each wall face `Modified` from itself with its inner copy `Generated` from it, each opening `Modified` into its rim face, a void's second shell `Generated` from the body |
+| Hollow a solid to a wall of constant thickness, inward or outward, with openings or a closed void | `ops::shell` (ADR-0049, ADR-0127) — wall faces are `Modified` into themselves and generate the inner faces. Openings map to rims or, for a sealed cavity, the retained cap. The body generates the void shell. |
 | Split a body by a plane, both sides kept | `ops::split` (ADR-0051) — a `Split` of two bodies from one decomposition, the cut faces `Generated` from `Role::Split(SplitPart::Cap(PlaneSide))`, every untouched entity keeping its id on its side |
 | The section of a solid by a plane, as a sheet to fill or hatch | `ops::section` (ADR-0056) — a `Section { sheet, area, centroid, provenance }` or `None` for a plane that crosses nothing, the sheet's faces `Generated` from the body, its edges from the body faces they lie on, and its vertices from the lowest-dimensional source entities that contain them |
 | Tessellation into a render mesh with per-face and per-edge ranges | `arris_mesh::tessellate` → `TriMesh` with `FaceRange`/`EdgeRange` keyed by `FaceId`/`EdgeId`; `arris_mesh::tessellate_with` of a `MeshRequest::with_corners` adds the render buffer beside it — face-local vertices with outward normals and the surface's own (u, v), which a renderer uploads as they stand (ADR-0012) |

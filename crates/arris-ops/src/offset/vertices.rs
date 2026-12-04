@@ -16,9 +16,18 @@ use crate::rebuild::forward;
 
 /// A plane as `n · x = c`, `n` unit.
 #[derive(Debug, Clone, Copy)]
-pub(super) struct PlaneEq {
-    pub(super) normal: Vec3,
-    pub(super) offset: f64,
+pub(crate) struct PlaneEq {
+    pub(crate) normal: Vec3,
+    pub(crate) offset: f64,
+}
+
+/// The intersection of three planes given their determinant.
+pub(crate) fn three_plane_point(a: PlaneEq, b: PlaneEq, c: PlaneEq, det: f64) -> Point3 {
+    let p = (b.normal.cross(&c.normal) * a.offset
+        + c.normal.cross(&a.normal) * b.offset
+        + a.normal.cross(&b.normal) * c.offset)
+        / det;
+    Point3::from(p)
 }
 
 /// The plane `surface` is, as `n · x = c`, or `None` for another kind.
@@ -41,7 +50,7 @@ fn plane_eq(surface: &Surface) -> Option<PlaneEq> {
 }
 
 /// The faces around `v`, in the body's order of its edges' uses.
-pub(super) fn faces_at(view: &BodyView, v: VertexId) -> Vec<FaceId> {
+pub(crate) fn faces_at(view: &BodyView, v: VertexId) -> Vec<FaceId> {
     let mut faces: Vec<FaceId> = Vec::new();
     for e in view.vertex_edges.get(&v).into_iter().flatten() {
         for u in view.uses.get(e).into_iter().flatten() {
@@ -251,11 +260,7 @@ fn nearest_on(old: Point3, planes: &[PlaneEq], tol: Tolerance) -> Option<Point3>
         }
         [a, b, c] => {
             let det = a.normal.dot(&b.normal.cross(&c.normal));
-            let p = (b.normal.cross(&c.normal) * a.offset
-                + c.normal.cross(&a.normal) * b.offset
-                + a.normal.cross(&b.normal) * c.offset)
-                / det;
-            Some(Point3::from(p))
+            Some(three_plane_point(*a, *b, *c, det))
         }
         _ => None,
     }

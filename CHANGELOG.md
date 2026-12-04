@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- An inward shell on convex planar stock can retain the selected cap
+  and return a nested cavity when the cavity closes below the opening.
 - Python provenance lookups accept handles from body enumeration,
   including reversed edges and vertices after a copy, consumed edges
   after a chamfer, and reversed result faces after a cut.
