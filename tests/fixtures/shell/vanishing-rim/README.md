@@ -32,3 +32,9 @@ test checks the retained cap and the generation of the void shell and
 its faces. Native body read-back preserves the measured solid and passes
 Full with zero unchecked rows. The [fused-box replay](../fused-box/README.md#candidate-replay)
 records the checks shared across both fixtures.
+
+A downstream cut on the native-reloaded body uses a box from
+(−0.25, −0.05, 1) to (0.25, 0.05, 4), opening the cap into the void.
+The cut removes (0.05 × (√2 − 0.075)) cubic units. The measured
+volume is 198.32729031579, with one shell of genus zero and zero Full
+violations or unchecked rows.

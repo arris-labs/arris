@@ -1547,6 +1547,26 @@ bracket probe.
 [Gym report](https://github.com/arris-labs/arris-gym/blob/a398d52f39e4163cac909d84425794fa1279d4d7/docs/BACKLOG.md#arris-scale-provenance-lookup) ·
 [Inverse lookup finding](BACKLOG.md#provenance-origins-misses-a-body-face-read-back-with-its-orientation)
 
+**Shell offsets across subdivisions and closing rims.** The subdivided
+box opens through all three selected top faces and matches the equivalent
+single-box cup. The chamfered box keeps its cap above the nested void when
+the inward offset clears the selected plane (ADR-0127). Both pinned Gym
+programs match their expected records, and both solids pass Full with zero
+unchecked rows after native read-back. The shell and offset corpus agrees
+with the independent oracle constructions. The script corpus builds 70 of
+71 stages, with the torus `SurfaceCollapses` refusal.
+[Sealed-cavity decision](adr/0127-a-shell-cavity-can-close-below-its-opening.md) ·
+[Subdivided-rim decision](adr/0128-a-subdivided-shell-opening-can-leave-several-rim-patches.md) ·
+[Fused cup](../tests/fixtures/shell/fused-box/README.md) ·
+[Sealed cavity](../tests/fixtures/shell/vanishing-rim/README.md)
+
+Selected 2026-12-04 beside the cycles under ADR-0020 after both reductions
+reproduced on the installed wheel and development extension. Both operands
+passed Full. The Dec 4 Nightly had zero kernel-row blockers across 27 parts.
+The first-boss draw, 93 guarded gear programs, both gear-loft volume deltas
+and four CAD-Recode contact reductions stayed deferred.
+[Gym fixtures](https://github.com/arris-labs/arris-gym/tree/e9ce4dfe73aad5340cfc3040398122243e4f1750/tests/fixtures/regression)
+
 **BenchCAD gear loft body validation.** The three first-loft probes
 finish within the arris-gym 30 s worker deadline with Full validation and
 measurement. All 15 fresh worker runs pass. The checked bodies, provenance

@@ -1234,6 +1234,18 @@ existing centroid disagreement recorded below.
 - State: measured.
 - The fix is: shrink the pair, then fix S5's verdict or the sweep; `sweep_prop`'s per-case cost has its own backlog line.
 
+### inward-shell-below-the-chamfered-rim-transition
+
+- Where: inward shell of a 10 × 8 × 6 box with the four top edges
+  chamfered by 3.9 and the top face selected.
+- Evidence: thickness 0.05 builds an open shell of volume 13.2248646994.
+  The opposing planes meet the opening at thickness 0.1 / √2. At that
+  transition the inward shell returns `OffsetReason::Vanishes`. At
+  thicknesses 0.1 and 1 the cavity clears the opening and keeps the cap.
+- State: the sealed cavity is supported (ADR-0127). Topology-changing
+  inward shells with a surviving opening remain outside the rewrite's
+  support.
+
 ### offset-and-inverse-no-exact-offset
 
 - What: `an_offset_and_its_inverse_return_the_body` draws an offset of every face by 0.0928919459890184 that is refused `degenerate result: the face's surface has no exact offset of its own kind (+e140)`.

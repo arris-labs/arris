@@ -31,3 +31,15 @@ At that revision all 72 shell and offset corpus and corpus-lint tests
 passed with the oracle cache disabled. All 33 Rust shell and property
 tests passed with `ARRIS_PROPTEST_CASES=256`. The script corpus built
 70 of 71 stages with the existing torus `SurfaceCollapses` refusal.
+
+A downstream cut on the native-reloaded cup uses a box from (1, −0.5, −4)
+to (2, 0.5, −1). It removes one cubic unit through the floor. The result
+has volume 383 and one shell of genus one, with zero Full violations or
+unchecked rows.
+
+The retirement replay built the candidate at
+`7fcd96a101d966dd6f9bb6e2ca02c3401df1ecb8`, with wheel SHA-256
+`68d7b09e3031caa5d3547bb6fed8a8af1fd820fb799e267e4f9c7af6d9f25087`.
+Both pinned Gym programs pass, with five fresh executions each. The full
+Python suite passes 346 tests with two skips, 589 docstring examples,
+and strict mypy.

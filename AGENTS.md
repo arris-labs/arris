@@ -62,18 +62,17 @@ cargo install cargo-fuzz --locked
 **C13 done and released (2026-11-28).** CAD-Recode builds 938 of 968 programs
 with 30 typed refusals. All 24 BenchCAD retainers agree with Open CASCADE.
 **C14 done and tagged (2026-12-01).** 15 BenchCAD and three tangent-boss fixes.
-**C15 done and published (2026-12-03).** The checkpoint retired the
-dovetail and sprocket faults, and uniform solid scale landed in Rust and Python.
+**C15 published (2026-12-03).** Dovetail, sprocket, and uniform solid scale.
 **C16 done (2026-12-03).** Both tangent-bore cuts and the second tangent-boss
 fuse pass, with all 42 BenchCAD rows and 938 CAD-Recode builds preserved.
 **Pull-handle cylinder tangency done.** All 176 pinned BenchCAD handles build
 and pass Full after native read-back, with C16 continuity preserved.
-**Rigid-motion axis normalization done.** All three Gym magnitude cases
-match the oracle placement and pass Full after native read-back.
-**Closed walked fillet ranges done.** The exact NURBS twin builds and
-has zero Full violations after native read-back.
+**Rigid-motion axis normalization done.** All three Gym magnitude cases pass.
+**Closed walked fillet ranges done.** The exact NURBS twin passes Full.
 **Python provenance lookup done.** All four lookups accept equal enumerated
 handles across orientations. The Gym scale and native import checks pass.
+**Shell offsets done.** The subdivided cup and sealed cavity match their
+pinned Gym records and pass Full after native read-back.
 **Next:** Select the next idea. The maintainer deferred the patch release.
 
 ## Rules that are not derivable from the code
