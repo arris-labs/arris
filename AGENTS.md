@@ -72,6 +72,8 @@ and pass Full after native read-back, with C16 continuity preserved.
 match the oracle placement and pass Full after native read-back.
 **Closed walked fillet ranges done.** The exact NURBS twin builds and
 has zero Full violations after native read-back.
+**Python provenance lookup done.** All four lookups accept equal enumerated
+handles across orientations. The Gym scale and native import checks pass.
 **Next:** Select the next idea. The maintainer deferred the patch release.
 
 ## Rules that are not derivable from the code

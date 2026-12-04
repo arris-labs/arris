@@ -1528,6 +1528,25 @@ deltas of −10.21% and −8.85%, and four CAD-Recode contact reductions.
 [Gear reports](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
 [Nightly review](BACKLOG.md#findings)
 
+**Python provenance lookup.** All four lookups accept an equal
+enumerated handle regardless of its orientation. Results preserve the
+recorded orientations and split order (ADR-0126). The pinned Gym scale
+program passes, and both placed-box copies return one image for all 28
+source entities. The reversed bore wall and consumed chamfer edge resolve
+their records, and native blind-cut import preserves bulk and inverse
+provenance under the imported id map. The three uncached Open CASCADE
+fixtures pass, with zero Full violations or unchecked rows on the Python
+fixture results.
+
+Selected 2026-12-04 beside the cycles under ADR-0020. The Gym report
+reproduced on the 0.13.0 wheel and the development extension. Scale and
+translation each missed 9 of 12 edges and 8 of 8 vertices. The same
+orientation mismatch affected inverse lookup on two faces of the saved
+bracket probe.
+[Binding decision](adr/0126-python-provenance-lookups-use-entity-identity.md) ·
+[Gym report](https://github.com/arris-labs/arris-gym/blob/a398d52f39e4163cac909d84425794fa1279d4d7/docs/BACKLOG.md#arris-scale-provenance-lookup) ·
+[Inverse lookup finding](BACKLOG.md#provenance-origins-misses-a-body-face-read-back-with-its-orientation)
+
 **BenchCAD gear loft body validation.** The three first-loft probes
 finish within the arris-gym 30 s worker deadline with Full validation and
 measurement. All 15 fresh worker runs pass. The checked bodies, provenance

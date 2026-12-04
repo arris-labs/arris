@@ -1276,8 +1276,13 @@ existing centroid disagreement recorded below.
   `(40, 4, 41)`. The reversed lower cap and cylinder wall give empty
   lists despite their modification and generation records. The
   `bc07c586` wheel reproduces both empty lists on the same cut.
-- State: measured.
-- The fix is: `Provenance::origins` and `generated_from`/`modified_from` match on the entity, ignoring orientation, with a binding test over a reversed face.
+  The local development extension reproduces both misses. Its existing
+  blind-hole fixture also exposes a reversed wall whose `Generated`
+  origin appears in the bulk record and is absent from `origins`.
+- State: fixed. The Python lookup methods use entity identity across
+  orientations (ADR-0126). The blind-hole fixture checks the reversed
+  wall and modified cap, and the native body round trip checks the bulk
+  and inverse records with imported ids.
 
 ### strip-pcurve-fit-deviates-in-occts-step-of-a-blend
 
