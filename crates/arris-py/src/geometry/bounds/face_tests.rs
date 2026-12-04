@@ -82,14 +82,19 @@ fn planar_trim_uses_padded_boundary_or_the_conservative_envelope() {
                 direction: UnitVec3::new_normalize(points[j] - points[i]),
             });
             let trim = if curved_parameterization && i == 0 {
-                // The same shifted segment stored as a spline is outside the
-                // plane certificate's eligibility.
+                // This trim stays within the edge tolerance but its middle
+                // control is too far from the midpoint to select refinement.
+                let (lo, hi) = (range.lo(), range.hi());
                 Curve2::Nurbs(
                     NurbsCurve2::new(
-                        1,
-                        vec![range.lo(), range.lo(), range.hi(), range.hi()],
-                        vec![uv[i] + offset, uv[j] + offset],
-                        vec![1.0; 2],
+                        2,
+                        vec![lo, lo, lo, hi, hi, hi],
+                        vec![
+                            uv[i] + offset,
+                            uv[i] + offset + 0.5 * duv + Vec2::new(0.0, 2.0 * tol),
+                            uv[j] + offset,
+                        ],
+                        vec![1.0; 3],
                     )
                     .unwrap(),
                 )
@@ -139,6 +144,12 @@ fn planar_trim_uses_padded_boundary_or_the_conservative_envelope() {
                 model,
                 control: Control::budget(0),
             };
+            let entity = model.face(face).unwrap();
+            let surface = model.surface(entity.surface()).unwrap();
+            assert_eq!(
+                fallback.refines_face(entity, surface).unwrap(),
+                !curved_parameterization
+            );
             let envelope = FaceDomain::of(model, face, model.precision().parametric_tolerance)
                 .unwrap()
                 .bounds()

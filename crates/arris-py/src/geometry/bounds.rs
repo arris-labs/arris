@@ -2,7 +2,7 @@
 
 use arris::check::domain::FaceDomain;
 use arris::geom::{Curve, Curve2, NurbsSurface, Surface};
-use arris::math::{Aabb, Control, Meter};
+use arris::math::{Aabb, Control, Interval, Meter};
 use arris::ops::{OpError, query::tight_bounds};
 use arris::topo::{self, EntityId, FaceId, NotFound};
 
@@ -133,19 +133,11 @@ impl Bounds<'_> {
             return Ok(false);
         }
         let eps = self.model.precision().default_tolerance;
-        let (eligible_trim, knot_domain): (fn(&Curve2) -> bool, _) = match surface {
-            Surface::Plane { .. } => (
-                |curve| {
-                    matches!(
-                        curve,
-                        Curve2::Line { .. } | Curve2::Circle { .. } | Curve2::Ellipse { .. }
-                    )
-                },
-                None,
-            ),
-            Surface::Cone { .. } => (is_isoline, None),
+        let (planar, knot_domain) = match surface {
+            Surface::Plane { .. } => (true, None),
+            Surface::Cone { .. } => (false, None),
             Surface::Nurbs(nurbs) if has_ruled_direction(nurbs, eps) => {
-                (is_isoline, Some(nurbs.domain()))
+                (false, Some(nurbs.domain()))
             }
             Surface::Nurbs(_)
             | Surface::Cylinder { .. }
@@ -153,13 +145,20 @@ impl Bounds<'_> {
             | Surface::Sphere { .. }
             | Surface::Torus { .. } => return Ok(false),
         };
+        let eligible_trim = |curve, range| {
+            if planar {
+                is_planar_trim_candidate(curve, range, eps)
+            } else {
+                is_isoline(curve)
+            }
+        };
         for trim in face.loops() {
             let pieces = self.model.loop_pieces(trim)?;
             if pieces.is_empty()
                 || !pieces.iter().all(|p| {
                     p.range.is_bounded()
                         && p.range.lo() < p.range.hi()
-                        && eligible_trim(p.curve)
+                        && eligible_trim(p.curve, p.range)
                         && knot_domain.is_none_or(|[u, v]| {
                             [p.first(), p.last()]
                                 .iter()
@@ -176,6 +175,31 @@ impl Bounds<'_> {
 
 fn include(acc: &mut Option<Aabb>, b: Aabb) {
     *acc = Some(acc.map_or(b, |a| a.union(b)));
+}
+
+fn is_planar_trim_candidate(curve: &Curve2, range: Interval, eps: f64) -> bool {
+    match curve {
+        Curve2::Line { .. } | Curve2::Circle { .. } | Curve2::Ellipse { .. } => true,
+        Curve2::Nurbs(nurbs) => {
+            let [a, mid, b] = nurbs.control_points() else {
+                return false;
+            };
+            let [wa, wm, wb] = nurbs.weights() else {
+                return false;
+            };
+            let domain = nurbs.domain();
+            let (lo, hi) = (domain.lo(), domain.hi());
+            // Loft caps can store nearly degree-elevated lines. Use the
+            // original pcurve for certification, including its rounding.
+            nurbs.degree() == 2
+                && nurbs.knots() == [lo, lo, lo, hi, hi, hi]
+                && domain.contains(range.lo())
+                && domain.contains(range.hi())
+                && wa == wm
+                && wb == wm
+                && (mid - (a + 0.5 * (b - a))).abs().max() <= eps
+        }
+    }
 }
 
 fn is_isoline(curve: &Curve2) -> bool {

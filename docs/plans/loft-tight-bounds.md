@@ -27,9 +27,10 @@ provenance and mass properties.
   and axial ranges on a tilted cone, and spline trim and edge control hulls.
 - In `arris-py`, select refinement from stored geometry so the same path
   handles a newly made or imported body. Cover bounded planar caps with
-  line or conic trims, conical faces with isoparametric trims, and trimmed
-  NURBS sides with isoparametric trims within the knot domain and a single
-  open span through the rulings. See the settled eligibility below.
+  line, conic or nearly degree-elevated line trims, conical faces with
+  isoparametric trims, and trimmed NURBS sides with isoparametric trims
+  within the knot domain and a single open span through the rulings. See
+  the settled eligibility below.
   An affine planar coordinate,
   a cone ruling and a straight NURBS ruling take their extremes on the
   lifted boundary. Include the lifted trims and tolerated joins, as well
@@ -122,3 +123,8 @@ execution tiers ([tiers](../../.agents/tiers.md)).
   candidates and use the full tight face query to certify their true
   geometry, including interior extrema. [ADR-0130](../adr/0130-certify-bounded-refinement-of-the-python-tolerance-envelope.md)
   records the eligibility, padding, and stopping rules.
+- *Settled:* Rotate the upper profile's frame in the twisted Gym
+  reduction. Its planar caps store clamped single-span quadratic pcurves
+  with equal weights and midpoint controls within the model's default
+  linear tolerance on the plane axes. Include these candidates and certify
+  the stored trim with the same tight query and 64-step budget (ADR-0130).

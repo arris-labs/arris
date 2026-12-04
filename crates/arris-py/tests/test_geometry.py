@@ -219,8 +219,8 @@ def test_an_analytic_box_is_tight():
     assert close(lo, (-1, 2, 0), tol) and close(hi, (3, 5, 7), tol)
 
 
-def regular_polygon(sides, radius, rotation=0):
-    angles = (rotation + i * TAU / sides for i in range(sides))
+def regular_polygon(sides, radius):
+    angles = (i * TAU / sides for i in range(sides))
     return arris.Loop.polygon(
         [(radius * math.cos(angle), radius * math.sin(angle)) for angle in angles]
     )
@@ -257,7 +257,11 @@ def tilted_circle(radius, height):
         (
             [
                 arris.Profile(regular_polygon(9, 10)),
-                arris.Profile(regular_polygon(9, 8, math.radians(19)), origin=(0, 0, 8)),
+                arris.Profile(
+                    regular_polygon(9, 8),
+                    origin=(0, 0, 8),
+                    x_axis=(math.cos(math.radians(19)), math.sin(math.radians(19)), 0),
+                ),
             ],
             ((-9.396926207859085, -9.848077530122081, 0), (10, 9.84807753012208, 8)),
         ),

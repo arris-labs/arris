@@ -63,8 +63,13 @@ with the edge padding and both unequal vertex paddings.
 
 The same bounded face refinement applies when a planar face has bounded
 line, circular or elliptic trims, or when a conical face has bounded
-isoparametric line trims. Each world coordinate on a plane is affine, so
-its extrema occur on the lifted boundary. A conical ruling is a line
-segment between its lifted trim endpoints. The tight query includes the
-trims and their tolerated joins, with period shifts in the cone chart.
-Padding and fallback follow the rules above.
+isoparametric line trims. Smooth lofts between rotated polygon frames can
+store the planar cap trims as quadratic NURBS. Include a bounded range
+inside an open, clamped, single quadratic span with equal weights when its
+middle control is within the model's default linear tolerance of the
+endpoint midpoint on each plane axis. The tight query certifies the stored
+trim. Each world coordinate on a plane is affine, so its extrema occur on
+the lifted boundary. A conical ruling is a line segment between its lifted
+trim endpoints. The tight query includes the trims and their tolerated
+joins, with period shifts in the cone chart. Padding and fallback follow
+the rules above.

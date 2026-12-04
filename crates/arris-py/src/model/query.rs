@@ -210,11 +210,12 @@ impl Model {
     }
 
     /// The axis-aligned box `entity` lies in, as `(min, max)`, including its
-    /// entity tolerances. Single-span quadratic edges, planar faces with line
-    /// or conic trims, and conical or ruled NURBS faces with isoparametric
-    /// trims can use a refined box. The query uses the conservative envelope
-    /// when refinement is inapplicable or cannot certify a tighter box within
-    /// its work limit. A shell or body takes the union of its entities' boxes.
+    /// entity tolerances. Single-span quadratic edges, planar faces with
+    /// line, conic or nearly degree-elevated line trims, and conical or ruled
+    /// NURBS faces with isoparametric trims can use a refined box. The query
+    /// uses the conservative envelope when refinement is inapplicable or
+    /// cannot certify a tighter box within its work limit. A shell or body
+    /// takes the union of its entities' boxes.
     /// Returns `None` for an empty body or an entity with an unbounded face.
     ///
     /// ```python
