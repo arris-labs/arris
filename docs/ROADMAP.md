@@ -1498,10 +1498,35 @@ binding directly. The provenance lookup misses on 9 of 12 edges and
 all 8 vertices, the two planar shell reductions, 93 gear programs
 under the three-section loft guard, two gear-loft volume deltas and
 four CAD-Recode contact reductions remain deferred. The meridian twin
-blend panic remains an open Nightly finding.
+blend panic was open at selection.
 [Gear reports](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
 [CAD-Recode contacts](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit) ·
 [Nightly findings](BACKLOG.md#findings)
+
+**Closed walked fillet ranges.** A walked fillet on the closed
+cone–cylinder junction uses the fitted endpoints for both contacts and
+the seam. The exact NURBS twin agrees with the analytic blend and Open
+CASCADE at the recorded limits, with zero Full violations and three
+recorded undecided S5 pairs before and after native read-back. The
+original four-draw property chunk passes. The full-shard Nightly
+timeout remains open.
+[Fixture evidence](../tests/fixtures/blend/meridian-twin-blend-invalid-edge-ranges/README.md) ·
+[Nightly finding](BACKLOG.md#meridian-twin-blend-reports-invalid-edge-ranges)
+
+Selected 2026-12-04 beside the cycles under ADR-0020 with one plan slot
+occupied after selection. The December 1 twin-property draw reproduced
+a debug E1 panic on `45cf66dc` when reflection rounded the start of
+both contact intervals below the fitted curve domain. At selection
+the C16 script corpus still built 70 of 71 stages, and
+the available Dec 4 real-part report repeated the CTC-02 drill counts
+and the seven named waits across the 27 surveyed parts. Dec 3 remains
+the last contiguous reviewed Nightly. The reproduced kernel panic
+took the first slot. Deferred consumer cases include the Python lookup
+misses on 9 of 12 edges and 8 of 8 vertices, two planar shell reductions,
+93 gear programs behind the three-section loft guard, gear-loft volume
+deltas of −10.21% and −8.85%, and four CAD-Recode contact reductions.
+[Gear reports](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
+[Nightly review](BACKLOG.md#findings)
 
 **BenchCAD gear loft body validation.** The three first-loft probes
 finish within the arris-gym 30 s worker deadline with Full validation and

@@ -433,6 +433,14 @@ accounts for the red real-parts job. The four-hour `fuzz-job-time-limit`
 exclusion accounts for the cancelled body-read fuzz job, whose artifact
 upload was skipped.
 
+At the meridian twin blend selection, the [Dec 4 Nightly](https://github.com/arris-labs/arris/actions/runs/47257112183)
+on `f13c1f8513e0f177adc7463d321636e7fc304951` was still running. Six
+available JUnit reports had two known [sweep S5 failures](#sweep-props-leave-faces-crossing-away-from-their-edges)
+and no unmatched signature. The real-part report repeated the [CTC-02
+drill counts](#ctc-02-ap242-e2-survey-timeout-and-drill-counts) and the
+seven named waits. The bench report had zero shared cases past 3×.
+The contiguous marker stays at Dec 3 pending the remaining reports.
+
 During the continuous flow pilot (ADR-0094, ADR-0121), the author
 selecting the next plan reviews new Nightly runs on `main` after the
 contiguous marker above, in order of creation. Extend
@@ -1375,13 +1383,14 @@ existing centroid disagreement recorded below.
 
 ### Meridian twin blend reports invalid edge ranges
 
-- What: a debug output-check panic reports `E1 e26` and
-  `E1 e27: no curve or an invalid range`. The test times out at 7200 s.
+- What: a debug output-check panic reported `E1 e26` and
+  `E1 e27: no curve or an invalid range`. The original Nightly shard
+  timed out at 7200 s.
 - Where: `meridian_rows_blend_as_their_twins::shard_6` in
   `crates/arris-ops/tests/twin_prop.rs`.
 - Seen: Dec 1 Nightly above, `junit-blend-rest`.
   [Job](https://github.com/arris-labs/arris/actions/runs/46724009680/job/142916918498)
-- Reproduce: use the Dec 1 seed and 5000 cases with
+- Replay the draw: use the Dec 1 seed and 5000 cases with
   `ARRIS_PROPTEST_CHUNK=2 PROPTEST_VERBOSE=2 PROPTEST_MAX_SHRINK_TIME=1000
   cargo nextest run -p arris-ops --test twin_prop
   -E 'test(=meridian_rows_blend_as_their_twins::shard_6)' --no-capture`.
@@ -1390,7 +1399,15 @@ existing centroid disagreement recorded below.
   prints the same `E1` rows, including on C16 candidate `bc07c586`.
   It fillets corner 3 of a turned part with both faces twinned and
   fraction `0.07098228651492282`.
-- State: measured, fixture pending.
+- Dec 4 local replay at `45cf66dc` repeated both rows on the first draw.
+  The debugger showed a closed reflected skin starting its two contact
+  edges at `1.5987211554602254e-14` while their shared fitted domain starts
+  at `1.6009964071562788e-14`. Their upper endpoints agree.
+- State: the fitted endpoints fix both E1 rows. The
+  [pinned fixture](../tests/fixtures/blend/meridian-twin-blend-invalid-edge-ranges/README.md)
+  has zero Full violations before and after native read-back, with
+  three recorded undecided S5 pairs. All four draws in chunk 2 pass at
+  the 5,000-case setting. The original full-shard timeout remains open.
 
 ### CDT area mismatch for a star with a hole
 

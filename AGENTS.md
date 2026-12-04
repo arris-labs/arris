@@ -58,14 +58,10 @@ cargo install cargo-fuzz --locked
 
 ## Current state
 
-**C1–C12 done and released (2026-09-12 to 11-22).** C12 adds exact batched
-point classification, flat-edge and tangency fixes, touching lumps,
-torus-pole revolves, tight bounds and per-face surface properties.
+**C1–C12 done and released (2026-09-12 to 11-22).**
 **C13 done and released (2026-11-28).** CAD-Recode builds 938 of 968 programs
 with 30 typed refusals. All 24 BenchCAD retainers agree with Open CASCADE.
-Three gear loft prefixes pass Full and meet the 30 s deadline (ADR-0094–0105).
-**C14 done and tagged (2026-12-01).** The shared checkpoint retired 15 pinned
-BenchCAD arrangement faults and three tangent-boss regressions.
+**C14 done and tagged (2026-12-01).** 15 BenchCAD and three tangent-boss fixes.
 **C15 done and published (2026-12-03).** The checkpoint retired the
 dovetail and sprocket faults, and uniform solid scale landed in Rust and Python.
 **C16 done (2026-12-03).** Both tangent-bore cuts and the second tangent-boss
@@ -74,6 +70,8 @@ fuse pass, with all 42 BenchCAD rows and 938 CAD-Recode builds preserved.
 and pass Full after native read-back, with C16 continuity preserved.
 **Rigid-motion axis normalization done.** All three Gym magnitude cases
 match the oracle placement and pass Full after native read-back.
+**Closed walked fillet ranges done.** The exact NURBS twin builds and
+has zero Full violations after native read-back.
 **Next:** Select the next idea. The maintainer deferred the patch release.
 
 ## Rules that are not derivable from the code
