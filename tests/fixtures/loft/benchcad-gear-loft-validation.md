@@ -38,11 +38,11 @@ three-section loft each side at a fixed height parameter is a line
 between two quadratic rails. Evaluating each rail's coordinate at the
 endpoints and any interior stationary point gives tight bounds
 `[-18, -28.42, -17.854] .. [18, 0, 17.854]`, the same to the oracle's
-padding as CadQuery's bounds. Arris's current conservative control-net
+padding as CadQuery's bounds. The Arris baseline's conservative control-net
 box reaches approximately ±27.501 in X and ±27.061 in Z.
 
-The table compares Arris with the pinned CadQuery prefixes using
-arris-gym ADR-0005. The relative measure deltas use the larger measure
+The table compares the Arris baseline with the pinned CadQuery prefixes
+using arris-gym ADR-0005. The relative measure deltas use the larger measure
 as denominator. The centroid distance is divided by the reference box
 diagonal. The bound delta is the largest absolute coordinate difference.
 
@@ -185,6 +185,49 @@ The commands under Replay produced `gear-workers.jsonl` and
 `gear-stages.jsonl` in the local `target/explicit-loft-replay` directory.
 The stage command ran in a separate process for each prefix. The
 initial series is retained under `with-verification/` in that directory.
+
+## Tight bounds release wheel replay
+
+The [Gym replay](gym-explicit-loft-validation.md#tight-bounds-release-wheel-replay)
+records the installed Arris release wheel digest and the pinned Gym
+source. All 15 fresh workers returned `ok` within 30 s at 512 MiB per
+worker. The command runner interrupted the first invocation during its
+ninth worker, after recording eight completed runs. The six outstanding
+repeats used the same wheel, environment and limits.
+
+| Fixture | Run 1 (s) | Run 2 (s) | Run 3 (s) | Run 4 (s) | Run 5 (s) |
+| --- | --- | --- | --- | --- | --- |
+| Bevel 012513 | 12.91 | 12.68 | 12.98 | 13.15 | 12.77 |
+| Helical 004294 | 25.46 | 25.39 | 26.36 | 25.27 | 25.06 |
+| Helical 009003 | 17.14 | 17.14 | 17.53 | 17.58 | 17.11 |
+
+Every worker matched the diagnostics after native read-back for native
+body digest, bounds, volume, area, centroid, solid count, face kinds and
+reported topology counts. The diagnostics matched the
+[recorded native and provenance digests](#explicit-parameter-change-replay)
+and each `arris-baseline.json` for the program digest, volume, area,
+centroid, inertia, solid count, face kinds and generated, modified and
+deleted provenance counts.
+
+Before and after native read-back, each body had one solid, one shell,
+genus 0, zero violations and zero unchecked rows. The complete Full
+reports matched the baseline. Each padded box extended the exact lower
+and upper coordinates outward by about 2 × 10⁻⁷ per side.
+
+| Fixture | Vertices | Edges | Faces | Loops | Face kinds |
+| --- | --- | --- | --- | --- | --- |
+| Bevel 012513 | 288 | 432 | 146 | 146 | 144 nurbs, 2 plane |
+| Helical 004294 | 392 | 588 | 198 | 198 | 196 nurbs, 2 plane |
+| Helical 009003 | 392 | 588 | 198 | 198 | 196 nurbs, 2 plane |
+
+| Fixture | Padded bounds | Maximum delta vs. CadQuery prefix | Maximum delta vs. Arris baseline |
+| --- | --- | --- | --- |
+| Bevel 012513 | `[-9.0800002, -9.0800002, -0.0000002]` .. `[9.0800002, 9.0800002, 9.2900002]` | 1.00e-07 | 0 |
+| Helical 004294 | `[-18.0000002, -28.4200002, -17.8540002]` .. `[18.0000002, 0.0000002, 17.8540002]` | 1.00e-07 | 9.501 |
+| Helical 009003 | `[-12.0000002, -19.9400002, -11.9480002]` .. `[12.0000002, 0.0000002, 11.9480002]` | 1.00e-07 | 0 |
+
+The release corpus tests `loft_benchcad_` and `tight_bounds_loft_` also
+passed.
 
 ## Replay
 

@@ -91,4 +91,56 @@ for fixture in "$replay"/adapted/arris-loft-three-*; do
 done > "$replay/gym-stages.jsonl"
 ```
 
+## Tight bounds release wheel replay
+
+On the Ryzen 9 7950X, CPython 3.12.13 used the installed
+`arris-0.14.0.dev0-cp310-abi3-manylinux_2_34_x86_64.whl`, built with
+`maturin build --release --locked` from Arris
+`da1c6faa303898c034f0876f2d9a20cac74dbb22`. Its SHA-256 was
+`a80a2479b96480316732ae357af982db49367f4fe6a73f319d2488415d2d7076`.
+Gym source and dependencies came from
+`ba2c8496c328b3d7ca205958bc486b1a50a43346` and its lockfile. The local
+candidate wheel supplied Arris in that environment. The
+[BenchCAD tight bounds replay](benchcad-gear-loft-validation.md#tight-bounds-release-wheel-replay)
+used the same wheel and Gym source.
+
+From the pinned Gym tree, the three original programs passed five
+worker executions each.
+
+```sh
+python -m pytest tests/test_regression.py -k 'cq-loft and bounds' --runxfail
+```
+
+A separate run of each program in a fresh worker at 30 s and 512 MiB
+matched the diagnostic body's native digest, face kinds, measures and
+Euler counts after read-back. Direct diagnostics before and after read-back
+gave identical padded bounds and mass properties, and identical Full
+reports with zero violations and zero unchecked rows. Relative to Gym's
+saved closed forms, all six sides of each box extended outward by about
+2 × 10⁻⁷. The identifying padded sides were triangle X min
+−1.000000200000001, tilted cone Y max 1.9822431838754997 and twisted
+polygon X min −9.396926407859084. The volume and area differences below
+are relative to the larger magnitude.
+Centroid distance is relative to the expected box diagonal.
+
+| Fixture | Worker (s) | Volume difference | Area difference | Centroid distance / diagonal | Maximum bound difference |
+| --- | --- | --- | --- | --- | --- |
+| Tilted cone | 1.07 | 0 | 4.89e-16 | 1.60e-16 | 2.00e-07 |
+| Triangle | 1.05 | 3.91e-16 | 4.71e-16 | 7.49e-17 | 2.00e-07 |
+| Twisted polygon | 1.82 | 2.46e-16 | 0 | 1.83e-17 | 2.00e-07 |
+
+Each body had one solid, one shell and genus 0.
+
+| Fixture | Vertices | Edges | Faces | Loops | Face kinds |
+| --- | --- | --- | --- | --- | --- |
+| Tilted cone | 2 | 3 | 3 | 3 | 1 cone, 2 plane |
+| Triangle | 6 | 9 | 5 | 5 | 5 plane |
+| Twisted polygon | 18 | 27 | 11 | 11 | 9 nurbs, 2 plane |
+
+| Fixture | Program SHA-256 | Native body SHA-256 |
+| --- | --- | --- |
+| Tilted cone | `14feb3250761689f7b363af5bcc4646563afc7432f19ab657f43bf4b631871dc` | `47a4832a2f4d9daee7b52796c67107dc897597d74ca58bfa7cd8dea7dfed0470` |
+| Triangle | `a68f854e5faf3b5c1177854abf3f0d61fc0c32600e55043106eafa83338cd8a9` | `0c1d45ad0cd886c423876306aedd77d50d9f2a633ac76ddf7237aa6f9c393fa7` |
+| Twisted polygon | `2ca16c2ccf0d360e0087b9c835712aefbcc0c8b9832c3552b5405e39c9e80840` | `97afcd706d877d58d90e4da02d78e6c69154b83be159ae54c42daaf54a63a7c1` |
+
 [gym]: https://github.com/arris-labs/arris-gym/blob/ba2c8496c328b3d7ca205958bc486b1a50a43346/tests/fixtures/lofts/README.md#three-section-regressions

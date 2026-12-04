@@ -70,7 +70,7 @@ execution tiers ([tiers](../../.agents/tiers.md)).
   sides through the same query. Add the three pinned Gym reductions to
   the binding regression tests. Exercise the certificate controls below
   using Rust binding tests for constructed topology and forced fallback.
-- [ ] Step 3 **[2]** — Replay the pinned Gym programs and three BenchCAD
+- [x] Step 3 **[2]** — Replay the pinned Gym programs and three BenchCAD
   prefixes on an installed release wheel. Record the wheel and source
   hashes, worker outcomes, bounds deltas and Full reports in the loft
   fixture notes.
