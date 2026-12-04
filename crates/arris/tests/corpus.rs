@@ -21,6 +21,8 @@ mod benchcad_sprocket;
 mod cad_recode_dangling_section_union;
 #[path = "corpus/cad_recode_edge_vertex_contact.rs"]
 mod cad_recode_edge_vertex_contact;
+#[path = "corpus/meridian_twin.rs"]
+mod meridian_twin;
 #[path = "corpus/notched_arc.rs"]
 mod notched_arc;
 #[path = "corpus/pull_handle_cylinder.rs"]
@@ -2039,6 +2041,10 @@ corpus_tests! {
     /// undecided at `Full`, where the same body unturned has nothing unchecked.
     #[ignore = "S5 leaves two faces of one torus undecided in a turned pose: f19 (torus) against f20 (torus) is not decided, so Full has an unchecked pair (docs/BACKLOG.md, coincident tori in S5; found by the C6 outline property)"]
     regression_turned_stadium_fillet_torus_pair => run "regression/turned-stadium-fillet-torus-pair";
+    /// The closed cone–cylinder fillet after both incident faces become exact NURBS twins.
+    #[ignore = "the walked contacts fail E1: their lower trim falls outside the fitted domain"]
+    regression_meridian_twin_blend_invalid_edge_ranges => custom
+        "regression/meridian-twin-blend-invalid-edge-ranges", meridian_twin::fillet_both;
     /// A frustum's top rim filleted: a plane against a cone along a coaxial
     /// circle, convex, the blend a ring torus (ADR-0036).
     blend_frustum_rim_fillet => run "blend/frustum-rim-fillet";

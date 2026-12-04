@@ -1,0 +1,113 @@
+{
+  "description": "The December 1 Nightly meridian draw. A cone narrows from the lower cylinder to the upper cylinder, and their concave circular junction is filleted after a rigid pose. The oracle builds the analytic supports. Arris also replays the fillet with both supports replaced by exact NURBS twins.",
+  "params": {
+    "r": 0.20010360267069643
+  },
+  "steps": [
+    {
+      "name": "section",
+      "op": "profile",
+      "plane": {
+        "origin": [0, 0, 0],
+        "x": [1, 0, 0],
+        "y": [0, 1, 0]
+      },
+      "outer": {
+        "start": [0, 0],
+        "segments": [
+          {
+            "line_to": [1.861429376623986, 0]
+          },
+          {
+            "line_to": [1.861429376623986, 0.9163022493429231]
+          },
+          {
+            "line_to": [1.3334002742223052, 1.6393856390116794]
+          },
+          {
+            "line_to": [1.3334002742223052, 2.78551046258875]
+          },
+          {
+            "line_to": [0, 2.78551046258875]
+          },
+          {
+            "line_to": [0, 0]
+          }
+        ]
+      }
+    },
+    {
+      "name": "part",
+      "op": "revolve",
+      "profile": "section",
+      "axis": {
+        "origin": [0, 0, 0],
+        "direction": [0, 1, 0]
+      },
+      "angle_deg": 360
+    },
+    {
+      "name": "posed",
+      "op": "transform",
+      "of": "part",
+      "rotate": {
+        "axis": [-0.7240376661728711, 0.661983300858083, -0.1937719467517906],
+        "angle_deg": 66.20842688200364
+      },
+      "translate": [34.987307035295345, 3.656213938068909, 23.131308027878603]
+    },
+    {
+      "name": "result",
+      "op": "fillet",
+      "of": "posed",
+      "edges": [
+        [33.88991990039839, 3.964810336339446, 21.351967896304274]
+      ],
+      "radius": "r"
+    }
+  ],
+  "result": "result",
+  "probes": [
+    {
+      "label": "inside",
+      "point": [34.84607408709483, 4.520517902841274, 22.17056253045415],
+      "expect": "in"
+    },
+    {
+      "label": "outside",
+      "point": [36.27839617283853, 3.594016384448458, 21.126508710430187],
+      "expect": "out"
+    },
+    {
+      "label": "on_lower_wall",
+      "point": [33.64966569802797, 2.8978754376628286, 21.969173054739013],
+      "expect": "on"
+    },
+    {
+      "label": "on_upper_wall",
+      "point": [33.82901434731691, 4.337534347809085, 20.93765426314195],
+      "expect": "on"
+    },
+    {
+      "label": "old_corner",
+      "point": [33.88991990039839, 3.964810336339446, 21.351967896304274],
+      "expect": "in"
+    }
+  ],
+  "analytic": {
+    "genus": 0,
+    "volume": 22.229155166498156,
+    "area": 45.74249234130477,
+    "centroid": [34.860319502784776, 4.433340162678487, 22.26746781464904],
+    "inertia": [
+      [29.094868001343922, -0.12306592370732221, 0.13679797491074921],
+      [-0.12306592370732221, 29.82788535661016, -0.8371632370112857],
+      [0.13679797491074921, -0.8371632370112857, 30.005334549471957]
+    ]
+  },
+  "tolerances": {
+    "volume_rel": 1e-07,
+    "area_rel": 1e-07,
+    "inertia_rel": 1e-07
+  }
+}
