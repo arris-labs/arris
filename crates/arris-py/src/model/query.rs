@@ -209,11 +209,13 @@ impl Model {
         Ok(SurfaceInfo::of(&*self.shared.lock()?, face).map_err(BindError::from)?)
     }
 
-    /// The axis-aligned box `entity` lies in, as `(min, max)`, grown by the
-    /// tolerances it carries: tight for a vertex, a line, a conic and an
-    /// analytic face, a control hull's box for a NURBS curve or face, so
-    /// loose there; a shell's or a body's is the union of its entities'.
-    /// `None` for an entity with an unbounded face (never one of a solid).
+    /// The axis-aligned box `entity` lies in, as `(min, max)`, including its
+    /// entity tolerances. Single-span quadratic edges and NURBS sides with
+    /// straight rulings and isoparametric trims can use a refined box. The
+    /// query uses the conservative envelope when refinement is inapplicable
+    /// or cannot certify a tighter box within its work limit. A shell or
+    /// body takes the union of its entities' boxes. Returns `None` for an
+    /// empty body or an entity with an unbounded face.
     ///
     /// ```python
     /// import arris

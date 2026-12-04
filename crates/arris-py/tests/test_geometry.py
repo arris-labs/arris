@@ -2,11 +2,14 @@
 parameters the shape was built from, and every box to the positions
 `tessellate` draws inside it."""
 
+import json
 import math
 import struct
 
 import arris
 import pytest
+
+from conftest import CORPUS
 
 TAU = 2 * math.pi
 # The profile plane of a revolve about z: (u, v) is (x, z).
@@ -214,6 +217,28 @@ def test_an_analytic_box_is_tight():
     box, _ = model.primitive_box((-1, 2, 0), (3, 5, 7))
     lo, hi = model.bounds(box)
     assert close(lo, (-1, 2, 0), tol) and close(hi, (3, 5, 7), tol)
+
+
+def test_bounds_of_the_three_section_benchcad_helical_gear():
+    fixture = CORPUS / "loft" / "benchcad-helical-gear-004294"
+    namespace = {}
+    exec((fixture / "program.py").read_text(), namespace)
+    solid = namespace["result"]
+    fresh = arris.Model()
+    imported = fresh.read_body(solid.model.write_body(solid.body)).body
+    expected = json.loads((fixture / "arris-baseline.json").read_text())["report"]
+    # Extrema of the drawing-order quadratic rails, as derived in
+    # benchcad-gear-loft-validation.md.
+    exact_lo, exact_hi = (-18, -28.42, -17.854), (18, 0, 17.854)
+    for model, body in ((solid.model, solid.body), (fresh, imported)):
+        report = model.check(body, "full")
+        assert report.ok and not report.violations and not report.unchecked
+        assert {k: getattr(report.euler, k) for k in expected["euler"]} == expected["euler"]
+        lo, hi = model.bounds(body)
+        assert all(0 < want - got <= 1e-6 for got, want in zip(lo, exact_lo, strict=True))
+        assert all(0 < got - want <= 1e-6 for got, want in zip(hi, exact_hi, strict=True))
+        (shell,) = model.shells(body)
+        assert model.bounds(shell) == (lo, hi)
 
 
 def test_a_foreign_handle_is_refused():

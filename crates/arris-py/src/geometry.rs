@@ -1,13 +1,15 @@
 //! What an entity's geometry is, as Python values: an edge's curve, a
 //! face's surface and the box an entity lies in.
 
-use arris::check::domain::FaceDomain;
 use arris::geom::{Curve, Surface};
-use arris::math::{Aabb, Frame as KernelFrame, Point3, UnitVec3};
-use arris::topo::{self, EntityId, NotFound, Orientation};
+use arris::math::{Frame as KernelFrame, Point3, UnitVec3};
+use arris::topo::{self, NotFound, Orientation};
 use pyo3::prelude::*;
 
 use crate::query::Frame;
+
+mod bounds;
+pub(crate) use bounds::bounds;
 
 type Triple = (f64, f64, f64);
 
@@ -346,91 +348,4 @@ impl SurfaceInfo {
             None => format!("SurfaceInfo(kind={:?})", self.kind),
         }
     }
-}
-
-/// The box `entity` lies in, grown by every tolerance it carries: exact
-/// for a vertex, a line or a conic, the trimmed surface's box for an
-/// analytic face, a control hull's for a NURBS one; a shell or a body is
-/// the union of its entities'. `None` when one of its faces has no
-/// finite box.
-pub(crate) fn bounds(model: &topo::Model, entity: EntityId) -> Result<Option<Aabb>, NotFound> {
-    let faces = match entity {
-        EntityId::Vertex(v) => return vertex_box(model, v).map(Some),
-        EntityId::Edge(e) => return edge_box(model, e).map(Some),
-        EntityId::Face(f) => return face_box(model, f),
-        EntityId::Shell(s) => model
-            .shell(s)?
-            .faces()
-            .iter()
-            .map(|f| f.id)
-            .collect::<Vec<_>>(),
-        EntityId::Body(b) => {
-            // A wire or an acorn body has edges or vertices outside any face.
-            let closure = model.closure(topo::Body::forward(b))?;
-            let mut all: Option<Aabb> = None;
-            for e in closure.edges {
-                all = Some(union(all, edge_box(model, e)?));
-            }
-            for v in closure.vertices {
-                all = Some(union(all, vertex_box(model, v)?));
-            }
-            return faces_box(model, &closure.faces, all);
-        }
-    };
-    faces_box(model, &faces, None)
-}
-
-fn union(acc: Option<Aabb>, b: Aabb) -> Aabb {
-    acc.map_or(b, |a| a.union(b))
-}
-
-fn faces_box(
-    model: &topo::Model,
-    faces: &[topo::FaceId],
-    mut all: Option<Aabb>,
-) -> Result<Option<Aabb>, NotFound> {
-    for &face in faces {
-        let Some(b) = face_box(model, face)? else {
-            return Ok(None);
-        };
-        all = Some(union(all, b));
-    }
-    Ok(all)
-}
-
-fn vertex_box(model: &topo::Model, vertex: topo::VertexId) -> Result<Aabb, NotFound> {
-    let v = model.vertex(vertex)?;
-    Ok(Aabb::of_point(v.point()).inflated(v.tolerance()))
-}
-
-/// The curve's box over the edge's range and its two vertices' balls.
-fn edge_box(model: &topo::Model, edge: topo::EdgeId) -> Result<Aabb, NotFound> {
-    let entity = model.edge(edge)?;
-    let mut b = vertex_box(model, entity.start())?.union(vertex_box(model, entity.end())?);
-    if let Some((curve, range)) = entity.curve()
-        && let Some(c) = model.curve(curve)?.bounds(range)
-    {
-        b = b.union(c.inflated(entity.tolerance()));
-    }
-    Ok(b)
-}
-
-/// The trimmed face's box, or for a face with no loop (a whole sphere or
-/// torus) its surface's over the whole domain; with its edges' boxes.
-fn face_box(model: &topo::Model, face: topo::FaceId) -> Result<Option<Aabb>, NotFound> {
-    let entity = model.face(face)?;
-    let tolerance = model.precision().parametric_tolerance;
-    let surface = model.surface(entity.surface())?;
-    let trimmed = FaceDomain::of(model, face, tolerance)?.bounds();
-    let Some(mut b) = trimmed.or_else(|| {
-        surface
-            .bounds(surface.domain())
-            .map(|b| b.inflated(entity.tolerance()))
-    }) else {
-        return Ok(None);
-    };
-    for coedge in entity.loops().iter().flat_map(|l| l.coedges()) {
-        b = b.union(edge_box(model, coedge.edge())?);
-    }
-    Ok(Some(b))
 }
