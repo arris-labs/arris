@@ -1589,14 +1589,54 @@ Nightly has zero kernel-row blockers across 27 parts, and the script
 baseline builds 70 of 71 stages, with one shell refusal.
 
 The 93 guarded three-section helical programs, the −10.21% and −8.85%
-gear-prefix volume differences, and the 9.501-unit X bound excess on
-the three-section gear still need replay or separate kernel work.
+gear-prefix volume differences still need replay or separate kernel work.
+The three-section gear’s X extents now match the reference.
+See [Loft bounds](#loft-bounds).
 Four CAD-Recode contact reductions and the reproduced first-boss
 arrangement error remain deferred.
 [Gym reductions](../tests/fixtures/loft/gym-explicit-loft-validation.md) ·
 [Gear controls](../tests/fixtures/loft/benchcad-gear-loft-validation.md#explicit-parameter-change-replay) ·
 [CAD-Recode contacts](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit) ·
 [Nightly review](BACKLOG.md#findings)
+
+### Loft bounds
+
+Python’s `Model.bounds` reports the trimmed extents of the three Gym
+lofts and the three-section BenchCAD helical gear with tolerance padding
+(ADR-0130). The installed release wheel matches all six reference
+coordinates for each Gym loft through the body worker. All 15 fresh
+BenchCAD workers pass at 30 s and 512 MiB, with padded extents within
+1e-6 of the reference on each side. Full reports have zero violations
+and zero unchecked rows before and after native read-back. The gear
+native body and provenance digests and non-bounds measures match the
+recorded baseline.
+[Gym replay](../tests/fixtures/loft/gym-explicit-loft-validation.md#tight-bounds-release-wheel-replay) ·
+[BenchCAD replay](../tests/fixtures/loft/benchcad-gear-loft-validation.md#tight-bounds-release-wheel-replay)
+
+Selected 2026-12-05 beside the cycles under ADR-0020 with one plan slot
+still free. On the `b86b69ba` development wheel, the three Gym loft
+programs build and return the oversized tolerance envelopes through
+the body worker. The triangular frustum extends 0.2500001 past X min,
+the tilted cone extends 0.0174525 past Y max, and the nine-sided twist
+extends 0.2760249 past X min. The three-section BenchCAD helical prefix
+extends 9.501 units past each X extreme. All four already return the
+closed-form extents through the unpadded query, including after native
+read-back. The padded query uses the same certificates for eligible
+stored geometry.
+[Gym references](https://github.com/arris-labs/arris-gym/tree/ba2c8496c328b3d7ca205958bc486b1a50a43346/tests/fixtures/regression) ·
+[Gear reference](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
+[Bounds decision](adr/0093-a-tight-box-is-outer-within-the-linear-tolerance.md)
+
+At selection, the Dec 4 run `47257112183` was the latest reviewed
+Nightly on `main`. Its 27 real-part surveys had zero kernel-row blockers
+and the CTC-02 drill-count disagreement. The C16 refusal histogram matches C15 and
+the script baseline builds 70 of 71 stages, with the torus shell
+`SurfaceCollapses`. The first-boss arrangement failure, 93 guarded
+helical programs, −10.21% and −8.85% gear-prefix volume deltas, and
+four CAD-Recode contact reductions remain deferred.
+[C16 baselines](#c16--tangent-contact-face-arrangements) ·
+[Dec 4 Nightly](https://github.com/arris-labs/arris/actions/runs/47257112183) ·
+[CAD-Recode contacts](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
 
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,

@@ -1335,9 +1335,11 @@ with line, conic or nearly degree-elevated line trims and eligible conical
 and ruled NURBS faces with isoparametric trims. It uses the curve query to
 refine single-span quadratic edges (ADR-0130). It pads vertex points by
 vertex tolerance and curve boxes by edge tolerance, then pads the union of
-the lifted face and its boundary boxes by face tolerance. The conservative
-envelope supplies a box when refinement is inapplicable or reaches its work
-or precision limit.
+the lifted face and its boundary boxes by face tolerance. Shell and body boxes
+union their members, including free vertices and edges. The query attempts
+refinement from stored geometry before and after native read-back. The
+conservative envelope supplies a box when refinement is inapplicable or
+reaches its work or precision limit.
 
 `Curve2::translated(by)` (and `Frame2::translated`) is the same pcurve
 moved in (u, v) with its parameter carried along: how a boolean puts a

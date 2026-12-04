@@ -72,7 +72,8 @@ fuse pass, with all 42 BenchCAD rows and 938 CAD-Recode builds preserved.
 handles across orientations. The Gym scale and native import checks pass.
 **Shell offsets done.** The subdivided cup and sealed cavity match their pinned Gym records and pass Full after native read-back.
 **Explicit smooth loft parameters done.** Both Gym reductions match their pinned measures and all 15 gear worker controls pass.
-**Next:** `/plan loft-tight-bounds`. The maintainer deferred the patch release.
+**Loft bounds done.** Three Gym lofts and all 15 gear worker runs match the reference extents with tolerance padding and pass Full after native read-back.
+**Next:** Select the next consumer follow-up. The maintainer deferred the patch release.
 
 ## Rules that are not derivable from the code
 

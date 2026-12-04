@@ -8,12 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
-- Python's `Model.bounds` reports tighter extents for smooth lofts with
-  straight rulings, including lofts with quadratic rails, and includes
-  the entity tolerances in the result.
-- Python's `Model.bounds` follows trimmed planar caps and conical sides,
-  so polygonal lofts with rotated sections and tilted conical lofts report
-  tighter extents with their entity tolerances included.
+- Python's `Model.bounds` reports tighter, tolerance-padded extents for
+  smooth lofts with straight rulings, including quadratic rails, and for
+  lofts with rotated polygonal caps or tilted conical sides.
 - Place the sections of an open smooth loft at explicit parameters with
   `ops::loft_with_section_parameters` in Rust or the `section_parameters`
   keyword on Python's `Model.loft` and `Sketch.loft`.
