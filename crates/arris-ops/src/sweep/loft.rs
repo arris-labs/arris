@@ -14,8 +14,9 @@
 //! the span's, `[0, 1]`.
 
 use arris_geom::{
-    Curve, Curve2, GeomError, LoftError, MAX_SMOOTH_SECTIONS, MatchedSection, NurbsCurve,
-    NurbsCurve2, NurbsSurface, Profile, Surface, interpolate_skin, match_sections, pcurve_on,
+    Curve, Curve2, GeomError, LoftError, LoftParameterError, MAX_SMOOTH_SECTIONS, MatchedSection,
+    NurbsCurve, NurbsCurve2, NurbsSurface, Profile, Surface, interpolate_skin, match_sections,
+    pcurve_on,
 };
 use arris_math::{Control, Interval, Meter, Point2, Tolerance, UnitVec3, Vec3};
 use arris_topo::builder::FaceSpec;
@@ -79,6 +80,91 @@ fn chord_parameters(matched: &[MatchedSection], closed: bool) -> Vec<f64> {
         *end = 1.0;
     }
     params
+}
+
+/// Infinity norm of the inverse Bernstein collocation matrix. Each column
+/// consists of the Bernstein coefficients of one Lagrange cardinal polynomial.
+fn parameter_amplification(params: &[f64]) -> f64 {
+    let mut row_sums = [0.0; MAX_SMOOTH_SECTIONS];
+    for (i, &t) in params.iter().enumerate() {
+        let mut denominator = 1.0;
+        let mut coefficients = [0.0; MAX_SMOOTH_SECTIONS];
+        coefficients[0] = 1.0;
+        let factors = params[..i].iter().chain(&params[i + 1..]);
+        for (index, &other) in factors.enumerate() {
+            denominator *= (t - other).abs();
+            // Multiply by the linear factor (v - other). Its Bernstein
+            // coefficients are [-other, 1 - other]. Signs alternate, so
+            // the two terms in each product coefficient have the same sign.
+            let degree = index + 1;
+            coefficients[degree] = coefficients[degree - 1] * (1.0 - other);
+            for k in (1..degree).rev() {
+                let fraction = k as f64 / degree as f64;
+                coefficients[k] = (1.0 - fraction) * other * coefficients[k]
+                    + fraction * (1.0 - other) * coefficients[k - 1];
+            }
+            coefficients[0] *= other;
+        }
+        if denominator == 0.0 {
+            return f64::INFINITY;
+        }
+        for (sum, coeff) in row_sums.iter_mut().zip(coefficients) {
+            *sum += coeff / denominator;
+        }
+    }
+    row_sums.into_iter().fold(0.0, f64::max)
+}
+
+/// Validate explicit parameters after checking the number of sections.
+fn validate_parameters(params: &[f64], sections: usize) -> Result<(), LoftParameterError> {
+    if params.len() != sections {
+        return Err(LoftParameterError::Count {
+            sections,
+            parameters: params.len(),
+        });
+    }
+    for (index, &value) in params.iter().enumerate() {
+        if !value.is_finite() {
+            return Err(LoftParameterError::NonFinite { index, value });
+        }
+    }
+    for (index, expected) in [(0, 0.0), (sections - 1, 1.0)] {
+        let value = params[index];
+        if value != expected {
+            return Err(LoftParameterError::Endpoint {
+                index,
+                expected,
+                value,
+            });
+        }
+    }
+    let mut closest = (f64::INFINITY, 0);
+    for (index, pair) in params.windows(2).enumerate() {
+        let (first, second) = (pair[0], pair[1]);
+        if first >= second {
+            return Err(LoftParameterError::Order {
+                index,
+                first,
+                second,
+            });
+        }
+        let gap = second - first;
+        if gap < closest.0 {
+            closest = (gap, index);
+        }
+    }
+    // The Bernstein matrix itself has infinity norm one. Reserve half the
+    // floating-point precision against amplification of input rounding.
+    let amplification = parameter_amplification(params);
+    if amplification * amplification * f64::EPSILON > 1.0 {
+        let (_, index) = closest;
+        return Err(LoftParameterError::IllConditioned {
+            index,
+            first: params[index],
+            second: params[index + 1],
+        });
+    }
+    Ok(())
 }
 
 /// The ruled surface between two compatible segments, `u` the segments'
@@ -193,7 +279,72 @@ pub fn loft(
     closed: bool,
     control: &Control<'_>,
 ) -> Result<(Body, Provenance), OpError> {
+    loft_impl(m, sections, kind, closed, None, control)
+}
+
+/// An open smooth loft through 3 to 9 placed profiles at the supplied
+/// section parameters, returning one solid and its provenance.
+///
+/// The parameters are the common `v` coordinates on all side surfaces.
+/// Supply one finite value per section, strictly increasing from exactly
+/// zero to exactly one. Section matching, caps and entity roles follow
+/// [`loft`].
+///
+/// Returns [`OpError::Loft`] for an invalid section or section count, a
+/// numerically unresolved skin, or an invalid list of section parameters
+/// ([`LoftError::SectionParameters`]). [`OpError::Interrupted`] reports
+/// when `control` stops the operation. On error the model is untouched.
+///
+/// ```
+/// use arris_geom::{Profile, ProfileLoop};
+/// use arris_math::{Frame, Point2, Point3, Vec3};
+/// use arris_ops::{Control, loft_with_section_parameters};
+/// use arris_topo::Model;
+///
+/// let disc = |z, radius| Profile {
+///     plane: Frame::new(Point3::new(0.0, 0.0, z), Vec3::z(), Vec3::x()).unwrap(),
+///     outer: ProfileLoop::Circle { center: Point2::origin(), radius },
+///     holes: vec![],
+/// };
+/// let sections = [disc(0.0, 2.0), disc(1.0, 1.5), disc(3.0, 1.0)];
+/// let parameters = [0.0, 0.3, 1.0];
+/// let mut m = Model::default();
+/// let (body, _) =
+///     loft_with_section_parameters(&mut m, &sections, &parameters, &Control::NONE).unwrap();
+/// assert_eq!(m.faces(body).unwrap().len(), 3, "one side and two caps");
+/// ```
+pub fn loft_with_section_parameters(
+    m: &mut Model,
+    sections: &[Profile],
+    section_parameters: &[f64],
+    control: &Control<'_>,
+) -> Result<(Body, Provenance), OpError> {
+    loft_impl(
+        m,
+        sections,
+        LoftKind::Smooth,
+        false,
+        Some(section_parameters),
+        control,
+    )
+}
+
+fn loft_impl(
+    m: &mut Model,
+    sections: &[Profile],
+    kind: LoftKind,
+    closed: bool,
+    section_parameters: Option<&[f64]>,
+    control: &Control<'_>,
+) -> Result<(Body, Provenance), OpError> {
     let count = sections.len();
+    if section_parameters.is_some() && count < 3 {
+        return Err(LoftError::TooFewSections {
+            given: count,
+            needed: 3,
+        }
+        .into());
+    }
     let smooth = match kind {
         LoftKind::Ruled => false,
         LoftKind::Smooth => count > 2,
@@ -205,6 +356,9 @@ pub fn loft(
             max: MAX_SMOOTH_SECTIONS,
         }
         .into());
+    }
+    if let Some(params) = section_parameters {
+        validate_parameters(params, count).map_err(LoftError::from)?;
     }
     let mut meter = Meter::new(control);
     let meter = &mut meter;
@@ -273,7 +427,7 @@ pub fn loft(
     };
     lofting.exact = lofting.exact_faces();
     if smooth {
-        lofting.skins = lofting.smooth_skins(meter, rows)?;
+        lofting.skins = lofting.smooth_skins(meter, section_parameters)?;
     }
 
     m.transaction(|m| {
@@ -405,14 +559,20 @@ impl Lofting<'_> {
     }
 
     /// A smooth loft's one surface per matched segment, through every
-    /// section at chord-length parameters; `rows` sections counting the
-    /// first twice when closed.
+    /// section at the given parameters, or at control-net chord parameters.
     fn smooth_skins(
         &self,
         meter: &mut Meter,
-        rows: usize,
+        section_parameters: Option<&[f64]>,
     ) -> Result<Vec<Vec<NurbsSurface>>, OpError> {
-        let params = chord_parameters(self.matched, self.closed);
+        let chord;
+        let params = match section_parameters {
+            Some(params) => params,
+            None => {
+                chord = chord_parameters(self.matched, self.closed);
+                &chord
+            }
+        };
         self.counts
             .iter()
             .enumerate()
@@ -425,7 +585,7 @@ impl Lofting<'_> {
                             .iter()
                             .map(|s| s.loops[li].nurbs.segments[j].clone())
                             .collect();
-                        interpolate_skin(&column, &params, rows - 1, self.closed).map_err(
+                        interpolate_skin(&column, params, params.len() - 1, self.closed).map_err(
                             |source| {
                                 OpError::Loft(LoftError::Smooth {
                                     loop_index: li,

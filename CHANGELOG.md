@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Rust callers can place the sections of an open smooth loft at explicit
+  parameters with `ops::loft_with_section_parameters`.
 - An inward shell can open the adjacent coplanar faces of a subdivided wall
   while retaining the surrounding wall subdivisions.
 - An inward shell on convex planar stock can retain the selected cap
@@ -27,6 +29,12 @@ into its version (ADR-0027).
   when the square walls touch the bore and its seam lies near a contact.
 - `fuse` can join overlapping cylinders when one cylinder's end cap is
   tangent to the other's wall and the contact ends on its circular rim.
+
+### Breaking
+
+- Add a `LoftError::SectionParameters(LoftParameterError)` arm to
+  exhaustive matches on `LoftError` to handle invalid section parameter
+  lists.
 
 ## 0.13.0 — 2026-12-02
 

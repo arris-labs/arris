@@ -23,7 +23,7 @@ mod skeleton;
 
 pub use along::sweep;
 pub use extrude::{extrude, planar_face};
-pub use loft::{LoftKind, loft};
+pub use loft::{LoftKind, loft, loft_with_section_parameters};
 pub use revolve::revolve;
 
 use arris_geom::{Curve, Curve2, GeomError, GeomKind, ProfileEdge, Surface};

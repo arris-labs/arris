@@ -76,8 +76,8 @@ pub use intersect_curves::{
     CurveCurveHit, CurveIntersection, conic_crossings, curves_coincide, intersect_curves,
 };
 pub use loft::{
-    LOOP_DEGREE, LoftError, LoopNurbs, LoopPiece, MAX_SMOOTH_SECTIONS, MatchedLoop, MatchedSection,
-    match_sections,
+    LOOP_DEGREE, LoftError, LoftParameterError, LoopNurbs, LoopPiece, MAX_SMOOTH_SECTIONS,
+    MatchedLoop, MatchedSection, match_sections,
 };
 pub use nurbs::{
     FitError, MAX_DEGREE, MAX_FIT_SPANS, MAX_OFFSET_PATCHES, MAX_OFFSET_SPANS, NurbsCurve,

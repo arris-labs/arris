@@ -15,11 +15,14 @@ use arris_check::{Level, Unchecked, Violation, check};
 use arris_debug::dump_text;
 use arris_debug::testing::entities_of;
 use arris_debug::unmetered::mass_properties;
-use arris_geom::{LoftError, Profile, ProfileError, ProfileLoop, ProfileSegment, SurfaceKind};
-use arris_math::{Frame, Point2, Point3, Vec3, real};
-use arris_ops::{Control, LoftKind, OpError, loft};
+use arris_geom::{
+    LoftError, LoftParameterError, Profile, ProfileError, ProfileLoop, ProfileSegment, SurfaceKind,
+};
+use arris_io::native;
+use arris_math::{Frame, Point2, Point3, Stop, Vec3, real};
+use arris_ops::{Control, LoftKind, OpError, loft, loft_with_section_parameters};
 use arris_topo::provenance::{Origin, PathPart, Relation, SweepPart};
-use arris_topo::{Body, Model, Provenance, Role};
+use arris_topo::{Body, Face, Model, Provenance, Role};
 use core::f64::consts::PI;
 
 fn at(z: f64) -> Frame {
@@ -481,6 +484,289 @@ fn a_smooth_loft_passes_through_its_middle_section() {
                 q
             );
         }
+    }
+}
+
+fn polygon(z: f64, points: &[Point2]) -> Profile {
+    Profile {
+        plane: at(z),
+        outer: ProfileLoop::Path {
+            start: points[0],
+            segments: points[1..]
+                .iter()
+                .chain(&points[..1])
+                .copied()
+                .map(ProfileSegment::LineTo)
+                .collect(),
+        },
+        holes: Vec::new(),
+    }
+}
+
+fn gym_rings(outline: &[(f64, f64)]) -> [Vec<Point2>; 3] {
+    [
+        (0.0, 1.0, [0.0, 0.0]),
+        (12.0, 0.8, [0.7, 0.4]),
+        (28.0, 1.1, [1.2, -0.1]),
+    ]
+    .map(|(degrees, scale, [dx, dy])| {
+        let (sin, cos) = real::sin_cos(degrees * PI / 180.0);
+        outline
+            .iter()
+            .map(|&(x, y)| {
+                Point2::new(
+                    dx + scale * (x * cos - y * sin),
+                    dy + scale * (x * sin + y * cos),
+                )
+            })
+            .collect()
+    })
+}
+
+/// Integrate shoelace area times dz/dv. Three Gauss points integrate the
+/// degree-five product exactly. The xy coordinates come directly from
+/// quadratic Lagrange interpolation of the written vertices.
+fn polygon_skin_volume(rings: &[Vec<Point2>; 3], middle: f64, pole_height: f64) -> f64 {
+    let node = 0.5 * (3.0_f64 / 5.0).sqrt();
+    [
+        (0.5 - node, 5.0 / 18.0),
+        (0.5, 4.0 / 9.0),
+        (0.5 + node, 5.0 / 18.0),
+    ]
+    .into_iter()
+    .map(|(v, weight)| {
+        let l0 = (v - middle) * (v - 1.0) / middle;
+        let l1 = v * (v - 1.0) / (middle * (middle - 1.0));
+        let l2 = v * (v - middle) / (1.0 - middle);
+        let point = |j| {
+            let [a, b, c]: [Point2; 3] = rings.each_ref().map(|ring| ring[j]);
+            a.coords * l0 + b.coords * l1 + c.coords * l2
+        };
+        let n = rings[0].len();
+        let twice_area: f64 = (0..n)
+            .map(|j| {
+                let a = point(j);
+                let b = point((j + 1) % n);
+                a.x * b.y - a.y * b.x
+            })
+            .sum();
+        let dz_dv = 2.0 * pole_height * (1.0 - 2.0 * v) + 12.0 * v;
+        0.5 * twice_area * dz_dv * weight
+    })
+    .sum()
+}
+
+fn assert_full(m: &Model, body: Body) {
+    let report = check(m, body, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+}
+
+#[test]
+fn explicit_parameters_reproduce_the_two_gym_polygon_skins() {
+    const RECTANGLE: &[(f64, f64)] = &[(-3., -1.), (3., -1.), (3., 1.), (-3., 1.)];
+    const TOOTH: &[(f64, f64)] = &[
+        (-3., -2.),
+        (-1., -2.),
+        (-1., -3.),
+        (1., -3.),
+        (1., -2.),
+        (3., -2.),
+        (3., 2.),
+        (0., 3.),
+        (-3., 2.),
+    ];
+    // arris-gym ba2c8496, tests/fixtures/lofts/README.md §Three-section regressions.
+    // Middle Bézier height, pinned Open CASCADE volume and independent chord volume.
+    for (outline, pole_height, oracle_volume, chord_volume) in [
+        (
+            RECTANGLE,
+            2.704_478_616_894,
+            56.712_614_267_518_845,
+            56.649_760_144_0,
+        ),
+        (
+            TOOTH,
+            2.668_281_312_02,
+            137.205_823_711_347_48,
+            137.110_626_694_3,
+        ),
+    ] {
+        let rings = gym_rings(outline);
+        let heights = [0.0, 2.0, 6.0];
+        let sections = [0, 1, 2].map(|i| polygon(heights[i], &rings[i]));
+        // Solve 2 = 2h·v(1−v) + 6v² for the middle parameter.
+        let linear = 2.0_f64 * pole_height;
+        let middle = 4.0 / (linear + (linear * linear + 8.0 * (6.0 - linear)).sqrt());
+        let parameters = [0.0, middle, 1.0];
+        let mut m = Model::default();
+        let (body, provenance) =
+            loft_with_section_parameters(&mut m, &sections, &parameters, &Control::NONE).unwrap();
+        assert_full(&m, body);
+        parts(&m, body, &provenance);
+        let mut side_count = 0;
+        for face in m.faces(body).unwrap() {
+            let origins = provenance.origins(Face::forward(face.id));
+            let [(Relation::Generated, Origin::Role(Role::Loft(path)))] = origins.as_slice() else {
+                panic!("unexpected loft face origin: {origins:?}");
+            };
+            let SweepPart::Side {
+                loop_index,
+                segment,
+            } = path.part
+            else {
+                continue;
+            };
+            assert_eq!((path.span, loop_index), (0, 0));
+            side_count += 1;
+            let surface = m.surface(m.face(face.id).unwrap().surface()).unwrap();
+            assert_eq!(surface.kind(), SurfaceKind::Nurbs);
+            let [u_range, _] = surface.domain();
+            let ring = &rings[1];
+            let a = ring[segment];
+            let b = ring[(segment + 1) % ring.len()];
+            for f in [0.0, 0.25, 0.5, 0.75, 1.0] {
+                let xy = a + (b - a) * f;
+                let want = Point3::new(xy.x, xy.y, heights[1]);
+                let got = surface.eval(u_range.lerp(f), middle).point;
+                assert!((want - got).norm() < 1e-12, "{got:?} vs {want:?}");
+            }
+        }
+        assert_eq!(side_count, outline.len());
+        let independent = polygon_skin_volume(&rings, middle, pole_height);
+        assert!((independent - oracle_volume).abs() < 1e-9);
+        let got = mass_properties(&m, body).unwrap().volume;
+        assert!((got - independent).abs() < 1e-9, "{got} vs {independent}");
+
+        let mut repeated = Model::default();
+        let (again, _) =
+            loft_with_section_parameters(&mut repeated, &sections, &parameters, &Control::NONE)
+                .unwrap();
+        assert_eq!(
+            dump_text(&m, body).unwrap(),
+            dump_text(&repeated, again).unwrap()
+        );
+
+        let mut chord = Model::default();
+        let (default, _) = smooth(&mut chord, &sections, false).unwrap();
+        assert_full(&chord, default);
+        let got = mass_properties(&chord, default).unwrap().volume;
+        assert!((got - chord_volume).abs() < 1e-9, "{got} vs {chord_volume}");
+    }
+}
+
+#[test]
+fn translated_polygon_lofts_preserve_area_times_normal_travel() {
+    let parameters_nine = [0., 0.10, 0.20, 0.35, 0.50, 0.61, 0.73, 0.88, 1.];
+    let parameters_close = [0., 0.0001, 1.];
+    // An area-12 rectangle translated in a straight line. The sideways
+    // translation does not contribute to the volume.
+    for parameters in [&parameters_nine[..], &parameters_close] {
+        let sections: Vec<_> = parameters
+            .iter()
+            .map(|&v| {
+                let vertices = [(-3., -1.), (3., -1.), (3., 1.), (-3., 1.)]
+                    .map(|(x, y)| Point2::new(x + 2.0 * v, y - 3.0 * v));
+                polygon(6.0 * v, &vertices)
+            })
+            .collect();
+        let mut m = Model::default();
+        let (body, _) =
+            loft_with_section_parameters(&mut m, &sections, parameters, &Control::NONE).unwrap();
+        assert_full(&m, body);
+        let volume = mass_properties(&m, body).unwrap().volume;
+        assert!((volume - 72.0).abs() < 1e-9, "{volume} vs 72");
+    }
+}
+
+#[test]
+fn explicit_parameter_refusals_name_the_bad_inputs() {
+    let sections: Vec<_> = (0..10).map(|i| square(i as f64, 1.0)).collect();
+    let mut m = Model::default();
+    let before = native::to_bytes(&m).unwrap();
+    let mut build = |count, parameters: &[f64]| {
+        loft_with_section_parameters(&mut m, &sections[..count], parameters, &Control::NONE)
+            .unwrap_err()
+    };
+    assert!(matches!(
+        build(2, &[0., 1.]),
+        OpError::Loft(LoftError::TooFewSections {
+            given: 2,
+            needed: 3
+        })
+    ));
+    assert!(matches!(
+        build(10, &[]),
+        OpError::Loft(LoftError::TooManySections { given: 10, max: 9 })
+    ));
+    assert!(matches!(
+        build(3, &[0., 1.]),
+        OpError::Loft(LoftError::SectionParameters(LoftParameterError::Count {
+            sections: 3,
+            parameters: 2
+        }))
+    ));
+    for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(matches!(
+            build(3, &[0., value, 1.]),
+            OpError::Loft(LoftError::SectionParameters(LoftParameterError::NonFinite {
+                index: 1, value: actual
+            })) if actual.to_bits() == value.to_bits()
+        ));
+    }
+    for (parameters, index, expected, value) in
+        [([0.1, 0.5, 1.], 0, 0., 0.1), ([0., 0.5, 0.9], 2, 1., 0.9)]
+    {
+        assert!(matches!(
+            build(3, &parameters),
+            OpError::Loft(LoftError::SectionParameters(LoftParameterError::Endpoint {
+                index: i, expected: e, value: v
+            })) if (i, e, v) == (index, expected, value)
+        ));
+    }
+    for second in [0.5, 0.25] {
+        assert!(matches!(
+            build(4, &[0., 0.5, second, 1.]),
+            OpError::Loft(LoftError::SectionParameters(LoftParameterError::Order {
+                index: 1, first: 0.5, second: actual
+            })) if actual == second
+        ));
+    }
+    // A close pair and a cluster of seven sections whose individual gaps
+    // are much larger than the three-section case.
+    for parameters in [
+        &[0., 1e-12, 1.][..],
+        &[0., 0.497, 0.498, 0.499, 0.5, 0.501, 0.502, 0.503, 1.],
+    ] {
+        assert!(matches!(
+            build(parameters.len(), parameters),
+            OpError::Loft(LoftError::SectionParameters(LoftParameterError::IllConditioned {
+                index, first, second
+            })) if first == parameters[index] && second == parameters[index + 1]
+                && parameters.windows(2).all(|p| p[1] - p[0] >= second - first)
+        ));
+    }
+    assert_eq!(native::to_bytes(&m).unwrap(), before);
+}
+
+#[test]
+fn interrupted_explicit_lofts_restore_the_model() {
+    let mut m = Model::default();
+    let sections = [square(0., 1.), square(2., 2.), square(6., 1.)];
+    let parameters = [0., 0.35, 1.];
+    ruled(&mut m, &[square(10., 1.), square(11., 1.)], false).unwrap();
+    let before = native::to_bytes(&m).unwrap();
+    for (control, by, steps) in [
+        (Control::poll(&|| true), Stop::Poll, 0),
+        // Four skin and eight vertex ticks precede ring-curve insertion.
+        (Control::budget(15), Stop::Budget, 15),
+    ] {
+        let err =
+            loft_with_section_parameters(&mut m, &sections, &parameters, &control).unwrap_err();
+        assert!(
+            matches!(err, OpError::Interrupted(stop) if (stop.by, stop.steps) == (by, steps)),
+            "{err}"
+        );
+        assert_eq!(native::to_bytes(&m).unwrap(), before);
     }
 }
 

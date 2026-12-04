@@ -96,6 +96,10 @@ loop (ADR-0065).
 _Avoid_: bare "section" (the boolean's word for the curve where two faces
 cross)
 
+**Loft section parameter**:
+The dimensionless skin coordinate `v` of a loft section, common to every
+matched segment of every loop in the smooth loft (ADR-0129).
+
 **Ruled span**:
 The part of a loft between two consecutive loft sections when it is straight
 between them, a plane, cylinder or cone where its kind holds it and a

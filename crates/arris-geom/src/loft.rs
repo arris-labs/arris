@@ -212,10 +212,62 @@ impl LoopNurbs {
     }
 }
 
+/// Why an explicit list of loft section parameters is unusable.
+#[derive(Debug, Clone, PartialEq, thiserror::Error)]
+pub enum LoftParameterError {
+    /// There must be one parameter per section.
+    #[error("expected {sections} section parameters, found {parameters}")]
+    Count {
+        /// How many sections were given.
+        sections: usize,
+        /// How many parameters were given.
+        parameters: usize,
+    },
+    /// A parameter is NaN or infinite.
+    #[error("section parameter {index} is not finite: {value}")]
+    NonFinite {
+        /// The zero-based section index.
+        index: usize,
+        /// The supplied parameter.
+        value: f64,
+    },
+    /// The first parameter must be zero and the last must be one.
+    #[error("section parameter {index} must be {expected}, found {value}")]
+    Endpoint {
+        /// The zero-based section index.
+        index: usize,
+        /// The expected endpoint.
+        expected: f64,
+        /// The supplied parameter.
+        value: f64,
+    },
+    /// Two successive parameters are equal or decreasing.
+    #[error("section parameters {index} and {} are not strictly increasing: {first}, {second}", index + 1)]
+    Order {
+        /// The zero-based index of the first of the pair.
+        index: usize,
+        /// The first parameter of the pair.
+        first: f64,
+        /// The second parameter of the pair.
+        second: f64,
+    },
+    /// Parameter spacing makes interpolation numerically unresolved.
+    #[error("section parameters are ill-conditioned (closest pair {index} and {}: {first}, {second})", index + 1)]
+    IllConditioned {
+        /// The zero-based index of the first of the closest pair.
+        index: usize,
+        /// The first parameter of the pair.
+        first: f64,
+        /// The second parameter of the pair.
+        second: f64,
+    },
+}
+
 /// Why sections cannot be matched into a loft.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
 pub enum LoftError {
-    /// Fewer sections than a loft needs: two, or three when closed.
+    /// Fewer sections than a loft needs: two, or three when closed or
+    /// when supplying explicit section parameters.
     #[error("a loft needs at least {needed} sections, found {given}")]
     TooFewSections {
         /// How many were given.
@@ -234,6 +286,9 @@ pub enum LoftError {
         /// The most it takes.
         max: usize,
     },
+    /// The list of explicit section parameters cannot define the skin.
+    #[error(transparent)]
+    SectionParameters(#[from] LoftParameterError),
     /// A section has a different number of loops from the first.
     #[error("section {section} has {found} loops, the first has {expected}")]
     LoopCount {

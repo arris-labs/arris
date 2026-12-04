@@ -1527,6 +1527,14 @@ consecutive rings. A smooth loft of three or more sections interpolates
 each matched segment through the sections in one span. It keeps both
 end rings when open and the first ring when closed.
 
+A **loft section parameter** is the dimensionless `v` coordinate of a
+loft section, common to every matched segment of every loop in the
+smooth loft. An explicit list for an open smooth loft contains one
+finite value per section, strictly increasing from exactly 0 to
+exactly 1. The constructed surfaces carry that parameterization. The
+topology and native format have no loft-specific parameter field
+(ADR-0129).
+
 `Profile::area_and_centroid(tol)` is the region's area and (u, v) centroid
 by `integrate::region_integral` over those oriented edges, so the holes
 subtract themselves.

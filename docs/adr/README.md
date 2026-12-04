@@ -139,3 +139,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0126](0126-python-provenance-lookups-use-entity-identity.md) | Python provenance lookups use entity identity | accepted |
 | [0127](0127-a-shell-cavity-can-close-below-its-opening.md) | An inward shell can retain its cap over a sealed planar cavity (amends ADR-0049) | accepted |
 | [0128](0128-a-subdivided-shell-opening-can-leave-several-rim-patches.md) | A selected planar face can leave several rim patches after shared seam intervals cancel (amends ADR-0049) | accepted |
+| [0129](0129-explicit-parameters-place-open-smooth-loft-sections.md) | Explicit parameters place the sections of an open smooth loft (amends ADR-0065) | accepted |

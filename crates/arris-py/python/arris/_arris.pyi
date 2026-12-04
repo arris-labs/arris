@@ -842,6 +842,8 @@ class OpPathError(OpError):
     detail: str
 
 class OpLoftError(OpError):
+    """The kernel's loft refusal, with counts or zero-based indices for bad section parameters."""
+
     detail: str
 
 class OpToleranceError(OpError):

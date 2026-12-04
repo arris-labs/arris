@@ -57,7 +57,9 @@ pub use mirror::mirror;
 pub use offset::offset_faces;
 pub use primitive::{primitive_box, primitive_cylinder};
 pub use shell::{ShellSide, shell};
-pub use sweep::{LoftKind, extrude, loft, planar_face, revolve, sweep};
+pub use sweep::{
+    LoftKind, extrude, loft, loft_with_section_parameters, planar_face, revolve, sweep,
+};
 pub use transform::{scale_body, transform};
 
 use arris_topo::{Body, Model};

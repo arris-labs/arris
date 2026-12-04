@@ -467,7 +467,8 @@ mod tests {
 
     use arris::check::Report;
     use arris::geom::{
-        AmbiguousLocus, GeomKind, LoftError, PathError, ProfileError, SectionFault, SurfaceKind,
+        AmbiguousLocus, GeomKind, LoftError, LoftParameterError, PathError, ProfileError,
+        SectionFault, SurfaceKind,
     };
     use arris::io::step::part21::{Part21Error, Part21ErrorKind};
     use arris::io::step::{TreeError, Unsupported};
@@ -782,6 +783,26 @@ mod tests {
             of(Class::Interrupted),
             7,
             "the Interrupted of every one of the six enums, and the STEP reader's"
+        );
+    }
+
+    #[test]
+    fn a_loft_parameter_refusal_carries_the_kernel_detail() {
+        let error = LoftError::SectionParameters(LoftParameterError::Order {
+            index: 1,
+            first: 0.5,
+            second: 0.25,
+        });
+        let mapped = op_error(&OpError::Loft(error));
+        assert_eq!(mapped.class, Class::OpLoftError);
+        assert_eq!(
+            mapped.attrs,
+            [(
+                "detail",
+                Attr::Str(String::from(
+                    "section parameters 1 and 2 are not strictly increasing: 0.5, 0.25"
+                ))
+            )]
         );
     }
 
