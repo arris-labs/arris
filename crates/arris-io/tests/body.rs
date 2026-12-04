@@ -496,6 +496,54 @@ fn a_plugins_cut_comes_back_with_its_record_in_the_senders_ids() {
 }
 
 #[test]
+fn blind_cut_bulk_and_inverse_records_survive_body_import() {
+    let dir = arris_debug::fixtures::corpus_root().join("boolean/blind-hole");
+    let fixture = arris_debug::fixtures::load(&dir).unwrap();
+    let chain = corpus::build("boolean/blind-hole", &fixture.recipe).unwrap();
+    let result = chain.result().unwrap();
+    let record = &chain.steps[&chain.result].provenance;
+    let mut model = chain.model;
+    let bytes = body::write(&model, result, record).unwrap();
+    // Read into the same model so the foreign operand ids still name the
+    // original inputs. Only the result body's ids need translation.
+    let imported = body_read(&mut model, &bytes).unwrap();
+    assert_ne!(result.id, imported.body.id);
+    assert!(!imported.foreign().is_empty());
+    let report = check(&model, imported.body, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    let translated = imported.translated(&IdMap::default());
+    assert_eq!(&imported.provenance, record);
+    let map_outputs = |outputs: &[arris_topo::Shape]| {
+        outputs
+            .iter()
+            .map(|&output| imported.map.map(output).unwrap())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        translated.origins_recorded().collect::<Vec<_>>(),
+        record.origins_recorded().collect::<Vec<_>>()
+    );
+    assert_eq!(
+        translated.deleted().collect::<Vec<_>>(),
+        record.deleted().collect::<Vec<_>>()
+    );
+    for origin in record.origins_recorded() {
+        assert_eq!(
+            translated.generated_from(origin),
+            map_outputs(record.generated_from(origin))
+        );
+        assert_eq!(
+            translated.modified_from(origin),
+            map_outputs(record.modified_from(origin))
+        );
+    }
+    for output in record.outputs() {
+        let image = imported.map.map(output).unwrap();
+        assert_eq!(translated.origins(image), record.origins(output));
+    }
+}
+
+#[test]
 fn a_newer_version_is_refused_and_an_older_one_no_release_wrote_is_a_decode_error() {
     let mut m = Model::default();
     let b = sample::unit_box(&mut m).unwrap();

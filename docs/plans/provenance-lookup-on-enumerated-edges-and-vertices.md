@@ -67,11 +67,29 @@ with mechanical checks. **[2]** careful, within a settled design.
   `Model.read_body_json` with body data prepared from a valid fixture.
   Run the focused binding suite. Land the ADR, design text, rustdoc and
   `Unreleased` fix in this commit.
-- [ ] Step 3 **[1]** — Replay the pinned Gym program against the candidate
+- [x] Step 3 **[1]** — Replay the pinned Gym program against the candidate
   and run the full Python suite, including composition, selection and
   face-tag controls. Compare the cut's bulk and inverse results before
   and after native body import using the imported id map. Record command
   results and the candidate identity in the plan.
+
+### Replay evidence
+
+- Candidate binding commit `a864123c07504fdde76a36b1fc10b60fc7714c76`,
+  built as `arris 0.14.0.dev0` for CPython 3.13.14.
+- The focused `tools/py-test.sh tests/test_provenance.py tests/test_operations.py tests/test_build_solid.py`
+  run passed all 132 tests in step 2.
+- `PYTEST_WORKERS=8 tools/py-test.sh` passed 344 tests and 589 docstring
+  examples. Two wheel-installation tests skipped in the editable
+  environment. Strict mypy passed on all five source files.
+- `target/py-venv/bin/python` ran the unmodified `program.py` extracted
+  from Gym commit `a398d52f39e4163cac909d84425794fa1279d4d7` outside its
+  checkout. All lookups passed.
+- `ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast -p arris-io --test body -E 'test(=blind_cut_bulk_and_inverse_records_survive_body_import)'`
+  passed. The native body test maps the cut's output ids and compares its
+  generated, modified, deleted and inverse records. Full reports zero
+  violations and zero unchecked rows on the imported body.
+- The uncached Open CASCADE command below passed all three named fixtures.
 
 ## Acceptance
 
