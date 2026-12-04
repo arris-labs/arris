@@ -142,6 +142,50 @@ match those same diagnostic results.
 | Helical 009003 | 16.94 | 17.03 | 16.86 | 16.76 | 16.79 |
 | Helical 004294 | 24.60 | 24.66 | 24.56 | 24.48 | 24.34 |
 
+## Explicit parameter change replay
+
+The [Gym reductions replay](gym-explicit-loft-validation.md#installed-release-wheel-replay)
+records the Arris release wheel digest and the pinned Gym environment
+used here. The three original prefixes ran with the chord default.
+An initial series overlapped the 3,232-test verification of step 2.
+One Helical 004294 run reached the body worker deadline at 30.04 s.
+The other 14 workers passed, and all three diagnostics matched the
+baseline. After the background verification finished, the full series
+ran again with the same wheel, environment and limits.
+All 15 fresh workers in that series returned `ok` within 30 s at 512 MiB per worker.
+
+| Fixture | Run 1 (s) | Run 2 (s) | Run 3 (s) | Run 4 (s) | Run 5 (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bevel 012513 | 11.53 | 11.43 | 11.28 | 11.45 | 11.62 |
+| Helical 004294 | 23.71 | 23.77 | 23.73 | 23.61 | 23.81 |
+| Helical 009003 | 15.78 | 15.62 | 16.18 | 16.04 | 15.93 |
+
+The native read-back diagnostics matched each `arris-baseline.json`
+exactly for volume, area, centroid, inertia, bounds, solid count,
+face kinds and the complete Full report. Each report had one shell,
+genus 0, zero violations and zero unchecked rows. The worker's native
+body digest, measures, topology counts and face kinds matched the
+diagnostic run for all five repeats of each prefix. Each diagnostic
+matched the baseline program digest and provenance fingerprint, including
+the generated, modified and deleted row counts.
+
+| Fixture | Native body SHA-256 | Provenance SHA-256 |
+| --- | --- | --- |
+| Bevel 012513 | `4414b77bf1c8236c2d88ac255136d12c0e3ea884c745aceefb7a2a670749989e` | `3571284f33148bf04e582fdbf84ea16985837c904b3e92a18a0211f904768797` |
+| Helical 004294 | `db9bdce0d5a63effca79f178ec095df53fe63ec6f28aaf9972cd2df5f6c32124` | `f759215cc2092382bb3d5bb693e1160d0d12260d8cecb74908fc6be3280d2fbb` |
+| Helical 009003 | `d66e72ee3d3eb3e4c26791a7232a6a8234e3bfee229d5d45aa17dc539750be85` | `f759215cc2092382bb3d5bb693e1160d0d12260d8cecb74908fc6be3280d2fbb` |
+
+| Fixture | Build (s) | Write bytes (s) | Read body (s) | Explicit Full (s) | Mass properties (s) | Bounds (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bevel 012513 | 0.019 | 0.0010 | 2.88 | 2.87 | 5.69 | 0.0018 |
+| Helical 004294 | 0.025 | 0.0015 | 7.62 | 7.05 | 8.65 | 0.0025 |
+| Helical 009003 | 0.023 | 0.0012 | 4.06 | 4.06 | 7.80 | 0.0026 |
+
+The commands under Replay produced `gear-workers.jsonl` and
+`gear-stages.jsonl` in the local `target/explicit-loft-replay` directory.
+The stage command ran in a separate process for each prefix. The
+initial series is retained under `with-verification/` in that directory.
+
 ## Replay
 
 From the workspace, build a release wheel and install it in the Python

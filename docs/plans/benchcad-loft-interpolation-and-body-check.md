@@ -86,7 +86,7 @@ whose robustness or bound must be established. Grades give execution tiers.
   Test the two reductions through the public Python entry points, the
   omitted and explicit `None` defaults, typed refusal details, and
   cancellation or budget exhaustion at Model with rollback.
-- [ ] Step 4 **[1]** — Replay the two reduced programs with the explicit
+- [x] Step 4 **[1]** — Replay the two reduced programs with the explicit
   keyword in a release wheel and the three original BenchCAD prefixes
   with the same wheel. Record the Gym comparisons, Full reports,
   provenance and fresh-worker deadline results beside the baseline.
