@@ -707,12 +707,10 @@ fn first_column(surface: &NurbsSurface) -> Result<NurbsCurve, GeomError> {
     NurbsCurve::new(p, surface.knots()[0].to_vec(), points, weights)
 }
 
-/// The walked ring of the closed edge `edge`: the surface (transposed, so
-/// that `u` runs along the edge as a torus's does and `v` from the contact
-/// on the first face to the one on the second), the two contact loops, and
-/// the seam, the ball's arc at the edge's vertex, from the first contact's
-/// vertex to the second's, with each face's own seam at the vertex cut to
-/// its contact.
+/// The walked ring of the closed edge `edge`: its surface runs across the
+/// contacts in `u` and along the edge in `v`. The two contact loops share
+/// the same interval along the stripe. The seam runs across at the edge's
+/// vertex, where each support's own seam is cut to its contact.
 ///
 /// Errors: as [`roll`]; `BlendReason::VertexBlend` for a vertex that
 /// carries an edge that is no seam of one of the faces, and
@@ -753,7 +751,9 @@ pub(super) fn walked_ring(
     let [lo, hi] = skin.ends;
     let range = Interval::new(lo, hi).map_err(|_| invariant("a closed edge's period"))?;
     let seam_curve = first_column(&skin.surface).map_err(fault_of)?;
-    let seam_range = Interval::new(0.0, 1.0).map_err(|_| invariant("an arc's range"))?;
+    let seam_range = seam_curve.domain();
+    let across = [seam_range.lo(), seam_range.hi()];
+    let across_mid = seam_range.midpoint();
     // The blend faces out of the material: its normal against the ball's
     // radial direction, or a chamfer's toward the edge it cuts.
     let outward = match path {
@@ -763,13 +763,18 @@ pub(super) fn walked_ring(
             // isocurve there: they agree within the fit.
             debug_assert!({
                 let exact = arc(&ball).map_err(named)?;
-                (exact.eval(0.5).point - seam_curve.eval(0.5).point).norm() <= tolerance
+                (exact.eval(across_mid).point - seam_curve.eval(across_mid).point).norm()
+                    <= tolerance
             });
-            faces_away(&skin.surface, Point2::new(0.5, range.lo()), ball.centre)?
+            faces_away(
+                &skin.surface,
+                Point2::new(across_mid, range.lo()),
+                ball.centre,
+            )?
         }
         Path::Chord(chord) => faces_toward(
             &skin.surface,
-            Point2::new(0.5, range.lo()),
+            Point2::new(across_mid, range.lo()),
             chord.edge_point(range.lo()),
         )?,
     };
@@ -802,7 +807,7 @@ pub(super) fn walked_ring(
             points: [curve.point(range.lo()), curve.point(range.hi())],
             curve,
             on_face,
-            on_blend: Curve2::along_v(k as f64),
+            on_blend: Curve2::along_v(across[k]),
             along_u: true,
         });
     }

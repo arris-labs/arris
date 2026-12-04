@@ -24,6 +24,13 @@ The closed reflected stripe inherits the fit knots in both contact
 curves. Rounding the reflection of the lower trim can put it outside
 both domains, so both contacts fail the same invariant.
 
+The passing twin uses `[1.6009964071562788e-14, 6.283185307179602]`
+for both contact edges and their pcurves. The seam uses the two ends of
+that interval and keeps its arc's own parameter range. Full leaves
+S5 undecided for f20–f21, f20–f22 and f21–f22 in the twin, the three
+pairs among the trimmed NURBS supports and fitted stripe. The fixture
+checks those same pairs through the native body's import map.
+
 ## Closed form and oracle
 
 Let `R` and `r` be the lower and upper cylinder radii, `a` and `b`

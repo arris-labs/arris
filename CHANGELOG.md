@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `fillet` can round a closed cone–cylinder junction when both incident
+  faces are exact NURBS surfaces and the part is rotated and translated.
 - Python's `Model.transform` and `Solid.moved` accept any finite, nonzero
   rotation axis, including directions whose squared lengths overflow or
   underflow.

@@ -63,7 +63,7 @@ design, **[3]** unproven algorithm or bound. Grades select
   row in `crates/arris/tests/corpus.rs`. Run it with `--run-ignored only`
   and prove the analytic control builds and the twin reaches the E1
   fault with valid inputs. Record both intervals and the oracle delta.
-- [ ] Step 2 **[2]** — Source the closed fillet's endpoints from the
+- [x] Step 2 **[2]** — Source the closed fillet's endpoints from the
   fitted domain and use them consistently through assembly. Unignore and
   promote the passing fixture to `blend/` and use `ARRIS_BLESS=1` for
   its twin dump and `cancel_counts.txt`. Check the endpoint, seam, native
@@ -130,5 +130,7 @@ design, **[3]** unproven algorithm or bound. Grades select
   limits. Keep the default absolute centroid limit and the separate
   `fitted_rel` agreement with the analytic blend. The fixture's README
   records the derivation and measured deltas.
-- ⚠ OPEN: Step 2 records which S5 pairs, if any, use the existing
-  NURBS allowance.
+- Settled in step 2: the twin has three undecided S5 pairs, every pair
+  among its trimmed NURBS cone, trimmed NURBS cylinder and fitted
+  stripe (f20, f21 and f22). The fixture holds this exact list before
+  and after native read-back.

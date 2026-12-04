@@ -1571,6 +1571,9 @@ corpus_tests! {
     blend_bicubic_top_fillet_fuse_spline_sweep => run "blend/bicubic-top-fillet-fuse-spline-sweep";
     /// The same fillet's common with that sweep: the sweep's piece inside the box.
     blend_bicubic_top_fillet_common_spline_sweep => run "blend/bicubic-top-fillet-common-spline-sweep";
+    /// The closed cone–cylinder fillet after both incident faces become exact NURBS twins.
+    blend_meridian_twin_blend_invalid_edge_ranges => custom
+        "blend/meridian-twin-blend-invalid-edge-ranges", meridian_twin::fillet_both;
     /// A cylinder capped by a NURBS sphere, its rim filleted: a walked ring.
     blend_nurbs_cap_cylinder_rim_fillet => run "blend/nurbs-cap-cylinder-rim-fillet";
     /// A plate's U slot whose round end is NURBS, its rim filleted: a table
@@ -2041,10 +2044,6 @@ corpus_tests! {
     /// undecided at `Full`, where the same body unturned has nothing unchecked.
     #[ignore = "S5 leaves two faces of one torus undecided in a turned pose: f19 (torus) against f20 (torus) is not decided, so Full has an unchecked pair (docs/BACKLOG.md, coincident tori in S5; found by the C6 outline property)"]
     regression_turned_stadium_fillet_torus_pair => run "regression/turned-stadium-fillet-torus-pair";
-    /// The closed cone–cylinder fillet after both incident faces become exact NURBS twins.
-    #[ignore = "the walked contacts fail E1: their lower trim falls outside the fitted domain"]
-    regression_meridian_twin_blend_invalid_edge_ranges => custom
-        "regression/meridian-twin-blend-invalid-edge-ranges", meridian_twin::fillet_both;
     /// A frustum's top rim filleted: a plane against a cone along a coaxial
     /// circle, convex, the blend a ring torus (ADR-0036).
     blend_frustum_rim_fillet => run "blend/frustum-rim-fillet";

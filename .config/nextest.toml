@@ -54,6 +54,7 @@ not (
   or test(=blend_elbow_posed_fit_span_limit)
   or test(=blend_fixtures_read_back)
   or test(=blend_lip_fillet_runs_into_a_hole)
+  or test(=blend_meridian_twin_blend_invalid_edge_ranges)
   or test(=blend_nist_ctc_02_ap242_ellipse_chain_fillet)
   or test(=blend_nist_ctc_04_chamfered_wall_fillet)
   or test(=blend_nist_ctc_05_ap203_nurbs_torus_fillet)

@@ -540,19 +540,26 @@ impl Spine {
 
     /// The stripe's surface as [`Spine::surface`] fits it, with `v` running
     /// along the edge: its contact isocurves then have the edge's direction,
-    /// the way a contact edge's curve must.
+    /// the way a contact edge's curve must. A closed stripe's ends are
+    /// exactly the fitted domain's endpoints.
     pub(super) fn skin(&self, tol: Tolerance, meter: &mut Meter<'_>) -> Result<Skin, Walked> {
         let range = self.range;
         let reflected = self.from > self.to;
         let surface = self.skin_within(range, tol, meter)?;
-        // A vanishing end is where the spine stops, the range's own end:
-        // named exactly, so that its isocurve is the surface's end row.
-        let [stop_lo, stop_hi] = self.vanishing();
-        let at = |v: f64| self.skin_spine_t(v);
-        let ends = [
-            if stop_lo { range.lo() } else { at(self.from) },
-            if stop_hi { range.hi() } else { at(self.to) },
-        ];
+        let ends = if self.closed {
+            // Reflecting an endpoint again can round outside the fitted knots.
+            let domain = surface.domain()[1];
+            [domain.lo(), domain.hi()]
+        } else {
+            // A vanishing end is where the spine stops, the range's own end:
+            // named exactly, so that its isocurve is the surface's end row.
+            let [stop_lo, stop_hi] = self.vanishing();
+            let at = |v: f64| self.skin_spine_t(v);
+            [
+                if stop_lo { range.lo() } else { at(self.from) },
+                if stop_hi { range.hi() } else { at(self.to) },
+            ]
+        };
         Ok(Skin {
             surface,
             ends,

@@ -409,6 +409,7 @@ blend/knuckle-join-flush-end-fillet: 6
 blend/l-inner-edge: 6
 blend/line-into-arc-fillet: 9
 blend/lip-fillet-runs-into-a-hole: 405416
+blend/meridian-twin-blend-invalid-edge-ranges: 3
 blend/miter-unequal-dihedrals-chamfer: 11
 blend/miter-unequal-dihedrals-fillet: 449
 blend/nist-ctc-01-crossing-cylinders-crease-fillet: 95724
