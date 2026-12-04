@@ -1820,7 +1820,10 @@ builds the same open smooth loft through 3 to 9 sections at caller-supplied
 `v` coordinates. It checks the parameter list and its numerical
 conditioning before building any skin (ADR-0129). Python's `Model.loft`
 and `Sketch.loft` take the same list as the `section_parameters` keyword
-for open smooth lofts. Omission or `None` uses control-net chords.
+for open smooth lofts. Omission or `None` uses control-net chords. A
+numeric sequence supplied with ruled or closed mode raises `ValueError`.
+An invalid numeric list on an open smooth loft raises `OpLoftError`
+with the kernel's refusal detail.
 
 An open loft has two planar caps from the end sections. A closed loft
 returns to its first section and has no caps. A frustum is therefore an

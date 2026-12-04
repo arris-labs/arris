@@ -59,21 +59,20 @@ cargo install cargo-fuzz --locked
 ## Current state
 
 **C1–C12 done and released (2026-09-12 to 11-22).**
-**C13 done and released (2026-11-28).** CAD-Recode builds 938 of 968 programs
-with 30 typed refusals. All 24 BenchCAD retainers agree with Open CASCADE.
+**C13 released (2026-11-28).** 938 CAD-Recode builds, 30 typed refusals,
+and all 24 BenchCAD retainers agree with Open CASCADE.
 **C14 done and tagged (2026-12-01).** 15 BenchCAD and three tangent-boss fixes.
 **C15 published (2026-12-03).** Dovetail, sprocket, and uniform solid scale.
 **C16 done (2026-12-03).** Both tangent-bore cuts and the second tangent-boss
 fuse pass, with all 42 BenchCAD rows and 938 CAD-Recode builds preserved.
-**Pull-handle cylinder tangency done.** All 176 pinned BenchCAD handles build
-and pass Full after native read-back, with C16 continuity preserved.
+**Pull-handle cylinder tangency done.** All 176 BenchCAD handles pass Full after native read-back with C16 continuity.
 **Rigid-motion axis normalization done.** All three Gym magnitude cases pass.
 **Closed walked fillet ranges done.** The exact NURBS twin passes Full.
 **Python provenance lookup done.** All four lookups accept equal enumerated
 handles across orientations. The Gym scale and native import checks pass.
-**Shell offsets done.** The subdivided cup and sealed cavity match their
-pinned Gym records and pass Full after native read-back.
-**Next:** Select the next idea. The maintainer deferred the patch release.
+**Shell offsets done.** The subdivided cup and sealed cavity match their pinned Gym records and pass Full after native read-back.
+**Explicit smooth loft parameters done.** Both Gym reductions match their pinned measures and all 15 gear worker controls pass.
+**Next:** `/plan loft-tight-bounds`. The maintainer deferred the patch release.
 
 ## Rules that are not derivable from the code
 

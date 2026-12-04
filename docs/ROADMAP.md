@@ -1572,6 +1572,32 @@ finish within the arris-gym 30 s worker deadline with Full validation and
 measurement. All 15 fresh worker runs pass. The checked bodies, provenance
 and judged measures agree with the baseline (ADR-0105).
 
+### Explicit smooth loft section parameters
+
+Rust and Python callers can supply section parameters for an open smooth
+loft (ADR-0129). The reference parameters bring the two Gym reductions
+into agreement with the pinned measures. Their chord-default volumes
+were low by 0.06285 and 0.09520 cubic units. Full reports are clean before
+and after native read-back. The three gear prefixes retain their
+chord-default measures, face kinds and provenance. All 15 fresh gear
+workers pass at the 30 s and 512 MiB limits in an isolated run, with a
+maximum of 23.81 s.
+
+The two reductions have known section correspondence and build in both
+kernels, so they isolate the effect of the parameter choice. The Dec 4
+Nightly has zero kernel-row blockers across 27 parts, and the script
+baseline builds 70 of 71 stages, with one shell refusal.
+
+The 93 guarded three-section helical programs, the −10.21% and −8.85%
+gear-prefix volume differences, and the 9.501-unit X bound excess on
+the three-section gear still need replay or separate kernel work.
+Four CAD-Recode contact reductions and the reproduced first-boss
+arrangement error remain deferred.
+[Gym reductions](../tests/fixtures/loft/gym-explicit-loft-validation.md) ·
+[Gear controls](../tests/fixtures/loft/benchcad-gear-loft-validation.md#explicit-parameter-change-replay) ·
+[CAD-Recode contacts](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit) ·
+[Nightly review](BACKLOG.md#findings)
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and
