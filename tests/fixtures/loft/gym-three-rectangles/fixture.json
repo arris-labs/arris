@@ -1,0 +1,88 @@
+{
+  "description": "Pinned Arris Gym three-section rectangles reduction. The explicit middle parameter follows from the reference middle Bézier pole height 2.704478616894.",
+  "steps": [
+    {
+      "op": "profile",
+      "name": "section_1",
+      "plane": {
+        "origin": [0, 0, 0],
+        "x": [1, 0, 0],
+        "y": [0, 1, 0]
+      },
+      "outer": {
+        "start": [-3.0, -1.0],
+        "segments": [
+          {"line_to": [3.0, -1.0]},
+          {"line_to": [3.0, 1.0]},
+          {"line_to": [-3.0, 1.0]},
+          {"line_to": [-3.0, -1.0]}
+        ]
+      }
+    },
+    {
+      "op": "profile",
+      "name": "section_2",
+      "plane": {
+        "origin": [0, 0, 2],
+        "x": [1, 0, 0],
+        "y": [0, 1, 0]
+      },
+      "outer": {
+        "start": [-1.4812248891069266, -0.8815061385496671],
+        "segments": [
+          {"line_to": [3.213883594415341, 0.11646997737557785]},
+          {"line_to": [2.8812248891069263, 1.681506138549667]},
+          {"line_to": [-1.8138835944153413, 0.6835300226244222]},
+          {"line_to": [-1.4812248891069266, -0.8815061385496671]}
+        ]
+      }
+    },
+    {
+      "op": "profile",
+      "name": "section_3",
+      "plane": {
+        "origin": [0, 0, 6],
+        "x": [1, 0, 0],
+        "y": [0, 1, 0]
+      },
+      "outer": {
+        "start": [-1.1973083373699793, -2.62049850933826],
+        "segments": [
+          {"line_to": [4.6301457754989395, 0.4780138050486201]},
+          {"line_to": [3.597308337369979, 2.42049850933826]},
+          {"line_to": [-2.230145775498939, -0.6780138050486201]},
+          {"line_to": [-1.1973083373699793, -2.62049850933826]}
+        ]
+      }
+    },
+    {
+      "op": "loft",
+      "name": "result",
+      "sections": ["section_1", "section_2", "section_3"],
+      "kind": "smooth",
+      "section_parameters": [0, 0.3559150610249059, 1],
+      "oracle": "drawn_polygon"
+    }
+  ],
+  "result": "result",
+  "probes": [
+    {
+      "label": "axis_inside",
+      "point": [0, 0, 3],
+      "expect": "in"
+    },
+    {
+      "label": "above_last_cap",
+      "point": [0, 0, 7],
+      "expect": "out"
+    },
+    {
+      "label": "first_cap",
+      "point": [0, 0, 0],
+      "expect": "on"
+    }
+  ],
+  "analytic": {
+    "genus": 0
+  }
+}

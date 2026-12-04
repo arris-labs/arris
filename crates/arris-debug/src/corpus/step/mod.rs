@@ -148,8 +148,9 @@ pub(super) fn build_step(
             sections,
             kind,
             closed,
+            section_parameters,
             ..
-        } => sketch::loft(cx, sections, kind, *closed),
+        } => sketch::loft(cx, sections, kind, *closed, section_parameters.as_deref()),
         Step::Transform {
             of,
             translate,

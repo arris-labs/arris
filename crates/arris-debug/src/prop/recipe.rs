@@ -934,6 +934,7 @@ fn write_operand(
                 sections: names,
                 kind: fixtures::LoftKind::Ruled,
                 closed: false,
+                section_parameters: None,
             });
             Written::at(*centre)
         }

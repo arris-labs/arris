@@ -21,6 +21,8 @@ mod benchcad_sprocket;
 mod cad_recode_dangling_section_union;
 #[path = "corpus/cad_recode_edge_vertex_contact.rs"]
 mod cad_recode_edge_vertex_contact;
+#[path = "corpus/explicit_loft.rs"]
+mod explicit_loft;
 #[path = "corpus/meridian_twin.rs"]
 mod meridian_twin;
 #[path = "corpus/notched_arc.rs"]
@@ -1346,6 +1348,10 @@ corpus_tests! {
     loft_benchcad_helical_gear_009003 => run "loft/benchcad-helical-gear-009003";
     /// Three drawn helical gear sections through one quadratic loft span.
     loft_benchcad_helical_gear_004294 => run "loft/benchcad-helical-gear-004294";
+    /// Three placed rectangles held to the pinned Gym measures and native replay.
+    loft_gym_three_rectangles => custom "loft/gym-three-rectangles", explicit_loft::rectangles;
+    /// Three placed concave tooth outlines held to the pinned Gym measures and native replay.
+    loft_gym_three_tooth_outlines => custom "loft/gym-three-tooth-outlines", explicit_loft::tooth_outlines;
     /// A square lofted ruled to one turned 30 degrees: four twisted quads.
     loft_loft_twisted_square => run "loft/loft-twisted-square";
     /// The twisted loft with a slanted edge filleted: a walked stripe between

@@ -66,15 +66,21 @@ Operations, by `op`:
                turning about the axis with its sign as the sense, the point
                advancing `pitch * angle / 360` along it. `sweep.py`)
     loft       sections [<name>, ...], kind "ruled" | "smooth",
-               closed true | false (optional, false)
+               closed true | false (optional, false),
+               oracle "drawn_polygon" (optional),
+               section_parameters [0, t, 1] (optional, requires drawn_polygon)
                (the profiles where they stand, two or more, lofted through
                in order with the same number of loops: loop k of every
                section is one `BRepOffsetAPI_ThruSections` with compatibility
-               checking off, so each loop's start point is the consumer's;
-               an open loft is sewn with the first and last profile's faces
+               checking on.
+               An open loft is sewn with the first and last profile's faces
                as caps, a closed one repeats the first section and has
                none. Fewer sections than a loft needs, or unequal loop counts,
-               make the empty compound: a refusal fixture's oracle. `loft.py`)
+               make the empty compound: a refusal fixture's oracle.
+               drawn_polygon sews Bézier sides in drawing order through
+               two or three straight polygons. With three sections
+               the middle parameter defaults to its fraction of the
+               summed vertex chords. `loft.py`)
     transform  of <name>, translate [x,y,z] (optional),
                rotate {axis [x,y,z], origin [x,y,z], angle_deg} (optional)
     mirror     of <name>, plane {origin [x,y,z], normal [x,y,z]}
@@ -681,7 +687,10 @@ def _build_recipe(
                     raise OracleError("loft: drawn_polygon needs an open smooth loft of two or three profiles")
                 caps = [ref(n) for n in names]
                 rings = [_drawn_polygon(profiles[n], params) for n in names]
-                shapes[name] = loft.drawn_polygon(rings, [caps[0], caps[-1]])
+                parameters = step.get("section_parameters")
+                if parameters is not None:
+                    parameters = vector(parameters, params, len(names))
+                shapes[name] = loft.drawn_polygon(rings, [caps[0], caps[-1]], parameters)
             else:
                 shapes[name] = _build_step(step, op, params, ref, probe, base, dropped)
                 if op == "profile":
@@ -1023,6 +1032,8 @@ def _build_step(
     if op == "sweep":
         return sweep.pipe(ref(step["profile"]), _number_tree(step["path"], params), _number_tree(step["law"], params))
     if op == "loft":
+        if step.get("section_parameters") is not None:
+            raise OracleError("loft: section_parameters require the drawn_polygon oracle")
         names = step["sections"]
         if not isinstance(names, list):
             raise OracleError("loft needs a list of section profiles")

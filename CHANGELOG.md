@@ -32,6 +32,8 @@ into its version (ADR-0027).
 
 ### Breaking
 
+- Set `section_parameters: None` in Rust constructors of
+  `arris_debug::fixtures::Step::Loft` to retain the chord default.
 - Add a `LoftError::SectionParameters(LoftParameterError)` arm to
   exhaustive matches on `LoftError` to handle invalid section parameter
   lists.

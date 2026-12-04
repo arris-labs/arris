@@ -43,6 +43,10 @@ first-loft bodies previously brought under the Gym worker deadline.
   with the counts or section indices and values involved. Reuse section
   count errors and per-segment `LoftError::Smooth` for their existing roles.
   Record the exhaustive-match migration under Unreleased Breaking.
+- **Fixture recipe.** Add `section_parameters: Option<Vec<Num>>` to
+  `arris_debug::fixtures::Step::Loft`. Omission retains chord parameters
+  and existing JSON recipes. The `drawn_polygon` oracle accepts an explicit
+  list for three polygons.
 - **Python binding and modelling layer.** Add keyword-only
   `section_parameters: Sequence[float] | None = None` to `Model.loft`
   and `Sketch.loft`. Explicit parameters with ruled or closed mode
@@ -72,7 +76,7 @@ whose robustness or bound must be established. Grades give execution tiers.
   fault in the binding error mapping and document its detail in the stub
   in this commit. Record the parameter contract and numeric decision in
   an ADR amending ADR-0065.
-- [ ] Step 2 **[2]** — Register both reductions as loft corpus fixtures.
+- [x] Step 2 **[2]** — Register both reductions as loft corpus fixtures.
   Add an optional field on the dev-only fixture recipe, with omission
   reading as the chord default. Extend the independent Open CASCADE
   `drawn_polygon` recipe to sew the caps and Bézier sides through the

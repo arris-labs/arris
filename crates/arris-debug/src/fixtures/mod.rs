@@ -429,10 +429,7 @@ pub enum Step {
         /// The frame law.
         law: SweepLaw,
     },
-    /// Profiles lofted through, in order (`tools/oracle/oracle/loft.py` is the
-    /// oracle's side: `BRepOffsetAPI_ThruSections`). Arris builds the ruled kind
-    /// with `ops::loft`; the interpreter refuses the smooth one as
-    /// unsupported.
+    /// Profiles lofted through, in order, as ruled spans or a smooth skin.
     Loft {
         /// Step name.
         name: String,
@@ -443,6 +440,10 @@ pub enum Step {
         /// Whether the last section joins the first, with no caps.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         closed: bool,
+        /// Parameters from 0 to 1 for an open smooth loft. Omission uses
+        /// the control-net chord default.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        section_parameters: Option<Vec<Num>>,
     },
     /// A rigid transform of a step's shape: rotate, then translate.
     Transform {

@@ -90,6 +90,7 @@ pub(super) fn loft(
     sections: &[String],
     kind: &crate::fixtures::LoftKind,
     closed: bool,
+    section_parameters: Option<&[Num]>,
 ) -> Result<Option<Made>, CorpusError> {
     let sections = sections
         .iter()
@@ -99,8 +100,21 @@ pub(super) fn loft(
         crate::fixtures::LoftKind::Ruled => arris_ops::LoftKind::Ruled,
         crate::fixtures::LoftKind::Smooth => arris_ops::LoftKind::Smooth,
     };
-    solid(
-        arris_ops::loft(cx.m, &sections, kind, closed, cx.control).map_err(|e| cx.op(e))?,
-        Vec::new(),
-    )
+    let built = if let Some(parameters) = section_parameters {
+        if closed || kind != arris_ops::LoftKind::Smooth {
+            return Err(CorpusError::Unsupported {
+                fixture: cx.fixture.name.clone(),
+                step: cx.step.name().to_string(),
+                what: "section_parameters require an open smooth loft".into(),
+            });
+        }
+        let parameters = parameters
+            .iter()
+            .map(|parameter| cx.number(parameter))
+            .collect::<Result<Vec<_>, _>>()?;
+        arris_ops::loft_with_section_parameters(cx.m, &sections, &parameters, cx.control)
+    } else {
+        arris_ops::loft(cx.m, &sections, kind, closed, cx.control)
+    };
+    solid(built.map_err(|e| cx.op(e))?, Vec::new())
 }

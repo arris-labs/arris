@@ -89,15 +89,28 @@ def _quadratic_middle(a: gp_Pnt, b: gp_Pnt, c: gp_Pnt, t: float) -> gp_Pnt:
     ])
 
 
-def drawn_polygon(sections: list[list[gp_Pnt]], caps: list[TopoDS_Shape]) -> TopoDS_Shape:
+def drawn_polygon(
+    sections: list[list[gp_Pnt]],
+    caps: list[TopoDS_Shape],
+    parameters: list[float] | None = None,
+) -> TopoDS_Shape:
     """Sew caps and exact Bézier sides for two or three corresponding polygons.
 
     The vertices start at the drawing start without repeating it. The
-    middle section is placed at its fraction of the summed vertex chords.
+    middle section uses the prescribed parameter or its fraction of
+    the summed vertex chords.
     """
     count = len(sections[0]) if sections else 0
     if len(sections) not in (2, 3) or count < 3 or any(len(s) != count for s in sections):
         raise OracleError("loft: drawn_polygon needs two or three equal-edge polygons")
+    if parameters is not None and (
+        len(sections) != 3
+        or len(parameters) != 3
+        or parameters[0] != 0
+        or not 0 < parameters[1] < 1
+        or parameters[2] != 1
+    ):
+        raise OracleError("loft: drawn_polygon section_parameters need [0, t, 1] with 0 < t < 1")
 
     rails = list(zip(*sections))
     if len(sections) == 3:
@@ -107,7 +120,7 @@ def drawn_polygon(sections: list[list[gp_Pnt]], caps: list[TopoDS_Shape]) -> Top
         ]
         if ab == 0 or bc == 0:
             raise OracleError("loft: drawn_polygon has coincident consecutive sections")
-        t = ab / (ab + bc)
+        t = ab / (ab + bc) if parameters is None else parameters[1]
         rails = [(a, _quadratic_middle(a, b, c, t), c) for a, b, c in rails]
 
     faces = list(caps)
