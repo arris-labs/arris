@@ -119,14 +119,20 @@ impl Model {
         })
     }
 
-    /// `body` hollowed to a wall of `thickness`, open at `openings`. With
-    /// `side="inward"` the body's faces stay the outside and the cavity
-    /// grows inside them; with `side="outward"` the body's faces become the
-    /// cavity and a skin grows outside them. The inner skin is every face
-    /// but the openings moved by `thickness`, each on the offset of its own
-    /// surface; each opening becomes a rim face between the two skins. No
-    /// openings leaves a closed void: a body of two shells. Each skin face
-    /// is generated from the face it copies.
+    /// Hollow `body` to a wall of `thickness` using `openings` to select
+    /// where the cavity can meet the exterior. With `side="inward"` the
+    /// body's faces stay on the outside and the cavity grows inside them.
+    /// With `side="outward"` the body's faces become the cavity and a skin
+    /// grows outside them. Each wall face has a copy offset by `thickness`
+    /// on its own surface and generates that copy in the provenance.
+    /// Where the cavity opens, rim faces connect the two skins. Adjacent
+    /// coplanar openings preserve the surviving rim patches.
+    ///
+    /// An empty `openings` sequence gives a closed void in a body of two
+    /// shells. On supported convex planar stock with a single selected
+    /// opening, an inward shell can also give a closed void if the cavity
+    /// ends strictly below the opening plane with sufficient tolerance
+    /// clearance. The selected face stays as the exterior cap.
     ///
     /// Raises `ValueError` for a `side` other than `"inward"` or
     /// `"outward"`; `OpDegenerateError` with the reason's name in `reason`

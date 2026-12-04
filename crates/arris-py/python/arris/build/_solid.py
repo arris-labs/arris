@@ -293,8 +293,14 @@ class Solid:
         thickness: float,
         side: Literal["inward", "outward"] = "inward",
     ) -> Solid:
-        """The solid hollowed to walls of `thickness`, open at the faces
-        `openings` (`Model.shell`).
+        """Hollow the solid to walls of `thickness` (`Model.shell`).
+
+        Where the cavity reaches the selected `openings`, rim faces connect
+        the two skins and preserve surviving patches on subdivided openings.
+        With no openings the cavity is sealed. On supported convex planar
+        stock, an inward cavity that ends strictly below a single selected
+        opening with sufficient tolerance clearance keeps that face as an
+        exterior cap and leaves a sealed void.
 
         ```python
         from arris.build import Solid
