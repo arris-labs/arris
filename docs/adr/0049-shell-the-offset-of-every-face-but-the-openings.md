@@ -5,6 +5,7 @@
   closed void and the adjacent-openings case)
 - Idea: `docs/ideas/shell-and-offset.md` (option A), through ADR-0048
 - Amended in §§2–4 and 7 by [ADR-0127](0127-a-shell-cavity-can-close-below-its-opening.md) for a cavity that clears its selected opening.
+- Amended in §§3 and 7 by [ADR-0128](0128-a-subdivided-shell-opening-can-leave-several-rim-patches.md) for adjacent coplanar openings.
 
 ## Context
 
@@ -33,15 +34,13 @@ the offset raises — `Vanishes`, `VertexSplits`, `NoExactOffset`,
 `SurfaceCollapses`, `Gap`, `SelfIntersects` — reaches the caller as the
 offset's reason naming the entity, not a second copy under the shell's group.
 
-**3. The rim face.** Each opening can leave rim faces on the opening's own
+**3. The rim face.** Each opening becomes one face on the opening's own
 surface bounded by the body's rim (its old loop) and the skin's rim (the loop
-the moved walls cut on that surface). Where two openings share an edge, their
-rims meet along the surviving ends. The overlapping stretch of the body's
-edge and its skin copy lies in the mouth. A retained edge used by two
-openings cancels whole. The loops left on an opening's plane can enclose
-separate patches, each modified from that opening. The outside walls keep
-their existing subdivisions. A coplanar neighbour left fixed still follows
-the tangent-chain rule in §5.
+the moved walls cut on that surface): two loops, an annulus. Where two
+openings share an edge, the two rims touch along it, so each opening's face is
+one loop running out along the shared edge and back; the edge's middle, across
+the mouth, is in no face of the result, and its ends beyond the skin stay as
+edges between the two rim faces.
 
 **4. No openings: a void.** With no opening the skin closes on itself: the
 result is one body of two shells, the outer face for face the body (inward)
@@ -77,10 +76,7 @@ No fixture is held to its closed forms instead (no
 `analytic.measure_differs`). Either construction is tried in a forked child
 first, as the offset's is (ADR-0048 §6), and one Open CASCADE refuses or
 crashes on is the empty compound, which only a fixture expecting Arris's
-refusal accepts. For the fused box with three coplanar openings, the thick
-solid is empty. The fixture's oracle subtracts a cavity through the top of
-an equivalent single box. It gives the same geometry with fewer subdivisions
-than the Arris result. The fixture records both sets of counts.
+refusal accepts.
 
 ## Consequences
 

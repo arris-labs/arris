@@ -1,6 +1,6 @@
-//! An opening's rim faces (ADR-0049 §3). Each loop of an opening and the
-//! loop the skin cuts on its surface bound one rim face, an annulus. Where
-//! two openings share an edge — or an opening meets itself across its
+//! An opening's rim faces (ADR-0049 §3, ADR-0128). Each loop of an opening
+//! and the loop the skin cuts on its surface bound one rim face, an annulus.
+//! Where two openings share an edge — or an opening meets itself across its
 //! seam — the body's edge and the skin's copy of it lie on one curve and
 //! are walked opposite ways: the stretch they share cancels and lies in no
 //! face, and what is left of either at each end is an edge of its own,

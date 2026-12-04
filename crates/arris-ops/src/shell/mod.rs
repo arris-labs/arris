@@ -1,9 +1,8 @@
-//! Shell (ADR-0049): a solid hollowed to a wall of constant thickness. By
-//! phase over `offset/`: the offset's pieces of every face but the
-//! openings (`offset::pieces`, the walls moved by the thickness to the
-//! side), then the assembly (`assemble`) — the body's faces kept, the
-//! moved faces beside them as a second skin, each opening a rim face
-//! between the two — and the checker at `Level::Full` in every profile.
+//! Shell (ADR-0049, ADR-0127, ADR-0128): a solid hollowed to a wall of
+//! constant thickness. Assemble the body's walls, their offset skin and any
+//! rim patches from `offset::pieces`. A supported inward shell can also
+//! retain its exterior and assemble a sealed planar cavity. Check the
+//! result at `Level::Full` in every profile.
 
 use std::collections::BTreeSet;
 
@@ -28,18 +27,17 @@ pub enum ShellSide {
     Outward,
 }
 
-/// Hollows the solid `body` to a wall of `thickness`, open at
-/// `openings`, and returns the result with its provenance (ADR-0049).
-/// The wall's second skin is `offset_faces`' offset of every face but the
-/// openings — each face on the offset of its own surface, the same kind,
-/// joined sharp at every edge — by `thickness` to `side`: `Inward` keeps
-/// the body's faces as the outside and puts the skin, reversed, inside
-/// them; `Outward` keeps the body's faces, reversed, as the cavity and
-/// puts the skin outside them. The body's loops and the skin's bound any
-/// rim faces on the opening's own surface. Where
-/// two openings share an edge or one meets itself across a seam, their
-/// rims share the surviving stretches at the ends. The overlapping
-/// stretch lies in the mouth. Selecting adjacent coplanar faces can open
+/// Hollows the solid `body` to a wall of `thickness` and returns the result
+/// with its provenance. The selected `openings` specify where the cavity can
+/// meet the exterior (ADR-0049, ADR-0127, ADR-0128).
+/// Each skin face lies on its source wall's surface offset by `thickness`
+/// to `side`, with sharp joins. `Inward` keeps the body's walls on the
+/// outside and puts the reversed skin inside them. `Outward` keeps the
+/// body's walls reversed as the cavity and puts the skin outside them.
+/// The body's loops and the skin's loops bound any rim faces on the
+/// opening's own surface. Where two openings share an edge or one meets
+/// itself across a seam, their rims share the surviving stretches at the
+/// ends. The overlapping stretch lies in the mouth. Adjacent coplanar faces can open
 /// a subdivided wall while retaining the surrounding wall faces and the
 /// separate rim patches. With no openings the cavity is a closed void with
 /// a second shell, nested inside the first. An inward shell on convex
@@ -48,20 +46,17 @@ pub enum ShellSide {
 /// selected face stays as the cap and the cavity is a nested void. The
 /// result passes the checker at `Level::Full` in every build profile.
 ///
-/// Provenance: each wall face, and each edge and vertex the skin copies,
-/// is kept and `Modified` into itself, with its skin copy `Generated` from
-/// it — a consumer names the inner face after the face it came from; each
-/// opening `Modified` into its rim faces, or `Deleted` where the skin's
-/// loop on it is its own and no rim is left; an edge two openings share
-/// gone, the pieces of it left between their rims `Modified` from it
-/// where they lie on it and `Generated` from it where they lie beyond it
-/// on the skin's copy; each shell `Modified` into the
-/// shell holding its kept faces, a void's second shell `Generated` from
-/// the body, and the body `Modified`. `arris_topo::provenance::audit`
-/// holds on every result. When the exterior stays sealed, the selected
-/// face is `Modified` into itself. New edges and vertices of the cavity
-/// that have no corresponding exterior edge or vertex are `Generated`
-/// from the walls whose offsets meet there.
+/// Each kept wall face is `Modified` into itself. Each surviving skin
+/// face and each copied edge or vertex is `Generated` from its source.
+/// An opening is `Modified` into its surviving rim patches and `Deleted`
+/// if none remains. Shared rim pieces on the original edge are `Modified`
+/// from it. Pieces extending beyond it on the skin are `Generated` from
+/// it. Each shell is `Modified` into the shell holding its kept faces,
+/// a void's second shell is `Generated` from the body, and the body is
+/// `Modified`. `arris_topo::provenance::audit` holds on every result.
+/// When the exterior stays sealed, the selected face is `Modified` into
+/// itself. New cavity intersections are `Generated` from the walls whose
+/// offsets meet there.
 ///
 /// Errors, the model untouched: [`OpError::Degenerate`] with
 /// [`InputReason::NonFinite`] on a non-finite thickness and
@@ -70,15 +65,16 @@ pub enum ShellSide {
 /// [`ShellReason::OpeningNotInBody`] for one that is not the body's,
 /// [`ShellReason::NoWalls`] when every face is an opening,
 /// [`ShellReason::OpeningDragged`] naming an opening tangent to a wall;
-/// every refusal of the walls' offset as [`Reason::Offset`] naming its
-/// entity, as [`crate::offset_faces`] documents them — the skin running
-/// into the outer faces, a thickness past the thinnest wall, is
-/// [`crate::OffsetReason::SelfIntersects`]; [`OpError::Unsupported`]
+/// refusals of the walls' offset as [`Reason::Offset`] naming the entity,
+/// as [`crate::offset_faces`] documents them. An inward shell with one
+/// opening can recover [`OffsetReason::Vanishes`] when it certifies a
+/// sealed cavity. The skin running into the outer faces gives
+/// [`OffsetReason::SelfIntersects`]. [`OpError::Unsupported`] is returned
 /// naming two openings that share a closed edge whose vertex moves, or
-/// whose skin copy leaves the edge's curve, and naming an opening off a
-/// plane whose merged rim falls into several loops; [`OpError::NotFound`] for a face id that does not resolve;
-/// [`OpError::Internal`] with the report where the result fails the
-/// checker.
+/// whose skin copy leaves the edge's curve, and naming a nonplanar opening
+/// whose merged rim falls into several loops. [`OpError::NotFound`] is
+/// returned for a face id that does not resolve. [`OpError::Internal`]
+/// carries the report when the result fails the checker.
 ///
 /// ```
 /// use arris_ops::measure::mass_properties;

@@ -2519,20 +2519,21 @@ A shell writes its record beside the offset's, since it adds what the
 offset never does (ADR-0049). A wall face is kept and `Modified` into
 itself, and each skin face, edge and vertex is `Generated` from its source.
 Each opening is `Modified` into its surviving rim patches and `Deleted`
-if none remains. A shared edge leaves pieces between the rim patches.
+if none remains (ADR-0128). A shared edge leaves pieces between the rim
+patches.
 Pieces on the original edge are `Modified` from it. Pieces extending beyond
 it on the skin are `Generated` from it. The original edge is `Deleted` if
-no modified piece survives. The shell holding the kept
-faces is `Modified`, a void's second shell is `Generated` from the body, and
-the body `Modified`. A body of two shells so made is one solid with a cavity
-(§Topology, B1).
+it is absent from the result and no modified piece survives. The shell
+holding the kept faces is `Modified`, a void's second shell is `Generated`
+from the body, and the body `Modified`. A body of two shells so made is
+one solid with a cavity (§Topology, B1).
 
 When an inward cavity closes below the selected opening (ADR-0127), the
-selected cap is kept and `Modified` into itself. The retained walls generate
-the cavity faces whose shifted supports bound the void. An inner edge or
-vertex with a unique exterior parent on the same set of source walls is
-`Generated` from that parent. New intersections are `Generated` from all
-the source walls defining them.
+selected cap is kept and `Modified` into itself. Each cavity face is
+`Generated` from the retained wall whose shifted support bounds that
+face. An inner edge or vertex with a unique exterior parent on the same
+set of source walls is `Generated` from that parent. New intersections
+are `Generated` from all the source walls defining them.
 
 An offset writes its record against the faces it moved and generates
 nothing, since topology is kept (ADR-0048): a moved face — a chosen one or

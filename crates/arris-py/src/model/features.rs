@@ -123,8 +123,9 @@ impl Model {
     /// where the cavity can meet the exterior. With `side="inward"` the
     /// body's faces stay on the outside and the cavity grows inside them.
     /// With `side="outward"` the body's faces become the cavity and a skin
-    /// grows outside them. Each wall face has a copy offset by `thickness`
-    /// on its own surface and generates that copy in the provenance.
+    /// grows outside them. Each surviving skin face lies on its source
+    /// wall's surface offset by `thickness` and records that wall as its
+    /// generating face in the provenance.
     /// Where the cavity opens, rim faces connect the two skins. Adjacent
     /// coplanar openings preserve the surviving rim patches.
     ///

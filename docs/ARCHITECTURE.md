@@ -1642,7 +1642,7 @@ bounded by the body's loops and the skin's. Where two openings share an edge,
 or one meets itself across its seam, the rims cancel the overlapping range
 of the old and skin edges (`shell/rim.rs`). Both rims use the surviving end
 pieces. On a subdivided plane the remaining loops are grouped by winding,
-so each opening can leave several rim patches on its own surface. With no
+so each opening can leave several rim patches on its own surface (ADR-0128). With no
 openings the skin closes on itself and the body has
 two shells, the void inside the outer (`ShellNesting`). On a single convex
 planar shell with straight edges, `shell/sealed.rs` can construct the cavity
@@ -2919,7 +2919,7 @@ refusal histogram, what picks the cycle after the reader's.
 | Mirror a body in a plane | `ops::mirror` — new ids, provenance `Modified` one-to-one, the image a solid with its material inside (ADR-0031) |
 | Fillet / chamfer of named edges, one call for all edges | `ops::fillet`, `ops::chamfer` (ADR-0007) |
 | Press-pull: chosen faces moved along their normals, neighbours extended or trimmed | `ops::offset_faces` (ADR-0048) — each moved face `Modified` from itself, the whole body's offset when every face moves |
-| Hollow a solid to a wall of constant thickness, inward or outward, with openings or a closed void | `ops::shell` (ADR-0049, ADR-0127) — wall faces are `Modified` into themselves and generate the inner faces. Openings map to their rim patches or, for a sealed cavity, the retained cap. The body generates the void shell. |
+| Hollow a solid to a wall of constant thickness, inward or outward, with openings or a closed void | `ops::shell` (ADR-0049, ADR-0127, ADR-0128) — wall faces are `Modified` into themselves. Each surviving skin face is `Generated` from its source wall. Openings map to their rim patches or, for a sealed cavity, the retained cap. The body generates the void shell. |
 | Split a body by a plane, both sides kept | `ops::split` (ADR-0051) — a `Split` of two bodies from one decomposition, the cut faces `Generated` from `Role::Split(SplitPart::Cap(PlaneSide))`, every untouched entity keeping its id on its side |
 | The section of a solid by a plane, as a sheet to fill or hatch | `ops::section` (ADR-0056) — a `Section { sheet, area, centroid, provenance }` or `None` for a plane that crosses nothing, the sheet's faces `Generated` from the body, its edges from the body faces they lie on, and its vertices from the lowest-dimensional source entities that contain them |
 | Tessellation into a render mesh with per-face and per-edge ranges | `arris_mesh::tessellate` → `TriMesh` with `FaceRange`/`EdgeRange` keyed by `FaceId`/`EdgeId`; `arris_mesh::tessellate_with` of a `MeshRequest::with_corners` adds the render buffer beside it — face-local vertices with outward normals and the surface's own (u, v), which a renderer uploads as they stand (ADR-0012) |
