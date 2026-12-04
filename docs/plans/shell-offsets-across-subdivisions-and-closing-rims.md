@@ -78,7 +78,7 @@ numeric case within a given design. **[3]** unproven, an algorithm or bound to e
   control. Cover reversed opening order, a fixed coplanar neighbour and the existing
   adjacent noncoplanar rims. Audit provenance and interruption on the repaired rim path.
   Update shell Rustdoc and add the subdivided-shell changelog bullet.
-- [ ] Step 4 **[1]** — Replay both pinned Gym programs on a candidate wheel and exercise
+- [x] Step 4 **[1]** — Replay both pinned Gym programs on a candidate wheel and exercise
   both Python entry points with native write/read and provenance in the binding suite.
   Run the shell and offset corpus, properties and script histogram. Record the candidate
   revision and results in the fixture evidence.

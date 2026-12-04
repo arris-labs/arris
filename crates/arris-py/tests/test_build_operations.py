@@ -47,6 +47,36 @@ def test_shell_hollows_to_the_wall_thickness():
     assert out.measure().volume == pytest.approx(model.mass_properties(raw).volume, rel=REL)
 
 
+def test_shell_opens_all_three_subdivisions_of_a_fused_box():
+    model = arris.Model()
+    left = Solid.box((-5, -4, -3), (5, 4, 3), model=model)
+    right = Solid.box((3, -4, -3), (13, 4, 3), model=model)
+    stock = left.fuse(right)
+    top = stock.faces().extreme((0, 0, 1))
+    assert len(top) == 3
+    cup = stock.tag("rim", top).shell(top, 1)
+
+    rim = {face for opening in top for face in cup.last.modified_from(opening)}
+    assert len(rim) == 4
+    assert cup.tagged("rim") == rim
+    for opening in top:
+        assert cup.last.modified_from(opening)
+
+    reloaded = arris.Model()
+    imported = reloaded.read_body(model.write_body(cup.body, cup.last))
+    assert imported.foreign()  # includes the consumed opening faces
+    for owner, body in ((model, cup.body), (reloaded, imported.body)):
+        props = owner.mass_properties(body)
+        assert props.volume == pytest.approx(384, rel=REL)
+        assert props.area == pytest.approx(820, rel=REL)
+        assert props.centroid == pytest.approx((4, 0, -0.625), rel=0, abs=owner.tolerance)
+        assert len(owner.shells(body)) == 1
+        assert len(owner.faces(body)) == 26
+        report = owner.check(body, "full")
+        assert report.ok and not report.unchecked
+        assert report.euler is not None and report.euler.genus == 0
+
+
 def test_moved_and_mirrored_place_the_solid():
     block = box()
     moved = block.moved((5, -2, 1), axis=(0, 0, 1), angle=math.pi / 2)

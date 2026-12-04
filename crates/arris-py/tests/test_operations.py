@@ -540,6 +540,46 @@ def test_shell_hollows_a_box_on_either_side():
     assert abs(model.mass_properties(void).volume - (1000 - 512)) < 1e-6
 
 
+def test_shell_keeps_the_cap_above_a_sealed_chamfered_cavity():
+    model = arris.Model()
+    stock, record = box(model, (-5, -4, -3), (5, 4, 3))
+    [top] = top_of(record)
+    edges = [edge for edge in model.edges(stock) if top in model.faces_of(stock, edge)]
+    assert len(edges) == 4
+    chamfered, _ = model.chamfer(stock, edges, 3.9)
+    [cap] = face_on(model, chamfered, (0, 0, 1), 3)
+    sealed, made = model.shell(chamfered, [cap], 1)
+
+    assert made.modified_from(cap) == [cap]
+    assert not made.is_deleted(cap)
+    [void] = made.generated_from(chamfered)
+    assert isinstance(void, arris.Shell)
+    assert void in model.shells(sealed)
+    walls = set(model.faces(chamfered)) - {cap}
+    inner = set(model.faces(sealed)) - set(model.faces(chamfered))
+    for wall in walls:
+        [face] = faces(made.generated_from(wall))
+        assert face in inner
+        assert ("generated", wall) in made.origins(face)
+
+    reloaded = arris.Model()
+    imported = reloaded.read_body(model.write_body(sealed, made))
+    assert imported.foreign()  # the result's provenance names the source body
+    for owner, body in ((model, sealed), (reloaded, imported.body)):
+        props = owner.mass_properties(body)
+        assert props.volume == pytest.approx(198.39425099390857, rel=1e-9)
+        assert props.area == pytest.approx(403.6391022698653, rel=1e-9)
+        assert props.centroid == pytest.approx(
+            (0, 0, -1.1328399961517155), rel=0, abs=owner.tolerance
+        )
+        assert len(owner.shells(body)) == 2
+        assert len(owner.faces(body)) == 19
+        report = owner.check(body, "full")
+        assert report.ok and not report.unchecked
+        assert report.euler is not None and report.euler.genus == 0
+        assert len(face_on(owner, body, (0, 0, 1), 3)) == 1
+
+
 def test_shell_refuses_its_openings_by_name():
     model = arris.Model()
     a, record = box(model)

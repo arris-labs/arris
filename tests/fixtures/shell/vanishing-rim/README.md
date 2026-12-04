@@ -24,3 +24,11 @@ The Arris result has 22 vertices, 37 edges, 19 faces, 19 loops and two
 shells in one solid of genus zero. The selected cap keeps its original
 face id. Native body read-back preserves the cap and void provenance and
 passes Full in the original pose and in two rotated and translated poses.
+
+The `0.14.0.dev0` wheel built at Arris revision
+`26d436db76168ee5fac9581c3d9de044d4326194` passed all five executions
+of this pinned Gym program with `--runxfail`. The raw Python `Model.shell`
+test checks the retained cap and the generation of the void shell and
+its faces. Native body read-back preserves the measured solid and passes
+Full with zero unchecked rows. The [fused-box replay](../fused-box/README.md#candidate-replay)
+records the checks shared across both fixtures.
