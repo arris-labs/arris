@@ -82,7 +82,7 @@ whose robustness or bound must be established. Grades give execution tiers.
   `drawn_polygon` recipe to sew the caps and Bézier sides through the
   three rings at their prescribed parameters. Compare the pinned Gym
   measures and workspace oracle through Full, native and STEP replay.
-- [ ] Step 3 **[1]** — Wire Model and Sketch, their docs and the Python stub.
+- [x] Step 3 **[1]** — Wire Model and Sketch, their docs and the Python stub.
   Test the two reductions through the public Python entry points, the
   omitted and explicit `None` defaults, typed refusal details, and
   cancellation or budget exhaustion at Model with rollback.

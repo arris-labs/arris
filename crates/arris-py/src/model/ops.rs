@@ -658,11 +658,18 @@ impl Model {
     /// by its span and the part of the sketch it came from
     /// (`Role("loft", ...)`).
     ///
+    /// For an open smooth loft through 3 to 9 sections, `section_parameters`
+    /// supplies one finite skin coordinate per section in input order,
+    /// strictly increasing from exactly 0 to exactly 1. Omission or
+    /// `None` uses control-net chord parameters.
+    ///
     /// Raises `ValueError` for a `kind` other than `"ruled"` or `"smooth"`;
     /// `OpLoftError` (its `detail` names the section) for too few sections,
     /// unequal loop counts, two coincident consecutive sections or too many
     /// for a smooth loft. A section that is not a valid profile is
-    /// an `OpLoftError` too.
+    /// an `OpLoftError` too. Explicit parameters in ruled or closed mode
+    /// raise `ValueError`. Invalid or numerically unusable parameter lists
+    /// raise `OpLoftError` with the parameter fault in `detail`.
     ///
     /// ```python
     /// import arris
@@ -677,14 +684,22 @@ impl Model {
     /// body, _ = model.loft([square(0, 2), square(3, 1)])
     /// # A frustum: h/3 (A1 + A2 + sqrt(A1 A2)) with areas 16 and 4.
     /// assert abs(model.mass_properties(body).volume - 28) < 1e-9
+    ///
+    /// smooth, _ = model.loft(
+    ///     [square(0, 2), square(1, 2), square(3, 2)],
+    ///     kind="smooth", section_parameters=(0, 1 / 3, 1),
+    /// )
+    /// assert abs(model.mass_properties(smooth).volume - 48) < 1e-9
     /// ```
-    #[pyo3(signature = (sections, kind="ruled", closed=false, *, cancel=None, budget=None))]
+    #[pyo3(signature = (sections, kind="ruled", closed=false, *, section_parameters=None, cancel=None, budget=None))]
+    #[allow(clippy::too_many_arguments)]
     fn loft(
         &self,
         py: Python<'_>,
         sections: Vec<PyRef<'_, Profile>>,
         kind: &str,
         closed: bool,
+        section_parameters: Option<Vec<f64>>,
         cancel: Option<&Cancel>,
         budget: Option<u64>,
     ) -> PyResult<Made> {
@@ -697,10 +712,18 @@ impl Model {
                 )));
             }
         };
+        if section_parameters.is_some() && (kind != arris::ops::LoftKind::Smooth || closed) {
+            return Err(pyo3::exceptions::PyValueError::new_err(
+                "section_parameters requires an open smooth loft",
+            ));
+        }
         let sections: Vec<_> = sections.iter().map(|p| p.kernel.clone()).collect();
         let limits = Limits::new(cancel, budget);
-        self.operate(py, &limits, move |m, control| {
-            arris::ops::loft(m, &sections, kind, closed, control)
+        self.operate(py, &limits, move |m, control| match section_parameters {
+            Some(parameters) => {
+                arris::ops::loft_with_section_parameters(m, &sections, &parameters, control)
+            }
+            None => arris::ops::loft(m, &sections, kind, closed, control),
         })
     }
 }

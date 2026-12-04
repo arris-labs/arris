@@ -1818,7 +1818,9 @@ polynomial of degree n − 1 at chord-length parameters, as Open CASCADE's
 `ops::loft_with_section_parameters(m, &sections, &section_parameters, control)`
 builds the same open smooth loft through 3 to 9 sections at caller-supplied
 `v` coordinates. It checks the parameter list and its numerical
-conditioning before building any skin (ADR-0129).
+conditioning before building any skin (ADR-0129). Python's `Model.loft`
+and `Sketch.loft` take the same list as the `section_parameters` keyword
+for open smooth lofts. Omission or `None` uses control-net chords.
 
 An open loft has two planar caps from the end sections. A closed loft
 returns to its first section and has no caps. A frustum is therefore an

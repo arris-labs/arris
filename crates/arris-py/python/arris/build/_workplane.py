@@ -622,10 +622,17 @@ class Sketch:
         closed: bool = False,
         *,
         model: Model | None = None,
+        section_parameters: Sequence[float] | None = None,
     ) -> Solid:
         """The solid through `sections`, each on its own plane, in order
         (`Model.loft`: `kind` is `"ruled"` or `"smooth"`, `closed` joins
         the last to the first).
+
+        For an open smooth loft through 3 to 9 sections, supply one finite
+        `section_parameters` value per section, strictly increasing from
+        exactly 0 to exactly 1. Omission or `None` uses control-net chord
+        parameters. Explicit parameters in ruled or closed mode raise
+        `ValueError`. An invalid parameter list raises `OpLoftError`.
 
         ```python
         from arris.build import Sketch, Workplane
@@ -637,7 +644,14 @@ class Sketch:
         ```
         """
         model = model if model is not None else default_model()
-        return Solid.of(model.loft([s._placed(0.0) for s in sections], kind, closed))
+        return Solid.of(
+            model.loft(
+                [s._placed(0.0) for s in sections],
+                kind,
+                closed,
+                section_parameters=section_parameters,
+            )
+        )
 
     def _placed(self, along: float) -> Profile:
         """The profile on this plane moved `along` its normal."""

@@ -1,7 +1,11 @@
+import json
 import math
 
 import arris
 import pytest
+from arris.build import Sketch, Workplane
+
+from conftest import CORPUS, matches_oracle
 
 
 def disc(radius=1.0):
@@ -153,3 +157,78 @@ def test_a_loft_refusal_is_named():
         model.loft([square(0, 2), square(3, 1)], closed=True)
     with pytest.raises(ValueError):
         model.loft([square(0, 2), square(3, 1)], kind="cubic")
+
+
+@pytest.mark.parametrize("entry_point", ["model", "sketch"])
+@pytest.mark.parametrize(
+    ("fixture", "chord_volume"),
+    [
+        ("loft/gym-three-rectangles", 56.6497601440),
+        ("loft/gym-three-tooth-outlines", 137.1106266943),
+    ],
+)
+def test_explicit_loft_parameters_reproduce_the_gym_reduction(entry_point, fixture, chord_volume):
+    # These recipes retain the XY coordinates and drawing order of the pinned Gym programs.
+    recipe = json.loads((CORPUS / fixture / "fixture.json").read_text())
+    *profiles, loft = recipe["steps"]
+    sections = []
+    for profile in profiles:
+        outer = profile["outer"]
+        points = [outer["start"], *(segment["line_to"] for segment in outer["segments"][:-1])]
+        sections.append(Workplane.XY(profile["plane"]["origin"][2]).polygon(points))
+
+    def make(model, **kwargs):
+        if entry_point == "sketch":
+            return Sketch.loft(sections, kind="smooth", model=model, **kwargs).body
+        body, _ = model.loft([s.profile() for s in sections], kind="smooth", **kwargs)
+        return body
+
+    model = arris.Model()
+    body = make(model, section_parameters=tuple(loft["section_parameters"]))
+    matches_oracle(model, body, fixture)
+    restored = arris.Model()
+    imported = restored.read_body(model.write_body(body))
+    matches_oracle(restored, imported.body, fixture)
+
+    implicit, explicit_none = arris.Model(), arris.Model()
+    chord = make(implicit)
+    make(explicit_none, section_parameters=None)
+    assert implicit.to_native() == explicit_none.to_native()
+    assert implicit.mass_properties(chord).volume == pytest.approx(chord_volume, rel=1e-9, abs=0)
+
+
+@pytest.mark.parametrize("entry_point", ["model", "sketch"])
+def test_explicit_loft_parameters_report_mode_and_parameter_errors(entry_point):
+    model = arris.Model()
+    sections = [Workplane.XY(z).rect(4, 4) for z in (0, 2, 6)]
+
+    def make(kind, closed, parameters):
+        if entry_point == "sketch":
+            return Sketch.loft(sections, kind, closed, model=model, section_parameters=parameters)
+        return model.loft([s.profile() for s in sections], kind, closed, section_parameters=parameters)
+
+    for kind, closed in [("ruled", False), ("smooth", True)]:
+        with pytest.raises(ValueError, match="section_parameters requires an open smooth loft"):
+            make(kind, closed, [0, 0.4, 1])
+
+    with pytest.raises(arris.OpLoftError) as raised:
+        make("smooth", False, [0, 0, 1])
+    assert raised.value.detail == "section parameters 0 and 1 are not strictly increasing: 0, 0"
+
+
+def test_an_interrupted_explicit_loft_rolls_back():
+    model = arris.Model()
+    model.loft([square(0, 2), square(3, 1)])
+    before = model.to_native()
+    sections = [square(0, 2), square(2, 1), square(6, 2)]
+    token = arris.Cancel()
+    token.set()
+    with pytest.raises(arris.Interrupted) as stopped:
+        model.loft(sections, kind="smooth", section_parameters=[0, 0.4, 1], cancel=token)
+    assert stopped.value.by == "poll"
+    assert model.to_native() == before
+
+    with pytest.raises(arris.Interrupted) as stopped:
+        model.loft(sections, kind="smooth", section_parameters=[0, 0.4, 1], budget=15)
+    assert (stopped.value.by, stopped.value.steps) == ("budget", 15)
+    assert model.to_native() == before

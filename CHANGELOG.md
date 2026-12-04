@@ -8,8 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
-- Rust callers can place the sections of an open smooth loft at explicit
-  parameters with `ops::loft_with_section_parameters`.
+- Place the sections of an open smooth loft at explicit parameters with
+  `ops::loft_with_section_parameters` in Rust or the `section_parameters`
+  keyword on Python's `Model.loft` and `Sketch.loft`.
 - An inward shell can open the adjacent coplanar faces of a subdivided wall
   while retaining the surrounding wall subdivisions.
 - An inward shell on convex planar stock can retain the selected cap

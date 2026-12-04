@@ -651,6 +651,7 @@ class Model:
         kind: str = "ruled",
         closed: bool = False,
         *,
+        section_parameters: Sequence[float] | None = None,
         cancel: Cancel | None = None,
         budget: int | None = None,
     ) -> _Made: ...
