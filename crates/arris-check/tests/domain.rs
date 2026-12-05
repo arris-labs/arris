@@ -272,8 +272,8 @@ fn torus_area_is_independent_of_coedge_period_shifts() {
     for (coedge, shift) in [
         (0, Vec2::zeros()),
         (2, Vec2::new(0.0, TAU)),
-        (1, Vec2::new(-TAU, 0.0)),
-        (0, Vec2::new(0.0, TAU)),
+        (1, Vec2::new(TAU, 0.0)),
+        (0, Vec2::new(0.0, -TAU)),
     ] {
         let mut m = Model::default();
         let mut shifts = [Vec2::zeros(); 4];
@@ -287,7 +287,10 @@ fn torus_area_is_independent_of_coedge_period_shifts() {
             Vec::new(),
         )));
         let report = check(&m, body, Level::Full);
-        assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+        assert!(
+            report.is_ok() && report.unchecked().is_empty(),
+            "coedge {coedge} shift {shift:?}: {report}"
+        );
         let flux = face_flux(&m, face, |_, normal| normal.norm()).unwrap();
         let area = face_surface_properties(&m, FaceUse::forward(face))
             .unwrap()
