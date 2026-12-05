@@ -1,0 +1,88 @@
+# Fuse a cylinder across a tangent pair
+
+Each cylinder has radius 0.25, height 0.74 and flush caps. The first
+fuse leaves two separately owned lumps. The third cylinder overlaps
+each with a lens of area `r²(π/2 − 1)`. The union has volume
+`h r²(2π + 2)` and lateral area `4πrh`, from two exposed 270° arcs
+of the original walls and the 180° arc of the bridge. The
+[corpus oracle](expected.json) records the measures, counts and probes.
+
+## Baseline trace
+
+The first fuse's pave model has one tangent contact `t0` on
+`(0, 0, z)` over `[0, 0.74]`, with endpoint hits at the flush rims.
+Those hits are contact evidence. There are zero section vertices,
+section edges, images and common blocks. The result passes Full with
+two lumps, `s3` and `s4`, each with its original three faces, three
+edges and two vertices. The contact is interior to the right wall
+`f1` at `u = π` and lies on both written trims of the left wall's
+seam `e4` at `u = 0` and `2π`.
+
+Both operands of the second fuse pass Full. The coplanar cap pairs
+produce the rim-crossing images and share the canonical paves `v1`
+and `v3` at the ruling's ends. In the pave dump these paves have
+five edge-on-face hits and two planar rim crossings each. The two
+wall crossings on the old ruling both run from `v1` to `v3` in
+the +Z direction.
+
+| Pair and curve | What the decomposition puts on the ruling |
+| --- | --- |
+| `p3`, right wall `f1` and bridge wall `f7` | `c3` becomes section edge `s0`. The two charts write `u = π` and `u = 3π/2` with increasing axial parameter. |
+| `p10`, left wall `f4` and bridge wall `f7` | `c8` follows the existing seam block `e4#0`. The two seam trims remain a period apart in the left chart. Image `i8` writes `u = 3π/2` with increasing axial parameter in the bridge chart. |
+
+The bounded 3D supports agree to rounding. The section line starts
+at `(1.39e-17, 6.94e-17, 0)` and the seam at `(0, 0, 0)`, with
+the same +Z direction and range. The image and section arrive at
+the same two nodes in the bridge chart with the same affine pcurve.
+There is no common block. `edges_by_face` inserts both
+`Section(0)` and `Sub(e4, 0)` on `f7`. The arrangement rejects
+the two outgoing entries with angle `π/2` and zero chart curvature.
+
+In an exploratory trace with the three seams independently rotated
+19°, 37° and 61° about their own axes, both wall pairs contribute
+section blocks. Existing section sharing gives them one edge with
+three chart uses. The fuse builds a single genus-zero lump and passes
+Full. The two old walls use that edge in opposite directions.
+
+## Material at the ruling
+
+The cross-section inequalities of the right, left and bridge discs
+are respectively `x² + y² ≤ 2rx`, `x² + y² ≤ −2rx` and
+`x² + y² ≤ 2ry`. Near the origin the bridge covers the +Y sides
+of both old walls. The bridge wall on either side of the ruling is
+strictly inside the corresponding old disc for sufficiently small
+nonzero `x`. The retained boundary uses on the ruling are the
+−Y portions of both old walls, sharing one edge with opposite
+coedge directions. The coplanar cap trims meet those portions at
+the same endpoints.
+
+Moving the bridge center to `y = 0.24` puts the ruling inside the
+bridge and separates the near crossings to either side of `x = 0`.
+Moving it to `y = 0.26` leaves the ruling outside the bridge and
+again separates the near crossings. The baseline builds both
+offsets as single lumps with clean Full reports, and the locked
+oracle builds both. The exposed offset still has a contact between
+the old walls away from a shared edge of the two walls. The baseline
+Full report does not flag this contact.
+
+## Frozen Gym prefix
+
+[gym-prefix.py](gym-prefix.py) comes from Matched GPT-6 Luna
+`lobed_knob_008476_s20260505` at Gym
+`901a1cffee90df1e6acbf6dd4b1e04e9e54bc3e2`. The full program
+SHA-256 is `18b9a4a7c331d59f02089fc8851cf2b7d4cf9a0aa399e5dd70d0607270e09bdc`.
+The prefix retains all four primitive constructions and fuses only
+the first three. Its SHA-256 is
+`558b807dfda5ea0b033ce7625af1b95bee154910bab700c66c8c57c43b802cc5`.
+[gym-prefix-oracle.json](gym-prefix-oracle.json) records the locked
+CadQuery 2.3.0 / OCP 7.9.3.0 run through Gym's oracle worker. The
+prefix has the same measures and STEP data hash as the Gym reduction.
+[Frozen prediction](https://github.com/arris-labs/arris-gym/blob/901a1cffee90df1e6acbf6dd4b1e04e9e54bc3e2/tests/fixtures/benchcad-vision2code/matched/gpt-6-luna/predictions.jsonl)
+
+The Arris wheel from `3d7cc27e5db8ad155d8a3bfead7352fe2b4ae5a3`
+(SHA-256 `aa56c685322dfc859830adaeb16edbb489a29c59639a3d5234660a8bc36043cc`)
+reproduces the second-fuse fault on both Gym programs. The native
+model captured immediately before the prefix's second public
+`Solid.fuse` has the same two section paves, the same written
+chart traces and the same arrangement tie on `f16` between section
+`s0` and the image of left-wall seam block `e13#0`.

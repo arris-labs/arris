@@ -1,0 +1,98 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "d79aff3f7b2af0824a12fb34bc78ed21ea43f5aca723db0fc9b2fbb52b4da843",
+  "results": {
+    "default": {
+      "area": 3.360176727053896,
+      "centroid": [
+        6.226211075092835e-18,
+        0.07759081293782649,
+        0.3700000000000001
+      ],
+      "counts": {
+        "edges": 20,
+        "faces": 14,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 8
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          0.030038050067474453,
+          -1.4547827043896882e-18,
+          -1.6450057462036313e-18
+        ],
+        [
+          -1.4547827043896882e-18,
+          0.04142559025208964,
+          3.469446951953614e-18
+        ],
+        [
+          -1.6450057462036313e-18,
+          3.469446951953614e-18,
+          0.03649962487251681
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 20,
+        "faces": 14,
+        "loops": 14,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 8
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "in_right",
+          "point": [
+            0.25,
+            0.0,
+            0.37
+          ]
+        },
+        {
+          "class": "in",
+          "label": "in_left",
+          "point": [
+            -0.25,
+            0.0,
+            0.37
+          ]
+        },
+        {
+          "class": "in",
+          "label": "in_bridge",
+          "point": [
+            0.0,
+            0.25,
+            0.37
+          ]
+        },
+        {
+          "class": "on",
+          "label": "on_ruling",
+          "point": [
+            0.0,
+            0.0,
+            0.37
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside",
+          "point": [
+            0.0,
+            -0.125,
+            0.37
+          ]
+        }
+      ],
+      "volume": 0.3830973204570558
+    }
+  }
+}

@@ -1119,6 +1119,9 @@ corpus_tests! {
     boolean_touching_cylinders_short_slit_many => run "boolean/touching-cylinders-short-slit-many";
     /// Two tangent cylinders with flush caps, whose rims touch at both ends.
     boolean_fuse_cylinders_tangent_equal_height => run "boolean/fuse-cylinders-tangent-equal-height";
+    /// The bridge overlaps both touching cylinders and meets their contact ruling.
+    #[ignore = "a section edge and seam image on the bridge wall trigger Fault::Invariant"]
+    regression_fuse_cylinder_bridge_over_tangent_pair => run "regression/fuse-cylinder-bridge-over-tangent-pair";
     /// A centred box whose side touches a cylinder between two box edges.
     boolean_fuse_box_cylinder_tangent_side => run "boolean/fuse-box-cylinder-tangent-side";
     /// Cutting the hinge barrel from the plate keeps the plate whole.
