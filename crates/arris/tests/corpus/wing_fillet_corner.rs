@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use arris::check::{Classification, Level, check, classify_point};
 use arris::geom::{Curve, Surface};
 use arris::io::{body as native_body, native, step};
-use arris::math::{Control, Isometry, Point3, Stop, Vec2, Vec3, nalgebra::UnitQuaternion};
+use arris::math::{Control, Isometry, Point3, Stop, Vec2, Vec3, nalgebra::UnitQuaternion, real};
 use arris::ops::{BlendReason, OpError, Reason, fillet, query::tight_bounds, transform};
 use arris::topo::{Body, Edge, Face, Model, Shell, Vertex, entity, provenance::audit};
 use arris_debug::{corpus, dump_text, fixtures, oracle};
@@ -383,6 +383,60 @@ fn blend_wing_fillet_corner_short_reach_names_incidence() {
         entities
             .iter()
             .any(|e| e.id == lower_a.id.into() || e.id == lower_b.id.into())
+    );
+    assert_eq!(native::to_bytes(&model).unwrap(), before);
+}
+
+#[test]
+fn blend_wing_fillet_missing_trim_names_both_edges() {
+    let dir = fixtures::corpus_root().join("blend/benchcad-wing-fillet-missing-trim");
+    let inputs = corpus::inputs(&dir, "default").unwrap();
+    let mut model = inputs.model.clone();
+    let operand = inputs.bodies["operand"];
+    assert_full(&model, operand);
+    let before = native::to_bytes(&model).unwrap();
+    let edge_at = |point| {
+        let Classification::On(shape) = classify_point(&model, operand, point).unwrap() else {
+            panic!("expected an edge at {point:?}");
+        };
+        Edge::try_from(shape).unwrap()
+    };
+    let rim_radius = 6.272;
+    let cap_rim = edge_at(Point3::new(
+        -(real::powi(rim_radius, 2) - real::powi(0.65, 2)).sqrt(),
+        0.65,
+        10.0,
+    ));
+    let upper_edge = edge_at(Point3::new(-6.25, 0.0, 10.0));
+    let rim = model.edge(cap_rim.id).unwrap();
+    let (curve, range) = rim.curve().unwrap();
+    // The dihedral's half-angle tangent is 1/2 by the 3-4-5 section.
+    // The cap contact shifts in X and the junction is at the source split.
+    let contact_x = -6.25 + 0.61 / 2.0;
+    let split_y = (real::powi(rim_radius, 2) - real::powi(6.25, 2)).sqrt();
+    let trim_point = Point3::new(contact_x, split_y, 10.0);
+    let projection = model.curve(curve).unwrap().project(trim_point).unwrap();
+    assert!(range.lo() < projection.t && projection.t < range.hi());
+    assert!(projection.distance > rim.tolerance());
+    // Even sliding along the stripe cannot reach the arc inside the wing.
+    let rim_gap = rim_radius - real::hypot(contact_x, 0.744);
+    assert!(rim_gap > rim.tolerance());
+
+    let error = inputs.run_result(&mut model, &Control::NONE).unwrap_err();
+    let corpus::CorpusError::Op {
+        source:
+            OpError::Degenerate {
+                reason: Reason::Blend(BlendReason::TooLarge),
+                entities,
+            },
+        ..
+    } = error
+    else {
+        panic!("expected the off-rim trim to be refused, got {error}");
+    };
+    assert_eq!(
+        entities.iter().map(|shape| shape.id).collect::<Vec<_>>(),
+        [upper_edge.id.into(), cap_rim.id.into()]
     );
     assert_eq!(native::to_bytes(&model).unwrap(), before);
 }

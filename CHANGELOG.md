@@ -11,6 +11,8 @@ into its version (ADR-0027).
 - `fillet` can round a wing-nut root split at its tangency to a tapered
   hub. One cylindrical face spans the two selected edges and meets the
   cone beyond the wing walls.
+- A fillet or chamfer whose trim point misses its corner edge reports
+  `BlendTooLarge` and names the blended edge and the corner edge.
 - `fuse` can join an overlapping box and upright that share the box's
   bottom rear edge and meet again on its top face.
 - Python's `Model.bounds` reports tighter, tolerance-padded extents for

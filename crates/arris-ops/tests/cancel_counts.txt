@@ -318,6 +318,7 @@ blend/benchcad-sprocket-point-contact: 11
 blend/benchcad-wing-fillet-corner: 10172
 blend/benchcad-wing-fillet-corner-drill: 8057
 blend/benchcad-wing-fillet-corner-short-reach: refused
+blend/benchcad-wing-fillet-missing-trim: refused
 blend/bicubic-top-box-edge-chamfer: 20579
 blend/bicubic-top-box-edge-fillet: 6399584
 blend/bicubic-top-fillet-common-spline-sweep: 240719

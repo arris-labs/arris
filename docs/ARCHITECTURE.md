@@ -1296,8 +1296,10 @@ another blended edge anywhere but at a junction (below) is `VertexBlend`.
 A torus is held to its
 regular band (ADR-0080), a horn or a spindle torus included; a stripe whose
 arc of the tube runs onto the axis, a contact that reaches the axis, a contact or an end
-section that leaves its face, or a seam or a corner edge shorter than the
-trim is `BlendTooLarge`. `ops::chamfer(m, body, edges, distance, control)` is the same
+section that leaves its face, or a seam or a corner edge that the trim
+misses or consumes is `BlendTooLarge`. A failed corner trim names the
+blended edge and the corner edge.
+`ops::chamfer(m, body, edges, distance, control)` is the same
 operation cut flat: two planes chamfer to the plane through the lines at
 `distance` from the edge along each face — its frame's origin on one
 contact, `X` across to the other and `Y` along the edge — and every end

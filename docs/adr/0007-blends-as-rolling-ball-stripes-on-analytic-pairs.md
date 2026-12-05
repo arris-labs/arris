@@ -94,7 +94,9 @@ two edges; other vertices of four edges stay `VertexBlend`.)*
 **The `BlendTooLarge` bound.** A contact curve or an end arc that would
 leave its face through any edge but the corner's own is refused by name,
 decided in the face's own (u, v) through `FaceDomain::side` at interior
-samples, as is a corner edge shorter than the trim would cut from it. A
+samples. A trim point must lie on the bounded corner edge within its
+tolerance and leave a positive retained range clear of its far vertex.
+A failed trim names the blended edge and the corner edge. A
 blend that meets a third face while its contacts stay inside their
 faces — a hole nearer the edge than `r` — is not detected by the
 operation in C2: S5 catches it in the corpus, and the fixture that shows

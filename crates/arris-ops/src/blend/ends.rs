@@ -603,9 +603,10 @@ pub(super) fn on_corner_edge(m: &Model, corner: EdgeId, point: Point3) -> Result
 }
 
 /// The corner edge `corner` cut at `point`, its end at `vertex` moving
-/// there: its parameter and which end it cuts, checked to leave the edge a
-/// positive length clear of its far vertex — `BlendReason::TooLarge`
-/// naming the blended `edge` and the corner edge otherwise.
+/// there: the point must lie on the bounded edge within its tolerance and
+/// the retained edge must have positive length clear of its far vertex.
+/// Otherwise `BlendReason::TooLarge` names the blended `edge` and the
+/// corner edge.
 pub(super) fn cut_corner(
     m: &Model,
     edge: EdgeId,
@@ -622,15 +623,15 @@ pub(super) fn cut_corner(
     };
     let ccurve = m.curve(cid)?;
     let projection = ccurve.project(point).map_err(fault_of)?;
-    if projection.distance > ce.tolerance() {
-        return Err(invariant("the corner edge through the trim point"));
-    }
     let too_large = || {
         degenerate(
             vec![forward(edge), forward(corner)],
             Reason::Blend(BlendReason::TooLarge),
         )
     };
+    if projection.distance > ce.tolerance() {
+        return Err(too_large());
+    }
     let Some(tc) = shift_into_range(crange, projection.t, ccurve.period()) else {
         return Err(too_large());
     };

@@ -1213,7 +1213,7 @@ mod tests {
                 "fillet",
                 "OpDegenerateError",
                 Some(
-                    "the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, or two blends' contacts on one face cross or swap order"
+                    "the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order"
                 ),
                 None,
                 None

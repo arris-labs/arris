@@ -67,6 +67,44 @@ rim. Its projection is in the candidate circular edge's range
 with a gap of `0.3038755877579` against edge tolerance `1e−7`. The full
 `016440` program reaches the same trim point and projection.
 
+## Upper wing trim refusal
+
+The two selected line pieces meet at the three-edge vertex where the
+cap rim crosses the transverse line. The tangent junction brings both
+cylindrical stripes to a common section there. Its cap contact is on
+the line `x = −6.25 + 0.61/2 = −5.945` at `z = 10`. The half-angle
+tangent is 1/2 from the 3–4–5 section of the inclined support against
+the cap. The junction meets this line at the split ordinate
+`y = sqrt(6.272² − 6.25²) = 0.5248656971073`.
+
+The circular rim has radius 6.272, with the candidate arc bounded by
+the split and the wing wall at `y = 0.744`. The contact line meets the
+supporting circle only at `|y| = sqrt(6.272² − 5.945²) = 1.9987393526921`.
+Even at the wall the contact line is 0.2806261174919 units radially
+inside the circle. The projection in the baseline has a positive
+retained angular interval toward the wing wall of 0.0308438271924,
+but its residual exceeds the edge tolerance. Sliding the junction
+along the stripe within the wing cannot make this trim.
+
+The [Rust recipe](../benchcad-wing-fillet-missing-trim/fixture.json)
+calls the public fillet and expects `BlendTooLarge`. Its focused test
+checks the projected range, the clearance, the identities of the two
+named edges and the unchanged operand after the refusal. Open CASCADE
+8.0.1's recipe replay with same-domain cleanup returns a shape that
+fails `BRepCheck_Analyzer`. The recipe without cleanup returns a shape
+passing that checker, so the diagnostic applies to the bounded junction
+trim and leaves other constructions open.
+
+With the candidate wheel installed in the locked Gym environment,
+run `.venv/bin/python -m pytest --runxfail tests/test_loft_replay_regressions.py
+-k wing_corner_fillet`. The strict regression passes. Replay the missing
+trim reduction's `oracle.py` and the full `wing_nut_016440_s20260505`
+program through Gym's `run_many` in the `cq` dialect, checking their
+SHA-256 values against the pinned records. Both return
+`OpDegenerateError` on `+e38, +e26` in the candidate replay. The first
+entity is the central upper selected line and the second is the top
+rim arc on the positive-`Y` side.
+
 ## Construction at the lower root
 
 The two lower stripes lie on one cylinder. Continue that cylinder into

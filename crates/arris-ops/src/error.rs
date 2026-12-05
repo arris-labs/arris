@@ -394,8 +394,8 @@ pub enum BlendReason {
     EdgeNotInBody,
     /// A blend does not fit its faces: a contact curve or an end arc
     /// leaves the face it lies on through an edge that is not one of the
-    /// corner's own, or a corner edge is shorter than the trim would cut
-    /// from it (ADR-0007); or two blends' contacts on one face cross or
+    /// corner's own, a trim point misses its corner edge or leaves no
+    /// length of it (ADR-0007); or two blends' contacts on one face cross or
     /// swap order, as two rims blended on a face too narrow for both. The
     /// error's entities are the blended edge and the face or edge the
     /// blend runs out of, or both edges and the face.
@@ -441,7 +441,7 @@ impl core::fmt::Display for BlendReason {
             BlendReason::RepeatedEdge => f.write_str("an edge is listed twice"),
             BlendReason::EdgeNotInBody => f.write_str("the edge is not an edge of the body"),
             BlendReason::TooLarge => f.write_str(
-                "the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, or two blends' contacts on one face cross or swap order",
+                "the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order",
             ),
             BlendReason::TangentChain => f.write_str(
                 "the edge's faces meet at a tangent dihedral, which has no corner to blend",
@@ -1145,7 +1145,7 @@ mod tests {
             (
                 Reason::Blend(BlendReason::TooLarge),
                 "BlendTooLarge",
-                "the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, or two blends' contacts on one face cross or swap order",
+                "the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order",
             ),
             (
                 Reason::Blend(BlendReason::TangentChain),

@@ -74,7 +74,7 @@ sets the tier in `.agents/tiers.md`.
   and chamfer controls. Exercise the solver's stopping limit and a
   follow-on cut on the filleted solid. Pin each new geometry case to its
   oracle and update the counted cancellation corpus.
-- [ ] Step 4 **[2]** — Resolve the distinct `016440` error with a focused
+- [x] Step 4 **[2]** — Resolve the distinct `016440` error with a focused
   regression. Trace the trim point, candidate edge projection and retained
   range to the failed incidence. Use a typed refusal naming the affected
   entities where the geometry proves the trim cannot be made. A successful
@@ -152,5 +152,10 @@ sets the tier in `.agents/tiers.md`.
   [ADR-0132](../adr/0132-continue-a-split-cap-fillet-to-the-cone.md)
   records the four-edge incidence and bound. The two valid Gym programs
   now agree with their oracle records.
-- ⚠ OPEN: Does the missing trim have a valid incidence? Step 4 agent
-  decides from the bounded edge projection and independent geometry.
+- **Settled in step 4.** The upper stripe's cap contact stays clear of
+  the bounded top rim arc by at least 0.280626 units at radius 0.61.
+  The projected trim parameter falls inside the arc, with a residual of
+  0.303876 against tolerance 1e−7. Use `BlendTooLarge` for the failed
+  incidence, naming the blended edge and the rim arc. The
+  [fixture record](../../tests/fixtures/blend/benchcad-wing-fillet-corner/README.md#upper-wing-trim-refusal)
+  records the closed-form bound and both Gym results.

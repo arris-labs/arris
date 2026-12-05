@@ -1,0 +1,47 @@
+{
+  "description": "The upper wing fillet contact misses the cap rim at the split of the transverse edge.",
+  "params": {"half_width": 0.744, "r": 0.61},
+  "steps": [
+    {"name": "base", "op": "profile", "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]}, "outer": {"circle": {"center": [0, 0], "radius": 8}}},
+    {"name": "top", "op": "profile", "plane": {"origin": [0, 0, 10], "x": [1, 0, 0], "y": [0, 1, 0]}, "outer": {"circle": {"center": [0, 0], "radius": 6.272}}},
+    {"name": "hub", "op": "loft", "sections": ["base", "top"], "kind": "smooth"},
+    {
+      "name": "outline",
+      "op": "profile",
+      "plane": {"origin": [0, "half_width", 0], "x": [1, 0, 0], "y": [0, 0, 1]},
+      "outer": {
+        "start": [0, 0],
+        "segments": [
+          {"line_to": [-8, 0]},
+          {"line_to": [-19.5, 11.5]},
+          {"via": [-18.881, 17.276], "arc_to": [-13.75, 20]},
+          {"line_to": [-6.25, 10]},
+          {"line_to": [0, 10]},
+          {"line_to": [0, 0]}
+        ]
+      }
+    },
+    {"name": "wing", "op": "extrude", "profile": "outline", "direction": [0, -1, 0], "length": "2 * half_width"},
+    {"name": "stock", "op": "fuse", "a": "hub", "b": "wing"},
+    {"name": "bore", "op": "cylinder", "base": [0, 0, -1], "axis": [0, 0, 1], "radius": 4.2, "height": 22},
+    {"name": "operand", "op": "cut", "target": "stock", "tool": "bore"},
+    {
+      "name": "result",
+      "op": "fillet",
+      "of": "operand",
+      "oracle_unify_operand": true,
+      "edges": [
+        [-6.25, 0, 10],
+        [-6.25, 0.65, 10],
+        [-6.25, -0.65, 10],
+        [-13.75, 0, 20],
+        [-19.5, 0, 11.5],
+        [-8, "half_width / 2", 0],
+        [-8, "-half_width / 2", 0]
+      ],
+      "radius": "r"
+    }
+  ],
+  "result": "result",
+  "analytic": {"expect_error": "blend-too-large"}
+}
