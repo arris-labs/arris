@@ -1547,6 +1547,18 @@ bracket probe.
 [Gym report](https://github.com/arris-labs/arris-gym/blob/a398d52f39e4163cac909d84425794fa1279d4d7/docs/BACKLOG.md#arris-scale-provenance-lookup) ·
 [Inverse lookup finding](BACKLOG.md#provenance-origins-misses-a-body-face-read-back-with-its-orientation)
 
+The Dec 4 Nightly has zero kernel-row blockers across 27 surveyed parts,
+with 146 agreements, seven mutual refusals and the separate CTC-02 drill
+count disagreement. The C16 script corpus builds 70 of 71 stages, with
+one `SurfaceCollapses` shell refusal. The latest tangent-bore draw passes
+on current `main`. The first-boss draw still returns an arrangement
+error and needs its own reduction. The loft ideas cover 93 guarded gear
+programs and volume deltas of −10.21% and −8.85%. Four CAD-Recode contact
+reductions remain open.
+[Nightly review](BACKLOG.md#findings) ·
+[Gear reports](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
+[CAD-Recode contacts](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
+
 **Shell offsets across subdivisions and closing rims.** The subdivided
 box opens through all three selected top faces and matches the equivalent
 single-box cup. The chamfered box keeps its cap above the nested void when
@@ -1684,6 +1696,20 @@ their refusals. The C16 replays preserve all 42 BenchCAD verdicts, the
 70 builds and one `SurfaceCollapses`.
 [Fixture and replay evidence](../tests/fixtures/blend/benchcad-wing-fillet-corner/README.md#frozen-wing-family-replay) ·
 [Fillet decision](adr/0132-continue-a-split-cap-fillet-to-the-cone.md)
+
+At wing fillet selection, the Dec 4 Nightly `47257112183` was the latest
+run on main and the contiguous review marker. Its 27 real-part surveys
+had zero kernel-row blockers and the CTC-02 drill-count disagreement.
+The script baseline builds 70 of 71 stages, with the torus shell's
+`SurfaceCollapses`. The first-boss arrangement failure, four CAD-Recode
+contact reductions, 93 guarded helical programs, and gear-prefix volume
+deltas of −10.21% and −8.85% remain deferred. The measured 41 propeller
+and four gusset bounds gaps, 150 drafted-knob and 15 propeller measure
+gaps, and two filleted I-beam through-bore refusals stay in their
+consumer follow-ups.
+[Nightly review](BACKLOG.md#findings) ·
+[Remaining bounds and measure work](ideas/benchcad-turned-prism-chamfer-and-wing-corner.md) ·
+[Through-bore evidence](ideas/bore-through-a-filleted-beam.md)
 
 ### Cylinder bridge over a tangent pair
 

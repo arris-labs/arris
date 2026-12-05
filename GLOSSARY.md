@@ -259,6 +259,11 @@ A piece is imaged on a face once, whichever pair of faces meets it.
 The blend surface rolled along one edge between its two faces, in closed
 form where the face pair has one.
 
+**Meridian row**:
+The closed-form blend case for faces sharing an axis of revolution and
+meeting along a circle about it. The fillet stripe lies on a torus found
+in the meridian half-plane (ADR-0036).
+
 **Walked stripe**:
 A stripe with no closed form: the ball's centre traced along the section of
 the two faces' offsets and fitted (ADR-0062).

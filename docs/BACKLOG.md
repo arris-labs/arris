@@ -242,7 +242,7 @@ reproduces it.
 
 ## Findings
 
-**Last contiguous Nightly run reviewed:** `47003281338` (2026-12-03).
+**Last contiguous Nightly run reviewed:** `47257112183` (2026-12-04).
 
 C13 selection reviewed the available artifacts from four completed
 Nightlies. The 2026-11-23 differential job
@@ -401,6 +401,8 @@ replays the checker panic on shard 6, chunk 2.
 |---|---|---|
 | [`46724009680`](https://github.com/arris-labs/arris/actions/runs/46724009680) (12-01) | `263156f1829bb8138973d1eb23c06f9a3869924d` | `50282632e318d12a748762e16b408ef6de64b4e3c2f987ac1e247a27c9314de7` |
 | [`47003281338`](https://github.com/arris-labs/arris/actions/runs/47003281338) (12-03) | `f13c1f8513e0f177adc7463d321636e7fc304951` | `3efe4bf19de852e6d576009d86c39f6573e0ce708b388a3a9bdc73e8f6cab8e5` |
+| [`47257112183`](https://github.com/arris-labs/arris/actions/runs/47257112183) (12-04) | `f13c1f8513e0f177adc7463d321636e7fc304951` | `e90c73e27bd79b14730c1a372126017313caf42e60233c927616dd8474cdb5f8` |
+| [`47510597776`](https://github.com/arris-labs/arris/actions/runs/47510597776) (12-05) | `f13c1f8513e0f177adc7463d321636e7fc304951` | `5f535dda81b1c5d00e384fc73c76a75f4ceab01ca4fe99733eeab8ff91e41496` |
 
 Tangent-bore plan selection reviewed all 13 JUnit reports and the
 real-part and bench reports from Dec 3. Triage matched 13 failures
@@ -440,6 +442,35 @@ and no unmatched signature. The real-part report repeated the [CTC-02
 drill counts](#ctc-02-ap242-e2-survey-timeout-and-drill-counts) and the
 seven named waits. The bench report had zero shared cases past 3×.
 The contiguous marker stays at Dec 3 pending the remaining reports.
+
+At the Python provenance lookup selection, Dec 4 completed and was the
+latest run on `main`. Review covered all 13 JUnit reports and the real-part
+and bench reports. Triage matched 12 failures to existing findings. The
+red property job had two unmatched signatures on the pre-C16 source.
+On `79b3db61`, bore chunk 423 passes and first-boss chunk 201 repeats the
+dangling section on `f16`. Differential, bench and four fuzz jobs passed.
+Bench reported zero shared cases past 3×. The real-part job was red for
+the CTC-02 drill counts and recorded the seven named waits. The
+[body-read fuzz job](https://github.com/arris-labs/arris/actions/runs/47257112183/job/144787076539)
+hit the annotated four-hour limit during fuzzing and skipped artifact
+upload. The `fuzz-job-time-limit` coverage exclusion accounts for that
+job. The contiguous marker advances to Dec 4.
+[Property job](https://github.com/arris-labs/arris/actions/runs/47257112183/job/144787110190) ·
+[CTC-02 finding](#ctc-02-ap242-e2-survey-timeout-and-drill-counts)
+
+Cylinder-bridge selection reviewed the 12 available JUnit reports and
+the real-part and bench reports from Dec 5. Triage matched six known
+failures and reported two unmatched signatures. On `5eaa8c17`, the
+bore chunk 206 passes and the four-edge fillet chunk 31 still leaves
+cylinder `f26` against torus `f36` undecided at S5. Differential,
+bench and four fuzz jobs passed. Bench reports zero shared cases past
+3×. The real-part report repeats the CTC-02 drill counts and seven
+named waits. The body-read fuzz job exceeded its annotated four-hour
+limit and has no crash artifact (`fuzz-job-time-limit`).
+`boolean-crossing+workspace-rest` is still running. The contiguous
+review marker remains Dec 4.
+[Dec 5 Nightly](https://github.com/arris-labs/arris/actions/runs/47510597776) ·
+[Body-read fuzz job](https://github.com/arris-labs/arris/actions/runs/47510597776/job/145644725967)
 
 During the continuous flow pilot (ADR-0094, ADR-0121), the author
 selecting the next plan reviews new Nightly runs on `main` after the
@@ -589,6 +620,16 @@ existing centroid disagreement recorded below.
 - Reproduce: `ARRIS_PROPTEST_SEED=5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test split_prop -E 'test(/a_side_is_an_operand_of_every_operation/)'` (a shard takes 3 to 130 minutes).
   To replay the newer draws, use the seed for the run, its chunk and
   the exact `a_side_is_an_operand_of_every_operation::shard_N` above.
+- Dec 4 `junit-boolean-quadric+split`: all three reports concern the
+  negative side. Fillet leaves NURBS pairs undecided at S5 in shard 1,
+  chunk 3 (`s16`, `f118/f119`) and shard 3, chunk 100 (`s15`, `f83/f84`).
+  Chamfer reports L5 on `f103` in shard 2, chunk 84. Replay with the
+  Dec 4 seed, 5000 cases and the same exact-test filters.
+- Dec 5 `junit-boolean-quadric+split`: the positive-side chamfer in
+  shard 1, chunk 2 reports L5 on `f81` and S5 on `f32/f84`. Fillets
+  leave `f69/f70` undecided in positive-side shard 0, chunk 135 and
+  negative-side shard 2, chunk 131. Replay using the Dec 5 seed and
+  the exact shard filters above at 5000 cases.
 - Evidence: 10-31 shard 2 fillets the negative side of a drilled rounded box (extent 9.98 x 6.45 x 19.90, corner 1.84) and leaves `f117` (plane) against `f135` (NURBS) undecided, shard 3 chamfers the positive side with E8 `e129` self-intersecting at t = 2.66 and 3.62; 11-04 shards 0, 2, 3 (cylinder of radius 7.87, height 13.2 with a multi-cut): `L5 f48`, `S5 s12: f3 and f52`. No shrunk case.
 - State: measured (the triage keys by signature in `tools/nightly-known.txt`; no shrunk case).
 - The fix is: shrink each signature (L5 of a fillet, S5 away from shared edges, E8 of a chamfer, NURBS pair undecided) to a `regression/` fixture, then fix the blend, the chamfer's edge curve, or S5.
@@ -823,10 +864,24 @@ existing centroid disagreement recorded below.
   restore the input bytes. The operation-wide cancellation check
   passes with the recorded step counts.
   [Fixture and replay evidence](../tests/fixtures/regression/tangent-boss-arrangements.md#c16-candidate-replay)
+- Dec 4 `junit-blend-seam-high+ops-rest`: chunk 201 fails in
+  `fuse(bar, boss)` with a dangling section on `f16`. The one posed boss
+  has radius `2.241910904048649` and sits `0.0010083533107403` inboard
+  of the bar side. The same shrunk case and fault reproduce on
+  `79b3db61`. Chunk 423 fails on `f28` in `cut(bored, column)` in the
+  artifact, with bore radius 0.4 and turn `4.7123621497121935`, and
+  passes on `79b3db61`. Replay both with the Dec 4 seed, 5000 cases and
+  the exact `tangency_prop` filters above.
+- Dec 5 `junit-blend-seam-high+ops-rest`: bore chunk 206 fails
+  `cut(bored, column)` with a dangling section on `f29` at radius 0.4
+  and turn `3.141323315462728`. The exact
+  `a_column_tangent_to_a_bore_matches_its_closed_forms` replay with
+  the Dec 5 seed and 5000 cases passes on `5eaa8c17`.
+  [Property job](https://github.com/arris-labs/arris/actions/runs/47510597776/job/145644747033)
 - State: measured for the split, section and multi-tool reports, which
-  still need independent reductions. The saved tangent-boss and
-  tangent-bore arrangement faults are repaired and their passing
-  fixtures are in `boolean/`.
+  still need independent reductions. Passing tangent-boss and
+  tangent-bore fixtures from C16 are in `boolean/`. The Dec 4
+  first-boss draw remains open and needs a reduction.
 
 ### a-narrow-unmerged-cap-piece-has-no-selection-verdict
 
@@ -1110,6 +1165,17 @@ existing centroid disagreement recorded below.
 - Reproduce: `ARRIS_PROPTEST_SEED=5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test blend_prop -E 'test(/^(run_over_edge::oblique_chains_meet_on_the_rulings_offset|four_edge_vertex::fillets_through_a_vertex_of_four_edges)/)'`.
   To replay the 11-30 oblique-chain draws, use that run's seed, the
   respective chunk and the exact `run_over_edge::oblique_chains_meet_on_the_rulings_offset::shard_N`.
+- Dec 4 `junit-blend-named+corpus`: shard 1, chunk 46 leaves the same
+  plane/NURBS pairs `f43/f53` and `f47/f55` undecided at S5. Replay with
+  the Dec 4 seed and the shard-1 filter above.
+- Dec 5 `junit-blend-named+corpus`: the oblique chains leave
+  plane/NURBS pairs `f43/f53` undecided in shards 0 and 2, chunks 40
+  and 72, and `f64/f72` in shard 1, chunk 23. `junit-blend-rest`
+  leaves cylinder `f26` against torus `f36` undecided in `s3` on
+  `four_edge_vertex::fillets_through_a_vertex_of_four_edges_match_their_closed_forms::shard_2`,
+  chunk 31. The latter reproduces on `5eaa8c17` with that exact
+  test name, the Dec 5 seed and 5000 cases.
+  [Four-edge fillet job](https://github.com/arris-labs/arris/actions/runs/47510597776/job/145644747068)
 - At `282761c2`, 11-23 chunk 23 still leaves the torus pair undecided in
   `four_edge_vertex::fillets_through_a_vertex_of_four_edges_match_their_closed_forms::shard_0`.
 - Evidence: the same S5 gaps the backlog lines on two faces of one torus and on a plane against a torus in a far pose describe; the oblique chains' shards ran 473 s to 15,793 s and were cancelled by the job limit on 11-01 to 11-03.
@@ -1141,6 +1207,11 @@ existing centroid disagreement recorded below.
   Chunk 16 reproduces on `f13c1f85` and the C16 candidate `bc07c586`
   with the run table's seed and 5000 cases using the exact-test filter
   below. The artifact has its shrunk surface and frame.
+- Dec 4 `junit-boolean-crossing+workspace-rest`: `nurbs_feet::n0` and
+  `::n2` miss grid minima in chunks 31 and 21 and `::n1` misses a grid
+  maximum in chunk 117. `random_pairs::s3` misses a sampled minimum at
+  approximately `[-995, -765]` in chunk 38. Replay each exact test with
+  the Dec 4 seed and 5000 cases.
 - Reproduce: `ARRIS_PROPTEST_SEED=5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test extrema_surfaces`.
   For a focused replay, set the run's seed and chunk and use
   `-E 'test(=nurbs_feet::n0)'` or the other exact test name above.
@@ -1170,6 +1241,9 @@ existing centroid disagreement recorded below.
   repeated the torus–torus turning-point refusal in
   `random_horn_and_spindle_sections_keep_their_band`, chunk 21. The
   focused replay reproduces the same refusal on `6bd8932d`.
+- Dec 4 `junit-boolean-crossing+workspace-rest`: the same torus–torus
+  refusal recurs in `random_horn_and_spindle_sections_keep_their_band`,
+  chunk 139. Replay with the Dec 4 seed and the exact filter below.
 - Reproduce: `ARRIS_PROPTEST_SEED=bb2adb029f2f2ba0f9f8f5bb45346089ce64fde4c649e8b2309a7b96ed72c9cc ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test trace_torus --test trace_nurbs`.
   For chunk 21 use the 11-30 seed and
   `--test trace_torus -E 'test(=random_horn_and_spindle_sections_keep_their_band)'`.
@@ -1265,6 +1339,10 @@ existing centroid disagreement recorded below.
 - Where: `crates/arris-ops/tests/sweep_prop.rs`, shards 0, 1, 2, 3 of 4.
 - Seen: runs 39741382716 (10-22: shards 1 and 3), 39918290175 (10-23: shard 2), 41292271476 (11-01: shard 0, cancelled at the job limit after 14,775 s and 16,005 s); seeds `06e45b4dfbddf8fce396407ebb876b0307f800f43cb9104ccad6df07b3bcca0c`, `9a5028763b8b5525e18ac9a5a598a4d9994aa77acdcb1e81aac966d11bfa5a5c`, `fc72dc4e5cf7e6f0cd4773a1e32cf26574d0a31f2ff33a98d7de0b643169db98`, 5000 cases. Reconciled at C12 close: again 11-15 (run 43699077305, seed `3b2aee34f2a1e2594a7e34025d968a377cc0bfb3df4738d7ee7c94d9ab4fd28d`, chunk 4, both properties, `S5 s0: f1 and f2`) and 11-19 (run 44504517451, seed `089e3699fe7f6a61be3e4b84016bbd5e19699ac5f2d61dd718ac968d5ca17a31`, chunks 1 and 3, `f0 and f11`, `f2 and f10`).
 - C13 selection: Known signatures in 11-23 `junit-blend-standoff+sweep-bodies` ×1; 11-24 `junit-blend-standoff+sweep-bodies` ×2.
+- Dec 4 run `47257112183`, `junit-blend-standoff+sweep-bodies`: both
+  properties reported `S5 s0: f2 and f6 intersect away from their shared
+  edges` in shard 0, chunk 1, with 5,000 cases and seed
+  `e90c73e27bd79b14730c1a372126017313caf42e60233c927616dd8474cdb5f8`.
 - Reproduce: `ARRIS_PROPTEST_SEED=9a5028763b8b5525e18ac9a5a598a4d9994aa77acdcb1e81aac966d11bfa5a5c ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test sweep_prop` (a shard takes 4 hours).
 - Evidence: both properties draw the same case on a shard (the two report the same face pair); the shard runs 8,000 to 16,500 s, which is why `sweep-bodies` is cancelled at 350 minutes on most nights. Not shrunk.
 - State: measured.
@@ -1485,6 +1563,10 @@ existing centroid disagreement recorded below.
 - Where: `crates/arris-ops/tests/sweep_prop.rs`, job `properties (blend-standoff+sweep-bodies)` in `.github/workflows/nightly.yml`.
 - Seen: run 42724063416 (11-10, 2 h cap, `TIMEOUT 7200 s`) and run 42522745189 (11-08, one of them at 4 h); 5000 cases. Reconciled at C12 close: the same cancellation by the job limit, `process aborted with signal 15`, reached `boolean_prop::crossing_cylinders_obey_every_identity` on 11-15 (run 43699077305, `boolean-crossing+workspace-rest`, x4) and `blend_prop::run_over_edge::oblique_chains_meet_on_the_rulings_offset` on 11-20 (run 44715397671, `blend-named+corpus`); neither abort signature is in the known list.
 - C13 selection: Known signatures in 11-22 `junit-boolean-crossing+workspace-rest` ×1; 11-24 `junit-boolean-crossing+workspace-rest` ×1; 11-25 `junit-blend-standoff+sweep-bodies` ×4, `junit-boolean-crossing+workspace-rest` ×1. On 11-27, `junit-blend-standoff+sweep-bodies` reported two known signatures. The STEP round-trip timed out and the checker-or-refusal test ended on SIGTERM, both in shard 3.
+- Dec 4 `junit-boolean-crossing+workspace-rest`: `every_other_pair_is_unsupported`
+  times out at 7200 s. Replay with the Dec 4 seed, 5000 cases and
+  `cargo nextest run --profile nightly -p arris-geom --test intersect_surfaces
+  -E 'test(=every_other_pair_is_unsupported)'`.
 - Reproduce: `gh run download 47003281338 -n junit-blend-standoff+sweep-bodies`
   for the Dec 3 STEP round-trip timeout. For a local replay use the Dec 3
   seed, `ARRIS_PROPTEST_CASES=5000` and `cargo nextest run --profile nightly
@@ -1616,6 +1698,12 @@ existing centroid disagreement recorded below.
   records the survey timeout and the seven existing waits. The 26
   finished surveys have zero kernel-row blockers, with 139 agreements
   and seven mutual refusals across 146 stages.
+- Dec 4 [real-parts report](https://github.com/arris-labs/arris/actions/runs/47257112183/job/144787076407)
+  repeats the drill-count disagreement and the seven waits. Its 27
+  surveys give 146 agreements and seven mutual refusals across 153 stages.
+- Dec 5 [real-parts report](https://github.com/arris-labs/arris/actions/runs/47510597776/job/145644725924)
+  repeats the drill counts and seven waits. Its 27 surveys give 146
+  agreements and seven mutual refusals across 153 stages.
 - The C16 checkpoint candidate `bc07c586` finished all 27 surveys.
   `drill_x` again yields 643 faces and 1446 edges against Open CASCADE's
   649 faces and 1452 edges. The seven named waits remain.
