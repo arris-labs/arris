@@ -123,7 +123,6 @@ boolean/fuse-box-upright-rear-inset: 147
 boolean/fuse-box-upright-variants: 123
 boolean/fuse-cylinder-bridge-over-tangent-pair: 216
 boolean/fuse-cylinder-bridge-over-tangent-pair-covered: 318
-boolean/fuse-cylinder-bridge-over-tangent-pair-exposed: 263
 boolean/fuse-cylinder-bridge-over-tangent-pair-moved-seams: 248
 boolean/fuse-cylinder-bridge-over-tangent-pair-posed: 216
 boolean/fuse-cylinder-bridge-over-tangent-pair-reversed: 164

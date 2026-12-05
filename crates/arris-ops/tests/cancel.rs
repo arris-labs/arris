@@ -200,6 +200,28 @@ fn a_budget_stops_every_operation_at_the_same_step_and_leaves_the_model_as_it_wa
 }
 
 #[test]
+fn a_budget_interrupts_the_exposed_cylinder_bridge() {
+    let dir =
+        fixtures::corpus_root().join("regression/fuse-cylinder-bridge-over-tangent-pair-exposed");
+    let inputs = corpus::inputs(&dir, "default").unwrap();
+    let before = native::to_bytes(&inputs.model).unwrap();
+    let mut m = inputs.model.clone();
+    let (_, n) = steps_of(|c| inputs.run_result(&mut m, c));
+    assert!(n >= 2, "exposed cylinder bridge: {n} steps");
+    for k in below(n) {
+        let mut m = inputs.model.clone();
+        let Err(corpus::CorpusError::Op { source, .. }) =
+            inputs.run_result(&mut m, &Control::budget(k))
+        else {
+            panic!("exposed cylinder bridge: budget {k} of {n}: expected interruption");
+        };
+        let stop = stopped(source);
+        assert_eq!((stop.by, stop.steps), (Stop::Budget, k));
+        assert_eq!(native::to_bytes(&m).unwrap(), before, "budget {k} of {n}");
+    }
+}
+
+#[test]
 fn interferences_stops_at_its_budget() {
     let root = fixtures::corpus_root().join("boolean");
     for name in [

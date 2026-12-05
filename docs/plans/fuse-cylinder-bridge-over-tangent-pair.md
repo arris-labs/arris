@@ -111,7 +111,9 @@ or its bound. The grade selects the tier in `.agents/tiers.md`.
   and after native read-back has zero violations and zero unchecked
   rows. Use `(0, 0, 0.37)` on the retained ruling and
   `(0, -0.125, 0.37)` outside. Document geometric justification for any
-  topology count convention.
+  topology count convention. The exposed offset expects
+  `TangentContact` and remains an ignored regression until the refusal
+  works.
 - The equal-height tangent-cylinder fuse, covered and exposed box joins,
   dovetail duplicate-curve, and box-and-upright cases preserve their
   recorded outcomes. Run `cargo nextest run -p arris-ops --test boolean_prop
@@ -149,10 +151,11 @@ or its bound. The grade selects the tier in `.agents/tiers.md`.
   portions of the old walls and is covered on either side of the
   ruling by the respective old wall. The two −Y wall portions keep
   opposite uses of one edge at the ruling. The signed offsets
-  separate the crossings. The exposed offset builds at baseline
-  with an old wall contact away from a shared edge. Full leaves the
-  exposed tangent contact unreported. The control pins that behavior
-  and records Open CASCADE's four-use ruling and odd Euler line.
+  separate the crossings. Both offsets build at baseline. The covered
+  offset is a passing control. At the exposed offset, Full misses a
+  contact between one wall's seam and the other wall's interior. The
+  ignored regression asserts the `TangentContact` refusal required by
+  ADR-0088 and keeps the oracle's four-use ruling and odd Euler line.
 - Fuse keeps the seam block after the bounded comparison and changes which
   incidences enter the face arrangements during fuse. The pinned Gym
   regression record omits four fields that pytest reads after a

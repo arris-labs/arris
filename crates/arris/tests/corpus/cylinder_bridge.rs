@@ -140,7 +140,7 @@ pub(super) fn shared_ruling(name: &str) {
     }
 }
 
-pub(super) fn offset(name: &str) {
+pub(super) fn covered(name: &str) {
     super::run(name);
     let dir = fixtures::corpus_root().join(name);
     let fixture = fixtures::load(&dir).unwrap();
@@ -152,26 +152,6 @@ pub(super) fn offset(name: &str) {
     let (imported, imported_body) =
         native_round_trip(model, result.body, &result.provenance, euler);
     check_measures(&fixture, &imported, imported_body);
-    if let Some(probe) = fixture.expected.results["default"]
-        .probes
-        .iter()
-        .find(|probe| probe.label == "on_ruling")
-    {
-        for (model, body) in [(model, result.body), (&imported, imported_body)] {
-            let ruling = ruling_of(model, body, probe.point.into());
-            let uses = ruling_uses(model, body, ruling);
-            let [(a, first), (b, second)] = uses.as_slice() else {
-                panic!("expected two uses of the exposed seam, got {uses:?}");
-            };
-            assert_eq!(*first, second.flipped());
-            // Both uses are on the left cylinder. The touching right wall
-            // has no trim on the ruling in this offset.
-            assert_eq!(
-                model.face(*a).unwrap().surface(),
-                model.face(*b).unwrap().surface()
-            );
-        }
-    }
 }
 
 fn native_round_trip(

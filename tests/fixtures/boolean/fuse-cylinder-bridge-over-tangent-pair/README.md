@@ -94,23 +94,30 @@ slit. Both signed offsets also build in the baseline.
 | [Moved seams](../fuse-cylinder-bridge-over-tangent-pair-moved-seams/expected.json) | 12/25/15/15 | 12/25/15/15 |
 | [Reversed operands](../fuse-cylinder-bridge-over-tangent-pair-reversed/expected.json) | 8/20/14/14 | 8/20/14/14 |
 | [Covered ruling](../fuse-cylinder-bridge-over-tangent-pair-covered/expected.json) | 14/29/17/17 | 14/29/17/17 |
-| [Exposed ruling](../fuse-cylinder-bridge-over-tangent-pair-exposed/expected.json) | 14/29/17/17 | 14/31/18/18 |
 
-Each Arris result has one genus-zero shell and one lump. The measures
+Each passing control has one genus-zero shell and one lump. The measures
 and probes agree with the oracle before and after native read-back,
-with zero Full violations and zero unchecked rows. The exposed
-ruling retains two uses on the left cylinder's seam and touches the
-interior of the right wall. Full does not report that contact. Open
-CASCADE imprints the ruling on both walls, splitting the right wall
-and its two cap rims at the existing contact endpoints, and giving the
-shared edge four uses. Its single shell has odd Euler
-characteristic and Arris's STEP reader reports `not a closed shell`
-on the oracle's export. Open CASCADE reads Arris's STEP and confirms
-the measures and probes with Arris's trim counts.
+with zero Full violations and zero unchecked rows.
 
-The counted budget test exercises all five controls. The caller-poll
-test covers both operand orders of the repaired path. Both interruptions
-check the input model's native bytes after rollback.
+The exposed offset is an ignored regression for the `TangentContact`
+refusal required by ADR-0088 when one lump retains a tangent ruling.
+Arris currently builds with 14 vertices, 29 edges, 17 faces and 17 loops
+in one genus-zero shell. At the exposed ruling, both coedges use the left
+wall's seam, and the contact lies in the right wall's interior. Full
+passes with zero violations and zero unchecked rows before and after
+native read-back. The measures and probes agree with Open CASCADE in
+both builds. Open CASCADE imprints the ruling on both walls, splitting
+the right wall and its two cap rims at the existing contact endpoints.
+It reports 14 vertices, 31 edges, 18 faces and 18 loops, with four uses
+of the ruling and Euler characteristic 1 in a single shell. Arris's STEP
+reader reports `not a closed shell` on that export. Open CASCADE reads
+Arris's STEP and confirms the measures and probes with Arris's trim counts.
+[Regression oracle](../../regression/fuse-cylinder-bridge-over-tangent-pair-exposed/expected.json)
+
+The counted budget test exercises the four passing controls. The exposed
+offset has its own budget interruption test. The caller-poll test covers
+both operand orders of the repaired path. The interruption tests check the
+input model's native bytes after rollback.
 
 ## Frozen Gym prefix
 

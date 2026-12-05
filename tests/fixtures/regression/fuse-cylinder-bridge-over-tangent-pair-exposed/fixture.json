@@ -1,5 +1,5 @@
 {
-  "description": "Cylinder bridge centered at y = 0.26, overlapping both externally tangent cylinders with flush caps.",
+  "description": "Cylinder bridge centered at y = 0.26, joining both externally tangent cylinders with flush caps and leaving their contact ruling on the boundary of one lump. The second fuse should refuse TangentContact (ADR-0088).",
   "params": {"r": 0.25, "h": 0.74, "bridge_y": 0.26},
   "steps": [
     {"name": "right", "op": "cylinder", "base": ["r", 0, 0], "axis": [0, 0, 1], "radius": "r", "height": "h"},
@@ -17,13 +17,8 @@
     {"label": "outside", "point": [0, "-r / 2", "h / 2"], "expect": "out"},
     {"label": "out_slit", "point": [0, 0.005, "h / 2"], "expect": "out"}
   ],
-  "tolerances": {"mesh_chord": 0.0001},
   "analytic": {
-    "genus": 0,
-    "counts": {"vertices": 14, "edges": 29, "faces": 17, "loops": 17, "shells": 1},
-    "counts_differ": "Open CASCADE imprints the exposed tangent ruling on the right wall and splits its two cap rims at the endpoints. Arris retains the left seam and leaves the right wall and rims unsplit at the contact.",
-    "occt_odd_euler": "Open CASCADE shares the exposed ruling among four cylindrical face uses.",
-    "occt_step_refused": {"kind": "not a closed shell", "why": "The STEP file retains a ruling with four coedge uses in one shell."},
-    "occt_step_counts_differ": "The oracle's four-use ruling leaves no closed-shell counts for the NURBS conversion."
+    "expect_error": "tangent-contact",
+    "occt_odd_euler": "Open CASCADE shares the exposed ruling among four cylindrical face uses."
   }
 }

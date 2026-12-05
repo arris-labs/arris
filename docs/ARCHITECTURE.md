@@ -1131,11 +1131,12 @@ When pieces of two operand shells contribute to one result lump, the
 rebuilt boundaries decide whether separate copies of the operand contact
 survive. A bridge that covers the contact joins the lumps. Surviving
 copies of an exposed edge or vertex contact in one lump return
-`NonManifold` naming the source entities. In the exposed
-[cylinder bridge control](../tests/fixtures/boolean/fuse-cylinder-bridge-over-tangent-pair/README.md#controls),
-the contact lies on the seam of one old wall and in the interior of
-the other. The result keeps those trims and passes Full. Open CASCADE
-imprints the ruling on both walls with four coedge uses in one shell.
+`NonManifold` naming the source entities. A retained tangent ruling
+within one lump calls for `TangentContact` (ADR-0088). The exposed
+cylinder bridge regression still builds with the left wall's seam
+touching the right wall's interior. Full misses the contact.
+[Fixture evidence](../tests/fixtures/boolean/fuse-cylinder-bridge-over-tangent-pair/README.md#controls)
+
 The boolean also checks each shell for new pairs of coincident vertices
 under V4. An unchanged pair inherited from one operand shell can survive.
 A new pair returns `NonManifold` naming its source entities (ADR-0090).
