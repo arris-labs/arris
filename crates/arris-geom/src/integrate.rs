@@ -484,8 +484,9 @@ pub fn region_integral(pieces: &[Piece<'_>], grid: &Grid, f: impl Fn(f64, f64) -
 
 /// The [`region_integral`] of one ordered boundary loop, closing small
 /// gaps between consecutive pcurve ends with straight segments in the
-/// same chart. The final piece joins back to the first. Integrate each
-/// loop separately on a face with holes.
+/// same chart. The final piece joins back to the first. Supply pieces
+/// that are already in one chart, without periodic jumps, and integrate
+/// each loop separately on a face with holes.
 pub fn region_integral_loop(pieces: &[Piece<'_>], grid: &Grid, f: impl Fn(f64, f64) -> f64) -> f64 {
     integrate_boundary(pieces, grid, f, true)
 }

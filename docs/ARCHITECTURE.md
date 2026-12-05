@@ -2017,16 +2017,20 @@ it.
 
 `arris_check::flux::face_flux(&model, face, integrand) -> Result<f64,
 FluxError>` is the one `∬ integrand(P, ∂P/∂u × ∂P/∂v) du dv` over a
-face's region, by Green's theorem through its loops
-(`geom::integrate::region_integral_loop` on the surface's own `surface_grid`).
+face's region, by Green's theorem through its loops on the surface's own
+`surface_grid`.
 B2 and the per-shell volume use the flux of `P/3`, whose divergence is
 one. The volume and moments in `ops::measure::mass_properties` use
 the same integral with fields for each quantity. Area and surface properties
 integrate the surface area element over the same trimmed regions.
-The boundary integral joins consecutive pcurve endpoints by straight
-segments in the face chart. This closes gaps left by independent fits or
-by shortening an existing fitted pcurve, so the inner integral's origin
-does not affect the result. The quadrature splits panels at grid
+`surface_loop_integral` aligns the pieces of a loop across L2's one-period
+junctions, then joins consecutive pcurve endpoints by straight segments
+in the resulting chart. This closes gaps left by independent fits or by
+shortening an existing fitted pcurve, so the inner integral's origin does
+not affect the result. A walk that winds by a nonzero number of periods
+keeps its original boundary integral without joins. Planar section caps
+integrate the moments `∬ u` and `∬ v` in the plane's own chart. The
+quadrature splits panels at grid
 crossings and at samples that land on a grid line, including along a trim
 that follows the line. A line or
 NURBS pcurve contributes zero when its `v` is constant or its `u` is

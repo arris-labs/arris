@@ -14,12 +14,12 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use arris_geom::region2::{Polygon2, discretise};
 use arris_geom::{Curve2, Surface, torus_v_reaches_axis};
-use arris_math::{DisjointSets, Interval, Point2, Vec2, real, shift_into_range, wrap_signed};
+use arris_math::{DisjointSets, Interval, Point2, real, shift_into_range, wrap_signed};
 use arris_topo::entity::{BodyKind, Coedge, Face, Loop};
 use arris_topo::{EdgeId, FaceId, Model, NotFound, Orientation, ShellId, VertexId};
 
 use crate::check::{Checker, coedges};
-use crate::domain::{band, bands, bounded_pieces, chord};
+use crate::domain::{band, bands, bounded_pieces, chord, junction_turns};
 use crate::violation::{
     EdgeUseFault, FaceFault, LoopBreak, NestingFault, ToleranceBound, Violation, WireFault,
 };
@@ -202,6 +202,7 @@ impl<'m> Checker<'m> {
         let Ok(surface) = model.surface(face.surface()) else {
             return;
         };
+        let periods = surface.period();
         let mut gaps = Vec::new();
         for (loop_index, l) in face.loops().iter().enumerate() {
             let cs = l.coedges();
@@ -219,7 +220,15 @@ impl<'m> Checker<'m> {
                     continue;
                 };
                 let d = start - end;
-                if !self.uv_jump_ok(surface, end, d) {
+                if junction_turns(
+                    surface,
+                    periods,
+                    end,
+                    d,
+                    self.precision.parametric_tolerance,
+                )
+                .is_none()
+                {
                     gaps.push((loop_index, i, d.norm()));
                 }
             }
@@ -232,22 +241,6 @@ impl<'m> Checker<'m> {
                 gap,
             });
         }
-    }
-
-    /// `true` when the (u, v) step `d` at `uv` is no jump at all within
-    /// the model's parametric tolerance, or is exactly one period of a
-    /// periodic parameter with no step in the other.
-    fn uv_jump_ok(&self, surface: &Surface, uv: Point2, d: Vec2) -> bool {
-        let bound = bands(surface, uv, self.precision.parametric_tolerance);
-        if d[0].abs() <= bound[0] && d[1].abs() <= bound[1] {
-            return true;
-        }
-        let periods = surface.period();
-        (0..2).any(|dir| {
-            periods[dir].is_some_and(|period| {
-                (d[dir].abs() - period).abs() <= bound[dir] && d[1 - dir].abs() <= bound[1 - dir]
-            })
-        })
     }
 
     /// L3: an edge is used once by a face, or twice by one of its loops

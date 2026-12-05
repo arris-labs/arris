@@ -9,11 +9,12 @@
 
 use core::fmt;
 
-use arris_geom::integrate::{region_integral_loop, surface_grid};
-use arris_math::{Point3, Vec3};
+use arris_geom::integrate::{Grid, region_integral, region_integral_loop, surface_grid};
+use arris_geom::{Surface, region2::Piece};
+use arris_math::{Point3, Vec2, Vec3};
 use arris_topo::{FaceId, Model, NotFound};
 
-use crate::domain::bounded_pieces;
+use crate::domain::{bounded_pieces, junction_turns};
 
 /// Why a face's flux cannot be integrated.
 #[derive(Debug, Clone, PartialEq)]
@@ -52,11 +53,10 @@ impl From<NotFound> for FluxError {
 /// (u, v): the flux through the face, with its surface's normal, of the
 /// field whose divergence `integrand` is the matching term of.
 ///
-/// Guarantees: each loop is integrated by `region_integral_loop` on the
-/// surface's `surface_grid`, joining consecutive pcurve ends in the face
-/// chart. The loops are summed in stored order, so a counter-clockwise
-/// outer loop counts positively and a clockwise hole
-/// subtracts itself. The sign is the face's; a caller integrating over a
+/// Guarantees: each loop is integrated by [`surface_loop_integral`] on
+/// the surface's [`surface_grid`]. The loops are summed in stored order,
+/// so a counter-clockwise outer loop counts positively and a clockwise
+/// hole subtracts itself. The sign is the face's; a caller integrating over a
 /// shell multiplies by each face use's orientation. `integrand` receives
 /// the surface point and the unnormalised normal, whose length is the area
 /// element.
@@ -92,10 +92,86 @@ pub fn face_flux(
         let Some(pieces) = bounded_pieces(model, l)? else {
             return Err(FluxError::Unintegrable { face });
         };
-        total += region_integral_loop(&pieces, &grid, |u, v| {
-            let e = surface.eval(u, v);
-            integrand(e.point, e.du.cross(&e.dv))
-        });
+        total += surface_loop_integral(
+            &pieces,
+            surface,
+            &grid,
+            model.precision().parametric_tolerance,
+            &integrand,
+        );
     }
     Ok(total)
+}
+
+/// The boundary integral of one loop for a field of the surface point
+/// and its unnormalised normal. Pass the surface's [`surface_grid`] and
+/// the model's parametric tolerance. Align consecutive pcurves across
+/// L2's one-period junctions and join residual gaps in the resulting
+/// chart. If the walk winds by a nonzero number of periods or a step of
+/// more than half a period fails L2, integrate the original pieces
+/// without joins.
+pub fn surface_loop_integral(
+    pieces: &[Piece<'_>],
+    surface: &Surface,
+    grid: &Grid,
+    tolerance: f64,
+    integrand: impl Fn(Point3, Vec3) -> f64,
+) -> f64 {
+    let f = |u, v| {
+        let e = surface.eval(u, v);
+        integrand(e.point, e.du.cross(&e.dv))
+    };
+    let periods = surface.period();
+    if periods == [None; 2] {
+        return region_integral_loop(pieces, grid, f);
+    }
+    let mut turns = [0; 2];
+    let mut offsets = Vec::with_capacity(pieces.len());
+    for (piece, next) in pieces.iter().zip(pieces.iter().cycle().skip(1)) {
+        offsets.push(turns);
+        let end = piece.last();
+        let delta = next.first() - end;
+        // Below half a period, a step accepted by L2 is a same-chart
+        // junction. Only potential chart jumps need the surface speeds.
+        if periods
+            .iter()
+            .enumerate()
+            .any(|(axis, period)| period.is_some_and(|p| delta[axis].abs() > 0.5 * p))
+        {
+            let Some(jump) = junction_turns(surface, periods, end, delta, tolerance) else {
+                return region_integral(pieces, grid, f);
+            };
+            for axis in 0..2 {
+                turns[axis] -= jump[axis];
+            }
+        }
+    }
+    if turns != [0; 2] {
+        return region_integral(pieces, grid, f);
+    }
+    if offsets.iter().all(|shift| *shift == [0; 2]) {
+        return region_integral_loop(pieces, grid, f);
+    }
+
+    let translated: Vec<_> = pieces
+        .iter()
+        .zip(offsets)
+        .map(|(piece, shift)| {
+            (shift != [0; 2]).then(|| {
+                let offset = Vec2::from(
+                    [0, 1].map(|axis| shift[axis] as f64 * periods[axis].unwrap_or(0.0)),
+                );
+                piece.curve.translated(offset)
+            })
+        })
+        .collect();
+    let lifted: Vec<_> = pieces
+        .iter()
+        .zip(&translated)
+        .map(|(piece, curve)| Piece {
+            curve: curve.as_ref().unwrap_or(piece.curve),
+            ..*piece
+        })
+        .collect();
+    region_integral_loop(&lifted, grid, f)
 }

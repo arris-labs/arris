@@ -6,12 +6,17 @@ use arris_math::real;
 use core::f64::consts::TAU;
 
 use arris_check::domain::{FaceDomain, band};
+use arris_check::flux::face_flux;
+use arris_check::{Level, check};
 use arris_debug::prop::finite_f64;
+use arris_debug::unmetered::face_surface_properties;
 use arris_geom::region2::{Side, point_side};
 use arris_geom::{Curve, Curve2, Surface};
 use arris_math::{Frame, Interval, Point2, Point3, Vec2, Vec3};
-use arris_topo::entity::{Coedge, Edge, EdgeGeometry, Face, Loop, Vertex};
-use arris_topo::{FaceId, Model, NotFound, Orientation};
+use arris_topo::entity::{
+    Body as BodyEntity, BodyKind, Coedge, Edge, EdgeGeometry, Face, Loop, Shell, Vertex,
+};
+use arris_topo::{Body, Face as FaceUse, FaceId, Model, NotFound, Orientation, Shell as ShellUse};
 use proptest::prelude::*;
 
 const MAJOR: f64 = 5.0;
@@ -21,9 +26,8 @@ const MINOR: f64 = 2.0;
 /// `MINOR` about the z axis, or of the torus of radii `MAJOR` and `MINOR`
 /// about it, as a face bounded by its four iso-curves: two circles and
 /// two rulings on the cylinder, four circles on the torus. Each edge runs
-/// over its range in the first translate and each pcurve adds `shift`, so
-/// the loop is written in the translate `shift` names.
-fn patch(m: &mut Model, torus: bool, [u0, du, v0, dv]: [f64; 4], shift: Vec2) -> FaceId {
+/// over its range in the first translate. Each pcurve adds its own shift.
+fn patch(m: &mut Model, torus: bool, [u0, du, v0, dv]: [f64; 4], shifts: [Vec2; 4]) -> FaceId {
     let tol = m.precision().default_tolerance;
     let frame = Frame::world();
     let surface = if torus {
@@ -88,7 +92,7 @@ fn patch(m: &mut Model, torus: bool, [u0, du, v0, dv]: [f64; 4], shift: Vec2) ->
     let right = edge(m, along_v(u1), v0, v1, corners[1], corners[2]);
     let top = edge(m, along_u(v1), u0, u1, corners[3], corners[2]);
     let left = edge(m, along_v(u0), v0, v1, corners[0], corners[3]);
-    let line = |m: &mut Model, origin: Point2, u_wise: bool| {
+    let line = |m: &mut Model, origin: Point2, u_wise: bool, shift: Vec2| {
         m.add_curve2(Curve2::Line {
             origin: origin + shift,
             direction: if u_wise {
@@ -102,22 +106,22 @@ fn patch(m: &mut Model, torus: bool, [u0, du, v0, dv]: [f64; 4], shift: Vec2) ->
         Coedge::new(
             bottom,
             Orientation::Forward,
-            line(m, Point2::new(0.0, v0), true),
+            line(m, Point2::new(0.0, v0), true, shifts[0]),
         ),
         Coedge::new(
             right,
             Orientation::Forward,
-            line(m, Point2::new(u1, 0.0), false),
+            line(m, Point2::new(u1, 0.0), false, shifts[1]),
         ),
         Coedge::new(
             top,
             Orientation::Reversed,
-            line(m, Point2::new(0.0, v1), true),
+            line(m, Point2::new(0.0, v1), true, shifts[2]),
         ),
         Coedge::new(
             left,
             Orientation::Reversed,
-            line(m, Point2::new(u0, 0.0), false),
+            line(m, Point2::new(u0, 0.0), false, shifts[3]),
         ),
     ];
     let surface = m.add_surface(surface);
@@ -152,10 +156,10 @@ arris_debug::prop_shards! {
             );
             let fail = |e: NotFound| TestCaseError::fail(e.to_string());
             let mut first = Model::default();
-            let face = patch(&mut first, torus, rect, Vec2::zeros());
+            let face = patch(&mut first, torus, rect, [Vec2::zeros(); 4]);
             let a = FaceDomain::of(&first, face, tolerance).map_err(fail)?;
             let mut moved = Model::default();
-            let moved_face = patch(&mut moved, torus, rect, along);
+            let moved_face = patch(&mut moved, torus, rect, [along; 4]);
             let b = FaceDomain::of(&moved, moved_face, tolerance).map_err(fail)?;
             prop_assert_eq!(a.side(uv), (Side::Inside, Vec2::zeros()), "{:?}", rect);
             prop_assert_eq!(b.side(uv), (Side::Inside, along), "{:?} translated by {:?}", rect, along);
@@ -215,7 +219,7 @@ arris_debug::prop_shards! {
                 f64::from(ku) * TAU,
                 if torus { f64::from(kv) * TAU } else { 0.0 },
             );
-            let face = patch(&mut m, torus, [u0, du, v0, dv], along);
+            let face = patch(&mut m, torus, [u0, du, v0, dv], [along; 4]);
             let d = FaceDomain::of(&m, face, tolerance)
                 .map_err(|e| TestCaseError::fail(e.to_string()))?;
             let mut points: Vec<Point2> = spots
@@ -240,7 +244,7 @@ fn translated_torus_trim_keeps_its_boundary_band_on_both_axes() {
     let mut m = Model::default();
     let tolerance = m.precision().parametric_tolerance;
     let along = Vec2::new(-7.0 * TAU, 9.0 * TAU);
-    let face = patch(&mut m, true, [0.0, 4.0, 0.0, 4.0], along);
+    let face = patch(&mut m, true, [0.0, 4.0, 0.0, 4.0], [along; 4]);
     let domain = FaceDomain::of(&m, face, tolerance).unwrap();
     for seam in [Point2::new(0.0, 2.0), Point2::new(2.0, 0.0)] {
         let near = band(domain.surface(), seam, tolerance);
@@ -257,6 +261,43 @@ fn translated_torus_trim_keeps_its_boundary_band_on_both_axes() {
             (Side::Inside, along)
         );
         assert_eq!(domain.side(seam - inward * (2.0 * near)).0, Side::Outside);
+    }
+}
+
+#[test]
+fn torus_area_is_independent_of_coedge_period_shifts() {
+    let (du, dv) = (0.5, 0.5);
+    // ∬ r(R + r cos v) du dv over [0, du] × [0, dv].
+    let expected = du * MINOR * (MAJOR * dv + MINOR * real::sin(dv));
+    for (coedge, shift) in [
+        (0, Vec2::zeros()),
+        (2, Vec2::new(0.0, TAU)),
+        (1, Vec2::new(-TAU, 0.0)),
+        (0, Vec2::new(0.0, TAU)),
+    ] {
+        let mut m = Model::default();
+        let mut shifts = [Vec2::zeros(); 4];
+        shifts[coedge] = shift;
+        let face = patch(&mut m, true, [0.0, du, 0.0, dv], shifts);
+        let shell = m.raw().add_shell(Shell::new(vec![FaceUse::forward(face)]));
+        let body = Body::forward(m.raw().add_body(BodyEntity::new(
+            BodyKind::Sheet,
+            vec![ShellUse::forward(shell)],
+            Vec::new(),
+            Vec::new(),
+        )));
+        let report = check(&m, body, Level::Full);
+        assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+        let flux = face_flux(&m, face, |_, normal| normal.norm()).unwrap();
+        let area = face_surface_properties(&m, FaceUse::forward(face))
+            .unwrap()
+            .area;
+        for value in [flux, area] {
+            assert!(
+                (value - expected).abs() < 1e-12,
+                "coedge {coedge} shift {shift:?}: {value} vs {expected}"
+            );
+        }
     }
 }
 

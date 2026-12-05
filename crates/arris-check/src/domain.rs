@@ -201,6 +201,32 @@ pub fn bands(surface: &Surface, uv: Point2, tolerance: f64) -> [f64; 2] {
     })
 }
 
+/// A junction's signed chart jump under L2, in whole periods. A junction
+/// within the local bands stays in the same chart. Otherwise exactly one
+/// direction may differ by one period, with both residuals in their bands.
+pub(crate) fn junction_turns(
+    surface: &Surface,
+    periods: [Option<f64>; 2],
+    end: Point2,
+    delta: Vec2,
+    tolerance: f64,
+) -> Option<[i64; 2]> {
+    let bound = bands(surface, end, tolerance);
+    if delta[0].abs() <= bound[0] && delta[1].abs() <= bound[1] {
+        return Some([0; 2]);
+    }
+    for (axis, period) in periods.into_iter().enumerate() {
+        if period.is_some_and(|p| {
+            (delta[axis].abs() - p).abs() <= bound[axis] && delta[1 - axis].abs() <= bound[1 - axis]
+        }) {
+            let mut turns = [0; 2];
+            turns[axis] = if delta[axis] < 0.0 { -1 } else { 1 };
+            return Some(turns);
+        }
+    }
+    None
+}
+
 /// [`bands`] in the tighter of the two directions: a (u, v) distance no
 /// coarser than `tolerance` in 3D whichever way it is taken.
 pub fn band(surface: &Surface, uv: Point2, tolerance: f64) -> f64 {
