@@ -64,7 +64,7 @@ checks. **[2]** careful geometric or numerical work within the design.
   exhaustion recovers the conservative envelope and the public tight
   query reports interruption. Run `piston_000251_s20260505` through the
   pinned Gym body worker in this commit and record ADR-0130's extension.
-- [ ] Step 3 **[1]** — Build the release-mode candidate wheel and record
+- [x] Step 3 **[1]** — Build the release-mode candidate wheel and record
   the 56-row replay, the Gym reduction and C16 continuity against their
   pinned references and existing limits.
 
