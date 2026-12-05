@@ -42,7 +42,9 @@ review or waiting on verification.
    wait rule. In Codex without a completion notification, run
    `tools/launch-at-commit.sh <sha> <new-job-directory> sh -c '<runs>'`.
    It starts the same pinned run with default interrupt handling and
-   records the SHA, log and exit status in the job directory.
+   records the SHA, log and exit status in the job directory. Once
+   independent work is done, use `tools/launch-at-commit.sh --wait <job-directory>`
+   for an interruptible wait that returns the recorded status.
    For a tooling-only diff limited to shell scripts under
    `tools/`, GitHub workflow YAML and prose, run the affected checks named
    in the plan and exercise any changed routing. Use the full gate if the

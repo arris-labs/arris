@@ -231,15 +231,30 @@ passed.
 
 ## Replay
 
-From the workspace, build a release wheel and install it in the Python
-environment that has arris-gym. The sandbox starts its workers with a
-fresh environment, so the interpreter must resolve that wheel from its
-installed packages.
+From a checkout of the commit being replayed, build a release wheel and
+install it in the Python environment that has arris-gym. The sandbox
+starts its workers with a fresh environment, so the interpreter must
+resolve that wheel from its installed packages.
 
 ```sh
 maturin build --release --locked --manifest-path crates/arris-py/Cargo.toml --out target/benchcad-wheel
 uv pip install --python "$(command -v python)" --reinstall --no-deps target/benchcad-wheel/arris-*.whl
-python tests/fixtures/benchcad_loft_probe.py --repeat 5 tests/fixtures/loft/benchcad-*-gear-*
+python_bin="$(command -v python)"
+sha="$(git rev-parse HEAD)"
+job="$PWD/target/benchcad-workers-$(git rev-parse --short "$sha")"
+tools/launch-at-commit.sh "$sha" "$job" sh -c '
+  "$1" tests/fixtures/benchcad_loft_probe.py --repeat 5 \
+    tests/fixtures/loft/benchcad-*-gear-* > "$2/workers.jsonl"
+' sh "$python_bin" "$job"
+```
+
+In the harness, wait for the detached job with
+`tools/launch-at-commit.sh --wait "$job"`. The command returns the probe's
+exit status. Count the worker records with `wc -l < "$job/workers.jsonl"`
+once the probe creates the file. A complete run records 15 workers.
+Run the diagnostic and corpus checks separately.
+
+```sh
 for fixture in tests/fixtures/loft/benchcad-*-gear-*; do
   python tests/fixtures/benchcad_loft_probe.py --stages "$fixture"
 done

@@ -53,12 +53,20 @@ if ! wait_for_file "$scratch/ready"; then
   cat "$job/job.log" >&2
   exit 1
 fi
+# The waiter blocks while the job runs. Interrupting it leaves the job live.
+status=0
+timeout 1 "$launcher" --wait "$job" || status=$?
+[ "$status" = 124 ]
+[ ! -e "$job/exit.status" ]
+
 # Closing the launching session must leave the verdict writer alive.
 kill -TERM -- "-$origin"
 wait "$origin" 2>/dev/null || true
 touch "$scratch/release"
 
-if ! wait_for_file "$job/exit.status" || [ "$(cat "$job/exit.status")" != 23 ]; then
+status=0
+timeout 10 "$launcher" --wait "$job" || status=$?
+if [ "$status" != 23 ]; then
   cat "$job/job.log" >&2
   exit 1
 fi
@@ -69,5 +77,18 @@ if "$launcher" HEAD "$job" true 2>/dev/null; then
   echo "launch-at-commit-test: accepted an existing job directory" >&2
   exit 1
 fi
-[ "$(cat "$job/exit.status")" = 23 ]
+status=0
+"$launcher" --wait "$job" || status=$?
+[ "$status" = 23 ]
+
+success="$scratch/success"
+"$launcher" HEAD "$success" true >/dev/null
+timeout 10 "$launcher" --wait "$success"
+
+lost="$scratch/lost"
+mkdir "$lost"
+touch "$lost/completion.lock"
+status=0
+"$launcher" --wait "$lost" 2>/dev/null || status=$?
+[ "$status" = 2 ]
 echo "launch-at-commit-test: ok"
