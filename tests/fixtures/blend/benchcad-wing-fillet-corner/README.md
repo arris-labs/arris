@@ -295,8 +295,8 @@ for that fixture.
 
 ## Frozen wing-family replay
 
-Arris source `17919a0d4134db4cb14354055a299f3751255cd9` ran from the release
-wheel built from its exact source tree `3f5931ef9ed2ba05f18b806e1ce56037ea57bed6`.
+Arris source `3d7cc27e5db8ad155d8a3bfead7352fe2b4ae5a3` ran from the release
+wheel built from its exact source tree `6b9bdf95f4f5e6b7e07651d356221f0452813cd9`.
 The Gym runner is
 `589b500894f398a6bff98b58f9506e1aa216772c` and BenchCAD `code_gen` is
 `5919f578ab09ec283603a082fab07c7639ab56eb`. Every program SHA-256 agrees
@@ -413,10 +413,10 @@ native read-back reports zero violations and zero unchecked rows on all
 42. CAD-Recode preserves 938 builds and 30 typed refusals.
 [C16 continuity replay](../../boolean/fuse-pull-handle-cylinder-tangency/README.md#c16-continuity-replay)
 
-Closing each face pcurve loop for integration changes the measure deltas on
-39 BenchCAD and 409 CAD-Recode rows. The largest relative changes in the
-42 BenchCAD measurements are `1.95e−11` in volume and `1.90e−11` in
-area. The script corpus reaches 71 stages, builds 70 and returns the
+Closing gaps next to fitted pcurves changes the measure deltas on
+14 BenchCAD and 25 CAD-Recode rows. The largest relative changes
+in the 42 BenchCAD measurements are `1.94e−11` in volume and
+`1.9e−11` in area. The script corpus reaches 71 stages, builds 70 and returns the
 same `SurfaceCollapses`. All 13 tangent seed chunks, 31 C16 corpus tests,
 four pull-handle fixtures and two multi-tool tests pass.
 
@@ -428,15 +428,15 @@ passes on the candidate wheel.
 
 | Replay identity | SHA-256 |
 | --- | --- |
-| Candidate wheel | `22b39c183305c29bc14fe74b8d86d17a9289287d54e83013ee90b3f8a5eafdea` |
-| Raw wing fidelity archive | `ebb86a3f0043fc528e8989489e2405bf8ab6988405f1162cd08fa445381185d3` |
-| Adjudicated wing fidelity archive | `a312464eba6914488fbd081b59be9aeb6fa8d41211ce503c80a01d019d4d9b5d` |
+| Candidate wheel | `aa56c685322dfc859830adaeb16edbb489a29c59639a3d5234660a8bc36043cc` |
+| Raw wing fidelity archive | `12cf41150285b5fc86f43e12ba901efd7f1af9ca520f95dddd1bd2b0c5b265b9` |
+| Adjudicated wing fidelity archive | `6ad5a93e5592a71f5b6bc593697707ddbed2e3d7b4c025ee67aa33ba2150fde0` |
 | Wing frozen oracle slice archive | `8d061667f2b3ce60350537d7a25c11a98885beff32a3b514a7d3a3764056ee3f` |
-| Wing native audit | `996666008de6c7515b9b63ae5b2aee351db86ad88805243e472578bf92f14df3` |
-| Wing closed forms | `5afebcc73500d8cabac2d4efc0a8b068246431f47c0a1e91206e431273a5d621` |
+| Wing native audit | `7c8832efafb670e3ad201f3ea2f1c7ff8f535ffd37553cef1f25cdc861fdbfe6` |
+| Wing closed forms | `bab9db3e8a9c7aa1a3b1bbc1ca8712137b7a41d135fb41af1e906ef150caf2f5` |
 | Wing verdicts | `0bdeb5c8649df09e13375e860a627c05ce4af0a3c988d99b355332f09af88b5d` |
 | Wing refusal controls | `f9a72c7e401fca2e8add3526755ba7b53eb4f655899d779f64700f9d4608820a` |
-| C16 BenchCAD native report | `f886932e16f2822ccc056cbaa13fe0055f9ca27d193c5f21ad9303d8d3e0b6b8` |
-| C16 BenchCAD fidelity archive | `bfdebd3c89584c7a9aa82697d351067b5e468a28bec6b9330fe96f32b6e09a6b` |
-| C16 CAD-Recode fidelity archive | `5a89f17deee579bcb89b4a64914b6b61d8b65a0f0a584a607a781d1322776ec9` |
+| C16 BenchCAD native report | `dcb7d9db46ed0cba22b9f59ed893873eb768cbcb493b73eafce53b3236ba5aa4` |
+| C16 BenchCAD fidelity archive | `634a6f7e53cdfab15be71e8c085d3a2fca0262c8de110ec62a227ba4ae20e4ec` |
+| C16 CAD-Recode fidelity archive | `1a3d6bd1f2358e91327b0b418e5ce03f9925744a584a2becc75d5bf57210552c` |
 | C16 CAD-Recode oracle archive | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |

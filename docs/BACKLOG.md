@@ -497,6 +497,24 @@ their failures on C16 candidate `bc07c586` with the oracle cache off.
 The swept-thread regression still takes minutes and reaches the
 existing centroid disagreement recorded below.
 
+### BenchCAD wing fillet oracle STEP trim
+
+- What: Arris's STEP reader reports a gap past the cap on the single-arc upper fillet reduction exported by Open CASCADE.
+- Where: `blend/benchcad-wing-fillet-contact-single-rim`.
+- Seen: `64769b02`, Open CASCADE 8.0.1.
+- Reproduce: `ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus -E 'test(=blend_benchcad_wing_fillet_contact_single_rim)'`.
+- Evidence: the reader reports a gap of `5.444560248716591` on entity #146. The live oracle and its reading of the Arris STEP agree on the measured result. The Arris result passes Full before and after native read-back. [Reduced fixture](../tests/fixtures/blend/benchcad-wing-fillet-contact-single-rim/fixture.json)
+- State: excluded from the fixture's plain oracle STEP read-back stage.
+
+### Analytic elbow tolerance sewing retains the written trim convention
+
+- What: `boolean/pipe-elbow-fuse-band-ends` joins the cylinder's end to the torus while its inherited seam starts one axial shift away from that ring. Including the chart gaps in the integration changes the default volume by `−2πd/3` and the area by `−2πd` for `d = 2.5e−8`.
+- Where: the native seam and the same seam written to STEP. [Fixture](../tests/fixtures/boolean/pipe-elbow-fuse-band-ends/fixture.json)
+- Seen: `b4486a4a` with the full gate. All four native dumps and STEP outputs match the pre-fillet-plan source `5cbf3491`.
+- Reproduce: `cargo nextest run -p arris --test corpus -E 'test(=boolean_pipe_elbow_fuse_band_ends)'` on `b4486a4a`.
+- Evidence: the default volume is `27.3707771374534` with the gaps included and `27.37077718981327` under the written trim convention. Open CASCADE reproduces the latter on the unchanged Arris STEP. Moving the operand end to the shared ring while keeping the free end fixed reproduces the closed-section measures.
+- State: open. Keep the written-trim measure convention for analytic sewings until the retained seam can agree with both native and STEP geometry.
+
 ### coplanar-solids-property-finds-four-faults
 
 - What: four kernel faults the coplanar-solids property found in unposed boxes and cylinders standing on z = 0: two boxes with coplanar bottoms refused as plane against line `Unsupported` for some numbers (and a chain of three boxes and a cylinder refused at its last step where the n-ary call builds); `fuse_many` of two coaxial cylinders of one radius and a box stopping at the step 5 guard (`Fault::Invariant`, one curve entered twice) where the chain builds; and `interference` of a box against itself split by a plane and fused back failing in the common's builder (`EdgeUses`, an edge of no coedge) for every box.

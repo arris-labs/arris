@@ -1381,6 +1381,14 @@ along trims that follow a grid line. A line or NURBS piece with constant
 `v` gives `dv = 0`. One with constant `u = u₀` gives `G = 0`. Both
 contribute zero and bypass the quadrature (ADR-0105).
 
+Surface measurements integrate each B-Rep loop separately. At an L2
+junction with a whole-period difference, the integrator lifts the next
+written pcurve into the current chart. A loop with a closed lift joins
+the residual gaps adjoining a spline-backed pcurve by straight segments.
+An analytic tolerance sewing keeps its original boundary convention,
+as does a walk with net period winding. Signed profile integration uses
+each supplied contour as written.
+
 `project_to_plane(curve, plane)` is the orthogonal projection onto a plane
 for a consumer's sketch (architecture §How a consumer's kernel facade maps on): a point-set projection
 whose parameter is the variant's own — a line stays a `Line`, a circle

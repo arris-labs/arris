@@ -74,6 +74,7 @@ handles across orientations. The Gym scale and native import checks pass.
 **Explicit smooth loft parameters done.** Both Gym reductions match their pinned measures and all 15 gear worker controls pass.
 **Loft bounds done.** Three Gym lofts and all 15 gear worker runs match the reference extents with tolerance padding and pass Full after native read-back.
 **Box-and-upright fuse done.** Both pinned phone-stand prefixes pass Full after native read-back, with C16 continuity.
+**BenchCAD wing fillets done.** All 114 targets and 44 agreement controls pass with Full native read-back and C16 continuity.
 **Next:** Select the next consumer follow-up. The maintainer deferred the patch release.
 
 ## Rules that are not derivable from the code

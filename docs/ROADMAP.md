@@ -1665,6 +1665,26 @@ trim-edge error has an invalid oracle body.
 [Nightly review](BACKLOG.md#findings) ·
 [Wing-corner diagnosis](https://github.com/arris-labs/arris-gym/blob/589b500894f398a6bff98b58f9506e1aa216772c/tests/fixtures/c2/benchcad/loft-replay/diagnosis.md)
 
+### BenchCAD wing fillet corner
+
+Selected 2026-12-05 under ADR-0020 with both slots free. The bored hub
+and wing initially refused the selected fillet on 114 programs with
+valid Open CASCADE bodies. The split root now keeps one cylindrical
+stripe through both cap slivers and trims it to the cone. A concave
+upper contact can transfer between coplanar caps at two transverse rim
+crossings. The distinct upper trim miss remains a typed refusal naming
+the selected edge and the rim arc (ADR-0132).
+
+All 114 targets and 44 agreement controls build one solid and pass Full
+before and after native read-back. Of the targets, 105 agree directly
+with Open CASCADE and nine match independent sectional measures under
+the pinned Gym verdict rule. The 12 invalid-oracle controls preserve
+their refusals. The C16 replays preserve all 42 BenchCAD verdicts, the
+938 CAD-Recode builds and 30 typed refusals, and the script corpus's
+70 builds and one `SurfaceCollapses`.
+[Fixture and replay evidence](../tests/fixtures/blend/benchcad-wing-fillet-corner/README.md#frozen-wing-family-replay) ·
+[Fillet decision](adr/0132-continue-a-split-cap-fillet-to-the-cone.md)
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and
