@@ -496,6 +496,24 @@ their failures on C16 candidate `bc07c586` with the oracle cache off.
 The swept-thread regression still takes minutes and reaches the
 existing centroid disagreement recorded below.
 
+### Cylinder bridge retains an exposed ruling in one lump
+
+- What: a bridge cylinder joins two tangent lumps while their contact ruling remains on the boundary of the resulting lump. ADR-0088 requires `TangentContact`.
+- Where: `regression/fuse-cylinder-bridge-over-tangent-pair-exposed`.
+- Seen: `9b428dde`, Open CASCADE 8.0.1.
+- Reproduce: `ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus --run-ignored only -E 'test(=regression_fuse_cylinder_bridge_over_tangent_pair_exposed)'`.
+- Evidence: at bridge center `y = 0.26`, the left wall's seam touches the right wall's interior. Arris reports 14 vertices, 29 edges and 17 faces, with no Full findings. Open CASCADE reports 14 vertices, 31 edges and 18 faces and imprints a four-use ruling. Its STEP returns `not a closed shell` in Arris. Open CASCADE reads the Arris STEP with Arris's trim counts and agrees on measures and probes. [Fixture evidence](../tests/fixtures/boolean/fuse-cylinder-bridge-over-tangent-pair/README.md#controls)
+- State: ignored regression with the desired `TangentContact` refusal.
+
+### Gym knob bore call and reduction comparison
+
+- What: the frozen Matched Luna knob stops at Gym's `UnsupportedApi: Solid.cut(Solid)`. The pinned reduction's pytest comparison raises `KeyError: 'area'` after a successful build.
+- Where: Gym `lobed_knob_008476_s20260505` and `cq-fuse-cylinder-bridge`.
+- Seen: Arris `9b428dde`, Gym `901a1cffee90df1e6acbf6dd4b1e04e9e54bc3e2`.
+- Reproduce: replay the frozen knob and run `python -m pytest --runxfail tests/test_regression.py -k cq-fuse-cylinder-bridge` in the pinned Gym environment. [Replay commands and evidence](../tests/fixtures/boolean/fuse-cylinder-bridge-over-tangent-pair/README.md#frozen-gym-prediction)
+- Evidence: the fourth lobe and boss agree with the oracle and pass Full after native read-back. The bore call leaves zero paired scores and reward −1.0. Filling the reduction's missing area, centroid, shell count and genus from the oracle in scratch lets pytest pass.
+- State: open in the Gym adapter and regression fixture.
+
 ### BenchCAD wing fillet oracle STEP trim
 
 - What: Arris's STEP reader reports a gap past the cap on the single-arc upper fillet reduction exported by Open CASCADE.

@@ -1685,6 +1685,42 @@ their refusals. The C16 replays preserve all 42 BenchCAD verdicts, the
 [Fixture and replay evidence](../tests/fixtures/blend/benchcad-wing-fillet-corner/README.md#frozen-wing-family-replay) ·
 [Fillet decision](adr/0132-continue-a-split-cap-fillet-to-the-cone.md)
 
+### Cylinder bridge over a tangent pair
+
+Completed 2026-12-05. The two externally tangent cylinders retain
+separate lumps at the first fuse. Fusing the bridge joins the three lobes
+into one genus-zero lump of volume `0.3830973204570558` and leaves one
+edge shared by the old walls at the ruling. The reduction, frozen
+Matched Luna knob prefix and four agreement controls pass Full after
+native read-back.
+The exposed-ruling offset reproduces an inherited tangent-contact miss.
+The full knob continues through the fourth lobe and boss with oracle
+agreement. Gym stops at `Solid.cut(Solid)` with `unsupported_api`,
+reward −1.0 and zero paired scores. C16 continuity preserves the 42
+BenchCAD verdicts, the same 938 CAD-Recode builds and 30 typed refusals,
+and 70 script builds with one `SurfaceCollapses`.
+[Fixture and replay evidence](../tests/fixtures/boolean/fuse-cylinder-bridge-over-tangent-pair/README.md) ·
+[Incidence decision](adr/0133-share-a-cylinder-bridge-ruling-with-an-inherited-seam.md)
+
+Selection on 2026-12-05 followed ADR-0020 with both slots free. The wheel
+from `3d7cc27e` reproduced the duplicate-curve invariant on the reduced
+chain and the frozen knob's second fuse.
+[Gym report](https://github.com/arris-labs/arris-gym/blob/901a1cffee90df1e6acbf6dd4b1e04e9e54bc3e2/docs/reports/benchcad-vision2code-solid-fuse.md#changed-records-and-first-blockers)
+
+The selection wheel gives the expected padded extents on the turned blade,
+mirrored gusset and rotated cap reductions. Their old cohort counts
+need a new rescore. The drafted-knob and propeller measure cohorts
+(150 and 15 rows), 93 guarded helical programs, gear-prefix volume deltas
+of −10.21% and −8.85%, four CAD-Recode contact reductions and the
+Dec 4 first-boss dangler remain deferred. The available Dec 5 Nightly
+reports give 146 agreements and seven mutual refusals across 27 real
+parts, with the CTC-02 drill-count disagreement and zero kernel-row
+blockers. The new bore draw passes on current main. The four-edge blend
+draw still leaves an S5 pair undecided. The script baseline builds
+70 of 71 stages with one `SurfaceCollapses`.
+[Nightly review](BACKLOG.md#findings) ·
+[Bounds and measure follow-ups](ideas/benchcad-turned-prism-chamfer-and-wing-corner.md)
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and

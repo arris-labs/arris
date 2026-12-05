@@ -209,6 +209,16 @@ and zero paired scores.
 | Gym score table digest | `197f12340848726a94fcd5535367914244e489f5717daaf5d23885adc85a7657` |
 | Comparison digest | `f22e5319b42f88ca20aa5928620084679a1b4c6e591a1d885344f3efd70db9d1` |
 
+## Reviewed acceptance
+
+Arris `7dc8ef86b2ab910e0ba64a77670fb075c242d4bd` passes the full gate
+including 3,397 workspace tests, all 274 uncached boolean corpus tests,
+and all 1,102 `arris-ops` tests with the `parallel` feature. The
+exposed-offset test moves to the ignored regression corpus. Running it explicitly still reports
+a built body where the test requires `TangentContact`. The reviewed
+production source matches the acceptance wheel's source, including the
+Rust and Python binding crates.
+
 ## C16 continuity
 
 The acceptance wheel replays the

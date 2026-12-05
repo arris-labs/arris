@@ -60,24 +60,18 @@ cargo install cargo-fuzz --locked
 
 ## Current state
 
-**C1–C12 done and released (2026-09-12 to 11-22).**
-**C13 released (2026-11-28).** 938 CAD-Recode builds, 30 typed refusals,
-and all 24 BenchCAD retainers agree with Open CASCADE.
-**C14 done and tagged (2026-12-01).** 15 BenchCAD and three tangent-boss fixes.
-**C15 published (2026-12-03).** Dovetail, sprocket, and uniform solid scale.
-**C16 done (2026-12-03).** Both tangent-bore cuts and the second tangent-boss
-fuse pass, with all 42 BenchCAD rows and 938 CAD-Recode builds preserved.
+**C1–C16 done.** Releases through C15 are published. C16 preserves all 42 BenchCAD verdicts and 938 CAD-Recode builds.
 **Pull-handle cylinder tangency done.** All 176 BenchCAD handles pass Full after native read-back with C16 continuity.
 **Rigid-motion axis normalization done.** All three Gym magnitude cases pass.
 **Closed walked fillet ranges done.** The exact NURBS twin passes Full.
-**Python provenance lookup done.** All four lookups accept equal enumerated
-handles across orientations. The Gym scale and native import checks pass.
+**Python provenance lookup done.** All four lookups accept equal enumerated handles across orientations. The Gym scale and native import checks pass.
 **Shell offsets done.** The subdivided cup and sealed cavity match their pinned Gym records and pass Full after native read-back.
 **Explicit smooth loft parameters done.** Both Gym reductions match their pinned measures and all 15 gear worker controls pass.
 **Loft bounds done.** Three Gym lofts and all 15 gear worker runs match the reference extents with tolerance padding and pass Full after native read-back.
 **Box-and-upright fuse done.** Both pinned phone-stand prefixes pass Full after native read-back, with C16 continuity.
 **BenchCAD wing fillets done.** All 114 targets and 44 agreement controls pass with Full native read-back and C16 continuity.
-**Next:** Select the next consumer follow-up. The maintainer deferred the patch release.
+**Cylinder bridge fuse done.** The three-lobe reduction and Gym prefix pass Full after native read-back with C16 continuity.
+**Next:** `/plan bore-through-a-filleted-beam` is the recommended consumer follow-up. The maintainer deferred the patch release.
 
 ## Rules that are not derivable from the code
 
