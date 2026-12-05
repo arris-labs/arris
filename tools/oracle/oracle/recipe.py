@@ -99,7 +99,9 @@ Operations, by `op`:
                `name` for all of them in order. `count` and `count2` are
                plain integers. Expanded before any step is built, as
                `arris_debug::fixtures::expand_patterns` does)
-    fillet     of <name>, edges [[x,y,z], ...], radius
+    fillet     of <name>, edges [[x,y,z], ...], radius, oracle_unify_operand
+               (optional; combine same-domain faces and edges before picking
+               the points, as CadQuery does after its booleans)
                (each point names the edge nearest to it, which must be the
                only edge within the fixture's `probe` tolerance; an edge
                Open CASCADE leaves out without a word, because it reads
@@ -195,6 +197,7 @@ from OCP.GC import GC_MakeArcOfCircle, GC_MakeArcOfEllipse
 from OCP.GProp import GProp_GProps
 from OCP.gp import gp_Ax1, gp_Ax2, gp_Ax3, gp_Circ, gp_Dir, gp_Elips, gp_Pln, gp_Pnt, gp_Trsf, gp_Vec
 from OCP.ShapeFix import ShapeFix_Face
+from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
 from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_REVERSED, TopAbs_SHELL, TopAbs_SOLID
 from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopoDS import TopoDS, TopoDS_Compound, TopoDS_Shape
@@ -1095,6 +1098,12 @@ def _build_step(
         return _checked(BRepAlgoAPI_Cut(ref(step["target"]), ref(step["tool"])), "cut")
     if op == "fillet":
         shape = ref(step["of"])
+        if step.get("oracle_unify_operand"):
+            # CadQuery cleans its boolean result before selecting blend edges.
+            unify = ShapeUpgrade_UnifySameDomain(shape, True, True, True)
+            unify.AllowInternalEdges(False)
+            unify.Build()
+            shape = unify.Shape()
         radius = number(step["radius"], params)
         if radius <= 0.0:
             raise OracleError("fillet radius must be positive")
