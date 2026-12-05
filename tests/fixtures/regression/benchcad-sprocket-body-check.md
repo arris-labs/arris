@@ -302,6 +302,57 @@ body-worker spans combined. Over all profiles, the residual ranged
 from 0.96–1.05 s. Program-frame parsing took 0.71–4.04 ms wall and
 process CPU. Body-frame parsing took 0.04–0.11 ms on both clocks.
 
+### Complete program phase ranges
+
+Each row covers three 240 s runs. Elapsed and residual are wall seconds.
+Construction, write, native read, explicit Full and measurement show wall
+/ process CPU seconds. The last two columns give percentages of each
+run's elapsed wall time, calculated before rounding. Read + Full includes
+both the native read's internal validation and the explicit Full check.
+The deadline tables above give the actual margins at both deadlines.
+
+#### Arris 0.13.0
+
+| Stem | Workers | Elapsed | Construction | Write | Native read | Explicit Full | Measurement | Residual | Construction (%) | Read + Full (%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `006913` | 1 | 2.79–2.80 | 0.92 / 0.91–0.92 | 0.004 / 0.004 | 0.34–0.35 / 0.34–0.35 | 0.33–0.34 / 0.33–0.34 | 0.23 / 0.23 | 0.97 | 32.77–32.92 | 23.93–24.13 |
+| `006913` | 4 | 2.89–2.90 | 0.95 / 0.95 | 0.004 / 0.004 | 0.35 / 0.35 | 0.34 / 0.34 | 0.24–0.25 / 0.24–0.25 | 1.01 | 32.64–32.82 | 23.67–23.87 |
+| `009108` | 1 | 25.86–25.92 | 16.12–16.16 / 16.12–16.15 | 0.017 / 0.017 | 3.90–3.95 / 3.90–3.95 | 3.85–3.86 / 3.85–3.86 | 0.97 / 0.97 | 0.99 | 62.20–62.35 | 30.01–30.15 |
+| `009108` | 4 | 26.59–26.96 | 16.56–16.70 / 16.56–16.70 | 0.019 / 0.019 | 4.01–4.03 / 4.01–4.03 | 3.96–4.26 / 3.96–4.26 | 1.00–1.04 / 1.00–1.04 | 1.04 | 61.58–62.37 | 29.78–30.76 |
+| `009154` | 1 | 26.45–26.56 | 16.41–16.50 / 16.41–16.49 | 0.017 / 0.017 | 4.04–4.05 / 4.04–4.05 | 3.99–4.02 / 3.99–4.02 | 0.99 / 0.99 | 0.99–1.00 | 62.05–62.10 | 30.34–30.38 |
+| `009154` | 4 | 27.28–27.35 | 16.94–16.99 / 16.94–16.99 | 0.019 / 0.019 | 4.14–4.18 / 4.14–4.18 | 4.10–4.15 / 4.10–4.15 | 1.01–1.06 / 1.01–1.06 | 1.03–1.04 | 62.03–62.12 | 30.14–30.38 |
+| `011623` | 1 | 26.56–26.61 | 16.51–16.54 / 16.51–16.54 | 0.017–0.018 / 0.017–0.018 | 4.03–4.09 / 4.03–4.09 | 3.99–4.01 / 3.99–4.01 | 0.99–1.00 / 0.99–1.00 | 0.99 | 62.09–62.24 | 30.22–30.37 |
+| `011623` | 4 | 27.38–27.54 | 17.07–17.13 / 17.07–17.13 | 0.018 / 0.018 | 4.14–4.17 / 4.14–4.17 | 4.10–4.13 / 4.10–4.13 | 1.02–1.06 / 1.02–1.06 | 1.03–1.04 | 62.18–62.33 | 30.08–30.24 |
+| `013358` | 1 | 26.43–26.51 | 16.91–16.95 / 16.91–16.95 | 0.021 / 0.021 | 3.78–3.82 / 3.78–3.82 | 3.73–3.74 / 3.73–3.74 | 0.99 / 0.99 | 0.99 | 63.94–63.99 | 28.44–28.49 |
+| `013358` | 4 | 27.15–27.29 | 17.43–17.54 / 17.43–17.54 | 0.021–0.022 / 0.021–0.022 | 3.88–3.89 / 3.88–3.89 | 3.78–3.87 / 3.78–3.87 | 0.98–1.01 / 0.98–1.01 | 1.04–1.05 | 64.10–64.27 | 28.10–28.40 |
+
+#### Arris 0.14.0.dev0
+
+| Stem | Workers | Elapsed | Construction | Write | Native read | Explicit Full | Measurement | Residual | Construction (%) | Read + Full (%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `006913` | 1 | 2.80–2.83 | 0.93 / 0.93 | 0.004 / 0.004 | 0.34 / 0.34 | 0.33–0.35 / 0.33–0.35 | 0.23 / 0.23 | 0.96–0.97 | 33.06–33.24 | 23.79–24.43 |
+| `006913` | 4 | 2.90–2.91 | 0.95–0.96 / 0.95–0.96 | 0.004 / 0.004 | 0.35 / 0.35 | 0.34 / 0.34 | 0.24–0.25 / 0.24–0.25 | 1.01 | 32.87–33.08 | 23.61–23.74 |
+| `009108` | 1 | 25.87–26.12 | 16.12–16.16 / 16.11–16.16 | 0.017–0.018 / 0.017–0.018 | 3.92–4.16 / 3.92–4.16 | 3.86–3.87 / 3.86–3.87 | 0.96–0.97 / 0.96–0.97 | 0.99 | 61.70–62.31 | 30.03–30.71 |
+| `009108` | 4 | 26.77–26.87 | 16.67–16.72 / 16.67–16.72 | 0.019 / 0.019 | 4.02–4.08 / 4.02–4.08 | 3.98–4.00 / 3.98–4.00 | 1.02–1.04 / 1.02–1.04 | 1.03–1.04 | 62.23–62.36 | 29.87–30.05 |
+| `009154` | 1 | 26.48–26.53 | 16.39–16.46 / 16.39–16.46 | 0.017–0.018 / 0.017–0.018 | 4.05–4.08 / 4.05–4.08 | 4.00–4.04 / 4.00–4.04 | 0.97–0.98 / 0.97–0.98 | 0.99–1.00 | 61.91–62.07 | 30.45–30.56 |
+| `009154` | 4 | 27.38–27.49 | 17.01–17.07 / 17.01–17.07 | 0.019–0.020 / 0.019–0.020 | 4.15–4.29 / 4.15–4.29 | 4.11 / 4.11 | 1.03–1.04 / 1.03–1.04 | 1.03–1.04 | 61.87–62.24 | 30.12–30.54 |
+| `011623` | 1 | 26.61–26.66 | 16.56–16.59 / 16.56–16.58 | 0.017–0.018 / 0.017–0.018 | 4.06–4.09 / 4.06–4.09 | 4.00 / 4.00 | 0.98–0.99 / 0.98–0.99 | 0.99 | 62.15–62.25 | 30.26–30.35 |
+| `011623` | 4 | 27.47–27.52 | 17.09–17.10 / 17.09–17.10 | 0.018–0.020 / 0.018–0.020 | 4.16–4.17 / 4.16–4.17 | 4.11–4.15 / 4.10–4.15 | 1.03–1.05 / 1.03–1.05 | 1.03–1.04 | 62.16–62.24 | 30.15–30.21 |
+| `013358` | 1 | 26.48–26.59 | 16.96–17.02 / 16.96–17.01 | 0.019 / 0.019 | 3.79–3.83 / 3.79–3.82 | 3.74–3.75 / 3.74–3.75 | 0.97–0.99 / 0.97–0.99 | 0.99–1.00 | 63.96–64.06 | 28.46–28.50 |
+| `013358` | 4 | 27.31–27.43 | 17.54–17.63 / 17.53–17.63 | 0.020 / 0.020 | 3.91–3.95 / 3.91–3.95 | 3.80–3.81 / 3.80–3.81 | 0.99–1.01 / 0.99–1.01 | 1.04–1.05 | 64.21–64.28 | 28.15–28.28 |
+
+### Effect of concurrent workers
+
+Moving from one to four workers raised median elapsed time by 0.83–0.90 s
+for the four large sprockets across both wheels. Construction accounted
+for the biggest increase, 0.48–0.62 s. Native read and explicit Full
+each added 0.05–0.14 s, and residual wall time added 0.04–0.06 s.
+Construction, read, explicit Full and measurement each stayed within
+5 ms of their process CPU times across the profiles. The slowdown showed
+up in CPU time as well as wall time. The cause of the extra CPU time
+remains undetermined. The smaller control added 0.10 s to
+median elapsed on both wheels.
+
 ### Native read breakdown
 
 Stock-wheel samples frequently lost caller frames. The native breakdown
@@ -319,3 +370,28 @@ workers above used the original wheels.
 | `23cd0a58` | 006913 | 4.0 | 6.3 | 336 | 97.0% |
 | `c7d5f961` | Four large stems and two prefixes | 7.4–11.8 | 20.7–25.5 | 3808–4113 | 99.1–99.3% |
 | `c7d5f961` | 006913 | 3.3 | 6.4 | 337 | 97.2% |
+
+## Recommendation
+
+Defer a performance change. The historical 30 s miss did not recur in
+this five-program replay. The 30 s runs had at least 2.865 s of margin
+with one worker and 2.275 s with four. Both wheels delivered identical
+native body bytes and measurements, and every explicit Full report
+had zero violations and zero unchecked rows. The comparison covers
+three repetitions per setting on one x86-64 host. The original misses
+occurred in the full corpus and its eight-worker retry. Earlier Gym
+results also include aarch64 and different execution environments.
+These runs establish the observed margins for this host and slice.
+[Historical deadline evidence](../../../docs/ROADMAP.md#benchcad-sprocket-body-check-profiling)
+
+If misses recur, profile the failing workload on the affected host
+and worker setting. Start by measuring whether the body worker can
+use the Full report already computed during the native read. For the
+large bodies this could save roughly four seconds per job, the cost
+of the explicit Full pass. An experiment should preserve the native
+read's validation and rejection semantics, and prove that the report
+available to Gym has the same ordered violations and unchecked rows,
+with the same body digests and measures on the five pinned programs.
+Construction is the largest phase, but these spans aggregate the
+whole program and give no basis for choosing a kernel optimisation
+within it. [Native read validation](../../../docs/adr/0029-body-bytes.md)

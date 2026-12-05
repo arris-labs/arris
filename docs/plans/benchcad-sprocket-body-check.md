@@ -54,7 +54,7 @@ checks. **[2]** careful geometric or numerical work within the design.
   use a sampled profile or scratch Rust spans to distinguish decoding and
   import from the internal Full check. Validate the timing probe against
   uninstrumented outputs from the same wheel.
-- [ ] Step 3 **[1]** — Record per-stem timing ranges, phase shares and
+- [x] Step 3 **[1]** — Record per-stem timing ranges, phase shares and
   deadline margins in the replay report. Compare isolated and concurrent
   runs and name the narrowest follow-up the data supports. If the old
   deadline miss does not recur, record the observed margins and the
