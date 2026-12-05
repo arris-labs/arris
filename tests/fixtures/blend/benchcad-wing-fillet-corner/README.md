@@ -292,3 +292,151 @@ The single-arc oracle's plain STEP gives a named `gap past the cap`
 refusal on read-back. The live oracle, the Arris native result and Open
 CASCADE's reading of the Arris STEP provide the measure and probe checks
 for that fixture.
+
+## Frozen wing-family replay
+
+Arris source `17919a0d4134db4cb14354055a299f3751255cd9` ran from the release
+wheel built from its exact source tree `3f5931ef9ed2ba05f18b806e1ce56037ea57bed6`.
+The Gym runner is
+`589b500894f398a6bff98b58f9506e1aa216772c` and BenchCAD `code_gen` is
+`5919f578ab09ec283603a082fab07c7639ab56eb`. Every program SHA-256 agrees
+with the cohort manifest, the historical table and the pinned oracle
+archive.
+
+| Historical role | Direct agreements | Independent verdicts | Typed refusals |
+| --- | ---: | ---: | ---: |
+| Valid targets | 105 | 9 | 0 |
+| Agreement controls | 44 | 0 | 0 |
+| Invalid-oracle controls | 0 | 0 | 12 |
+| Separate missing trim | 0 | 0 | 1 |
+
+All 158 builds have one solid and pass Full with zero violations and zero
+unchecked rows before serialization and after native read-back.
+`000218` and `008338` both agree directly after the upper contact transfer.
+The refusal record holds all thirteen diagnostics, including the separate
+missing-trim case that names `+e38` and `+e26`. [Refusal record](invalid-refusals.json)
+
+The construction record holds independent measures for the original ten
+volume gaps. It rounds the line and
+circular-arc contour of one wing with four tangent circles and integrates
+the contour using Green's theorem. The hub's conical sections contribute the
+disk outside the wings and the bore subtracts the axial disk. For `003015`,
+the taper narrows below the bore radius. The section calculation switches
+there to the bore's overlap with the hub and the two wing strips. This gives
+pre-fillet volume `1031.0095883390231` against Arris's
+`1031.0095883389458`. The lower fillet takes an additional cone crescent
+past each wing wall. Its extent ends where the cylinder–cone branch
+reaches the wall. The calculation integrates that crescent and its first
+moment across height and accounts for the cone, cylinder, wall and cap
+area changes. Reflections set the lateral centroid coordinates to zero,
+and the line and circle extrema give the bounds. [Construction record](section-measures.json)
+
+The 30- and 55-digit integrations give identical rounded records.
+The relative volume difference for `009277` falls from `2.15e−10` to
+`3.74e−12` against its constructed value of `286.2482027932057`. Its raw
+difference against the frozen Open CASCADE report is `9.34e−10`. It
+agrees directly and remains a construction control.
+Gym's `compare` validates each verdict under ADR-0006. The candidate
+matches the independent measures for each verdict and the corresponding
+frozen Open CASCADE report exceeds the existing volume tolerance.
+[Wing verdicts](wing-verdicts.json) · [Gym ADR-0006](https://github.com/arris-labs/arris-gym/blob/589b500894f398a6bff98b58f9506e1aa216772c/docs/adr/0006-a-fidelity-row-is-classed-by-its-statuses-or-by-a-verdict.md)
+
+### Replay recipe
+
+Build the candidate from its pinned source in the Arris checkout.
+
+```sh
+maturin build --locked --release --manifest-path crates/arris-py/Cargo.toml \
+  --interpreter python3.12 --out "$wheel_dir"
+```
+
+In the following commands `fixture` points to this fixture, `replay` to a
+fresh directory, `wheel` to the built candidate, and `historical` to the full
+Gym loft replay archive whose digest is given above. Run inside a
+disposable Gym checkout at the pinned revision.
+
+```sh
+uv sync --locked --extra corpus
+uv pip install --python .venv/bin/python --reinstall --no-deps "$wheel"
+uv pip install --python .venv/bin/python --no-deps mpmath==1.3.0
+.venv/bin/python -I -c 'import arris; assert arris.__version__ == "0.14.0.dev0"'
+oracle="$PWD/tests/fixtures/c2/benchcad/oracle.jsonl.gz"
+python3 "$fixture/cohort.py" "$oracle" "$historical" | diff - "$fixture/cohort.tsv"
+awk -F '\t' 'NR > 1 {print $1}' "$fixture/cohort.tsv" > "$replay/slice.txt"
+
+.venv/bin/python -E -s tools/cq_corpus.py --corpus benchcad \
+  --slice "$replay/slice.txt" --replay-oracle-rows "$oracle" \
+  --out-dir "$replay/out" --work-dir "$replay/chunks" --workers 4 --timeout 30
+PYTHONPATH=tools .venv/bin/python -s "$fixture/cohort_verdicts.py" \
+  "$replay/out/fidelity.json.gz" "$oracle" "$fixture/cohort.tsv" "$replay/verdicts-replay"
+diff "$fixture/section-measures.json" "$replay/verdicts-replay/section-measures.json"
+diff "$fixture/wing-verdicts.json" "$replay/verdicts-replay/wing-verdicts.json"
+.venv/bin/python -E -s tools/cq_corpus.py --corpus benchcad \
+  --slice "$replay/slice.txt" --replay-oracle-rows "$oracle" \
+  --out-dir "$replay/adjudicated" --work-dir "$replay/adjudicated-chunks" \
+  --verdicts "$replay/verdicts-replay/wing-verdicts.json" --workers 4 --timeout 30
+```
+
+For the Full audit, insert the checker immediately before the single
+`data = solid.model.write_body(solid.body)` line in Gym's
+`src/arris_gym/sandbox/_program.py`. Use the same candidate wheel and
+unchanged BenchCAD programs.
+
+```python
+    full = solid.model.check(solid.body, "full")
+    if not full.ok or full.violations or full.unchecked:
+        raise ValueError(f"Original Full failed: {full.violations}, {full.unchecked}")
+```
+
+```sh
+PYTHONPATH=tools .venv/bin/python -s "$fixture/replay_audit.py" "$replay" "$fixture" "$oracle"
+git restore -- src/arris_gym/sandbox/_program.py
+```
+
+The pinned strict Gym reduction's expectation supplies only the solid
+count and the helper raises `KeyError('volume')` after a successful build.
+Copy its four pinned measures and the documented one shell and genus one
+into the disposable expectation as described above, then run both strict
+tests against the pinned Gym programs and oracle record.
+
+```sh
+.venv/bin/python -m pytest --runxfail tests/test_regression.py -k wing-nut-bore-fillet-corner
+.venv/bin/python -m pytest --runxfail tests/test_loft_replay_regressions.py -k wing_corner_fillet
+```
+
+### C16 continuity
+
+The C16 continuity replays preserve every BenchCAD and CAD-Recode
+program hash, verdict and refusal.
+All 42 BenchCAD native hashes and solid counts match C16. Full after
+native read-back reports zero violations and zero unchecked rows on all
+42. CAD-Recode preserves 938 builds and 30 typed refusals.
+[C16 continuity replay](../../boolean/fuse-pull-handle-cylinder-tangency/README.md#c16-continuity-replay)
+
+Closing each face pcurve loop for integration changes the measure deltas on
+39 BenchCAD and 409 CAD-Recode rows. The largest relative changes in the
+42 BenchCAD measurements are `1.95e−11` in volume and `1.90e−11` in
+area. The script corpus reaches 71 stages, builds 70 and returns the
+same `SurfaceCollapses`. All 13 tangent seed chunks, 31 C16 corpus tests,
+four pull-handle fixtures and two multi-tool tests pass.
+
+With the oracle cache off, all 199 blend corpus tests pass. The fillet,
+walked-fillet and cancellation suites pass 51 tests with the existing
+walked convex-junction case ignored. The 21 C16 Python script controls
+pass under `tools/py-test.sh`, and the complete 22-test script suite
+passes on the candidate wheel.
+
+| Replay identity | SHA-256 |
+| --- | --- |
+| Candidate wheel | `22b39c183305c29bc14fe74b8d86d17a9289287d54e83013ee90b3f8a5eafdea` |
+| Raw wing fidelity archive | `ebb86a3f0043fc528e8989489e2405bf8ab6988405f1162cd08fa445381185d3` |
+| Adjudicated wing fidelity archive | `a312464eba6914488fbd081b59be9aeb6fa8d41211ce503c80a01d019d4d9b5d` |
+| Wing frozen oracle slice archive | `8d061667f2b3ce60350537d7a25c11a98885beff32a3b514a7d3a3764056ee3f` |
+| Wing native audit | `996666008de6c7515b9b63ae5b2aee351db86ad88805243e472578bf92f14df3` |
+| Wing closed forms | `5afebcc73500d8cabac2d4efc0a8b068246431f47c0a1e91206e431273a5d621` |
+| Wing verdicts | `0bdeb5c8649df09e13375e860a627c05ce4af0a3c988d99b355332f09af88b5d` |
+| Wing refusal controls | `f9a72c7e401fca2e8add3526755ba7b53eb4f655899d779f64700f9d4608820a` |
+| C16 BenchCAD native report | `f886932e16f2822ccc056cbaa13fe0055f9ca27d193c5f21ad9303d8d3e0b6b8` |
+| C16 BenchCAD fidelity archive | `bfdebd3c89584c7a9aa82697d351067b5e468a28bec6b9330fe96f32b6e09a6b` |
+| C16 CAD-Recode fidelity archive | `5a89f17deee579bcb89b4a64914b6b61d8b65a0f0a584a607a781d1322776ec9` |
+| C16 CAD-Recode oracle archive | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |

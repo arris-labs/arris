@@ -1,0 +1,236 @@
+{
+  "wing_nut_000262_s20260505": {
+    "disagreement": "occt_wrong",
+    "evidence": {
+      "area": 556.4211389839904,
+      "bounds": [
+        [
+          -12.562496499964503,
+          -5.0,
+          0.0
+        ],
+        [
+          12.562496499964503,
+          5.0,
+          11.996458149892069
+        ]
+      ],
+      "centroid": [
+        0.0,
+        0.0,
+        3.9119987678480146
+      ],
+      "kind": "closed_form",
+      "note": "Independent planar contour and cone-branch section integrals at 30 and 55 decimal digits",
+      "volume": 331.0388644713848
+    }
+  },
+  "wing_nut_003015_s20260505": {
+    "disagreement": "occt_wrong",
+    "evidence": {
+      "area": 1517.0716451203027,
+      "bounds": [
+        [
+          -19.944743649754823,
+          -8.0,
+          0.0
+        ],
+        [
+          19.944743649754823,
+          8.0,
+          19.995243205816514
+        ]
+      ],
+      "centroid": [
+        0.0,
+        0.0,
+        6.057845641147023
+      ],
+      "kind": "closed_form",
+      "note": "Independent planar contour and cone-branch section integrals at 30 and 55 decimal digits",
+      "volume": 1030.9912877136774
+    }
+  },
+  "wing_nut_005355_s20260505": {
+    "disagreement": "occt_wrong",
+    "evidence": {
+      "area": 1129.3876522281605,
+      "bounds": [
+        [
+          -17.505685298777024,
+          -7.0,
+          0.0
+        ],
+        [
+          17.505685298777024,
+          7.0,
+          15.996339560463115
+        ]
+      ],
+      "centroid": [
+        0.0,
+        0.0,
+        5.232345783709489
+      ],
+      "kind": "closed_form",
+      "note": "Independent planar contour and cone-branch section integrals at 30 and 55 decimal digits",
+      "volume": 995.0276230352566
+    }
+  },
+  "wing_nut_009942_s20260505": {
+    "disagreement": "occt_wrong",
+    "evidence": {
+      "area": 789.9131323811882,
+      "bounds": [
+        [
+          -15.024922465775392,
+          -6.0,
+          0.0
+        ],
+        [
+          15.024922465775392,
+          6.0,
+          13.99490719807233
+        ]
+      ],
+      "centroid": [
+        0.0,
+        0.0,
+        4.639044764594569
+      ],
+      "kind": "closed_form",
+      "note": "Independent planar contour and cone-branch section integrals at 30 and 55 decimal digits",
+      "volume": 571.2428148815487
+    }
+  },
+  "wing_nut_011499_s20260505": {
+    "disagreement": "occt_wrong",
+    "evidence": {
+      "area": 2319.841842234725,
+      "bounds": [
+        [
+          -23.698034141210258,
+          -10.0,
+          0.0
+        ],
+        [
+          23.698034141210258,
+          10.0,
+          23.974961438656653
+        ]
+      ],
+      "centroid": [
+        0.0,
+        0.0,
+        8.246654631649161
+      ],
+      "kind": "closed_form",
+      "note": "Independent planar contour and cone-branch section integrals at 30 and 55 decimal digits",
+      "volume": 2356.025943721412
+    }
+  },
+  "wing_nut_013769_s20260505": {
+    "disagreement": "occt_wrong",
+    "evidence": {
+      "area": 567.5260453893504,
+      "bounds": [
+        [
+          -12.562496499964503,
+          -5.0,
+          0.0
+        ],
+        [
+          12.562496499964503,
+          5.0,
+          11.98397820838571
+        ]
+      ],
+      "centroid": [
+        0.0,
+        0.0,
+        3.9645351476440256
+      ],
+      "kind": "closed_form",
+      "note": "Independent planar contour and cone-branch section integrals at 30 and 55 decimal digits",
+      "volume": 363.7487775536557
+    }
+  },
+  "wing_nut_017102_s20260505": {
+    "disagreement": "occt_wrong",
+    "evidence": {
+      "area": 359.61535796336346,
+      "bounds": [
+        [
+          -9.840296663522258,
+          -4.0,
+          0.0
+        ],
+        [
+          9.840296663522258,
+          4.0,
+          9.99406540368004
+        ]
+      ],
+      "centroid": [
+        0.0,
+        0.0,
+        3.1316422742494208
+      ],
+      "kind": "closed_form",
+      "note": "Independent planar contour and cone-branch section integrals at 30 and 55 decimal digits",
+      "volume": 165.81842480361848
+    }
+  },
+  "wing_nut_018291_s20260505": {
+    "disagreement": "occt_wrong",
+    "evidence": {
+      "area": 8368.02270900886,
+      "bounds": [
+        [
+          -46.11191523005364,
+          -20.0,
+          0.0
+        ],
+        [
+          46.11191523005364,
+          20.0,
+          43.98576138234724
+        ]
+      ],
+      "centroid": [
+        0.0,
+        0.0,
+        13.682964542477059
+      ],
+      "kind": "closed_form",
+      "note": "Independent planar contour and cone-branch section integrals at 30 and 55 decimal digits",
+      "volume": 15559.975230398886
+    }
+  },
+  "wing_nut_018968_s20260505": {
+    "disagreement": "occt_wrong",
+    "evidence": {
+      "area": 546.0370845940125,
+      "bounds": [
+        [
+          -12.562496499964503,
+          -5.0,
+          0.0
+        ],
+        [
+          12.562496499964503,
+          5.0,
+          11.991879985131222
+        ]
+      ],
+      "centroid": [
+        0.0,
+        0.0,
+        3.592113725760624
+      ],
+      "kind": "closed_form",
+      "note": "Independent planar contour and cone-branch section integrals at 30 and 55 decimal digits",
+      "volume": 308.7806054108672
+    }
+  }
+}

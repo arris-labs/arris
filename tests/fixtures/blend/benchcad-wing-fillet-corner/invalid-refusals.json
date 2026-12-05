@@ -1,0 +1,106 @@
+{
+  "wing_nut_000078_s20260505": {
+    "entities": [
+      "+e19",
+      "+e27"
+    ],
+    "kind": "OpDegenerateError",
+    "message": "degenerate result: the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order (+e19, +e27)"
+  },
+  "wing_nut_000668_s20260505": {
+    "entities": [
+      "+e17",
+      "+e29"
+    ],
+    "kind": "OpDegenerateError",
+    "message": "degenerate result: the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order (+e17, +e29)"
+  },
+  "wing_nut_000812_s20260505": {
+    "entities": [
+      "+e17",
+      "+e29"
+    ],
+    "kind": "OpDegenerateError",
+    "message": "degenerate result: the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order (+e17, +e29)"
+  },
+  "wing_nut_004009_s20260505": {
+    "entities": [
+      "+e17",
+      "+e29"
+    ],
+    "kind": "OpDegenerateError",
+    "message": "degenerate result: the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order (+e17, +e29)"
+  },
+  "wing_nut_005641_s20260505": {
+    "entities": [
+      "+e17",
+      "+e29"
+    ],
+    "kind": "OpDegenerateError",
+    "message": "degenerate result: the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order (+e17, +e29)"
+  },
+  "wing_nut_007196_s20260505": {
+    "entities": [
+      "+e19",
+      "+e27"
+    ],
+    "kind": "OpDegenerateError",
+    "message": "degenerate result: the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order (+e19, +e27)"
+  },
+  "wing_nut_007942_s20260505": {
+    "entities": [
+      "+e38",
+      "+e24"
+    ],
+    "kind": "OpDegenerateError",
+    "message": "degenerate result: the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order (+e38, +e24)"
+  },
+  "wing_nut_014761_s20260505": {
+    "entities": [
+      "+e19",
+      "+e27"
+    ],
+    "kind": "OpDegenerateError",
+    "message": "degenerate result: the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order (+e19, +e27)"
+  },
+  "wing_nut_015269_s20260505": {
+    "entities": [
+      "+e17",
+      "+e29"
+    ],
+    "kind": "OpDegenerateError",
+    "message": "degenerate result: the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order (+e17, +e29)"
+  },
+  "wing_nut_016023_s20260505": {
+    "entities": [
+      "+e17",
+      "+e29"
+    ],
+    "kind": "OpDegenerateError",
+    "message": "degenerate result: the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order (+e17, +e29)"
+  },
+  "wing_nut_016440_s20260505": {
+    "entities": [
+      "+e38",
+      "+e26"
+    ],
+    "kind": "OpDegenerateError",
+    "message": "degenerate result: the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order (+e38, +e26)"
+  },
+  "wing_nut_016937_s20260505": {
+    "entities": [
+      "+e19",
+      "+e27"
+    ],
+    "kind": "OpDegenerateError",
+    "message": "degenerate result: the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order (+e19, +e27)"
+  },
+  "wing_nut_018848_s20260505": {
+    "entities": [
+      "+e17",
+      "+e29"
+    ],
+    "kind": "OpDegenerateError",
+    "message": "degenerate result: the blend does not fit its faces: it leaves its face through an edge that is not the corner's own, a trim misses or consumes a corner edge, or two blends' contacts on one face cross or swap order (+e17, +e29)"
+  }
+}

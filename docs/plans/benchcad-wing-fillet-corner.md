@@ -80,7 +80,7 @@ sets the tier in `.agents/tiers.md`.
   entities where the geometry proves the trim cannot be made. A successful
   construction requires independent geometry and Full before and after
   native read-back. Run both the Gym strict regression and the full stem.
-- [ ] Step 5 **[2]** — Replay the full 171-row wing-nut family on a candidate
+- [x] Step 5 **[2]** — Replay the full 171-row wing-nut family on a candidate
   wheel, inspect every changed verdict and run C16 continuity. Commit the
   checks, outcome counts, source hashes and replay recipe with the fixture.
 
