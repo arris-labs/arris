@@ -242,7 +242,7 @@ reproduces it.
 
 ## Findings
 
-**Last contiguous Nightly run reviewed:** `47257112183` (2026-12-04).
+**Last contiguous Nightly run reviewed:** `47510597776` (2026-12-05).
 
 C13 selection reviewed the available artifacts from four completed
 Nightlies. The 2026-11-23 differential job
@@ -471,6 +471,17 @@ limit and has no crash artifact (`fuzz-job-time-limit`).
 review marker remains Dec 4.
 [Dec 5 Nightly](https://github.com/arris-labs/arris/actions/runs/47510597776) ·
 [Body-read fuzz job](https://github.com/arris-labs/arris/actions/runs/47510597776/job/145644725967)
+
+The I-beam follow-up review covered all 13 completed Dec 5 JUnit reports.
+The final `boolean-crossing+workspace-rest` report adds five known
+surface-extrema failures, one torus trace refusal and one 7200 s
+timeout. Across the run, triage totals 13 known failures and the two
+unmatched draws already replayed above. The real-part report has 146
+agreements and seven mutual refusals across 27 parts, zero kernel-row
+blockers and the CTC-02 drill-count disagreement. The body-read
+`fuzz-job-time-limit` exclusion accounts for the cancelled job, so the
+contiguous marker advances to Dec 5.
+[Dec 5 Nightly](https://github.com/arris-labs/arris/actions/runs/47510597776)
 
 During the continuous flow pilot (ADR-0094, ADR-0121), the author
 selecting the next plan reviews new Nightly runs on `main` after the
@@ -1212,6 +1223,11 @@ existing centroid disagreement recorded below.
   maximum in chunk 117. `random_pairs::s3` misses a sampled minimum at
   approximately `[-995, -765]` in chunk 38. Replay each exact test with
   the Dec 4 seed and 5000 cases.
+- Dec 5 `junit-boolean-crossing+workspace-rest`: `nurbs_feet::n0`,
+  `::n1` and `::n2` miss grid minima in chunks 4, 79 and 24.
+  `nurbs_heights::h1` misses a grid maximum in chunk 55, and
+  `random_pairs::s1` misses a sampled minimum in chunk 21. Replay
+  each exact test with the Dec 5 seed and 5000 cases.
 - Reproduce: `ARRIS_PROPTEST_SEED=5078719ef4595b8e11268bd4e2f6ee8e06947062f001f3e0e3c472c2a34fff81 ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test extrema_surfaces`.
   For a focused replay, set the run's seed and chunk and use
   `-E 'test(=nurbs_feet::n0)'` or the other exact test name above.
@@ -1244,6 +1260,8 @@ existing centroid disagreement recorded below.
 - Dec 4 `junit-boolean-crossing+workspace-rest`: the same torus–torus
   refusal recurs in `random_horn_and_spindle_sections_keep_their_band`,
   chunk 139. Replay with the Dec 4 seed and the exact filter below.
+- Dec 5 `junit-boolean-crossing+workspace-rest`: the same torus–torus
+  refusal recurs in chunk 40 of that test. Replay with the Dec 5 seed.
 - Reproduce: `ARRIS_PROPTEST_SEED=bb2adb029f2f2ba0f9f8f5bb45346089ce64fde4c649e8b2309a7b96ed72c9cc ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-geom --test trace_torus --test trace_nurbs`.
   For chunk 21 use the 11-30 seed and
   `--test trace_torus -E 'test(=random_horn_and_spindle_sections_keep_their_band)'`.
@@ -1567,6 +1585,8 @@ existing centroid disagreement recorded below.
   times out at 7200 s. Replay with the Dec 4 seed, 5000 cases and
   `cargo nextest run --profile nightly -p arris-geom --test intersect_surfaces
   -E 'test(=every_other_pair_is_unsupported)'`.
+- Dec 5 `junit-boolean-crossing+workspace-rest`: the same test times
+  out at 7200 s. Replay with the command above and the Dec 5 seed.
 - Reproduce: `gh run download 47003281338 -n junit-blend-standoff+sweep-bodies`
   for the Dec 3 STEP round-trip timeout. For a local replay use the Dec 3
   seed, `ARRIS_PROPTEST_CASES=5000` and `cargo nextest run --profile nightly

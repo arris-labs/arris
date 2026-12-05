@@ -1709,7 +1709,7 @@ gaps, and two filleted I-beam through-bore refusals stay in their
 consumer follow-ups.
 [Nightly review](BACKLOG.md#findings) ·
 [Remaining bounds and measure work](ideas/benchcad-turned-prism-chamfer-and-wing-corner.md) ·
-[Through-bore evidence](ideas/bore-through-a-filleted-beam.md)
+[Through-bore evidence](#i-beam-through-bore-follow-up)
 
 ### Cylinder bridge over a tangent pair
 
@@ -1746,6 +1746,27 @@ draw still leaves an S5 pair undecided. The script baseline builds
 70 of 71 stages with one `SurfaceCollapses`.
 [Nightly review](BACKLOG.md#findings) ·
 [Bounds and measure follow-ups](ideas/benchcad-turned-prism-chamfer-and-wing-corner.md)
+
+### I-beam through-bore follow-up
+
+The reported 0.12.0 refusals were resolved by C14's transverse cut
+repairs, including ADR-0111's section order at the tangent ruling.
+Gym's 0.13.0 replay records one solid for each pinned BenchCAD program
+and for the chamfer-free `cq-filleted-beam-through-bore` reduction.
+The `010860` volume meets the accepted source-geometry comparison.
+[Section order](adr/0111-a-transverse-cylinder-orders-a-section-at-a-ruling.md) ·
+[C14 measures](../tests/fixtures/regression/benchcad-i-beams.md#independent-integration-of-the-source-geometry) ·
+[Gym 0.13.0 replay](https://github.com/arris-labs/arris-gym/blob/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/docs/reports/arris-0.13.0.md#fidelity-replay)
+
+The Dec 5 review on `f2bba671` passed all seven I-beam corpus tests,
+five fresh Gym regression runs and sandbox replays of the exact
+reduction and both hash-pinned source programs. All three native
+read-backs pass Full with zero unchecked rows. The reduction has
+one genus-zero shell with 21 faces and matches its pinned measures.
+Each source program has one genus-one shell with 27 faces. Their
+volumes and areas match the C14 source integrals at `1e-9` relative.
+The follow-up closes on that evidence with both plan slots free.
+[Pinned sources and controls](../tests/fixtures/regression/benchcad-i-beams.md)
 
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
