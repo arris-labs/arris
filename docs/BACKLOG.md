@@ -44,7 +44,6 @@ reproduces it.
 - BenchCAD helical gear loft fidelity: Arris's drawing-order section correspondence and smooth interpolation give volume deltas of −10.21% on the two-section prefix and −8.85% on the three-section prefix against CadQuery. [Explicit section parameters](ROADMAP.md#explicit-smooth-loft-section-parameters) recover the pinned measures for two Gym reductions with known correspondence. CadQuery wire rephasing and a consumer replay of the 93 guarded three-section helical programs remain open. [Fixture reference](../tests/fixtures/loft/benchcad-gear-loft-validation.md)
 - Python padded bounds: add a ruled NURBS control on each side of the near-degree-elevated candidate threshold (ADR-0130). The gear exercises admitted rulings within rounding and the planar controls straddle the tolerance.
 - Check the padded outer wall and body with the unequal-tolerance transverse-bore control. The control checks the rims and bore wall, and the default-tolerance reduction checks the remaining boxes (ADR-0130).
-- Replay padded bounds on the two cuts that trim rounded rims. [Measured extents](ideas/benchcad-through-cut-follow-ups.md#bounds-where-a-cut-trims-a-rounded-rim)
 - Replay the keyway whose edge touches the chamfered bore rim, including the longer keyway that builds. [Tangent keyway](ideas/benchcad-through-cut-follow-ups.md#a-keyway-tangent-to-a-bore-chamfers-rim)
 - If BenchCAD sprocket deadline misses recur, measure reuse of the native read's Full report in the body worker on the affected host and worker setting. [Profiling evidence](../tests/fixtures/regression/benchcad-sprocket-body-check.md#recommendation)
 - Frame laws beyond rotation-minimising and fixed binormal: Frenet, a guide rail, an auxiliary surface, a twist or scale law (ADR-0063, decision 2); picked up when a consumer asks
@@ -1160,6 +1159,25 @@ existing centroid disagreement recorded below.
   match the development baseline. The 56 frozen verdicts remain
   unclassified with measure differences.
   [Reduction and replay](../tests/fixtures/query/cq-through-side-bore-cylinder-bounds/README.md#release-wheel-replay)
+
+### benchcad-rounded-rim-bounds
+
+- What: the padded box extends above the retained cap of
+  `cam_001007_s20260505` by `0.0004628821772632914`. Its Gym
+  reduction, `cq-keyway-through-filleted-rim-bounds`, has the same
+  excess. The slot on `spacer_ring_002522_s20260505` leaves its highest
+  Y at the edge of the full-radius wall, `52.39509137314296`. Arris
+  reports `52.4100001`. Its Gym fixture is
+  `cq-slot-into-rounded-rim-bounds`.
+- Seen: the frozen Gym report for Arris 0.13.0 has two successful builds.
+  Their maximum bounds deltas from the oracle are `0.0004627821772632914`
+  and `0.014908626857035756`, respectively, against a `1e-6` limit.
+  The full cam also has relative volume and area deltas of approximately
+  `0.001505` and `0.003129`. The ring's relative volume delta is
+  `9.15e-7`; its section integral supplies the independent measure.
+  [Frozen Gym 0.13.0 report](https://github.com/arris-labs/arris-gym/blob/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/c2/benchcad/arris-report.md)
+- State: open. The [roadmap selection](ROADMAP.md#benchcad-rounded-rim-bounds)
+  records the planned replay and acceptance scope.
 
 ### split-sides-differ-from-the-body-by-1e-8
 

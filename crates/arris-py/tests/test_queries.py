@@ -3,7 +3,8 @@ import math
 
 import arris
 import pytest
-from conftest import matches_oracle
+from arris.build import Solid, Workplane
+from conftest import CORPUS, matches_oracle
 
 
 def plate(model, hi=(40, 30, 10)):
@@ -610,3 +611,261 @@ def test_tight_bounds_checks_handle_ownership_and_accepts_controls():
     token.set()
     with pytest.raises(arris.Interrupted):
         model.tight_bounds(body, cancel=token)
+
+
+def rounded_rim_fixture(slug):
+    directory = "regression/benchcad-rounded-rim-bounds"
+    return json.loads((CORPUS / directory / "oracle.json").read_text())[slug][
+        "closed_form"
+    ]
+
+
+@pytest.fixture(scope="module", params=["built", "native"])
+def keyway_through_filleted_rim(request):
+    model = arris.Model()
+    cylinder = Workplane.XZ().circle(12).extrude(17.28, model=model)
+    clearance = math.hypot(24, 17.28, 24)
+    drill = Solid.cylinder((0, 0, 0), (0, -1, 0), 3.4, clearance, model=model)
+    ring = cylinder.cut(drill)
+    rims = [
+        edge
+        for edge in model.edges(ring.body)
+        if model.curve(edge).kind == "circle" and model.curve(edge).start[1] == 0
+    ]
+    rounded = ring.fillet(rims, 0.8)
+    pad = 2 * model.tolerance
+    plane = Workplane(
+        (0, -17.28 - pad - clearance, 3.4), (-1, 0, 0), (0, 0, 1), (0, 1, 0)
+    )
+    keyway = plane.rect(3.1, 1.86).extrude(17.28 + 2 * (pad + clearance), model=model)
+    body = rounded.cut(keyway).body
+    return rounded_rim_stage(model, body, request.param)
+
+
+@pytest.fixture(scope="module", params=["built", "native"])
+def slot_into_rounded_rim(request):
+    model = arris.Model()
+    plane = Workplane.YZ()
+    cylinder = plane.circle(52.41).extrude(1.57, model=model)
+    clearance = math.hypot(1.57, 2 * 52.41, 2 * 52.41)
+    pad = 2 * model.tolerance
+    drill = (
+        plane.offset(-pad - clearance)
+        .circle(41.925)
+        .extrude(1.57 + 2 * (pad + clearance), model=model)
+    )
+    blank = cylinder.cut(drill)
+    rims = [
+        edge for edge in model.edges(blank.body) if model.curve(edge).kind == "circle"
+    ]
+    rounded = blank.fillet(rims, 0.42)
+    slot_plane = Workplane((-1.285, 47.167, 0), plane.x, plane.y, plane.z)
+    slot = slot_plane.rect(21.97, 2.5).extrude(2.57, model=model)
+    return rounded_rim_stage(model, rounded.cut(slot).body, request.param)
+
+
+def rounded_rim_stage(model, body, stage):
+    if stage == "native":
+        data = model.write_body(body)
+        model = arris.Model()
+        body = model.read_body(data).body
+    return model, body
+
+
+def keyway_extents(model, body):
+    # The radius of the rounded bore grows monotonically from 3.4 at
+    # Y = -0.8 to 4.2 at Y = 0. Restrict its circles to X = +/-1.55.
+    half_width = 1.55
+    bore_end = math.sqrt(3.4**2 - half_width**2)
+    cap_end = math.sqrt(4.2**2 - half_width**2)
+    faces = [(face, model.surface(face)) for face in model.faces(body)]
+    [cap] = [face for face, s in faces if s.kind == "plane" and s.normal == (0, 1, 0)]
+    boxes = {"retained cap": (cap, ((-11.2, 0, -11.2), (11.2, 0, 11.2)), 2)}
+    for side, x, xmin, xmax in (
+        ("negative", -half_width, -4.2, 0),
+        ("positive", half_width, 0, 4.2),
+    ):
+        [wall] = [
+            face
+            for face, s in faces
+            if s.kind == "plane" and abs(s.normal[0]) == 1 and s.origin[0] == x
+        ]
+        [edge] = [
+            edge for edge in model.edges_of(wall) if model.curve(edge).kind == "nurbs"
+        ]
+        [fillet] = [
+            face
+            for face, s in faces
+            if s.kind == "torus"
+            and any(e.index == edge.index for e in model.edges_of(face))
+        ]
+        boxes[f"{side} keyway wall"] = (wall, ((x, -17.28, bore_end), (x, 0, 4.33)), 2)
+        boxes[f"{side} inner fillet"] = (
+            fillet,
+            ((xmin, -0.8, -4.2), (xmax, 0, cap_end)),
+            2,
+        )
+        boxes[f"{side} keyway rim"] = (edge, ((x, -0.8, bore_end), (x, 0, cap_end)), 1)
+    return boxes
+
+
+def slot_extents(model, body):
+    radius, half_width, near, far, height = 52.41, 1.25, 0.42, 1.15, 1.57
+    limit = math.sqrt(radius**2 - half_width**2)
+    faces = [(face, model.surface(face)) for face in model.faces(body)]
+    [wall] = [face for face, s in faces if s.kind == "cylinder" and s.radius == radius]
+    boxes = {
+        "outer cylinder": (wall, ((near, -radius, -radius), (far, limit, radius)), 2)
+    }
+    for side, centre, xlo, xhi in (
+        ("near", near, 0, near),
+        ("far", far, far, height),
+    ):
+        [fillet] = [
+            face
+            for face, s in faces
+            if s.kind == "torus"
+            and s.major_radius == pytest.approx(radius - near)
+            and s.origin[0] == pytest.approx(centre)
+        ]
+        boxes[f"{side} outer fillet"] = (
+            fillet,
+            ((xlo, -radius, -radius), (xhi, limit, radius)),
+            2,
+        )
+        [rim] = [
+            edge
+            for edge in model.edges_of(wall)
+            if (curve := model.curve(edge)).kind == "circle"
+            and curve.origin[0] == pytest.approx(centre)
+        ]
+        boxes[f"{side} outer rim"] = (
+            rim,
+            ((centre, -radius, -radius), (centre, limit, radius)),
+            1,
+        )
+    for side, z in (("negative", -half_width), ("positive", half_width)):
+        [edge] = [
+            edge
+            for edge in model.edges_of(wall)
+            if (curve := model.curve(edge)).kind == "line"
+            and curve.start[2] == pytest.approx(z)
+        ]
+        boxes[f"{side} full-radius slot edge"] = (
+            edge,
+            ((near, limit, z), (far, limit, z)),
+            1,
+        )
+    return boxes
+
+
+def test_tight_bounds_of_keyway_through_filleted_rim(keyway_through_filleted_rim):
+    model, body = keyway_through_filleted_rim
+    expected = rounded_rim_fixture("cq-keyway-through-filleted-rim-bounds")
+    assert_rounded_rim_tight(model, body, expected, keyway_extents(model, body))
+
+
+def test_tight_bounds_of_slot_into_rounded_rim(slot_into_rounded_rim):
+    model, body = slot_into_rounded_rim
+    expected = rounded_rim_fixture("cq-slot-into-rounded-rim-bounds")
+    assert_rounded_rim_tight(model, body, expected, slot_extents(model, body))
+
+
+def assert_rounded_rim_tight(model, body, expected, extents):
+    report = model.check(body, "full")
+    assert report.ok and not report.violations and not report.unchecked, str(report)
+    assert (report.euler.shells, report.euler.genus) == (
+        expected["shells"],
+        expected["genus"],
+    )
+    props = model.mass_properties(body)
+    assert props.volume == pytest.approx(expected["volume"], rel=1e-6, abs=0)
+    assert props.area == pytest.approx(expected["area"], rel=1e-6, abs=0)
+    for actual, want in zip(props.centroid, expected["centroid"], strict=True):
+        assert abs(actual - want) <= 1e-6 * max(1, abs(want))
+    for name, (entity, (want_lo, want_hi), _) in {
+        **extents,
+        "body": (body, expected["bounds"], 2),
+    }.items():
+        lo, hi = model.tight_bounds(entity)
+        assert lo == pytest.approx(want_lo, abs=model.tolerance, rel=0), name
+        assert hi == pytest.approx(want_hi, abs=model.tolerance, rel=0), name
+
+
+def assert_rounded_rim_padding(model, selection):
+    entity, (want_lo, want_hi), allowances = selection
+    pad = allowances * model.tolerance
+    lo, hi = model.bounds(entity)
+    assert lo == pytest.approx(
+        tuple(x - pad for x in want_lo), abs=0.5 * model.tolerance, rel=0
+    )
+    assert hi == pytest.approx(
+        tuple(x + pad for x in want_hi), abs=0.5 * model.tolerance, rel=0
+    )
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "retained cap",
+        "positive keyway wall",
+        "positive inner fillet",
+        "negative keyway rim",
+        "positive keyway rim",
+        *(
+            pytest.param(
+                name,
+                marks=pytest.mark.xfail(
+                    strict=True,
+                    raises=AssertionError,
+                    reason="the fitted keyway trim extends the conservative box",
+                ),
+            )
+            for name in ("negative keyway wall", "negative inner fillet", "body")
+        ),
+    ],
+)
+def test_padded_bounds_of_keyway_through_filleted_rim(
+    keyway_through_filleted_rim, name
+):
+    model, body = keyway_through_filleted_rim
+    expected = rounded_rim_fixture("cq-keyway-through-filleted-rim-bounds")
+    selection = (
+        (body, expected["bounds"], 2)
+        if name == "body"
+        else keyway_extents(model, body)[name]
+    )
+    assert_rounded_rim_padding(model, selection)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "outer cylinder",
+        "near outer fillet",
+        "near outer rim",
+        "far outer rim",
+        "negative full-radius slot edge",
+        "positive full-radius slot edge",
+        *(
+            pytest.param(
+                name,
+                marks=pytest.mark.xfail(
+                    strict=True,
+                    raises=AssertionError,
+                    reason="the conservative fillet box retains the slot's excluded crest",
+                ),
+            )
+            for name in ("far outer fillet", "body")
+        ),
+    ],
+)
+def test_padded_bounds_of_slot_into_rounded_rim(slot_into_rounded_rim, name):
+    model, body = slot_into_rounded_rim
+    expected = rounded_rim_fixture("cq-slot-into-rounded-rim-bounds")
+    selection = (
+        (body, expected["bounds"], 2)
+        if name == "body"
+        else slot_extents(model, body)[name]
+    )
+    assert_rounded_rim_padding(model, selection)

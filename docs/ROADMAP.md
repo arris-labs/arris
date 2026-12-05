@@ -1841,6 +1841,36 @@ deltas of −10.21% and −8.85%, and four CAD-Recode contact reductions.
 [Through-cut follow-ups](ideas/benchcad-through-cut-follow-ups.md) ·
 [Cross-hole rescore](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline)
 
+### BenchCAD rounded-rim bounds
+
+Selected 2026-12-06 beside the cycles under ADR-0020 with one plan slot
+free. Both pinned cuts build, and the 0.13.0 replay puts their padded
+boxes outside Gym's `1e-6` limit by the deltas below. The independent
+end-cap and slot-edge extrema make the two query failures directly
+testable. Acceptance checks both reductions and full programs, including
+Full after native read-back and continuity on the recent bounds slices.
+[Finding](BACKLOG.md#benchcad-rounded-rim-bounds) ·
+[Active plan](plans/benchcad-rounded-rim-bounds.md)
+
+| Pinned program | Maximum padded-box delta vs Open CASCADE |
+| --- | ---: |
+| `cam_001007_s20260505` | `0.0004627821772632914` |
+| `spacer_ring_002522_s20260505` | `0.014908626857035756` |
+
+Dec 5 Nightly `47510597776` remains the latest listed main run and the
+contiguous review marker. Its real-part survey has 146 agreements and
+seven mutual refusals across 27 parts, zero kernel-row blockers, the
+CTC-02 drill-count disagreement and seven named waits. The C16
+continuity record covers the 38-part refusal histogram and 70 built
+script stages out of 71, with one shell refusal. The sprocket replay
+completed all 120 executions on its tested host. Deferred consumer work
+includes the tangent keyway, 198 historical cross-hole verdicts, the two
+gear-loft volume deltas of −10.21% and −8.85%, four CAD-Recode contact
+reductions and the full cam's non-bounds deltas.
+[Nightly review](BACKLOG.md#findings) ·
+[C16 baselines](#c16--tangent-contact-face-arrangements) ·
+[Tangent keyway](ideas/benchcad-through-cut-follow-ups.md#a-keyway-tangent-to-a-bore-chamfers-rim)
+
 ### BenchCAD sprocket body-check profiling
 
 Selected 2026-12-06 beside the cycles under ADR-0020 with one plan slot
