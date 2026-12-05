@@ -125,8 +125,12 @@ struct Blend {
 /// (ADR-0132). Its contacts stay on the inclined plane and the subdivided
 /// cap. The two cone sections meet the wall arcs inside the fillet band.
 /// The trim must leave a positive range on each support and stay within
-/// the retained faces. A concave end at a coplanar cap partition in line
-/// with the wing wall rim can retain part of that partition on the wall.
+/// the retained faces. If the cone section has no wall crossing in the
+/// band or a contact or end section fails its domain, range or fit
+/// bounds, [`BlendReason::TooLarge`] names one selected edge, the split
+/// vertex and the affected face.
+/// A concave end at a coplanar cap partition in line with the wing wall
+/// rim can retain part of that partition on the wall.
 /// Both source edges generate the shared cylinder and its boundaries.
 /// A separate concave cylinder can transfer its cap contact between two
 /// coplanar faces at two interior crossings of a circular rim partition.

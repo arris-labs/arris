@@ -399,6 +399,9 @@ pub enum BlendReason {
     /// swap order, as two rims blended on a face too narrow for both. The
     /// error's entities are the blended edge and the face or edge the
     /// blend runs out of, or both edges and the face.
+    /// When a split cap's contact or end section fails its geometric bounds,
+    /// the error names one selected edge, the split vertex and the affected
+    /// face (ADR-0132).
     TooLarge,
     /// The blended edge's two faces meet at a tangent dihedral — the arc
     /// and the line of a slot's wall, a blend face and its neighbour — so
