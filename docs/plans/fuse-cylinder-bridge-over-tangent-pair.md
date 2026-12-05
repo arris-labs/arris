@@ -93,7 +93,7 @@ or its bound. The grade selects the tier in `.agents/tiers.md`.
   leaves their contact exposed. Compare each new case with its oracle,
   exercise budget and caller-poll interruption on the repaired path, and
   update the counted cancellation corpus.
-- [ ] Step 4 **[2]** — Run the acceptance corpus, preserve C16 continuity,
+- [x] Step 4 **[2]** — Run the acceptance corpus, preserve C16 continuity,
   and replay and score the full frozen Gym prediction. Record source and
   wheel hashes, oracle comparisons, each later stage's outcome, and the
   final score or blocker in the fixture README.

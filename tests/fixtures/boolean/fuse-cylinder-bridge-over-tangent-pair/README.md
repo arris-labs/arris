@@ -59,7 +59,7 @@ The bridge wall has no retained use at the ruling. The fixture
 checks the seam's modified image and traces all three wall sources
 through both fuse records. The native round trip preserves the
 second fuse's record and its Full verdict.
-[ADR-0133](../../../docs/adr/0133-share-a-cylinder-bridge-ruling-with-an-inherited-seam.md) ·
+[ADR-0133](../../../../docs/adr/0133-share-a-cylinder-bridge-ruling-with-an-inherited-seam.md) ·
 [Dump](dump.txt)
 
 The corpus and Open CASCADE agree on eight vertices, 20 edges, 14 faces,
@@ -134,8 +134,9 @@ model captured immediately before the prefix's second public
 chart traces and the same arrangement tie on `f16` between section
 `s0` and the image of left-wall seam block `e13#0`.
 
-The Step 2 candidate wheel has SHA-256
-`533de7c11aff91d24a2ef75357aaba8f2442b173a21eba8c30260ada890971f4`.
+The acceptance wheel (`0.14.0.dev0`, Maturin 1.16.0) is built from Arris
+`9b428dde59d697d8d6c55fec32c82b9244f28ead` and has SHA-256
+`926605e316e6622a3cbd8513ebc30d057ea73081cbc291a78abadcffa9b8d513`.
 The Gym reduction and prefix both build two shells after the first
 fuse and one after the second. Both results agree with the locked
 oracle before and after native read-back. The relative volume
@@ -150,4 +151,94 @@ At the pinned Gym commit, the regression pytest reaches a successful
 body and raises `KeyError: 'area'` in the fixture comparison. Its
 expected measures omit area, centroid, shell count and genus. The
 same pytest passes in a scratch copy after supplying the locked
-oracle's area and centroid, one shell and genus zero.
+oracle's area and centroid, one shell and genus zero. The scratch
+checkout's expected record is restored to the pin after the run.
+
+## Frozen Gym prediction
+
+The full Matched GPT-6 Luna replay uses the same wheel, pinned Gym,
+and `lobed_knob_008476_s20260505` program. It runs `prepare-matched
+--include-api-arms` and then `replay --record-id lobed_knob_008476_s20260505`
+against the prepared `gpt-6-luna` bundle. Each built prefix has zero Full
+violations and zero unchecked rows before and after native read-back.
+Volume, area, centroid and bounds agree with the locked oracle at each
+of those stages. The maximum relative volume and area deltas are
+`3.83e-16` and `1.43e-16`. The maximum centroid delta divided by the
+bounding-box diagonal is `9.94e-17`, and the maximum absolute bounds
+delta is `2.00e-7` from tolerance padding.
+
+| Last operation | Arris outcome | Arris / oracle faces | Oracle volume | Oracle area |
+| --- | --- | --- | ---: | ---: |
+| Fuse the tangent pair | Two separately owned genus-zero shells and lumps | 6 / 7 | 0.29059732045705583 | 3.110176727053895 |
+| Fuse the third lobe | One genus-zero shell and lump | 14 / 14 | 0.3830973204570558 | 3.3601767270538963 |
+| Fuse the fourth lobe | One genus-zero shell and lump | 21 / 21 | 0.47559732045705577 | 3.6101767270538963 |
+| Fuse the boss | One genus-zero shell and lump | 23 / 23 | 0.49329077028207374 | 3.831344849866617 |
+| Cut the bore | Gym raises `UnsupportedApi: Solid.cut(Solid)` | — / 24 | 0.4763261699526887 | 4.248391274630662 |
+
+For the tangent pair, Open CASCADE splits the right cylinder's wall at
+the contact ruling into two half cylinders. Arris keeps one cylindrical
+wall per lump. The later successful stages have the same face counts
+as the oracle.
+
+| Stage | Program SHA-256 | Oracle STEP data SHA-256 |
+| --- | --- | --- |
+| Tangent pair | `7dc805efbd66db0fc936968698058d062d47f842fc538d5322b4ca0e1c7e50cd` | `ad7af73daf679b4074cd9a57ca1a215b240d654c80d8b2c8690978ab9c92b362` |
+| Third lobe | `558b807dfda5ea0b033ce7625af1b95bee154910bab700c66c8c57c43b802cc5` | `ae89fdd5dbcc0f75ac31ba0857845e58981df6fb88dc0b0e21108c49226861bc` |
+| Fourth lobe | `893e6510eddbadd1b7162e98a6aae46b389068a2ac1fc780311d42b6597f61c6` | `8380848c89bcf3de3a4dcc9d5860786f04e453494cae4d84f990dbc9357c2cd8` |
+| Boss | `998961f2a347a84e331ffeecdf0dde2479c80184e2dd58be823c3927fc144a1d` | `c3457313bc252a531347b0ed08275c9e4e9fa278a02b5503f138731e2b1e5b82` |
+| Bore | `18b9a4a7c331d59f02089fc8851cf2b7d4cf9a0aa399e5dd70d0607270e09bdc` | `cea5d732d07f0b173654f431bde349ea559ffa8a0542d14d2482bf9b0061123c` |
+
+The bore cylinder builds and the call on line 20 stops program
+execution. Gym reports `unsupported_api` for both program and score,
+with reward −1.0 and zero paired scores. The upstream row is scored
+with voxel IoU 0.0. Gym records no geometry or voxel IoU. The previous
+replay reports an `arris_refusal` at the second fuse, with reward −0.5
+and zero paired scores.
+[Previous Gym replay](https://github.com/arris-labs/arris-gym/blob/901a1cffee90df1e6acbf6dd4b1e04e9e54bc3e2/tests/fixtures/benchcad-vision2code/solid-fuse/replay.json)
+
+| Scoring identity | SHA-256 |
+| --- | --- |
+| Frozen target STEP file | `92c7cd38557339d48dba694b9f219f60da6c44e0a61de4c358b05970797ba8a2` |
+| Gym score table digest | `197f12340848726a94fcd5535367914244e489f5717daaf5d23885adc85a7657` |
+| Comparison digest | `f22e5319b42f88ca20aa5928620084679a1b4c6e591a1d885344f3efd70db9d1` |
+
+## C16 continuity
+
+The acceptance wheel replays the
+[C16 pins](../fuse-pull-handle-cylinder-tangency/README.md#c16-continuity-replay).
+All 42 BenchCAD native bodies pass Full with zero violations and zero
+unchecked rows. The same 33 agree with the frozen oracle and the same
+nine meet their approved independent comparisons. Source and native body
+hashes match C16. Fourteen fidelity rows differ from C16 in their measure
+deltas. The fidelity table and native report match the preceding
+[wing fillet retirement](../../blend/benchcad-wing-fillet-corner/README.md)
+at Arris `3d7cc27e`.
+
+The 968 CAD-Recode rows match C16 by stem and source hash. The same 938
+builds give 916 raw agreements and 22 unclassified outcomes. The same 30
+`OpDegenerateError` refusals retain identical refusal records. The
+profile-vertex reduction passes five sandbox runs against its pinned
+oracle. Twenty-five fidelity rows differ from C16 in their measure
+deltas. The CAD-Recode archives match the wing fillet replay byte for byte.
+
+The script corpus tree `332f2b894a0f70c8403dd497981bf9c45085ec1a`
+builds 70 of 71 stages across 18 parts. The torus shell returns the
+same `SurfaceCollapses` refusal. All 22 Python script corpus tests pass
+on the acceptance wheel.
+
+All 275 boolean corpus tests pass with `ARRIS_ORACLE_CACHE=off`,
+including the equal-height tangent-cylinder fuse, both box joins, the
+dovetail and the box-and-upright cases. The boolean and multi-tool
+properties and cancellation suite pass all 176 selected tests. The
+C16 replay passes all eleven tangent-boss and both tangent-bore Nightly
+chunks at 5000 cases with their original seeds, the 31 focused C16
+fixtures, all four pull-handle fixtures, the two multi-tool tangent-contact
+tests and the exhaustive operation cancellation test.
+
+| Replay identity | SHA-256 |
+| --- | --- |
+| BenchCAD fidelity table digest | `ba9e15bc3fad0e9607ffed873f58dfbdad2f0beb385be4e2e6a7c47124bee1a8` |
+| BenchCAD oracle table digest | `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` |
+| BenchCAD native report | `dcb7d9db46ed0cba22b9f59ed893873eb768cbcb493b73eafce53b3236ba5aa4` |
+| CAD-Recode fidelity archive | `1a3d6bd1f2358e91327b0b418e5ce03f9925744a584a2becc75d5bf57210552c` |
+| CAD-Recode oracle archive | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
