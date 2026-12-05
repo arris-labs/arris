@@ -118,5 +118,43 @@ class PlanSelectionTest(unittest.TestCase):
             self.assertIn(incidental[:13], digest("--broad"))
 
 
+class CodexDigestTest(unittest.TestCase):
+    def test_prompts_and_nested_waits(self):
+        def prompt(text):
+            return codex("message", role="user", content=[{"type": "input_text", "text": text}])
+
+        def event(text):
+            return {**codex("user_message", message=text), "type": "event_msg"}
+
+        output = io.StringIO()
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(output):
+            path = write_session(
+                directory, "test",
+                prompt("<environment_context>injected</environment_context>"),
+                prompt("$plan tight-body-bounds"),
+                event("$plan tight-body-bounds"),
+                prompt("<skill>injected</skill>"),
+                codex("function_call", call_id="wait", name="wait_agent", arguments="{}"),
+                event("$plan tight-body-bounds"),
+                prompt("$plan tight-body-bounds"),
+                event("event-only correction"),
+                prompt("rollout-only follow-up"),
+                codex("custom_tool_call", call_id="batch", name="exec", input=(
+                    "await Promise.all([tools.write_stdin({session_id: 1}),\n"
+                    "                   tools.write_stdin({session_id: 2})]);"
+                )),
+            )
+            DIGEST["codex_digest"](path, {"id": "test"}, {}, 200)
+
+        report = output.getvalue()
+        self.assertEqual(report.count("  > $plan tight-body-bounds"), 2)
+        self.assertNotIn("injected", report)
+        self.assertIn("  > event-only correction", report)
+        self.assertIn("  > rollout-only follow-up", report)
+        self.assertIn("wait calls: wait_agent 1", report)
+        self.assertIn("nested waits in exec inputs: write_stdin 2", report)
+        self.assertIn("longest inactivity gaps: none", report)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -168,6 +168,25 @@ def mentions(path, slug):
 
 
 COMMAND = re.compile(r"^[/\$](plan|work|retire-plan|retro)(?:\s+(\S+))?(?:\s|$)")
+CODEX_CONTEXT = ("# AGENTS.md instructions", "<environment_context>", "<skill>")
+NESTED_WAIT = re.compile(r"\btools\s*\.\s*(write_stdin)\s*\(")
+
+
+def codex_prompts(row):
+    payload = row.get("payload", {})
+    kind = payload.get("type")
+    if row.get("type") == "event_msg" and kind == "user_message":
+        messages = [payload.get("message", "")]
+    elif (row.get("type") == "response_item" and kind == "message"
+          and payload.get("role") == "user"):
+        messages = [item.get("text", "") for item in payload.get("content", [])
+                    if item.get("type") == "input_text"]
+    else:
+        return
+    for message in messages:
+        message = message.strip()
+        if message and not message.startswith(CODEX_CONTEXT):
+            yield message
 
 
 def selection_inputs(row):
@@ -176,13 +195,9 @@ def selection_inputs(row):
     if kind in ("response_item", "event_msg"):
         payload = row.get("payload", {})
         event = payload.get("type")
-        if kind == "event_msg" and event == "user_message":
-            yield "prompt", payload.get("message", "")
-        elif event == "message" and payload.get("role") == "user":
-            for item in payload.get("content", []):
-                if item.get("type") == "input_text":
-                    yield "prompt", item.get("text", "")
-        elif event in ("function_call", "custom_tool_call"):
+        for message in codex_prompts(row):
+            yield "prompt", message
+        if event in ("function_call", "custom_tool_call"):
             yield "action", payload.get("arguments", payload.get("input", ""))
         return
 
@@ -240,12 +255,13 @@ def codex_sessions():
 
 
 def codex_digest(path, meta, spawn, width):
-    counts, waits, models = Counter(), Counter(), set()
+    counts, waits, nested_waits, models = Counter(), Counter(), Counter(), set()
     calls, largest, failed, human_messages, gaps = {}, [], [], [], []
     phase, baseline, totals = "session", Counter(), Counter()
     retirement_tasks = {"retirement_review", "retirement", "retirement_coordinator"}
     phases = {}
     start = previous = end = None
+    last_prompt = None
     for row in records(path):
         stamp = when(row.get("timestamp"))
         if stamp:
@@ -257,14 +273,25 @@ def codex_digest(path, meta, spawn, width):
         kind = payload.get("type")
         if row.get("type") == "turn_context" and payload.get("model"):
             models.add(payload["model"])
-        if row.get("type") == "event_msg" and kind == "user_message":
-            human_messages.append(payload.get("message", ""))
+        source = row.get("type")
+        for message in codex_prompts(row):
+            # One prompt can appear as both an event and a conversation item.
+            if last_prompt and last_prompt[0] != source and last_prompt[1] == message:
+                last_prompt = None
+            else:
+                human_messages.append(message)
+                last_prompt = (source, message)
+        if kind == "message" and payload.get("role") == "assistant":
+            last_prompt = None
         if kind in ("function_call", "custom_tool_call"):
+            last_prompt = None
             name = payload.get("name", "?")
             arg = payload.get("arguments", payload.get("input", ""))
             counts[name] += 1
             if name in ("wait_agent", "sleep", "wait", "write_stdin"):
                 waits[name] += 1
+            if name == "exec":
+                nested_waits.update(NESTED_WAIT.findall(arg))
             if name == "spawn_agent" and phase == "session":
                 try:
                     task = json.loads(arg).get("task_name", "")
@@ -300,8 +327,11 @@ def codex_digest(path, meta, spawn, width):
               f"{usage['output_tokens']:,} output")
     print("tools:", ", ".join(f"{name} {count}" for name, count in counts.most_common()) or "none")
     print("wait calls:", ", ".join(f"{name} {count}" for name, count in waits.most_common()) or "none")
-    print("longest stalls:", ", ".join(f"{gap/60:.0f} min at {stamp:%H:%M}"
-                                      for gap, stamp in sorted(gaps, reverse=True)[:3]) or "none")
+    print("nested waits in exec inputs:",
+          ", ".join(f"{name} {count}" for name, count in nested_waits.most_common()) or "none")
+    print("longest inactivity gaps:",
+          ", ".join(f"{gap/60:.0f} min at {stamp:%H:%M}"
+                    for gap, stamp in sorted(gaps, reverse=True)[:3]) or "none")
     print("the human said:")
     for message in human_messages:
         print("  >", message.replace("\n", " / ")[:width * 2])
