@@ -61,7 +61,7 @@ sets the tier in `.agents/tiers.md`.
   Rust corpus fixture with the oracle record and a reproducible cohort
   manifest. Establish the corner law from local geometry and oracle
   boundaries, with the second-oracle record first where ADR-0073 applies.
-- [ ] Step 2 **[3]** — Build the supported join through public `fillet`.
+- [x] Step 2 **[3]** — Build the supported join through public `fillet`.
   Record the law, trim and provenance contract in the ADR. Promote the
   fixture to `blend/` with its blessed dump, audit provenance and Full
   native read-back, and exercise an interruption during the new path.
@@ -143,8 +143,14 @@ sets the tier in `.agents/tiers.md`.
   radicand throughout its retained range. The pinned Open CASCADE
   section agrees with the closed-form branch and both of its pcurves
   within the edge tolerance, so ADR-0073 is unnecessary for this join.
-  The [fixture record](../../tests/fixtures/regression/benchcad-wing-fillet-corner/README.md)
+  The [fixture record](../../tests/fixtures/blend/benchcad-wing-fillet-corner/README.md)
   gives the bounds and the cap partition, cone rim and wing wall trim
   incidences needed by step 2.
+- **Settled in step 2.** The first replay after the cone join reached a
+  concave end at the opposite cap's same-plane partition. The wall takes
+  its ordinary circular end section plus the retained partition tail.
+  [ADR-0132](../adr/0132-continue-a-split-cap-fillet-to-the-cone.md)
+  records the four-edge incidence and bound. The two valid Gym programs
+  now agree with their oracle records.
 - ⚠ OPEN: Does the missing trim have a valid incidence? Step 4 agent
   decides from the bounded edge projection and independent geometry.

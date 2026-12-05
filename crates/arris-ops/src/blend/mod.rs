@@ -28,6 +28,7 @@ use crate::error::{BlendReason, Fault, InputReason, OpError, Reason};
 use crate::rebuild::forward;
 
 mod build;
+mod cap_join;
 mod chain;
 mod corner;
 mod crowd;
@@ -116,6 +117,14 @@ struct Blend {
 /// boss's chamfer facet at its foot — the end is one section per face, as
 /// a lone face across would cut it, and each edge between two of them is
 /// cut where the blend's surface crosses it (ADR-0043).
+/// At a convex straight wing root split by tangency to a tapered hub's
+/// cap rim, both selected edges can share one cylindrical fillet
+/// (ADR-0132). Its contacts stay on the inclined plane and the subdivided
+/// cap. The two cone sections meet the wall arcs inside the fillet band.
+/// The trim must leave a positive range on each support and stay within
+/// the retained faces. A concave end at a coplanar cap partition in line
+/// with the wing wall rim can retain part of that partition on the wall.
+/// Both source edges generate the shared cylinder and its boundaries.
 /// Two blends meeting at a vertex whose third edge stays sharp
 /// meet in a miter: the ellipse of the two cylinders in the plane
 /// through the ball's centre bisecting their axes, from where the two
@@ -250,8 +259,8 @@ struct Blend {
 /// or chamfered under a plane —
 /// [`BlendReason::VertexBlend`] at a corner the closed
 /// forms do not cover — a vertex of other than three edges that the chain
-/// does not run on through and that is no fan — the faces across not one
-/// walk through its star, an edge at it smooth, a seam or of the other
+/// does not run on through and that is neither a supported cap split nor
+/// a fan — the faces across not one walk through its star, an edge at it smooth, a seam or of the other
 /// sense, or a fan at a miter, a corner or a ring's end — a miter
 /// whose two blends are not both convex or both concave, or whose
 /// dihedrals differ at a third edge of the other sense, a miter with a blend along a ruling, whose contact on

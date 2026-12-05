@@ -41,6 +41,10 @@
     }
   ],
   "result": "result",
+  "analytic": {
+    "counts": {"vertices": 30, "edges": 45, "faces": 15, "loops": 15, "shells": 1, "solids": 1},
+    "counts_differ": "Arris retains the two coplanar pieces of each cap. Four partition edges split the bore rim at four vertices and the lower fillet contact at two vertices. Open CASCADE unifies both caps and keeps only the two upper wing-root vertices (24/35/13/15 in the 8.0.1 oracle)."
+  },
   "probes": [
     {"label": "removed_at_wing_root", "point": [6.97, 0, 0.01], "expect": "out"},
     {"label": "surviving_wing", "point": [12, 0, 9], "expect": "in"},

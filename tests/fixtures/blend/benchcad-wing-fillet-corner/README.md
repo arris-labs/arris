@@ -4,7 +4,7 @@ The source is BenchCAD `code_gen` at revision
 `5919f578ab09ec283603a082fab07c7639ab56eb` (CC-BY-4.0).
 The fixture rebuilds the one-wing reduction from the
 [Gym revision](https://github.com/arris-labs/arris-gym/tree/589b500894f398a6bff98b58f9506e1aa216772c/tests/fixtures/regression/cq-wing-nut-bore-fillet-corner).
-The ignored Rust corpus test calls the public fillet on the bored solid.
+The Rust corpus calls the public fillet on the bored solid.
 The probes distinguish material removed at the root, the surviving wing
 and the open bore.
 
@@ -138,15 +138,45 @@ cleanup before the oracle fillet reproduces CadQuery's treatment of
 the operand and lets both lower edge probes name the one whole edge.
 The corpus recipe keeps the split plane faces on the Arris operand.
 
-From the Arris root, regenerate the expected data and run the ignored
-regression with the corpus runner.
+Arris keeps the two coplanar pieces of each cap. The four partition
+edges add four splits of the bore rim and two splits of the lower
+fillet's cap contact. Both kernels keep the two upper wing-root
+vertices in the corpus recipe. These conventions give Arris 30
+vertices, 45 edges, 15 faces and 15 loops for the same genus-one solid.
+The fitted branches and their two pcurves are each checked against the
+closed-form geometry and its supports across 257 points. The shortened
+cone rim keeps the measured 40.76966252623454 units.
+
+From the Arris root, regenerate the expected data and run the corpus
+fixture and the provenance and native read-back check.
 
 ```sh
-fixture=tests/fixtures/regression/benchcad-wing-fillet-corner
+fixture=tests/fixtures/blend/benchcad-wing-fillet-corner
 uv run --project tools/oracle tools/oracle/expected.py "$fixture"
 ARRIS_ORACLE_CACHE=off cargo nextest run --profile fast -p arris --test corpus \
-  -E 'test(=regression_benchcad_wing_fillet_corner)' --run-ignored ignored-only
+  -E 'test(/benchcad_wing_fillet_corner|wing_fillet_corner_provenance/)'
 ```
+
+The pinned valid programs replayed in the locked Gym sources on the
+candidate wheel. Each gives one solid and agrees under Gym ADR-0005.
+Full reports zero violations and zero unchecked rows both on the
+original model before export and on a fresh model after native read-back.
+
+| Program | Arris volume | Arris area | Relative volume delta | Relative area delta | Maximum bounds delta |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `cq-wing-nut-bore-fillet-corner` | 961.2192357641401 | 928.1899524593451 | 2.80e−10 | 1.22e−10 | 2.00e−7 |
+| `wing_nut_000008_s20260505` | 1071.9298872301017 | 1147.4082105251418 | 1.89e−10 | 8.56e−11 | 2.00e−7 |
+
+Replay the unmodified programs with Gym's `run_many` in the `cq` dialect.
+Compare each result with the pinned reduction's `oracle.json` or the
+stem's report in the pinned BenchCAD archive using `fidelity.compare`.
+Read back `result.body.data` with `Model.read_body` and check at Full.
+The reduction's pinned `expected.json` only supplies a solid count for
+the strict regression. The pinned pytest helper accesses the volume
+after the kernel succeeds and raises `KeyError`. Supplying the four
+pinned measures from the reduction's oracle record, with its one shell
+and genus one from the axial bore, lets the same pytest assertion pass
+on all five runs.
 
 [cohort.tsv](cohort.tsv) records the historical role and pinned program hash
 for every one of the 171 wing-nut programs. It has 114 target refusals,

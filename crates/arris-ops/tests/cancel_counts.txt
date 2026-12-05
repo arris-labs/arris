@@ -315,6 +315,7 @@ blend/barrel-ridge-fan-fillet: 597
 blend/bead-root-chamfer: 6
 blend/bead-root-fillet: 6
 blend/benchcad-sprocket-point-contact: 11
+blend/benchcad-wing-fillet-corner: 10172
 blend/bicubic-top-box-edge-chamfer: 20579
 blend/bicubic-top-box-edge-fillet: 6399584
 blend/bicubic-top-fillet-common-spline-sweep: 240719

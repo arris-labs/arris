@@ -49,6 +49,8 @@ mod tangent_boss_past_cap;
 mod tangent_sketch_cut;
 #[path = "corpus/tight_bounds.rs"]
 mod tight_bounds;
+#[path = "corpus/wing_fillet_corner.rs"]
+mod wing_fillet_corner;
 
 fn run(name: &str) {
     let dir = fixtures::corpus_root().join(name);
@@ -846,10 +848,6 @@ corpus_tests! {
     /// read-back of Open CASCADE's own STEP of it.
     #[ignore = "read-back: #773 on face #769: the pcurve fit still deviates by 2.4 with 3673 spans, the most it may use, on a strip of Open CASCADE's STEP of the blend (the seam edge of #139 reads since the 2026-10-04 reader fix; the differential's counts disagreement on this recipe is Open CASCADE's convention, not Arris's)"]
     regression_turned_dome_three_rim_fillet => run "regression/turned-dome-three-rim-fillet";
-    /// Two collinear halves of the lower wing edge share a fillet cylinder
-    /// whose bottom contact extends beyond the wing into the hub cap.
-    #[ignore = "BlendVertexBlend at the two lower half-edges: the two cap slivers lead to the same cone, which must trim their shared stripe"]
-    regression_benchcad_wing_fillet_corner => run "regression/benchcad-wing-fillet-corner";
     /// A ball sliced by a face 3.7e-7 from its pole: not through the singular
     /// point and nearer than the sphere's (u, v) polygons resolve, refused by
     /// name rather than built.
@@ -1927,6 +1925,9 @@ corpus_tests! {
     /// contacts on the top no longer cross, and both kernels refuse (ADR-0084
     /// §2′).
     blend_cusp_crescent_both_arcs_too_large_fillet => run "blend/cusp-crescent-both-arcs-too-large-fillet";
+    /// Two collinear halves of the lower wing edge share a fillet cylinder
+    /// whose bottom contact extends beyond the wing into the hub cap.
+    blend_benchcad_wing_fillet_corner => run "blend/benchcad-wing-fillet-corner";
     /// The acceptance fixture's twin, kept for the cusp corner records beside
     /// it and the oracle scripts that read its recipe; the recipe builds, and
     /// is run, as `blend/cusp-crescent-both-arcs-fillet`.

@@ -32,6 +32,9 @@ pub(super) fn rewrite_faces(
     let (m, view, _, tol, samples, meter) = ctx.parts();
     let Draft { rw, edits, .. } = draft;
     for &face in &view.faces {
+        if rw.omitted_faces.contains(&face) {
+            continue;
+        }
         let entity = m.face(face)?;
         let edit = edits.get(&face);
         let touched = edit.is_some()
@@ -84,6 +87,11 @@ fn walk_loop(
     let mut gapped: Vec<(usize, EdgeId)> = Vec::new();
     for c in l.coedges() {
         let id = c.edge();
+        if let Some(path) = edit.and_then(|e| e.path.get(&id)) {
+            at.push(uses.len());
+            uses.extend(path);
+            continue;
+        }
         if let Some(pieces) = edit.and_then(|e| e.split.get(&id)) {
             // The pieces walked the way the coedge walks the edge.
             at.push(uses.len());
@@ -113,11 +121,20 @@ fn walk_loop(
             ),
         };
         at.push(uses.len());
+        let rim_ends = edit.and_then(|e| e.rim_ends.get(&id));
+        let start = usize::from(c.orientation().is_reversed());
+        if let Some(first) = rim_ends.and_then(|ends| ends[start]) {
+            uses.push(first);
+        }
         uses.push(StoredUse {
             edge,
             orientation: c.orientation(),
             pcurve,
         });
+        if let Some(mut last) = rim_ends.and_then(|ends| ends[1 - start]) {
+            last.orientation = !last.orientation;
+            uses.push(last);
+        }
         let ce = m.edge(id)?;
         let junction = if c.orientation() == Orientation::Forward {
             ce.end()
@@ -149,15 +166,16 @@ fn push_insertion(uses: &mut Vec<StoredUse>, ins: &Insertion, arrived_by: EdgeId
     match ins.tail {
         None => uses.push(arc),
         Some(tail) => {
+            let arrived_by_tail = arrived_at_lo == tail.at_lo;
             let kept = StoredUse {
                 edge: tail.edge,
-                orientation: along(arrived_at_lo == tail.to_vertex),
+                orientation: along(arrived_by_tail != tail.to_vertex),
                 pcurve: tail.pcurve,
             };
-            if arrived_at_lo {
-                uses.extend([arc, kept]);
-            } else {
+            if arrived_by_tail {
                 uses.extend([kept, arc]);
+            } else {
+                uses.extend([arc, kept]);
             }
         }
     }

@@ -1,5 +1,6 @@
 //! Assembly: the insertions, face edits and cuts a set of stripes makes, rewritten through `rebuild::rewrite`.
 
+mod cap_join;
 mod classify;
 mod entities;
 mod faces;
@@ -11,10 +12,12 @@ use arris_math::{Meter, Tolerance};
 use arris_topo::builder::EdgeKey;
 use arris_topo::{Body, Curve2Id, EdgeId, FaceId, Model, Provenance, VertexId};
 
+use self::cap_join::{CapJoinMade, add_cap_joins};
 use self::classify::{classify, vertex_joins};
 use self::entities::{add_crowded_edges, add_rings, add_stripes, crowded_edges, shorten_edges};
 use self::faces::{add_blend_faces, add_corner_faces, add_ring_faces, rewrite_faces};
 use self::make::{add_corners, add_miters, join_blends, make_blends, make_stripes};
+use super::cap_join::CapJoin;
 use super::corner::Corner;
 use super::crowd::crowded_faces;
 use super::ends::{EndKind, Trim};
@@ -27,7 +30,7 @@ use super::{Blend, Kind, invariant};
 use crate::body_view::BodyView;
 use crate::error::OpError;
 use crate::rebuild;
-use crate::rebuild::{Rewrite, forward};
+use crate::rebuild::{Rewrite, StoredUse, forward};
 
 /// The arc inserted into the face across a corner, at the junction the
 /// consumed vertex stood at.
@@ -56,6 +59,8 @@ pub(super) struct Tail {
     pub(super) pcurve: Curve2Id,
     /// `true` when the edge runs from the trim point to the vertex.
     pub(super) to_vertex: bool,
+    /// Whether this tail is on the side of the contact at `u = 0`.
+    pub(super) at_lo: bool,
 }
 
 /// What a face's loops are rewritten with: a blended edge replaced by
@@ -64,6 +69,11 @@ pub(super) struct Tail {
 pub(super) struct FaceEdit {
     pub(super) replace: BTreeMap<EdgeId, (EdgeKey, Curve2Id)>,
     pub(super) insert: BTreeMap<VertexId, Insertion>,
+    /// A coedge replaced by a new use in stored order, or removed.
+    path: BTreeMap<EdgeId, Option<StoredUse>>,
+    /// The contact or cone branch leading from an old rim endpoint to its
+    /// cut, oriented toward the retained rim. Indexed by the edge's ends.
+    rim_ends: BTreeMap<EdgeId, [Option<StoredUse>; 2]>,
     /// The edges a run-over cuts into pieces on this face (ADR-0071 §2),
     /// each piece in the edge's own direction and a gap where the face
     /// no longer runs along it: a contact's stretch off `F`, `E`'s stretch
@@ -305,6 +315,7 @@ struct Joins {
     cusps: BTreeSet<usize>,
     corners: Vec<Corner>,
     corner_at: BTreeMap<VertexId, usize>,
+    cap_joins: Vec<CapJoin>,
 }
 
 /// The rewrite being filled in: its entities, the cuts to corner edges and
@@ -324,6 +335,7 @@ struct Drafted {
     corners: Vec<CornerMade>,
     stripes: Vec<StripeMade>,
     rings: Vec<Made>,
+    cap_joins: Vec<CapJoinMade>,
 }
 
 /// Builds the blends of `edges`, in that order, into a rewrite of `body`
@@ -361,10 +373,12 @@ pub(super) fn build(
         corners: corner_made,
         stripes: Vec::new(),
         rings: Vec::new(),
+        cap_joins: Vec::new(),
     };
     made.stripes = add_stripes(&mut ctx, &mut draft, &blends, &joins, &made)?;
     made.rings = add_rings(&mut ctx, &mut draft, &rings, &joins, &made)?;
     add_crowded_edges(&mut ctx, &mut draft, &blends, &rings, &mut made)?;
+    made.cap_joins = add_cap_joins(&mut ctx, &mut draft, &joins.cap_joins)?;
     let (shortened, rederived) = shorten_edges(&mut ctx, &mut draft)?;
     rewrite_faces(&mut ctx, &mut draft, &shortened, &rederived)?;
     add_blend_faces(&mut ctx, &mut draft, &blends, &joins, &mut made)?;
@@ -513,6 +527,18 @@ fn record(
             p.add_generated(origin, forward(out.edges[made.edge]));
             for &v in &made.vertices {
                 p.add_generated(origin, forward(out.vertices[v]));
+            }
+        }
+    }
+    for (join, made) in joins.cap_joins.iter().zip(&drafted.cap_joins) {
+        for &source in &join.sources {
+            let origin = forward(source);
+            p.add_generated(origin, forward(out.added[made.added]));
+            for &edge in &made.edges {
+                p.add_generated(origin, forward(out.edges[edge]));
+            }
+            for &vertex in made.vertices.iter().flatten() {
+                p.add_generated(origin, forward(out.vertices[vertex]));
             }
         }
     }

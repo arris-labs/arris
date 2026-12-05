@@ -1547,6 +1547,18 @@ its contacts stay inside their faces is not detected by the operation:
 S5 catches it in the corpus. Provenance is rooted at the edge with no new
 `Role` (data-model §Provenance).
 
+At a convex straight wing root split by a circular cap rim tangent to the
+edge, two selected edges can share one inclined plane and have separate
+coplanar slivers on the cap. The fillet keeps one cylinder and takes both
+slivers. Its cap contact extends beyond the wing walls to the cone rim,
+with a separate contact edge on each retained cap partition. Each end
+has a fitted cone section from the cap to a transverse wing wall, followed
+by an exact wall arc to the inclined contact. The incidences, the monotone
+section band and the retained trims bound the supported case (ADR-0132).
+A concave stripe ending at a smooth cap partition collinear with the wing
+wall rim uses the ordinary wall arc and keeps the partition's tail between
+the cap and the extended wall.
+
 A **walked stripe** (ADR-0062, `blend/walked.rs` and `walked_blend.rs`)
 blends a fillet's edge the table does not hold: a NURBS face against an
 analytic one or another NURBS face, or two analytic faces whose edge is no

@@ -8,7 +8,7 @@ use arris_topo::builder::{EdgeKey, EdgeSpec, VertexKey, VertexSpec};
 use arris_topo::entity::EdgeGeometry;
 use arris_topo::{Curve2Id, EdgeId, FaceId, Model};
 
-use super::super::ends::{EndKind, Pole};
+use super::super::ends::{EndKind, FlushTail, Pole};
 use super::super::ring::{Ring, RingEnd, RingEnds, placed_uv, vertex_tolerance_of};
 use super::super::rolled::{Rolled, RolledMade, add_crowded_edge, add_run_over};
 use super::super::{Blend, degenerate, invariant};
@@ -227,20 +227,21 @@ fn stripe_end_arcs(
         // vertex to its trim, an edge between the first and the last
         // piece (ADR-0082 §2).
         let mut tail = None;
-        if let Some(last) = face_end.flush {
+        if let Some(flush) = face_end.flush {
             let first = face_end.pieces[0].face;
             let (for_first, for_last) = flush_tail(
                 m,
                 view,
                 rw,
                 face_end,
-                vertices[end_index][1],
-                [first, last],
+                vertices[end_index][flush.contact],
+                first,
+                flush,
                 tol,
                 meter,
             )?;
             edits
-                .entry(last)
+                .entry(flush.last)
                 .or_default()
                 .insert
                 .insert(face_end.vertex, for_last);
@@ -269,7 +270,11 @@ fn stripe_end_arcs(
             // The edge cut at the arc's start: the first corner edge,
             // or the extra edge before this piece.
             let edge_at_lo = match i.checked_sub(1) {
-                None => face_end.trims[0].edge,
+                None => face_end
+                    .flush
+                    .filter(|tail| tail.contact == 0)
+                    .and_then(|tail| tail.wall_edge)
+                    .unwrap_or(face_end.trims[0].edge),
                 Some(j) => face_end.crossings[j].trim.edge,
             };
             let pcurve = m.add_curve2(piece.arc.on_face.clone());
@@ -350,12 +355,13 @@ fn flush_tail(
     view: &BodyView,
     rw: &mut Rewrite,
     end: &super::super::ends::End,
-    p2: usize,
-    [first, last]: [FaceId; 2],
+    contact_vertex: usize,
+    first: FaceId,
+    flush: FlushTail,
     tol: Tolerance,
     meter: &mut Meter<'_>,
 ) -> Result<(Tail, Insertion), OpError> {
-    let trim = end.trims[1];
+    let trim = end.trims[flush.contact];
     let entity = *m.edge(trim.edge)?;
     let (curve, range) = entity
         .curve()
@@ -367,9 +373,9 @@ fn flush_tail(
     }
     .map_err(|_| invariant("a flush fan's corner edge cut inside its range"))?;
     let (start, finish) = if trim.cuts_lo {
-        (VertexKey::Kept(end.vertex), VertexKey::New(p2))
+        (VertexKey::Kept(end.vertex), VertexKey::New(contact_vertex))
     } else {
-        (VertexKey::New(p2), VertexKey::Kept(end.vertex))
+        (VertexKey::New(contact_vertex), VertexKey::Kept(end.vertex))
     };
     let key = EdgeKey::New(rw.edge(
         EdgeSpec::New {
@@ -393,7 +399,7 @@ fn flush_tail(
     let on_last = view
         .uses
         .get(&trim.edge)
-        .and_then(|u| u.iter().find(|u| u.face == last))
+        .and_then(|u| u.iter().find(|u| u.face == flush.last))
         .ok_or(invariant("a flush fan's corner edge on its last piece"))?
         .pcurve;
     let to_vertex = !trim.cuts_lo;
@@ -402,6 +408,7 @@ fn flush_tail(
             edge: key,
             pcurve: on_first,
             to_vertex,
+            at_lo: flush.contact == 0,
         },
         Insertion {
             arc: key,

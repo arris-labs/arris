@@ -2501,6 +2501,15 @@ face from the role its edge came from (`blend/second-fillet`: both blend
 faces from the extrude's `Rise`s, the side face both trimmed still from
 its `Side`).
 
+A convex fillet across a tangent cap split (ADR-0132) records its one
+cylinder and all of its boundary edges and vertices as `Generated`
+from both selected edges, so `generated_pair` retrieves them. The
+slivers, their arcs and the consumed vertices and edges are `Deleted`.
+The retained sides, caps and cone, and their shortened trim edges,
+are `Modified`. At a concave wall end on a coplanar cap partition,
+the partition is `Modified` into its shortened cap edge and the
+tail kept between cap and wall.
+
 The ends a blend can have besides the arcs above record the same way. A
 cusp with one edge blended (ADR-0042, an overhang tip's included, ADR-0079)
 deletes the cusp vertex and `Generated`-from-`e` its two trim vertices and

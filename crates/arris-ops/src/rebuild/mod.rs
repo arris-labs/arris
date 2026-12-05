@@ -561,6 +561,8 @@ pub(crate) struct Rewrite {
     /// the shell's use and the tolerance stay the face's, and the surface
     /// too unless [`Rewrite::surfaces`] names another.
     pub faces: BTreeMap<FaceId, Vec<Vec<StoredUse>>>,
+    /// Operand faces consumed whole by the rewrite.
+    pub omitted_faces: BTreeSet<FaceId>,
     /// The surface a replaced face moves to, where it is not its own — an
     /// offset's moved face. A face named here and not in
     /// [`Rewrite::faces`] is not replaced.
@@ -742,6 +744,9 @@ pub(crate) fn rewrite_unverified(
         let mut faces: Vec<FaceSpec> = Vec::with_capacity(entity.faces().len());
         for face_use in entity.faces() {
             let face = face_use.oriented_by(shell.orientation);
+            if rewrite.omitted_faces.contains(&face.id) {
+                continue;
+            }
             match rewrite.faces.get(&face.id) {
                 Some(loops) => {
                     let old = m.face(face.id)?;

@@ -88,11 +88,18 @@ pub(super) struct End {
     /// The edges that stay at the vertex, which survives with them, where
     /// the face across is met twice (ADR-0043 §4); none otherwise.
     pub(super) stays: Vec<EdgeId>,
-    /// The last piece of a *flush fan* (ADR-0082), the one the corner edge
-    /// of the second contact leads to: the first piece in `pieces` takes the
-    /// region the arc bounds, and that corner edge's part from the vertex to
-    /// its trim stays as an edge between the two. `None` at any other end.
-    pub(super) flush: Option<FaceId>,
+    /// The piece of a corner edge taken by two other faces at a flush end.
+    pub(super) flush: Option<FlushTail>,
+}
+
+/// Which cut retains its stretch from the old vertex to the contact, and
+/// which face besides the wall takes it.
+#[derive(Clone, Copy)]
+pub(super) struct FlushTail {
+    pub(super) last: FaceId,
+    pub(super) contact: usize,
+    /// The wall's own edge leading to the vertex on the tail's side.
+    pub(super) wall_edge: Option<EdgeId>,
 }
 
 /// A walked stripe's end at a pole (ADR-0062 §5): the faces turn tangent
@@ -828,6 +835,115 @@ pub(super) fn stretch_between(
     Ok(found)
 }
 
+/// A concave round stripe at a cap partition collinear with the wing
+/// wall's rim (ADR-0132). The planar wall takes the ordinary end section
+/// and the cap partition's tail reaches it from the contact.
+fn cap_partition_end(
+    env: &Env<'_>,
+    stripe: &Stripe,
+    vertex: VertexId,
+) -> Result<Option<(CornerAt, FlushTail)>, OpError> {
+    let (m, view) = (env.m, env.view);
+    if stripe.convex
+        || !matches!(stripe.section, Section::Round { .. })
+        || view
+            .vertex_edges
+            .get(&vertex)
+            .is_none_or(|edges| edges.len() != 4)
+    {
+        return Ok(None);
+    }
+    let [a, b] = stripe
+        .faces
+        .map(|face| beside_at(m, face, stripe.edge, vertex));
+    let [Some(a), Some(b)] = [a?, b?] else {
+        return Ok(None);
+    };
+    let corners = [a, b];
+    let tangent = |e| -> Result<bool, OpError> {
+        let Some(t) = parameter_at(m, e, vertex)? else {
+            return Ok(false);
+        };
+        Ok(view.tangent_at(m, e, t, env.kind.size(), env.tol)? == Some(true))
+    };
+    let k = match [tangent(a)?, tangent(b)?] {
+        [true, false] => 0,
+        [false, true] => 1,
+        [true, true] | [false, false] => return Ok(None),
+    };
+    let other_face = |e, face| match view.uses.get(&e).map(Vec::as_slice) {
+        Some(&[a, b]) if a.face == face && b.face != face => Some(b.face),
+        Some(&[a, b]) if b.face == face && a.face != face => Some(a.face),
+        _ => None,
+    };
+    let (Some(cap), Some(wall)) = (
+        other_face(corners[k], stripe.faces[k]),
+        other_face(corners[1 - k], stripe.faces[1 - k]),
+    ) else {
+        return Ok(None);
+    };
+    let Some(extra) = beside_at(m, cap, corners[k], vertex)? else {
+        return Ok(None);
+    };
+    if other_face(extra, cap) != Some(wall)
+        || view.convex(m, extra)? != Some(false)
+        || view.convex(m, corners[1 - k])? != Some(true)
+        || ![cap, wall, stripe.faces[k], stripe.faces[1 - k]]
+            .into_iter()
+            .all(|face| {
+                m.face(face)
+                    .and_then(|f| m.surface(f.surface()))
+                    .is_ok_and(|s| matches!(s, Surface::Plane { .. }))
+            })
+    {
+        return Ok(None);
+    }
+    let at = m.vertex(vertex)?.point();
+    let away = |edge| -> Result<Option<Vec3>, OpError> {
+        let e = m.edge(edge)?;
+        let Some((curve, _)) = e.curve() else {
+            return Ok(None);
+        };
+        let Curve::Line { direction, origin } = *m.curve(curve)? else {
+            return Ok(None);
+        };
+        let d = direction.into_inner();
+        if (at - origin).cross(&d).norm() > e.tolerance() {
+            return Ok(None);
+        }
+        Ok(Some(if e.start() == vertex { d } else { -d }))
+    };
+    let (Some(partition), Some(wing)) = (away(corners[k])?, away(extra)?) else {
+        return Ok(None);
+    };
+    let Surface::Plane { frame } = *m.surface(m.face(wall)?.surface())? else {
+        return Ok(None);
+    };
+    let n1 = view.outward(m, cap, Point2::origin())?;
+    let n2 = view.outward(m, stripe.faces[k], Point2::origin())?;
+    if (partition + wing).norm() > env.tol.angular
+        || frame.z().cross(&stripe.d).norm() > env.tol.angular
+        || (n1 - n2).norm() > env.tol.angular
+    {
+        return Ok(None);
+    }
+    Ok(Some((
+        CornerAt {
+            edges: corners,
+            pieces: vec![wall],
+            extras: vec![extra],
+            stays: Vec::new(),
+            spine: None,
+            flush: false,
+        },
+        FlushTail {
+            last: cap,
+            contact: k,
+            wall_edge: Some(extra),
+        },
+    )))
+}
+
 /// The end of `s` at its start (`at_lo`) or its end vertex, trimmed by
 /// the face across the corner: the vertex's other two edges, the face
 /// they share, where each contact pierces it, the corner edges cut or, at
@@ -863,7 +979,10 @@ pub(super) fn face_end(
             Reason::Blend(BlendReason::VertexBlend),
         )
     };
-    let mut corner = corner_of(env, edge, &s.uses, vertex, at_lo)?;
+    let (mut corner, partition_tail) = match cap_partition_end(env, s, vertex)? {
+        Some((corner, tail)) => (corner, Some(tail)),
+        None => (corner_of(env, edge, &s.uses, vertex, at_lo)?, None),
+    };
     // A flush fan is a lone end on its first piece (ADR-0082 §2): the arc
     // is the section of one face across, and the last piece is kept for the
     // rewrite.
@@ -1086,7 +1205,13 @@ pub(super) fn face_end(
             arc_tolerance,
         },
     )?;
-    end.flush = flush.map(|(_, last)| last);
+    end.flush = partition_tail.or_else(|| {
+        flush.map(|(_, last)| FlushTail {
+            last,
+            contact: 1,
+            wall_edge: None,
+        })
+    });
     Ok(end)
 }
 

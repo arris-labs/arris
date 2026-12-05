@@ -6,6 +6,7 @@ use arris_topo::builder::{EdgeKey, EdgeSpec, VertexKey, VertexSpec};
 use arris_topo::entity::EdgeGeometry;
 use arris_topo::{EdgeId, VertexId};
 
+use super::super::cap_join::cap_join;
 use super::super::corner::{Corner, corner};
 use super::super::ends::{EndKind, face_end};
 use super::super::junction::{Run, junction};
@@ -76,6 +77,8 @@ pub(super) fn join_blends(
     let mut miter_at: BTreeMap<VertexId, usize> = BTreeMap::new();
     let mut corners: Vec<Corner> = Vec::new();
     let mut corner_at: BTreeMap<VertexId, usize> = BTreeMap::new();
+    let mut cap_joins = Vec::new();
+    let mut joined_edges = BTreeSet::new();
     for (&v, es) in at_vertex {
         // A walked stripe meets another blend only at a tangent vertex of
         // its chain, on the ball's arc there; a miter or a corner patch
@@ -115,14 +118,23 @@ pub(super) fn join_blends(
                 )?);
             }
             [ea, eb] => {
+                let [a, b] = [&stripes[index_of[&ea]], &stripes[index_of[&eb]]];
+                if let Some(join) = cap_join(&env, meter, a, b, v)? {
+                    if join.ends.iter().any(|e| {
+                        at_vertex.get(&e.wing.outer).map(Vec::as_slice) != Some(&[e.wing.source])
+                    }) || join.sources.iter().any(|e| joined_edges.contains(e))
+                    {
+                        return Err(degenerate(
+                            vec![forward(ea), forward(eb), forward(v)],
+                            Reason::Blend(BlendReason::VertexBlend),
+                        ));
+                    }
+                    joined_edges.extend(join.sources);
+                    cap_joins.push(join);
+                    continue;
+                }
                 miter_at.insert(v, miters.len());
-                miters.push(miter(
-                    &env,
-                    meter,
-                    &stripes[index_of[&ea]],
-                    &stripes[index_of[&eb]],
-                    v,
-                )?);
+                miters.push(miter(&env, meter, a, b, v)?);
             }
             [ea, eb, ec] => {
                 corner_at.insert(v, corners.len());
@@ -154,6 +166,7 @@ pub(super) fn join_blends(
         cusps: cusp_miters,
         corners,
         corner_at,
+        cap_joins,
     })
 }
 
@@ -173,7 +186,15 @@ pub(super) fn make_blends(
     } = joins;
     // Each stripe's ends, then its contacts between them.
     let mut blends: Vec<Blend> = Vec::with_capacity(stripes.len());
+    let continued: BTreeSet<_> = joins
+        .cap_joins
+        .iter()
+        .flat_map(|join| join.sources)
+        .collect();
     for mut s in stripes {
+        if continued.contains(&s.edge) {
+            continue;
+        }
         let mut ends: Vec<EndKind> = Vec::with_capacity(2);
         for (at_lo, vertex) in [(true, s.start), (false, s.end)] {
             // A walked stripe narrowed to its vertex meets no other blend
