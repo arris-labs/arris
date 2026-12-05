@@ -63,7 +63,7 @@ checks. **[2]** careful geometric or numerical work within the design.
   affected entities through both public Python queries, including the
   controls below. Run both pinned Gym reductions on the candidate and
   document eligibility, work limits and certificate evidence.
-- [ ] Step 3 **[1]** — Replay both full BenchCAD stems and the continuity
+- [x] Step 3 **[1]** — Replay both full BenchCAD stems and the continuity
   slices with a release-mode candidate wheel. Record the pinned inputs,
   wheel and report digests, Full read-back results and per-side deltas.
 

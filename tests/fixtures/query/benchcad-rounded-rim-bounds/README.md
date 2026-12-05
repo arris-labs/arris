@@ -150,6 +150,89 @@ The fidelity table digest from the replay is
 The oracle table digest is
 `60377cffaccf46cae14fd48769620a0045fc4a7b0a0ee7eba7f758c959d325ab`.
 
+## Full BenchCAD release replay
+
+The release wheel from Arris `71215b8df693b1fee09333667351fb835b452af0`
+was built with `maturin build --release --locked` and has the SHA-256
+recorded above. The replay used the same locked Gym runner, source
+stems and frozen oracle rows as the development baseline. Both builds
+returned `ok` and both verdicts remained `unclassified`. The [candidate report](candidate.json) records the
+direct padded queries and Full results. Each direct build and its
+native read-back agree with the retained sandbox body's read-back.
+All report zero violations and zero unchecked rows. The returned native
+body SHA-256 values, topology, volume, area, centroid and inertia match
+the development baseline exactly.
+
+The signed differences below are candidate minus frozen Open CASCADE
+for each padded side, before and after native read-back. The absolute
+limit is `1e-6` per side.
+
+| Stem | Min X | Min Y | Min Z | Max X | Max Y | Max Z |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `cam_001007_s20260505` | −2.000e-7 | −1.000e-7 | −2.000e-7 | 2.000e-7 | 1.000e-7 | 2.000e-7 |
+| `spacer_ring_002522_s20260505` | −1.008e-7 | −1.000e-7 | −1.000e-7 | 1.000e-7 | 1.010e-7 | 1.000e-7 |
+
+The Open CASCADE comparison uses Gym's relative volume and area deltas
+and bounds-scaled centroid delta. These values match the development
+baseline.
+
+| Stem | Volume | Area | Centroid | Face count |
+| --- | ---: | ---: | ---: | ---: |
+| `cam_001007_s20260505` | 1.5047761e-3 | 3.1290840e-3 | 2.7462441e-4 | 3 |
+| `spacer_ring_002522_s20260505` | 9.1478968e-7 | 4.7058610e-8 | 3.4030037e-8 | 0 |
+
+| Replay identity | Digest |
+| --- | --- |
+| Two-stem slice SHA-256 | `13c7b19095b4362ba04a5b706d7bddec6013cf42e6fc3374ee20ad7a3ba9e0bc` |
+| Frozen oracle archive SHA-256 | `dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d` |
+| Replayed oracle table | `60377cffaccf46cae14fd48769620a0045fc4a7b0a0ee7eba7f758c959d325ab` |
+| Candidate fidelity table | `69dd73525ad3c1d24f45926b470a97e6d9cf7bf5c9dd4192b0fc939127665a6f` |
+| Candidate report SHA-256 | `97cbbe6ee484860fbc2bb0b1e63490566cd476912c5c9b4dbe47bdc41cc45431` |
+
+## Continuity replays
+
+The same wheel ran the [42-row C16 slice] and the [56 transverse-bore
+pistons] with Gym `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` and the
+frozen BenchCAD sources and oracle archive above. The fidelity tables,
+replayed oracle tables and Full native reports match the transverse-bore
+replay digests. The frozen fidelity archive SHA-256 is
+`1ecd08b9e7134af41ee5ec0e62b4dbfa22c81867f494f372810de3ccdefc6620`.
+All 98 bodies passed Full after native read-back with zero violations
+and zero unchecked rows. The C16 slice kept its 33
+`agree` and nine `unclassified` outcomes, including the independent
+acceptance comparisons for the shaft collars, I-beam and sprocket.
+All 56 piston workers remained `ok / unclassified`. The pistons' largest
+absolute padded-side delta was `2.0000000233721948e-7` against the
+frozen oracle. The Gym piston reduction preserved its direct and native
+Full reports, padded bounds and measures.
+
+| Continuity slice | Slice SHA-256 | Fidelity table | Replayed oracle table | Full native report SHA-256 |
+| --- | --- | --- | --- | --- |
+| C16 | `05ef942843acdc1a147d6266d0ebaad05089fc4cd94f53da007268bed9745c5c` | `a62c0699c319ee9be5ef401f4e585dc6f0aa8b74270a1a75344ffd2ecdcc0fec` | `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+| Pistons | `659c21afe286c747be5d322660cfc3a7420cc3b4327b5bb1dded20a2cb58a737` | `be15830d898a6aacafb4e9fd79a16509949e72abebc0a10752589806ab858b3d` | `17c964bbc0c169ee8ee5f9ba881424f989bcdd70431c11655e829d8e42edd794` | `a2bf9a0db90b468eb0011f1f344a547c33a399bfa2b74338bc3aef488a9148ad` |
+
+The three [Gym lofts] and 15 [BenchCAD gear workers] also used the
+continuity Gym runner. The lofts and gears kept their native body
+digests, padded extents, accepted measures and Full reports before and
+after native read-back. The slowest of the 15 gear workers took 24.17 s
+against the 30 s limit.
+
+| Continuity report | SHA-256 |
+| --- | --- |
+| Gym piston reduction diagnostics | `87a361809cb378468754759960a1ce9719585b86135ac4b9c4b0dd409e0c3fd7` |
+| Gym loft diagnostics | `c643e45d4b093ea353e99361dc9f277280d8abb7abc89f60794cd05332f9a105` |
+| Gym loft worker reports | `2ed36677efe98e2203693c5fcabe2728c45f7677bafd673887c2b93b725fb9b9` |
+| BenchCAD gear diagnostics | `5a37e81a7fea96a2c65afa63661686724f3fcb4328620c3cc5ae4baa17f235bb` |
+| BenchCAD gear worker reports | `6be3060190a78a970de1d1cc2b2300f202f79a51c510422f7f0919cf50fa6e92` |
+
+The loft and gear report digests use sorted keys in a compact JSON array
+with a trailing newline. Rows use fixture names and omit worker
+durations and version metadata.
+
 [Gym reductions]: https://github.com/arris-labs/arris-gym/tree/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/regression
 [pinned section integral]: https://github.com/arris-labs/arris-gym/blob/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tools/cq_closed_forms.py
 [frozen BenchCAD oracle rows]: https://github.com/arris-labs/arris-gym/blob/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/c2/benchcad/oracle.jsonl.gz
+[42-row C16 slice]: ../../blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay
+[56 transverse-bore pistons]: ../cq-through-side-bore-cylinder-bounds/README.md#release-wheel-replay
+[Gym lofts]: ../../loft/gym-explicit-loft-validation.md#tight-bounds-release-wheel-replay
+[BenchCAD gear workers]: ../../loft/benchcad-gear-loft-validation.md#tight-bounds-release-wheel-replay
