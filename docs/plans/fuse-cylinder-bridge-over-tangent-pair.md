@@ -80,7 +80,7 @@ or its bound. The grade selects the tier in `.agents/tiers.md`.
   Inspect both operands and the first fuse's two separately owned shells.
   Trace the rejecting entries in the second fuse and confirm the same
   incidence on the hashed Gym prefix. Pin the prefix bytes and oracle.
-- [ ] Step 2 **[3]** — Implement the evidenced rule through public
+- [x] Step 2 **[3]** — Implement the evidenced rule through public
   `fuse`, write its ADR and promote the fixture to `boolean/` with its
   blessed dump. Audit the contact's retained trims and provenance,
   including original sources through the two operations. Verify Full
@@ -151,3 +151,11 @@ or its bound. The grade selects the tier in `.agents/tiers.md`.
   opposite uses of one edge at the ruling. The signed offsets
   separate the crossings. The exposed offset builds at baseline
   with an old wall contact away from a shared edge.
+- Fuse keeps the seam block after the bounded comparison and changes which
+  incidences enter the face arrangements during fuse. The pinned Gym
+  regression record omits four fields that pytest reads after a
+  successful build. With the locked oracle's area and centroid and the
+  known shell and genus counts filled in a scratch copy, the exact
+  pytest selection passes. The prefix and reduction also pass direct
+  Full, native read-back and oracle comparisons.
+  [ADR-0133](../adr/0133-share-a-cylinder-bridge-ruling-with-an-inherited-seam.md)

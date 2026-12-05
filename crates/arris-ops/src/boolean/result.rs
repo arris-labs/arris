@@ -29,8 +29,8 @@ use arris_topo::{
 };
 
 use super::pave::{
-    CutContacts, narrow_tangent_cap, projected_origin_rounding, same_contact_point,
-    tangent_plane_distance,
+    BridgeRuling, CutContacts, bridge_rulings, narrow_tangent_cap, projected_origin_rounding,
+    same_contact_point, tangent_plane_distance,
 };
 use super::pieces::{Alias, EdgeOnFace, FacePiece, SplitFace, split_face};
 use super::{EdgeImage, Interferences, Landing, VertexSource, meet_curves, pairs_reusing_section};
@@ -303,8 +303,10 @@ struct Build<'m> {
     /// Every use of a piece of `b`'s edge that is a common block,
     /// rewritten to `a`'s piece.
     alias_uses: BTreeMap<(ERef, Curve2Id), Alias>,
-    /// The piece of `a` each common block of `b` stands for.
+    /// The representative of each common-block alias or bridge section.
     alias_of: BTreeMap<ERef, ERef>,
+    /// Sections represented by an operand seam at an inherited contact.
+    bridge_rulings: BTreeMap<usize, BridgeRuling>,
     /// Edge pieces whose tolerance an image or a common block raised.
     edge_tolerance: BTreeMap<ERef, f64>,
     kept: Vec<Kept>,
@@ -478,6 +480,16 @@ impl<'m> Build<'m> {
             let t = self.edge_tolerance.entry(target).or_insert(0.0);
             *t = t.max(b.tolerance);
         }
+        for (&section, ruling) in &self.bridge_rulings {
+            let image = &self.i.images[ruling.image];
+            let seam = ERef::Sub {
+                edge: image.edge,
+                index: image.index,
+            };
+            self.alias_of.insert(ERef::Section(section), seam);
+            let tolerance = self.edge_tolerance.entry(seam).or_insert(0.0);
+            *tolerance = tolerance.max(ruling.tolerance);
+        }
     }
 
     /// The images' and common blocks' tolerances applied: an edge piece
@@ -540,11 +552,35 @@ impl<'m> Build<'m> {
             let pair = &self.i.pairs[curve.pair];
             let fitted = matches!(curve.curve, Curve::Nurbs(_));
             for (side, face, other) in [(0, pair.a, pair.b), (1, pair.b, pair.a)] {
+                let (edge, range, start, end) = if let Some(ruling) = self.bridge_rulings.get(&k) {
+                    if side != ruling.section_side {
+                        // The receiving wall already has the seam's image.
+                        continue;
+                    }
+                    let image = &self.i.images[ruling.image];
+                    let sub = &self.sub_edges[&image.edge][image.index];
+                    (
+                        ERef::Sub {
+                            edge: image.edge,
+                            index: image.index,
+                        },
+                        sub.range,
+                        sub.start,
+                        sub.end,
+                    )
+                } else {
+                    (
+                        ERef::Section(k),
+                        s.range,
+                        self.vref_of[s.start],
+                        self.vref_of[s.end],
+                    )
+                };
                 on.entry(face).or_default().push(EdgeOnFace {
-                    edge: ERef::Section(k),
-                    range: s.range,
-                    start: self.vref_of[s.start],
-                    end: self.vref_of[s.end],
+                    edge,
+                    range,
+                    start,
+                    end,
                     pcurve: self.section_pcurves[k][side],
                     other,
                     ruling_support: fitted.then_some(other),
@@ -2260,7 +2296,7 @@ struct SectionGeometry {
 
 impl SectionGeometry {
     /// Adds the section geometry of `i` to `m`, once per selection.
-    fn add(m: &mut Model, i: &Interferences) -> Self {
+    fn add(m: &mut Model, i: &Interferences, rulings: &BTreeMap<usize, BridgeRuling>) -> Self {
         let curve_ids = i
             .curves
             .iter()
@@ -2269,11 +2305,15 @@ impl SectionGeometry {
         let section_pcurves = i
             .sections
             .iter()
-            .map(|s| {
-                [
-                    m.add_curve2(s.pcurves[0].clone()),
-                    m.add_curve2(s.pcurves[1].clone()),
-                ]
+            .enumerate()
+            .map(|(k, s)| {
+                [0, 1].map(|side| {
+                    let pcurve = rulings
+                        .get(&k)
+                        .filter(|ruling| ruling.section_side == side)
+                        .map_or(&s.pcurves[side], |ruling| &ruling.pcurve);
+                    m.add_curve2(pcurve.clone())
+                })
             })
             .collect();
         let shared_pcurves = i
@@ -2344,6 +2384,7 @@ impl<'m> Build<'m> {
             touched: BTreeSet::new(),
             alias_uses: BTreeMap::new(),
             alias_of: BTreeMap::new(),
+            bridge_rulings: BTreeMap::new(),
             edge_tolerance: BTreeMap::new(),
             kept: Vec::new(),
             face_pieces: BTreeMap::new(),
@@ -2423,8 +2464,14 @@ fn one_result(
         None
     };
     let i = adjusted.as_ref().map_or(i, |cap| &cap.interferences);
-    let geometry = SectionGeometry::add(m, i);
+    let rulings = if op == Op::Fuse {
+        bridge_rulings(m, i, &operands.shell_of, &operands.faces, meter)?
+    } else {
+        BTreeMap::new()
+    };
+    let geometry = SectionGeometry::add(m, i, &rulings);
     let mut b = Build::new(m, i, op, operands, geometry, contacts);
+    b.bridge_rulings = rulings;
     b.written_direction = adjusted.as_ref().map(|cap| (cap.side, cap.ruling));
     let Selected {
         shells,
@@ -2439,6 +2486,7 @@ fn one_result(
         merged_into,
         sub_edges,
         alias_of,
+        bridge_rulings,
         kept,
         ..
     } = b;
@@ -2532,7 +2580,7 @@ fn one_result(
         &built.shells,
     );
     generated_vertices(&mut p, i, &vref_of, &out_vertex);
-    generated_sections(&mut p, i, &out_edge);
+    generated_sections(&mut p, i, edge_id, &bridge_rulings);
     inherited_contact(
         m, built.body, operands, &kept, &shells, &lump_of, &out_faces, &p, meter,
     )?;
@@ -2904,26 +2952,26 @@ fn generated_vertices(
     }
 }
 
-/// Records what generated each section edge the result made: the faces
-/// of its pair and the faces of its shared uses. `i.sections` is curve
-/// order and then along each curve, so the section edges one pair
-/// generates reach the record in split order: along their own curve
-/// (ADR-0009).
-fn generated_sections(
+/// Records the pair's faces and every shared face as sources of a
+/// retained section, including the wall of an inherited seam that
+/// represents it. The sections are in curve and block order, so each
+/// pair's generated edges reach the record in split order (ADR-0009).
+fn generated_sections<'a>(
     p: &mut Provenance,
     i: &Interferences,
-    out_edge: &BTreeMap<ERef, Vec<EdgeId>>,
+    edge_id: impl Fn(ERef) -> &'a [EdgeId],
+    bridge_rulings: &BTreeMap<usize, BridgeRuling>,
 ) {
     for (k, s) in i.sections.iter().enumerate() {
-        let Some(ids) = out_edge.get(&ERef::Section(k)) else {
-            continue;
-        };
         let pair = &i.pairs[i.curves[s.curve].pair];
-        for &id in ids {
+        for &id in edge_id(ERef::Section(k)) {
             p.add_generated(forward(pair.a), forward(id));
             p.add_generated(forward(pair.b), forward(id));
             for u in &s.shared {
                 p.add_generated(forward(u.face), forward(id));
+            }
+            if let Some(ruling) = bridge_rulings.get(&k) {
+                p.add_generated(forward(ruling.seam_wall), forward(id));
             }
         }
     }
@@ -3039,7 +3087,7 @@ mod tests {
 
     fn selected<'m>(m: &'m mut Model, i: &'m Interferences, op: Op) -> Build<'m> {
         let operands = Operands::read(m, i.operands.clone()).unwrap();
-        let geometry = SectionGeometry::add(m, i);
+        let geometry = SectionGeometry::add(m, i, &Default::default());
         let mut build = Build::new(m, i, op, &operands, geometry, &EMPTY_CONTACTS);
         build
             .select_pieces(&mut Meter::new(&Control::NONE))

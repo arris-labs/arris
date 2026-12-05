@@ -34,7 +34,7 @@ enum SectionReuse {
 
 /// Lengths entering the analytic line intersections. A ruling origin
 /// can be near zero after subtracting offsets of this scale.
-fn line_source_scale(surface: &Surface) -> f64 {
+pub(super) fn line_source_scale(surface: &Surface) -> f64 {
     let origin = surface.frame().map_or(0.0, |f| f.origin().coords.norm());
     let radius = match surface {
         Surface::Cylinder { radius, .. } => *radius,
@@ -87,7 +87,7 @@ pub(super) fn same_line_block(
 /// are constant. If both corresponding endpoints agree in the written
 /// chart, the entire traces agree there. Placement selects the period
 /// translate first, so opposite uses of a seam stay distinct.
-fn same_written_line(
+pub(super) fn same_written_line(
     surface: &Surface,
     a: &Curve2,
     ta: [f64; 2],

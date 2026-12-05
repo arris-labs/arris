@@ -19,6 +19,8 @@ into its version (ADR-0027).
   `BlendTooLarge` and names the blended edge and the corner edge.
 - `fuse` can join an overlapping box and upright that share the box's
   bottom rear edge and meet again on its top face.
+- `fuse` can join a cylinder to a tangent pair with flush caps when its
+  wall crosses both cylinders along their contact ruling.
 - Python's `Model.bounds` reports tighter, tolerance-padded extents for
   smooth lofts with straight rulings, including quadratic rails, and for
   lofts with rotated polygonal caps or tilted conical sides.

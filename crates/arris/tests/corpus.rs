@@ -23,6 +23,8 @@ mod box_upright;
 mod cad_recode_dangling_section_union;
 #[path = "corpus/cad_recode_edge_vertex_contact.rs"]
 mod cad_recode_edge_vertex_contact;
+#[path = "corpus/cylinder_bridge.rs"]
+mod cylinder_bridge;
 #[path = "corpus/explicit_loft.rs"]
 mod explicit_loft;
 #[path = "corpus/meridian_twin.rs"]
@@ -1120,8 +1122,8 @@ corpus_tests! {
     /// Two tangent cylinders with flush caps, whose rims touch at both ends.
     boolean_fuse_cylinders_tangent_equal_height => run "boolean/fuse-cylinders-tangent-equal-height";
     /// The bridge overlaps both touching cylinders and meets their contact ruling.
-    #[ignore = "a section edge and seam image on the bridge wall trigger Fault::Invariant"]
-    regression_fuse_cylinder_bridge_over_tangent_pair => run "regression/fuse-cylinder-bridge-over-tangent-pair";
+    boolean_fuse_cylinder_bridge_over_tangent_pair => custom "boolean/fuse-cylinder-bridge-over-tangent-pair",
+        cylinder_bridge::contact_ruling;
     /// A centred box whose side touches a cylinder between two box edges.
     boolean_fuse_box_cylinder_tangent_side => run "boolean/fuse-box-cylinder-tangent-side";
     /// Cutting the hinge barrel from the plate keeps the plate whole.

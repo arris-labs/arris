@@ -29,6 +29,7 @@ use super::{
 use crate::error::OpError;
 use crate::rebuild::ERef;
 
+mod bridge;
 mod coincident;
 mod cut;
 mod hits;
@@ -36,6 +37,7 @@ mod past_cap;
 mod seam;
 mod sections;
 
+pub(super) use bridge::{BridgeRuling, bridge_rulings};
 pub(super) use past_cap::narrow_tangent_cap;
 
 /// Each certified tangent split, by edge reference and contact index.

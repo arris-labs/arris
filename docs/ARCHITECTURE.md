@@ -868,6 +868,17 @@ chart bands and requires less than half a period of difference on each
 periodic axis to keep opposite seam uses distinct. The first curve owns
 the edge and the later curve references it in its block order, retaining
 the source pair for image placement and piece selection (ADR-0118).
+In a binary fuse a section and a seam image can enter the same bridge
+wall from two externally tangent cylindrical walls in separate shells
+of one operand. When the old radial normals oppose, the bridge crosses
+both walls, the bounded lines and written bridge traces agree, and the
+flush rims already share the canonical paves, the seam block represents
+the ruling. The section's old wall uses the seam parameter in its own
+chart. The bridge receives the image once, the old seam keeps its two
+written uses until selection, and all three wall sources reach the
+result's provenance.
+[ADR-0133](adr/0133-share-a-cylinder-bridge-ruling-with-an-inherited-seam.md)
+
 An image of a tool's edge piece that is a common block of another tool's
 piece imaged on the same face is held once, as that piece. An image is
 placed on a face once, whichever pair of faces meets it (two coplanar faces

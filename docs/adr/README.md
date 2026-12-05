@@ -143,3 +143,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0130](0130-certify-bounded-refinement-of-the-python-tolerance-envelope.md) | Refine the Python tolerance envelope with a bounded certificate | accepted |
 | [0131](0131-share-a-bounded-block-between-transverse-planar-trims.md) | Share a bounded block between transverse planar trims with overlapping material (extends ADR-0004) | accepted |
 | [0132](0132-continue-a-split-cap-fillet-to-the-cone.md) | Continue a split cap fillet to the cone (extends ADR-0007 and ADR-0037) | accepted |
+| [0133](0133-share-a-cylinder-bridge-ruling-with-an-inherited-seam.md) | Share a cylinder bridge ruling with an inherited seam (extends ADR-0004) | accepted |

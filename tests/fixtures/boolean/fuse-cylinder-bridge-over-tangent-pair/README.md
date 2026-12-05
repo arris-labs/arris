@@ -65,6 +65,25 @@ oracle builds both. The exposed offset still has a contact between
 the old walls away from a shared edge of the two walls. The baseline
 Full report does not flag this contact.
 
+## Retained trims
+
+Fuse uses the original seam as the representative. The result has
+one ruling `e17` with opposite uses in the two old walls.
+The right wall writes `u = π` and the left wall writes `u = 2π`.
+The bridge wall has no retained use at the ruling. The fixture
+checks the seam's modified image and traces all three wall sources
+through both fuse records. The native round trip preserves the
+second fuse's record and its Full verdict.
+[ADR-0133](../../../docs/adr/0133-share-a-cylinder-bridge-ruling-with-an-inherited-seam.md) ·
+[Dump](dump.txt)
+
+The corpus and Open CASCADE agree on eight vertices, 20 edges, 14 faces,
+14 loops, one shell, one solid and genus zero. The caps retain their
+coplanar subdivisions at the lens rims. Four cylindrical faces remain,
+including the two chart pieces on the right wall. The mesh check
+uses a chord of 0.0001 to resolve the small circular arcs at the
+existing relative volume limit.
+
 ## Frozen Gym prefix
 
 [gym-prefix.py](gym-prefix.py) comes from Matched GPT-6 Luna
@@ -86,3 +105,21 @@ model captured immediately before the prefix's second public
 `Solid.fuse` has the same two section paves, the same written
 chart traces and the same arrangement tie on `f16` between section
 `s0` and the image of left-wall seam block `e13#0`.
+
+The Step 2 candidate wheel has SHA-256
+`533de7c11aff91d24a2ef75357aaba8f2442b173a21eba8c30260ada890971f4`.
+The Gym reduction and prefix both build two shells after the first
+fuse and one after the second. Both results agree with the locked
+oracle before and after native read-back. The relative volume
+difference is `2.90e-16`, the area difference is zero, the centroid
+difference divided by the bounding-box diagonal is `4.28e-17`, and the
+absolute bounds difference is `2.00e-7` from tolerance padding. Full has
+zero violations and zero unchecked rows. The three lobe probes are
+inside, the ruling probe is on the boundary, and the negative-Y
+probe is outside.
+
+At the pinned Gym commit, the regression pytest reaches a successful
+body and raises `KeyError: 'area'` in the fixture comparison. Its
+expected measures omit area, centroid, shell count and genus. The
+same pytest passes in a scratch copy after supplying the locked
+oracle's area and centroid, one shell and genus zero.
