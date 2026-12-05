@@ -5,8 +5,8 @@ use arris::geom::Surface;
 use arris::io::{body as native_body, native};
 use arris::math::Point3;
 use arris::ops::{Control, OpError, Stop, fuse};
-use arris::topo::{Body, Edge, Model, Orientation, Shape};
-use arris_debug::{corpus, fixtures};
+use arris::topo::{Body, Edge, FaceId, Model, Orientation, Provenance, Shape};
+use arris_debug::{corpus, fixtures, oracle};
 
 pub(super) fn contact_ruling(name: &str) {
     super::run(name);
@@ -44,60 +44,50 @@ pub(super) fn contact_ruling(name: &str) {
             old_wall_images.push(history.modified_from(wall));
         }
     }
-    let edge = Edge::try_from(retained).unwrap().id;
-    let uses: Vec<_> = model
-        .faces(result.body)
-        .unwrap()
-        .into_iter()
-        .flat_map(|f| {
-            model.face(f.id).unwrap().loops().iter().flat_map(move |l| {
-                l.coedges().iter().filter_map(move |u| {
-                    (u.edge() == edge).then_some((f.id, f.orientation.compose(u.orientation())))
-                })
-            })
-        })
-        .collect();
-    let [(a, first), (b, second)] = uses.as_slice() else {
-        panic!("expected two uses of the ruling, got {uses:?}");
-    };
-    assert_ne!(a, b);
-    assert_eq!(*first, second.flipped());
-    assert!(old_wall_images.iter().all(|images| {
-        images
+    let [a, b] = assert_shared_ruling(model, result.body, retained);
+    assert!(
+        old_wall_images
             .iter()
-            .any(|f| f.id == (*a).into() || f.id == (*b).into())
-    }));
+            .all(|images| { images.iter().any(|f| f.id == a.into() || f.id == b.into()) })
+    );
 
-    let bytes = native_body::write(model, result.body, &result.provenance).unwrap();
-    let mut imported = Model::new(model.precision()).unwrap();
-    let read = native_body::read(&mut imported, &bytes, &Control::NONE).unwrap();
-    assert_eq!(read.provenance, result.provenance);
-    assert_eq!(assert_full(&imported, read.body, 1), result_euler);
     let fixture = fixtures::load(&dir).unwrap();
-    for (model, body) in [(model, result.body), (&imported, read.body)] {
-        let props = arris::ops::measure::mass_properties(model, body, &Control::NONE).unwrap();
-        let expected = &fixture.expected.results["default"];
-        assert!(
-            (props.volume / expected.volume.unwrap() - 1.0).abs()
-                <= fixture.recipe.tolerances.volume_rel
+    let (imported, imported_body) =
+        native_round_trip(model, result.body, &result.provenance, result_euler);
+    check_measures(&fixture, &imported, imported_body);
+    ruling_of(&imported, imported_body, ruling);
+
+    let mut operands = Model::new(model.precision()).unwrap();
+    let read = |operand: &corpus::Made, into: &mut Model| {
+        let bytes = native_body::write(model, operand.body, &operand.provenance).unwrap();
+        native_body::read(into, &bytes, &Control::NONE)
+            .unwrap()
+            .body
+    };
+    let pair = read(pair, &mut operands);
+    let bridge = read(&chain.steps["bridge"], &mut operands);
+    assert_full(&operands, pair, 2);
+    assert_full(&operands, bridge, 1);
+    for (order, a, b) in [("forward", pair, bridge), ("reversed", bridge, pair)] {
+        let (body, provenance) = fuse(&mut operands, a, b, &Control::NONE).unwrap();
+        assert_eq!(assert_full(&operands, body, 1), result_euler);
+        assert_shared_ruling(&operands, body, ruling_of(&operands, body, ruling));
+        let (imported, imported_body) =
+            native_round_trip(&operands, body, &provenance, result_euler);
+        check_measures(&fixture, &imported, imported_body);
+        assert_shared_ruling(
+            &imported,
+            imported_body,
+            ruling_of(&imported, imported_body, ruling),
         );
-        assert!(
-            (props.area / expected.area.unwrap() - 1.0).abs() <= fixture.recipe.tolerances.area_rel
-        );
-        assert!(
-            (props.centroid - Point3::from(expected.centroid.unwrap())).norm()
-                <= fixture.recipe.tolerances.centroid_abs
-        );
-        ruling_of(model, body, ruling);
-        for probe in &expected.probes {
-            let actual = classify_point(model, body, Point3::from(probe.point)).unwrap();
-            let class = match actual {
-                Classification::Inside => fixtures::Class::In,
-                Classification::Outside => fixtures::Class::Out,
-                Classification::On(_) => fixtures::Class::On,
-            };
-            assert_eq!(class, probe.class, "{}", probe.label);
-        }
+        let step = arris::io::step::write(&operands, &[body]).unwrap();
+        oracle::compare_dir(
+            &dir,
+            &step,
+            None,
+            &format!("cylinder-bridge-native-{order}"),
+        )
+        .unwrap();
     }
 
     let inputs = corpus::inputs(&dir, "default").unwrap();
@@ -124,6 +114,132 @@ pub(super) fn contact_ruling(name: &str) {
         assert_eq!(stop.by, cause);
         assert_eq!(native::to_bytes(&model).unwrap(), before);
     }
+}
+
+pub(super) fn shared_ruling(name: &str) {
+    super::run(name);
+    let dir = fixtures::corpus_root().join(name);
+    let fixture = fixtures::load(&dir).unwrap();
+    let chain = corpus::chain(&dir, "default").unwrap();
+    let model = &chain.model;
+    let result = &chain.steps["result"];
+    assert_full(model, chain.steps["pair"].body, 2);
+    let euler = assert_full(model, result.body, 1);
+    let (imported, imported_body) =
+        native_round_trip(model, result.body, &result.provenance, euler);
+    check_measures(&fixture, &imported, imported_body);
+    let ruling = fixture.expected.results["default"]
+        .probes
+        .iter()
+        .find(|probe| probe.label == "on_ruling")
+        .unwrap()
+        .point
+        .into();
+    for (model, body) in [(model, result.body), (&imported, imported_body)] {
+        assert_shared_ruling(model, body, ruling_of(model, body, ruling));
+    }
+}
+
+pub(super) fn offset(name: &str) {
+    super::run(name);
+    let dir = fixtures::corpus_root().join(name);
+    let fixture = fixtures::load(&dir).unwrap();
+    let chain = corpus::chain(&dir, "default").unwrap();
+    let model = &chain.model;
+    let result = &chain.steps["result"];
+    assert_full(model, chain.steps["pair"].body, 2);
+    let euler = assert_full(model, result.body, 1);
+    let (imported, imported_body) =
+        native_round_trip(model, result.body, &result.provenance, euler);
+    check_measures(&fixture, &imported, imported_body);
+    if let Some(probe) = fixture.expected.results["default"]
+        .probes
+        .iter()
+        .find(|probe| probe.label == "on_ruling")
+    {
+        for (model, body) in [(model, result.body), (&imported, imported_body)] {
+            let ruling = ruling_of(model, body, probe.point.into());
+            let uses = ruling_uses(model, body, ruling);
+            let [(a, first), (b, second)] = uses.as_slice() else {
+                panic!("expected two uses of the exposed seam, got {uses:?}");
+            };
+            assert_eq!(*first, second.flipped());
+            // Both uses are on the left cylinder. The touching right wall
+            // has no trim on the ruling in this offset.
+            assert_eq!(
+                model.face(*a).unwrap().surface(),
+                model.face(*b).unwrap().surface()
+            );
+        }
+    }
+}
+
+fn native_round_trip(
+    model: &Model,
+    body: Body,
+    provenance: &Provenance,
+    euler: arris::topo::euler::EulerLine,
+) -> (Model, Body) {
+    let bytes = native_body::write(model, body, provenance).unwrap();
+    let mut imported = Model::new(model.precision()).unwrap();
+    let read = native_body::read(&mut imported, &bytes, &Control::NONE).unwrap();
+    assert_eq!(&read.provenance, provenance);
+    assert_eq!(assert_full(&imported, read.body, 1), euler);
+    (imported, read.body)
+}
+
+fn check_measures(fixture: &fixtures::Fixture, model: &Model, body: Body) {
+    let props = arris::ops::measure::mass_properties(model, body, &Control::NONE).unwrap();
+    let expected = &fixture.expected.results["default"];
+    assert!(
+        (props.volume / expected.volume.unwrap() - 1.0).abs()
+            <= fixture.recipe.tolerances.volume_rel
+    );
+    assert!(
+        (props.area / expected.area.unwrap() - 1.0).abs() <= fixture.recipe.tolerances.area_rel
+    );
+    assert!(
+        (props.centroid - Point3::from(expected.centroid.unwrap())).norm()
+            <= fixture.recipe.tolerances.centroid_abs
+    );
+    for probe in &expected.probes {
+        let actual = classify_point(model, body, Point3::from(probe.point)).unwrap();
+        let class = match actual {
+            Classification::Inside => fixtures::Class::In,
+            Classification::Outside => fixtures::Class::Out,
+            Classification::On(_) => fixtures::Class::On,
+        };
+        assert_eq!(class, probe.class, "{}", probe.label);
+    }
+}
+
+fn ruling_uses(model: &Model, body: Body, ruling: Shape) -> Vec<(FaceId, Orientation)> {
+    let edge = Edge::try_from(ruling).unwrap().id;
+    model
+        .faces(body)
+        .unwrap()
+        .into_iter()
+        .flat_map(|f| {
+            model.face(f.id).unwrap().loops().iter().flat_map(move |l| {
+                l.coedges().iter().filter_map(move |u| {
+                    (u.edge() == edge).then_some((f.id, f.orientation.compose(u.orientation())))
+                })
+            })
+        })
+        .collect()
+}
+
+fn assert_shared_ruling(model: &Model, body: Body, ruling: Shape) -> [FaceId; 2] {
+    let uses = ruling_uses(model, body, ruling);
+    let [(a, first), (b, second)] = uses.as_slice() else {
+        panic!("expected two uses of the ruling, got {uses:?}");
+    };
+    assert_ne!(
+        model.face(*a).unwrap().surface(),
+        model.face(*b).unwrap().surface()
+    );
+    assert_eq!(*first, second.flipped());
+    [*a, *b]
 }
 
 fn ruling_of(model: &Model, body: Body, point: Point3) -> Shape {

@@ -1,0 +1,24 @@
+{
+  "description": "Externally tangent cylinders and their bridge jointly rotated 31 degrees about (1, 2, 3) and translated.",
+  "params": {"r": 0.25, "h": 0.74},
+  "steps": [
+    {"name": "right_raw", "op": "cylinder", "base": ["r", 0, 0], "axis": [0, 0, 1], "radius": "r", "height": "h"},
+    {"name": "left_raw", "op": "cylinder", "base": ["-r", 0, 0], "axis": [0, 0, 1], "radius": "r", "height": "h"},
+    {"name": "bridge_raw", "op": "cylinder", "base": [0, "r", 0], "axis": [0, 0, 1], "radius": "r", "height": "h"},
+    {"name": "right", "op": "transform", "of": "right_raw", "rotate": {"axis": [1, 2, 3], "origin": [0, 0, 0], "angle_deg": 31}, "translate": [0.125, -0.5, 0.75]},
+    {"name": "left", "op": "transform", "of": "left_raw", "rotate": {"axis": [1, 2, 3], "origin": [0, 0, 0], "angle_deg": 31}, "translate": [0.125, -0.5, 0.75]},
+    {"name": "bridge", "op": "transform", "of": "bridge_raw", "rotate": {"axis": [1, 2, 3], "origin": [0, 0, 0], "angle_deg": 31}, "translate": [0.125, -0.5, 0.75]},
+    {"name": "pair", "op": "fuse", "a": "right", "b": "left"},
+    {"name": "result", "op": "fuse", "a": "pair", "b": "bridge"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "in_right", "point": [0.455027791172909, -0.419942755091148, 1.039952573003129], "expect": "in"},
+    {"label": "in_left", "point": [0.0213429729897854, -0.6366196640542509, 1.162298785039572], "expect": "in"},
+    {"label": "in_bridge", "point": [0.1400492632639306, -0.3037870487330365, 1.150841611400714], "expect": "in"},
+    {"label": "on_ruling", "point": [0.2381853820813472, -0.5282812095726994, 1.1011256790213506], "expect": "on"},
+    {"label": "outside", "point": [0.2872534414900555, -0.6405282899925309, 1.0762677128316689], "expect": "out"}
+  ],
+  "tolerances": {"mesh_chord": 0.0001},
+  "analytic": {"volume": "h * r^2 * (2 * pi + 2)", "area": "2 * r^2 * (2 * pi + 2) + 4 * pi * r * h", "genus": 0}
+}

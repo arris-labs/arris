@@ -1,0 +1,99 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "29ecad7e1c4794fa03b7c116056cbe0d1a262f642b23fdfc7440f0c6bcacbaad",
+  "results": {
+    "default": {
+      "area": 3.4003717751465397,
+      "centroid": [
+        -3.116365429595235e-16,
+        0.0811658400389712,
+        0.37000000000000005
+      ],
+      "counts": {
+        "edges": 31,
+        "faces": 18,
+        "loops": 18,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 14
+      },
+      "degenerate": false,
+      "euler_characteristic": 1,
+      "genus": null,
+      "inertia": [
+        [
+          0.030730249263579007,
+          -7.690623671162916e-18,
+          -2.3591646350221614e-18
+        ],
+        [
+          -7.690623671162916e-18,
+          0.04167136519427027,
+          5.204170427930421e-18
+        ],
+        [
+          -2.3591646350221614e-18,
+          5.204170427930421e-18,
+          0.03710009248838182
+        ]
+      ],
+      "probes": [
+        {
+          "class": "in",
+          "label": "in_right",
+          "point": [
+            0.25,
+            0.0,
+            0.37
+          ]
+        },
+        {
+          "class": "in",
+          "label": "in_left",
+          "point": [
+            -0.25,
+            0.0,
+            0.37
+          ]
+        },
+        {
+          "class": "in",
+          "label": "in_bridge",
+          "point": [
+            0.0,
+            0.26,
+            0.37
+          ]
+        },
+        {
+          "class": "on",
+          "label": "on_ruling",
+          "point": [
+            0.0,
+            0.0,
+            0.37
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside",
+          "point": [
+            0.0,
+            -0.125,
+            0.37
+          ]
+        },
+        {
+          "class": "out",
+          "label": "out_slit",
+          "point": [
+            0.0,
+            0.005,
+            0.37
+          ]
+        }
+      ],
+      "volume": 0.386795346634047
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "adef63a82e5c48e5fab84c47555fc7730ee0b175de765d4e95462458013b7d43",
+  "results": {
+    "default": {
+      "area": 3.360176727053891,
+      "centroid": [
+        6.441298366777867e-16,
+        0.0775908129378266,
+        0.36999999999999994
+      ],
+      "counts": {
+        "edges": 25,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          0.03003805006747441,
+          2.6125683914958327e-18,
+          1.7564075194262756e-19
+        ],
+        [
+          2.6125683914958327e-18,
+          0.04142559025208957,
+          -1.734723475976807e-18
+        ],
+        [
+          1.7564075194262756e-19,
+          -1.734723475976807e-18,
+          0.03649962487251675
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 25,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "in_right",
+          "point": [
+            0.25,
+            0.0,
+            0.37
+          ]
+        },
+        {
+          "class": "in",
+          "label": "in_left",
+          "point": [
+            -0.25,
+            0.0,
+            0.37
+          ]
+        },
+        {
+          "class": "in",
+          "label": "in_bridge",
+          "point": [
+            0.0,
+            0.25,
+            0.37
+          ]
+        },
+        {
+          "class": "on",
+          "label": "on_ruling",
+          "point": [
+            0.0,
+            0.0,
+            0.37
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside",
+          "point": [
+            0.0,
+            -0.125,
+            0.37
+          ]
+        }
+      ],
+      "volume": 0.3830973204570554
+    }
+  }
+}

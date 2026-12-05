@@ -1124,6 +1124,21 @@ corpus_tests! {
     /// The bridge overlaps both touching cylinders and meets their contact ruling.
     boolean_fuse_cylinder_bridge_over_tangent_pair => custom "boolean/fuse-cylinder-bridge-over-tangent-pair",
         cylinder_bridge::contact_ruling;
+    /// A joint rigid motion preserves the inherited seam at the ruling.
+    boolean_fuse_cylinder_bridge_over_tangent_pair_posed => custom "boolean/fuse-cylinder-bridge-over-tangent-pair-posed",
+        cylinder_bridge::shared_ruling;
+    /// Independent seam rotations leave the two wall sections to share an edge.
+    boolean_fuse_cylinder_bridge_over_tangent_pair_moved_seams => custom "boolean/fuse-cylinder-bridge-over-tangent-pair-moved-seams",
+        cylinder_bridge::shared_ruling;
+    /// The bridge as the first operand still reuses the inherited seam.
+    boolean_fuse_cylinder_bridge_over_tangent_pair_reversed => custom "boolean/fuse-cylinder-bridge-over-tangent-pair-reversed",
+        cylinder_bridge::shared_ruling;
+    /// The bridge contains the ruling in its interior at mid-height.
+    boolean_fuse_cylinder_bridge_over_tangent_pair_covered => custom "boolean/fuse-cylinder-bridge-over-tangent-pair-covered",
+        cylinder_bridge::offset;
+    /// The bridge joins both lumps while the old walls still touch along the ruling.
+    boolean_fuse_cylinder_bridge_over_tangent_pair_exposed => custom "boolean/fuse-cylinder-bridge-over-tangent-pair-exposed",
+        cylinder_bridge::offset;
     /// A centred box whose side touches a cylinder between two box edges.
     boolean_fuse_box_cylinder_tangent_side => run "boolean/fuse-box-cylinder-tangent-side";
     /// Cutting the hinge barrel from the plate keeps the plate whole.

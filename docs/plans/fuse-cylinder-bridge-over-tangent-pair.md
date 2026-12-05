@@ -86,7 +86,7 @@ or its bound. The grade selects the tier in `.agents/tiers.md`.
   including original sources through the two operations. Verify Full
   and interruption rollback. Run the pinned Gym reduction and prefix
   on the candidate wheel in this step and add the changelog bullet.
-- [ ] Step 3 **[2]** — Pin a jointly posed case, independently moved
+- [x] Step 3 **[2]** — Pin a jointly posed case, independently moved
   cylinder seams, both second-fuse operand orders and the same fuse with
   a native-read compound. Bracket the incidence with a bridge whose
   interior covers the ruling and one that overlaps both cylinders but
@@ -150,7 +150,9 @@ or its bound. The grade selects the tier in `.agents/tiers.md`.
   ruling by the respective old wall. The two −Y wall portions keep
   opposite uses of one edge at the ruling. The signed offsets
   separate the crossings. The exposed offset builds at baseline
-  with an old wall contact away from a shared edge.
+  with an old wall contact away from a shared edge. Full leaves the
+  exposed tangent contact unreported. The control pins that behavior
+  and records Open CASCADE's four-use ruling and odd Euler line.
 - Fuse keeps the seam block after the bounded comparison and changes which
   incidences enter the face arrangements during fuse. The pinned Gym
   regression record omits four fields that pytest reads after a

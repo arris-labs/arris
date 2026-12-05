@@ -1,0 +1,25 @@
+{
+  "description": "Two externally tangent cylinders with flush caps, then a third cylinder overlapping both with its wall through their full contact ruling. The bridge is the first operand in the second fuse.",
+  "params": {"r": 0.25, "h": 0.74},
+  "steps": [
+    {"name": "right", "op": "cylinder", "base": ["r", 0, 0], "axis": [0, 0, 1], "radius": "r", "height": "h"},
+    {"name": "left", "op": "cylinder", "base": ["-r", 0, 0], "axis": [0, 0, 1], "radius": "r", "height": "h"},
+    {"name": "bridge", "op": "cylinder", "base": [0, "r", 0], "axis": [0, 0, 1], "radius": "r", "height": "h"},
+    {"name": "pair", "op": "fuse", "a": "right", "b": "left"},
+    {"name": "result", "op": "fuse", "a": "bridge", "b": "pair"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "in_right", "point": ["r", 0, "h / 2"], "expect": "in"},
+    {"label": "in_left", "point": ["-r", 0, "h / 2"], "expect": "in"},
+    {"label": "in_bridge", "point": [0, "r", "h / 2"], "expect": "in"},
+    {"label": "on_ruling", "point": [0, 0, "h / 2"], "expect": "on"},
+    {"label": "outside", "point": [0, "-r / 2", "h / 2"], "expect": "out"}
+  ],
+  "tolerances": {"mesh_chord": 0.0001},
+  "analytic": {
+    "volume": "h * r^2 * (2 * pi + 2)",
+    "area": "2 * r^2 * (2 * pi + 2) + 4 * pi * r * h",
+    "genus": 0
+  }
+}

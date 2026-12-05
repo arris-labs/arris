@@ -1,0 +1,20 @@
+{
+  "description": "Cylinder bridge centered at y = 0.24, overlapping both externally tangent cylinders with flush caps.",
+  "params": {"r": 0.25, "h": 0.74, "bridge_y": 0.24},
+  "steps": [
+    {"name": "right", "op": "cylinder", "base": ["r", 0, 0], "axis": [0, 0, 1], "radius": "r", "height": "h"},
+    {"name": "left", "op": "cylinder", "base": ["-r", 0, 0], "axis": [0, 0, 1], "radius": "r", "height": "h"},
+    {"name": "bridge", "op": "cylinder", "base": [0, "bridge_y", 0], "axis": [0, 0, 1], "radius": "r", "height": "h"},
+    {"name": "pair", "op": "fuse", "a": "right", "b": "left"},
+    {"name": "result", "op": "fuse", "a": "pair", "b": "bridge"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "in_right", "point": ["r", 0, "h / 2"], "expect": "in"},
+    {"label": "in_left", "point": ["-r", 0, "h / 2"], "expect": "in"},
+    {"label": "in_bridge", "point": [0, "bridge_y", "h / 2"], "expect": "in"},
+    {"label": "in_ruling", "point": [0, 0, "h / 2"], "expect": "in"},
+    {"label": "outside", "point": [0, "-r / 2", "h / 2"], "expect": "out"}
+  ],
+  "tolerances": {"mesh_chord": 0.0001}
+}

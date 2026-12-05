@@ -228,28 +228,38 @@ fn interferences_stops_at_its_budget() {
 #[test]
 fn a_poll_stops_an_operation_and_rolls_the_model_back() {
     let root = fixtures::corpus_root().join("boolean");
-    let inputs = corpus::inputs(&root.join("boss"), "default").unwrap();
-    let before = native::to_bytes(&inputs.model).unwrap();
-    let mut m = inputs.model.clone();
-    let (whole, n) = steps_of(|c| inputs.run_result(&mut m, c));
-    whole.unwrap();
-    for k in below(n) {
+    for name in [
+        "boss",
+        "fuse-cylinder-bridge-over-tangent-pair",
+        "fuse-cylinder-bridge-over-tangent-pair-reversed",
+    ] {
+        let inputs = corpus::inputs(&root.join(name), "default").unwrap();
+        let before = native::to_bytes(&inputs.model).unwrap();
         let mut m = inputs.model.clone();
-        let asked = AtomicU64::new(0);
-        let poll = || asked.fetch_add(1, Ordering::Relaxed) >= k;
-        let Err(corpus::CorpusError::Op { source, .. }) =
-            inputs.run_result(&mut m, &Control::poll(&poll))
-        else {
-            panic!("poll at {k} of {n}: not an interrupt");
-        };
-        let stop = stopped(source);
-        assert_eq!(stop.by, Stop::Poll);
-        // Where a poll lands is the schedule's under `parallel`; the
-        // sequential build asks one question per step.
-        if !cfg!(feature = "parallel") {
-            assert_eq!(stop.steps, k, "poll at question {}", k + 1);
+        let (whole, n) = steps_of(|c| inputs.run_result(&mut m, c));
+        whole.unwrap();
+        for k in below(n) {
+            let mut m = inputs.model.clone();
+            let asked = AtomicU64::new(0);
+            let poll = || asked.fetch_add(1, Ordering::Relaxed) >= k;
+            let Err(corpus::CorpusError::Op { source, .. }) =
+                inputs.run_result(&mut m, &Control::poll(&poll))
+            else {
+                panic!("{name}: poll at {k} of {n}: not an interrupt");
+            };
+            let stop = stopped(source);
+            assert_eq!(stop.by, Stop::Poll, "{name}");
+            // Where a poll lands is the schedule's under `parallel`; the
+            // sequential build asks one question per step.
+            if !cfg!(feature = "parallel") {
+                assert_eq!(stop.steps, k, "{name}: poll at question {}", k + 1);
+            }
+            assert_eq!(
+                native::to_bytes(&m).unwrap(),
+                before,
+                "{name}: poll at {k} of {n}"
+            );
         }
-        assert_eq!(native::to_bytes(&m).unwrap(), before, "poll at {k} of {n}");
     }
 }
 

@@ -38,12 +38,6 @@ There is no common block. `edges_by_face` inserts both
 `Section(0)` and `Sub(e4, 0)` on `f7`. The arrangement rejects
 the two outgoing entries with angle `π/2` and zero chart curvature.
 
-In an exploratory trace with the three seams independently rotated
-19°, 37° and 61° about their own axes, both wall pairs contribute
-section blocks. Existing section sharing gives them one edge with
-three chart uses. The fuse builds a single genus-zero lump and passes
-Full. The two old walls use that edge in opposite directions.
-
 ## Material at the ruling
 
 The cross-section inequalities of the right, left and bridge discs
@@ -55,15 +49,6 @@ nonzero `x`. The retained boundary uses on the ruling are the
 −Y portions of both old walls, sharing one edge with opposite
 coedge directions. The coplanar cap trims meet those portions at
 the same endpoints.
-
-Moving the bridge center to `y = 0.24` puts the ruling inside the
-bridge and separates the near crossings to either side of `x = 0`.
-Moving it to `y = 0.26` leaves the ruling outside the bridge and
-again separates the near crossings. The baseline builds both
-offsets as single lumps with clean Full reports, and the locked
-oracle builds both. The exposed offset still has a contact between
-the old walls away from a shared edge of the two walls. The baseline
-Full report does not flag this contact.
 
 ## Retained trims
 
@@ -83,6 +68,49 @@ coplanar subdivisions at the lens rims. Four cylindrical faces remain,
 including the two chart pieces on the right wall. The mesh check
 uses a chord of 0.0001 to resolve the small circular arcs at the
 existing relative volume limit.
+
+## Controls
+
+The joint pose rotates all operands by 31° about `(1, 2, 3)` and
+translates them by `(0.125, −0.5, 0.75)`. The seam control rotates the
+right, left and bridge seams by 19°, 37° and 61° about their own axes.
+Both wall pairs then contribute section blocks. Ordinary section sharing
+gives them one edge with three chart uses before selection. In the
+result the two old walls use that edge in opposite directions. The
+reversed case supplies the bridge as the first operand of the second
+fuse. Both operand orders also use a native-read pair and bridge in a
+fresh model and compare the results with the exact bridge oracle.
+
+Moving the bridge center to `y = 0.24` puts the ruling inside the
+bridge and separates the near crossings to either side of `x = 0`.
+Moving it to `y = 0.26` again separates the near crossings. The bridge
+overlaps both old walls and leaves the ruling on the boundary of the
+slit. At mid-height, `(0, 0.005, 0.37)` is outside the union in that
+slit. Both signed offsets also build in the baseline.
+
+| Case and oracle | Arris V/E/F/L | Open CASCADE V/E/F/L |
+| --- | --- | --- |
+| [Joint pose](../fuse-cylinder-bridge-over-tangent-pair-posed/expected.json) | 8/20/14/14 | 8/20/14/14 |
+| [Moved seams](../fuse-cylinder-bridge-over-tangent-pair-moved-seams/expected.json) | 12/25/15/15 | 12/25/15/15 |
+| [Reversed operands](../fuse-cylinder-bridge-over-tangent-pair-reversed/expected.json) | 8/20/14/14 | 8/20/14/14 |
+| [Covered ruling](../fuse-cylinder-bridge-over-tangent-pair-covered/expected.json) | 14/29/17/17 | 14/29/17/17 |
+| [Exposed ruling](../fuse-cylinder-bridge-over-tangent-pair-exposed/expected.json) | 14/29/17/17 | 14/31/18/18 |
+
+Each Arris result has one genus-zero shell and one lump. The measures
+and probes agree with the oracle before and after native read-back,
+with zero Full violations and zero unchecked rows. The exposed
+ruling retains two uses on the left cylinder's seam and touches the
+interior of the right wall. Full does not report that contact. Open
+CASCADE imprints the ruling on both walls, splitting the right wall
+and its two cap rims at the existing contact endpoints, and giving the
+shared edge four uses. Its single shell has odd Euler
+characteristic and Arris's STEP reader reports `not a closed shell`
+on the oracle's export. Open CASCADE reads Arris's STEP and confirms
+the measures and probes with Arris's trim counts.
+
+The counted budget test exercises all five controls. The caller-poll
+test covers both operand orders of the repaired path. Both interruptions
+check the input model's native bytes after rollback.
 
 ## Frozen Gym prefix
 
