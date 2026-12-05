@@ -212,11 +212,11 @@ impl Model {
     /// The axis-aligned box `entity` lies in, as `(min, max)`, including its
     /// entity tolerances. Single-span quadratic edges and periodic quintic
     /// edges can use a refined box. Face refinement covers eligible planar
-    /// trims, conical and ruled NURBS faces with isoparametric trims, and
-    /// cylindrical faces with fitted quintic trims. The query uses the
-    /// conservative envelope when refinement is inapplicable or cannot
-    /// certify a tighter box within its work limit. A shell or body takes
-    /// the union of its entities' boxes.
+    /// trims, including fitted quintics, conical and ruled NURBS faces with
+    /// isoparametric trims, and cylindrical and toroidal faces with fitted
+    /// quintic trims. The query uses the conservative envelope when
+    /// refinement is inapplicable or cannot certify a tighter box within
+    /// its work limit. A shell or body takes the union of its entities' boxes.
     /// Returns `None` for an empty body or an entity with an unbounded face.
     ///
     /// ```python

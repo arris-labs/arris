@@ -98,3 +98,32 @@ work. An exploratory replay of the 56 pinned BenchCAD pistons found
 that measured requirement. The regression exhausts a 64-step cylinder
 budget and checks that the padded query recovers the conservative box.
 The public tight query reports interruption with the same budget.
+
+## Planar keyways and toroidal fillets
+
+A planar trim can also be a quintic NURBS pcurve with a finite, nonempty
+range within its knot domain. The plane's affine coordinates still reach
+their extrema on the lifted boundary. A toroidal face uses the same
+eligibility rule as a cylindrical face. At least one trim is a quintic
+NURBS pcurve within its knot domain, every range is finite and nonempty,
+and any other trim is an isoparametric line. Eligibility uses the stored
+trim and keeps whole-period chart shifts. The existing tight query
+certifies the lifted trims and their tolerated joins. It includes the
+torus's stationary extrema with the winding and ambiguity rules in
+ADR-0093 §3.
+
+The planar limit remains 64 meter steps. The cam keyway wall takes 11
+steps in the reduction and 13 in the full program. The torus limit is 768
+steps per eligible face. The cam's two inner fillets take 665 and 673
+steps. The spacer ring's far outer fillet takes 35 steps. The cam's
+ranged quintic edges already fit their padded boxes, so the curve
+eligibility and limits stay as above.
+
+Both rounded-rim reductions meet the Gym `1e-6` bounds limit on all six
+sides before and after native read-back. Their largest deviation from the
+exact corners is within `2.011e-7`.
+[Rounded-rim fixtures](../../tests/fixtures/query/benchcad-rounded-rim-bounds/README.md)
+
+A checker-valid torus patch exercises whole-period shifts, a tolerated
+trim join, an interior stationary maximum and an excluded maximum. Its
+four-step budget recovers the conservative envelope.

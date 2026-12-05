@@ -614,7 +614,7 @@ def test_tight_bounds_checks_handle_ownership_and_accepts_controls():
 
 
 def rounded_rim_fixture(slug):
-    directory = "regression/benchcad-rounded-rim-bounds"
+    directory = "query/benchcad-rounded-rim-bounds"
     return json.loads((CORPUS / directory / "oracle.json").read_text())[slug][
         "closed_form"
     ]
@@ -812,17 +812,9 @@ def assert_rounded_rim_padding(model, selection):
         "positive inner fillet",
         "negative keyway rim",
         "positive keyway rim",
-        *(
-            pytest.param(
-                name,
-                marks=pytest.mark.xfail(
-                    strict=True,
-                    raises=AssertionError,
-                    reason="the fitted keyway trim extends the conservative box",
-                ),
-            )
-            for name in ("negative keyway wall", "negative inner fillet", "body")
-        ),
+        "negative keyway wall",
+        "negative inner fillet",
+        "body",
     ],
 )
 def test_padded_bounds_of_keyway_through_filleted_rim(
@@ -847,17 +839,8 @@ def test_padded_bounds_of_keyway_through_filleted_rim(
         "far outer rim",
         "negative full-radius slot edge",
         "positive full-radius slot edge",
-        *(
-            pytest.param(
-                name,
-                marks=pytest.mark.xfail(
-                    strict=True,
-                    raises=AssertionError,
-                    reason="the conservative fillet box retains the slot's excluded crest",
-                ),
-            )
-            for name in ("far outer fillet", "body")
-        ),
+        "far outer fillet",
+        "body",
     ],
 )
 def test_padded_bounds_of_slot_into_rounded_rim(slot_into_rounded_rim, name):
@@ -869,3 +852,16 @@ def test_padded_bounds_of_slot_into_rounded_rim(slot_into_rounded_rim, name):
         else slot_extents(model, body)[name]
     )
     assert_rounded_rim_padding(model, selection)
+
+
+def test_tight_bounds_controls_on_fitted_torus(keyway_through_filleted_rim):
+    model, body = keyway_through_filleted_rim
+    face, _, _ = keyway_extents(model, body)["negative inner fillet"]
+    with pytest.raises(arris.Interrupted) as stopped:
+        model.tight_bounds(face, budget=64)
+    assert (stopped.value.by, stopped.value.steps) == ("budget", 64)
+    token = arris.Cancel()
+    token.set()
+    with pytest.raises(arris.Interrupted) as stopped:
+        model.tight_bounds(face, cancel=token)
+    assert stopped.value.by == "poll"

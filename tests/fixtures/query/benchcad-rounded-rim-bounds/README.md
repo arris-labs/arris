@@ -34,6 +34,23 @@ floor the outer radius recedes further. The [pinned section integral]
 computes volume, area and centroid by integrating the surviving radial
 columns and the slot's arc, two side walls and floor.
 
+Let `p = √(3.4² − 1.55²)`, `q = √(4.2² − 1.55²)`, and
+`s = √(52.41² − 1.25²)`. The query tests use these corners for the
+stored entities identified by their supports and shared edges.
+
+| Entity role | Exact minimum | Exact maximum |
+| --- | --- | --- |
+| Cam retained cap | (−11.2, 0, −11.2) | (11.2, 0, 11.2) |
+| Cam keyway wall at X = ±1.55 | (±1.55, −17.28, p) | (±1.55, 0, 4.33) |
+| Cam inner fillet on negative X | (−4.2, −0.8, −4.2) | (0, 0, q) |
+| Cam inner fillet on positive X | (0, −0.8, −4.2) | (4.2, 0, q) |
+| Cam keyway rim at X = ±1.55 | (±1.55, −0.8, p) | (±1.55, 0, q) |
+| Ring outer cylinder | (0.42, −52.41, −52.41) | (1.15, s, 52.41) |
+| Ring near outer fillet | (0, −52.41, −52.41) | (0.42, s, 52.41) |
+| Ring far outer fillet | (1.15, −52.41, −52.41) | (1.57, s, 52.41) |
+| Ring circular rim at X = a, a ∈ {0.42, 1.15} | (a, −52.41, −52.41) | (a, s, 52.41) |
+| Ring full-radius slot edge at Z = ±1.25 | (0.42, s, ±1.25) | (1.15, s, ±1.25) |
+
 ## Baseline geometry and bounds
 
 Arris `d6157cc26c67eded3cc95db36001b18510b62d05` was built with
@@ -85,6 +102,33 @@ exclude that point by the trim while keeping the retained extrema.
 | --- | --- | ---: | ---: | --- |
 | Cam | 16/25/11/13/1 | 7120.544246724333 | 2508.2419332325935 | [1.2434497875801753e-14, -8.655268681527913, -0.0298394770662255] |
 | Spacer ring | 20/30/11/12/1 | 4800.181744016307 | 6952.748328475217 | [0.785973270800172, -0.32906755648961195, -2.5656070981320074e-15] |
+
+## Certified tolerance envelope
+
+The release-mode candidate wheel passed both locked Gym reductions
+with `--runxfail`. Its padded body corners are the same before and
+after native read-back. The table gives the upper Y that limited each
+baseline box and the largest of the six absolute differences from the
+closed-form body corners.
+
+| Reduction | Padded upper Y | Maximum side difference |
+| --- | ---: | ---: |
+| Cam | 0.000000200 | 2.00 × 10⁻⁷ |
+| Spacer ring | 52.39509157419024 | 2.01 × 10⁻⁷ |
+
+The cam's negative keyway wall and both inner fillets reach the cap at
+Y = 0 and receive two units of tolerance in their padded boxes. The
+spacer ring's far torus excludes the support's positive Y stationary
+point. Its padded maximum differs from that of the two padded circular
+rims after the face allowance by about 1.05 × 10⁻⁹. The lifted trim
+certificate accounts for this difference. The full-radius slot edges
+still receive one unit of tolerance each.
+
+The returned native body SHA-256 values match the baseline for both
+reductions. Their topology, volume, area, centroid and inertia also
+match the baseline, and their Full checks report zero violations and
+unchecked rows before and after read-back. The candidate wheel SHA-256
+was `aa6f5019eafdf45838af58ebdc5a29a9f42fd399ec7db61cb4dd30a61d7702c5`.
 
 ## Full BenchCAD development baseline
 

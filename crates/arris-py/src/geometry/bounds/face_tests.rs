@@ -146,6 +146,7 @@ fn planar_trim_uses_padded_boundary_or_the_conservative_envelope() {
                 model,
                 control: Control::budget(0),
                 cylinder_control: Control::budget(0),
+                torus_control: Control::budget(0),
             };
             let entity = model.face(face).unwrap();
             let surface = model.surface(entity.surface()).unwrap();
@@ -241,6 +242,131 @@ fn cone_face_refines_in_equivalent_periodic_charts() {
 }
 
 #[test]
+fn fitted_torus_refines_an_interior_extremum_in_equivalent_charts() {
+    let mut model = topo::Model::default();
+    let tol = model.precision().default_tolerance;
+    let angle = 0.3;
+    let (sin, cos) = real::sin_cos(angle);
+    let radial = Vec3::new(cos, -sin, 0.0);
+    let origin = Point3::origin();
+    let centre = Point2::new(3.0, 0.0);
+    let profile = Profile {
+        plane: Frame::from_orthonormal(origin, radial, Vec3::z(), radial.cross(&Vec3::z()))
+            .unwrap(),
+        outer: ProfileLoop::Path {
+            start: centre,
+            segments: vec![
+                ProfileSegment::LineTo(Point2::new(3.0 + cos, -sin)),
+                ProfileSegment::ArcTo {
+                    via: Point2::new(4.0, 0.0),
+                    to: Point2::new(3.0 + cos, sin),
+                },
+                ProfileSegment::LineTo(centre),
+            ],
+        },
+        holes: vec![],
+    };
+    let (sector, _) = revolve(
+        &mut model,
+        &profile,
+        Axis::z_at(origin),
+        2.0 * angle,
+        &Control::NONE,
+    )
+    .unwrap();
+    let source = model
+        .faces(sector)
+        .unwrap()
+        .into_iter()
+        .find_map(|f| {
+            let face = model.face(f.id).unwrap();
+            matches!(
+                model.surface(face.surface()).unwrap(),
+                Surface::Torus { .. }
+            )
+            .then(|| face.clone())
+        })
+        .unwrap();
+    // The full support reaches X = 4 and Y = 4. Only the X stationary
+    // point is retained, and no lifted trim or edge reaches it.
+    let exact = Aabb {
+        min: [(3.0 + cos) * cos, -4.0 * sin, -sin],
+        max: [4.0, 4.0 * sin, sin],
+    };
+    let padded = Aabb {
+        min: exact.min.map(|x| x - 2.0 * tol),
+        max: [4.0 + tol, 4.0 * sin + 2.0 * tol, sin + 2.0 * tol],
+    };
+    for shift in [Vec2::zeros(), Vec2::new(TAU, -2.0 * TAU)] {
+        let coedges = source.loops()[0]
+            .coedges()
+            .iter()
+            .enumerate()
+            .map(|(i, coedge)| {
+                let mut pcurve = model.curve2(coedge.pcurve()).unwrap().translated(shift);
+                if i == 0 {
+                    let (_, range) = model.edge(coedge.edge()).unwrap().curve().unwrap();
+                    // Shift this trim's endpoints along the support to
+                    // leave joins within the edge tolerance.
+                    let offset = 0.125 * tol;
+                    pcurve = Curve2::Nurbs(
+                        NurbsCurve2::new(
+                            5,
+                            [[range.lo(); 6], [range.hi(); 6]].concat(),
+                            (0..=5)
+                                .map(|i| pcurve.point(range.lerp(f64::from(i) / 5.0) + offset))
+                                .collect(),
+                            vec![1.0; 6],
+                        )
+                        .unwrap(),
+                    );
+                }
+                Coedge::new(
+                    coedge.edge(),
+                    coedge.orientation(),
+                    model.add_curve2(pcurve),
+                )
+            })
+            .collect();
+        let body = sheet(
+            &mut model,
+            Face::new(source.surface(), vec![Loop::new(coedges)], tol),
+        );
+        before_and_after_readback(&model, body, |model, _, face| {
+            let fallback = Bounds {
+                model,
+                control: Control::budget(REFINEMENT_STEPS),
+                cylinder_control: Control::budget(CYLINDER_REFINEMENT_STEPS),
+                torus_control: Control::budget(4),
+            };
+            assert!(matches!(
+                tight_bounds(model, face.into(), &fallback.torus_control),
+                Err(OpError::Interrupted(stop)) if stop.by == Stop::Budget && stop.steps == 4
+            ));
+            let envelope = FaceDomain::of(model, face, model.precision().parametric_tolerance)
+                .unwrap()
+                .bounds()
+                .unwrap();
+            assert_eq!(fallback.entity_box(face.into()).unwrap(), Some(envelope));
+            let tight = tight_bounds(model, face.into(), &Control::NONE)
+                .unwrap()
+                .unwrap();
+            let got = bounds(model, face.into()).unwrap().unwrap();
+            for (actual, expected) in [(tight, exact), (got, padded)] {
+                for (a, b) in actual
+                    .min
+                    .into_iter()
+                    .chain(actual.max)
+                    .zip(expected.min.into_iter().chain(expected.max))
+                {
+                    assert!((a - b).abs() <= 0.5 * tol, "{actual:?} vs {expected:?}");
+                }
+            }
+        });
+    }
+}
+
+#[test]
 fn rational_ruled_face_refines_with_unequal_positive_weights() {
     let mut model = topo::Model::default();
     let tol = model.precision().default_tolerance;
@@ -314,6 +440,7 @@ fn rational_ruled_face_refines_with_unequal_positive_weights() {
             model,
             control: Control::budget(REFINEMENT_STEPS),
             cylinder_control: Control::budget(CYLINDER_REFINEMENT_STEPS),
+            torus_control: Control::budget(TORUS_REFINEMENT_STEPS),
         };
         let entity = model.face(face).unwrap();
         let surface = model.surface(entity.surface()).unwrap();
@@ -364,6 +491,7 @@ fn transverse_bore_falls_back_when_its_certificates_spend_the_budget() {
         model: &model,
         control: Control::budget(0),
         cylinder_control: Control::budget(REFINEMENT_STEPS),
+        torus_control: Control::budget(0),
     };
     let face = face.id.into();
     let Err(OpError::Interrupted(stop)) = tight_bounds(&model, face, &fallback.cylinder_control)

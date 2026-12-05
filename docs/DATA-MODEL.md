@@ -1331,12 +1331,15 @@ returns `None` for an empty or unbounded entity and refuses a finite face
 or edge it cannot certify as `QueryReason::BoundsUncertified`.
 
 Python's `Model.bounds` uses that query to refine bounded planar faces
-with line, conic or nearly degree-elevated line trims and eligible conical
-and ruled NURBS faces with isoparametric trims. Cylindrical faces can use
-the tight query when they have bounded quintic pcurves within their knot
-domains and any line trims are isoparametric. The cylinder's rulings
-reach their coordinate extrema on the certified lifted boundary. The curve
-query refines single-span quadratic and periodic quintic edges (ADR-0130).
+with line, conic, nearly degree-elevated line or fitted quintic trims and
+eligible conical and ruled NURBS faces with isoparametric trims.
+Cylindrical and toroidal faces can use the tight query when they have
+bounded quintic pcurves within their knot domains and the other trims
+are isoparametric lines. The cylinder's rulings reach their coordinate
+extrema on the certified lifted boundary. The torus certificate also
+includes stationary extrema on the retained trim region (ADR-0093).
+The curve query refines single-span quadratic and periodic quintic edges
+(ADR-0130).
 It pads vertex points by vertex tolerance and curve boxes by edge
 tolerance, then pads the union of
 the lifted face and its boundary boxes by face tolerance. Shell and body boxes

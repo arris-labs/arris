@@ -58,7 +58,7 @@ checks. **[2]** careful geometric or numerical work within the design.
   Save both full-program baseline bodies and measure reports. Identify
   each entity that contributes the loose upper Y, measure certification
   work, and pin the desired assertions in regression fixtures.
-- [ ] Step 2 **[3]** — Certify and pad the affected edges and faces and
+- [x] Step 2 **[3]** — Certify and pad the affected edges and faces and
   move the regressions to the passing query corpus. Exercise the
   affected entities through both public Python queries, including the
   controls below. Run both pinned Gym reductions on the candidate and
@@ -139,10 +139,10 @@ checks. **[2]** careful geometric or numerical work within the design.
 
 ## Open questions
 
-- Settled. The [baseline inspection](../../tests/fixtures/regression/benchcad-rounded-rim-bounds/README.md)
+- Settled. The [baseline inspection](../../tests/fixtures/query/benchcad-rounded-rim-bounds/README.md)
   isolates the cam's negative keyway wall and inner fillet and the ring's
   far outer fillet. The ranged 3D edges already meet their padded limits.
   The public tight query certifies the plane with 11–13 steps and the
-  limiting torus with 673 steps. Step 2 sets the eligibility and limit for
-  the fitted quintic trims and limits any edge refinement to evidence
-  from the padded boundary union.
+  limiting torus with 673 steps. ADR-0130 records the fitted quintic
+  trim eligibility and the 768-step torus limit. The ranged edge
+  certificates already meet the padded checks.
