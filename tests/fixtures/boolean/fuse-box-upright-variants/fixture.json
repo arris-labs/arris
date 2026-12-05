@@ -1,0 +1,31 @@
+{
+  "description": "Move one endpoint of the stock-and-upright section, translate the upright across the stock's tolerance band, or turn and translate both operands together.",
+  "params": {"top_y": 1, "top_z": 1, "rear_y": 2, "rear_z": 0.1, "dy": 0, "dz": 0, "pose": 0},
+  "variants": {
+    "top_down": {"rear_z": 0, "top_z": 0.9},
+    "top_left_up": {"rear_z": 0, "top_y": 0.9, "top_z": 1.1},
+    "rear_clear_y": {"rear_z": 0, "dy": 0.00001},
+    "rear_clear_z": {"rear_z": 0, "dz": 0.00001},
+    "rear_overlap_z": {"rear_z": 0, "dz": -0.00001},
+    "posed": {"rear_z": 0, "pose": 1}
+  },
+  "steps": [
+    {"name": "box", "op": "box", "min": [-1, 0, 0], "max": [1, 2, 1]},
+    {"name": "profile", "op": "profile", "plane": {"origin": [-1, 0, 0], "x": [0, 1, 0], "y": [0, 0, 1]},
+     "outer": {"start": ["top_y", "top_z"], "segments": [{"line_to": ["rear_y", "rear_z"]}, {"line_to": [3, 2]}, {"line_to": ["top_y", "top_z"]}]}, "holes": []},
+    {"name": "upright", "op": "extrude", "profile": "profile", "direction": [1, 0, 0], "length": 2},
+    {"name": "posed_box", "op": "transform", "of": "box",
+     "rotate": {"axis": [1, 1, 1], "origin": [0, 0, 0], "angle_deg": "degrees(0.6) * pose"},
+     "translate": ["7 * pose", "-4 * pose", "11 * pose"]},
+    {"name": "posed_upright", "op": "transform", "of": "upright",
+     "rotate": {"axis": [1, 1, 1], "origin": [0, 0, 0], "angle_deg": "degrees(0.6) * pose"},
+     "translate": ["7 * pose", "-4 * pose + dy", "11 * pose + dz"]},
+    {"name": "result", "op": "fuse", "a": "posed_box", "b": "posed_upright"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "inside the overlap", "point": ["6.82 * pose", "1.75 - 4.40 * pose", "0.75 + 11.59 * pose"], "expect": "in"},
+    {"label": "outside below the upright", "point": ["6.43 * pose", "2.5 - 4.36 * pose", "0.25 + 11.93 * pose"], "expect": "out"}
+  ],
+  "analytic": {"genus": 0}
+}

@@ -58,6 +58,24 @@ opposite uses of one edge. Both operand orders preserve the source edges
 through the result's provenance and pass Full before and after native
 read-back. [Planar incidence rule](../../../../docs/adr/0131-share-a-bounded-block-between-transverse-planar-trims.md)
 
+## Endpoint, clearance and pose checks
+
+The fixture recipes pin Open CASCADE's measurements for the four endpoint moves, upright
+translations of ±0.00001 on each of Y and Z, and a joint rigid motion.
+Each translation is 100 times the source edges' tolerance. The posed
+operands turn 0.6 radians about `[1, 1, 1]` and translate by
+`[7, -4, 11]`. In the two rear insets, Open CASCADE retains a dividing
+edge along the upright's rear ruling on the stock bottom. Arris keeps
+one bottom face there, with the same boundary and measures.
+[Rear insets](../fuse-box-upright-rear-inset/fixture.json),
+[endpoint and pose variants](../fuse-box-upright-variants/fixture.json)
+
+Both fuse orders agree with the recorded volume, area, centroid and
+point classifications, with one shell and one lump and no Full
+violations or unchecked rows before and after native read-back. The
+edge-touching box control keeps two lumps and the exposed bridge
+continues to return `NonManifold`.
+
 ## Consumer traces
 
 Both operands pass Full in both prefixes reconstructed from the frozen

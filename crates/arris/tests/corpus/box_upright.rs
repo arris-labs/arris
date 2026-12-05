@@ -8,6 +8,7 @@ use arris::ops::measure::mass_properties;
 use arris::ops::query::tight_bounds;
 use arris::ops::{Control, InputReason, OpError, Reason, Stop, fuse};
 use arris::topo::{Body, Edge, EdgeId, Model, Orientation, Shape, provenance::audit};
+use arris_debug::fixtures::{Class, Measured, Tolerances};
 use arris_debug::{corpus, fixtures};
 
 pub(super) fn rear_edge(name: &str) {
@@ -53,25 +54,20 @@ pub(super) fn rear_edge(name: &str) {
         let imported = native_body::read(&mut read, &bytes, control).unwrap();
         assert_eq!(record, imported.provenance);
         for (m, body) in [(&model, body), (&read, imported.body)] {
-            let report = check(m, body, Level::Full);
-            assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
-            assert_eq!(report.euler().unwrap().shells, 1);
-            assert_eq!(lumps(m, body).unwrap().len(), 1);
+            assert_full(m, body, 1);
+            assert_oracle(
+                m,
+                body,
+                &fixture.expected.results["default"],
+                &fixture.recipe.tolerances,
+                "reduction",
+            );
             let (_, uses) = rear_edge_of(m, body);
             let [first, second] = uses.as_slice() else {
                 panic!("expected two uses of the rear edge, got {uses:?}");
             };
             assert_eq!(*first, second.flipped());
 
-            let expected = &fixture.expected.results["default"];
-            let tolerance = &fixture.recipe.tolerances;
-            let props = mass_properties(m, body, control).unwrap();
-            let volume = expected.volume.unwrap();
-            let area = expected.area.unwrap();
-            assert!((props.volume - volume).abs() <= volume * tolerance.volume_rel);
-            assert!((props.area - area).abs() <= area * tolerance.area_rel);
-            let centroid = Point3::from(expected.centroid.unwrap());
-            assert!((props.centroid - centroid).norm() <= tolerance.centroid_abs);
             let bounds = tight_bounds(m, body.id.into(), control).unwrap().unwrap();
             let padding = m.precision().default_tolerance;
             assert!((Point3::from(bounds.min) - Point3::new(-1.0, 0.0, 0.0)).amax() <= padding);
@@ -80,6 +76,73 @@ pub(super) fn rear_edge(name: &str) {
 
         let mut model = inputs.model.clone();
         check_interruption(&mut model, a, b, ticks.load(Ordering::Relaxed));
+    }
+}
+
+pub(super) fn variants(name: &str) {
+    super::run(name);
+    let dir = fixtures::corpus_root().join(name);
+    let fixture = fixtures::load(&dir).unwrap();
+    for (variant, expected) in &fixture.expected.results {
+        let inputs = corpus::inputs(&dir, variant).unwrap();
+        let (a, b) = inputs.operands().unwrap();
+        for (a, b) in [(a, b), (b, a)] {
+            let mut model = inputs.model.clone();
+            let (body, record) = fuse(&mut model, a, b, &Control::NONE)
+                .unwrap_or_else(|error| panic!("{variant}: {error}"));
+            audit(&model, &[a, b], body, &record).unwrap();
+            let bytes = native_body::write(&model, body, &record).unwrap();
+            let mut read = Model::new(model.precision()).unwrap();
+            let imported = native_body::read(&mut read, &bytes, &Control::NONE).unwrap();
+            assert_eq!(record, imported.provenance, "{variant}");
+            for (model, body) in [(&model, body), (&read, imported.body)] {
+                assert_full(model, body, 1);
+                assert_oracle(model, body, expected, &fixture.recipe.tolerances, variant);
+            }
+        }
+    }
+}
+
+fn assert_full(model: &Model, body: Body, count: usize) {
+    let report = check(model, body, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    assert_eq!(report.euler().unwrap().shells, count);
+    assert_eq!(lumps(model, body).unwrap().len(), count);
+}
+
+fn assert_oracle(
+    model: &Model,
+    body: Body,
+    expected: &Measured,
+    tolerance: &Tolerances,
+    variant: &str,
+) {
+    let props = mass_properties(model, body, &Control::NONE).unwrap();
+    let volume = expected.volume.unwrap();
+    let area = expected.area.unwrap();
+    assert!(
+        (props.volume - volume).abs() <= volume * tolerance.volume_rel,
+        "{variant}: volume {}, expected {volume}",
+        props.volume
+    );
+    assert!(
+        (props.area - area).abs() <= area * tolerance.area_rel,
+        "{variant}: area {}, expected {area}",
+        props.area
+    );
+    let centroid = Point3::from(expected.centroid.unwrap());
+    assert!(
+        (props.centroid - centroid).norm() <= tolerance.centroid_abs,
+        "{variant}: centroid {}, expected {centroid}",
+        props.centroid
+    );
+    for probe in &expected.probes {
+        let class = match classify_point(model, body, Point3::from(probe.point)).unwrap() {
+            Classification::Inside => Class::In,
+            Classification::Outside => Class::Out,
+            Classification::On(_) => Class::On,
+        };
+        assert_eq!(class, probe.class, "{variant}: {}", probe.label);
     }
 }
 
@@ -124,6 +187,22 @@ fn check_interruption(model: &mut Model, a: Body, b: Body, ticks: u64) {
             }
             assert_eq!(native::to_bytes(model).unwrap(), before);
         }
+    }
+}
+
+pub(super) fn edge_touching(name: &str) {
+    super::run(name);
+    let dir = fixtures::corpus_root().join(name);
+    let inputs = corpus::inputs(&dir, "default").unwrap();
+    let (a, b) = inputs.operands().unwrap();
+    for (a, b) in [(a, b), (b, a)] {
+        let mut model = inputs.model.clone();
+        let (body, record) = fuse(&mut model, a, b, &Control::NONE).unwrap();
+        assert_full(&model, body, 2);
+        let bytes = native_body::write(&model, body, &record).unwrap();
+        let mut read = Model::new(model.precision()).unwrap();
+        let imported = native_body::read(&mut read, &bytes, &Control::NONE).unwrap();
+        assert_full(&read, imported.body, 2);
     }
 }
 

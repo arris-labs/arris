@@ -1,0 +1,136 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "52204f0c99a4a6f3dc248282480ffc32fed41e1b96b901416327e6b13337378a",
+  "results": {
+    "default": {
+      "area": 22.80403130427715,
+      "centroid": [
+        -6.4848842441789234e-18,
+        1.3593749999999998,
+        0.7220643939393938
+      ],
+      "counts": {
+        "edges": 29,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          4.415213602971868,
+          -2.3533963406513474e-17,
+          -3.9386724035344143e-17
+        ],
+        [
+          -2.3533963406513474e-17,
+          3.106027996911263,
+          -1.1279700413223166
+        ],
+        [
+          -3.9386724035344143e-17,
+          -1.1279700413223166,
+          5.18797348484849
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 29,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "inside the overlap",
+          "point": [
+            0.0,
+            1.75,
+            0.75
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside below the upright",
+          "point": [
+            0.0,
+            2.5,
+            0.25
+          ]
+        }
+      ],
+      "volume": 5.818181818181818
+    },
+    "translated": {
+      "area": 22.94422718883961,
+      "centroid": [
+        -4.197818706620184e-17,
+        1.3888835185376545,
+        0.7222229629413585
+      ],
+      "counts": {
+        "edges": 29,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          4.629588395386628,
+          -4.214179932112182e-16,
+          -2.0160885853851837e-16
+        ],
+        [
+          -4.214179932112182e-16,
+          3.203694382883743,
+          -1.1481419752220168
+        ],
+        [
+          -2.0160885853851837e-16,
+          -1.1481419752220168,
+          5.4258806793028835
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 29,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "inside the overlap",
+          "point": [
+            0.0,
+            1.75,
+            0.75
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside below the upright",
+          "point": [
+            0.0,
+            2.5,
+            0.25
+          ]
+        }
+      ],
+      "volume": 5.999980000199999
+    }
+  }
+}

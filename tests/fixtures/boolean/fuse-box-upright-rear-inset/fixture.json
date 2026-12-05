@@ -1,0 +1,23 @@
+{
+  "description": "The upright's rear endpoint moves into the stock bottom, either by changing that endpoint or by translating the upright along the stock bottom.",
+  "params": {"rear_y": 1.9, "dy": 0},
+  "variants": {"translated": {"rear_y": 2, "dy": -0.00001}},
+  "steps": [
+    {"name": "box", "op": "box", "min": [-1, 0, 0], "max": [1, 2, 1]},
+    {"name": "profile", "op": "profile", "plane": {"origin": [-1, 0, 0], "x": [0, 1, 0], "y": [0, 0, 1]},
+     "outer": {"start": [1, 1], "segments": [{"line_to": ["rear_y", 0]}, {"line_to": [3, 2]}, {"line_to": [1, 1]}]}, "holes": []},
+    {"name": "upright", "op": "extrude", "profile": "profile", "direction": [1, 0, 0], "length": 2},
+    {"name": "shifted_upright", "op": "transform", "of": "upright", "translate": [0, "dy", 0]},
+    {"name": "result", "op": "fuse", "a": "box", "b": "shifted_upright"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "inside the overlap", "point": [0, 1.75, 0.75], "expect": "in"},
+    {"label": "outside below the upright", "point": [0, 2.5, 0.25], "expect": "out"}
+  ],
+  "analytic": {
+    "genus": 0,
+    "counts_differ": "Open CASCADE splits the stock bottom face along the upright's rear edge. Arris leaves the bottom face whole.",
+    "counts": {"vertices": 16, "edges": 28, "faces": 14, "loops": 14, "shells": 1, "solids": 1}
+  }
+}

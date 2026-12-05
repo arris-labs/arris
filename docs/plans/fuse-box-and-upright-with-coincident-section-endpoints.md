@@ -90,7 +90,7 @@ design. **[3]** unproven, an algorithm or bound must be established.
   in this step. Compare volume, area, centroid and bounds using the
   pinned comparison limits and require Full before and after native read-back.
   Add the consumer-visible changelog bullet.
-- [ ] Step 3 **[2]** — Pin the endpoint variants with oracle measures.
+- [x] Step 3 **[2]** — Pin the endpoint variants with oracle measures.
   Test a joint rigid pose and clearance or overlap outside the entity
   tolerance band. Assert that an edge-only contact still yields two
   lumps and an exposed edge contact in one lump still returns its typed

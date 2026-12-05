@@ -387,7 +387,8 @@ corpus_tests! {
     /// of them in the other's void.
     boolean_lump_in_cavity => run "boolean/lump-in-cavity";
     /// Two boxes touching along an edge, copied once per result shell.
-    boolean_edge_touching_fuse => run "boolean/edge-touching-fuse";
+    boolean_edge_touching_fuse => custom "boolean/edge-touching-fuse",
+        box_upright::edge_touching;
     /// Drilling one lump leaves two lumps with separate contact edges.
     boolean_edge_touching_drill => run "boolean/edge-touching-drill";
     /// A bridge that covers the whole edge joins the touching lumps.
@@ -398,6 +399,12 @@ corpus_tests! {
     /// The stock bottom and upright wall share the bottom rear edge of one lump.
     boolean_fuse_box_upright_rear_edge => custom "boolean/fuse-box-upright-rear-edge",
         box_upright::rear_edge;
+    /// Two rear insets keep one bottom face where Open CASCADE keeps a split.
+    boolean_fuse_box_upright_rear_inset => custom "boolean/fuse-box-upright-rear-inset",
+        box_upright::variants;
+    /// Endpoint changes, clearance and overlap, and a joint rigid pose.
+    boolean_fuse_box_upright_variants => custom "boolean/fuse-box-upright-variants",
+        box_upright::variants;
     /// Coplanar cone and box caps meet at the unsplit circular rim's midpoint.
     boolean_benchcad_bucket_rim_midpoint => custom "boolean/benchcad-bucket-rim-midpoint",
         benchcad_bucket::rim_midpoint;
