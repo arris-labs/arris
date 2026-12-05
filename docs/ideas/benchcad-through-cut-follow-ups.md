@@ -1,10 +1,8 @@
 # Idea: BenchCAD through cuts and body checks
 
-- Status: Overlapping rim chamfers absorbed by
-  [benchcad-overlapping-rim-chamfer](../plans/benchcad-overlapping-rim-chamfer.md),
-  taking the chamfer part of option A. Sprocket profiling, rounded-rim
-  bounds and the tangent keyway remain open. Transverse bore bounds are
-  complete.
+- Status: The overlapping rim chamfer replay from option A is complete.
+  Sprocket profiling, rounded-rim bounds and the tangent keyway remain
+  open. Transverse bore bounds are complete.
 - Raised in arris-gym's `lift-rects-and-through-cuts` step 7.
 - Pin: arris 0.11.1, BenchCAD `code_gen` revision `5919f578ab09ec283603a082fab07c7639ab56eb` (CC-BY-4.0).
 

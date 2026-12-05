@@ -1795,7 +1795,7 @@ seven named waits. C16 records the refusal histogram for 38 real parts
 and 70 built script stages out of 71.
 The idea retains the four sprocket stems that still timed out on retry,
 the tangent keyway fault, and the two rounded-rim bounds cases. The
-overlapping chamfer moved to the plan below. The 198 historical
+overlapping chamfer has its own replay below. The 198 historical
 cross-hole verdicts, the two gear-loft volume deltas of −10.21% and
 −8.85%, and the four CAD-Recode contact reductions remain deferred.
 [Dec 5 Nightly](BACKLOG.md#findings) ·
@@ -1804,6 +1804,17 @@ cross-hole verdicts, the two gear-loft volume deltas of −10.21% and
 [Cross-hole rescore](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline)
 
 ### BenchCAD overlapping rim chamfer
+
+Done. The stock for `cam_000896_s20260505` passes Full after native
+read-back through `.hole(3.27)`. The first refusal is
+`.chamfer(1.51)` at line 17. The chamfer-only prefix and the full cam
+both return `OpDegenerateError` with `BlendTooLarge` and handles
+`+e200`, `+e193`, and `+f75`. All ten BenchCAD cohort rows match the
+frozen source hashes, `invalid` oracle statuses, refusal reason and
+entity handles. The pinned Gym reduction passes its regression and
+refuses at the same operation as its chamfer-only prefix.
+[BenchCAD replay](../tests/fixtures/blend/chamfer-two-rims-use-up-face/README.md#benchcad-cam-and-overlap-cohort) ·
+[Gym reduction](../tests/fixtures/blend/chamfer-two-rims-use-up-face/README.md#pinned-gym-reduction)
 
 Selected 2026-12-05 beside the cycles under ADR-0020 with one slot left
 free. Gym observed on Arris 0.11.1 that the overlapping bevels built a
@@ -1814,10 +1825,9 @@ hash-checked cam and Gym reduction both build through the bore and
 return `OpDegenerateError` at the two 1.51 chamfers, with the same rim
 and face handles in each chamfer-only prefix and its full program.
 The two 1.0 chamfers build on both stocks, and 1.1025, where the contacts
-meet, is refused. The plan pins the existing contract and replays the
-ten frozen rows. Selection used Gym `2a0b178b` and wheel SHA-256
+meet, is refused. The selection followed Arris retirement `2a0b178b` and
+used wheel SHA-256
 `37727e1dd2c4710bed8c0150455308f329780783e0123b23d94227ea2ccffeca`.
-[Plan](plans/benchcad-overlapping-rim-chamfer.md)
 
 The Dec 5 Nightly remains the latest reviewed run. The real-part report
 has zero kernel-row blockers, the CTC-02 drill-count disagreement and

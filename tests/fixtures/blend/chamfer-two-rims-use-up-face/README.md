@@ -56,8 +56,8 @@ The same release wheel and Gym runner replayed BenchCAD `code_gen` at
 `5919f578ab09ec283603a082fab07c7639ab56eb`. In
 `cam_000896_s20260505`, the stock through line 14, `.hole(3.27)`,
 has 69 faces, one shell and genus one. It passes Full after native
-read-back with zero violations and unchecked rows. The first failing
-operation is `.chamfer(1.51)` at line 17. Both the prefix through that
+read-back with zero violations and unchecked rows. The first operation
+to refuse is `.chamfer(1.51)` at line 17. Both the prefix through that
 operation and the complete cam return the same `OpDegenerateError`
 with `BlendTooLarge` and handles `+e200`, `+e193`, and `+f75`.
 Both return without a result body. The frozen oracle for the complete
