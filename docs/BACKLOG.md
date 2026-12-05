@@ -8,6 +8,7 @@ re-brainstormed. A *measured* defect is not a raw idea: it goes under
 [Findings](#findings) below, in the fixed shape, with the number that
 reproduces it.
 
+- Gym CadQuery adapter: support the `cq.Plane` call used after the Matched Sol phone-stand upright union. The fuse passes Full and the unsupported call keeps the prediction unpaired. [Replay evidence](../tests/fixtures/boolean/fuse-box-upright-rear-edge/README.md#frozen-predictions-and-scoring)
 - Compare the face-piece boundary key against the full generated edge origins when a boolean section is shared. ADR-0009 describes all boundary origins, while the key currently uses the owner pair for a shared section. Seek an ordering regression before changing the key.
 - GitHub setup for outside contributions (ADR-0091). Create `full-ci`, protect `main` from force pushes and deletion, and confirm the two CI tiers on PR #2 after its changelog conflict is resolved.
 - Exercise the ADR-0112 plane and drill seam in a multi-tool cut where a third candidate falls outside the certified seam neighborhood. Check whether proximity merging can connect the two labeled incidences through that candidate.

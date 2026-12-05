@@ -1638,6 +1638,33 @@ four CAD-Recode contact reductions remain deferred.
 [Dec 4 Nightly](https://github.com/arris-labs/arris/actions/runs/47257112183) ·
 [CAD-Recode contacts](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
 
+### Box-and-upright fuse
+
+The Gym reduction and both pinned Vision2Code phone-stand prefixes fuse
+to one manifold solid and match their reference measures. They pass
+Full before and after native read-back. The rear-edge trims share one
+bounded block with both source edges in provenance (ADR-0131).
+Astra completes both cuts and scores as a useful pair (Gym reward
+0.20498035323). Sol completes the upright union, then stops at the
+unsupported `cq.Plane` call and remains unpaired.
+
+All 42 BenchCAD native bodies pass Full. CAD-Recode preserves 938 builds
+and 30 typed refusals by stem and source hash. The script corpus preserves
+70 builds and the torus shell's `SurfaceCollapses` refusal.
+[Fixture and replay evidence](../tests/fixtures/boolean/fuse-box-upright-rear-edge/README.md) ·
+[Common-block decision](adr/0131-share-a-bounded-block-between-transverse-planar-trims.md)
+
+Selected 2026-12-05 beside the cycles under ADR-0020 after the Dec 4
+Nightly review. The Gym reduction and two scored prefixes refused at
+their upright union on `da1c6faa`, and all three had valid oracle bodies.
+The first-boss arrangement failure, four CAD-Recode contact reductions,
+93 guarded helical programs, and gear-prefix volume deltas of −10.21%
+and −8.85% remain deferred. The wing-corner replay records 114 refusals
+with valid oracle bodies and 12 with invalid ones. Its separate missing
+trim-edge error has an invalid oracle body.
+[Nightly review](BACKLOG.md#findings) ·
+[Wing-corner diagnosis](https://github.com/arris-labs/arris-gym/blob/589b500894f398a6bff98b58f9506e1aa216772c/tests/fixtures/c2/benchcad/loft-replay/diagnosis.md)
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and

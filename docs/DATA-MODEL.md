@@ -2408,9 +2408,9 @@ a vertex a section vertex re-tolerated `Modified` into the new one, and
 whatever has no piece left is `Deleted`. Where the two operands share
 an entity within tolerance the result holds it once, from the first
 operand: a vertex of B merged into a section vertex that a vertex of A
-stands for is `Modified` into A's, and a piece of an edge of B that is
-a piece of an edge of A (a common block of a coincident face pair) is
-`Modified` into A's piece; a piece of a face of A lying on a coincident
+stands for is `Modified` into A's, and a piece of an edge of B that
+shares a common block with a piece of an edge of A is `Modified` into
+A's piece. A piece of a face of A lying on a coincident
 face of B and kept by the normals is `Modified` from A's face and
 `Generated` from B's, B's face `Deleted`. A section vertex that is no
 operand's vertex is `Generated` from the edge and the face of every hit
