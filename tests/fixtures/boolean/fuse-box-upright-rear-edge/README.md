@@ -25,9 +25,9 @@ names the chart, the trim and the image's opposite face
 
 The two face pairs that cross along the rear edge leave their section
 curves paved at both ends with no section edge, since the crossings
-lie on the trims. The common-block list is empty. The two coincident
-end-cap pairs contribute crossings that merge the ends, while the
-shared rear ruling belongs to transverse face pairs. The current
+lie on the trims. Before the fix the common-block list was empty. The
+two coincident end-cap pairs contribute crossings that merge the ends, while the
+shared rear ruling belongs to transverse face pairs. The original
 edge-pair search records same-curve evidence from coincident face pairs.
 Without that evidence, image placement treats the ruling as an
 interior image on `f4`.
@@ -53,6 +53,11 @@ endpoint changes and both consumer prefixes. The reduction produced
 `12/21/11/11/1` vertices, edges, faces, loops and shells, matching the
 corpus oracle.
 
+The certified common block gives the box bottom and upright outer wall
+opposite uses of one edge. Both operand orders preserve the source edges
+through the result's provenance and pass Full before and after native
+read-back. [Planar incidence rule](../../../../docs/adr/0131-share-a-bounded-block-between-transverse-planar-trims.md)
+
 ## Consumer traces
 
 Both operands pass Full in both prefixes reconstructed from the frozen
@@ -66,3 +71,12 @@ The material sectors overlap in the same order as in the reduction.
 | --- | --- | --- | --- | --- |
 | Expansion Astra `phone_stand_005218_s20260505` | `+f4, +e2, +f14` | `e33#0` through `p15` | `(0.41, 0.82, 0)` to `(-0.41, 0.82, 0)` | `[0, 0.82]` |
 | Matched Sol `phone_stand_005924_s20260505` | `+f4, +e2, +f8` | `e21#0` through `p15` | `(0.27607361963190186, 0.6625766871165645, 0)` to `(-0.27607361963190186, 0.6625766871165645, 0)` | `[0, 0.5521472392638037]` |
+
+Both prefixes build one solid and pass Full with zero violations and zero
+unchecked rows before and after native read-back. The measures agree
+with the pinned Gym oracle under the same comparison limits.
+
+| Prefix | Relative volume difference | Relative area difference | Centroid difference / diagonal | Absolute bounds difference |
+| --- | ---: | ---: | ---: | ---: |
+| Expansion Astra | `4.01e-16` | `7.70e-16` | `1.30e-16` | `2.00e-7` |
+| Matched Sol | `1.06e-15` | `2.60e-16` | `8.30e-17` | `2.00e-7` |

@@ -17,6 +17,8 @@ mod benchcad_i_beam;
 mod benchcad_shaft_collar;
 #[path = "corpus/benchcad_sprocket.rs"]
 mod benchcad_sprocket;
+#[path = "corpus/box_upright.rs"]
+mod box_upright;
 #[path = "corpus/cad_recode_dangling_section_union.rs"]
 mod cad_recode_dangling_section_union;
 #[path = "corpus/cad_recode_edge_vertex_contact.rs"]
@@ -391,7 +393,11 @@ corpus_tests! {
     /// A bridge that covers the whole edge joins the touching lumps.
     boolean_edge_touching_covered_join => run "boolean/edge-touching-covered-join";
     /// A bridge leaving part of the edge exposed would make one lump touch itself.
-    boolean_edge_touching_exposed_join => run "boolean/edge-touching-exposed-join";
+    boolean_edge_touching_exposed_join => custom "boolean/edge-touching-exposed-join",
+        box_upright::exposed_join;
+    /// The stock bottom and upright wall share the bottom rear edge of one lump.
+    boolean_fuse_box_upright_rear_edge => custom "boolean/fuse-box-upright-rear-edge",
+        box_upright::rear_edge;
     /// Coplanar cone and box caps meet at the unsplit circular rim's midpoint.
     boolean_benchcad_bucket_rim_midpoint => custom "boolean/benchcad-bucket-rim-midpoint",
         benchcad_bucket::rim_midpoint;
@@ -849,10 +855,6 @@ corpus_tests! {
     /// only: refused as no crossing, as a plane that misses is.
     #[ignore = "kernel bug: Fault::Split Dangling on the half-space's near face, the edge contact leaves a section edge nothing else reaches; the planar section faults with it (docs/BACKLOG.md, a plane touching a body along an edge)"]
     regression_box_edge_touching_split => run "regression/box-edge-touching-split";
-    /// The box and full-width upright form one solid with their diagonal
-    /// ending on the box's top face and its bottom rear edge.
-    #[ignore = "the planar face arrangement reports TangentContact"]
-    regression_fuse_box_upright_rear_edge => run "regression/fuse-box-upright-rear-edge";
     /// A cylinder split by an oblique plane that crosses it and touches its
     /// top circle at one point.
     #[ignore = "kernel bug: Internal, the face arrangement is not a subdivision, a section edge ends at a node nothing else reaches where the plane touches the rim at a point; the planar section faults with it (docs/BACKLOG.md, a plane touching a body's rim at a point)"]

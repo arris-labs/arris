@@ -461,8 +461,9 @@ pub struct EdgeImage {
 
 /// A piece of an edge of `b`'s face that is a piece of an edge of `a`'s
 /// face: the same curve within the tolerances, between the same section
-/// vertices, on the boundary of both faces of a `Coincident` pair. The
-/// result holds it once, as `a`'s piece, and every use of `b`'s piece by
+/// vertices, on the boundary of both faces. Coincident face pairs and
+/// intersecting planar trims with overlapping material can share a block.
+/// The result holds it once, as `a`'s piece, and every use of `b`'s piece by
 /// a face of `b` is rewritten to `a`'s with a pcurve fitted to `a`'s
 /// curve (Open CASCADE's common block, on this representation).
 #[derive(Debug, Clone, PartialEq)]

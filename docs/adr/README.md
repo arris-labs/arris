@@ -141,3 +141,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0128](0128-a-subdivided-shell-opening-can-leave-several-rim-patches.md) | A selected planar face can leave several rim patches after shared seam intervals cancel (amends ADR-0049) | accepted |
 | [0129](0129-explicit-parameters-place-open-smooth-loft-sections.md) | Explicit parameters place the sections of an open smooth loft (amends ADR-0065) | accepted |
 | [0130](0130-certify-bounded-refinement-of-the-python-tolerance-envelope.md) | Refine the Python tolerance envelope with a bounded certificate | accepted |
+| [0131](0131-share-a-bounded-block-between-transverse-planar-trims.md) | Share a bounded block between transverse planar trims with overlapping material (extends ADR-0004) | accepted |

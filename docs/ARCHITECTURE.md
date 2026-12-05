@@ -725,7 +725,16 @@ copies the edge and endpoints per shell of distinct lumps, or returns
 `NonManifold` naming the source edge if the sectors reconnect in one lump.
 A piece running along the face's own boundary, a pipe's cap
 circle on the bend it joins, keeps the common block held by the
-coincident caps. A section vertex nothing ends at — two traced
+coincident caps. Two transverse planar faces can also share a common
+block. Their straight edge pieces must have the same two canonical paves,
+the same line to rounding, bounded endpoints within the edge tolerances,
+and the same affine trace in the receiving chart. Each edge must bound a
+convex material sector whose trim enters the other sector. The common
+block supplies one boundary use in place of the repeated edge image and
+retains both source edges for provenance. Selection still decides which
+faces survive. [ADR-0131](adr/0131-share-a-bounded-block-between-transverse-planar-trims.md)
+
+A section vertex nothing ends at — two traced
 branches crossing on the faces' boundary and leaving both — paves no
 edge of a coincident face. A contact curve — a plane and a cylinder, or
 two parallel cylinders, touching along a ruling; a ball in a bore of its

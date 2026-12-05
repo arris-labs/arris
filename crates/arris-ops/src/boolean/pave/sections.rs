@@ -52,7 +52,7 @@ fn line_source_scale(surface: &Surface) -> f64 {
 /// endpoints within tolerance bounds the entire affine difference.
 /// First require the same analytic support to rounding: distinct lines
 /// can pass within the endpoint tolerances at both paves.
-fn same_line_block(
+pub(super) fn same_line_block(
     a: &Curve,
     ta: [f64; 2],
     b: &Curve,

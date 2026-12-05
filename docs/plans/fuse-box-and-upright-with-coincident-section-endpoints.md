@@ -81,7 +81,7 @@ design. **[3]** unproven, an algorithm or bound must be established.
   and the two still-refused changes of the top endpoint to `(1, 0.9)`
   and `(0.9, 1.1)`. Locate the corresponding incidence in both hashed
   consumer prefixes before committing to a rule.
-- [ ] Step 2 **[3]** — Implement the bounded planar incidence rule and
+- [x] Step 2 **[3]** — Implement the bounded planar incidence rule and
   write its ADR and architecture update. Promote the passing reproduction
   to `boolean/`, add its blessed dump, and verify shared edge uses and
   source provenance. Check both operand orders and caller interruption
@@ -141,6 +141,7 @@ design. **[3]** unproven, an algorithm or bound must be established.
   opposite parameter directions. Recognize this as a common block
   before placing the edge image. Reuse common-block aliasing and retain
   both edge sources. Keep the face-arrangement tie guard for other cases.
-  The material wedges here overlap. Edge-only and exposed contacts still
-  go through the existing result selection and assembly checks.
-  [Face arrangement traces](../../tests/fixtures/regression/fuse-box-upright-rear-edge/README.md)
+  The material wedges here overlap. For convex planar wedges, a trim ray
+  from each enters the other's material strictly. Edge-only and exposed
+  contacts still go through the existing result selection and assembly checks.
+  [Face arrangement traces](../../tests/fixtures/boolean/fuse-box-upright-rear-edge/README.md)

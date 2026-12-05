@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `fuse` can join an overlapping box and upright that share the box's
+  bottom rear edge and meet again on its top face.
 - Python's `Model.bounds` reports tighter, tolerance-padded extents for
   smooth lofts with straight rulings, including quadratic rails, and for
   lofts with rotated polygonal caps or tilted conical sides.

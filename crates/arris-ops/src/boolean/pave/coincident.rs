@@ -1,4 +1,5 @@
-//! The coincident face pairs: the paves every section vertex puts on their edges, each edge piece placed on the other face as an image or matched to a piece of its boundary as a common block.
+//! Edge pieces on another face: paves on their edges, images in the
+//! receiving chart, and common blocks along shared boundaries.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -7,6 +8,7 @@ use arris_geom::{Curve, Curve2, MeetKind, Surface, SurfaceIntersection};
 use arris_math::{Frame, Point3, RELATIVE_ROUNDING, Vec3, is_negligible, real, shift_into_range};
 use arris_topo::{EdgeId, FaceId};
 
+use super::sections::same_line_block;
 use super::{Block, Build, End, g_face_of, geometry, projected_origin_rounding};
 use crate::boolean::faces::{EdgeInfo, FaceInfo};
 use crate::boolean::{CommonBlock, EdgeImage, Pave, meet_curves, pairs_reusing_section};
@@ -18,6 +20,28 @@ enum TrimSides {
     SameSide,
     /// Both rays of a convex planar corner enter the receiving solid.
     InteriorCorner,
+}
+
+type IncidentFaces<'a, 'm> = [(&'a FaceInfo<'m>, Option<usize>)];
+
+struct PlanarWedge {
+    normals: [Vec3; 2],
+    rays: [Vec3; 2],
+}
+
+impl PlanarWedge {
+    fn enters(&self, ray: Vec3, threshold: f64) -> bool {
+        self.normals
+            .iter()
+            .all(|&normal| signed_angle(normal, ray) < -threshold)
+    }
+}
+
+fn shares_trim(blocks: &[CommonBlock], piece: (EdgeId, usize), face: &FaceInfo<'_>) -> bool {
+    blocks.iter().any(|b| {
+        (b.a == piece && face.edges().contains(&b.b.0))
+            || (b.b == piece && face.edges().contains(&b.a.0))
+    })
 }
 
 impl<'m, 'c> Build<'m, 'c> {
@@ -267,7 +291,7 @@ impl<'m, 'c> Build<'m, 'c> {
         &self,
         edge: &EdgeInfo<'m>,
         other: &FaceInfo<'m>,
-        owners: &[(&FaceInfo<'m>, Option<usize>)],
+        owners: &IncidentFaces<'_, 'm>,
     ) -> Result<TrimSides, OpError> {
         let (Curve::Line { origin, direction }, Surface::Plane { frame }) =
             (edge.curve, other.surface)
@@ -364,6 +388,166 @@ impl<'m, 'c> Build<'m, 'c> {
         Ok(TrimSides::SameSide)
     }
 
+    /// Two convex planar trims determine the material sector in the
+    /// normal plane at every interior point of a straight block.
+    fn planar_wedge(
+        &self,
+        edge: &EdgeInfo<'m>,
+        block: &Block,
+        owners: [&FaceInfo<'m>; 2],
+    ) -> Result<Option<PlanarWedge>, OpError> {
+        let Curve::Line { origin, direction } = edge.curve else {
+            return Ok(None);
+        };
+        let mut wedge = PlanarWedge {
+            normals: [Vec3::zeros(); 2],
+            rays: [Vec3::zeros(); 2],
+        };
+        for ((normal, ray), owner) in wedge.normals.iter_mut().zip(&mut wedge.rays).zip(owners) {
+            let Surface::Plane { frame } = owner.surface else {
+                return Ok(None);
+            };
+            let face = self.m.face(owner.id)?;
+            let mut uses = face
+                .loops()
+                .iter()
+                .flat_map(|l| l.coedges())
+                .filter(|c| c.edge() == edge.id);
+            let Some(coedge) = uses.next() else {
+                return Ok(None);
+            };
+            let pc = self.m.curve2(coedge.pcurve())?;
+            let Curve2::Line { direction: uv, .. } = pc else {
+                return Ok(None);
+            };
+            if uses.next().is_some()
+                || !is_negligible(frame.z().dot(direction), 1.0)
+                || !is_negligible(
+                    (frame.vec_to_local(direction.into_inner()).xy() - **uv).norm(),
+                    1.0,
+                )
+            {
+                return Ok(None);
+            }
+            let within = owner.tolerance.min(self.precision.parametric_tolerance);
+            let on_support = [block.range.lo(), block.range.hi()].into_iter().all(|t| {
+                let (distance, rounding) =
+                    plane_distance(*origin, t * direction.into_inner(), t.abs(), frame);
+                rounding.is_finite()
+                    && distance.abs() <= rounding
+                    && (pc.point(t) - frame.to_local(edge.curve.point(t)).xy()).norm() <= within
+            });
+            if !on_support {
+                return Ok(None);
+            }
+            *normal = frame.z().into_inner() * owner.orientation.sign();
+            *ray = frame.z().cross(direction) * coedge.orientation().sign();
+        }
+        let [na, nb] = wedge.normals;
+        let [ra, rb] = wedge.rays;
+        let threshold = self.precision.angular_tolerance;
+        Ok(
+            (signed_angle(na, rb) < -threshold && signed_angle(nb, ra) < -threshold)
+                .then_some(wedge),
+        )
+    }
+
+    /// Find a receiving trim that would be drawn twice if this block
+    /// were imaged. Canonical ends give the correspondence. The bounded
+    /// spatial supports and the affine trace in the receiving chart
+    /// establish coincidence throughout that interval.
+    fn matching_planar_trim(
+        &self,
+        e: &EdgeInfo<'m>,
+        block: &Block,
+        owners: &IncidentFaces<'_, 'm>,
+        wall_side: usize,
+        wall: &FaceInfo<'m>,
+    ) -> Result<Option<(EdgeId, Block, bool)>, OpError> {
+        let (Curve::Line { direction, .. }, Surface::Plane { frame }, [(a, _), (b, _)]) =
+            (e.curve, wall.surface, owners)
+        else {
+            return Ok(None);
+        };
+        let [start @ End::Section(_), end @ End::Section(_)] =
+            [block.start, block.end].map(|v| self.canonical(v))
+        else {
+            return Ok(None);
+        };
+        if start == end {
+            return Ok(None);
+        }
+        let ta = [block.range.lo(), block.range.hi()];
+        let chart = ta.map(|t| frame.to_local(e.curve.point(t)).xy());
+        let within_chart = wall.tolerance.min(self.precision.parametric_tolerance);
+        for &(gid, pc) in &wall.uses {
+            self.tick()?;
+            if !matches!(pc, Curve2::Line { .. }) {
+                continue;
+            }
+            let Some(g) = self.edge_info(wall_side, gid) else {
+                continue;
+            };
+            let Curve::Line {
+                direction: trim, ..
+            } = g.curve
+            else {
+                continue;
+            };
+            for gb in self.blocks_of(g) {
+                self.tick()?;
+                let ends = [gb.start, gb.end].map(|v| self.canonical(v));
+                let reversed = ends == [end, start];
+                if (ends != [start, end] && !reversed) || (direction.dot(trim) < 0.0) != reversed {
+                    continue;
+                }
+                let mut tb = [gb.range.lo(), gb.range.hi()];
+                if reversed {
+                    tb.reverse();
+                }
+                if !same_line_block(
+                    e.curve,
+                    ta,
+                    g.curve,
+                    tb,
+                    frame.origin().coords.norm(),
+                    e.tolerance.max(g.tolerance),
+                ) || !chart
+                    .into_iter()
+                    .zip(tb)
+                    .all(|(p, t)| (p - pc.point(t)).norm() <= within_chart)
+                {
+                    continue;
+                }
+                let mut neighbours = self.faces[wall_side]
+                    .iter()
+                    .filter(|f| f.id != wall.id && f.edges().contains(&gid));
+                let (Some(neighbour), None) = (neighbours.next(), neighbours.next()) else {
+                    continue;
+                };
+                let (Some(source), Some(receiving)) = (
+                    self.planar_wedge(e, block, [a, b])?,
+                    self.planar_wedge(g, &gb, [wall, neighbour])?,
+                ) else {
+                    continue;
+                };
+                let threshold = self.precision.angular_tolerance;
+                if source
+                    .rays
+                    .iter()
+                    .any(|&ray| receiving.enters(ray, threshold))
+                    && receiving
+                        .rays
+                        .iter()
+                        .any(|&ray| source.enters(ray, threshold))
+                {
+                    return Ok(Some((gid, gb, reversed)));
+                }
+            }
+        }
+        Ok(None)
+    }
+
     /// The straight corner spans the receiving face. Its two ends are
     /// already on the boundary and on crossing sections of both incident
     /// faces. Coincidence of the three planes' line is checked to rounding
@@ -374,7 +558,7 @@ impl<'m, 'c> Build<'m, 'c> {
         block: &Block,
         wall: &FaceInfo<'m>,
         wall_side: usize,
-        owners: &[(&FaceInfo<'m>, Option<usize>)],
+        owners: &IncidentFaces<'_, 'm>,
     ) -> Result<bool, OpError> {
         let [End::Section(start), End::Section(end)] =
             [block.start, block.end].map(|end| self.canonical(end))
@@ -509,6 +693,7 @@ impl<'m, 'c> Build<'m, 'c> {
         // not a section edge — has no coincident neighbour to place it on
         // that face, so pieces that split its interior are placed here,
         // under the pair of the first face that uses the edge.
+        let planar_start = blocks.len();
         for &(eid, gid) in &self.coincident {
             let Some(side) = self.operand_of_edge(eid) else {
                 continue;
@@ -579,6 +764,41 @@ impl<'m, 'c> Build<'m, 'c> {
                     }
                     continue;
                 }
+                if shares_trim(&blocks[planar_start..], (e.id, block.index), other) {
+                    continue;
+                }
+                if let Some((gid, gb, reversed)) =
+                    self.matching_planar_trim(e, &block, &owners, other_side, other)?
+                {
+                    let Some(g) = self.edge_info(other_side, gid) else {
+                        return Err(OpError::Internal(Fault::Invariant {
+                            what: "the edge of a matching planar trim",
+                        }));
+                    };
+                    let (a, ab, b, bb) = if side < other_side {
+                        (e, &block, g, &gb)
+                    } else {
+                        (g, &gb, e, &block)
+                    };
+                    // This path adds direct aliases only. Existing
+                    // representatives may already have rewritten uses.
+                    let pa = (a.id, ab.index);
+                    let pb = (b.id, bb.index);
+                    if !representative.contains_key(&pa)
+                        && !representative.contains_key(&pb)
+                        && !representative.values().any(|&piece| piece == pb)
+                    {
+                        let (common, raised) = self.common_block(pi, b, bb, a.id, ab, reversed)?;
+                        floors.extend(
+                            [ab.start, ab.end, bb.start, bb.end]
+                                .into_iter()
+                                .map(|end| (end, raised)),
+                        );
+                        representative.insert(common.b, common.a);
+                        blocks.push(common);
+                        continue;
+                    }
+                }
                 if self.held(&images, e.id, block.index, other.id) {
                     continue;
                 }
@@ -615,7 +835,12 @@ impl<'m, 'c> Build<'m, 'c> {
             };
             // The piece is placed once on a face, whichever pair placed it
             // first: an edge lying in the face is imaged there already.
-            if self.held(&images, along.edge, along.block.index, other.id) {
+            if shares_trim(
+                &blocks[planar_start..],
+                (along.edge, along.block.index),
+                other,
+            ) || self.held(&images, along.edge, along.block.index, other.id)
+            {
                 continue;
             }
             // Outside the other face, the block bounds nothing there.
