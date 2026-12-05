@@ -1,0 +1,16 @@
+{
+  "kind": "query",
+  "description": "Revolve a radius-6 blank from Y = 0 to 12 and drill through it along Z with radius 2 at Y = 5. All six blank extrema survive, while the fitted bore rims protrude in the conservative control hulls.",
+  "tolerances": {"probe": 1e-6},
+  "steps": [
+    {"name": "section", "op": "profile", "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]},
+     "outer": {"start": [0, 0], "segments": [{"line_to": [6, 0]}, {"line_to": [6, 12]}, {"line_to": [0, 12]}, {"line_to": [0, 0]}]}},
+    {"name": "blank", "op": "revolve", "profile": "section", "axis": {"origin": [0, 0, 0], "direction": [0, 1, 0]}, "angle_deg": 360},
+    {"name": "bore", "op": "cylinder", "base": [0, 5, -8], "axis": [0, 0, 1], "radius": 2, "height": 16},
+    {"name": "part", "op": "cut", "target": "blank", "tool": "bore"}
+  ],
+  "result": "part",
+  "queries": [
+    {"label": "untouched cylinder extrema", "tight_bounds": true, "expect_box": [[-6, 0, -6], [6, 12, 6]]}
+  ]
+}

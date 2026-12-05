@@ -459,6 +459,85 @@ def test_tight_bounds_of_a_clevis_pin():
     assert hi == pytest.approx((5.94, 21.385, 5.94), abs=1e-6, rel=0)
 
 
+@pytest.fixture(params=["built", "native"])
+def transverse_bore(request):
+    profile = arris.Profile(arris.Loop.polygon([(0, 0), (6, 0), (6, 12), (0, 12)]))
+    model = arris.Model()
+    blank, _ = model.revolve(profile, (0, 0, 0), (0, 1, 0), math.tau)
+    bore, _ = model.primitive_cylinder((0, 5, -8), (0, 0, 1), 2, 16)
+    body, record = model.cut(blank, bore)
+    if request.param == "native":
+        data = model.write_body(body, record)
+        model = arris.Model()
+        body = model.read_body(data).body
+    return model, body
+
+
+def transverse_bore_extents(model, body):
+    body_box = ((-6, 0, -6), (6, 12, 6))
+    extents = {"body": (body, body_box, 2)}
+    for face in model.faces(body):
+        surface = model.surface(face)
+        if surface.kind == "cylinder":
+            if surface.axis == (0, 1, 0):
+                extents["outer wall"] = (face, body_box, 2)
+            elif surface.axis == (0, 0, 1):
+                extents["bore wall"] = (face, ((-2, 3, -6), (2, 7, 6)), 2)
+    rim_end = math.sqrt(32)
+    for edge in model.edges(body):
+        curve = model.curve(edge)
+        if curve.kind == "nurbs":
+            if curve.start[2] > 0:
+                extents["positive rim"] = (edge, ((-2, 3, rim_end), (2, 7, 6)), 1)
+            else:
+                extents["negative rim"] = (edge, ((-2, 3, -6), (2, 7, -rim_end)), 1)
+    return extents
+
+
+def test_tight_bounds_of_a_transverse_bore(transverse_bore):
+    model, body = transverse_bore
+    report = model.check(body, "full")
+    assert report.ok and not report.unchecked, str(report)
+    line = report.euler
+    assert (line.vertices, line.edges, line.faces, line.loops, line.shells, line.genus) == (
+        4,
+        6,
+        4,
+        6,
+        1,
+        1,
+    )
+    props = model.mass_properties(body)
+    # Independent cylinder integrals at the pinned Gym fixture's limits.
+    assert props.volume == pytest.approx(1208.4961250948534, rel=1e-6)
+    assert props.area == pytest.approx(799.6028445265863, rel=1e-6)
+    assert props.centroid == pytest.approx((0, 6.123022240757512, 0), abs=1e-6, rel=1e-6)
+    extents = transverse_bore_extents(model, body)
+    assert set(extents) == {"outer wall", "bore wall", "negative rim", "positive rim", "body"}
+    for name, (entity, (want_lo, want_hi), _) in extents.items():
+        lo, hi = model.tight_bounds(entity)
+        assert lo == pytest.approx(want_lo, abs=model.tolerance, rel=0), name
+        assert hi == pytest.approx(want_hi, abs=model.tolerance, rel=0), name
+
+
+@pytest.mark.xfail(
+    reason="The padded query includes the transverse bore's fitted rim control hulls",
+    raises=AssertionError,
+    strict=True,
+)
+@pytest.mark.parametrize("name", ["outer wall", "bore wall", "positive rim", "negative rim", "body"])
+def test_padded_bounds_of_a_transverse_bore(transverse_bore, name):
+    model, body = transverse_bore
+    entity, (want_lo, want_hi), padding = transverse_bore_extents(model, body)[name]
+    # The stored vertex, edge and face tolerances all equal the model default.
+    # A rim carries one pad and a face carries its boundary pad plus its own.
+    pad = padding * model.tolerance
+    lo, hi = model.bounds(entity)
+    slack = model.tolerance * 0.5
+    assert lo == pytest.approx(tuple(x - pad for x in want_lo), abs=slack, rel=0)
+    assert hi == pytest.approx(tuple(x + pad for x in want_hi), abs=slack, rel=0)
+
+
 def test_tight_bounds_checks_handle_ownership_and_accepts_controls():
     model = arris.Model()
     body = plate(model)

@@ -148,6 +148,8 @@ corpus_tests! {
     query_tight_bounds_chamfer_slot => query "query/tight-bounds-chamfer-slot";
     /// A clevis pin with chamfered rims and a transverse hole.
     query_tight_bounds_clevis_pin => query "query/tight-bounds-clevis-pin";
+    /// The cross-drilled piston retains all six extents of the revolved blank.
+    query_tight_bounds_transverse_bore => query "regression/cq-through-side-bore-cylinder-bounds";
     /// The cut ball keeps its south pole and replaces its north pole with a cap.
     query_tight_bounds_ball_pole => query "query/tight-bounds-ball-pole";
     /// A quarter torus about z and x reaches its outermost radius mid-turn.

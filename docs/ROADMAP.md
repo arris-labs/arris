@@ -1768,6 +1768,31 @@ volumes and areas match the C14 source integrals at `1e-9` relative.
 The follow-up closes on that evidence with both plan slots free.
 [Pinned sources and controls](../tests/fixtures/regression/benchcad-i-beams.md)
 
+### Transverse bore bounds
+
+Selected 2026-12-05 beside the cycles under ADR-0020 with one plan slot
+free. All 56 pinned BenchCAD pistons build and pass Full after native
+read-back. Their tight boxes agree with the frozen oracle within
+`1.16e-7`, while the padded query exceeds the `1e-6` limit on every
+row. The plan applies the existing tight bounds certificates to the
+padded query used by the Gym body worker, starting with the revolved
+cylinder reduction and its fitted bore rims.
+[Selection evidence](BACKLOG.md#benchcad-piston-bounds-after-a-transverse-bore)
+
+The Dec 5 Nightly remains the latest reviewed run. The real-part report
+has zero kernel-row blockers, the CTC-02 drill-count disagreement and
+seven named waits. C16 records the refusal histogram for 38 real parts
+and 70 built script stages out of 71.
+The idea retains the four sprocket stems that still timed out on retry,
+the overlapping chamfer and tangent keyway faults, and the two
+rounded-rim bounds cases. The 198 historical cross-hole verdicts, the
+two gear-loft volume deltas of −10.21% and −8.85%, and the four
+CAD-Recode contact reductions remain deferred.
+[Dec 5 Nightly](BACKLOG.md#findings) ·
+[C16 baselines](#c16--tangent-contact-face-arrangements) ·
+[Deferred through-cut cases](ideas/benchcad-through-cut-body-check-and-blends.md) ·
+[Cross-hole rescore](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline)
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and

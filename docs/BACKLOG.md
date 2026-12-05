@@ -1133,6 +1133,30 @@ existing centroid disagreement recorded below.
 [benchcad-c14-pinned-replay]: https://github.com/arris-labs/arris-gym/tree/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad
 [benchcad-c14-pinned-fidelity]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/fidelity.json.gz
 
+### benchcad-piston-bounds-after-a-transverse-bore
+
+- Seen: 56 piston rows in the pinned BenchCAD fidelity table cite
+  `cq-through-side-bore-cylinder-bounds`. The reduction of
+  `piston_000251_s20260505` revolves a radius-6 blank from Y = 0 to 12
+  and drills along Z with radius 2 at Y = 5. All six extrema survive.
+  [Reduction and independent measures](https://github.com/arris-labs/arris-gym/tree/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/regression/cq-through-side-bore-cylinder-bounds) ·
+  [Pinned fidelity table][benchcad-c14-pinned-fidelity]
+- Replay: on Dec 5, all 56 pinned hashes matched the fidelity and oracle
+  archives. The 0.13.0 and `da1c6faa` development wheels built all 56
+  with Full after native read-back, zero violations and zero unchecked
+  rows. Padded bounds miss the `1e-6` limit on all 56, with a maximum
+  coordinate delta of `0.011918`. Tight bounds meet that limit on all
+  56, with a maximum delta of `1.16e-7`. The frozen oracle also differs
+  on non-bounds measures, including a relative volume delta of
+  `3.24e-6` on the source piston.
+- State: the padded query is selected for bounded refinement. On the
+  reduction, after native read-back it gives Z of approximately
+  ±6.001614. The tight query gives Z of ±6 to within `1.19e-8`.
+  The public tight query takes 5 steps per fitted rim, 16 for the outer
+  wall, and 76 for the bore wall. The direct clipped curve certificate
+  takes 3 steps per rim.
+  [Reduction and baseline boxes](../tests/fixtures/regression/cq-through-side-bore-cylinder-bounds/README.md)
+
 ### split-sides-differ-from-the-body-by-1e-8
 
 - What: the two sides of a split do not add up to the body (or fused, return it) within the property's bound: volume `137.24890858034738` against `137.24890677390906` (1.3e-8 relative), `92.18650840929413` against `92.18650763835187` (8e-9), and an area `44.072387211050064` against `44.07238750630362` (7e-9).

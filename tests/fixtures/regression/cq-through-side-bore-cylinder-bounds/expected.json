@@ -1,0 +1,26 @@
+{
+  "kind": "query",
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "7c6c95b70b11f838d9e6c7cdbe3c4aa0b783f57e18238c6f9d37a1be513006e9",
+  "results": {
+    "default": {
+      "queries": [
+        {
+          "label": "untouched cylinder extrema",
+          "tight_bounds": [
+            [
+              -6.0000001,
+              -1e-07,
+              -6.0000001
+            ],
+            [
+              6.0000001,
+              12.0000001,
+              6.0000001
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

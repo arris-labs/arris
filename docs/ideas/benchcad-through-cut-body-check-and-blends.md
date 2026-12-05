@@ -1,6 +1,6 @@
 # Idea: BenchCAD through cuts, body checks and overlapping rim blends
 
-- Status: Open
+- Status: Accepted (transverse bore bounds); transverse bore bounds absorbed by [plans/benchcad-through-cut-body-check-and-blends](../plans/benchcad-through-cut-body-check-and-blends.md). The remaining cases are open.
 - Raised in arris-gym's `lift-rects-and-through-cuts` step 7.
 - Pin: arris 0.11.1, BenchCAD `code_gen` revision `5919f578ab09ec283603a082fab07c7639ab56eb` (CC-BY-4.0).
 
@@ -19,17 +19,6 @@ completed in 29.60 s. In a separate run of 58 keyway sprockets alongside
 the full corpus, 29 timed out. Four still timed out when retried at eight
 workers: stems `009108`, `009154`, `011623` and `013358` (all
 `double_simplex_sprocket_<stem>_s20260505`).
-
-## Bounds after a transverse bore
-
-`piston_000251_s20260505` reduces to the arris-gym fixture
-`tests/fixtures/regression/cq-through-side-bore-cylinder-bounds`.
-A radius-6 cylinder along Y, from 0 to 12, receives a radius-2 bore
-along Z at Y = 5. The bore leaves material at all six original extrema.
-The pin measures the volume, area and centroid within tolerance of an
-independent two-cylinder integral, but gives Z bounds of about ±6.001614
-for a part that extends to ±6. The same outward Z error is present on 56
-BenchCAD piston rows.
 
 ## Overlapping rim chamfers
 
@@ -94,8 +83,7 @@ failure. The timeout still prevents a stable table at the current deadline.
 A. Preserve full validation and compare the measured stages to determine
 whether the costly work is in deserialisation, checking or measurement.
 Use the reduced ring to check that an overlapping blend reaches its typed
-refusal before a later operation consumes it. Compare the reduced cylinder's
-bounds with its untouched extrema.
+refusal before a later operation consumes it.
 
 ## Decision for the human
 
