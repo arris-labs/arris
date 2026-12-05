@@ -849,6 +849,10 @@ corpus_tests! {
     /// only: refused as no crossing, as a plane that misses is.
     #[ignore = "kernel bug: Fault::Split Dangling on the half-space's near face, the edge contact leaves a section edge nothing else reaches; the planar section faults with it (docs/BACKLOG.md, a plane touching a body along an edge)"]
     regression_box_edge_touching_split => run "regression/box-edge-touching-split";
+    /// The box and full-width upright form one solid with their diagonal
+    /// ending on the box's top face and its bottom rear edge.
+    #[ignore = "the planar face arrangement reports TangentContact"]
+    regression_fuse_box_upright_rear_edge => run "regression/fuse-box-upright-rear-edge";
     /// A cylinder split by an oblique plane that crosses it and touches its
     /// top circle at one point.
     #[ignore = "kernel bug: Internal, the face arrangement is not a subdivision, a section edge ends at a node nothing else reaches where the plane touches the rim at a point; the planar section faults with it (docs/BACKLOG.md, a plane touching a body's rim at a point)"]

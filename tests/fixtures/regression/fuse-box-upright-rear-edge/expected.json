@@ -1,0 +1,89 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "b19b0c70e89a5cdc1c906c4aafe5546029441d55afe3ce175280c090027ef3e4",
+  "results": {
+    "default": {
+      "area": 22.94427190999916,
+      "centroid": [
+        -1.3877787807814455e-17,
+        1.3888888888888888,
+        0.7222222222222222
+      ],
+      "counts": {
+        "edges": 21,
+        "faces": 11,
+        "loops": 11,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          4.6296296296296315,
+          -2.266705341943028e-16,
+          -1.0177044392397268e-16
+        ],
+        [
+          -2.266705341943028e-16,
+          3.2037037037037055,
+          -1.1481481481481497
+        ],
+        [
+          -1.0177044392397268e-16,
+          -1.1481481481481497,
+          5.425925925925929
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 21,
+        "faces": 11,
+        "loops": 11,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "inside the overlap",
+          "point": [
+            0.0,
+            1.75,
+            0.75
+          ]
+        },
+        {
+          "class": "in",
+          "label": "inside across the former stock wall",
+          "point": [
+            0.0,
+            2.0,
+            0.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "on the bottom rear edge",
+          "point": [
+            0.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside below the upright",
+          "point": [
+            0.0,
+            2.5,
+            0.25
+          ]
+        }
+      ],
+      "volume": 6.000000000000001
+    }
+  }
+}

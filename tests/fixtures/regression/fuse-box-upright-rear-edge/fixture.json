@@ -1,0 +1,23 @@
+{
+  "description": "A full-width triangular upright overlaps a box. Its descending profile edge runs from the box's top face to the bottom rear edge, and their union is one manifold solid.",
+  "steps": [
+    {"name": "box", "op": "box", "min": [-1, 0, 0], "max": [1, 2, 1]},
+    {"name": "profile", "op": "profile", "plane": {"origin": [-1, 0, 0], "x": [0, 1, 0], "y": [0, 0, 1]},
+     "outer": {"start": [1, 1], "segments": [{"line_to": [2, 0]}, {"line_to": [3, 2]}, {"line_to": [1, 1]}]}, "holes": []},
+    {"name": "upright", "op": "extrude", "profile": "profile", "direction": [1, 0, 0], "length": 2},
+    {"name": "result", "op": "fuse", "a": "box", "b": "upright"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "inside the overlap", "point": [0, 1.75, 0.75], "expect": "in"},
+    {"label": "inside across the former stock wall", "point": [0, 2, 0.5], "expect": "in"},
+    {"label": "on the bottom rear edge", "point": [0, 2, 0], "expect": "on"},
+    {"label": "outside below the upright", "point": [0, 2.5, 0.25], "expect": "out"}
+  ],
+  "analytic": {
+    "volume": 6,
+    "area": "14 + 4 * sqrt(5)",
+    "centroid": [0, "25 / 18", "13 / 18"],
+    "genus": 0
+  }
+}
