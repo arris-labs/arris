@@ -1793,8 +1793,8 @@ The Dec 5 Nightly remains the latest reviewed run. The real-part report
 has zero kernel-row blockers, the CTC-02 drill-count disagreement and
 seven named waits. C16 records the refusal histogram for 38 real parts
 and 70 built script stages out of 71.
-The idea retains the four sprocket stems that still timed out on retry,
-the tangent keyway fault, and the two rounded-rim bounds cases. The
+Four sprocket stems still timed out on retry at selection. The idea
+retains the tangent keyway fault and the two rounded-rim bounds cases. The
 overlapping chamfer has its own replay below. The 198 historical
 cross-hole verdicts, the two gear-loft volume deltas of −10.21% and
 −8.85%, and the four CAD-Recode contact reductions remain deferred.
@@ -1840,6 +1840,40 @@ deltas of −10.21% and −8.85%, and four CAD-Recode contact reductions.
 [C16 baselines](#c16--tangent-contact-face-arrangements) ·
 [Through-cut follow-ups](ideas/benchcad-through-cut-follow-ups.md) ·
 [Cross-hole rescore](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline)
+
+### BenchCAD sprocket body-check profiling
+
+Selected 2026-12-06 beside the cycles under ADR-0020 with one plan slot
+free. At the historical 30 s program deadline, 29 of 58 keyway sprockets
+timed out while the full corpus was running. Four still timed out on the
+eight-worker retry (`009108`, `009154`, `011623`, `013358`). The prefix of
+`009154` through the second union took 28.52 s including body read and
+checks. Its bore prefix and full program timed out in the body worker.
+An isolated full run completed in 29.60 s. The pinned oracle reports one
+solid with 6,491 faces for the full program.
+
+Gym's Arris 0.12.0 replay recorded 55 x86-64 and 28 aarch64 timeouts
+at 30 s. All 55 affected stems completed at 240 s on both architectures.
+The published 0.13.0 replay also reports zero BenchCAD timeouts at
+240 s. In its four-worker probe, `011623` and `013358` each took about
+31 s on x86-64 and 46 s on aarch64. The plan compares the historical
+limit and current replay deadline on the same host and times
+construction, native read-back, Full and measurement to identify a
+bounded follow-up. [Plan](plans/benchcad-sprocket-body-check.md) ·
+[Gym deadline evidence](https://github.com/arris-labs/arris-gym/blob/40556060e28b91b6b678492731cb5837d4cbcdd0/docs/adr/0030-c2-fidelity-replays-committed-oracle-reports.md#evidence) ·
+[Gym release replay](https://github.com/arris-labs/arris-gym/blob/40556060e28b91b6b678492731cb5837d4cbcdd0/docs/reports/arris-0.13.0.md#c2-benchcad-candidate-execution)
+
+The Dec 5 Nightly `47510597776` is the latest listed main run and the
+contiguous review marker. Its 27 real-part surveys had zero kernel-row
+blockers, the CTC-02 drill-count disagreement and seven named waits.
+C16's refusal histogram covers 38 parts and the script corpus built 70
+of 71 stages, with one shell refusal. Deferred consumer work includes
+two rounded-rim bounds cases, the tangent keyway, 198 historical
+cross-hole verdicts, the two gear-loft volume deltas of −10.21% and
+−8.85%, and four CAD-Recode contact reductions.
+[Nightly review](BACKLOG.md#findings) ·
+[C16 baselines](#c16--tangent-contact-face-arrangements) ·
+[Through-cut follow-ups](ideas/benchcad-through-cut-follow-ups.md)
 
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,

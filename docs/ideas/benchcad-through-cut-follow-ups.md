@@ -1,26 +1,10 @@
 # Idea: BenchCAD through cuts and body checks
 
-- Status: The overlapping rim chamfer replay from option A is complete.
-  Sprocket profiling, rounded-rim bounds and the tangent keyway remain
-  open. Transverse bore bounds are complete.
+- Status: Accepted (option A). Sprocket profiling was absorbed by
+  [benchcad-sprocket-body-check](../plans/benchcad-sprocket-body-check.md).
+  Rounded-rim bounds and the tangent keyway remain open.
 - Raised in arris-gym's `lift-rects-and-through-cuts` step 7.
 - Pin: arris 0.11.1, BenchCAD `code_gen` revision `5919f578ab09ec283603a082fab07c7639ab56eb` (CC-BY-4.0).
-
-## Sprocket body check
-
-`double_simplex_sprocket_009154_s20260505` builds a hub and two chamfered
-tooth plates normal to Y. After their unions, it bores the axis and cuts a
-rectangular keyway into the bore. The committed oracle report gives one solid
-with 6,491 faces. The arris-gym candidate repeatedly reached the body worker
-with too little of the 30-second program budget to finish. One profiling run
-spent 28.52 s on the prefix ending at the second union, including body read
-and checks, and reported 6,488 faces. Both the prefix ending after the bore
-and the complete program hit the deadline in the body worker. The corpus
-retry completed the same stem on the same wheel, and an isolated run
-completed in 29.60 s. In a separate run of 58 keyway sprockets alongside
-the full corpus, 29 timed out. Four still timed out when retried at eight
-workers: stems `009108`, `009154`, `011623` and `013358` (all
-`double_simplex_sprocket_<stem>_s20260505`).
 
 ## Bounds where a cut trims a rounded rim
 
@@ -52,25 +36,3 @@ a node nothing else reaches"). With the keyway ending at 3.0 it builds.
 CadQuery 2.3.0 on Open CASCADE 7.9.3.0 builds the part. The desired outcome
 is a typed `OpDegenerateError` for the tangent contact, as for tangent
 cylinders, or the part.
-
-## Options
-
-### A. Profile the sprocket
-
-Measure the program and body phases separately on the pinned wheel and
-compare the same input on the next wheel. Check whether a kernel stage
-dominates repeated runs.
-
-### B. Retain the current outcomes
-
-The fidelity table keeps the timeout statuses. The timeout still prevents a
-stable table at the current deadline.
-
-## Recommendation
-
-A. Preserve full validation and compare the measured stages to determine
-whether the costly work is in deserialisation, checking or measurement.
-
-## Decision for the human
-
-Prioritise profiling the sprocket (A), or defer the timeout cases (B)?
