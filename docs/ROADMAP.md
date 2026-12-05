@@ -1770,13 +1770,23 @@ The follow-up closes on that evidence with both plan slots free.
 
 ### Transverse bore bounds
 
+Python’s `Model.bounds` reports tolerance-padded extents for cylindrical
+walls and fitted rims of transverse bores after native read-back
+(ADR-0130). The Gym reduction and all 56 pinned BenchCAD pistons meet
+the `1e-6` bounds limit. The largest piston delta on any side is
+`2.0000000234e-7`. All 56 pass Full after native read-back with zero
+violations and zero unchecked rows. Native body digests and non-bounds
+measures match the development baseline. The frozen Open CASCADE
+measure differences remain in the replay report. All 42 C16 rows, three
+Gym lofts and 15 BenchCAD gear workers pass their existing comparisons.
+[Release-wheel replay](../tests/fixtures/query/cq-through-side-bore-cylinder-bounds/README.md#release-wheel-replay)
+
 Selected 2026-12-05 beside the cycles under ADR-0020 with one plan slot
 free. All 56 pinned BenchCAD pistons build and pass Full after native
 read-back. Their tight boxes agree with the frozen oracle within
 `1.16e-7`, while the padded query exceeds the `1e-6` limit on every
-row. The plan applies the existing tight bounds certificates to the
-padded query used by the Gym body worker, starting with the revolved
-cylinder reduction and its fitted bore rims.
+row on the development baseline. The Gym body worker uses the padded
+query.
 [Selection evidence](BACKLOG.md#benchcad-piston-bounds-after-a-transverse-bore)
 
 The Dec 5 Nightly remains the latest reviewed run. The real-part report
@@ -1790,7 +1800,7 @@ two gear-loft volume deltas of −10.21% and −8.85%, and the four
 CAD-Recode contact reductions remain deferred.
 [Dec 5 Nightly](BACKLOG.md#findings) ·
 [C16 baselines](#c16--tangent-contact-face-arrangements) ·
-[Deferred through-cut cases](ideas/benchcad-through-cut-body-check-and-blends.md) ·
+[Deferred through-cut cases](ideas/benchcad-through-cut-follow-ups.md) ·
 [Cross-hole rescore](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline)
 
 **The refactor sequence** (the `refactor-after-c10` review, option B).

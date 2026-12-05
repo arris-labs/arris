@@ -1,6 +1,6 @@
 # Idea: BenchCAD through cuts, body checks and overlapping rim blends
 
-- Status: Accepted (transverse bore bounds); transverse bore bounds absorbed by [plans/benchcad-through-cut-body-check-and-blends](../plans/benchcad-through-cut-body-check-and-blends.md). The remaining cases are open.
+- Status: Open. Transverse bore bounds are complete.
 - Raised in arris-gym's `lift-rects-and-through-cuts` step 7.
 - Pin: arris 0.11.1, BenchCAD `code_gen` revision `5919f578ab09ec283603a082fab07c7639ab56eb` (CC-BY-4.0).
 

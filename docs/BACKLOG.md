@@ -43,6 +43,11 @@ reproduces it.
 - Loft review leftovers (2026-10-17): a closed loft whose last section equals its first is not refused as `Coincident` (only consecutive sections are compared); `KNOT_COINCIDENCE`, `WEIGHT_COINCIDENCE` and the exact-span sample counts are private constants outside `arris-math`; `interpolate_skin`'s singularity test is an exact `== 0.0` pivot, so near-equal parameters give a garbage surface rather than a refusal; cap orientation in `flow` reads the mean displacement of loop 0, untested for an S-shaped loft; `kind_of` has no test for a clockwise circle section against a counter-clockwise one
 - BenchCAD helical gear loft fidelity: Arris's drawing-order section correspondence and smooth interpolation give volume deltas of −10.21% on the two-section prefix and −8.85% on the three-section prefix against CadQuery. [Explicit section parameters](ROADMAP.md#explicit-smooth-loft-section-parameters) recover the pinned measures for two Gym reductions with known correspondence. CadQuery wire rephasing and a consumer replay of the 93 guarded three-section helical programs remain open. [Fixture reference](../tests/fixtures/loft/benchcad-gear-loft-validation.md)
 - Python padded bounds: add a ruled NURBS control on each side of the near-degree-elevated candidate threshold (ADR-0130). The gear exercises admitted rulings within rounding and the planar controls straddle the tolerance.
+- Check the padded outer wall and body with the unequal-tolerance transverse-bore control. The control checks the rims and bore wall, and the default-tolerance reduction checks the remaining boxes (ADR-0130).
+- Profile the Gym body-worker deadline on the four BenchCAD keyway sprockets that time out on retry. [Timing evidence](ideas/benchcad-through-cut-follow-ups.md#sprocket-body-check)
+- Replay the overlapping-rim chamfer before the downstream keyway cut and check where it first refuses. [Reduced ring](ideas/benchcad-through-cut-follow-ups.md#overlapping-rim-chamfers)
+- Replay padded bounds on the two cuts that trim rounded rims. [Measured extents](ideas/benchcad-through-cut-follow-ups.md#bounds-where-a-cut-trims-a-rounded-rim)
+- Replay the keyway whose edge touches the chamfered bore rim, including the longer keyway that builds. [Tangent keyway](ideas/benchcad-through-cut-follow-ups.md#a-keyway-tangent-to-a-bore-chamfers-rim)
 - Frame laws beyond rotation-minimising and fixed binormal: Frenet, a guide rail, an auxiliary surface, a twist or scale law (ADR-0063, decision 2); picked up when a consumer asks
 - A ray through a sphere's pole or a cone's apex is refused by `ray_fire` as `QueryReason::Singular`, since the surface has no normal there; the hit could carry the limit normal (the cone's axis side, the sphere's radial direction) — add it when a consumer's pick lands on one (C8 ray-fire step 7 finding; no `query/` fixture ray goes through one)
 - Cone–cone off a common axis, cone–elliptic cylinder, elliptic cylinder–elliptic cylinder not parallel, and a NURBS surface against any analytic surface but a plane or a sphere are refused by `extrema_surface_surface` (and a curve against a NURBS surface's interior by `extrema_curve_surface`): none reduces below three unknowns, so the pairs need a certified solver in three or four unknowns; add it when a corpus shows the refusal (minimum-distance steps 3 and 4, ADR-0054 §4)
@@ -1149,13 +1154,13 @@ existing centroid disagreement recorded below.
   56, with a maximum delta of `1.16e-7`. The frozen oracle also differs
   on non-bounds measures, including a relative volume delta of
   `3.24e-6` on the source piston.
-- State: the padded query is selected for bounded refinement. On the
-  reduction, after native read-back it gives Z of approximately
-  ±6.001614. The tight query gives Z of ±6 to within `1.19e-8`.
-  The public tight query takes 5 steps per fitted rim, 16 for the outer
-  wall, and 76 for the bore wall. The direct clipped curve certificate
-  takes 3 steps per rim.
-  [Reduction and baseline boxes](../tests/fixtures/query/cq-through-side-bore-cylinder-bounds/README.md)
+- State: resolved for padded bounds. With the release wheel, the Gym
+  reduction and all 56 pinned pistons meet the bounds limit. The
+  largest piston delta is `2.0000000234e-7`, and all 56 pass Full after
+  native read-back. The non-bounds measures and native body digests
+  match the development baseline. The 56 frozen verdicts remain
+  unclassified with measure differences.
+  [Reduction and replay](../tests/fixtures/query/cq-through-side-bore-cylinder-bounds/README.md#release-wheel-replay)
 
 ### split-sides-differ-from-the-body-by-1e-8
 
