@@ -71,7 +71,10 @@ and the human can read in two minutes: under ~150 lines and ~10 steps.
      acceleration step is held equal to its unaccelerated path (`classify`
      vs `classify_linear`) over samples with loose, unequal tolerances.
      For a new geometric certificate, name checker-valid cases that test
-     its assumptions. Exercise applicable tolerance gaps, equivalent
+     its assumptions. When the contract gives bounds for individual
+     entities, name the entities or repeated family under test and
+     assert their extrema through the public query. Check the body union
+     separately. Exercise applicable tolerance gaps, equivalent
      periodic charts, numerical stopping limits, and caller interruption
      through the first public entry point as soon as it lands.
      Before setting a numerical threshold tighter than the model's linear
