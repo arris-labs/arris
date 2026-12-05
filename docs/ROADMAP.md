@@ -1856,10 +1856,15 @@ Gym's Arris 0.12.0 replay recorded 55 x86-64 and 28 aarch64 timeouts
 at 30 s. All 55 affected stems completed at 240 s on both architectures.
 The published 0.13.0 replay also reports zero BenchCAD timeouts at
 240 s. In its four-worker probe, `011623` and `013358` each took about
-31 s on x86-64 and 46 s on aarch64. The plan compares the historical
-limit and current replay deadline on the same host and times
-construction, native read-back, Full and measurement to identify a
-bounded follow-up. [Plan](plans/benchcad-sprocket-body-check.md) ·
+31 s on x86-64 and 46 s on aarch64.
+
+**Done.** All 120 executions of the five-program x86-64 slice complete
+on the published and pinned development wheels. The tightest margin at
+30 s is 2.275 s with four workers. Construction takes the largest share
+of elapsed time. The internal Full check accounts for over 99% of native
+read time on the four keyway sprockets. If deadline misses recur, measure
+reuse of the native read's Full report in the body worker.
+[Replay report](../tests/fixtures/regression/benchcad-sprocket-body-check.md) ·
 [Gym deadline evidence](https://github.com/arris-labs/arris-gym/blob/40556060e28b91b6b678492731cb5837d4cbcdd0/docs/adr/0030-c2-fidelity-replays-committed-oracle-reports.md#evidence) ·
 [Gym release replay](https://github.com/arris-labs/arris-gym/blob/40556060e28b91b6b678492731cb5837d4cbcdd0/docs/reports/arris-0.13.0.md#c2-benchcad-candidate-execution)
 

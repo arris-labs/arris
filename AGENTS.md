@@ -74,7 +74,8 @@ cargo install cargo-fuzz --locked
 **Filleted I-beam through bore verified.** C14's fix passes the Gym reduction and both pinned BenchCAD programs on current main.
 **Transverse bore bounds done.** The Gym reduction and all 56 pinned BenchCAD pistons meet the padded bounds limit and pass Full after native read-back.
 **Overlapping rim chamfer verified.** The Gym reduction and all ten pinned BenchCAD replays match the expected refusal reason and rim and face handles.
-**Next:** BenchCAD sprocket body-check profiling occupies one plan slot. The maintainer deferred the C16 patch release.
+**BenchCAD sprocket body-check profiling done.** All 120 replays complete, with a minimum 30 s deadline margin of 2.275 s on the tested host.
+**Next:** Select the next plan from the backlog. The maintainer deferred the C16 patch release.
 
 ## Rules that are not derivable from the code
 

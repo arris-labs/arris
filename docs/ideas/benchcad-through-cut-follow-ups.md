@@ -1,7 +1,8 @@
 # Idea: BenchCAD through cuts and body checks
 
-- Status: Accepted (option A). Sprocket profiling was absorbed by
-  [benchcad-sprocket-body-check](../plans/benchcad-sprocket-body-check.md).
+- Status: Accepted (option A). The
+  [completed sprocket replay](../../tests/fixtures/regression/benchcad-sprocket-body-check.md)
+  records deadline margins and phase timings.
   Rounded-rim bounds and the tangent keyway remain open.
 - Raised in arris-gym's `lift-rects-and-through-cuts` step 7.
 - Pin: arris 0.11.1, BenchCAD `code_gen` revision `5919f578ab09ec283603a082fab07c7639ab56eb` (CC-BY-4.0).
