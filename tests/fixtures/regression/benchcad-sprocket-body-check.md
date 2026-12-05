@@ -247,29 +247,43 @@ Compare each full-program result with the same wheel's uninstrumented
 sandbox result using its program hash, native body SHA-256, measurements
 and violation list. For the explicit Full comparison, read the saved native
 bytes into a fresh model on the same wheel and call `Model.check(body,
-"full")` without timing. Compare the report text, ordered violation strings,
-and the ordered unchecked rows by code and text. Check the measurements again
+"full")` without timing. Compare the report text, ordered violation strings
+and ordered unchecked rows by code and text. Check the measurements again
 on that body using Gym's measurement routine.
+
+The original timing probe recorded the report text digest, ordered
+violation strings and an ordered unchecked-row digest. Gym's
+measurements captured faces, shells and genus from the report. To
+compare the entire Euler line, extend the probe's report record with
+`repr(report.euler)` after the timed Full span. Submit one
+copy of each of the seven matched body digests per wheel directly to
+`Zygote.execute(JobKind.BODY, ...)` with a fresh 240 s deadline and the
+same 512 MiB limit. Compare that worker's report, including Euler, with
+the fresh untimed check and compare both sets of measurements with the
+saved results. The phase tables use the original program and body worker
+timings. The supplemental replay runs the body worker on saved native
+bytes and supplies the Euler comparison.
 
 ### Matched outputs
 
 All 60 full-program profiles matched their uninstrumented same-wheel
-program hashes, body digests, explicit Full reports and measurements.
-The timed and untimed checks each returned zero violations and zero
-unchecked rows. The prefix timings also repeated with identical digests,
-reports and measurements. An untimed check of each saved prefix body
-matched its timed check. The saved bodies gave the same Euler lines
-on both wheels.
+program hashes, body digests, measurements and the recorded parts of
+the explicit Full reports. The prefix timings also repeated with
+identical digests, report records and measurements. All 14 supplemental
+body-worker replays matched their same-wheel untimed checks on the full
+report and measurements. Every check returned zero violations and zero
+unchecked rows. The Euler lines matched on both wheels, with counts
+given as vertices, nondegenerate edges, faces, loops, shells and genus.
 
-| Stem or prefix | Native body SHA-256 on both wheels |
-| --- | --- |
-| `006913` | `085f64811b08274ce5ae5c7510447b7439f988ffeb872d9d7cb8c4e4ac687a44` |
-| `009108` | `03b318437dbaeab01b1780f2b8d09776442e8ac57ec57313d5a8add80bad553e` |
-| `009154` | `118567470a746c4014d76c428695143db877c27c76305006e9ed253eb84155d4` |
-| `009154-bore` | `7eb71f8fcb07c126d5ac0bbbf1c604bcbc77c26799ac21bc28018543757ca4dd` |
-| `009154-second-union` | `3a87b9819f2bced8c92971c5b1f5463c5f2b3badb6861bf9505a7351b2d8d1d8` |
-| `011623` | `af544653f97ede0e2ff8e8e239773076e95fde3c083be6732a0778345631a888` |
-| `013358` | `68537ed440c20305f551e855ef39eda979929cb9dd29abd8a9b70e14a1bce2ee` |
+| Stem or prefix | Native body SHA-256 on both wheels | Euler counts |
+| --- | --- | --- |
+| `006913` | `085f64811b08274ce5ae5c7510447b7439f988ffeb872d9d7cb8c4e4ac687a44` | 2021, 3535, 1519, 1524, 1, 1 |
+| `009108` | `03b318437dbaeab01b1780f2b8d09776442e8ac57ec57313d5a8add80bad553e` | 8509, 14887, 6383, 6388, 1, 1 |
+| `009154` | `118567470a746c4014d76c428695143db877c27c76305006e9ed253eb84155d4` | 8655, 15142, 6493, 6499, 1, 1 |
+| `009154-bore` | `7eb71f8fcb07c126d5ac0bbbf1c604bcbc77c26799ac21bc28018543757ca4dd` | 8647, 15130, 6489, 6495, 1, 1 |
+| `009154-second-union` | `3a87b9819f2bced8c92971c5b1f5463c5f2b3badb6861bf9505a7351b2d8d1d8` | 8645, 15127, 6488, 6492, 1, 0 |
+| `011623` | `af544653f97ede0e2ff8e8e239773076e95fde3c083be6732a0778345631a888` | 8654, 15140, 6492, 6498, 1, 1 |
+| `013358` | `68537ed440c20305f551e855ef39eda979929cb9dd29abd8a9b70e14a1bce2ee` | 8654, 15140, 6492, 6498, 1, 1 |
 
 ### `009154` after the unions and cuts
 
@@ -390,8 +404,9 @@ use the Full report already computed during the native read. For the
 large bodies this could save roughly four seconds per job, the cost
 of the explicit Full pass. An experiment should preserve the native
 read's validation and rejection semantics, and prove that the report
-available to Gym has the same ordered violations and unchecked rows,
-with the same body digests and measures on the five pinned programs.
+available to Gym has the same ordered violations, unchecked rows and
+Euler line, with the same body digests and measures on the five pinned
+programs.
 Construction is the largest phase, but these spans aggregate the
 whole program and give no basis for choosing a kernel optimisation
 within it. [Native read validation](../../../docs/adr/0029-body-bytes.md)
