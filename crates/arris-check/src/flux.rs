@@ -9,7 +9,7 @@
 
 use core::fmt;
 
-use arris_geom::integrate::{region_integral, surface_grid};
+use arris_geom::integrate::{region_integral_loop, surface_grid};
 use arris_math::{Point3, Vec3};
 use arris_topo::{FaceId, Model, NotFound};
 
@@ -52,7 +52,7 @@ impl From<NotFound> for FluxError {
 /// (u, v): the flux through the face, with its surface's normal, of the
 /// field whose divergence `integrand` is the matching term of.
 ///
-/// Guarantees: each loop is integrated by `region_integral` on the
+/// Guarantees: each loop is integrated by `region_integral_loop` on the
 /// surface's `surface_grid`, joining consecutive pcurve ends in the face
 /// chart. The loops are summed in stored order, so a counter-clockwise
 /// outer loop counts positively and a clockwise hole
@@ -92,7 +92,7 @@ pub fn face_flux(
         let Some(pieces) = bounded_pieces(model, l)? else {
             return Err(FluxError::Unintegrable { face });
         };
-        total += region_integral(&pieces, &grid, |u, v| {
+        total += region_integral_loop(&pieces, &grid, |u, v| {
             let e = surface.eval(u, v);
             integrand(e.point, e.du.cross(&e.dv))
         });

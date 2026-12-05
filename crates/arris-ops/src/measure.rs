@@ -16,7 +16,7 @@
 
 use arris_check::flux::{FluxError, face_flux};
 use arris_check::{Level, check};
-use arris_geom::integrate::{region_integral, surface_grid};
+use arris_geom::integrate::{region_integral_loop, surface_grid};
 use arris_math::real;
 use arris_math::{Aabb, Control, Matrix3, Meter, Point3, Vec3};
 use arris_topo::entity::{Body as BodyEntity, BodyKind};
@@ -439,7 +439,7 @@ fn integrate_surface<const N: usize>(
         for l in face.loops() {
             let pieces = m.loop_pieces(l)?;
             for (total, f) in totals.iter_mut().zip(densities) {
-                *total += region_integral(&pieces, &grid, |u, v| {
+                *total += region_integral_loop(&pieces, &grid, |u, v| {
                     let e = surface.eval(u, v);
                     f(e.point.coords - offset) * e.du.cross(&e.dv).norm()
                 });
@@ -531,7 +531,7 @@ fn face_area(m: &Model, faces: &[(FaceId, f64)], meter: &mut Meter<'_>) -> Resul
         let grid = surface_grid(surface);
         for l in face.loops() {
             let pieces = m.loop_pieces(l)?;
-            area += region_integral(&pieces, &grid, |u, v| {
+            area += region_integral_loop(&pieces, &grid, |u, v| {
                 let e = surface.eval(u, v);
                 e.du.cross(&e.dv).norm()
             });

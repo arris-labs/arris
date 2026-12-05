@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use arris_check::classify::{Classification, Classifier};
 use arris_check::domain::FaceDomain;
-use arris_geom::integrate::{region_integral, surface_grid};
+use arris_geom::integrate::{region_integral_loop, surface_grid};
 use arris_geom::region2::{Polygon2, interior_point};
 use arris_math::{Control, Frame, Meter, Point3};
 use arris_topo::builder::{Assembly, Builder, FaceSpec};
@@ -319,9 +319,9 @@ fn measure_caps(m: &Model, sheet: Body, meter: &mut Meter<'_>) -> Result<(f64, P
         let (mut a, mut au, mut av) = (0.0, 0.0, 0.0);
         for l in entity.loops() {
             let pieces = m.loop_pieces(l)?;
-            a += region_integral(&pieces, &grid, |_, _| 1.0);
-            au += region_integral(&pieces, &grid, |u, _| u);
-            av += region_integral(&pieces, &grid, |_, v| v);
+            a += region_integral_loop(&pieces, &grid, |_, _| 1.0);
+            au += region_integral_loop(&pieces, &grid, |u, _| u);
+            av += region_integral_loop(&pieces, &grid, |_, v| v);
         }
         if !(a.is_finite() && a > 0.0) {
             return Err(OpError::Internal(Fault::Invariant {

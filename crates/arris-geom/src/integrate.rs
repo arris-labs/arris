@@ -1,11 +1,11 @@
 //! Integrals over a region of a surface's (u, v) plane bounded by pcurve
 //! pieces, by Green's theorem: `∬ f du dv = ∮ G dv` with `G(u, v) =
 //! ∫_{u₀}^{u} f(s, v) ds`, the boundary integral taken along each piece
-//! and each gap between consecutive pcurve ends. The gaps are joined
-//! by straight segments in the same chart. Both integrals use
-//! Gauss–Legendre quadrature. The checker's B2 row and the mass property
-//! queries use this integral. The caller supplies `f` over the surface's
-//! own parametrisation, such as `|∂P/∂u × ∂P/∂v|` for area or
+//! by Gauss–Legendre quadrature. [`region_integral_loop`] also joins the
+//! endpoints of consecutive pcurves in one loop. The checker's B2 row
+//! and the mass property queries use that integral. The caller supplies
+//! `f` over the surface's own parametrisation, such as
+//! `|∂P/∂u × ∂P/∂v|` for area or
 //! `P · (∂P/∂u × ∂P/∂v) / 3` for volume.
 
 use arris_math::real;
@@ -441,13 +441,11 @@ fn breaks_of(piece: &Piece<'_>) -> Vec<f64> {
 }
 
 /// `∬_R f(u, v) du dv` over the region `R` bounded by `pieces` walked in
-/// order, joining consecutive ends and the last end to the first start
-/// with straight segments in the same chart. These segments close the
-/// small gaps between independently fitted or trimmed pcurves. A
-/// counter-clockwise loop gives a positive result, so the result carries
-/// the sign of the loop's turn and a face's hole loops subtract
-/// themselves — by Green's theorem along the pieces with Gauss–Legendre
-/// quadrature of [`GAUSS_ORDER`] points per interval, each piece split
+/// order. The pieces may trace several closed contours. The result
+/// carries the sign of each contour's turn, so a face's clockwise hole
+/// contours subtract themselves. Green's theorem integrates each piece
+/// with Gauss–Legendre quadrature of [`GAUSS_ORDER`] points per interval,
+/// with each piece split
 /// at its quarter turns or knots. `f` is evaluated across the strip
 /// between the region's least `u` and each boundary point, so it must be
 /// defined over the region's bounding box in `u`. The inner integral is
@@ -481,6 +479,23 @@ fn breaks_of(piece: &Piece<'_>) -> Vec<f64> {
 /// assert!((area - 9.0 * PI).abs() < 1e-12);
 /// ```
 pub fn region_integral(pieces: &[Piece<'_>], grid: &Grid, f: impl Fn(f64, f64) -> f64) -> f64 {
+    integrate_boundary(pieces, grid, f, false)
+}
+
+/// The [`region_integral`] of one ordered boundary loop, closing small
+/// gaps between consecutive pcurve ends with straight segments in the
+/// same chart. The final piece joins back to the first. Integrate each
+/// loop separately on a face with holes.
+pub fn region_integral_loop(pieces: &[Piece<'_>], grid: &Grid, f: impl Fn(f64, f64) -> f64) -> f64 {
+    integrate_boundary(pieces, grid, f, true)
+}
+
+fn integrate_boundary(
+    pieces: &[Piece<'_>],
+    grid: &Grid,
+    f: impl Fn(f64, f64) -> f64,
+    close_gaps: bool,
+) -> f64 {
     let table = gauss_legendre();
     let u0 = pieces
         .iter()
@@ -528,6 +543,9 @@ pub fn region_integral(pieces: &[Piece<'_>], grid: &Grid, f: impl Fn(f64, f64) -
             inner(e.point.x, e.point.y) * e.d1.y
         });
         total += if piece.reversed { -along } else { along };
+    }
+    if !close_gaps {
+        return total;
     }
     for (piece, next) in pieces.iter().zip(pieces.iter().cycle().skip(1)) {
         let from = piece.last();
@@ -754,7 +772,7 @@ mod tests {
         };
         let f = |_: f64, v: f64| if v < at { 1.0 } else { 2.0 };
         let expected = 2.0 - at;
-        let integral = region_integral(&pieces, &grid, f);
+        let integral = region_integral_loop(&pieces, &grid, f);
         assert!(
             (integral - expected).abs() <= 1e-14,
             "{integral} vs {expected}"

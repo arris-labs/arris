@@ -1,12 +1,12 @@
 {
   "boolean-cut": {
-    "area": "114.18251024831952",
+    "area": "114.18251028947634",
     "body_sha256": "498f3e0fd83a081559c1848a369f18dd325d4ce0598dbe0de511dca525cb4ca6",
-    "volume": "69.40971946360715"
+    "volume": "69.40971945491046"
   },
   "boolean-cut-faces": {
     "faces": 4,
-    "surface_sha256": "2454ede35decc25ff08da0a1770c6d7688195e60dfe996b291224d9247770c41"
+    "surface_sha256": "418d8c55408da75dfa1d2ea542277758dc7b2ca905d8053896f360db874d20bf"
   },
   "fillet": {
     "area": "45.6382285092516",
@@ -16,15 +16,15 @@
   "gear-extrude": {
     "area": "1666.182316465549",
     "body_sha256": "3f51aafd30797b169b4962de8a6a6d0af80c77786248cd8accc6f8dbe1e5d252",
-    "volume": "2452.232294324484"
+    "volume": "2452.232294324485"
   },
   "revolve": {
-    "area": "168.17136823131554",
+    "area": "168.17136823131557",
     "body_sha256": "c2bf669771cb445e77e0393fe66ec601c78099169c3634c93b53e7add7f51908",
     "volume": "100.48348167191281"
   },
   "scale-oblique-cylinder": {
-    "area": "176.00051482610536",
+    "area": "176.00051482610533",
     "body_sha256": "76f5d06475f887c369c797d02f3b0575d0e17e32f9bd78dd5dc40b8dd358f1f2",
     "volume": "169.6460032938489"
   },
@@ -36,7 +36,7 @@
   "sweep-analytic": {
     "area": "187.34178175756279",
     "body_sha256": "1c5532ef84912afaf5e005aea4bafe95454cb4e237daa44bbb5cc01530e623fa",
-    "volume": "129.90346111230653"
+    "volume": "129.90346111230656"
   },
   "sweep-nurbs": {
     "area": "324.9758267675403",
