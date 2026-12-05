@@ -9,10 +9,10 @@
 # A step's tier is read from the plan file as it stood in the step's first
 # commit: its grade `**[2]**`, or the tier a `**[2, tier 3]**` override
 # names; a step with no readable grade counts under `none`. A step's own
-# commits are those up to and including the first that is neither `partial`
-# nor a lettered part (`step 5b`); every later commit naming the step is
-# rework. `steps 1-2` names each step of the range. `(plans/<slug> review)`
-# commits are review fixes: no step claims them, so they are counted per plan.
+# commits are those up to and including the first that is neither `partial`,
+# `wip`, nor a lettered part (`step 5b`). Later commits naming the step are
+# rework, with plan-only revisions reported separately. `steps 1-2, 4`
+# names steps 1, 2 and 4. `(plans/<slug> review)` commits are counted per plan.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -27,8 +27,9 @@ elif [ $# -gt 0 ]; then
   echo "usage: $0 [--since <date>]" >&2; exit 2
 fi
 
-declare -A tier_of closed rework review
-re='plans/([a-z0-9-]+) (steps?|review)( ([0-9]+)(-([0-9]+))?([a-z]?))?'
+declare -A tier_of closed rework review plan_revisions
+attribution='plans/([a-z0-9-]+) (steps?|review)( ([^)]*))?'
+step='^[[:blank:]]*([0-9]+)(-([0-9]+))?([a-z]?)$'
 
 # grade_of <commit> <slug> <n> — the tier, or "none".
 grade_of() {
@@ -43,22 +44,37 @@ grade_of() {
 }
 
 while IFS=$'\t' read -r sha subject; do
-  [[ "$subject" =~ $re ]] || continue
+  [[ "$subject" =~ $attribution ]] || continue
   slug=${BASH_REMATCH[1]}; kind=${BASH_REMATCH[2]}
   if [ "$kind" = review ]; then
     review[$slug]=$(( ${review[$slug]:-0} + 1 )); continue
   fi
-  lo=${BASH_REMATCH[4]:-}; hi=${BASH_REMATCH[6]:-$lo}; letter=${BASH_REMATCH[7]:-}
-  [ -n "$lo" ] || continue
-  partial=0; [[ "$subject" == *partial* ]] && partial=1
-  for ((n = lo; n <= hi; n++)); do
-    key="$slug:$n"
-    if [ -n "${closed[$key]:-}" ]; then
-      rework[$key]=$(( ${rework[$key]:-0} + 1 )); continue
-    fi
-    [ -n "${tier_of[$key]:-}" ] || tier_of[$key]=$(grade_of "$sha" "$slug" "$n")
-    if [ $partial = 0 ] && [ -z "$letter" ]; then closed[$key]=1; fi
+  IFS=, read -r -a steps_in_commit <<<"${BASH_REMATCH[4]:-}"
+  partial=0
+  [[ "$subject" == *partial* || "$subject" == *': wip '* ]] && partial=1
+  follow_up=
+  declare -A seen=()
+  for spec in "${steps_in_commit[@]}"; do
+    [[ "$spec" =~ $step ]] || continue
+    lo=${BASH_REMATCH[1]}; hi=${BASH_REMATCH[3]:-$lo}; letter=${BASH_REMATCH[4]}
+    for ((n = lo; n <= hi; n++)); do
+      [ -z "${seen[$n]:-}" ] || continue
+      seen[$n]=1
+      key="$slug:$n"
+      if [ -n "${closed[$key]:-}" ]; then
+        if [ -z "$follow_up" ]; then
+          paths=$(git diff-tree --no-commit-id --name-only -r "$sha")
+          if [ "$paths" = "docs/plans/$slug.md" ]; then follow_up=plan
+          else follow_up=repair; fi
+        fi
+        if [ "$follow_up" = repair ]; then rework[$key]=$(( ${rework[$key]:-0} + 1 )); fi
+        continue
+      fi
+      [ -n "${tier_of[$key]:-}" ] || tier_of[$key]=$(grade_of "$sha" "$slug" "$n")
+      if [ "$partial" = 0 ] && [ -z "$letter" ]; then closed[$key]=1; fi
+    done
   done
+  if [ "$follow_up" = plan ]; then plan_revisions[$slug]=$(( ${plan_revisions[$slug]:-0} + 1 )); fi
 done < <(git log --reverse "${since[@]}" --format='%H%x09%s')
 
 set +u  # empty associative arrays are unbound on older bash
@@ -85,5 +101,13 @@ if [ -n "${review[*]:-}" ]; then
   echo "review fixes per plan (claimed by no step):"
   for slug in $(printf '%s\n' "${!review[@]}" | sort); do
     printf '  %-32s %d\n' "$slug" "${review[$slug]}"
+  done
+fi
+
+if [ -n "${plan_revisions[*]:-}" ]; then
+  echo
+  echo "plan-only revisions after step completion (by plan):"
+  for slug in $(printf '%s\n' "${!plan_revisions[@]}" | sort); do
+    printf '  %-32s %d\n' "$slug" "${plan_revisions[$slug]}"
   done
 fi

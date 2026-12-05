@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests `tools/step-rework.sh` on a scratch repository: a reworked step, an
-# override, a review fix, a step with no grade, a partial, a range and a
-# bare --since date.
+# override, a review fix, a step with no grade, partial work, a step list,
+# a follow-up that edits only the plan and a bare --since date.
 #
 #   tools/step-rework-test.sh
 set -euo pipefail
@@ -22,17 +22,23 @@ cat > docs/${P}/p.md <<'P'
 - [ ] Step 4 — d
 - [ ] Step 5 **[2]** — e
 - [ ] Step 6 **[3]** — f
+- [ ] Step 8 **[2]** — h
 P
 commit "docs(plan): p"
 commit "feat(ops): a (${P}/p step 1)"
 commit "feat(ops): b (${P}/p step 2)"
 commit "fix(ops): repairs b (${P}/p step 2)"
+printf 'Finished step 2.\n' >> docs/${P}/p.md
+printf 'Repair and plan update.\n' > src.txt
 commit "fix(ops): repairs b again (${P}/p step 2)"
+commit "feat(ops): wip c (${P}/p step 3)"
 commit "feat(ops): c (${P}/p step 3)"
 commit "feat(ops): d (${P}/p step 4)"
 commit "feat(ops): e, first part (${P}/p step 5, partial)"
 commit "feat(ops): e, rest (${P}/p step 5)"
-commit "feat(ops): f and a part (${P}/p steps 6-7)"
+commit "feat(ops): f and h (${P}/p steps 6-7, 7-8)"
+printf 'Refined the description of steps 6 and 8.\n' >> docs/${P}/p.md
+commit "docs(plan): settle f and h (${P}/p steps 6, 8)"
 commit "fix(ops): a review find (${P}/p review)"
 commit "fix(ops): another (${P}/p review)"
 commit "chore: unrelated"
@@ -40,17 +46,19 @@ commit "chore: unrelated"
 out=$("$script")
 expect() { grep -Eq "$1" <<<"$out" || { echo "FAIL: expected /$1/ in:" >&2; echo "$out" >&2; fail=1; }; }
 expect '^1 +1 +0 +0% +0$'
-expect '^2 +2 +1 +50% +2$'
+expect '^2 +3 +1 +33% +2$'
 expect '^3 +2 +0 +0% +0$'
 expect '^none +2 +0 +0% +0$'
 expect '^  p +2$'
+expect '^plan-only revisions after step completion \(by plan\):$'
+expect '^  p +1$'
 # 7 has no plan line: none; 4 has no grade: none.
 out=$("$script" --since 2021-01-01)
 grep -Eq '^1 +0 +0 +- +0$' <<<"$out" \
   || { echo "FAIL: empty range" >&2; fail=1; }
 # A bare date counts that whole day, not from the current time of day.
 out=$("$script" --since 2020-01-01)
-grep -Eq '^2 +2 +1 +50% +2$' <<<"$out" \
+grep -Eq '^2 +3 +1 +33% +2$' <<<"$out" \
   || { echo "FAIL: a bare --since date drops that day" >&2; fail=1; }
 
 [ $fail = 0 ] && echo "step-rework-test: ok"
