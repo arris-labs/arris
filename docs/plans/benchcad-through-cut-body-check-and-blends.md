@@ -56,8 +56,8 @@ checks. **[2]** careful geometric or numerical work within the design.
   boxes before and after native read-back. Add the expected padded
   bounds as a failing regression and measure which stored faces and
   curves need refinement and how much work their certificates take.
-  [Reduction and baseline](../../tests/fixtures/regression/cq-through-side-bore-cylinder-bounds/README.md)
-- [ ] Step 2 **[2]** — Certify and pad the selected rims and cylindrical
+  [Reduction and baseline](../../tests/fixtures/query/cq-through-side-bore-cylinder-bounds/README.md)
+- [x] Step 2 **[2]** — Certify and pad the selected rims and cylindrical
   faces. Move the regression into the passing query corpus. Exercise
   both public bounds queries on the reduction, equivalent periodic
   charts, and a checker-valid unequal-tolerance control. Verify budget
@@ -118,8 +118,9 @@ checks. **[2]** careful geometric or numerical work within the design.
 
 ## Open questions
 
-- ⚠ OPEN: The agent selects the smallest practical eligibility and
-  bounded-work rule in step 2 from the measured edge and face costs.
-  If a padded side exceeds the comparison limit, report the stored
-  entity tolerance and the certified geometric extent separately
-  before changing any acceptance limit.
+- Settled in step 2. Refine periodic quintic edges and cylinders with
+  bounded quintic pcurves and isoparametric lines. Keep the 64-step limit
+  for edges and the previously eligible faces. Cylinders receive 160
+  steps. The Gym bore needs 76 and the largest measured BenchCAD bore
+  needs 148. At 128 steps, 18 walls recovered their conservative
+  envelopes and left hull overhangs.

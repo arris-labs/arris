@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Python's `Model.bounds` gives tighter tolerance-padded extents for
+  cylindrical parts with transverse bores, including after native read-back.
 - Mass and surface properties account for small endpoint gaps between
   fitted face trims, including junctions across a periodic seam.
 - `fillet` can round a wing-nut root split at its tangency to a tapered

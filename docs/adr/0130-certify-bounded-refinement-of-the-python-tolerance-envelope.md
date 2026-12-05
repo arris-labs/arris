@@ -38,7 +38,8 @@ the face tolerance. Shell and body boxes union their members, including
 free edges and vertices. Query eligibility and padding use the same
 stored data after native read-back.
 
-Allow 64 meter steps per attempted edge or face. The gear's 196 spline
+Allow 64 meter steps per attempted edge, planar face, conical face or
+ruled NURBS face. The gear's 196 spline
 sides complete with 13–14 steps each. The clipped quadratic rail control
 exercises a zero-step budget and recovers the conservative box. The
 conservative envelope also supplies the result when a candidate is
@@ -73,3 +74,27 @@ the lifted boundary. A conical ruling is a line segment between its lifted
 trim endpoints. The tight query includes the trims and their tolerated
 joins, with period shifts in the cone chart. Padding and fallback follow
 the rules above.
+
+## Cylindrical faces and fitted rims
+
+The fitted rims of transverse bores use periodic quintic NURBS. An edge
+over a periodic quintic is eligible for the same clipped curve query and
+64-step budget. A cylindrical face is eligible when its trim ranges are
+finite and nonempty, it has at least one quintic NURBS pcurve, the ranges
+of the quintics lie within their knot domains, and every other trim is
+an isoparametric line. Eligibility is independent of the angular chart.
+The tight face query bounds the stored lifted trims and their tolerated
+joins. Each coordinate along a cylindrical ruling is affine, so the
+coordinates at the trimmed endpoints also enclose the interior
+(ADR-0093 §§2–3). Padding and conservative fallback follow the rules
+above.
+
+Allow 160 meter steps per attempted cylinder face. The direct clipped
+rim queries on the Gym reduction take three steps each. The outer wall
+takes 16 steps and the bore wall takes 76, including their closure
+work. An exploratory replay of the 56 pinned BenchCAD pistons found
+18 bore walls over 128 steps. The largest uses 148 steps in
+`piston_013598_s20260505`. The cylindrical budget includes room above
+that measured requirement. The regression exhausts a 64-step cylinder
+budget and checks that the padded query recovers the conservative box.
+The public tight query reports interruption with the same budget.

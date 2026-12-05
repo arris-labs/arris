@@ -2974,7 +2974,7 @@ refusal histogram, what picks the cycle after the reader's.
 | Facade needs | Arris provides |
 |---|---|
 | Primitives (box, cylinder) | `ops::primitive_box`, `ops::primitive_cylinder` |
-| A part's extent in world coordinates | `ops::query::tight_bounds` gives the tight box of its body (ADR-0093). Python's `Model.bounds` gives the tolerance envelope, with bounded refinement for eligible faces and edges, including after native read-back. Uncertified refinements return the conservative envelope (ADR-0130). |
+| A part's extent in world coordinates | `ops::query::tight_bounds` gives the tight box of its body (ADR-0093). Python's `Model.bounds` gives the tolerance envelope, with bounded refinement for eligible faces and edges, including cylindrical walls and fitted rims of transverse bores after native read-back. Uncertified refinements return the conservative envelope (ADR-0130). |
 | Extrude / revolve of a sketched profile with holes | `ops::extrude`, `ops::revolve` over `Profile` (lines, arcs and elliptic arcs; a revolve refuses an elliptic segment, ADR-0014) |
 | Boolean union / intersect / cut | `ops::fuse`, `ops::common`, `ops::cut` |
 | Cut or fuse many tools at once (a pattern of holes or bosses) | `ops::cut_many`, `ops::fuse_many` (ADR-0050): one decomposition over the body and every tool, provenance naming each tool; tools that overlap one another and the triple points where three operands' sections cross included, tools flush with one another and with the target, a tool repeated by value; tools touching along a ruling or shared edge can fuse as touching lumps (ADR-0088, ADR-0090); a ruling contact or shared edge within one lump is refused (`TangentContact`, `NonManifold`) |

@@ -1,10 +1,12 @@
 use core::f64::consts::TAU;
 
 use arris::check::{Level, check};
-use arris::geom::{NurbsCurve, NurbsCurve2, Profile, ProfileLoop};
+use arris::geom::{NurbsCurve, NurbsCurve2, Profile, ProfileLoop, ProfileSegment};
 use arris::io::body;
-use arris::math::{Frame, Interval, Point2, Point3, UnitVec2, UnitVec3, Vec2, Vec3, real};
-use arris::ops::{LoftKind, loft};
+use arris::math::{
+    Axis, Frame, Interval, Point2, Point3, Stop, UnitVec2, UnitVec3, Vec2, Vec3, real,
+};
+use arris::ops::{LoftKind, cut, loft, primitive_cylinder, revolve};
 use arris::topo::Orientation;
 use arris::topo::entity::{Body, BodyKind, Coedge, Edge, EdgeGeometry, Face, Loop, Shell, Vertex};
 
@@ -143,6 +145,7 @@ fn planar_trim_uses_padded_boundary_or_the_conservative_envelope() {
             let fallback = Bounds {
                 model,
                 control: Control::budget(0),
+                cylinder_control: Control::budget(0),
             };
             let entity = model.face(face).unwrap();
             let surface = model.surface(entity.surface()).unwrap();
@@ -310,6 +313,7 @@ fn rational_ruled_face_refines_with_unequal_positive_weights() {
         let query = Bounds {
             model,
             control: Control::budget(REFINEMENT_STEPS),
+            cylinder_control: Control::budget(CYLINDER_REFINEMENT_STEPS),
         };
         let entity = model.face(face).unwrap();
         let surface = model.surface(entity.surface()).unwrap();
@@ -320,4 +324,78 @@ fn rational_ruled_face_refines_with_unequal_positive_weights() {
         assert!(tight.max[2] >= 1.0);
         assert_eq!(bounds(model, face.into()).unwrap(), Some(exact));
     });
+}
+
+#[test]
+fn transverse_bore_falls_back_when_its_certificates_spend_the_budget() {
+    let mut model = topo::Model::default();
+    let profile = Profile {
+        plane: Frame::world(),
+        outer: ProfileLoop::Path {
+            start: Point2::origin(),
+            segments: [[6.0, 0.0], [6.0, 12.0], [0.0, 12.0], [0.0, 0.0]]
+                .map(|p| ProfileSegment::LineTo(Point2::from(p)))
+                .to_vec(),
+        },
+        holes: vec![],
+    };
+    let axis = Axis::new(Point3::origin(), Vec3::y()).unwrap();
+    let (blank, _) = revolve(&mut model, &profile, axis, TAU, &Control::NONE).unwrap();
+    let axis = Axis::z_at(Point3::new(0.0, 5.0, -8.0));
+    let (bore, _) = primitive_cylinder(&mut model, axis, 2.0, 16.0, &Control::NONE).unwrap();
+    let (body, _) = cut(&mut model, blank, bore, &Control::NONE).unwrap();
+    let report = check(&model, body, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    let face = model
+        .faces(body)
+        .unwrap()
+        .into_iter()
+        .find(|f| {
+            let f = model.face(f.id).unwrap();
+            matches!(
+                model.surface(f.surface()).unwrap(),
+                Surface::Cylinder { radius: 2.0, .. }
+            )
+        })
+        .unwrap();
+    let domain = FaceDomain::of(&model, face.id, model.precision().parametric_tolerance).unwrap();
+    let envelope = domain.bounds().unwrap();
+    let fallback = Bounds {
+        model: &model,
+        control: Control::budget(0),
+        cylinder_control: Control::budget(REFINEMENT_STEPS),
+    };
+    let face = face.id.into();
+    let Err(OpError::Interrupted(stop)) = tight_bounds(&model, face, &fallback.cylinder_control)
+    else {
+        panic!("expected the bore wall certificate to spend the 64-step budget");
+    };
+    assert_eq!((stop.by, stop.steps), (Stop::Budget, REFINEMENT_STEPS));
+    assert_eq!(fallback.entity_box(face).unwrap(), Some(envelope));
+    let certified = bounds(&model, face).unwrap().unwrap();
+    assert!(envelope.union(certified) == envelope && certified != envelope);
+
+    let tol = model.precision().default_tolerance;
+    let mut rims = 0;
+    for edge in model.edges(body).unwrap() {
+        let entity = model.edge(edge.id).unwrap();
+        let (curve, range) = entity.curve().unwrap();
+        let curve = model.curve(curve).unwrap();
+        if !matches!(curve, Curve::Nurbs(n) if n.degree() == 5 && n.period().is_some()) {
+            continue;
+        }
+        rims += 1;
+        let start = model.vertex(entity.start()).unwrap();
+        let end = model.vertex(entity.end()).unwrap();
+        let hull = curve
+            .bounds(range)
+            .unwrap()
+            .inflated(entity.tolerance())
+            .union(Aabb::of_point(start.point()).inflated(start.tolerance()))
+            .union(Aabb::of_point(end.point()).inflated(end.tolerance()));
+        assert_eq!(fallback.entity_box(edge.id.into()).unwrap(), Some(hull));
+        let certified = bounds(&model, edge.id.into()).unwrap().unwrap();
+        assert!(certified.max[1] + tol < hull.max[1]);
+    }
+    assert_eq!(rims, 2);
 }

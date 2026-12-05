@@ -1,13 +1,16 @@
 //! Padded bounds for the Python geometry query.
 
 use arris::check::domain::FaceDomain;
-use arris::geom::{Curve, Curve2, NurbsSurface, Surface};
+use arris::geom::{Curve, Curve2, NurbsCurve, NurbsSurface, Surface};
 use arris::math::{Aabb, Control, Interval, Meter};
 use arris::ops::{OpError, query::tight_bounds};
 use arris::topo::{self, EntityId, FaceId, NotFound};
 
-/// Per edge or face. The three-section gear's sides use at most 14 steps.
+/// Per edge or non-cylindrical face. The three-section gear's sides use at most 14 steps.
 const REFINEMENT_STEPS: u64 = 64;
+/// The pinned Gym reduction uses 76 steps on its bore wall. The
+/// BenchCAD piston replay reaches 148 steps on a larger bore.
+const CYLINDER_REFINEMENT_STEPS: u64 = 160;
 
 /// The tolerance envelope of an entity, with bounded refinement for
 /// eligible curves and faces.
@@ -15,6 +18,7 @@ pub(crate) fn bounds(model: &topo::Model, entity: EntityId) -> Result<Option<Aab
     Bounds {
         model,
         control: Control::budget(REFINEMENT_STEPS),
+        cylinder_control: Control::budget(CYLINDER_REFINEMENT_STEPS),
     }
     .entity_box(entity)
 }
@@ -22,6 +26,7 @@ pub(crate) fn bounds(model: &topo::Model, entity: EntityId) -> Result<Option<Aab
 struct Bounds<'a> {
     model: &'a topo::Model,
     control: Control<'static>,
+    cylinder_control: Control<'static>,
 }
 
 impl Bounds<'_> {
@@ -77,18 +82,14 @@ impl Bounds<'_> {
         if let Some((curve, range)) = entity.curve() {
             let curve = self.model.curve(curve)?;
             let refined = match (refine, curve) {
-                (Some(control), Curve::Nurbs(n))
-                    if n.degree() == 2 && n.control_points().len() == 3 =>
-                {
-                    curve
-                        .tight_bounds_with(
-                            range,
-                            self.model.precision().default_tolerance * 0.5,
-                            &mut Meter::new(control),
-                        )
-                        .ok()
-                        .flatten()
-                }
+                (Some(control), Curve::Nurbs(n)) if is_edge_candidate(n) => curve
+                    .tight_bounds_with(
+                        range,
+                        self.model.precision().default_tolerance * 0.5,
+                        &mut Meter::new(control),
+                    )
+                    .ok()
+                    .flatten(),
                 _ => None,
             };
             if let Some(c) = refined.or_else(|| curve.bounds(range)) {
@@ -102,7 +103,12 @@ impl Bounds<'_> {
         let entity = self.model.face(face)?;
         let surface = self.model.surface(entity.surface())?;
         if self.refines_face(entity, surface)? {
-            match tight_bounds(self.model, face.into(), &self.control) {
+            let control = if matches!(surface, Surface::Cylinder { .. }) {
+                &self.cylinder_control
+            } else {
+                &self.control
+            };
+            match tight_bounds(self.model, face.into(), control) {
                 Ok(Some(mut b)) => {
                     for coedge in entity.loops().iter().flat_map(|l| l.coedges()) {
                         b = b.union(self.edge_box(coedge.edge(), Some(&self.control))?);
@@ -136,11 +142,11 @@ impl Bounds<'_> {
         let (planar, knot_domain) = match surface {
             Surface::Plane { .. } => (true, None),
             Surface::Cone { .. } => (false, None),
+            Surface::Cylinder { .. } => return self.refines_cylinder(face),
             Surface::Nurbs(nurbs) if has_ruled_direction(nurbs, eps) => {
                 (false, Some(nurbs.domain()))
             }
             Surface::Nurbs(_)
-            | Surface::Cylinder { .. }
             | Surface::EllipticCylinder { .. }
             | Surface::Sphere { .. }
             | Surface::Torus { .. } => return Ok(false),
@@ -171,10 +177,45 @@ impl Bounds<'_> {
         }
         Ok(true)
     }
+
+    fn refines_cylinder(&self, face: &topo::entity::Face) -> Result<bool, NotFound> {
+        let mut fitted_trim = false;
+        for trim in face.loops() {
+            let pieces = self.model.loop_pieces(trim)?;
+            if pieces.is_empty() {
+                return Ok(false);
+            }
+            for piece in pieces {
+                if !piece.range.is_bounded() || piece.range.lo() >= piece.range.hi() {
+                    return Ok(false);
+                }
+                if is_isoline(piece.curve) {
+                    continue;
+                }
+                let Curve2::Nurbs(curve) = piece.curve else {
+                    return Ok(false);
+                };
+                let domain = curve.domain();
+                if curve.degree() != 5
+                    || !domain.contains(piece.range.lo())
+                    || !domain.contains(piece.range.hi())
+                {
+                    return Ok(false);
+                }
+                fitted_trim = true;
+            }
+        }
+        Ok(fitted_trim)
+    }
 }
 
 fn include(acc: &mut Option<Aabb>, b: Aabb) {
     *acc = Some(acc.map_or(b, |a| a.union(b)));
+}
+
+fn is_edge_candidate(curve: &NurbsCurve) -> bool {
+    (curve.degree() == 2 && curve.control_points().len() == 3)
+        || (curve.degree() == 5 && curve.period().is_some())
 }
 
 fn is_planar_trim_candidate(curve: &Curve2, range: Interval, eps: f64) -> bool {
@@ -258,7 +299,6 @@ mod face_tests;
 mod tests {
     use super::*;
     use arris::check::{Level, check};
-    use arris::geom::NurbsCurve;
     use arris::math::{Interval, Point3};
     use arris::topo::entity::{Body, BodyKind, Edge, EdgeGeometry, Vertex};
 
@@ -328,6 +368,7 @@ mod tests {
         let fallback = Bounds {
             model: &model,
             control: Control::budget(0),
+            cylinder_control: Control::budget(0),
         };
         let envelope = hull.inflated(edge_tol).union(vertices);
         assert_eq!(fallback.entity_box(edge.into()).unwrap(), Some(envelope));

@@ -1,3 +1,4 @@
+import json
 import math
 
 import arris
@@ -428,10 +429,10 @@ def test_tight_bounds_of_a_shaft_collar():
     # The fitted cross-hole edges extend about 3e-9 past the nominal y sides.
     assert lo == pytest.approx((-2, -2, 0), abs=1e-8, rel=0)
     assert hi == pytest.approx((2, 2, 2), abs=1e-8, rel=0)
-    outer_lo, outer_hi = model.bounds(shaft_collar)
-    assert (outer_lo[1], outer_hi[1]) == pytest.approx(
-        (-2.0012288786, 2.0012288786), abs=1e-9, rel=0
-    )
+    padded_lo, padded_hi = model.bounds(shaft_collar)
+    pad = 2 * model.tolerance
+    assert padded_lo == pytest.approx((-2 - pad, -2 - pad, -pad), abs=1e-8, rel=0)
+    assert padded_hi == pytest.approx((2 + pad, 2 + pad, 2 + pad), abs=1e-8, rel=0)
 
 
 def test_tight_bounds_of_a_spacer_ring():
@@ -518,13 +519,10 @@ def test_tight_bounds_of_a_transverse_bore(transverse_bore):
         lo, hi = model.tight_bounds(entity)
         assert lo == pytest.approx(want_lo, abs=model.tolerance, rel=0), name
         assert hi == pytest.approx(want_hi, abs=model.tolerance, rel=0), name
+    with pytest.raises(arris.Interrupted):
+        model.tight_bounds(extents["bore wall"][0], budget=64)
 
 
-@pytest.mark.xfail(
-    reason="The padded query includes the transverse bore's fitted rim control hulls",
-    raises=AssertionError,
-    strict=True,
-)
 @pytest.mark.parametrize("name", ["outer wall", "bore wall", "positive rim", "negative rim", "body"])
 def test_padded_bounds_of_a_transverse_bore(transverse_bore, name):
     model, body = transverse_bore
@@ -536,6 +534,69 @@ def test_padded_bounds_of_a_transverse_bore(transverse_bore, name):
     slack = model.tolerance * 0.5
     assert lo == pytest.approx(tuple(x - pad for x in want_lo), abs=slack, rel=0)
     assert hi == pytest.approx(tuple(x + pad for x in want_hi), abs=slack, rel=0)
+
+
+def test_transverse_bore_padding_in_translated_cylinder_charts(transverse_bore):
+    source, body = transverse_bore
+    doc = json.loads(source.write_body_json(body))
+    geometry = doc["model"]
+    tol = source.tolerance
+    # Keep the parameter ranges and 3D curves fixed. Move each cylinder's
+    # pcurves by a whole turn in its angular coordinate.
+    for face in geometry["faces"]:
+        face = face["value"]
+        surface = geometry["surfaces"][face["surface"]["index"]]["value"]
+        cylinder = surface.get("Cylinder")
+        if cylinder is None:
+            continue
+        shift = math.tau if cylinder["radius"] == 6 else -math.tau
+        face["tolerance"] = 2 * tol
+        trims = {
+            coedge["pcurve"]["index"]
+            for loop in face["loops"]
+            for coedge in loop["coedges"]
+        }
+        for index in trims:
+            trim = geometry["curve2s"][index]["value"]
+            if "Nurbs" in trim:
+                for control in trim["Nurbs"]["control_points"]:
+                    control[0] += shift
+            else:
+                trim["Line"]["origin"][0] += shift
+    for edge in geometry["edges"]:
+        edge["value"]["tolerance"] = 3 * tol
+    for vertex in geometry["vertices"]:
+        vertex = vertex["value"]
+        vertex["tolerance"] = (5 if vertex["point"][2] > 0 else 4) * tol
+
+    model = arris.Model()
+    body = model.read_body_json(json.dumps(doc)).body
+    report = model.check(body, "full")
+    assert report.ok and not report.unchecked, str(report)
+    extents = transverse_bore_extents(model, body)
+    for name in ("positive rim", "negative rim", "bore wall", "outer wall"):
+        entity, (want_lo, want_hi), _ = extents[name]
+        lo, hi = model.tight_bounds(entity)
+        assert lo == pytest.approx(want_lo, abs=tol, rel=0), name
+        assert hi == pytest.approx(want_hi, abs=tol, rel=0), name
+
+    # The positive rim's vertex reaches its minimum Z and maximum X.
+    # Both rims reach the bore wall's maximum X, with the larger vertex
+    # ball controlling that side. The bore face adds its own two units.
+    padding = {
+        "positive rim": ((3, 3, 5), (5, 3, 3)),
+        "negative rim": ((3, 3, 3), (4, 3, 4)),
+        "bore wall": ((5, 5, 5), (7, 5, 5)),
+    }
+    for name, (min_pad, max_pad) in padding.items():
+        entity, (want_lo, want_hi), _ = extents[name]
+        lo, hi = model.bounds(entity)
+        assert lo == pytest.approx(
+            tuple(x - p * tol for x, p in zip(want_lo, min_pad)), abs=0.5 * tol, rel=0
+        ), name
+        assert hi == pytest.approx(
+            tuple(x + p * tol for x, p in zip(want_hi, max_pad)), abs=0.5 * tol, rel=0
+        ), name
 
 
 def test_tight_bounds_checks_handle_ownership_and_accepts_controls():

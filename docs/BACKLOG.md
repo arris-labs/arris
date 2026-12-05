@@ -1155,7 +1155,7 @@ existing centroid disagreement recorded below.
   The public tight query takes 5 steps per fitted rim, 16 for the outer
   wall, and 76 for the bore wall. The direct clipped curve certificate
   takes 3 steps per rim.
-  [Reduction and baseline boxes](../tests/fixtures/regression/cq-through-side-bore-cylinder-bounds/README.md)
+  [Reduction and baseline boxes](../tests/fixtures/query/cq-through-side-bore-cylinder-bounds/README.md)
 
 ### split-sides-differ-from-the-body-by-1e-8
 

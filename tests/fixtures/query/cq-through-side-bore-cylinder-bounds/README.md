@@ -76,6 +76,27 @@ The table reports the minimum successful budget for the public
 | Bore wall | (−2, 3, −6.000000012) .. (2, 7, 6.000000012) | (−2.004825542, 2.995174458, −6.001614169) .. (2.004825542, 7.004825542, 6.001614169) | 76 |
 | Body | (−6, 0, −6.000000012) .. (6, 12, 6.000000012) | (−6.000000200, −0.000000200, −6.001614169) .. (6.000000200, 12.000000200, 6.001614169) | 86 |
 
+## Certified tolerance envelope
+
+The Python reduction tests check both queries before and after native
+read-back. Each rim keeps one unit of model tolerance, and each wall
+adds its face tolerance to its padded rim and seam boxes. A second
+control shifts the cylinder charts by whole turns and uses unequal
+vertex, edge and face tolerances. The vertex balls set the positive
+X and nearest Z sides of each rim. The bore wall also carries the
+larger vertex pad on its positive X side. The Rust binding test
+exhausts the work limits to compare the fallback with the original
+conservative envelope.
+
+The pinned Gym body worker accepts `piston_000251_s20260505` after
+native read-back. The six sides of its padded box are
+`[-26.2000002, -0.0000002, -26.200000200342] .. [26.2000002, 90.9700002, 26.200000200342]`.
+The maximum oracle bounds delta is 2.00e-7. The Full recheck on its
+native body has zero violations and zero unchecked rows. The
+body SHA-256 is `98d7f03eff992225ca42cee4a4174017b0d3a3601fff23138e5c9dd2462b6976`.
+The frozen oracle still differs on volume by 3.24e-6 relative and on
+area by 1.99e-6 relative.
+
 [Gym reduction]: https://github.com/arris-labs/arris-gym/tree/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/regression/cq-through-side-bore-cylinder-bounds
 [source integral]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tools/cq_closed_forms.py
 [frozen fidelity table]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/fidelity.json.gz
