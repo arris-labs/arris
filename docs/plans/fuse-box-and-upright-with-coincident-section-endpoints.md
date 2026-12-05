@@ -96,7 +96,7 @@ design. **[3]** unproven, an algorithm or bound must be established.
   lumps and an exposed edge contact in one lump still returns its typed
   refusal. Use the reduction to check points in the overlap, inside
   across the former stock wall, on the rear edge and outside the union.
-- [ ] Step 4 **[1]** — Replay both full frozen predictions as well as
+- [x] Step 4 **[1]** — Replay both full frozen predictions as well as
   their prefixes on the pinned candidate and run the corpus below.
   Record the first outcome after each union, including any later
   independent blocker, and record the actual score status of each
