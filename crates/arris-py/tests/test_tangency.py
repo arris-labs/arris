@@ -468,3 +468,71 @@ def test_the_chamfer_refuses_before_the_cut_that_follows_it():
         model.cut(chamfered, hole)
     assert not reached_the_cut
     assert "does not fit its faces" in raised.value.reason
+
+
+def gym_ring():
+    """The drilled stock and top annulus of the Gym through-keyway reduction."""
+    model = arris.Model()
+    outer = model.primitive_cylinder((0, 0, 0), (0, 0, 1), 3.84, 8)[0]
+    bore = model.primitive_cylinder((0, 0, 8), (0, 0, -1), 1.635, 16)[0]
+    body = model.cut(outer, bore)[0]
+    [top] = [
+        face for face in model.faces(body) if model.surface(face).normal == (0, 0, 1)
+    ]
+    top_edge_ids = {edge.index for edge in model.edges_of(top)}
+    rims = [edge for edge in model.edges(body) if edge.index in top_edge_ids]
+    assert len(rims) == 2
+    return model, body, rims, top
+
+
+def test_the_gym_ring_and_fitting_chamfers_match_closed_forms_after_native_readback():
+    model, stock, rims, _ = gym_ring()
+    chamfered = model.chamfer(stock, rims, 1.0)[0]
+    # The 1.0 chamfers leave a 0.205-wide band. See the blend fixture notes
+    # for the closed forms, including the moment of the removed material.
+    for body, volume, area, z in [
+        (stock, 303.4118768910486, 351.056485677228, 4),
+        (chamfered, 286.2116571126445, 330.90517473644564, 3.779647435897436),
+    ]:
+        read_model = arris.Model()
+        imported = read_model.read_body(model.write_body(body))
+        for checked_model, checked_body in ((model, body), (read_model, imported.body)):
+            hold(
+                checked_model,
+                checked_body,
+                volume=volume,
+                area=area,
+                centroid=(0, 0, z),
+                genus=1,
+                probes=[],
+            )
+            assert len(checked_model.shells(checked_body)) == 1
+            lo, hi = checked_model.tight_bounds(checked_body)
+            assert (lo[2], hi[2]) == pytest.approx((0, 8), abs=CENTROID_ABS, rel=0)
+
+
+@pytest.mark.parametrize("reverse", [False, True], ids=["forward", "reverse"])
+@pytest.mark.parametrize(
+    "distance, with_keyway",
+    [(1.1025, False), (1.51, False), (1.51, True)],
+    ids=["touching", "overlapping", "before-keyway"],
+)
+def test_the_gym_ring_refuses_oversized_chamfers(distance, with_keyway, reverse):
+    model, stock, rims, top = gym_ring()
+    if reverse:
+        rims.reverse()
+    if with_keyway:
+        # A 1.55 by 0.93 rectangle centred at (0, 1.635), through the stock.
+        tool = model.primitive_box((-0.775, 1.17, -1), (0.775, 2.1, 9))[0]
+    before = model.to_native()
+    reached_the_cut = False
+    with pytest.raises(arris.OpDegenerateError) as raised:
+        chamfered = model.chamfer(stock, rims, distance)[0]
+        if with_keyway:
+            reached_the_cut = True
+            model.cut(chamfered, tool)
+    assert not reached_the_cut
+    assert raised.value.reason.startswith("the blend does not fit its faces:")
+    assert len(raised.value.entities) == 3
+    assert set(raised.value.entities) == {*rims, top}
+    assert model.to_native() == before

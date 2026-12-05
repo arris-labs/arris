@@ -43,7 +43,7 @@ Complexity grades also set the tier. **[1]** routine with mechanical
 checks. **[2]** careful geometric or numerical work within the design.
 **[3]** a robustness or bounding argument to establish.
 
-- [ ] Step 1 **[1]** — Extend the public Python overlap tests with the
+- [x] Step 1 **[1]** — Extend the public Python overlap tests with the
   Gym ring dimensions and rectangular keyway. Verify the input, the
   fitting and touching controls, and refusal with and without the later
   cut. Rerun the pinned Gym fixture and its chamfer-only prefix. Record
