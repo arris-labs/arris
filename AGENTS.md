@@ -73,7 +73,7 @@ cargo install cargo-fuzz --locked
 **Cylinder bridge fuse done.** The three-lobe reduction and Gym prefix pass Full after native read-back with C16 continuity.
 **Filleted I-beam through bore verified.** C14's fix passes the Gym reduction and both pinned BenchCAD programs on current main.
 **Transverse bore bounds done.** The Gym reduction and all 56 pinned BenchCAD pistons meet the padded bounds limit and pass Full after native read-back.
-**Next:** The maintainer deferred the patch release. Both plan slots are free.
+**Next:** The maintainer deferred the patch release. The overlapping rim chamfer replay is planned and one slot is free.
 
 ## Rules that are not derivable from the code
 

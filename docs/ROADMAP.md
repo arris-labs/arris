@@ -1794,13 +1794,41 @@ has zero kernel-row blockers, the CTC-02 drill-count disagreement and
 seven named waits. C16 records the refusal histogram for 38 real parts
 and 70 built script stages out of 71.
 The idea retains the four sprocket stems that still timed out on retry,
-the overlapping chamfer and tangent keyway faults, and the two
-rounded-rim bounds cases. The 198 historical cross-hole verdicts, the
-two gear-loft volume deltas of −10.21% and −8.85%, and the four
-CAD-Recode contact reductions remain deferred.
+the tangent keyway fault, and the two rounded-rim bounds cases. The
+overlapping chamfer moved to the plan below. The 198 historical
+cross-hole verdicts, the two gear-loft volume deltas of −10.21% and
+−8.85%, and the four CAD-Recode contact reductions remain deferred.
 [Dec 5 Nightly](BACKLOG.md#findings) ·
 [C16 baselines](#c16--tangent-contact-face-arrangements) ·
 [Deferred through-cut cases](ideas/benchcad-through-cut-follow-ups.md) ·
+[Cross-hole rescore](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline)
+
+### BenchCAD overlapping rim chamfer
+
+Selected 2026-12-05 beside the cycles under ADR-0020 with one slot left
+free. Gym observed on Arris 0.11.1 that the overlapping bevels built a
+Full-refused body and the following keyway raised `OpInternalError`.
+The 0.12.0 frozen table records ten typed overlap refusals, including
+`cam_000896_s20260505`. On the development wheel from `4aae6a23`, the
+hash-checked cam and Gym reduction both build through the bore and
+return `OpDegenerateError` at the two 1.51 chamfers, with the same rim
+and face handles in each chamfer-only prefix and its full program.
+The two 1.0 chamfers build on both stocks, and 1.1025, where the contacts
+meet, is refused. The plan pins the existing contract and replays the
+ten frozen rows. Selection used Gym `2a0b178b` and wheel SHA-256
+`37727e1dd2c4710bed8c0150455308f329780783e0123b23d94227ea2ccffeca`.
+[Plan](plans/benchcad-overlapping-rim-chamfer.md)
+
+The Dec 5 Nightly remains the latest reviewed run. The real-part report
+has zero kernel-row blockers, the CTC-02 drill-count disagreement and
+seven named waits. C16 records the 38-part refusal histogram and 70 of
+71 script stages built. Deferred consumer work includes four sprocket
+timeouts on retry, two rounded-rim bounds cases and the tangent keyway,
+as well as the 198 historical cross-hole verdicts, two gear-loft volume
+deltas of −10.21% and −8.85%, and four CAD-Recode contact reductions.
+[Nightly](BACKLOG.md#findings) ·
+[C16 baselines](#c16--tangent-contact-face-arrangements) ·
+[Through-cut follow-ups](ideas/benchcad-through-cut-follow-ups.md) ·
 [Cross-hole rescore](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline)
 
 **The refactor sequence** (the `refactor-after-c10` review, option B).

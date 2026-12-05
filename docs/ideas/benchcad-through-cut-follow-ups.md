@@ -1,6 +1,10 @@
-# Idea: BenchCAD through cuts, body checks and overlapping rim blends
+# Idea: BenchCAD through cuts and body checks
 
-- Status: Open. Transverse bore bounds are complete.
+- Status: Overlapping rim chamfers absorbed by
+  [benchcad-overlapping-rim-chamfer](../plans/benchcad-overlapping-rim-chamfer.md),
+  taking the chamfer part of option A. Sprocket profiling, rounded-rim
+  bounds and the tangent keyway remain open. Transverse bore bounds are
+  complete.
 - Raised in arris-gym's `lift-rects-and-through-cuts` step 7.
 - Pin: arris 0.11.1, BenchCAD `code_gen` revision `5919f578ab09ec283603a082fab07c7639ab56eb` (CC-BY-4.0).
 
@@ -19,19 +23,6 @@ completed in 29.60 s. In a separate run of 58 keyway sprockets alongside
 the full corpus, 29 timed out. Four still timed out when retried at eight
 workers: stems `009108`, `009154`, `011623` and `013358` (all
 `double_simplex_sprocket_<stem>_s20260505`).
-
-## Overlapping rim chamfers
-
-`cam_000896_s20260505` reduces to the arris-gym fixture
-`tests/fixtures/regression/cq-through-keyway-after-overlapping-chamfers`.
-A ring of outer radius 3.84 and bore radius 1.635 receives two 1.51 chamfers on
-the same annular face, whose available width is 2.205. The chamfer creates
-intersecting faces. A rectangular through cut later raises
-`OpInternalError` because a hole in the face arrangement has no enclosing
-region. The full checker already rejects the intermediate ring. The desired
-outcome is `OpDegenerateError` from the chamfer itself, as for a blend
-exceeding its faces. CadQuery 2.3.0 on Open CASCADE 7.9.3.0 reports an invalid
-shape for the fixture.
 
 ## Bounds where a cut trims a rounded rim
 
@@ -66,26 +57,22 @@ cylinders, or the part.
 
 ## Options
 
-### A. Profile the sprocket and refuse the overlapping blend at construction
+### A. Profile the sprocket
 
 Measure the program and body phases separately on the pinned wheel and
 compare the same input on the next wheel. Check whether a kernel stage
-dominates repeated runs. Exercise overlapping chamfers both with and
-without a downstream cut.
+dominates repeated runs.
 
 ### B. Retain the current outcomes
 
-The fidelity table keeps the timings' timeout statuses and the blend's typed
-failure. The timeout still prevents a stable table at the current deadline.
+The fidelity table keeps the timeout statuses. The timeout still prevents a
+stable table at the current deadline.
 
 ## Recommendation
 
 A. Preserve full validation and compare the measured stages to determine
 whether the costly work is in deserialisation, checking or measurement.
-Use the reduced ring to check that an overlapping blend reaches its typed
-refusal before a later operation consumes it.
 
 ## Decision for the human
 
-Prioritise profiling the sprocket and refusing the overlapping blend (A),
-or defer these kernel cases (B)?
+Prioritise profiling the sprocket (A), or defer the timeout cases (B)?

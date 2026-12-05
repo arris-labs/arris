@@ -45,7 +45,6 @@ reproduces it.
 - Python padded bounds: add a ruled NURBS control on each side of the near-degree-elevated candidate threshold (ADR-0130). The gear exercises admitted rulings within rounding and the planar controls straddle the tolerance.
 - Check the padded outer wall and body with the unequal-tolerance transverse-bore control. The control checks the rims and bore wall, and the default-tolerance reduction checks the remaining boxes (ADR-0130).
 - Profile the Gym body-worker deadline on the four BenchCAD keyway sprockets that time out on retry. [Timing evidence](ideas/benchcad-through-cut-follow-ups.md#sprocket-body-check)
-- Replay the overlapping-rim chamfer before the downstream keyway cut and check where it first refuses. [Reduced ring](ideas/benchcad-through-cut-follow-ups.md#overlapping-rim-chamfers)
 - Replay padded bounds on the two cuts that trim rounded rims. [Measured extents](ideas/benchcad-through-cut-follow-ups.md#bounds-where-a-cut-trims-a-rounded-rim)
 - Replay the keyway whose edge touches the chamfered bore rim, including the longer keyway that builds. [Tangent keyway](ideas/benchcad-through-cut-follow-ups.md#a-keyway-tangent-to-a-bore-chamfers-rim)
 - Frame laws beyond rotation-minimising and fixed binormal: Frenet, a guide rail, an auxiliary surface, a twist or scale law (ADR-0063, decision 2); picked up when a consumer asks
