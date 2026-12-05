@@ -1,6 +1,7 @@
 //! Assembly: the insertions, face edits and cuts a set of stripes makes, rewritten through `rebuild::rewrite`.
 
 mod cap_join;
+mod cap_transfer;
 mod classify;
 mod entities;
 mod faces;
@@ -13,6 +14,7 @@ use arris_topo::builder::EdgeKey;
 use arris_topo::{Body, Curve2Id, EdgeId, FaceId, Model, Provenance, VertexId};
 
 use self::cap_join::{CapJoinMade, add_cap_joins};
+use self::cap_transfer::{CapLobes, CapTransferMade};
 use self::classify::{classify, vertex_joins};
 use self::entities::{add_crowded_edges, add_rings, add_stripes, crowded_edges, shorten_edges};
 use self::faces::{add_blend_faces, add_corner_faces, add_ring_faces, rewrite_faces};
@@ -69,8 +71,10 @@ pub(super) struct Tail {
 pub(super) struct FaceEdit {
     pub(super) replace: BTreeMap<EdgeId, (EdgeKey, Curve2Id)>,
     pub(super) insert: BTreeMap<VertexId, Insertion>,
-    /// A coedge replaced by a new use in stored order, or removed.
-    path: BTreeMap<EdgeId, Option<StoredUse>>,
+    /// A coedge replaced by uses in stored order, or removed.
+    path: BTreeMap<EdgeId, Vec<StoredUse>>,
+    /// A cap face divided into two pieces at a transferred contact.
+    cap_lobes: Option<CapLobes>,
     /// The contact or cone branch leading from an old rim endpoint to its
     /// cut, oriented toward the retained rim. Indexed by the edge's ends.
     rim_ends: BTreeMap<EdgeId, [Option<StoredUse>; 2]>,
@@ -131,6 +135,8 @@ pub(super) struct StripeMade {
     /// A run-over's entities, its contacts' pieces among them: `contacts`
     /// is then the pieces before the first crossing.
     pub(super) rolled: Option<RolledMade>,
+    /// The three pieces of the cap contact on the same blend cylinder.
+    cap_transfer: Option<CapTransferMade>,
 }
 
 /// The rewrite's indices of one miter's entities: its two vertices, `q`
@@ -432,6 +438,14 @@ fn record(
             .flat_map(|(vertices, _)| vertices);
         for &v in made_here.chain(&made.crossings) {
             p.add_generated(origin, forward(out.vertices[v]));
+        }
+        if let Some(cap) = &made.cap_transfer {
+            for &k in &cap.contacts[1..] {
+                p.add_generated(origin, forward(out.edges[k]));
+            }
+            for &v in &cap.vertices {
+                p.add_generated(origin, forward(out.vertices[v]));
+            }
         }
         // A run-over's second stripe face and rolled face, its contacts'
         // other pieces, the rolled face's foot, the section arcs and the

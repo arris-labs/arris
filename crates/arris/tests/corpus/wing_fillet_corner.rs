@@ -460,3 +460,94 @@ fn blend_wing_fillet_corner_follow_on_cut_native() {
         assert_full(&fresh, back.body);
     }
 }
+
+#[test]
+fn blend_wing_fillet_cap_transfer_provenance_and_native() {
+    for (slug, root, rim_images) in [
+        ("single-rim", [-3.0, 0.0, 4.0], &[2][..]),
+        ("split-rim", [4.0, 0.0, 5.0], &[1, 1][..]),
+    ] {
+        let dir =
+            fixtures::corpus_root().join(format!("blend/benchcad-wing-fillet-contact-{slug}"));
+        let inputs = corpus::inputs(&dir, "default").unwrap();
+        let operand = inputs.bodies["operand"];
+        let mut model = inputs.model.clone();
+        let Classification::On(source) =
+            classify_point(&model, operand, Point3::from(root)).unwrap()
+        else {
+            panic!("expected a straight upper root in {slug}");
+        };
+        let source_edge = Edge::try_from(source).unwrap();
+        let faces = model.closure(operand).unwrap().faces;
+        let cap = model
+            .edge_uses(source_edge.id)
+            .unwrap()
+            .iter()
+            .filter(|u| faces.binary_search(&u.face).is_ok())
+            .find_map(|u| {
+                let face = model.face(u.face).unwrap();
+                let Surface::Plane { frame } = model.surface(face.surface()).unwrap() else {
+                    return None;
+                };
+                (frame.z().z.abs() == 1.0).then_some(u.face)
+            })
+            .unwrap();
+        let rims: Vec<_> = model.face(cap).unwrap().loops()[0]
+            .coedges()
+            .iter()
+            .filter_map(|u| {
+                let edge = model.edge(u.edge()).unwrap();
+                let (curve, _) = edge.curve().unwrap();
+                matches!(model.curve(curve).unwrap(), Curve::Circle { .. }).then_some(u.edge())
+            })
+            .collect();
+        let before = native::to_bytes(&model).unwrap();
+        let budget = 5;
+        let Err(corpus::CorpusError::Op {
+            source: OpError::Interrupted(stop),
+            ..
+        }) = inputs.run_result(&mut model, &Control::budget(budget))
+        else {
+            panic!("the transferred cap should respect its budget")
+        };
+        assert_eq!((stop.by, stop.steps), (Stop::Budget, budget));
+        assert_eq!(native::to_bytes(&model).unwrap(), before);
+
+        let made = inputs.run_result(&mut model, &Control::NONE).unwrap();
+        let p = &made.provenance;
+        audit(&model, &[operand], made.body, p).unwrap();
+        let cap = Face::new(cap, arris::topo::Orientation::Forward).shape();
+        assert_eq!(p.modified_from(cap).len(), 2);
+        for &piece in p.modified_from(cap) {
+            let face = model.face(Face::try_from(piece).unwrap().id).unwrap();
+            assert_eq!(face.loops()[0].coedges().len(), 3);
+        }
+        let pieces: Vec<_> = rims
+            .iter()
+            .map(|&e| {
+                p.modified_from(Edge::new(e, arris::topo::Orientation::Forward).shape())
+                    .len()
+            })
+            .collect();
+        assert_eq!(pieces, rim_images);
+        let generated = p.generated_from(source);
+        let [stripe] = generated
+            .iter()
+            .filter_map(|&shape| Face::try_from(shape).ok())
+            .collect::<Vec<_>>()
+            .try_into()
+            .unwrap();
+        let face = model.face(stripe.id).unwrap();
+        assert!(matches!(
+            model.surface(face.surface()).unwrap(),
+            Surface::Cylinder { .. }
+        ));
+        assert_eq!(face.loops()[0].coedges().len(), 6);
+        assert_full(&model, made.body);
+        let bytes = native_body::write(&model, made.body, p).unwrap();
+        let mut fresh = Model::new(model.precision()).unwrap();
+        let back = native_body::read(&mut fresh, &bytes, &Control::NONE).unwrap();
+        assert_eq!(&back.provenance, p);
+        assert_full(&fresh, back.body);
+    }
+}

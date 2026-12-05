@@ -16,6 +16,8 @@ use arris_math::{
 use arris_topo::{EdgeId, FaceId, Model, VertexId};
 
 use super::build::Env;
+use super::cap_transfer::{CapTransfer, transfer};
+use super::ends::EndKind;
 use super::ends::{Remnant, stretch_between};
 use super::run_over::{self, Leaving, RunOver};
 use super::traced;
@@ -1101,26 +1103,28 @@ pub(super) fn section_between(
     }
 }
 
-/// A contact that leaves its face, by its index, and its run-over.
-pub(super) type Leaves = (usize, RunOver);
+/// A contact that leaves its face through a rim or a convex edge.
+pub(super) enum Leaves {
+    RunOver(usize, Box<RunOver>),
+    Cap(Box<CapTransfer>),
+}
 
 /// The contact lines of `s` between their parameters at its two ends,
-/// `t[end][contact]`, each checked to lie inside its face, and the
-/// run-over of the one that leaves it with its index (ADR-0071). A
-/// contact that leaves its face and is no run-over, or a second one that
-/// leaves, is refused naming the edge it crosses where it crosses one
-/// (`run_over::run`).
+/// `t[end][contact]`, each checked against its face. One contact may cross
+/// a coplanar cap partition (ADR-0132) or run over a convex edge (ADR-0071).
+/// Other crossings are refused naming the first edge crossed when found.
 pub(super) fn contacts(
     env: &Env<'_>,
     s: &Stripe,
     t: [[f64; 2]; 2],
+    ends: &[EndKind; 2],
     meter: &mut Meter<'_>,
 ) -> Result<([Contact; 2], Option<Leaves>), OpError> {
     meter.tick()?;
     let (m, tol, samples) = (env.m, env.tol, env.samples);
     let e = forward(s.edge);
     let mut contacts: Vec<Contact> = Vec::with_capacity(2);
-    let mut run: Option<Leaves> = None;
+    let mut leaves = None;
     let spans = [0, 1].map(|k| (t[0][k], t[1][k]));
     for (k, ((&face, line), &(lo, hi))) in s.faces.iter().zip(&s.lines).zip(&spans).enumerate() {
         let too_large = || degenerate(vec![e, forward(face)], Reason::Blend(BlendReason::TooLarge));
@@ -1162,10 +1166,16 @@ pub(super) fn contacts(
                 centres,
                 tolerance: s.tolerance,
             });
-            if run.is_some() {
+            if leaves.is_some() {
                 return Err(run_over::refusal(env, leaving.as_ref(), too_large(), meter));
             }
-            run = Some((k, run_over::run(env, leaving.as_ref(), too_large(), meter)?));
+            leaves = Some(match transfer(env, s, k, range, ends, meter)? {
+                Some(cap) => Leaves::Cap(Box::new(cap)),
+                None => Leaves::RunOver(
+                    k,
+                    Box::new(run_over::run(env, leaving.as_ref(), too_large(), meter)?),
+                ),
+            });
         }
         let u = if k == 0 { 0.0 } else { s.u1 };
         let on_blend = pcurve_on(line, range, &s.surface, line_tol, meter).map_err(fault_of)?;
@@ -1182,7 +1192,7 @@ pub(super) fn contacts(
     let contacts = contacts
         .try_into()
         .map_err(|_| invariant("two contacts of the blend"))?;
-    Ok((contacts, run))
+    Ok((contacts, leaves))
 }
 
 #[cfg(test)]

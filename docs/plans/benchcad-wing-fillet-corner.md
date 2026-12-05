@@ -159,3 +159,8 @@ sets the tier in `.agents/tiers.md`.
   incidence, naming the blended edge and the rim arc. The
   [fixture record](../../tests/fixtures/blend/benchcad-wing-fillet-corner/README.md#upper-wing-trim-refusal)
   records the closed-form bound and both Gym results.
+- **Settled in step 2 follow-up.** The cohort contains concave upper contacts
+  that cross a circular coplanar partition twice between the wall trims.
+  The middle contact transfers to the neighboring cap while the original
+  cap retains two pieces. [ADR-0132](../adr/0132-continue-a-split-cap-fillet-to-the-cone.md)
+  records the bounds, including the two adjacent arcs of a seam-split rim.

@@ -1,0 +1,80 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "8414ab391ee3ff1dfc215df22a3989d0957adef562e18dbb8e7cb245d50c9511",
+  "results": {
+    "default": {
+      "area": 429.34150152679274,
+      "centroid": [
+        1.2865110530571195,
+        2.1374741352873253e-15,
+        2.919499391507249
+      ],
+      "counts": {
+        "edges": 24,
+        "faces": 10,
+        "loops": 12,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "degenerate": false,
+      "euler_characteristic": 0,
+      "genus": 1,
+      "inertia": [
+        [
+          3016.676808046733,
+          -3.2588139921395e-11,
+          -1508.7486347665354
+        ],
+        [
+          -3.2588139921395e-11,
+          5703.885650490979,
+          -8.219475423768852e-13
+        ],
+        [
+          -1508.7486347665354,
+          -8.219475423768852e-13,
+          5662.179795156206
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 24,
+        "faces": 10,
+        "loops": 12,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "added_at_upper_root",
+          "point": [
+            3.98,
+            0.0,
+            5.01
+          ]
+        },
+        {
+          "class": "out",
+          "label": "axial_bore",
+          "point": [
+            0.0,
+            0.0,
+            2.5
+          ]
+        },
+        {
+          "class": "in",
+          "label": "surviving_wing",
+          "point": [
+            9.375,
+            0.0,
+            6.0
+          ]
+        }
+      ],
+      "volume": 282.76002753744825
+    }
+  }
+}

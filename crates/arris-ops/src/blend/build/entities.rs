@@ -12,6 +12,7 @@ use super::super::ends::{EndKind, FlushTail, Pole};
 use super::super::ring::{Ring, RingEnd, RingEnds, placed_uv, vertex_tolerance_of};
 use super::super::rolled::{Rolled, RolledMade, add_crowded_edge, add_run_over};
 use super::super::{Blend, degenerate, invariant};
+use super::cap_transfer::add_transfer;
 use super::{
     BlendCtx, Draft, Drafted, Insertion, Joins, Made, Rederived, Shortened, SplitPiece, StripeMade,
     Tail, cut_once,
@@ -32,11 +33,20 @@ pub(super) fn add_stripes(
     for blend in blends {
         let vertices = stripe_end_vertices(&mut draft.rw, blend, joins, drafted);
         let rolled = stripe_run_over(ctx, draft, blend, vertices)?;
-        let contacts = stripe_contact_edges(ctx.m, &mut draft.rw, blend, vertices, rolled.as_ref());
+        let cap_transfer = add_transfer(ctx.m, draft, blend, vertices)?;
+        let contacts = stripe_contact_edges(
+            ctx.m,
+            &mut draft.rw,
+            blend,
+            vertices,
+            rolled.as_ref(),
+            cap_transfer.as_ref(),
+        );
         let mut stripe = StripeMade {
             vertices,
             contacts,
             rolled,
+            cap_transfer,
             ..Default::default()
         };
         stripe_end_arcs(ctx, draft, blend, joins, drafted, &mut stripe)?;
@@ -126,6 +136,7 @@ fn stripe_contact_edges(
     blend: &Blend,
     vertices: [[usize; 2]; 2],
     rolled: Option<&RolledMade>,
+    transfer: Option<&super::CapTransferMade>,
 ) -> [usize; 2] {
     let mut contact_edges = [0usize; 2];
     for (k, contact) in blend.contacts.iter().enumerate() {
@@ -133,27 +144,44 @@ fn stripe_contact_edges(
             contact_edges[k] = rolled.contacts[k][0];
             continue;
         }
-        // An edge is no wider than its vertices: a contact pinned to a
-        // kink's junction (ADR-0075) widens the vertices it ends at.
-        for end in vertices {
-            if let VertexSpec::New { tolerance, .. } = &mut rw.vertices[end[k]] {
-                *tolerance = tolerance.max(contact.tolerance);
-            }
+        if let (Some(cap), Some(made)) = (&blend.cap_transfer, transfer)
+            && k == cap.contact
+        {
+            contact_edges[k] = made.contacts[0];
+            continue;
         }
-        contact_edges[k] = rw.edge(
-            EdgeSpec::New {
-                geometry: EdgeGeometry::Curve {
-                    curve: m.add_curve(contact.line.clone()),
-                    range: contact.range,
-                },
-                start: VertexKey::New(vertices[0][k]),
-                end: VertexKey::New(vertices[1][k]),
-                tolerance: contact.tolerance,
-            },
-            None,
-        );
+        contact_edges[k] = add_contact(m, rw, contact, vertices.map(|v| v[k]), contact.range);
     }
     contact_edges
+}
+
+pub(super) fn add_contact(
+    m: &mut Model,
+    rw: &mut Rewrite,
+    contact: &super::super::stripe::Contact,
+    vertices: [usize; 2],
+    range: Interval,
+) -> usize {
+    // An edge is no wider than its vertices: a contact pinned to a
+    // kink's junction (ADR-0075) widens the vertices it ends at.
+    for vertex in vertices {
+        if let VertexSpec::New { tolerance, .. } = &mut rw.vertices[vertex] {
+            *tolerance = tolerance.max(contact.tolerance);
+        }
+    }
+    let [start, end] = vertices.map(VertexKey::New);
+    rw.edge(
+        EdgeSpec::New {
+            geometry: EdgeGeometry::Curve {
+                curve: m.add_curve(contact.line.clone()),
+                range,
+            },
+            start,
+            end,
+            tolerance: contact.tolerance,
+        },
+        None,
+    )
 }
 
 /// Each end's arcs and fan crossings, with the cuts and face insertions.
@@ -320,7 +348,12 @@ fn stripe_remnants(
         ));
     }
     for (k, contact) in blend.contacts.iter().enumerate() {
-        if rolled.is_some() {
+        if rolled.is_some()
+            || blend
+                .cap_transfer
+                .as_ref()
+                .is_some_and(|cap| k == cap.contact)
+        {
             continue;
         }
         let pcurve = m.add_curve2(contact.on_face.clone());

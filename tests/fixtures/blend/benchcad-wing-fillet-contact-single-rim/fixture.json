@@ -1,0 +1,41 @@
+{
+  "description": "One-wing reduction of BenchCAD wing_nut_000218_s20260505. The concave upper root crosses the coplanar cap partition on one bounded rim arc.",
+  "params": {"half_width": 0.528, "r": 0.253},
+  "steps": [
+    {"name": "base", "op": "profile", "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]}, "outer": {"circle": {"center": [0, 0], "radius": 4.0}}},
+    {"name": "top", "op": "profile", "plane": {"origin": [0, 0, 4], "x": [1, 0, 0], "y": [0, 1, 0]}, "outer": {"circle": {"center": [0, 0], "radius": 2.88}}},
+    {"name": "hub", "op": "loft", "sections": ["base", "top"], "kind": "smooth"},
+    {
+      "name": "outline",
+      "op": "profile",
+      "plane": {"origin": [0, "half_width", 0], "x": [1, 0, 0], "y": [0, 0, 1]},
+      "outer": {
+        "start": [0, 0],
+        "segments": [
+          {"line_to": [-4.0, 0]},
+          {"line_to": [-9.5, 5.5]},
+          {"via": [-9.387, 8.521], "arc_to": [-6.75, 10]},
+          {"line_to": [-3, 4]},
+          {"line_to": [0, 4]},
+          {"line_to": [0, 0]}
+        ]
+      }
+    },
+    {"name": "wing", "op": "extrude", "profile": "outline", "direction": [0, -1, 0], "length": "2 * half_width"},
+    {"name": "stock", "op": "fuse", "a": "hub", "b": "wing"},
+    {"name": "bore", "op": "cylinder", "base": [0, 0, -1], "axis": [0, 0, 1], "radius": 1.6, "height": 10.0},
+    {"name": "operand", "op": "cut", "target": "stock", "tool": "bore"},
+    {"name": "result", "op": "fillet", "of": "operand", "oracle_unify_operand": true, "edges": [[-3, 0, 4]], "radius": "r"}
+  ],
+  "result": "result",
+  "analytic": {
+    "counts": {"vertices": 25, "edges": 42, "faces": 17, "loops": 17, "shells": 1, "solids": 1},
+    "counts_differ": "Arris retains the planar partitions around the wing on both caps, the two short upper rim pieces, and all three cap contact edges on the upper stripe. Open CASCADE unifies both cap planes.",
+    "occt_step_refused": {"kind": "gap past the cap", "why": "Open CASCADE STEP entity #146 has a gap of 5.444560248716591 when Arris reads the plain file. The in-memory oracle and Open CASCADE reading the Arris STEP still verify the solid measures and probes."}
+  },
+  "probes": [
+    {"label": "added_at_upper_root", "point": [-2.98, 0, 4.01], "expect": "in"},
+    {"label": "axial_bore", "point": [0, 0, 2.0], "expect": "out"},
+    {"label": "surviving_wing", "point": [-7.125, 0, 5], "expect": "in"}
+  ]
+}

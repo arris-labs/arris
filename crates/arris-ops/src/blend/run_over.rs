@@ -354,11 +354,11 @@ impl RunOver {
 
 /// A crossing as [`crossings`] finds it, before its centre is placed.
 #[derive(Debug, Clone, Copy)]
-struct Hit {
-    t: f64,
-    s: f64,
-    point: Point3,
-    tangent: bool,
+pub(super) struct Hit {
+    pub(super) t: f64,
+    pub(super) s: f64,
+    pub(super) point: Point3,
+    pub(super) tangent: bool,
 }
 
 /// Where `contact` over `range` meets an edge's `curve` over its own
@@ -366,7 +366,7 @@ struct Hit {
 /// there is the corner's own edge meeting the contact by construction.
 /// Each parameter is moved by whole periods into its range. `None` where
 /// the two curves coincide.
-fn crossings(
+pub(super) fn crossings(
     contact: &Curve,
     range: Interval,
     curve: &Curve,

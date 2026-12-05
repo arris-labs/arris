@@ -30,13 +30,29 @@ pub(super) fn rewrite_faces(
     rederived: &Rederived,
 ) -> Result<(), OpError> {
     let (m, view, _, tol, samples, meter) = ctx.parts();
-    let Draft { rw, edits, .. } = draft;
     for &face in &view.faces {
-        if rw.omitted_faces.contains(&face) {
+        let entity = m.face(face)?;
+        let edit = draft.edits.get(&face);
+        if let Some((edit, lobes)) = edit.and_then(|e| e.cap_lobes.as_ref().map(|l| (e, l))) {
+            let mut pieces = lobes.loops(draft, edit, shortened, rederived)?;
+            let (surface, tolerance) = (entity.surface(), entity.tolerance());
+            let rw = &mut draft.rw;
+            end_on_kept_pcurves(m, rw, face, &mut pieces, tol, samples, meter)?;
+            let [first, second] = pieces;
+            rw.faces.insert(face, vec![first]);
+            let sibling = rw.face(AddedFace {
+                shell: view.shell_of[&face],
+                surface,
+                orientation: view.orientation[&face],
+                loops: vec![second],
+                tolerance,
+            });
+            rw.added_face_parents.insert(sibling, face);
             continue;
         }
-        let entity = m.face(face)?;
-        let edit = edits.get(&face);
+        if draft.rw.omitted_faces.contains(&face) {
+            continue;
+        }
         let touched = edit.is_some()
             || entity
                 .loops()
@@ -57,6 +73,7 @@ pub(super) fn rewrite_faces(
             loops.extend(inner);
         }
         join_at_gaps(&mut loops, &gaps)?;
+        let rw = &mut draft.rw;
         end_on_kept_pcurves(m, rw, face, &mut loops, tol, samples, meter)?;
         rw.faces.insert(face, loops);
     }
@@ -494,7 +511,7 @@ pub(super) fn add_blend_faces(
     let made = &mut made.stripes;
     for (blend, made) in blends.iter().zip(made.iter_mut()) {
         let contact_edges = made.contacts;
-        let [lo, hi] = &blend.contacts;
+        let [lo, _] = &blend.contacts;
         let mut end_uses: [Vec<StoredUse>; 2] = Default::default();
         for (end_index, end) in blend.ends.iter().enumerate() {
             let arcs: Vec<(bool, &Curve2)> = match end {
@@ -546,19 +563,34 @@ pub(super) fn add_blend_faces(
         }
         let surface = m.add_surface(blend.stripe.surface.clone());
         let mut loop_uses = start_arcs;
-        loop_uses.push(StoredUse::new(
-            m,
-            EdgeKey::New(contact_edges[1]),
-            true,
-            &hi.on_blend,
-        ));
-        loop_uses.extend(end_arcs);
-        loop_uses.push(StoredUse::new(
-            m,
-            EdgeKey::New(contact_edges[0]),
-            false,
-            &lo.on_blend,
-        ));
+        for k in [1, 0] {
+            if k == 0 {
+                loop_uses.extend(end_arcs.iter().copied());
+            }
+            let contact = &blend.contacts[k];
+            let forward = k == 1;
+            if let (Some(cap), Some(made)) = (&blend.cap_transfer, &made.cap_transfer)
+                && k == cap.contact
+            {
+                let pieces = if forward {
+                    made.contacts
+                } else {
+                    [made.contacts[2], made.contacts[1], made.contacts[0]]
+                };
+                loop_uses.extend(
+                    pieces.map(|edge| {
+                        StoredUse::new(m, EdgeKey::New(edge), forward, &contact.on_blend)
+                    }),
+                );
+            } else {
+                loop_uses.push(StoredUse::new(
+                    m,
+                    EdgeKey::New(contact_edges[k]),
+                    forward,
+                    &contact.on_blend,
+                ));
+            }
+        }
         made.added = rw.face(AddedFace {
             shell,
             surface,

@@ -1928,6 +1928,10 @@ corpus_tests! {
     /// Two collinear halves of the lower wing edge share a fillet cylinder
     /// whose bottom contact extends beyond the wing into the hub cap.
     blend_benchcad_wing_fillet_corner => run "blend/benchcad-wing-fillet-corner";
+    /// A concave wing contact crosses one smooth cap rim arc twice.
+    blend_benchcad_wing_fillet_contact_single_rim => run "blend/benchcad-wing-fillet-contact-single-rim";
+    /// The same contact transfer through two cap rim arcs divided at a seam.
+    blend_benchcad_wing_fillet_contact_split_rim => run "blend/benchcad-wing-fillet-contact-split-rim";
     /// Two radii leave enough trim for the split-cap fillet and a second through bore.
     blend_benchcad_wing_fillet_corner_drill => run "blend/benchcad-wing-fillet-corner-drill";
     /// A radius too small for the cone branches to reach either wing wall.

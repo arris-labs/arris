@@ -29,6 +29,7 @@ use crate::rebuild::forward;
 
 mod build;
 mod cap_join;
+mod cap_transfer;
 mod chain;
 mod corner;
 mod crowd;
@@ -83,6 +84,8 @@ struct Blend {
     /// Where a contact runs over an edge of its face, the ball rolling on
     /// it between the crossings (ADR-0071).
     rolled: Option<Box<Rolled>>,
+    /// Where its unchanged cylinder contacts two coplanar cap faces.
+    cap_transfer: Option<Box<cap_transfer::CapTransfer>>,
 }
 
 /// Blends `edges` of `body` with a rolling ball of `radius`: each edge's
@@ -125,6 +128,10 @@ struct Blend {
 /// the retained faces. A concave end at a coplanar cap partition in line
 /// with the wing wall rim can retain part of that partition on the wall.
 /// Both source edges generate the shared cylinder and its boundaries.
+/// A separate concave cylinder can transfer its cap contact between two
+/// coplanar faces at two interior crossings of a circular rim partition.
+/// The middle contact cuts the neighboring cap and the two outer contacts
+/// close the remaining cap pieces at the walls (ADR-0132).
 /// Two blends meeting at a vertex whose third edge stays sharp
 /// meet in a miter: the ellipse of the two cylinders in the plane
 /// through the ball's centre bisecting their axes, from where the two

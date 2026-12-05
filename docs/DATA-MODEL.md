@@ -2509,6 +2509,11 @@ The retained sides, caps and cone, and their shortened trim edges,
 are `Modified`. At a concave wall end on a coplanar cap partition,
 the partition is `Modified` into its shortened cap edge and the
 tail kept between cap and wall.
+When a concave contact crosses a coplanar rim, the original cap face is
+`Modified` into the pieces beside the two walls. The rim arcs retained
+outside the crossings are `Modified` from their operand edges. The three
+contact segments and the crossing vertices are `Generated` from the
+selected root (ADR-0132).
 
 The ends a blend can have besides the arcs above record the same way. A
 cusp with one edge blended (ADR-0042, an overhang tip's included, ADR-0079)

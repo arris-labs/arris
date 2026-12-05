@@ -574,6 +574,8 @@ pub(crate) struct Rewrite {
     /// The faces added, each appended to its shell after the operand's
     /// own, in this order.
     pub added: Vec<AddedFace>,
+    /// Extra pieces of replaced operand faces, by index in [`Rewrite::added`].
+    pub added_face_parents: BTreeMap<usize, FaceId>,
 }
 
 impl Rewrite {
@@ -864,6 +866,14 @@ pub(crate) fn rewrite_unverified(
             Some(&new) => p.add_modified(forward(f), forward(new)),
             None => p.add_deleted(forward(f)),
         }
+    }
+    for (&index, &parent) in &rewrite.added_face_parents {
+        let Some(&piece) = added.get(index).filter(|_| faces.contains_key(&parent)) else {
+            return Err(OpError::Internal(Fault::Invariant {
+                what: "an added piece of a replaced face",
+            }));
+        };
+        p.add_modified(forward(parent), forward(piece));
     }
     for (old, &new) in shells.iter().zip(&built.shells) {
         p.add_modified(forward(old.id), forward(new));

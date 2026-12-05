@@ -1560,6 +1560,10 @@ section band and the retained trims bound the supported case (ADR-0132).
 A concave stripe ending at a smooth cap partition collinear with the wing
 wall rim uses the ordinary wall arc and keeps the partition's tail between
 the cap and the extended wall.
+An unsplit concave root outside the hub circle can have its contact cross
+one or two circular cap partition edges between the walls. The same
+cylinder contacts the neighboring cap between the crossings and the two
+retained original cap pieces beside the walls (ADR-0132).
 
 A **walked stripe** (ADR-0062, `blend/walked.rs` and `walked_blend.rs`)
 blends a fillet's edge the table does not hold: a NURBS face against an

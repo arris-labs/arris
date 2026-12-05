@@ -1,0 +1,40 @@
+{
+  "description": "One-wing reduction of BenchCAD wing_nut_008338_s20260505. The concave upper root crosses the coplanar cap partition on two arcs on either side of the circle seam.",
+  "params": {"half_width": 0.428, "r": 0.282},
+  "steps": [
+    {"name": "base", "op": "profile", "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]}, "outer": {"circle": {"center": [0, 0], "radius": 5.0}}},
+    {"name": "top", "op": "profile", "plane": {"origin": [0, 0, 5], "x": [1, 0, 0], "y": [0, 1, 0]}, "outer": {"circle": {"center": [0, 0], "radius": 3.87}}},
+    {"name": "hub", "op": "loft", "sections": ["base", "top"], "kind": "smooth"},
+    {
+      "name": "outline",
+      "op": "profile",
+      "plane": {"origin": [0, "half_width", 0], "x": [1, 0, 0], "y": [0, 0, 1]},
+      "outer": {
+        "start": [0, 0],
+        "segments": [
+          {"line_to": [5.0, 0]},
+          {"line_to": [12.5, 7.5]},
+          {"via": [11.679, 10.628], "arc_to": [8.75, 12]},
+          {"line_to": [4, 5]},
+          {"line_to": [0, 5]},
+          {"line_to": [0, 0]}
+        ]
+      }
+    },
+    {"name": "wing", "op": "extrude", "profile": "outline", "direction": [0, -1, 0], "length": "2 * half_width"},
+    {"name": "stock", "op": "fuse", "a": "hub", "b": "wing"},
+    {"name": "bore", "op": "cylinder", "base": [0, 0, -1], "axis": [0, 0, 1], "radius": 2.15, "height": 12.0},
+    {"name": "operand", "op": "cut", "target": "stock", "tool": "bore"},
+    {"name": "result", "op": "fillet", "of": "operand", "oracle_unify_operand": true, "edges": [[4, 0, 5]], "radius": "r"}
+  ],
+  "result": "result",
+  "analytic": {
+    "counts": {"vertices": 23, "edges": 39, "faces": 16, "loops": 16, "shells": 1, "solids": 1},
+    "counts_differ": "Arris retains the planar partitions around the wing on both caps, the two short upper rim pieces, and all three cap contact edges on the upper stripe. Open CASCADE unifies both cap planes."
+  },
+  "probes": [
+    {"label": "added_at_upper_root", "point": [3.98, 0, 5.01], "expect": "in"},
+    {"label": "axial_bore", "point": [0, 0, 2.5], "expect": "out"},
+    {"label": "surviving_wing", "point": [9.375, 0, 6], "expect": "in"}
+  ]
+}

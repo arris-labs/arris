@@ -315,6 +315,8 @@ blend/barrel-ridge-fan-fillet: 597
 blend/bead-root-chamfer: 6
 blend/bead-root-fillet: 6
 blend/benchcad-sprocket-point-contact: 11
+blend/benchcad-wing-fillet-contact-single-rim: 13
+blend/benchcad-wing-fillet-contact-split-rim: 14
 blend/benchcad-wing-fillet-corner: 10172
 blend/benchcad-wing-fillet-corner-drill: 8057
 blend/benchcad-wing-fillet-corner-short-reach: refused

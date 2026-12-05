@@ -14,7 +14,7 @@ use super::super::miter::{Miter, miter};
 use super::super::mutual::cusp_join;
 use super::super::ring::Ring;
 use super::super::rolled::rolled;
-use super::super::stripe::{Section, Stripe, contacts, stripe};
+use super::super::stripe::{Leaves, Section, Stripe, contacts, stripe};
 use super::super::walked_blend::{
     walked_contacts, walked_cut, walked_end, walked_pole, walked_stripe,
 };
@@ -239,15 +239,19 @@ pub(super) fn make_blends(
             });
             walked_cut(&env, meter, &mut s, cut)?;
         }
-        let (contacts, rolled) = match s.section {
-            Section::Walked { .. } => (walked_contacts(&env, meter, &s, t)?, None),
+        let (contacts, rolled, cap_transfer) = match s.section {
+            Section::Walked { .. } => (walked_contacts(&env, meter, &s, t)?, None, None),
             Section::Round { .. } | Section::Flat => {
-                let (contacts, run) = contacts(&env, &s, t, meter)?;
-                let rolled = match run {
-                    Some((k, run)) => Some(Box::new(rolled(&env, meter, &s, &contacts, k, run)?)),
-                    None => None,
+                let (contacts, leaves) = contacts(&env, &s, t, &ends, meter)?;
+                let (rolled, cap_transfer) = match leaves {
+                    Some(Leaves::RunOver(k, run)) => (
+                        Some(Box::new(rolled(&env, meter, &s, &contacts, k, *run)?)),
+                        None,
+                    ),
+                    Some(Leaves::Cap(cap)) => (None, Some(cap)),
+                    None => (None, None),
                 };
-                (contacts, rolled)
+                (contacts, rolled, cap_transfer)
             }
         };
         blends.push(Blend {
@@ -255,6 +259,7 @@ pub(super) fn make_blends(
             contacts,
             ends,
             rolled,
+            cap_transfer,
         });
     }
 

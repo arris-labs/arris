@@ -269,3 +269,26 @@ The LF-delimited lists hash to
 `49ed6a28dd373fdac29c5f9d4291e80e5a9ef11760662e0e2c038cc3024fb6ba`
 and `586b62706d797fed1e7dc8940323ab796d2d03358a1a89caf09744c24e79a769`,
 respectively.
+
+## Upper contacts crossing the cap partition
+
+[The single-arc reduction](../benchcad-wing-fillet-contact-single-rim/fixture.json)
+comes from `wing_nut_000218_s20260505`. The rim has radius 2.88, the
+half-width is 0.528 and the selected fillet radius is 0.253. The translated
+upper contact crosses one smooth rim arc at ordinates ±0.34071244.
+[The seam-split reduction](../benchcad-wing-fillet-contact-split-rim/fixture.json)
+comes from `wing_nut_008338_s20260505`. The corresponding radii and half-width
+are 3.87, 0.282 and 0.428, and the crossings are at ordinates ±0.38739495.
+Each reduction keeps one wing and selects only its upper edge. The original
+line sits outside the cap circle, and both crossings lie strictly inside
+the wall ordinates. Each retained cap piece closes along a wall, a short
+rim arc and the portion of the contact beside the wall. The neighboring
+cap takes the middle contact. The two focused corpus tests hold the
+volumes, areas, centroids and classification probes to Open CASCADE. The
+provenance test holds both cap pieces and the retained rim arcs to their
+source entities and checks the native read-back at Full.
+
+The single-arc oracle's plain STEP gives a named `gap past the cap`
+refusal on read-back. The live oracle, the Arris native result and Open
+CASCADE's reading of the Arris STEP provide the measure and probe checks
+for that fixture.

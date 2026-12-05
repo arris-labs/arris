@@ -63,8 +63,27 @@ as the boundary between the extended wall and the neighboring cap face.
 Both pieces are modified from the partition edge. This reuses the tail
 construction of [ADR-0082](0082-a-concave-blend-ends-on-a-fan-of-flush-pieces-in-their-plane.md).
 
+An unsplit concave root can also have its cap contact cross a circular
+partition between two coplanar faces. Require an original straight edge
+outside the circle and a cap loop bounded by that edge, the two transverse
+wall edges and one circular rim arc or two arcs of the same circle. Each
+wall must retain a positive trim range. Require two transverse crossings
+strictly between the wall trims and strictly inside the rim arcs. Two
+crossed arcs must be consecutive on the same neighboring face and their
+shared vertex must have no other edges.
+
+Keep the exact cylinder and its ordinary wall end sections. The two outer
+contact segments stay on the original cap, each closing a face with its
+shortened wall edge and retained rim arc. The middle segment must lie on
+the neighboring cap and clear its other boundaries. It replaces the rim
+between the crossings on that cap. The rewrite records both cap pieces
+and retained rim arcs as `Modified` and the contact pieces and crossing
+vertices as `Generated` from the selected root.
+
 ## Evidence
 
 The pinned Open CASCADE section agrees with both measured branches
 within the original edge tolerance. See the [fixture record](../../tests/fixtures/blend/benchcad-wing-fillet-corner/README.md)
 for the reference bounds and residuals.
+The one-arc and seam-split upper contacts agree with the Open CASCADE
+measures and probes on the [wing reductions](../../tests/fixtures/blend/benchcad-wing-fillet-corner/README.md#upper-contacts-crossing-the-cap-partition).

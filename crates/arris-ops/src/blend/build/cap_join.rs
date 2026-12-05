@@ -268,7 +268,7 @@ fn splice(
     let edit = draft.edits.entry(face).or_default();
     if edit.replace.contains_key(&edge)
         || edit.split.contains_key(&edge)
-        || edit.path.insert(edge, path).is_some()
+        || edit.path.insert(edge, path.into_iter().collect()).is_some()
     {
         return Err(degenerate(
             vec![forward(edge), forward(face)],
