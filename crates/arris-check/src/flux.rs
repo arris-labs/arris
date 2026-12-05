@@ -15,8 +15,7 @@ use arris_topo::{FaceId, Model, NotFound};
 
 use crate::domain::bounded_pieces;
 
-/// Why a face's flux has no value. Never a guess: an integral over a
-/// region the loops do not close is not taken.
+/// Why a face's flux cannot be integrated.
 #[derive(Debug, Clone, PartialEq)]
 pub enum FluxError {
     /// The face, its surface, or an edge or pcurve of its loops does not
@@ -54,8 +53,9 @@ impl From<NotFound> for FluxError {
 /// field whose divergence `integrand` is the matching term of.
 ///
 /// Guarantees: each loop is integrated by `region_integral` on the
-/// surface's `surface_grid` and the loops are summed in stored order, so a
-/// counter-clockwise outer loop counts positively and a clockwise hole
+/// surface's `surface_grid`, joining consecutive pcurve ends in the face
+/// chart. The loops are summed in stored order, so a counter-clockwise
+/// outer loop counts positively and a clockwise hole
 /// subtracts itself. The sign is the face's; a caller integrating over a
 /// shell multiplies by each face use's orientation. `integrand` receives
 /// the surface point and the unnormalised normal, whose length is the area

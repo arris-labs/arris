@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Mass and surface properties account for small endpoint gaps between
+  fitted face trims, improving measures on solids with curved intersections.
 - `fillet` can round a wing-nut root split at its tangency to a tapered
   hub. One cylindrical face spans the two selected edges and meets the
   cone beyond the wing walls.

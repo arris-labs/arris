@@ -164,3 +164,9 @@ sets the tier in `.agents/tiers.md`.
   The middle contact transfers to the neighboring cap while the original
   cap retains two pieces. [ADR-0132](../adr/0132-continue-a-split-cap-fillet-to-the-cone.md)
   records the bounds, including the two adjacent arcs of a seam-split rim.
+- **Settled in step 2 follow-up.** The lower fillet shortens an existing
+  cone–wall pcurve where the new trim meets it. Their endpoints can differ
+  within tolerance. The Green integral joins consecutive endpoints in the
+  face chart so it integrates a closed boundary. On `009277` the volume
+  error against the independent construction falls from `2.15e−10` to
+  `3.74e−12` relative. The solid and agreement tolerance stay the same.

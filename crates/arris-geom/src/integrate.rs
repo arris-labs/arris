@@ -1,10 +1,12 @@
 //! Integrals over a region of a surface's (u, v) plane bounded by pcurve
 //! pieces, by Green's theorem: `∬ f du dv = ∮ G dv` with `G(u, v) =
 //! ∫_{u₀}^{u} f(s, v) ds`, the boundary integral taken along each piece
-//! and both integrals by Gauss–Legendre quadrature. What the checker's
-//! B2 row, `measure` and every mass property integrate with; the caller
-//! supplies `f` — `|∂P/∂u × ∂P/∂v|` for an area, `P · (∂P/∂u × ∂P/∂v) / 3`
-//! for a volume — over the surface's own parametrisation.
+//! and each gap between consecutive pcurve ends. The gaps are joined
+//! by straight segments in the same chart. Both integrals use
+//! Gauss–Legendre quadrature. The checker's B2 row and the mass property
+//! queries use this integral. The caller supplies `f` over the surface's
+//! own parametrisation, such as `|∂P/∂u × ∂P/∂v|` for area or
+//! `P · (∂P/∂u × ∂P/∂v) / 3` for volume.
 
 use arris_math::real;
 use core::f64::consts::{FRAC_PI_2, PI};
@@ -439,7 +441,10 @@ fn breaks_of(piece: &Piece<'_>) -> Vec<f64> {
 }
 
 /// `∬_R f(u, v) du dv` over the region `R` bounded by `pieces` walked in
-/// order — counter-clockwise for a positive result, so the result carries
+/// order, joining consecutive ends and the last end to the first start
+/// with straight segments in the same chart. These segments close the
+/// small gaps between independently fitted or trimmed pcurves. A
+/// counter-clockwise loop gives a positive result, so the result carries
 /// the sign of the loop's turn and a face's hole loops subtract
 /// themselves — by Green's theorem along the pieces with Gauss–Legendre
 /// quadrature of [`GAUSS_ORDER`] points per interval, each piece split
@@ -524,6 +529,32 @@ pub fn region_integral(pieces: &[Piece<'_>], grid: &Grid, f: impl Fn(f64, f64) -
         });
         total += if piece.reversed { -along } else { along };
     }
+    for (piece, next) in pieces.iter().zip(pieces.iter().cycle().skip(1)) {
+        let from = piece.last();
+        let to = next.first();
+        let delta = to - from;
+        // Horizontal joins vanish. The rest close the Green path, so the
+        // inner integral's choice of origin cannot contribute across a gap.
+        if delta.y == 0.0 {
+            continue;
+        }
+        let mut breaks = Vec::new();
+        for (axis, grid) in grid.outer.iter().enumerate() {
+            let (a, b) = (from[axis], to[axis]);
+            breaks.extend(
+                grid.breaks_in(a.min(b), a.max(b))
+                    .into_iter()
+                    .map(|at| (at - a) / delta[axis]),
+            );
+        }
+        breaks.sort_by(f64::total_cmp);
+        breaks.dedup();
+        total += delta.y
+            * gauss_split(0.0, 1.0, &breaks, &table, |t| {
+                let uv = from + delta * t;
+                inner(uv.x, uv.y)
+            });
+    }
     total
 }
 
@@ -531,7 +562,7 @@ pub fn region_integral(pieces: &[Piece<'_>], grid: &Grid, f: impl Fn(f64, f64) -
 mod tests {
     use super::*;
     use crate::{Curve2, NurbsCurve2};
-    use arris_math::{Frame2, Interval, Point2, UnitVec2, Vec2};
+    use arris_math::{Frame2, Interval, Point2, Precision, UnitVec2, Vec2};
     use core::f64::consts::TAU;
 
     /// `parts` equal parts of a turn, repeated by it.
@@ -695,6 +726,39 @@ mod tests {
             .collect();
         let v = region_integral(&reversed, &Grid::NONE, |_, _| 1.0);
         assert!((v + w * h).abs() < 1e-12, "{v}");
+    }
+
+    #[test]
+    fn the_integral_closes_the_gap_at_a_trimmed_pcurve_end() {
+        let gap = Precision::DEFAULT.default_tolerance;
+        let line = |origin, direction| Curve2::Line { origin, direction };
+        let bottom = line(Point2::origin(), Vec2::x_axis());
+        let right = line(Point2::new(1.0, gap), Vec2::y_axis());
+        let top = line(Point2::new(0.0, 1.0), Vec2::x_axis());
+        let left = line(Point2::origin(), Vec2::y_axis());
+        let unit = Interval::new(0.0, 1.0).unwrap();
+        let shortened = Interval::new(0.0, 1.0 - gap).unwrap();
+        // Start on the shortened side so the gap falls at the loop closure.
+        let pieces = [
+            Piece::along(&right, shortened),
+            Piece::against(&top, unit),
+            Piece::against(&left, unit),
+            Piece::along(&bottom, unit),
+        ];
+        // Integrate over the unit square. The missing vertical segment
+        // crosses a jump in the integrand inside the gap.
+        let at = gap / 3.0;
+        let grid = Grid {
+            inner: Breaks::NONE,
+            outer: [Breaks::NONE, Breaks::at(vec![at])],
+        };
+        let f = |_: f64, v: f64| if v < at { 1.0 } else { 2.0 };
+        let expected = 2.0 - at;
+        let integral = region_integral(&pieces, &grid, f);
+        assert!(
+            (integral - expected).abs() <= 1e-14,
+            "{integral} vs {expected}"
+        );
     }
 
     #[test]

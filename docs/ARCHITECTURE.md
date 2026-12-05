@@ -2023,8 +2023,12 @@ B2 and the per-shell volume use the flux of `P/3`, whose divergence is
 one. The volume and moments in `ops::measure::mass_properties` use
 the same integral with fields for each quantity. Area and surface properties
 integrate the surface area element over the same trimmed regions.
-The quadrature splits panels at grid crossings and at samples that land
-on a grid line, including along a trim that follows the line. A line or
+The boundary integral joins consecutive pcurve endpoints by straight
+segments in the face chart. This closes gaps left by independent fits or
+by shortening an existing fitted pcurve, so the inner integral's origin
+does not affect the result. The quadrature splits panels at grid
+crossings and at samples that land on a grid line, including along a trim
+that follows the line. A line or
 NURBS pcurve contributes zero when its `v` is constant or its `u` is
 constant and equals the inner integral's origin. These pieces bypass
 quadrature (ADR-0105).
