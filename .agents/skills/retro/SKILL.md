@@ -12,10 +12,12 @@ checks, tools, docs) made the work slower, wronger or more dependent on the
 human than it had to be, and the smallest change that fixes it for every
 later session.
 
-1. **Read the sessions.** `.agents/skills/retro/session-digest --slug
-   <slug>` (or `--session <id>`; nothing given: this session, from your
-   own context). It prints each session's human messages, skills, tools,
-   failed calls and stalls. It reads Claude Code and Codex sessions.
+1. **Read the sessions.** Run `.agents/skills/retro/session-digest --slug
+   <slug>` for a plan or pass `--session <id>` for a named session. With no
+   argument, use `--session "$CODEX_THREAD_ID"` when Codex exposes that
+   variable. Otherwise use this conversation's context. The digest prints
+   human messages, skills, tools, failed calls and stalls for Claude Code
+   and Codex sessions.
    Slug matching uses plan invocations and tool inputs that name the exact
    plan path. Use `--broad` to include incidental mentions when needed.
    For a previous checkout path, pass `--project-dir` for Claude Code
