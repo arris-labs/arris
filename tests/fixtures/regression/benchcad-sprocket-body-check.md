@@ -179,3 +179,143 @@ The native body SHA-256 matched between wheels for each stem.
 | `011623` | 6492 | 8.99e-15 | 4.34e-15 | 3.1e-17 | 2e-07 |
 | `013358` | 6492 | 4.9e-16 | 1.87e-15 | 8.1e-17 | 2e-07 |
 | `006913` | 1519 | 3.75e-14 | 1.06e-13 | 1.04e-14 | 2e-07 |
+
+## Sandbox phase profiling
+
+Use the same locked Gym checkout, wheel environments and five-stem slice as
+the deadline replay. Submit the five unmodified sources from
+`arris_gym.census.benchcad.read()` to a new `Sandbox().run_many` for each
+repetition, with `dialect="cq"`, the default 512 MiB worker limit and
+`timeout=240`. Run three repetitions with one worker and three with four
+workers on each wheel.
+
+For the `009154` prefixes, retain lines 1–27 through the second `.union()`
+or lines 1–29 through `.hole(156.54)`, then close the outer expression and
+append `show_object(result)`. Run each prefix twice in isolation per wheel.
+The full-program replay covers the final keyway. Each prefix builds anew
+from the same source start. Set `mode` to `full` or `prefix` and select the
+wheel's Python as for the deadline replay.
+
+```sh
+"$python" -E -s - "$slice" "$workers" "$mode" <<'PY_PROFILE'
+from pathlib import Path
+from sys import argv
+
+from arris_gym import Sandbox
+from arris_gym.census import benchcad
+
+slice_file, workers, mode = argv[1:]
+stems = set(Path(slice_file).read_text().splitlines())
+programs = [p for p in benchcad.read() if p.stem in stems]
+assert {p.stem for p in programs} == stems
+texts = [p.text for p in programs]
+if mode == "prefix":
+    program = next(p.text for p in programs if "_009154_" in p.stem)
+    lines = program.splitlines(keepends=True)
+    texts = ["".join(lines[:end]) + ")\nshow_object(result)\n" for end in (27, 29)]
+with Sandbox() as sandbox:
+    results = sandbox.run_many(texts, dialect="cq", timeout=240, workers=int(workers))
+    assert sandbox.executions == len(texts)
+for result in results:
+    assert result.status.value == "ok" and not result.violations
+    print(result.program_sha256, result.body.sha256, result.seconds)
+PY_PROFILE
+```
+
+In a scratch Gym checkout, record the differences of `time.monotonic_ns()`
+and `time.process_time_ns()` on entry and exit of these calls.
+
+| Gym file | Span | Call |
+| --- | --- | --- |
+| `sandbox/_program.py` | Construction | `exec(code, namespace)` |
+| `sandbox/_program.py` | Write | `solid.model.write_body(solid.body)` |
+| `sandbox/_body.py` | Read | `model.read_body(data)` |
+| `sandbox/_body.py` | Explicit Full | `model.check(body, CHECK_LEVEL)` |
+| `sandbox/_body.py` | Measurement | `_measures(model, body, report, tight_bounds=…)` |
+| `sandbox/_run.py` | Frame parsing | `program_verdict` and `body_verdict` |
+
+Keep the probes on the existing worker paths and carry their records over
+the existing stderr pipe. Emit the caller's trace after computing
+`ExecResult.seconds`. The two workers still use one deadline. The residual
+wall time is elapsed time minus the five worker spans and the two frame
+parsing spans. It includes worker setup and exit, Python compilation and CQ
+setup, frame writing and transport, and probe serialization. The frame
+parsing CPU delta comes from the caller process and can include its other
+threads. The residual has only a wall measurement.
+
+Compare each full-program result with the same wheel's uninstrumented
+sandbox result using its program hash, native body SHA-256, measurements
+and violation list. For the explicit Full comparison, read the saved native
+bytes into a fresh model on the same wheel and call `Model.check(body,
+"full")` without timing. Compare the report text, ordered violation strings,
+and the ordered unchecked rows by code and text. Check the measurements again
+on that body using Gym's measurement routine.
+
+### Matched outputs
+
+All 60 full-program profiles matched their uninstrumented same-wheel
+program hashes, body digests, explicit Full reports and measurements.
+The timed and untimed checks each returned zero violations and zero
+unchecked rows. The prefix timings also repeated with identical digests,
+reports and measurements. An untimed check of each saved prefix body
+matched its timed check. The saved bodies gave the same Euler lines
+on both wheels.
+
+| Stem or prefix | Native body SHA-256 on both wheels |
+| --- | --- |
+| `006913` | `085f64811b08274ce5ae5c7510447b7439f988ffeb872d9d7cb8c4e4ac687a44` |
+| `009108` | `03b318437dbaeab01b1780f2b8d09776442e8ac57ec57313d5a8add80bad553e` |
+| `009154` | `118567470a746c4014d76c428695143db877c27c76305006e9ed253eb84155d4` |
+| `009154-bore` | `7eb71f8fcb07c126d5ac0bbbf1c604bcbc77c26799ac21bc28018543757ca4dd` |
+| `009154-second-union` | `3a87b9819f2bced8c92971c5b1f5463c5f2b3badb6861bf9505a7351b2d8d1d8` |
+| `011623` | `af544653f97ede0e2ff8e8e239773076e95fde3c083be6732a0778345631a888` |
+| `013358` | `68537ed440c20305f551e855ef39eda979929cb9dd29abd8a9b70e14a1bce2ee` |
+
+### `009154` after the unions and cuts
+
+The phase entries are observed wall / process CPU ranges in seconds.
+Elapsed and residual columns give wall time in seconds. Each prefix
+cell covers two isolated runs. The keyway row uses the three isolated
+full-program runs per wheel.
+
+| Wheel | Body delivered | Faces | Construction | Write | Native read | Explicit Full | Measurement | Residual | Elapsed |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.13.0 | Second union | 6488 | 13.57–13.59 / 13.57–13.59 | 0.017–0.018 / 0.017–0.018 | 4.00–4.01 / 4.00–4.01 | 3.98 / 3.98 | 0.97–0.98 / 0.97–0.98 | 1.00 | 23.55–23.57 |
+| 0.13.0 | Bore | 6489 | 14.87–14.90 / 14.87–14.90 | 0.017–0.018 / 0.017–0.018 | 4.02–4.06 / 4.02–4.06 | 3.99–4.00 / 3.99–4.00 | 0.97–0.98 / 0.97–0.98 | 0.99 | 24.87–24.95 |
+| 0.13.0 | Keyway | 6493 | 16.41–16.50 / 16.41–16.49 | 0.017 / 0.017 | 4.04–4.05 / 4.04–4.05 | 3.99–4.02 / 3.99–4.02 | 0.99 / 0.99 | 0.99–1.00 | 26.45–26.56 |
+| 0.14.0.dev0 | Second union | 6488 | 13.61–13.66 / 13.61–13.65 | 0.018 / 0.018 | 4.02–4.03 / 4.02–4.03 | 4.00–4.15 / 4.00–4.15 | 0.97 / 0.97 | 0.99 | 23.66–23.77 |
+| 0.14.0.dev0 | Bore | 6489 | 14.86–14.88 / 14.85–14.87 | 0.017 / 0.017 | 4.03 / 4.03 | 3.98 / 3.98 | 0.96–0.97 / 0.96–0.97 | 0.99–1.00 | 24.86–24.87 |
+| 0.14.0.dev0 | Keyway | 6493 | 16.39–16.46 / 16.39–16.46 | 0.017–0.018 / 0.017–0.018 | 4.05–4.08 / 4.05–4.08 | 4.00–4.04 / 4.00–4.04 | 0.97–0.98 / 0.97–0.98 | 0.99–1.00 | 26.48–26.53 |
+
+Across all 48 complete large-sprocket profiles, construction took
+16.12–17.63 s wall and accounted for 61.6–64.3% of elapsed time. Native
+read took 3.78–4.29 s and explicit Full took 3.73–4.26 s. These two
+stages already totaled about 8 s after the second union
+of `009154`. The two cuts increased the face count from 6488 to 6493
+and brought its isolated construction up from 13.57–13.66 s to
+16.39–16.50 s.
+
+The smaller `006913` body took 0.92–0.96 s to construct, 0.34–0.35 s
+to read, 0.33–0.35 s for explicit Full and 0.23–0.25 s to measure.
+Its residual wall time stayed near 1 s, about as long as all three
+body-worker spans combined. Over all profiles, the residual ranged
+from 0.96–1.05 s. Program-frame parsing took 0.71–4.04 ms wall and
+process CPU. Body-frame parsing took 0.04–0.11 ms on both clocks.
+
+### Native read breakdown
+
+Stock-wheel samples frequently lost caller frames. The native breakdown
+uses wall spans in scratch release-mode Rust builds from the two wheel
+sources. Read each saved body into a fresh model through
+`arris_io::body::read`. Time the binary header and compatibility decode
+together, and time the import transaction and its `check(m, copy,
+Level::Full)` call. Subtract the nested Full span from the import span
+to obtain import and validation outside the checker. The timed Gym
+workers above used the original wheels.
+
+| Source | Bodies | Header and decode (ms) | Import outside Full (ms) | Internal Full (ms) | Internal Full share of Rust read |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `23cd0a58` | Four large stems and two prefixes | 7.7–9.3 | 21.1–25.6 | 3735–3998 | 99.1–99.3% |
+| `23cd0a58` | 006913 | 4.0 | 6.3 | 336 | 97.0% |
+| `c7d5f961` | Four large stems and two prefixes | 7.4–11.8 | 20.7–25.5 | 3808–4113 | 99.1–99.3% |
+| `c7d5f961` | 006913 | 3.3 | 6.4 | 337 | 97.2% |

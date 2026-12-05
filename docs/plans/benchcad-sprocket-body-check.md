@@ -46,7 +46,7 @@ checks. **[2]** careful geometric or numerical work within the design.
   Record three runs per worker setting, timeout worker and deadline
   margin. Check the release replay against the frozen rows and record
   any development-wheel fidelity difference alongside its timing.
-- [ ] Step 2 **[2]** — On both wheels, profile `009154` after the second
+- [x] Step 2 **[2]** — On both wheels, profile `009154` after the second
   union, after the bore and after the keyway. Use the other three complete
   programs and `006913` to check whether the same stages dominate. Time
   construction, body writing, native read including its Full check,
