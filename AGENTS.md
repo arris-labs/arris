@@ -30,10 +30,12 @@ If you cloned a fork to submit a pull request, use this workflow.
    using the [template](.github/pull_request_template.md).
 
 At startup, a top-level agent (including a plan conductor) reads
-`SEED.md` for the charter and kickoff decisions, and `.agents/rules/*.md`
-for git, docs lifecycle and kernel rules. Claude Code loads the rules
-through `.claude/rules`. Use the plan's design references and document
-headings to select relevant sections of `docs/ARCHITECTURE.md`,
+`SEED.md` §§1 and 9 for the charter and kickoff decisions. Open the rule
+files relevant to the task. Use `.agents/rules/git.md` for commits and
+verification, `.agents/rules/docs-lifecycle.md` for project docs and plans,
+and `.agents/rules/kernel.md` for geometry, fixtures and the API. Claude
+Code loads these through `.claude/rules`. Use the plan's design references
+and document headings to select relevant sections of `docs/ARCHITECTURE.md`,
 `docs/DATA-MODEL.md`, `docs/ROADMAP.md`, and the ADRs in `docs/adr/`.
 Use the terms in `GLOSSARY.md`. Delegated plan steps use the conductor's
 reading list and follow references as needed.
