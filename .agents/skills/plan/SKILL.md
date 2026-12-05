@@ -52,7 +52,11 @@ and the human can read in two minutes: under ~150 lines and ~10 steps.
      them so the riskiest unknown retires first — for kernel work that is
      almost always the geometric case nobody has proven yet, not the API
      around it. A step that adds a geometric case brings its fixture with
-     an oracle value. Every step carries a complexity grade, which is also
+     an oracle value. Run the pinned consumer reproduction in the step
+     that changes its behavior, or show that a local reduction preserves
+     the stored geometry that selects the affected path and run that
+     reduction. Keep the full consumer replay in final acceptance.
+     Every step carries a complexity grade, which is also
      its tier, the model that executes it (`.agents/tiers.md`); a step
      that needs another tier names it, `**[1, tier 3]**`, never a model.
      State the scale once, above the list: **[1]**
