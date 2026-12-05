@@ -2024,18 +2024,19 @@ one. The volume and moments in `ops::measure::mass_properties` use
 the same integral with fields for each quantity. Area and surface properties
 integrate the surface area element over the same trimmed regions.
 `surface_loop_integral` aligns the pieces of a loop across L2's one-period
-junctions, then joins consecutive pcurve endpoints by straight segments
-in the resulting chart. This closes gaps left by independent fits or by
-shortening an existing fitted pcurve, so the inner integral's origin does
-not affect the result. A walk that winds by a nonzero number of periods
+junctions, then joins gaps next to spline pcurves by straight segments in
+the resulting chart. This closes gaps left by independent fits or by
+shortening an existing fitted pcurve. Junctions between analytic pcurves
+keep their stored trims. An analytic sewing, such as a pipe and elbow in
+contact to tolerance, can accept distinct trim endpoints without
+refitting either curve. A walk that winds by a nonzero number of periods
 keeps its original boundary integral without joins. Planar section caps
 integrate the moments `∬ u` and `∬ v` in the plane's own chart. The
-quadrature splits panels at grid
-crossings and at samples that land on a grid line, including along a trim
-that follows the line. A line or
-NURBS pcurve contributes zero when its `v` is constant or its `u` is
-constant and equals the inner integral's origin. These pieces bypass
-quadrature (ADR-0105).
+quadrature splits panels at grid crossings and at samples that land on a
+grid line, including along a trim that follows the line. A line or NURBS
+pcurve contributes zero when its `v` is constant or its `u` is constant
+and equals the inner integral's origin. These pieces bypass quadrature
+(ADR-0105).
 
 `arris_check::lumps(&model, body) -> Result<Vec<Lump>, LumpError>` is
 B1's nesting as a value (ADR-0006): each outer shell of a solid with the

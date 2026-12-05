@@ -106,10 +106,10 @@ pub fn face_flux(
 /// The boundary integral of one loop for a field of the surface point
 /// and its unnormalised normal. Pass the surface's [`surface_grid`] and
 /// the model's parametric tolerance. Align consecutive pcurves across
-/// L2's one-period junctions and join residual gaps in the resulting
-/// chart. If the walk winds by a nonzero number of periods or a step of
-/// more than half a period fails L2, integrate the original pieces
-/// without joins.
+/// L2's one-period junctions and join residual gaps next to spline
+/// pcurves in the resulting chart. If the walk winds by a nonzero number
+/// of periods or a step of more than half a period fails L2, integrate
+/// the original pieces without joins.
 pub fn surface_loop_integral(
     pieces: &[Piece<'_>],
     surface: &Surface,

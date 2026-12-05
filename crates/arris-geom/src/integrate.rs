@@ -1,9 +1,9 @@
 //! Integrals over a region of a surface's (u, v) plane bounded by pcurve
 //! pieces, by Green's theorem: `∬ f du dv = ∮ G dv` with `G(u, v) =
 //! ∫_{u₀}^{u} f(s, v) ds`, the boundary integral taken along each piece
-//! by Gauss–Legendre quadrature. [`region_integral_loop`] also joins the
-//! endpoints of consecutive pcurves in one loop. The checker's B2 row
-//! and the mass property queries use that integral. The caller supplies
+//! by Gauss–Legendre quadrature. [`region_integral_loop`] also joins
+//! gaps next to spline pcurves in one loop. The checker's B2 row and
+//! the mass property queries use that integral. The caller supplies
 //! `f` over the surface's own parametrisation, such as
 //! `|∂P/∂u × ∂P/∂v|` for area or
 //! `P · (∂P/∂u × ∂P/∂v) / 3` for volume.
@@ -11,8 +11,8 @@
 use arris_math::real;
 use core::f64::consts::{FRAC_PI_2, PI};
 
-use crate::Surface;
 use crate::region2::Piece;
+use crate::{Curve2, Surface};
 
 /// Points per Gauss–Legendre interval. Sixteen integrate a polynomial of
 /// degree 31 exactly and one full oscillation of a sine or cosine to
@@ -482,11 +482,14 @@ pub fn region_integral(pieces: &[Piece<'_>], grid: &Grid, f: impl Fn(f64, f64) -
     integrate_boundary(pieces, grid, f, false)
 }
 
-/// The [`region_integral`] of one ordered boundary loop, closing small
-/// gaps between consecutive pcurve ends with straight segments in the
-/// same chart. The final piece joins back to the first. Supply pieces
-/// that are already in one chart, without periodic jumps, and integrate
-/// each loop separately on a face with holes.
+/// The [`region_integral`] of one ordered boundary loop, joining a
+/// junction next to a spline pcurve with a straight segment in the
+/// same chart. This also applies at the junction back to the first
+/// piece. The joins compensate for the residuals of independent fits
+/// and fitted trims. A junction between two analytic pcurves retains
+/// the stored analytic trims, which can meet only to tolerance on an
+/// analytic sewing. Supply pieces in one chart, without periodic
+/// jumps, and integrate each loop separately on a face with holes.
 pub fn region_integral_loop(pieces: &[Piece<'_>], grid: &Grid, f: impl Fn(f64, f64) -> f64) -> f64 {
     integrate_boundary(pieces, grid, f, true)
 }
@@ -495,7 +498,7 @@ fn integrate_boundary(
     pieces: &[Piece<'_>],
     grid: &Grid,
     f: impl Fn(f64, f64) -> f64,
-    close_gaps: bool,
+    join_spline_gaps: bool,
 ) -> f64 {
     let table = gauss_legendre();
     let u0 = pieces
@@ -545,10 +548,13 @@ fn integrate_boundary(
         });
         total += if piece.reversed { -along } else { along };
     }
-    if !close_gaps {
+    if !join_spline_gaps {
         return total;
     }
     for (piece, next) in pieces.iter().zip(pieces.iter().cycle().skip(1)) {
+        if !matches!(piece.curve, Curve2::Nurbs(_)) && !matches!(next.curve, Curve2::Nurbs(_)) {
+            continue;
+        }
         let from = piece.last();
         let to = next.first();
         let delta = to - from;
@@ -580,7 +586,7 @@ fn integrate_boundary(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Curve2, NurbsCurve2};
+    use crate::NurbsCurve2;
     use arris_math::{Frame2, Interval, Point2, Precision, UnitVec2, Vec2};
     use core::f64::consts::TAU;
 
@@ -748,31 +754,42 @@ mod tests {
     }
 
     #[test]
-    fn the_integral_closes_the_gap_at_a_trimmed_pcurve_end() {
+    fn the_integral_joins_only_the_gap_at_a_spline_pcurve_end() {
         let gap = Precision::DEFAULT.default_tolerance;
         let line = |origin, direction| Curve2::Line { origin, direction };
         let bottom = line(Point2::origin(), Vec2::x_axis());
-        let right = line(Point2::new(1.0, gap), Vec2::y_axis());
+        let right_lower = Curve2::Nurbs(
+            NurbsCurve2::new(
+                1,
+                vec![0.0, 0.0, 1.0, 1.0],
+                vec![Point2::new(1.0, gap), Point2::new(1.0, 0.5)],
+                vec![1.0; 2],
+            )
+            .unwrap(),
+        );
+        let right_upper = line(Point2::new(1.0, 0.0), Vec2::y_axis());
         let top = line(Point2::new(0.0, 1.0), Vec2::x_axis());
         let left = line(Point2::origin(), Vec2::y_axis());
         let unit = Interval::new(0.0, 1.0).unwrap();
-        let shortened = Interval::new(0.0, 1.0 - gap).unwrap();
-        // Start on the shortened side so the gap falls at the loop closure.
+        // The fitted gap falls at the loop closure. The second gap is
+        // between two analytic pcurves farther up the same side.
         let pieces = [
-            Piece::along(&right, shortened),
+            Piece::along(&right_lower, unit),
+            Piece::along(&right_upper, Interval::new(0.5, 0.75).unwrap()),
+            Piece::along(&right_upper, Interval::new(0.75 + gap, 1.0).unwrap()),
             Piece::against(&top, unit),
             Piece::against(&left, unit),
             Piece::along(&bottom, unit),
         ];
-        // Integrate over the unit square. The missing vertical segment
-        // crosses a jump in the integrand inside the gap.
+        // The spline join crosses a grid break inside the gap. The
+        // remaining open segment would contribute 2 * gap.
         let at = gap / 3.0;
         let grid = Grid {
             inner: Breaks::NONE,
             outer: [Breaks::NONE, Breaks::at(vec![at])],
         };
         let f = |_: f64, v: f64| if v < at { 1.0 } else { 2.0 };
-        let expected = 2.0 - at;
+        let expected = 2.0 - at - 2.0 * gap;
         let integral = region_integral_loop(&pieces, &grid, f);
         assert!(
             (integral - expected).abs() <= 1e-14,
