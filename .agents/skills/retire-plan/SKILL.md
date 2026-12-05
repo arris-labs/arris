@@ -50,8 +50,10 @@ review or waiting on verification.
    in the plan and exercise any changed routing. Use the full gate if the
    diff changes kernel or test behavior, including how the full gate runs
    tests. For other diffs that reach code, include
-   `tools/full-gate.sh <absolute-log>`. Use
-   `ARRIS_ORACLE_CACHE=off` for the oracle comparisons the plan touched.
+   `tools/full-gate.sh <absolute-log>` with its normal cache setting.
+   Prefix the commands for oracle comparisons the plan touched with
+   `ARRIS_ORACLE_CACHE=off`, for example
+   `ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus -E 'test(=primitive_box)'`.
    Run `cargo nextest run -p <crate> --features parallel` for each of
    `arris-mesh`, `arris-ops` and `arris` whose changed files intersect
    `git grep -l 'feature = "parallel"' crates`. Include
