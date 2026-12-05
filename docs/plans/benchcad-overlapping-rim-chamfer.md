@@ -48,7 +48,7 @@ checks. **[2]** careful geometric or numerical work within the design.
   fitting and touching controls, and refusal with and without the later
   cut. Rerun the pinned Gym fixture and its chamfer-only prefix. Record
   the oracle and analytic controls beside the existing blend fixtures.
-- [ ] Step 2 **[1]** — Replay the full, hash-checked cam and its stock
+- [x] Step 2 **[1]** — Replay the full, hash-checked cam and its stock
   and chamfer prefixes on the pinned Gym runner with a release-mode
   Arris wheel. Run the ten-row cohort sharing the frozen overlap verdict.
   Record source, runner, wheel and report digests and the first failing
