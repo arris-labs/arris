@@ -122,6 +122,36 @@ the edge tolerance of `1e−7`. The cylinder is the exact analytic
 rolling-ball surface, so it and these section curves do not need a
 second-oracle measure record under ADR-0073.
 
+## Trim reach and representation controls
+
+The cap contact first reaches the wings at
+`r = (R − sqrt(R² − w²)) / tan(β/2) = 0.05871375385294`
+before the tolerance allowance. The radii 0.3 and 0.6 have cap contact
+half-lengths of 1.31310905990103 and 1.84868269014523. Both clear the
+wing side at 0.583 and retain a wing wall arc. The
+[drilled variants](../benchcad-wing-fillet-corner-drill/expected.json)
+exercise a follow-on through cut in the wing. Each matches its own Open
+CASCADE measures and probes and has genus two. Both filleted operands and
+both drilled results pass Full, and the drilled results pass again after
+native read-back with their provenance preserved.
+
+The radius 0.04 has a cap contact half-length of 0.48133676187107.
+This radius gives no interior wall crossing because the cap
+contact already falls short of both walls.
+[Open CASCADE builds this case](../benchcad-wing-fillet-corner-short-reach/expected.json).
+Arris returns `BlendReason::TooLarge` with a selected half-edge, the split
+vertex and the cone face, and the operand model bytes are unchanged.
+
+The original oracle record also checks the result of a rotated and
+translated operand with the selection order reversed, after undoing the
+pose. A separate input shifts the cone and cylindrical supports' pcurves
+by their periods and doubles one sliver's tolerance with the associated
+edge and vertex tolerances. The input and result pass Full, and the
+result agrees with the same oracle. The wall-crossing test exercises
+both convergence at the model angular tolerance and the solver's
+53-refinement limit when the demanded bracket is smaller than the
+floating-point spacing of adjacent angles.
+
 ## Oracle record and cohort
 
 The pinned Gym reduction has volume 961.2192354949308, area

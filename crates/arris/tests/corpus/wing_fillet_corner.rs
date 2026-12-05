@@ -1,16 +1,20 @@
+use std::collections::{BTreeMap, BTreeSet};
+
 use arris::check::{Classification, Level, check, classify_point};
 use arris::geom::{Curve, Surface};
-use arris::io::{body as native_body, native};
-use arris::math::{Control, Point3, Stop};
-use arris::ops::{OpError, query::tight_bounds};
-use arris::topo::{Body, Edge, Face, Model, Vertex, provenance::audit};
-use arris_debug::{corpus, dump_text, fixtures};
+use arris::io::{body as native_body, native, step};
+use arris::math::{Control, Isometry, Point3, Stop, Vec2, Vec3, nalgebra::UnitQuaternion};
+use arris::ops::{BlendReason, OpError, Reason, fillet, query::tight_bounds, transform};
+use arris::topo::{Body, Edge, Face, Model, Shell, Vertex, entity, provenance::audit};
+use arris_debug::{corpus, dump_text, fixtures, oracle};
+
+const RECIPE: &str = "blend/benchcad-wing-fillet-corner";
 
 /// Both half-edges own the cylinder and its boundaries. Interruption
 /// inside the wall-crossing bisection leaves the whole arena intact.
 #[test]
 fn blend_wing_fillet_corner_provenance_and_native() {
-    let dir = fixtures::corpus_root().join("blend/benchcad-wing-fillet-corner");
+    let dir = fixtures::corpus_root().join(RECIPE);
     let inputs = corpus::inputs(&dir, "default").unwrap();
     let operand = inputs.bodies["operand"];
     let mut model = inputs.model.clone();
@@ -162,8 +166,7 @@ fn assert_cone_sections(model: &Model, stripe: Face) {
 }
 
 fn assert_full_and_bounds(model: &Model, body: Body) {
-    let report = check(model, body, Level::Full);
-    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    assert_full(model, body);
     let bounds = tight_bounds(model, body.id.into(), &Control::NONE)
         .unwrap()
         .unwrap();
@@ -177,5 +180,229 @@ fn assert_full_and_bounds(model: &Model, body: Body) {
         .chain(bounds.max.into_iter().zip(oracle_max))
     {
         assert!((got - oracle).abs() <= reach, "{bounds:?}");
+    }
+}
+
+fn assert_full(model: &Model, body: Body) {
+    let report = check(model, body, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+}
+
+fn selected_edges(model: &Model, body: Body, pose: &Isometry) -> [Edge; 5] {
+    // Both halves of the lower root, then the three unsplit lines.
+    [
+        [7.0, 0.2915, 0.0],
+        [7.0, -0.2915, 0.0],
+        [5.5, 0.0, 8.0],
+        [17.5, 0.0, 10.5],
+        [12.25, 0.0, 16.0],
+    ]
+    .map(|p| {
+        let point = pose.apply(Point3::from(p));
+        let Classification::On(shape) = classify_point(model, body, point).unwrap() else {
+            panic!("expected a selected edge at {point:?}");
+        };
+        Edge::try_from(shape).unwrap()
+    })
+}
+
+/// Reversing the input selection and moving the whole operand still produce
+/// the same measured fillet in the original coordinates.
+#[test]
+fn blend_wing_fillet_corner_reversed_and_posed() {
+    let inputs = corpus::inputs(&fixtures::corpus_root().join(RECIPE), "default").unwrap();
+    let mut model = inputs.model;
+    let operand = inputs.bodies["operand"];
+    let pose = Isometry::new(
+        UnitQuaternion::from_axis_angle(
+            &arris::math::UnitVec3::new_normalize(Vec3::new(1.0, 2.0, 3.0)),
+            0.71,
+        ),
+        Vec3::new(4.0, -3.0, 1.5),
+    );
+    let (placed, _) = transform(&mut model, operand, &pose, &Control::NONE).unwrap();
+    let mut edges = selected_edges(&model, placed, &pose);
+    edges.reverse();
+    let (made, record) = fillet(&mut model, placed, &edges, 0.443, &Control::NONE).unwrap();
+    audit(&model, &[placed], made, &record).unwrap();
+    assert_full(&model, made);
+    let (canonical, _) = transform(&mut model, made, &pose.inverse(), &Control::NONE).unwrap();
+    assert_full_and_bounds(&model, canonical);
+    let text = step::write(&model, &[canonical]).unwrap();
+    oracle::compare(RECIPE, &text, None, "wing-fillet-reversed-and-posed").unwrap();
+}
+
+/// Shift the periodic pcurves by a whole period and widen one sliver's
+/// tolerances along its incidence, preserving the 3D operand.
+fn chart_and_tolerance(model: &mut Model, body: Body, edge: Edge) -> Body {
+    let sliver = model
+        .edge_uses(edge.id)
+        .unwrap()
+        .iter()
+        .map(|use_| use_.face)
+        .find(|&face| model.face(face).unwrap().loops()[0].coedges().len() == 3)
+        .unwrap();
+    let face = model.face(sliver).unwrap();
+    let tolerance = 2.0 * face.tolerance();
+    let boundary: BTreeSet<_> = face.loops()[0].coedges().iter().map(|e| e.edge()).collect();
+    let ends: BTreeSet<_> = boundary
+        .iter()
+        .flat_map(|&id| {
+            let e = model.edge(id).unwrap();
+            [e.start(), e.end()]
+        })
+        .collect();
+    let vertices: BTreeMap<_, _> = ends
+        .into_iter()
+        .map(|id| {
+            let v = *model.vertex(id).unwrap();
+            let new = model
+                .raw()
+                .add_vertex(entity::Vertex::new(v.point(), v.tolerance().max(tolerance)));
+            (id, new)
+        })
+        .collect();
+    let mut edges = BTreeMap::new();
+    for e in model.edges(body).unwrap() {
+        let old = *model.edge(e.id).unwrap();
+        let start = vertices.get(&old.start()).copied().unwrap_or(old.start());
+        let end = vertices.get(&old.end()).copied().unwrap_or(old.end());
+        if start != old.start() || end != old.end() {
+            let limit = if boundary.contains(&e.id) {
+                old.tolerance().max(tolerance)
+            } else {
+                old.tolerance()
+            };
+            let new = model
+                .raw()
+                .add_edge(entity::Edge::new(old.geometry(), start, end, limit));
+            edges.insert(e.id, new);
+        }
+    }
+    let [shell] = model.body(body.id).unwrap().shells() else {
+        panic!("one shell in the bored wing");
+    };
+    let shell = *shell;
+    let faces = model.shell(shell.id).unwrap().faces().to_vec();
+    let mut periodic = 0;
+    let faces = faces
+        .into_iter()
+        .map(|face| {
+            let old = model.face(face.id).unwrap().clone();
+            let period = model.surface(old.surface()).unwrap().period()[0];
+            periodic += usize::from(period.is_some());
+            let loops = old
+                .loops()
+                .iter()
+                .map(|ring| {
+                    let coedges = ring
+                        .coedges()
+                        .iter()
+                        .map(|coedge| {
+                            let mut pc = coedge.pcurve();
+                            if let Some(period) = period {
+                                let curve = model.curve2(pc).unwrap();
+                                pc = model.add_curve2(curve.translated(Vec2::new(period, 0.0)));
+                            }
+                            let id = edges.get(&coedge.edge()).copied().unwrap_or(coedge.edge());
+                            entity::Coedge::new(id, coedge.orientation(), pc)
+                        })
+                        .collect();
+                    entity::Loop::new(coedges)
+                })
+                .collect();
+            let limit = if face.id == sliver {
+                tolerance
+            } else {
+                old.tolerance()
+            };
+            let id = model
+                .raw()
+                .add_face(entity::Face::new(old.surface(), loops, limit));
+            Face::new(id, face.orientation)
+        })
+        .collect();
+    assert!(periodic >= 2, "the cone and bore are periodic");
+    let shell = Shell::new(
+        model.raw().add_shell(entity::Shell::new(faces)),
+        shell.orientation,
+    );
+    Body::new(
+        model.raw().add_body(entity::Body::solid(vec![shell])),
+        body.orientation,
+    )
+}
+
+#[test]
+fn blend_wing_fillet_corner_periodic_chart_and_unequal_tolerances() {
+    let inputs = corpus::inputs(&fixtures::corpus_root().join(RECIPE), "default").unwrap();
+    let mut model = inputs.model;
+    let operand = inputs.bodies["operand"];
+    let pose = Isometry::identity();
+    let first = selected_edges(&model, operand, &pose)[0];
+    let operand = chart_and_tolerance(&mut model, operand, first);
+    assert_full(&model, operand);
+    let edges = selected_edges(&model, operand, &pose);
+    let tol = |edge: Edge| model.edge(edge.id).unwrap().tolerance();
+    assert!(tol(edges[0]) > tol(edges[1]));
+    let (made, record) = fillet(&mut model, operand, &edges, 0.443, &Control::NONE).unwrap();
+    audit(&model, &[operand], made, &record).unwrap();
+    assert_full_and_bounds(&model, made);
+    let text = step::write(&model, &[made]).unwrap();
+    oracle::compare(RECIPE, &text, None, "wing-fillet-periodic-chart").unwrap();
+}
+
+#[test]
+fn blend_wing_fillet_corner_short_reach_names_incidence() {
+    let dir = fixtures::corpus_root().join("blend/benchcad-wing-fillet-corner-short-reach");
+    let inputs = corpus::inputs(&dir, "default").unwrap();
+    let mut model = inputs.model.clone();
+    let operand = inputs.bodies["operand"];
+    let before = native::to_bytes(&model).unwrap();
+    let [lower_a, lower_b, ..] = selected_edges(&model, operand, &Isometry::identity());
+    let split = classify_point(&model, operand, Point3::new(7.0, 0.0, 0.0)).unwrap();
+    let cone = classify_point(&model, operand, Point3::new(0.0, 6.636, 4.0)).unwrap();
+    let (Classification::On(split), Classification::On(cone)) = (split, cone) else {
+        panic!("expected the split vertex and cone face");
+    };
+    let Err(corpus::CorpusError::Op {
+        source:
+            OpError::Degenerate {
+                reason: Reason::Blend(BlendReason::TooLarge),
+                entities,
+            },
+        ..
+    }) = inputs.run_result(&mut model, &Control::NONE)
+    else {
+        panic!("the cap contact falls short of both walls");
+    };
+    assert_eq!(entities.len(), 3);
+    assert!(entities.iter().any(|e| e.id == split.id));
+    assert!(entities.iter().any(|e| e.id == cone.id));
+    assert!(
+        entities
+            .iter()
+            .any(|e| e.id == lower_a.id.into() || e.id == lower_b.id.into())
+    );
+    assert_eq!(native::to_bytes(&model).unwrap(), before);
+}
+
+#[test]
+fn blend_wing_fillet_corner_follow_on_cut_native() {
+    let dir = fixtures::corpus_root().join("blend/benchcad-wing-fillet-corner-drill");
+    for variant in ["default", "larger"] {
+        let inputs = corpus::inputs(&dir, variant).unwrap();
+        let mut model = inputs.model.clone();
+        let wing = inputs.bodies["result"];
+        let tool = inputs.bodies["wing_drill"];
+        assert_full(&model, wing);
+        let made = inputs.run_result(&mut model, &Control::NONE).unwrap();
+        audit(&model, &[wing, tool], made.body, &made.provenance).unwrap();
+        assert_full(&model, made.body);
+        let bytes = native_body::write(&model, made.body, &made.provenance).unwrap();
+        let mut fresh = Model::new(model.precision()).unwrap();
+        let back = native_body::read(&mut fresh, &bytes, &Control::NONE).unwrap();
+        assert_eq!(back.provenance, made.provenance);
+        assert_full(&fresh, back.body);
     }
 }

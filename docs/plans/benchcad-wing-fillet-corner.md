@@ -67,7 +67,7 @@ sets the tier in `.agents/tiers.md`.
   native read-back, and exercise an interruption during the new path.
   Replay the pinned reduction and full `000008` program in this commit.
   Document the behavior and add its Unreleased changelog entry.
-- [ ] Step 3 **[2]** — Verify changed radii within and outside the measured
+- [x] Step 3 **[2]** — Verify changed radii within and outside the measured
   trim reach, a rigid pose and an equivalent periodic chart where the
   stored supports are periodic. Cover reversed edge selection order,
   unequal tolerances and the nearest existing miter, cusp, walked stripe

@@ -686,3 +686,39 @@ fn pcurve_error(error: GeomError, refuse: &dyn Fn() -> OpError) -> OpError {
         | GeomError::OffsetFolds { .. } => fault_of(error),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use arris_math::{Control, Precision};
+    use core::f64::consts::{FRAC_PI_4, FRAC_PI_8};
+
+    #[test]
+    fn wing_wall_bisection_stops_at_its_iteration_limit() {
+        // The pinned wing fixture's unique, interior crossing. Demand a
+        // bracket narrower than floating-point resolution at that angle.
+        let radius = 0.443;
+        let band = ConeBand {
+            radius,
+            cone_radius: 7.0,
+            taper: 0.091,
+            x_center: 7.0 - radius * real::tan(FRAC_PI_8),
+        };
+        let mut tolerance = Precision::DEFAULT.tolerance();
+        let mut meter = Meter::new(&Control::NONE);
+        let angle = band
+            .cross_wall(0.583, FRAC_PI_4, tolerance, &mut meter)
+            .unwrap()
+            .unwrap();
+        assert!((angle - 0.36122646772336).abs() <= tolerance.angular);
+
+        tolerance.angular = f64::MIN_POSITIVE;
+        let mut meter = Meter::new(&Control::NONE);
+        assert_eq!(
+            band.cross_wall(0.583, FRAC_PI_4, tolerance, &mut meter)
+                .unwrap(),
+            None
+        );
+        assert_eq!(meter.steps(), u64::from(f64::MANTISSA_DIGITS));
+    }
+}

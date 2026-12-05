@@ -1928,6 +1928,10 @@ corpus_tests! {
     /// Two collinear halves of the lower wing edge share a fillet cylinder
     /// whose bottom contact extends beyond the wing into the hub cap.
     blend_benchcad_wing_fillet_corner => run "blend/benchcad-wing-fillet-corner";
+    /// Two radii leave enough trim for the split-cap fillet and a second through bore.
+    blend_benchcad_wing_fillet_corner_drill => run "blend/benchcad-wing-fillet-corner-drill";
+    /// A radius too small for the cone branches to reach either wing wall.
+    blend_benchcad_wing_fillet_corner_short_reach => run "blend/benchcad-wing-fillet-corner-short-reach";
     /// The acceptance fixture's twin, kept for the cusp corner records beside
     /// it and the oracle scripts that read its recipe; the recipe builds, and
     /// is run, as `blend/cusp-crescent-both-arcs-fillet`.

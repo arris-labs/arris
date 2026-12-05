@@ -1,0 +1,57 @@
+{
+  "description": "Two split-cap fillet radii leave enough trim on both wing walls. An axial drill passes through the filleted wing beyond the hub.",
+  "params": {"half_width": 0.583, "r": 0.3},
+  "variants": {"larger": {"r": 0.6}},
+  "steps": [
+    {"name": "base", "op": "profile", "plane": {"origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 1, 0]}, "outer": {"circle": {"center": [0, 0], "radius": 7}}},
+    {"name": "top", "op": "profile", "plane": {"origin": [0, 0, 8], "x": [1, 0, 0], "y": [0, 1, 0]}, "outer": {"circle": {"center": [0, 0], "radius": 6.272}}},
+    {"name": "hub", "op": "loft", "sections": ["base", "top"], "kind": "smooth"},
+    {
+      "name": "outline",
+      "op": "profile",
+      "plane": {"origin": [0, "half_width", 0], "x": [1, 0, 0], "y": [0, 0, 1]},
+      "outer": {
+        "start": [0, 0],
+        "segments": [
+          {"line_to": [7, 0]},
+          {"line_to": [17.5, 10.5]},
+          {"via": [16.052, 14.373], "arc_to": [12.25, 16]},
+          {"line_to": [5.5, 8]},
+          {"line_to": [0, 8]},
+          {"line_to": [0, 0]}
+        ]
+      }
+    },
+    {"name": "wing", "op": "extrude", "profile": "outline", "direction": [0, -1, 0], "length": "2 * half_width"},
+    {"name": "stock", "op": "fuse", "a": "hub", "b": "wing"},
+    {"name": "bore", "op": "cylinder", "base": [0, 0, -1], "axis": [0, 0, 1], "radius": 3.2, "height": 18},
+    {"name": "operand", "op": "cut", "target": "stock", "tool": "bore"},
+    {
+      "name": "result",
+      "op": "fillet",
+      "of": "operand",
+      "oracle_unify_operand": true,
+      "edges": [
+        [5.5, 0, 8],
+        [7, "half_width / 2", 0],
+        [7, "-half_width / 2", 0],
+        [17.5, 0, 10.5],
+        [12.25, 0, 16]
+      ],
+      "radius": "r"
+    },
+    {"name": "wing_drill", "op": "cylinder", "base": [14, 0, -1], "axis": [0, 0, 1], "radius": 0.2, "height": 18},
+    {"name": "drilled", "op": "cut", "target": "result", "tool": "wing_drill"}
+  ],
+  "result": "drilled",
+  "analytic": {
+    "counts": {"vertices": 32, "edges": 48, "faces": 16, "loops": 18, "shells": 1, "solids": 1},
+    "counts_differ": "Arris retains the two coplanar pieces of each cap. Four partition edges split the bore rim at four vertices and the lower fillet contact at two vertices. Open CASCADE unifies both caps and keeps only the two upper wing-root vertices. Both kernels add the drill wall and rims."
+  },
+  "probes": [
+    {"label": "removed_at_wing_root", "point": [6.97, 0, 0.01], "expect": "out"},
+    {"label": "surviving_wing", "point": [12, 0, 9], "expect": "in"},
+    {"label": "axial_bore", "point": [0, 0, 4], "expect": "out"},
+    {"label": "wing_drill", "point": [14, 0, 10], "expect": "out"}
+  ]
+}
