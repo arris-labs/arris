@@ -39,10 +39,11 @@ DEADLINE = 30
 class ReplayFailure(ValueError):
     """A replay result could not be accepted for the named stage."""
 
-    def __init__(self, stage, kind, message):
+    def __init__(self, stage, kind, message, *, violations=()):
         super().__init__(message)
         self.stage = stage
         self.kind = kind
+        self.violations = violations
 
 
 def require_pins(fidelity_path, oracle_path):
@@ -152,6 +153,10 @@ def tight_box(model, body):
 
 
 def audit_native(result, oracle, native_path):
+    if result.status is Status.CHECKER_FAIL:
+        raise ReplayFailure(
+            "full", result.status.value, result.message, violations=result.violations
+        )
     if result.status is not Status.OK:
         kind = (
             result.refusal.kind if result.refusal is not None else result.status.value
@@ -249,6 +254,8 @@ def main():
                 "kind": error.kind,
                 "message": str(error),
             }
+            if error.violations:
+                failures[stem]["violations"] = error.violations
         except (arris.ArrisError, ValueError) as error:
             failures[stem] = {
                 "stage": "native",
@@ -279,6 +286,8 @@ def main():
             f"{stem}: {failure['stage']} ({failure['kind']}): {failure['message']}",
             file=sys.stderr,
         )
+        for violation in failure.get("violations", ()):
+            print(f"  {violation}", file=sys.stderr)
     print(
         f"{len(records) - len(failures)}/{len(records)} Full native pairs within the tight limit"
     )

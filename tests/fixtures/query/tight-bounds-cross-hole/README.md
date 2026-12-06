@@ -67,8 +67,12 @@ PYTHONPATH=tools "$gym_python" -s "$fixture/report.py" --capture "$replay/full" 
 
 The audit uses a 30 s sandbox deadline and writes the input slice,
 paired measurements and retained native bodies under `full/`.
-Regenerating the report from the capture reproduces the committed
-report byte for byte.
+A worker checker failure records the stem, Full stage, and Gym's
+violation rows. Regenerating the report with the original capture and
+original wheel reproduces the committed report byte for byte. The
+report embeds the wheel SHA-256. A wheel built from the clean archive
+can have a different digest because the archive excludes local
+`.pyc` files. For a fresh replay, compare the per-stem rows and summary.
 
 | Replay input | SHA-256 |
 | --- | --- |
