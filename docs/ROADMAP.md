@@ -1953,6 +1953,32 @@ newly measured keyway at the cylindrical bore wall (`y = 2.0`).
 [C16 baselines](#c16--tangent-contact-face-arrangements) ·
 [Bore wall finding](BACKLOG.md#keyway-tangent-to-the-cylindrical-bore-wall)
 
+### BenchCAD bore-wall keyway
+
+Selected 2026-12-06 beside the cycles under ADR-0020 with both plan slots
+free before selection. The Gym reduction ending at `y = 2.0` fails in
+0.13.0 and the development wheel from `71215b8d` with an arrangement turn
+fault on `f22`. Open CASCADE builds the exact cut, and both kernels
+build the 1.99 and 2.01 controls. A through cut on kernel-built chamfered
+stock ranks first because the exact contact faults on otherwise usable
+operands. The plan will locate the first incorrect arrangement decision
+and hold the corrected cut to the pinned oracle, Full native read-back
+and the C16 BenchCAD and CAD-Recode baselines.
+[Plan](plans/benchcad-bore-wall-keyway.md) ·
+[Measured cut](BACKLOG.md#keyway-tangent-to-the-cylindrical-bore-wall)
+
+Dec 5 Nightly `47510597776` remains the latest listed main run and the
+contiguous review marker. Its 27-part survey records 146 agreements,
+seven mutual refusals, zero kernel-row blockers, the CTC-02 drill-count
+disagreement and seven named waits. The C16 baseline records the 38-part
+refusal histogram and 70 built script stages out of 71, with one shell
+refusal. One plan slot remains available. The 198 historical cross-hole
+verdicts, helical gear-loft volume deltas of −10.21% and −8.85%, four
+CAD-Recode contact reductions and the full cam's non-bounds deltas stay
+deferred. The maintainer's C16 patch deferral stands.
+[Nightly review](BACKLOG.md#findings) ·
+[C16 baselines](#c16--tangent-contact-face-arrangements)
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and

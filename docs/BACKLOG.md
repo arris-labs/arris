@@ -44,7 +44,6 @@ reproduces it.
 - BenchCAD helical gear loft fidelity: Arris's drawing-order section correspondence and smooth interpolation give volume deltas of −10.21% on the two-section prefix and −8.85% on the three-section prefix against CadQuery. [Explicit section parameters](ROADMAP.md#explicit-smooth-loft-section-parameters) recover the pinned measures for two Gym reductions with known correspondence. CadQuery wire rephasing and a consumer replay of the 93 guarded three-section helical programs remain open. [Fixture reference](../tests/fixtures/loft/benchcad-gear-loft-validation.md)
 - Python padded bounds: add a ruled NURBS control on each side of the near-degree-elevated candidate threshold (ADR-0130). The gear exercises admitted rulings within rounding and the planar controls straddle the tolerance.
 - Check the padded outer wall and body with the unequal-tolerance transverse-bore control. The control checks the rims and bore wall, and the default-tolerance reduction checks the remaining boxes (ADR-0130).
-- Pin the keyway whose end wall is tangent to the cylindrical bore below the chamfer. [Bore wall finding](#keyway-tangent-to-the-cylindrical-bore-wall)
 - If BenchCAD sprocket deadline misses recur, measure reuse of the native read's Full report in the body worker on the affected host and worker setting. [Profiling evidence](../tests/fixtures/regression/benchcad-sprocket-body-check.md#recommendation)
 - Frame laws beyond rotation-minimising and fixed binormal: Frenet, a guide rail, an auxiliary surface, a twist or scale law (ADR-0063, decision 2); picked up when a consumer asks
 - A ray through a sphere's pole or a cone's apex is refused by `ray_fire` as `QueryReason::Singular`, since the surface has no normal there; the hit could carry the limit normal (the cone's axis side, the sphere's radial direction) — add it when a consumer's pick lands on one (C8 ray-fire step 7 finding; no `query/` fixture ray goes through one)
@@ -1203,9 +1202,12 @@ existing centroid disagreement recorded below.
   Its STEP SHA-256 is
   `9c5248f336613505839a25be372cd2558eb79f1f828b232e640fa5b81c29486a`.
   Arris and the oracle build the `1.99` and `2.01` controls.
-- State: measured. Pin the ruling contact and inspect the arrangement
-  when the finding is selected. The [chamfer rim fixture](../tests/fixtures/boolean/benchcad-tangent-keyway/README.md)
+- State: selected 2026-12-06. Reconstructing the exact source at
+  selection reproduced the program SHA-256. The plan pins the ruling
+  contact and traces the arrangement fault. The chamfer rim fixture
   holds the successful point contact at `y = 2.5` and its controls.
+  [Active plan](plans/benchcad-bore-wall-keyway.md) ·
+  [Chamfer rim fixture](../tests/fixtures/boolean/benchcad-tangent-keyway/README.md)
 
 [gym-tangent-keyway]: https://github.com/arris-labs/arris-gym/tree/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/regression/cq-keyway-tangent-to-bore-chamfer-rim
 
