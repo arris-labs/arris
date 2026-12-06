@@ -201,3 +201,60 @@ the pinned Gym sandbox returns `OpDegenerateError`,
 `NonManifold (+v44, +v45)`, for the prefix and full stem at the second
 union. The independent CadQuery worker reproduces both source hashes,
 both normalized oracle STEP hashes and the published measures above.
+
+## Acceptance replay
+
+Both consumer corpora used the wheel pinned above. The step 2 commit
+changes only tests and prose after the wheel's source commit. The
+captured operands and signed offsets repeated their Full live and
+native read-back results with zero violations and zero unchecked rows.
+The operand native SHA-256 values, oracle comparisons and extent error
+limits held. The prefix and full program reproduced the source hashes,
+normalized STEP hashes and published oracle measures listed above.
+
+Open CASCADE 8.0.1 regenerated the reduction and both operand records
+byte for byte. Across the exact and signed-offset reductions, both
+operands passed Full with zero violations and zero unchecked rows live
+and after native read-back. The maximum relative measure or normalized
+centroid error was `6.7e-16` and the maximum padded extent error was
+`1e-7`. The exact frame and pin have 13 Arris faces and 17 oracle faces
+because Open CASCADE splits the four hole walls at the contacts. Both
+representations have two shells. The overlap operand has one shell,
+with 21 faces in both representations. The bridge has one shell and six
+faces in both representations.
+
+The [42-row C16 BenchCAD replay](../../blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay)
+matched the [contact 71 baseline](../cad-recode-sketch-contact-71/README.md#acceptance-replay)
+for every source hash, oracle row, fidelity row and native body hash.
+All 42 builds passed Full after native read-back with zero violations
+and zero unchecked rows. The 33 agreements and nine unclassified rows
+met the pinned acceptance comparisons, including the independent
+sprocket calculation.
+
+The [968-program CAD-Recode replay](../../boolean/fuse-pull-handle-cylinder-tangency/README.md#cad-recode)
+matched every oracle and fidelity row against the contact 71 baseline
+when paired by stem and source SHA-256. It retained 940 builds, 918
+agreements, 22 unclassified outcomes and 28 typed refusals, with zero
+checker failures, internal errors or timeouts. All 968 oracle programs
+built. Stem 317 retained `OpDegenerateError` at the second union,
+`InputReason::NonManifold` in `inherited_contact` for `+v44` and `+v45`.
+The profile-vertex reduction matched its pinned oracle in five sandbox
+runs.
+
+| Replay artifact | SHA-256 |
+| --- | --- |
+| BenchCAD slice | `05ef942843acdc1a147d6266d0ebaad05089fc4cd94f53da007268bed9745c5c` |
+| BenchCAD oracle table | `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` |
+| BenchCAD fidelity table | `a62c0699c319ee9be5ef401f4e585dc6f0aa8b74270a1a75344ffd2ecdcc0fec` |
+| BenchCAD fidelity archive | `111bae05ed6d6503c8a1136437133cf7e2103737ad6eaa79fa8dc3700dfa68e4` |
+| BenchCAD native Full report | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+| CAD-Recode oracle table | `8d28ce1199f0b98f0878bdd63789fcfed2ee2e2648178b9a7289b17f2c1f195f` |
+| CAD-Recode oracle archive | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| CAD-Recode fidelity table | `6d2fb62c17c5d90011eaf117055bbada6533ffe4d6fcb7515134f72d5cefa1ec` |
+| CAD-Recode fidelity archive | `2d26bcf0936695cfc9d75b49fa7c384b1c1c14d8c7d8abc7d8171e116e0e7981` |
+
+All five planned nextest slices passed. The focused Solid probe passed
+against the independent oracle. The corpus controls kept the 394 and 565
+separate-lump builds and the 71 and left-edge same-lump refusals. The
+B1 and S5 checker tests, touching-lump tests, fixture lint, tangency and
+multi-tool properties, and cancellation tests passed.

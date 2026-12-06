@@ -63,7 +63,7 @@ bounds must be established. The grade sets the tier.
   refusal and blocking incidence. In either case check interruption and
   replay the pinned prefix and full stem on the step wheel. Add the ADR
   for any new rule and an Unreleased bullet for any visible fix.
-- [ ] Step 3 **[1]** — Run the acceptance corpus on one pinned wheel and
+- [x] Step 3 **[1]** — Run the acceptance corpus on one pinned wheel and
   record the oracle comparisons, Full reports and verdict deltas with
   the fixture.
 
