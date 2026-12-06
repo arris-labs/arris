@@ -44,7 +44,7 @@ reproduces it.
 - BenchCAD helical gear loft fidelity: Arris's drawing-order section correspondence and smooth interpolation give volume deltas of −10.21% on the two-section prefix and −8.85% on the three-section prefix against CadQuery. [Explicit section parameters](ROADMAP.md#explicit-smooth-loft-section-parameters) recover the pinned measures for two Gym reductions with known correspondence. CadQuery wire rephasing and a consumer replay of the 93 guarded three-section helical programs remain open. [Fixture reference](../tests/fixtures/loft/benchcad-gear-loft-validation.md)
 - Python padded bounds: add a ruled NURBS control on each side of the near-degree-elevated candidate threshold (ADR-0130). The gear exercises admitted rulings within rounding and the planar controls straddle the tolerance.
 - Check the padded outer wall and body with the unequal-tolerance transverse-bore control. The control checks the rims and bore wall, and the default-tolerance reduction checks the remaining boxes (ADR-0130).
-- Replay the keyway whose edge touches the chamfered bore rim, including the longer keyway that builds. [Tangent keyway](ideas/benchcad-through-cut-follow-ups.md#a-keyway-tangent-to-a-bore-chamfers-rim)
+- Pin the keyway whose end wall is tangent to the cylindrical bore below the chamfer. [Bore wall finding](#keyway-tangent-to-the-cylindrical-bore-wall)
 - If BenchCAD sprocket deadline misses recur, measure reuse of the native read's Full report in the body worker on the affected host and worker setting. [Profiling evidence](../tests/fixtures/regression/benchcad-sprocket-body-check.md#recommendation)
 - Frame laws beyond rotation-minimising and fixed binormal: Frenet, a guide rail, an auxiliary surface, a twist or scale law (ADR-0063, decision 2); picked up when a consumer asks
 - A ray through a sphere's pole or a cone's apex is refused by `ray_fire` as `QueryReason::Singular`, since the surface has no normal there; the hit could carry the limit normal (the cone's axis side, the sphere's radial direction) — add it when a consumer's pick lands on one (C8 ray-fire step 7 finding; no `query/` fixture ray goes through one)
@@ -1182,6 +1182,32 @@ existing centroid disagreement recorded below.
   native bodies and non-bounds measures. The full cam's volume, area,
   centroid and face-count differences from Open CASCADE remain open.
   [Reduction fixtures and replay report](../tests/fixtures/query/benchcad-rounded-rim-bounds/README.md)
+
+### keyway-tangent-to-the-cylindrical-bore-wall
+
+- What: a 1-wide through keyway ending at `y = 2.0` touches the
+  radius-2 cylindrical bore along a ruling below the top chamfer. The
+  cut raises `OpInternalError` because a cycle of face `f22` does not
+  turn once.
+- Seen: Arris 0.13.0 and the release-mode development wheel from
+  `71215b8d`, with Gym `abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87`.
+- Reproduce: in the [pinned Gym reduction][gym-tangent-keyway], change
+  `.center(0.0, 1.25)` to `.center(0.0, 1.0)` and `.rect(1.0, 2.5)` to
+  `.rect(1.0, 2.0)`. Run the resulting source through
+  `arris_gym.Sandbox().run(program, dialect="cq", timeout=60)`.
+  Program SHA-256 `b15de75c839a00108e4cbd2300a3a6c46b5a1ae518ae678fb672c9d2013569c2`.
+- Evidence: Gym's `tools/oracle_run.py` with CadQuery 2.3.0 and Open
+  CASCADE 7.9.3.0 builds one solid with 15 faces, volume
+  `3862.6010589298494`, area `1674.408591787047` and centroid
+  `(2.3020982314786e-14, -0.00010267922335524054, -0.014421101476686689)`.
+  Its STEP SHA-256 is
+  `9c5248f336613505839a25be372cd2558eb79f1f828b232e640fa5b81c29486a`.
+  Arris and the oracle build the `1.99` and `2.01` controls.
+- State: measured. Pin the ruling contact and inspect the arrangement
+  when the finding is selected. The [chamfer rim plan](ROADMAP.md#benchcad-tangent-keyway)
+  covers the point contact at `y = 2.5`.
+
+[gym-tangent-keyway]: https://github.com/arris-labs/arris-gym/tree/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/regression/cq-keyway-tangent-to-bore-chamfer-rim
 
 ### split-sides-differ-from-the-body-by-1e-8
 

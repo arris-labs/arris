@@ -1800,7 +1800,7 @@ cross-hole verdicts, the two gear-loft volume deltas of −10.21% and
 −8.85%, and the four CAD-Recode contact reductions remain deferred.
 [Dec 5 Nightly](BACKLOG.md#findings) ·
 [C16 baselines](#c16--tangent-contact-face-arrangements) ·
-[Deferred through-cut cases](ideas/benchcad-through-cut-follow-ups.md) ·
+[Tangent keyway replay](#benchcad-tangent-keyway) ·
 [Cross-hole rescore](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline)
 
 ### BenchCAD overlapping rim chamfer
@@ -1838,7 +1838,7 @@ as well as the 198 historical cross-hole verdicts, two gear-loft volume
 deltas of −10.21% and −8.85%, and four CAD-Recode contact reductions.
 [Nightly](BACKLOG.md#findings) ·
 [C16 baselines](#c16--tangent-contact-face-arrangements) ·
-[Through-cut follow-ups](ideas/benchcad-through-cut-follow-ups.md) ·
+[Tangent keyway replay](#benchcad-tangent-keyway) ·
 [Cross-hole rescore](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline)
 
 ### BenchCAD rounded-rim bounds
@@ -1875,7 +1875,7 @@ gear-loft volume deltas of −10.21% and −8.85%, four CAD-Recode contact
 reductions and the full cam's non-bounds deltas.
 [Nightly review](BACKLOG.md#findings) ·
 [C16 baselines](#c16--tangent-contact-face-arrangements) ·
-[Tangent keyway](ideas/benchcad-through-cut-follow-ups.md#a-keyway-tangent-to-a-bore-chamfers-rim)
+[Tangent keyway](#benchcad-tangent-keyway)
 
 ### BenchCAD sprocket body-check profiling
 
@@ -1914,7 +1914,36 @@ cross-hole verdicts, the two gear-loft volume deltas of −10.21% and
 −8.85%, and four CAD-Recode contact reductions.
 [Nightly review](BACKLOG.md#findings) ·
 [C16 baselines](#c16--tangent-contact-face-arrangements) ·
-[Through-cut follow-ups](ideas/benchcad-through-cut-follow-ups.md)
+[Tangent keyway replay](#benchcad-tangent-keyway)
+
+### BenchCAD tangent keyway
+
+Selected 2026-12-06 beside the cycles under ADR-0020 with one plan slot
+free. Gym's constructed gear reduction recorded a dangling section on
+the top chamfer rim in Arris 0.11.1 and a successful build in 0.12.0.
+On the development wheel from `71215b8d`, the pinned `y = 2.5` program
+and the longer `y = 3.0` control each build one genus-one shell and
+pass Full with zero violations and unchecked rows before and after
+native read-back. The tangent result's volume is `3857.7170803639833`
+against the frozen oracle's `3857.7170803639747`. The matching fixture
+hash and fixture path search found no associated row in the frozen
+17,900-program BenchCAD baseline or the Gym 0.13.0 replay. The plan
+pins the existing behavior in Arris and replays the full Gym reduction.
+[Plan](plans/benchcad-tangent-keyway.md) ·
+[Gym reduction](https://github.com/arris-labs/arris-gym/tree/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/regression/cq-keyway-tangent-to-bore-chamfer-rim)
+
+Dec 5 Nightly `47510597776` remains the latest listed main run and the
+contiguous review marker. Its 27-part survey has 146 agreements, seven
+mutual refusals, zero kernel-row blockers, the CTC-02 drill-count
+disagreement and seven named waits. The C16 continuity baseline has
+a 38-part refusal histogram and 70 built script stages out of 71, with
+one shell refusal. Deferred work includes 198 historical cross-hole
+verdicts, two helical gear-loft volume deltas of −10.21% and −8.85%, four
+CAD-Recode contact reductions, the full cam's non-bounds deltas and the
+newly measured keyway at the cylindrical bore wall (`y = 2.0`).
+[Nightly review](BACKLOG.md#findings) ·
+[C16 baselines](#c16--tangent-contact-face-arrangements) ·
+[Bore wall finding](BACKLOG.md#keyway-tangent-to-the-cylindrical-bore-wall)
 
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,

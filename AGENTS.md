@@ -74,7 +74,7 @@ cargo install cargo-fuzz --locked
 **Overlapping rim chamfer verified.** The Gym reduction and all ten pinned BenchCAD replays match the expected refusal reason and rim and face handles.
 **BenchCAD sprocket body-check profiling done.** All 120 replays complete, with a minimum 30 s deadline margin of 2.275 s on the tested host.
 **Rounded-rim bounds done.** Two Gym reductions and both pinned BenchCAD programs meet the padded bounds limit and pass Full after native read-back.
-**Next:** `/plan benchcad-tangent-keyway` to replay the chamfered-bore rim contact. The maintainer deferred the C16 patch release.
+**Next:** `/work benchcad-tangent-keyway` to pin the chamfered-bore rim replay. One plan slot is free. The maintainer deferred the C16 patch release.
 
 ## Rules that are not derivable from the code
 
