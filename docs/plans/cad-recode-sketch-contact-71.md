@@ -55,7 +55,7 @@ design. **[3]** a robustness or bounding proof. The grade sets the tier.
   oracle cut's radial pairs and global connectivity. Run the Full probe
   and existing controls below. Pin the separate common and cut verdicts
   before changing either path.
-- [ ] Step 2 **[3]** — If the common fits a Solid, fix its first invalid
+- [x] Step 2 **[3]** — If the common fits a Solid, fix its first invalid
   decision and exercise the query and public common with the pinned pair.
   Verify both containment flags and volume against the independent oracle.
   Replay the pinned prefix and full stem on the step's wheel and record
@@ -138,6 +138,10 @@ design. **[3]** a robustness or bounding proof. The grade sets the tier.
 - Step 2 follows the common build. The stock cylinder arrangement repeats
   the tool edge image before selection. The oracle common is a closed
   prism and both containment flags are false.
+- [ADR-0137](../adr/0137-share-the-ruling-of-two-plane-cylinder-joins.md)
+  registers the bounded ruling before either trim can become an image.
+  The pinned prefix and full stem reach the cut's `NonManifold (+e49)`
+  refusal after the query reports overlap.
 - Step 3 follows the same-lump refusal. The cut's two radial pairs rejoin
   through both caps. Reconstructing the exact boundary yields one outer
   shell and four coedges at its contact edge, which S2 refuses.

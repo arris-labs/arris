@@ -1,23 +1,29 @@
 use std::collections::{BTreeMap, BTreeSet};
+use std::f64::consts::TAU;
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
 use arris::Control;
 use arris::check::{Classification, EdgeUseFault, Level, Violation, check, classify_point, lumps};
 use arris::geom::Surface;
 use arris::io::{body as body_bytes, native};
-use arris::math::{Aabb, Point3, Vec3, real};
+use arris::math::{Aabb, Isometry, Point3, Vec3, real};
 use arris::ops::boolean::interferences;
 use arris::ops::measure::{face_surface_properties, mass_properties};
-use arris::ops::query::{Operand, distance, interference, tight_bounds};
-use arris::ops::{BooleanReason, OpError, Reason, cut, extrude};
-use arris::topo::{Body, Edge, EdgeId, Face, FaceId, Model, Orientation, Shape, Shell, entity};
+use arris::ops::query::{Interference, Operand, distance, interference, tight_bounds};
+use arris::ops::{BooleanReason, OpError, Reason, common, extrude, transform};
+use arris::topo::{
+    Body, Edge, EdgeId, EntityId, Face, FaceId, Model, Orientation, Shape, Shell, entity,
+};
 use arris_debug::{corpus, fixtures};
+
+use super::cad_recode_sketch_contact_366::assert_stops;
 
 const NAME: &str = "regression/cad-recode-sketch-contact-71";
 const CONTROL: &Control<'_> = &Control::NONE;
 const STOCK_JOIN: EdgeId = EdgeId::new(49, 0);
 const TOOL_JOIN: EdgeId = EdgeId::new(83, 0);
 const STOCK_ARC: FaceId = FaceId::new(12, 0);
-const TOOL_PLANE: FaceId = FaceId::new(23, 0);
+const TOOL_ARC: FaceId = FaceId::new(35, 0);
 const RELATIVE_LIMIT: f64 = 1e-9;
 const EXTENT_LIMIT: f64 = 1e-6;
 
@@ -219,48 +225,226 @@ fn assert_extents(model: &Model, body: Body, expected: [[f64; 3]; 2]) -> Aabb {
     bounds
 }
 
-pub(super) fn solid_probe() {
+fn compare_common(
+    model: &Model,
+    [a, b]: [Body; 2],
+    oracle: &fixtures::Measured,
+    ruling: bool,
+) -> f64 {
+    let before = native::to_bytes(model).unwrap();
+    let Interference::Overlapping {
+        volume,
+        a_in_b: false,
+        b_in_a: false,
+    } = interference(model, a, b, CONTROL).unwrap()
+    else {
+        panic!("expected overlap without containment")
+    };
+    assert_eq!(native::to_bytes(model).unwrap(), before);
+    let mut model = model.clone();
+    let (body, provenance) = common(&mut model, a, b, CONTROL).unwrap();
+    assert_eq!(
+        mass_properties(&model, body, CONTROL)
+            .unwrap()
+            .volume
+            .to_bits(),
+        volume.to_bits()
+    );
+    if ruling {
+        let contact = classify_point(&model, body, Point3::new(5.0, 18.0, 0.0)).unwrap();
+        let Classification::On(Shape {
+            id: EntityId::Edge(edge),
+            ..
+        }) = contact
+        else {
+            panic!("expected an edge at the contact ruling: {contact:?}")
+        };
+        for source in [STOCK_JOIN, TOOL_JOIN] {
+            assert!(
+                provenance
+                    .modified_from(Shape::from(Edge::forward(source)))
+                    .iter()
+                    .any(|shape| shape.id == edge.into())
+            );
+        }
+    }
+    check_common(&model, body, oracle);
+    let bytes = body_bytes::write(&model, body, &provenance).unwrap();
+    let mut read_back = Model::new(model.precision()).unwrap();
+    let imported = body_bytes::read(&mut read_back, &bytes, CONTROL).unwrap();
+    assert_eq!(imported.provenance, provenance);
+    check_common(&read_back, imported.body, oracle);
+    volume
+}
+
+fn check_common(model: &Model, body: Body, oracle: &fixtures::Measured) {
+    let report = check(model, body, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    let line = report.euler().unwrap();
+    assert_eq!(
+        oracle.counts,
+        fixtures::Counts {
+            vertices: line.vertices,
+            edges: line.edges,
+            faces: line.faces,
+            loops: line.loops,
+            shells: line.shells,
+            solids: lumps(model, body).unwrap().len(),
+        }
+    );
+    let mass = mass_properties(model, body, CONTROL).unwrap();
+    assert_relative(mass.volume, oracle.volume.unwrap());
+    assert_relative(mass.area, oracle.area.unwrap());
+    let bounds = assert_extents(model, body, [[5.0, -18.0, -29.0], [30.0, 24.0, 28.0]]);
+    assert!(
+        (mass.centroid - Point3::from(oracle.centroid.unwrap())).norm()
+            <= RELATIVE_LIMIT * bounds.diagonal()
+    );
+    assert_probes(model, body, &oracle.probes);
+}
+
+fn shifted_chart(model: &Model, face: FaceId, shift: f64) -> Model {
+    let face = model.face(face).unwrap();
+    let mut json: serde_json::Value =
+        serde_json::from_str(&native::to_json(model).unwrap()).unwrap();
+    for pcurve in face.loops().iter().flat_map(|lp| lp.coedges()) {
+        let id = pcurve.pcurve().index() as usize;
+        let u = &mut json["model"]["curve2s"][id]["value"]["Line"]["origin"][0];
+        *u = (u.as_f64().unwrap() + shift).into();
+    }
+    native::from_json(&json.to_string()).unwrap()
+}
+
+#[test]
+fn cad_recode_sketch_contact_71_common_and_query() {
     let dir = fixtures::corpus_root().join(NAME);
     let fixture = fixtures::load(&dir).unwrap();
     let inputs = corpus::inputs(&dir, "default").unwrap();
     let (stock, tool) = inputs.operands().unwrap();
-    let mut model = inputs.model;
+    let model = inputs.model;
     for body in [stock, tool] {
         assert_full(&model, body);
     }
     let operands = [stock, tool].map(|body| Operand::Shape(body.into()));
     let gap = distance(&model, operands[0], operands[1], CONTROL).unwrap();
     assert!(gap.distance <= model.precision().default_tolerance);
-    let paves = interferences(&model, stock, tool, CONTROL).unwrap();
-    let [image] = paves.images.as_slice() else {
-        panic!("{paves}")
-    };
-    assert!(paves.blocks.is_empty());
-    assert_eq!((image.edge, image.index), (TOOL_JOIN, 1));
-    assert_eq!(paves.pairs[image.pair].a, STOCK_ARC);
-    let expected_error = OpError::Degenerate {
-        entities: vec![
-            Shape::from(Face::forward(STOCK_ARC)),
-            Shape::from(Edge::forward(STOCK_JOIN)),
-            Shape::from(Face::forward(TOOL_PLANE)),
-        ],
-        reason: Reason::Boolean(BooleanReason::TangentContact),
-    };
-    let before = native::to_bytes(&model).unwrap();
-    assert_eq!(
-        interference(&model, stock, tool, CONTROL).unwrap_err(),
-        expected_error
-    );
-    assert_eq!(
-        arris::ops::common(&mut model, stock, tool, CONTROL).unwrap_err(),
-        expected_error
-    );
-    assert_eq!(
-        cut(&mut model, stock, tool, CONTROL).unwrap_err(),
-        expected_error
-    );
-    assert_eq!(native::to_bytes(&model).unwrap(), before);
+    let recharted = shifted_chart(&shifted_chart(&model, STOCK_ARC, TAU), TOOL_ARC, -TAU);
+    for body in [stock, tool] {
+        assert_full(&recharted, body);
+    }
+    let oracle = &fixture.expected.results["default"];
+    let expected_blocks = [(STOCK_JOIN, 0), (TOOL_JOIN, 1)];
+    for (model, args, expected_blocks) in [
+        (&model, [stock, tool], expected_blocks),
+        (
+            &model,
+            [tool, stock],
+            [expected_blocks[1], expected_blocks[0]],
+        ),
+        (&recharted, [stock, tool], expected_blocks),
+    ] {
+        let paves = interferences(model, args[0], args[1], CONTROL).unwrap();
+        let [block] = paves.blocks.as_slice() else {
+            panic!("{paves}")
+        };
+        assert_eq!([block.a, block.b], expected_blocks);
+        assert!(paves.images.is_empty(), "{paves}");
+        let volume = compare_common(model, args, oracle, true);
+        assert_relative(volume, oracle.volume.unwrap());
+    }
+}
 
+#[test]
+fn cad_recode_sketch_contact_71_resolves_gaps() {
+    let dir = fixtures::corpus_root().join(NAME);
+    let fixture = fixtures::load(&dir).unwrap();
+    let mut recipe = fixture.recipe;
+    recipe.precision.default_tolerance *= 2.0;
+    let loose = corpus::inputs_for_step(NAME, &recipe, &recipe.result).unwrap();
+    let (_, loose_tool) = loose.operands().unwrap();
+    let inputs = corpus::inputs(&dir, "default").unwrap();
+    let (stock, _) = inputs.operands().unwrap();
+    let mut model = inputs.model;
+    let (tool, _) = model.import(&loose.model, loose_tool).unwrap();
+    let narrow = model.edge(STOCK_JOIN).unwrap().tolerance();
+    assert!(
+        model
+            .edges(tool)
+            .unwrap()
+            .iter()
+            .all(|e| model.edge(e.id).unwrap().tolerance() > narrow)
+    );
+    let ulp = 18.0_f64.next_up() - 18.0;
+    for (steps, expect_block, expect_common) in [
+        (-512.0, false, false),
+        (-4.0, true, true),
+        (4.0, true, true),
+        (512.0, false, true),
+    ] {
+        let offset = steps * ulp;
+        assert!(offset.abs() < narrow);
+        let pose = Isometry::from_translation(Vec3::new(offset, 0.0, 0.0));
+        let (shifted, _) = transform(&mut model, tool, &pose, CONTROL).unwrap();
+        assert_full(&model, shifted);
+        let paves = interferences(&model, stock, shifted, CONTROL).unwrap();
+        assert_eq!(
+            paves.blocks.iter().any(|b| b.a.0 == STOCK_JOIN),
+            expect_block,
+            "{paves}"
+        );
+        if expect_common {
+            compare_common(
+                &model,
+                [stock, shifted],
+                &fixture.expected.results["default"],
+                false,
+            );
+        } else {
+            let query = interference(&model, stock, shifted, CONTROL).unwrap_err();
+            let public = common(&mut model.clone(), stock, shifted, CONTROL).unwrap_err();
+            assert_eq!(query, public);
+            assert!(
+                matches!(
+                    &query,
+                    OpError::Degenerate {
+                        reason: Reason::Boolean(BooleanReason::TangentContact),
+                        entities,
+                    } if entities.iter().any(|e| e.id == STOCK_JOIN.into())
+                ),
+                "{query}"
+            );
+        }
+    }
+}
+
+#[test]
+fn cad_recode_sketch_contact_71_rolls_back() {
+    let dir = fixtures::corpus_root().join(NAME);
+    let inputs = corpus::inputs(&dir, "default").unwrap();
+    let (a, b) = inputs.operands().unwrap();
+    let model = inputs.model;
+    assert_stops(&model, |m, c| common(m, a, b, c), None);
+    let [a_shape, b_shape] = [a, b].map(|body| Operand::Shape(body.into()));
+    let distance_steps = AtomicU64::new(0);
+    let count = || {
+        distance_steps.fetch_add(1, Relaxed);
+        false
+    };
+    distance(&model, a_shape, b_shape, &Control::poll(&count)).unwrap();
+    assert_stops(
+        &model,
+        |m, c| interference(m, a, b, c),
+        Some(distance_steps.load(Relaxed) - 1),
+    );
+}
+
+pub(super) fn solid_probe() {
+    let dir = fixtures::corpus_root().join(NAME);
+    let fixture = fixtures::load(&dir).unwrap();
+    let inputs = corpus::inputs(&dir, "default").unwrap();
+    let (stock, _) = inputs.operands().unwrap();
+    let mut model = inputs.model;
+    assert_full(&model, stock);
     let mut profile = inputs.profiles["pocket"].clone();
     profile.plane = inputs.profiles["outline"].plane;
     let (clipped, provenance) = extrude(&mut model, &profile, -Vec3::z(), 57.0, CONTROL).unwrap();

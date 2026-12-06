@@ -612,6 +612,49 @@ impl<'m, 'c> Build<'m, 'c> {
         Ok(true)
     }
 
+    /// Two bounded pieces of the same ruling in canonical pave order.
+    fn same_ruling_block(
+        &self,
+        a: &EdgeInfo<'m>,
+        ab: &Block,
+        b: &EdgeInfo<'m>,
+        bb: &Block,
+        scale: f64,
+    ) -> Option<bool> {
+        let [start @ End::Section(_), end @ End::Section(_)] =
+            [ab.start, ab.end].map(|v| self.canonical(v))
+        else {
+            return None;
+        };
+        if start == end {
+            return None;
+        }
+        let ends = [bb.start, bb.end].map(|v| self.canonical(v));
+        let mut tb = [bb.range.lo(), bb.range.hi()];
+        let reversed = ends == [end, start];
+        if reversed {
+            tb.reverse();
+        } else if ends != [start, end] {
+            return None;
+        }
+        let ta = [ab.range.lo(), ab.range.hi()];
+        let (Curve::Line { direction: da, .. }, Curve::Line { direction: db, .. }) =
+            (a.curve, b.curve)
+        else {
+            return None;
+        };
+        ((da.dot(db) < 0.0) == reversed
+            && same_line_block(
+                a.curve,
+                ta,
+                b.curve,
+                tb,
+                scale,
+                a.tolerance.min(b.tolerance),
+            ))
+        .then_some(reversed)
+    }
+
     /// Find an axial trim already carrying the planar corner's bounded
     /// ruling: a seam at a tangent corner, or a transverse two-face join.
     fn matching_cylinder_trim(
@@ -628,18 +671,14 @@ impl<'m, 'c> Build<'m, 'c> {
         let Curve::Line { direction, .. } = edge.curve else {
             return Ok(None);
         };
-        let [start @ End::Section(_), end @ End::Section(_)] =
-            [block.start, block.end].map(|v| self.canonical(v))
-        else {
-            return Ok(None);
-        };
-        if start == end
-            || !is_negligible(direction.cross(&axis.z()).norm(), 1.0)
+        if !matches!(
+            [block.start, block.end].map(|v| self.canonical(v)),
+            [End::Section(start), End::Section(end)] if start != end
+        ) || !is_negligible(direction.cross(&axis.z()).norm(), 1.0)
             || self.planar_wedge(edge, block, owners)?.is_none()
         {
             return Ok(None);
         }
-        let ta = [block.range.lo(), block.range.hi()];
         let scale = [wall, owners[0], owners[1]]
             .into_iter()
             .map(|f| line_source_scale(f.surface))
@@ -648,12 +687,9 @@ impl<'m, 'c> Build<'m, 'c> {
             let Some(trim) = self.edge_info(wall_side, id) else {
                 continue;
             };
-            let Curve::Line {
-                direction: axial, ..
-            } = trim.curve
-            else {
+            if !matches!(trim.curve, Curve::Line { .. }) {
                 continue;
-            };
+            }
             if !trim.bounds.intersects(&edge.bounds)
                 || self
                     .resolved_seams
@@ -665,31 +701,189 @@ impl<'m, 'c> Build<'m, 'c> {
             }
             for other in self.blocks_of(trim) {
                 self.tick()?;
-                let ends = [other.start, other.end].map(|v| self.canonical(v));
-                let tb = [other.range.lo(), other.range.hi()];
-                let (tb, reversed) = if ends == [start, end] {
-                    (tb, false)
-                } else if ends == [end, start] {
-                    ([tb[1], tb[0]], true)
-                } else {
+                let Some(reversed) = self.same_ruling_block(edge, block, trim, &other, scale)
+                else {
                     continue;
                 };
-                if (direction.dot(axial) < 0.0) == reversed
-                    && same_line_block(
-                        edge.curve,
-                        ta,
-                        trim.curve,
-                        tb,
-                        scale,
-                        edge.tolerance.min(trim.tolerance),
-                    )
-                    && (tangent || self.transverse_cylinder_join(trim, wall, wall_side, owners)?)
-                {
+                if tangent || self.transverse_cylinder_join(trim, wall, wall_side, owners)? {
                     return Ok(Some((id, other, reversed)));
                 }
             }
         }
         Ok(None)
+    }
+
+    /// A bounded axial join can have a plane and a cylinder on each
+    /// operand. Read both faces from that operand, with one written line
+    /// on each face.
+    fn mixed_join(&self, side: usize, edge: &EdgeInfo<'m>) -> Option<[&FaceInfo<'m>; 2]> {
+        let Curve::Line { direction, .. } = edge.curve else {
+            return None;
+        };
+        let mut owners = self.faces[side]
+            .iter()
+            .filter(|f| f.edges().contains(&edge.id));
+        let (Some(a), Some(b), None) = (owners.next(), owners.next(), owners.next()) else {
+            return None;
+        };
+        let (cylinder, plane) = match (a.surface, b.surface) {
+            (Surface::Cylinder { .. }, Surface::Plane { .. }) => (a, b),
+            (Surface::Plane { .. }, Surface::Cylinder { .. }) => (b, a),
+            _ => return None,
+        };
+        let Surface::Cylinder { frame: axis, .. } = cylinder.surface else {
+            return None;
+        };
+        let Surface::Plane { frame } = plane.surface else {
+            return None;
+        };
+        let written_line = |face: &FaceInfo<'m>| {
+            let mut uses = face.uses.iter().filter(|(id, _)| *id == edge.id);
+            match (uses.next(), uses.next()) {
+                (Some((_, pc @ Curve2::Line { .. })), None) => Some(*pc),
+                _ => None,
+            }
+        };
+        let cylinder_pc = written_line(cylinder)?;
+        let Curve2::Line { direction: uv, .. } = cylinder_pc else {
+            return None;
+        };
+        let plane_pc = written_line(plane)?;
+        (uv.x == 0.0
+            && is_negligible(direction.cross(&axis.z()).norm(), 1.0)
+            && pcurve_is_ruling(cylinder, edge, axis, cylinder_pc)
+            && is_negligible(frame.z().dot(direction), 1.0)
+            && [edge.range.lo(), edge.range.hi()].into_iter().all(|t| {
+                let spatial = edge.curve.point(t);
+                let uv = plane_pc.point(t);
+                let lifted = plane.surface.point(uv.x, uv.y);
+                let scale = spatial.coords.norm() + (spatial - frame.origin()).norm() + t.abs();
+                is_negligible((spatial - lifted).norm(), scale)
+            }))
+        .then_some([cylinder, plane])
+    }
+
+    /// All four pairs cross along this same ruling. A crossing elsewhere
+    /// on one of the supports cannot certify these trims.
+    fn crossing_mixed_join(
+        &self,
+        a: [&FaceInfo<'m>; 2],
+        b: [&FaceInfo<'m>; 2],
+        operands: [usize; 2],
+        edge: &EdgeInfo<'m>,
+        block: &Block,
+    ) -> Option<usize> {
+        let mut first = None;
+        let ta = [block.range.lo(), block.range.hi()];
+        for fa in a {
+            for fb in b {
+                let pi = self
+                    .pairs
+                    .iter()
+                    .position(|p| p.operands == operands && p.a == fa.id && p.b == fb.id)?;
+                let scale = line_source_scale(fa.surface) + line_source_scale(fb.surface);
+                let crosses = meet_curves(&self.pairs[pi].intersection, MeetKind::Crossing).any(
+                    |(_, crossing)| {
+                        let Curve::Line { origin, direction } = crossing else {
+                            return false;
+                        };
+                        let tb = ta.map(|t| (edge.curve.point(t) - origin).dot(direction));
+                        same_line_block(edge.curve, ta, crossing, tb, scale, edge.tolerance)
+                    },
+                );
+                if !crosses {
+                    return None;
+                }
+                first.get_or_insert(pi);
+            }
+        }
+        first
+    }
+
+    /// Register the common block of two transverse plane–cylinder joins
+    /// before the coincident-edge pass can repeat either written trim.
+    fn mixed_trim_blocks(
+        &self,
+        blocks: &mut Vec<CommonBlock>,
+        representative: &mut BTreeMap<(EdgeId, usize), (EdgeId, usize)>,
+        floors: &mut Vec<(End, f64)>,
+    ) -> Result<(), OpError> {
+        for &(id, face) in &self.coincident {
+            let (Some(side), Some(wall_side)) =
+                (self.operand_of_edge(id), self.operand_of_face(face))
+            else {
+                continue;
+            };
+            if side == wall_side {
+                continue;
+            }
+            let Some(wall) = self.faces[wall_side].iter().find(|f| f.id == face) else {
+                continue;
+            };
+            // Visit the pair from its outward cylinder. Registration
+            // below still chooses the representative by operand order.
+            if wall.orientation.is_reversed() || !matches!(wall.surface, Surface::Cylinder { .. }) {
+                continue;
+            }
+            let Some(edge) = self.edge_info(side, id) else {
+                continue;
+            };
+            let Some(source @ [cylinder, _]) = self.mixed_join(side, edge) else {
+                continue;
+            };
+            if !cylinder.orientation.is_reversed() {
+                continue;
+            }
+            self.tick()?;
+            for &id in wall.edges() {
+                let Some(trim) = self.edge_info(wall_side, id) else {
+                    continue;
+                };
+                if !edge.bounds.intersects(&trim.bounds) {
+                    continue;
+                }
+                self.tick()?;
+                let Some(receiving @ [cylinder, _]) = self.mixed_join(wall_side, trim) else {
+                    continue;
+                };
+                if cylinder.id != wall.id {
+                    continue;
+                }
+                let ((a, af), (b, bf)) = if side < wall_side {
+                    ((edge, source), (trim, receiving))
+                } else {
+                    ((trim, receiving), (edge, source))
+                };
+                let operands = [side.min(wall_side), side.max(wall_side)];
+                let scale = af
+                    .into_iter()
+                    .chain(bf)
+                    .map(|f| line_source_scale(f.surface))
+                    .sum();
+                let b_blocks = self.blocks_of(b);
+                for ab in self.blocks_of(a) {
+                    for bb in &b_blocks {
+                        self.tick()?;
+                        let Some(reversed) = self.same_ruling_block(a, &ab, b, bb, scale) else {
+                            continue;
+                        };
+                        let Some(pi) = self.crossing_mixed_join(af, bf, operands, a, &ab) else {
+                            continue;
+                        };
+                        self.register_direct_block(
+                            pi,
+                            (a.id, &ab),
+                            (b, bb),
+                            reversed,
+                            blocks,
+                            representative,
+                            floors,
+                        )?;
+                    }
+                }
+            }
+        }
+        Ok(())
     }
 
     /// Register the paired trims before either can become an image,
@@ -953,6 +1147,7 @@ impl<'m, 'c> Build<'m, 'c> {
         // under the pair of the first face that uses the edge.
         let direct_start = blocks.len();
         self.cylinder_trim_blocks(&mut blocks, &mut representative, &mut floors)?;
+        self.mixed_trim_blocks(&mut blocks, &mut representative, &mut floors)?;
         for &(eid, gid) in &self.coincident {
             let Some(side) = self.operand_of_edge(eid) else {
                 continue;

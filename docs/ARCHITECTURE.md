@@ -762,6 +762,16 @@ naming the contact.
 [ADR-0090](adr/0090-a-shared-contact-is-copied-per-shell.md)
 [ADR-0136](adr/0136-share-the-axial-join-of-two-cylinder-trims.md)
 
+Two straight edges joining a plane and a circular cylinder can also
+share a common block. The cylinders face in opposite directions relative
+to their axes, and all four cross-operand face pairs cross along the
+same ruling. Each incident face carries one straight written pcurve
+following its spatial edge to rounding. The bounded-line comparison
+and ordinary common-block representative preserve both source edges.
+The query and common select over the shared block, and a cut whose
+material sectors reconnect in one lump returns `NonManifold`.
+[ADR-0137](adr/0137-share-the-ruling-of-two-plane-cylinder-joins.md)
+
 A section vertex nothing ends at — two traced
 branches crossing on the faces' boundary and leaving both — paves no
 edge of a coincident face. A contact curve — a plane and a cylinder, or

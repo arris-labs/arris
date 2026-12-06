@@ -138,3 +138,22 @@ This retains the in-memory contact incidence through both caps.
 | Full | `57315c973d75d7a658a697e29eb684eaa69a9c0a5b011569073acb94c90bda78` | `cb05228937e2fc040645ebb21159668371e84096e1d7c38ccb21239a718f54d2` | 2 / 38 | 178400.76176622068 |
 | Common | `01471c3b9dc6aaf7b898f4e6a91771766eb3f1f90e87902bde83488875f36ca2` | `e2f3f9cbc4a8d60c99457810fb9f44093b5599b957f8d0bc62ff1ce691be9abe` | 1 / 15 | 34295.261241294036 |
 | Cut | `7423efec46f88de386d411a03dc98e8ee47692a43bc476e5ea487ec1d00ad19a` | `999edf05ad9e0bf4d05a3aa7dacd5b54aff4cb65d6dfb732f55048ababc55a1d` | 1 / 34 | 169356.34139579334 |
+
+## Shared ruling and replay
+
+[ADR-0137](../../../../docs/adr/0137-share-the-ruling-of-two-plane-cylinder-joins.md)
+registers one common block between `e49#0` and `e83#1` before edge image
+placement. Both source edges contribute to the resulting ruling. The common
+has the oracle's 15 faces, 39 edges and 26 vertices and passes Full live and
+after native read-back. The query returns `Overlapping` with volume
+`34295.26124129404` and both containment flags false. The query volume and
+its public common volume are bitwise equal in each operand order. The
+common also matches the oracle after moving each incident cylinder chart
+by one period.
+
+The replay on the `maturin build --release --locked` wheel with SHA-256
+`58dfc8361a0e660b439b794944f13dafa1a4bd9ab4c71d8f4afa07903652bd0b`
+matches both program and normalized oracle STEP hashes above. Through
+`Sandbox.run(program, dialect="cq", timeout=60)`, the prefix and full stem
+both pass the region 2 interference query and reach the cut. The cut
+reports `NonManifold (+e49)` when the two material sectors reconnect.

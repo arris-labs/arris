@@ -581,7 +581,7 @@ corpus_tests! {
     boolean_cad_recode_sketch_contact_394 => custom "boolean/cad-recode-sketch-contact-394",
         cad_recode_sketch_contact_394::operations;
     /// The common across one coincident axial join is a closed prism.
-    #[ignore = "the stock cylinder arrangement repeats its ruling as a tool edge image"]
+    #[ignore = "the paired fixture moves to the boolean corpus with the cut refusal assertion"]
     regression_cad_recode_sketch_contact_71 => run "regression/cad-recode-sketch-contact-71";
     /// A slanted prism overlaps a box. Its ruling meets one wall without
     /// splitting it, and its faces cut the wall that it extends past.
