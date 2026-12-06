@@ -1743,7 +1743,10 @@ test scaffolding that stores a dangling reference as given), the builder
   a curve or at a point (*touching lumps*, ADR-0088). Where the contact
   follows an edge or reaches a vertex of both shells, each keeps its own
   copy (ADR-0090). Lumps whose boundaries cross or share an area cannot
-  form a solid.
+  form a solid. At a four-use edge whose radial pairs bound two material
+  sectors, those pairs can reconnect through other edges of the same
+  shell. S2 counts all four uses in that shell and boolean assembly
+  returns `NonManifold` naming the contact edge.
   A lump is derived, never stored: `arris_check::lumps(&Model, Body)`
   returns them, and an operation stores a body's shells lump by lump, the
   outer shell first. `Sheet`: open shells

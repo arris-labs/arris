@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::TAU;
+use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
 use arris::Control;
@@ -10,7 +11,8 @@ use arris::math::{Aabb, Isometry, Point3, Vec3, real};
 use arris::ops::boolean::interferences;
 use arris::ops::measure::{face_surface_properties, mass_properties};
 use arris::ops::query::{Interference, Operand, distance, interference, tight_bounds};
-use arris::ops::{BooleanReason, OpError, Reason, common, extrude, transform};
+use arris::ops::{BooleanReason, InputReason, OpError, Reason, common, cut, extrude, transform};
+use arris::topo::provenance::Provenance;
 use arris::topo::{
     Body, Edge, EdgeId, EntityId, Face, FaceId, Model, Orientation, Shape, Shell, entity,
 };
@@ -26,6 +28,8 @@ const STOCK_ARC: FaceId = FaceId::new(12, 0);
 const TOOL_ARC: FaceId = FaceId::new(35, 0);
 const RELATIVE_LIMIT: f64 = 1e-9;
 const EXTENT_LIMIT: f64 = 1e-6;
+const COMMON_BOUNDS: [[f64; 3]; 2] = [[5.0, -18.0, -29.0], [30.0, 24.0, 28.0]];
+const CUT_BOUNDS: [[f64; 3]; 2] = [[-44.0, -50.0, -29.0], [44.0, 28.0, 28.0]];
 
 fn assert_full(model: &Model, body: Body) {
     let report = check(model, body, Level::Full);
@@ -229,6 +233,7 @@ fn compare_common(
     model: &Model,
     [a, b]: [Body; 2],
     oracle: &fixtures::Measured,
+    bounds: [[f64; 3]; 2],
     ruling: bool,
 ) -> f64 {
     let before = native::to_bytes(model).unwrap();
@@ -243,13 +248,6 @@ fn compare_common(
     assert_eq!(native::to_bytes(model).unwrap(), before);
     let mut model = model.clone();
     let (body, provenance) = common(&mut model, a, b, CONTROL).unwrap();
-    assert_eq!(
-        mass_properties(&model, body, CONTROL)
-            .unwrap()
-            .volume
-            .to_bits(),
-        volume.to_bits()
-    );
     if ruling {
         let contact = classify_point(&model, body, Point3::new(5.0, 18.0, 0.0)).unwrap();
         let Classification::On(Shape {
@@ -268,16 +266,33 @@ fn compare_common(
             );
         }
     }
-    check_common(&model, body, oracle);
-    let bytes = body_bytes::write(&model, body, &provenance).unwrap();
-    let mut read_back = Model::new(model.precision()).unwrap();
-    let imported = body_bytes::read(&mut read_back, &bytes, CONTROL).unwrap();
-    assert_eq!(imported.provenance, provenance);
-    check_common(&read_back, imported.body, oracle);
+    let common_volume = check_round_trip(&model, body, &provenance, oracle, bounds);
+    assert_eq!(volume.to_bits(), common_volume.to_bits());
     volume
 }
 
-fn check_common(model: &Model, body: Body, oracle: &fixtures::Measured) {
+fn check_round_trip(
+    model: &Model,
+    body: Body,
+    provenance: &Provenance,
+    oracle: &fixtures::Measured,
+    bounds: [[f64; 3]; 2],
+) -> f64 {
+    let volume = check_result(model, body, oracle, bounds);
+    let bytes = body_bytes::write(model, body, provenance).unwrap();
+    let mut read_back = Model::new(model.precision()).unwrap();
+    let imported = body_bytes::read(&mut read_back, &bytes, CONTROL).unwrap();
+    assert_eq!(&imported.provenance, provenance);
+    check_result(&read_back, imported.body, oracle, bounds);
+    volume
+}
+
+fn check_result(
+    model: &Model,
+    body: Body,
+    oracle: &fixtures::Measured,
+    bounds: [[f64; 3]; 2],
+) -> f64 {
     let report = check(model, body, Level::Full);
     assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
     let line = report.euler().unwrap();
@@ -295,12 +310,13 @@ fn check_common(model: &Model, body: Body, oracle: &fixtures::Measured) {
     let mass = mass_properties(model, body, CONTROL).unwrap();
     assert_relative(mass.volume, oracle.volume.unwrap());
     assert_relative(mass.area, oracle.area.unwrap());
-    let bounds = assert_extents(model, body, [[5.0, -18.0, -29.0], [30.0, 24.0, 28.0]]);
+    let bounds = assert_extents(model, body, bounds);
     assert!(
         (mass.centroid - Point3::from(oracle.centroid.unwrap())).norm()
             <= RELATIVE_LIMIT * bounds.diagonal()
     );
     assert_probes(model, body, &oracle.probes);
+    mass.volume
 }
 
 fn shifted_chart(model: &Model, face: FaceId, shift: f64) -> Model {
@@ -349,7 +365,7 @@ fn cad_recode_sketch_contact_71_common_and_query() {
         };
         assert_eq!([block.a, block.b], expected_blocks);
         assert!(paves.images.is_empty(), "{paves}");
-        let volume = compare_common(model, args, oracle, true);
+        let volume = compare_common(model, args, oracle, COMMON_BOUNDS, true);
         assert_relative(volume, oracle.volume.unwrap());
     }
 }
@@ -397,6 +413,7 @@ fn cad_recode_sketch_contact_71_resolves_gaps() {
                 &model,
                 [stock, shifted],
                 &fixture.expected.results["default"],
+                COMMON_BOUNDS,
                 false,
             );
         } else {
@@ -438,13 +455,115 @@ fn cad_recode_sketch_contact_71_rolls_back() {
     );
 }
 
+fn check_cut_refusal(
+    model: &mut Model,
+    stock: Body,
+    tool: Body,
+    control: &Control<'_>,
+) -> Result<(), OpError> {
+    let before = native::to_bytes(model).unwrap();
+    let error = cut(model, stock, tool, control).unwrap_err();
+    if matches!(error, OpError::Interrupted(_)) {
+        return Err(error);
+    }
+    assert_eq!(
+        error,
+        OpError::Degenerate {
+            reason: Reason::Input(InputReason::NonManifold),
+            entities: vec![Shape::from(Edge::forward(STOCK_JOIN))],
+        }
+    );
+    assert_eq!(native::to_bytes(model).unwrap(), before);
+    Ok(())
+}
+
+#[test]
+fn cad_recode_sketch_contact_71_refuses_same_lump_cut() {
+    let dir = fixtures::corpus_root().join(NAME);
+    let inputs = corpus::inputs(&dir, "default").unwrap();
+    let (stock, tool) = inputs.operands().unwrap();
+    // Count polls to the checked refusal, then exercise the last poll and retry.
+    assert_stops(
+        &inputs.model,
+        |model, control| check_cut_refusal(model, stock, tool, control),
+        None,
+    );
+}
+
+fn cut_oracle(dir: &Path) -> fixtures::Expected {
+    serde_json::from_slice(&std::fs::read(dir.join("cut-expected.json")).unwrap()).unwrap()
+}
+
+fn compare_cut(
+    model: &Model,
+    [stock, tool]: [Body; 2],
+    oracle: &fixtures::Measured,
+    common_volume: f64,
+) {
+    let mut model = model.clone();
+    let (body, provenance) = cut(&mut model, stock, tool, CONTROL).unwrap();
+    let cut_volume = check_round_trip(&model, body, &provenance, oracle, CUT_BOUNDS);
+    let stock_volume = mass_properties(&model, stock, CONTROL).unwrap().volume;
+    assert_relative(cut_volume + common_volume, stock_volume);
+}
+
+#[test]
+fn cad_recode_sketch_contact_71_cuts_at_signed_offsets() {
+    let dir = fixtures::corpus_root().join(NAME);
+    let common_oracle = fixtures::load(&dir).unwrap().expected;
+    let cut_oracle = cut_oracle(&dir);
+    // Open CASCADE BRepBndLib::AddOptimal without triangulation or tolerance padding.
+    for (variant, bounds) in [
+        (
+            "opening",
+            [[4.994_285_714_285_714, -18.0, -29.0], [29.99, 24.0, 28.0]],
+        ),
+        ("clearance", [[5.01, -18.0, -29.0], [30.01, 24.0, 28.0]]),
+    ] {
+        let inputs = corpus::inputs(&dir, variant).unwrap();
+        let (stock, tool) = inputs.operands().unwrap();
+        let args = [stock, tool];
+        let volume = compare_common(
+            &inputs.model,
+            args,
+            &common_oracle.results[variant],
+            bounds,
+            false,
+        );
+        compare_cut(&inputs.model, args, &cut_oracle.results[variant], volume);
+    }
+}
+
+pub(super) fn desired_cut(name: &str) {
+    let dir = fixtures::corpus_root().join(name);
+    let inputs = corpus::inputs(&dir, "default").unwrap();
+    let (stock, tool) = inputs.operands().unwrap();
+    let args = [stock, tool];
+    let fixture = fixtures::load(&dir).unwrap();
+    let common = compare_common(
+        &inputs.model,
+        args,
+        &fixture.expected.results["default"],
+        COMMON_BOUNDS,
+        true,
+    );
+    compare_cut(
+        &inputs.model,
+        args,
+        &cut_oracle(&dir).results["default"],
+        common,
+    );
+}
+
 pub(super) fn solid_probe() {
     let dir = fixtures::corpus_root().join(NAME);
     let fixture = fixtures::load(&dir).unwrap();
     let inputs = corpus::inputs(&dir, "default").unwrap();
-    let (stock, _) = inputs.operands().unwrap();
+    let (stock, tool) = inputs.operands().unwrap();
     let mut model = inputs.model;
     assert_full(&model, stock);
+    assert_full(&model, tool);
+    check_cut_refusal(&mut model, stock, tool, CONTROL).unwrap();
     let mut profile = inputs.profiles["pocket"].clone();
     profile.plane = inputs.profiles["outline"].plane;
     let (clipped, provenance) = extrude(&mut model, &profile, -Vec3::z(), 57.0, CONTROL).unwrap();
@@ -457,15 +576,14 @@ pub(super) fn solid_probe() {
     let common_oracle = &fixture.expected.results["default"];
     assert_relative(common.volume, common_oracle.volume.unwrap());
     assert_relative(common.area, common_oracle.area.unwrap());
-    let bounds = assert_extents(&model, clipped, [[5.0, -18.0, -29.0], [30.0, 24.0, 28.0]]);
+    let bounds = assert_extents(&model, clipped, COMMON_BOUNDS);
     assert!(
         (common.centroid - Point3::from(common_oracle.centroid.unwrap())).norm()
             <= RELATIVE_LIMIT * bounds.diagonal()
     );
     assert_probes(&model, clipped, &common_oracle.probes);
 
-    let cut_oracle: fixtures::Expected =
-        serde_json::from_slice(&std::fs::read(dir.join("cut-expected.json")).unwrap()).unwrap();
+    let cut_oracle = cut_oracle(&dir);
     let expected = &cut_oracle.results["default"];
     let stock_mass = mass_properties(&model, stock, CONTROL).unwrap();
     let (boundary, caps) = reconstruct_cut(&mut model, stock, clipped);
@@ -507,11 +625,7 @@ pub(super) fn solid_probe() {
         .into_iter()
         .map(|face| face_surface_properties(&model, face, CONTROL).unwrap().area)
         .sum();
-    let bounds = assert_extents(
-        &model,
-        boundary,
-        [[-44.0, -50.0, -29.0], [44.0, 28.0, 28.0]],
-    );
+    let bounds = assert_extents(&model, boundary, CUT_BOUNDS);
     assert_relative(volume, expected.volume.unwrap());
     assert_relative(area, expected.area.unwrap());
     assert!(

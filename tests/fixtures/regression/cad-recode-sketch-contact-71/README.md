@@ -157,3 +157,19 @@ matches both program and normalized oracle STEP hashes above. Through
 `Sandbox.run(program, dialect="cq", timeout=60)`, the prefix and full stem
 both pass the region 2 interference query and reach the cut. The cut
 reports `NonManifold (+e49)` when the two material sectors reconnect.
+
+The Full probe asserts the public cut's named refusal alongside the
+reconstructed incidence. A focused cut test exhausts its budget and
+interrupts its last poll before the refusal. Both interruptions leave
+the native model bytes unchanged. The unrestricted retry returns the
+same `NonManifold (+e49)` refusal with the same model bytes. The ignored
+`regression_cad_recode_sketch_contact_71` still asks for the exact cut
+with its oracle geometry and a clean Full report.
+
+At the signed offsets, both the common and the cut pass Full live and
+after native read-back, agree with their oracle counts, measures, probes
+and bounds, and partition the stock volume. Open CASCADE
+`BRepBndLib::AddOptimal` with triangulation and shape tolerances disabled
+gives common X extents of `[4.994285714285714, 29.99]` at the opening and
+`[5.01, 30.01]` at the clearance. The common's Y and Z limits stay
+`[−18, 24]` and `[−29, 28]`. Both offset cuts have the stock bounds.

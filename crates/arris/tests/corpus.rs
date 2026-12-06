@@ -580,9 +580,10 @@ corpus_tests! {
     /// the cut gives each touching lump its own copy of the contact ruling.
     boolean_cad_recode_sketch_contact_394 => custom "boolean/cad-recode-sketch-contact-394",
         cad_recode_sketch_contact_394::operations;
-    /// The common across one coincident axial join is a closed prism.
-    #[ignore = "the paired fixture moves to the boolean corpus with the cut refusal assertion"]
-    regression_cad_recode_sketch_contact_71 => run "regression/cad-recode-sketch-contact-71";
+    /// The desired cut retains both material sectors and the exact contact.
+    #[ignore = "the four ordinary coedge uses in one shell violate S2 (ADR-0090)"]
+    regression_cad_recode_sketch_contact_71 => custom "regression/cad-recode-sketch-contact-71",
+        cad_recode_sketch_contact_71::desired_cut;
     /// A slanted prism overlaps a box. Its ruling meets one wall without
     /// splitting it, and its faces cut the wall that it extends past.
     boolean_fuse_at_profile_vertex => run "boolean/fuse-at-profile-vertex";

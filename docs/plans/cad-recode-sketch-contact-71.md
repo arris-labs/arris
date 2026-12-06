@@ -61,7 +61,7 @@ design. **[3]** a robustness or bounding proof. The grade sets the tier.
   Replay the pinned prefix and full stem on the step's wheel and record
   the next decision they reach. If the common itself violates the contract,
   assert its named typed refusal with the independent incidence evidence.
-- [ ] Step 3 **[3]** — If the cut fits the existing contract, complete the cut
+- [x] Step 3 **[3]** — If the cut fits the existing contract, complete the cut
   path, activate and bless the passing fixture and replay the prefix and full
   stem. If the material reconnects into one lump and the exact boundary
   requires self-contact, preserve the typed refusal and register a focused
@@ -144,7 +144,10 @@ design. **[3]** a robustness or bounding proof. The grade sets the tier.
   refusal after the query reports overlap.
 - Step 3 follows the same-lump refusal. The cut's two radial pairs rejoin
   through both caps. Reconstructing the exact boundary yields one outer
-  shell and four coedges at its contact edge, which S2 refuses.
+  shell and four coedges at its contact edge, which S2 refuses. The public
+  cut names `+e49` after unrestricted execution and after either
+  interruption and retry. Both signed offsets build, and the ignored
+  regression still asks for the exact cut.
   [Captured pair, oracle rows and Full probe][reduction]
 
 [ops]: ../ARCHITECTURE.md#operations
