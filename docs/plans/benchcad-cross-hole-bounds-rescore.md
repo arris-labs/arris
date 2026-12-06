@@ -63,7 +63,7 @@ Complexity and tier scale. **[1]** routine work with mechanical checks.
   Verify all six sides, Full and that the paired results differ only
   in the bounds supplied to scoring. Exercise a tight-query failure
   and check that it fails the replay.
-- [ ] Step 2 **[2]** — Replay the full slice and commit a deterministic
+- [x] Step 2 **[2]** — Replay the full slice and commit a deterministic
   per-stem report with archived verdict, ordinary replay, tight rescore,
   limits and provenance. Use applicable independent references and
   account for every residual discrepancy. Rerun the report generation
@@ -123,9 +123,23 @@ Complexity and tier scale. **[1]** routine work with mechanical checks.
   bounds result and the residual measure findings. Refresh the
   `AGENTS.md` current state at retirement.
 
-## Open questions
+## Settled
 
-- ⚠ OPEN: Which residual measure differences have a checked independent
-  reference for the exact source hash? Step 2 decides each verdict under
-  the existing Gym rules and records the evidence or the unresolved
-  differences.
+- The [per-stem report](../../tests/fixtures/query/tight-bounds-cross-hole/report.json)
+  records 198 successful builds and Full native passes. Both queries meet
+  the bounds limit on every row. The largest tight delta is
+  `+1.236316977681895e-7` on `max_z` of
+  `clevis_pin_015960_s20260505`, consistent with the earlier rounded
+  maximum of `1.24e-7`. The largest ordinary delta is `2.0000004496978363e-7`.
+- Both scoring passes return 198 `unclassified` outcomes. Relative volume
+  and normalized centroid exceed Gym's limits on all 198 programs.
+  Relative area also exceeds its limit on 197, with
+  `shaft_collar_017997_s20260505` the exception. Solid counts agree on
+  every row.
+- No applicable independent measures match both stem and source hash.
+  The pinned Gym verdict files supply only the historical bounds evidence
+  for the slice. The two reductions use different programs. The seven
+  independently integrated collars in the C16 continuity replay and Gym's
+  independently integrated `shaft_collar_004924_s20260505` are outside the
+  slice. The per-stem report records the excess measures for all unresolved
+  rows.
