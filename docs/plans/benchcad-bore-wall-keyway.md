@@ -73,7 +73,7 @@ argument to establish. The grade sets the tier.
   under `boolean/`, run the pinned Gym program in this step, and add
   the Unreleased bullet. Record any new arrangement rule in an ADR
   with its evidence and update Architecture in the same commit.
-- [ ] Step 3 **[1]** — Run the complete consumer and kernel acceptance
+- [x] Step 3 **[1]** — Run the complete consumer and kernel acceptance
   below. Save the pinned inputs, wheel identity, Full reports, oracle
   deltas and continuity verdicts beside the fixture.
 

@@ -114,15 +114,81 @@ CadQuery's cleanup and have their own face counts.
 | 2.00 | 25/39/16/18/1 | 25/40/17/19/1 | 15 | In / Out |
 | 2.01 | 23/37/16/18/1 | 23/37/16/18/1 | 15 | Out / Out |
 
-All three complete Gym programs build on the release wheel and pass
-Full before and after native read-back with zero violations and zero
-unchecked rows. The largest relative volume and area deltas from the
-pinned Gym oracle are `4.66e-13` and `2.59e-12`. The largest absolute
-centroid and padded-side deltas are `1.78e-12` and `2.01e-7`.
-The probes are
-`(0, 2.005, 0)` and `(0.25, 1.995, 0)` in that order. Open CASCADE's
-solid classifier confirms all six classes on the Gym results.
+## Provenance and interruption
+
+The public Rust cut of the exact recipe records the far wall as generated
+from the far tool face. The stock side at `x = -10` is kept with its
+original handle. The complete provenance record passes the audit.
+
+The successful cut made 1,027 caller polls. Both the caller poll and the
+budget interrupted the cut at step 1,026, leaving the full native model
+byte-identical to its input. Retrying on that same model reproduced the
+uninterrupted body's handle, provenance and native model bytes.
+
+## Release-wheel acceptance
+
+The release wheel was built with `maturin build --release --locked`
+from Arris `a2a9a327bbf60f032720e05cd62ecb2531789997`.
+
+| Wheel | SHA-256 |
+| --- | --- |
+| `arris-0.14.0.dev0-cp310-abi3-manylinux_2_34_x86_64.whl` | `81dcf0b2681c54f6ccde9990f940149f1717d14a297df128260c0fd4c8350800` |
+
+The [candidate reports](candidate.json) record the source and native
+body hashes, Euler counts, Full results, measurements and signed oracle
+deltas for each of the three complete Gym sources. All three sandbox
+runs built and passed Full before and after native read-back with zero
+violations and zero unchecked rows. The maximum absolute deltas were
+`4.654e-13` relative volume, `2.583e-12` relative area, `1.773e-12`
+per centroid coordinate and `2.001e-7` per padded body bound. A fresh
+locked oracle run reproduced all three program and STEP hashes and
+measurements in [the pinned rows](oracle.json). Open CASCADE's solid
+classifier confirmed all six classes at `(0, 2.005, 0)` and
+`(0.25, 1.995, 0)`.
+
+The [42-row C16 BenchCAD replay] used Gym
+`fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` and BenchCAD
+`5919f578ab09ec283603a082fab07c7639ab56eb`. Every verdict and source
+hash matched C16. The 33 agreements and nine independently accepted
+rows passed Full after native read-back with zero violations and zero
+unchecked rows. The fidelity rows and native reports matched the
+previous [chamfer-rim keyway replay] exactly.
+
+| BenchCAD replay input or output | SHA-256 |
+| --- | --- |
+| 42-row slice | `05ef942843acdc1a147d6266d0ebaad05089fc4cd94f53da007268bed9745c5c` |
+| Pinned oracle archive | `dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d` |
+| Pinned baseline fidelity archive | `1ecd08b9e7134af41ee5ec0e62b4dbfa22c81867f494f372810de3ccdefc6620` |
+| Replayed oracle table digest | `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` |
+| Candidate fidelity table digest | `a62c0699c319ee9be5ef401f4e585dc6f0aa8b74270a1a75344ffd2ecdcc0fec` |
+| Native Full reports | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+
+The same wheel passed the [pinned CAD-Recode replay] with Gym
+`90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e` and the CAD-Recode validation
+split at `17d554bbc50a23de6cf6a742a3e0ed867f000153`. All 968 rows
+matched C16 by stem and source hash, with the same 938 builds, 916
+agreements, 22 unclassified outcomes and 30 `OpDegenerateError`
+refusals. The oracle built all 968. The profile-vertex reduction
+matched its pinned oracle in all five sandbox runs. Against C16,
+25 rows had changes in measured oracle deltas, up to `1.862e-11`
+in relative volume, `7.681e-12` in relative area and `2.957e-12` in
+normalized centroid.
+
+| CAD-Recode replay input or output | SHA-256 |
+| --- | --- |
+| Oracle archive, pinned and replayed | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| Replayed oracle table digest | `8d28ce1199f0b98f0878bdd63789fcfed2ee2e2648178b9a7289b17f2c1f195f` |
+| Candidate fidelity archive | `1a3d6bd1f2358e91327b0b418e5ce03f9925744a584a2becc75d5bf57210552c` |
+| Candidate fidelity table digest | `e95cb43f1f4b7c85e8da6283f6bfbd88797d240d49cde2dfb20514bd614f7697` |
+
+The focused kernel corpus passed all nine tests with the oracle cache
+off. The Rust tangency properties and cancellation suite passed all
+14 tests at 256 property cases, and the Python tangency suite passed
+all 27 tests.
 
 [Gym program]: https://github.com/arris-labs/arris-gym/tree/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/regression/cq-keyway-tangent-to-bore-chamfer-rim
 [chamfer-rim keyway]: ../benchcad-tangent-keyway/README.md
 [ADR-0134]: ../../../../docs/adr/0134-an-exact-conic-orders-a-section-in-the-cone-chart.md
+[42-row C16 BenchCAD replay]: ../../blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay
+[chamfer-rim keyway replay]: ../benchcad-tangent-keyway/README.md#c16-continuity
+[pinned CAD-Recode replay]: ../fuse-pull-handle-cylinder-tangency/README.md#cad-recode

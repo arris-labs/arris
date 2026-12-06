@@ -7,6 +7,8 @@
 use arris_debug::corpus::{self, CorpusError};
 use arris_debug::fixtures;
 
+#[path = "corpus/benchcad_bore_wall_keyway.rs"]
+mod benchcad_bore_wall_keyway;
 #[path = "corpus/benchcad_bucket.rs"]
 mod benchcad_bucket;
 #[path = "corpus/benchcad_dovetail.rs"]
