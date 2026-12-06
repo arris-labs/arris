@@ -2026,6 +2026,34 @@ Defer the other three measured CAD-Recode contacts (`71`, `317`, `394`),
 deltas (−10.21% and −8.85%) and the full cam's non-bounds deltas. Both
 plan slots are available. The maintainer's C16 patch deferral stands.
 
+### CAD-Recode sketch contact 394
+
+Selected 2026-12-06 beside the cycles under ADR-0020 with both slots
+free before selection. The `0aff9ab9` wheel still refuses the
+subtractive rectangle's interference query. The pinned cut oracle has
+two closed shells with two coedge uses per shell along the shared
+ruling. This gives a bounded closure test for the separate-lump
+contract after 366 restored a one-shell result. Isolate the common and
+prove the cut's shell incidence before choosing the fix.
+[Reproduction and oracle evidence](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit) ·
+[Plan](plans/cad-recode-sketch-contact-394.md)
+
+The CAD-Recode baseline has 939 builds, 917 agreements, 22 unclassified
+rows and 29 typed refusals. BenchCAD retains all 42 C16 verdicts. The C16
+histogram covers 38 parts and the script corpus builds 70 of 71 stages.
+The in-progress Dec 6 Nightly's real-part report has 139 agreements
+and seven mutual refusals across 26 completed surveys, with the CTC-02
+timeout and seven named waits. Dec 5 remains the contiguous review marker.
+[366 replay](../tests/fixtures/boolean/cad-recode-sketch-contact-366/README.md#c16-continuity) ·
+[C16 baselines](#c16--tangent-contact-face-arrangements) ·
+[Nightly review](BACKLOG.md#findings)
+
+Defer stems 71 and 317, whose audited shells have edges with more than
+two uses within a shell, along with the 198 historical cross-hole verdicts,
+the two helical gear-loft volume deltas (−10.21% and −8.85%) and the full
+cam's non-bounds deltas. One plan slot remains available. The C16 patch
+release stays deferred.
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and

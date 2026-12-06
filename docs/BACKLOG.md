@@ -485,6 +485,13 @@ blockers and the CTC-02 drill-count disagreement. The body-read
 contiguous marker advances to Dec 5.
 [Dec 5 Nightly](https://github.com/arris-labs/arris/actions/runs/47510597776)
 
+At the Dec 6 sketch contact 394 selection, Nightly `47637956723` on
+`f13c1f85` is in progress. The available IO JUnit has zero failures or
+errors. The real-part report repeats the CTC-02 AP242 survey timeout
+and seven named waits. The excluded CTC-02 AP203 read took 500.3 s.
+The contiguous marker stays at Dec 5.
+[Dec 6 Nightly](https://github.com/arris-labs/arris/actions/runs/47637956723)
+
 During the continuous flow pilot (ADR-0094, ADR-0121), the author
 selecting the next plan reviews new Nightly runs on `main` after the
 contiguous marker above, in order of creation. Extend
@@ -1061,6 +1068,22 @@ existing centroid disagreement recorded below.
   The three other stems still refuse and need reductions at their first
   refusing operations.
   [Fixture and replay evidence](../tests/fixtures/boolean/cad-recode-sketch-contact-366/README.md#acceptance-replay)
+- At 394 selection the 366 retirement wheel at `0aff9ab9` repeats
+  `TangentContact` in the full replay (`+f11`, `+e19`, `+f17`) and in
+  the isolated right-hand extrusion (`+f2`, `+e4`, `+f8`).
+  Isolate the call at `3:127–261` as `r` with the first two lines
+  and a trailing newline. Its program SHA-256 is
+  `a99f343cde6b0e61c76464dbbf3c487eac1942f2fe36e1f1156e93c7d10671a3`.
+  The pinned Gym oracle reproduces the audited prefix STEP hash and
+  measures volume `6291.0755638739565`, area `3238.5455969526984`,
+  centroid `(23.735502632151924, 6.510261862518677, 4.000000000000001)`
+  and bounds `[(14.187871218802542, -3.612128781197426, -9),
+  (34.81212878119738, 18.207106781186546, 17)]`. The pinned full
+  oracle row has four solids, 19 faces, volume `15755.942581490403`,
+  and STEP SHA-256
+  `6b784521efa6a0f484b00dd5b8ad0394da0a61a5b13a0d9201035e47eb8aff21`.
+  [Prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit) ·
+  [Wheel and baseline](../tests/fixtures/boolean/cad-recode-sketch-contact-366/README.md#acceptance-replay)
 
 ### cad-recode-380-oracle-mass-properties-at-the-second-union
 
@@ -1820,6 +1843,10 @@ existing centroid disagreement recorded below.
 - Dec 5 [real-parts report](https://github.com/arris-labs/arris/actions/runs/47510597776/job/145644725924)
   repeats the drill counts and seven waits. Its 27 surveys give 146
   agreements and seven mutual refusals across 153 stages.
+- Dec 6 on `f13c1f85` repeats the 1200 s survey timeout and seven waits.
+  The 26 completed surveys give 139 agreements and seven mutual
+  refusals across 146 stages, with zero kernel-row blockers.
+  [Real-parts report](https://github.com/arris-labs/arris/actions/runs/47637956723/job/146045416473)
 - The C16 checkpoint candidate `bc07c586` finished all 27 surveys.
   `drill_x` again yields 643 faces and 1446 edges against Open CASCADE's
   649 faces and 1452 edges. The seven named waits remain.
