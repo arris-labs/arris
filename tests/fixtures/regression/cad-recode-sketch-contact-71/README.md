@@ -173,3 +173,74 @@ and bounds, and partition the stock volume. Open CASCADE
 gives common X extents of `[4.994285714285714, 29.99]` at the opening and
 `[5.01, 30.01]` at the clearance. The common's Y and Z limits stay
 `[−18, 24]` and `[−29, 28]`. Both offset cuts have the stock bounds.
+
+## Acceptance replay
+
+Both locked Gym environments use the same `maturin build --release --locked`
+wheel from Arris `741e5fda39777e0ed9eef93390c25129f1775b64`.
+The wheel `arris-0.14.0.dev0-cp310-abi3-manylinux_2_34_x86_64.whl` has
+SHA-256 `39b767f80fb1f5702d471ec62cefbff93ab8236f0a59c4ad01a92d19d5e096b2`.
+
+The isolated prefix, full stem, independent common and independent cut
+reproduce all four source and normalized oracle STEP hashes in
+[Pinned baseline replay](#pinned-baseline-replay). The prefix and stem
+reach region 2's cut in `Sandbox.run(program, dialect="cq", timeout=60)`
+and return `OpDegenerateError` with `NonManifold (+e49)`. The direct
+cut of the captured operands returns the same refusal.
+
+Both operands and the public common pass Full live and after native
+read-back with zero violations and zero unchecked rows. The common has
+one shell, 15 faces, 39 edges and 26 vertices. Both operand orders report
+overlap with both containment flags false. The query volume is bitwise
+equal to the public common volume for the corresponding order. Swapping
+the operands changes the volume by one ULP
+(`34295.26124129404` to `34295.261241294036`).
+
+| Common comparison with Open CASCADE | Error |
+| --- | ---: |
+| Relative volume | `2.221e-16` |
+| Relative area | `4.441e-16` |
+| Centroid distance divided by bounds diagonal | `1.117e-16` |
+| Maximum absolute delta across all six padded extents | `2.001e-7` |
+
+### C16 continuity
+
+The [42-row BenchCAD replay](../../blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay)
+uses Gym `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` and BenchCAD
+`5919f578ab09ec283603a082fab07c7639ab56eb`. The 33 agreements and nine
+independently accepted rows all pass Full after native read-back with
+zero violations and zero unchecked rows. The fidelity table and native
+Full reports match the [394 retirement baseline](../../boolean/cad-recode-sketch-contact-394/README.md#c16-continuity)
+byte for byte.
+
+| BenchCAD input or output | SHA-256 |
+| --- | --- |
+| Slice | `05ef942843acdc1a147d6266d0ebaad05089fc4cd94f53da007268bed9745c5c` |
+| Pinned oracle archive | `dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d` |
+| Pinned baseline fidelity archive | `1ecd08b9e7134af41ee5ec0e62b4dbfa22c81867f494f372810de3ccdefc6620` |
+| Oracle table digest | `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` |
+| Candidate fidelity table digest | `a62c0699c319ee9be5ef401f4e585dc6f0aa8b74270a1a75344ffd2ecdcc0fec` |
+| Candidate fidelity archive | `111bae05ed6d6503c8a1136437133cf7e2103737ad6eaa79fa8dc3700dfa68e4` |
+| Native Full reports | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+
+The [968-program CAD-Recode replay](../../boolean/fuse-pull-handle-cylinder-tangency/README.md#cad-recode)
+uses the Gym and CAD-Recode revisions in
+[Pinned baseline replay](#pinned-baseline-replay). All 968 verdicts match
+the 394 retirement baseline when rows are paired by stem and program
+SHA-256. Stem 71's `OpDegenerateError` moves from the interference query's
+tangent contact
+(`+f12, +e49, +f23`) to the cut's same-lump refusal (`+e49`). The
+other 967 fidelity rows match exactly. There are 940 builds with 918
+agreements, 22 unclassified outcomes and 28 typed refusals. The replay
+records zero checker failures, internal errors or timeouts. All 968 oracle
+rows build and match the baseline. The profile-vertex reduction also
+matches its pinned oracle in five sandbox runs.
+
+| CAD-Recode input or output | SHA-256 |
+| --- | --- |
+| Oracle archive, pinned and replayed | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| Oracle table digest | `8d28ce1199f0b98f0878bdd63789fcfed2ee2e2648178b9a7289b17f2c1f195f` |
+| 394 retirement fidelity archive | `51aa5ed4dcd02d64ec00dfb07a6d59a5c91e710904ba070fb8fd2fea71224eef` |
+| 394 retirement fidelity table digest | `35e10b931394d210c9580ad5c5e52d69599ba10fad50b7ab27017b1265a0aaae` |
+| Candidate fidelity archive | `2d26bcf0936695cfc9d75b49fa7c384b1c1c14d8c7d8abc7d8171e116e0e7981` |
+| Candidate fidelity table digest | `6d2fb62c17c5d90011eaf117055bbada6533ffe4d6fcb7515134f72d5cefa1ec` |

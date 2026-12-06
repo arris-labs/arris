@@ -67,7 +67,7 @@ design. **[3]** a robustness or bounding proof. The grade sets the tier.
   requires self-contact, preserve the typed refusal and register a focused
   assertion for it alongside the desired-behavior regression. Record the
   decision and add an Unreleased bullet for any visible fix in its commit.
-- [ ] Step 4 **[1]** — Run the acceptance corpus and record the pinned wheel,
+- [x] Step 4 **[1]** — Run the acceptance corpus and record the pinned wheel,
   oracle comparisons, Full reports and verdict deltas with the fixture.
 
 ## Acceptance
