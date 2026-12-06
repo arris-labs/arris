@@ -60,6 +60,7 @@ boolean/cad-recode-edge-vertex-contact-691: refused
 boolean/cad-recode-edge-vertex-contact-918: refused
 boolean/cad-recode-edge-vertex-contact-987: refused
 boolean/cad-recode-sketch-contact-366: 70
+boolean/cad-recode-sketch-contact-394: 115
 boolean/cavity-cylinder: 18
 boolean/chained-fuse-coplanar-boxes-l: 132
 boolean/chained-fuse-coplanar-cylinders: 124

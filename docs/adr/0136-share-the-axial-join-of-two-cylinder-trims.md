@@ -39,10 +39,12 @@ surviving uses meet at the block, and copies the shared edge and vertices
 when the pairs close into separate lumps. The arrangement, selection,
 shell assembly and checker still decide the result.
 
-The [stem 394 fixture](../../tests/fixtures/regression/cad-recode-sketch-contact-394/README.md)
+The [stem 394 fixture](../../tests/fixtures/boolean/cad-recode-sketch-contact-394/README.md)
 tests both operand orders, a periodic chart translation, offsets to
 either side of the join, and sub-tolerance displacements inside and
-outside the rounding band with unequal edge tolerances.
+outside the rounding band with unequal edge tolerances. The cut tests
+the two shells' disjoint contact ids before and after native read-back
+and traces both copies to their source edges and vertices.
 
 ## Alternatives considered
 

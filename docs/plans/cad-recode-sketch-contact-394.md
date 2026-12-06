@@ -60,7 +60,7 @@ design. **[3]** a robustness or bounding proof. The grade sets the tier.
   path, using the exact-pair query and common comparison and the
   controls below. Run the pinned prefix and stem on the step's wheel
   and record how far each reaches.
-- [ ] Step 3 **[3]** — Complete the cut path if Step 2 leaves a refusal.
+- [x] Step 3 **[3]** — Complete the cut path if Step 2 leaves a refusal.
   Exercise the two-lump incidence and native read-back on the reduction
   and pinned prefix. Verify the same-lump refusal control. Activate
   and bless the fixture, run the full stem, and document the verified
@@ -139,7 +139,7 @@ design. **[3]** a robustness or bounding proof. The grade sets the tier.
   The two independently extruded cut shells pass S2, S5 and B1 with
   separate contact ids, live and after native read-back. Use the
   existing touching-lump representation. See the [trace and oracle
-  rows](../../tests/fixtures/regression/cad-recode-sketch-contact-394/README.md).
+  rows](../../tests/fixtures/boolean/cad-recode-sketch-contact-394/README.md).
 - Settled in Step 2. Register the bounded axial join and the transverse
   planar corner as a common block under [ADR-0136][join]. The existing
   cut pairing already builds the reduction, pinned prefix and full stem.

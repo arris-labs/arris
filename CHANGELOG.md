@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `interference` and `common` handle an extruded rectangle whose
+  corner follows the join of two cylindrical walls. A through-cut
+  can leave two solid regions touching along that edge.
 - `interference`, `common` and `cut` handle an overlapping polygonal
   extrusion whose tangent corner lies on the cylinder's seam.
 - `cut` can make a through keyway that ends at the cylindrical wall of

@@ -649,7 +649,7 @@ pub(super) fn separate_lumps(
     );
 }
 
-fn lump_contacts(
+pub(super) fn lump_contacts(
     model: &Model,
     bodies: [Body; 2],
     probes: &[ProbeResult],

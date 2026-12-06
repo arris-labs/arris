@@ -2,7 +2,7 @@
 
 ## Captured pair and first refusal
 
-The [prefix audit](../../boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit)
+The [prefix audit](../tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit)
 isolates the right-hand extrusion of stem 394 at source span
 `3:127–261`. Capture the two prisms made by the sketch fold immediately
 before its interference query. The stock has arcs from `(24, 17)` through
@@ -76,7 +76,7 @@ period leaves the default row's geometry and probe classes unchanged.
 
 ## Pinned baseline replay
 
-The [pinned CAD-Recode replay](../../boolean/fuse-pull-handle-cylinder-tangency/README.md#cad-recode)
+The [pinned CAD-Recode replay](../fuse-pull-handle-cylinder-tangency/README.md#cad-recode)
 uses Arris `0aff9ab90ebee6e3ef9bbe8a6f048715c3abfd23`, wheel SHA-256
 `8a2fcd36f31dcdb4af8ac6a35edbf6acb56e137306f1687dcc87ba35f8c5c75b`,
 and arris-gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`.
@@ -131,3 +131,33 @@ most `2.001e-7` absolute.
 | --- | --- | ---: | ---: | --- | ---: |
 | Prefix | 2 / 10 | 6291.0755638739465 | 3238.545596952704 | `1.555e-15 / 1.777e-15` | `1.443e-15` |
 | Full | 4 / 19 | 15755.94258149041 | 7126.386211016312 | `4.441e-16 / 6.662e-16` | `2.154e-16` |
+
+## Cut incidence and provenance
+
+The public cut matches the independent cut measurements and probe
+classes on all three rectangle positions and with the cylinder charts
+shifted by one period. The default cut keeps two
+lumps with a separate edge and two separate vertices per shell at
+`(24, 17, -9) → (24, 17, 17)`. Its counts are 12 vertices, 18 edges,
+10 faces and two genus-zero shells. Open CASCADE's in-memory compound
+counts one fewer edge and two fewer vertices because it shares the
+ruling across the shells.
+
+The common records its one ruling as modified from both `e4` and
+`e17`. The cut records both copies as modified from `e4` and generated
+from `e17`. In the common, each endpoint of `e4` maps to the
+corresponding endpoint of the ruling. In the cut, each maps to the
+corresponding endpoint in both shells. Both results preserve their
+provenance records through native body read-back.
+
+The pinned prefix has contact edges `e23` and `e24` live and `e5`
+and `e6` after native read-back. The live endpoint ids at the lower
+and upper cap are `(v18, v21)` and `(v19, v22)`. After native
+read-back they are `(v6, v9)` and `(v7, v10)`. Each edge has two
+opposite coedge uses in its own shell. The direct cut of the pinned
+operands produces the same native body as the prefix, with both
+source edges and both source vertices mapped to their copies.
+The [stem 565 control](../cad-recode-edge-vertex-contact-565/fixture.json)
+keeps its two lumps. The
+[left-edge cut](../tangent-sketch-cut-from-left/README.md) still gives
+the typed same-lump refusal at the two source faces.

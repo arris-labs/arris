@@ -1,5 +1,6 @@
 use std::collections::BTreeSet;
 use std::f64::consts::TAU;
+use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
 use arris::Control;
@@ -12,15 +13,20 @@ use arris::ops::boolean::interferences;
 use arris::ops::measure::mass_properties;
 use arris::ops::query::{Interference, Operand, distance, interference};
 use arris::ops::{BooleanReason, OpError, Reason, common, cut, extrude, transform};
-use arris::topo::{Body, Edge, EdgeId, Model, Shape, entity};
+use arris::topo::provenance::Provenance;
+use arris::topo::{Body, Edge, EdgeId, EntityId, Model, Shape, Vertex, VertexId, entity};
 use arris_debug::{corpus, fixtures};
 
-use super::cad_recode_sketch_contact_366::{assert_shared_provenance, assert_stops};
+use super::cad_recode_edge_vertex_contact::lump_contacts;
+use super::cad_recode_sketch_contact_366::assert_stops;
 
-const NAME: &str = "regression/cad-recode-sketch-contact-394";
+const NAME: &str = "boolean/cad-recode-sketch-contact-394";
 const CONTROL: &Control<'_> = &Control::NONE;
 const STOCK_JOIN: EdgeId = EdgeId::new(4, 0);
 const TOOL_CORNER: EdgeId = EdgeId::new(17, 0);
+const RULING: Point3 = Point3::new(24.0, 17.0, 4.0);
+// Per-solid measurements of the pinned Open CASCADE prefix STEP.
+const LUMP_VOLUMES: [f64; 2] = [6253.945035500779, 37.130528372545896];
 
 fn assert_full(model: &Model, body: Body) {
     let report = check(model, body, Level::Full);
@@ -37,6 +43,78 @@ fn overlap(query: Interference) -> f64 {
         panic!("expected overlap without containment, got {query:?}");
     };
     volume
+}
+
+fn modified_ids(provenance: &Provenance, source: Shape) -> BTreeSet<EntityId> {
+    provenance
+        .modified_from(source)
+        .iter()
+        .map(|shape| shape.id)
+        .collect()
+}
+
+fn ruling_vertices(model: &Model, edge: EdgeId, tolerance: f64) -> [VertexId; 2] {
+    let edge = model.edge(edge).unwrap();
+    let mut vertices = [edge.start(), edge.end()];
+    vertices.sort_by(|a, b| {
+        model
+            .vertex(*a)
+            .unwrap()
+            .point()
+            .z
+            .total_cmp(&model.vertex(*b).unwrap().point().z)
+    });
+    for (vertex, z) in vertices.into_iter().zip([-9.0, 17.0]) {
+        let point = model.vertex(vertex).unwrap().point();
+        assert!((point - Point3::new(RULING.x, RULING.y, z)).norm() <= tolerance);
+    }
+    vertices
+}
+
+fn assert_vertex_provenance(
+    model: &Model,
+    provenance: &Provenance,
+    copies: &[[VertexId; 2]],
+    tolerance: f64,
+) {
+    for (end, source) in ruling_vertices(model, STOCK_JOIN, tolerance)
+        .into_iter()
+        .enumerate()
+    {
+        assert_eq!(
+            modified_ids(provenance, Shape::from(Vertex::forward(source))),
+            copies.iter().map(|vertices| vertices[end].into()).collect()
+        );
+    }
+}
+
+fn compare_result(
+    fixture: &fixtures::Fixture,
+    variant: &str,
+    expected: &fixtures::Measured,
+    model: Model,
+    args: [Body; 2],
+    (body, provenance): (Body, Provenance),
+) {
+    let result = fixture.recipe.result.clone();
+    let chain = corpus::Chain {
+        model,
+        steps: [(
+            result.clone(),
+            corpus::Made {
+                body,
+                provenance,
+                inputs: args.to_vec(),
+                outputs: vec![body],
+            },
+        )]
+        .into(),
+        profiles: Default::default(),
+        result,
+        params: fixture.recipe.params_of(variant).unwrap(),
+        variant: variant.into(),
+    };
+    corpus::stages(fixture, &chain, expected).unwrap();
 }
 
 fn compare_common(
@@ -60,11 +138,25 @@ fn compare_common(
     );
     assert_full(&model, body);
     if variant == "default" {
-        assert_shared_provenance(
+        let Classification::On(Shape {
+            id: EntityId::Edge(edge),
+            ..
+        }) = classify_point(&model, body, RULING).unwrap()
+        else {
+            panic!("the common must keep the shared ruling");
+        };
+        for source in [STOCK_JOIN, TOOL_CORNER] {
+            assert_eq!(
+                modified_ids(&provenance, Shape::from(Edge::forward(source))),
+                [edge.into()].into()
+            );
+        }
+        let tolerance = fixture.recipe.tolerances.probe;
+        assert_vertex_provenance(
             &model,
-            body,
-            [STOCK_JOIN, TOOL_CORNER].map(|id| Shape::from(Edge::forward(id))),
             &provenance,
+            &[ruling_vertices(&model, edge, tolerance)],
+            tolerance,
         );
     }
     let bytes = body_bytes::write(&model, body, &provenance).unwrap();
@@ -72,26 +164,101 @@ fn compare_common(
     let back = body_bytes::read(&mut read, &bytes, CONTROL).unwrap();
     assert_eq!(back.provenance, provenance);
     assert_full(&read, back.body);
-    let result = fixture.recipe.result.clone();
-    let chain = corpus::Chain {
+    compare_result(
+        fixture,
+        variant,
+        &fixture.expected.results[variant],
         model,
-        steps: [(
-            result.clone(),
-            corpus::Made {
-                body,
-                provenance,
-                inputs: args.to_vec(),
-                outputs: vec![body],
-            },
-        )]
-        .into(),
-        profiles: Default::default(),
-        result,
-        params: fixture.recipe.params_of(variant).unwrap(),
-        variant: variant.into(),
-    };
-    corpus::stages(fixture, &chain, &fixture.expected.results[variant]).unwrap();
+        args,
+        (body, provenance),
+    );
     volume
+}
+
+fn cut_oracle(dir: &Path) -> fixtures::Expected {
+    serde_json::from_slice(&std::fs::read(dir.join("cut-expected.json")).unwrap()).unwrap()
+}
+
+fn cut_contacts(
+    model: &Model,
+    body: Body,
+    expected: &fixtures::Measured,
+    volume_rel: f64,
+) -> [EdgeId; 2] {
+    let partition = lumps(model, body).unwrap();
+    let [first, second] = partition.as_slice() else {
+        panic!("the cut must leave two lumps");
+    };
+    let mut model = model.clone();
+    let bodies = [first, second].map(|lump| {
+        assert!(lump.voids.is_empty());
+        Body::forward(model.raw().add_body(entity::Body::solid(vec![lump.outer])))
+    });
+    // The per-lump Full checks include S2's opposite coedge uses.
+    let contacts = lump_contacts(&model, bodies, &expected.probes, LUMP_VOLUMES, volume_rel);
+    assert_eq!(contacts.len(), 1);
+    contacts.into_iter().next().unwrap()
+}
+
+fn compare_cut(
+    fixture: &fixtures::Fixture,
+    variant: &str,
+    mut expected: fixtures::Measured,
+    mut model: Model,
+    [stock, tool]: [Body; 2],
+    shared_volume: f64,
+) {
+    let (body, provenance) = cut(&mut model, stock, tool, CONTROL).unwrap();
+    let tolerances = fixture.recipe.tolerances;
+    let stock_volume = mass_properties(&model, stock, CONTROL).unwrap().volume;
+    let cut_volume = mass_properties(&model, body, CONTROL).unwrap().volume;
+    assert!(((shared_volume + cut_volume) / stock_volume - 1.0).abs() <= tolerances.volume_rel);
+    assert_full(&model, body);
+    let bytes = body_bytes::write(&model, body, &provenance).unwrap();
+    let mut read = Model::new(model.precision()).unwrap();
+    let back = body_bytes::read(&mut read, &bytes, CONTROL).unwrap();
+    assert_eq!(back.provenance, provenance);
+    assert_full(&read, back.body);
+    if variant == "default" {
+        let edges = cut_contacts(&model, body, &expected, tolerances.volume_rel);
+        assert_eq!(
+            modified_ids(&provenance, Shape::from(Edge::forward(STOCK_JOIN))),
+            edges.map(EntityId::from).into()
+        );
+        assert_eq!(
+            provenance
+                .generated_from(Shape::from(Edge::forward(TOOL_CORNER)))
+                .iter()
+                .filter_map(|shape| match shape.id {
+                    EntityId::Edge(edge) => Some(edge),
+                    _ => None,
+                })
+                .collect::<BTreeSet<_>>(),
+            edges.into()
+        );
+        assert_vertex_provenance(
+            &model,
+            &provenance,
+            &edges.map(|edge| ruling_vertices(&model, edge, tolerances.probe)),
+            tolerances.probe,
+        );
+        for edge in cut_contacts(&read, back.body, &expected, tolerances.volume_rel) {
+            ruling_vertices(&read, edge, tolerances.probe);
+        }
+        // The oracle's in-memory compound shares one ruling and its two
+        // endpoints. One copy per closed shell adds an edge and two vertices.
+        expected.counts.edges += 1;
+        expected.counts.vertices += 2;
+        expected.genus = Some(0);
+    }
+    compare_result(
+        fixture,
+        variant,
+        &expected,
+        model,
+        [stock, tool],
+        (body, provenance),
+    );
 }
 
 fn shifted_chart(model: &Model, stock: Body) -> Model {
@@ -121,8 +288,10 @@ fn shifted_chart(model: &Model, stock: Body) -> Model {
 }
 
 pub(super) fn operations(name: &str) {
+    super::run(name);
     let dir = fixtures::corpus_root().join(name);
     let fixture = fixtures::load(&dir).unwrap();
+    let cut_oracle = cut_oracle(&dir);
     let tolerance = fixture.recipe.tolerances.volume_rel;
     for variant in fixture.recipe.variant_names() {
         let inputs = corpus::inputs(&dir, &variant).unwrap();
@@ -132,6 +301,14 @@ pub(super) fn operations(name: &str) {
             assert_full(&model, body);
         }
         let volume = compare_common(&model, [stock, tool], &fixture, &variant);
+        compare_cut(
+            &fixture,
+            &variant,
+            cut_oracle.results[&variant].clone(),
+            model.clone(),
+            [stock, tool],
+            volume,
+        );
         if variant != "default" {
             continue;
         }
@@ -166,17 +343,24 @@ pub(super) fn operations(name: &str) {
             };
             assert_eq!(on.index(), 8);
         }
-        for reversed in [
-            compare_common(&model, [tool, stock], &fixture, &variant),
-            compare_common(&shifted, [stock, tool], &fixture, &variant),
-        ] {
-            assert!((reversed / volume - 1.0).abs() <= tolerance);
+        let reversed = compare_common(&model, [tool, stock], &fixture, &variant);
+        let recharted = compare_common(&shifted, [stock, tool], &fixture, &variant);
+        for alternate in [reversed, recharted] {
+            assert!((alternate / volume - 1.0).abs() <= tolerance);
         }
+        compare_cut(
+            &fixture,
+            &variant,
+            cut_oracle.results[&variant].clone(),
+            shifted,
+            [stock, tool],
+            recharted,
+        );
     }
 }
 
 #[test]
-fn cad_recode_sketch_contact_394_resolves_gaps() {
+fn boolean_cad_recode_sketch_contact_394_resolves_gaps() {
     let dir = fixtures::corpus_root().join(NAME);
     let fixture = fixtures::load(&dir).unwrap();
     let mut recipe = fixture.recipe;
@@ -250,7 +434,7 @@ fn cad_recode_sketch_contact_394_resolves_gaps() {
 }
 
 #[test]
-fn cad_recode_sketch_contact_394_rolls_back() {
+fn boolean_cad_recode_sketch_contact_394_rolls_back() {
     let dir = fixtures::corpus_root().join(NAME);
     let inputs = corpus::inputs(&dir, "default").unwrap();
     let (a, b) = inputs.operands().unwrap();
@@ -289,7 +473,7 @@ fn extrude_region(model: &mut Model, segments: Vec<ProfileSegment>) -> Body {
 
 /// Build both boundary loops directly from the oracle's sectors.
 #[test]
-fn cad_recode_sketch_contact_394_lumps() {
+fn boolean_cad_recode_sketch_contact_394_lumps() {
     let mut model = Model::default();
     let start = Point2::new(24.0, 17.0);
     // The major arc has centre (24.5, 6.7). Its upper intersection
@@ -321,12 +505,10 @@ fn cad_recode_sketch_contact_394_lumps() {
         ],
     );
     let dir = fixtures::corpus_root().join(NAME);
-    let oracle: fixtures::Expected =
-        serde_json::from_slice(&std::fs::read(dir.join("cut-expected.json")).unwrap()).unwrap();
+    let oracle = cut_oracle(&dir);
     let expected = &oracle.results["default"];
     let tolerance = fixtures::load(&dir).unwrap().recipe.tolerances;
-    // Per-solid measurements of the pinned Open CASCADE prefix STEP.
-    let regions = [(lower, 6253.945035500779), (upper, 37.130528372545896)];
+    let regions = [(lower, LUMP_VOLUMES[0]), (upper, LUMP_VOLUMES[1])];
     let shells = regions.map(|(body, volume)| {
         assert_full(&model, body);
         let actual = mass_properties(&model, body, CONTROL).unwrap().volume;

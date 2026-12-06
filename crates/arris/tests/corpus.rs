@@ -569,6 +569,10 @@ corpus_tests! {
     /// The cylinder seam and polygon corner share a bounded axial ruling.
     boolean_cad_recode_sketch_contact_366 => custom "boolean/cad-recode-sketch-contact-366",
         cad_recode_sketch_contact_366::fixture;
+    /// Two cylinder trims and a rectangular tool share the arc join, and
+    /// the cut gives each touching lump its own copy of the contact ruling.
+    boolean_cad_recode_sketch_contact_394 => custom "boolean/cad-recode-sketch-contact-394",
+        cad_recode_sketch_contact_394::operations;
     /// A slanted prism overlaps a box. Its ruling meets one wall without
     /// splitting it, and its faces cut the wall that it extends past.
     boolean_fuse_at_profile_vertex => run "boolean/fuse-at-profile-vertex";
@@ -878,10 +882,6 @@ corpus_tests! {
     #[ignore = "the half-tolerance offsets leave selection on the plane and tool ruling"]
     regression_cad_recode_edge_vertex_contact_167_near_wall => custom "regression/cad-recode-edge-vertex-contact-167-near-wall",
         cad_recode_edge_vertex_contact::near_planar_corner_cut;
-    /// Two cylinder trims and a rectangular tool meet along the stock's arc join.
-    #[ignore = "pending cut and pinned replay acceptance before fixture activation"]
-    regression_cad_recode_sketch_contact_394 => custom "regression/cad-recode-sketch-contact-394",
-        cad_recode_sketch_contact_394::operations;
     /// A cube split by a plane that touches it along one vertical edge
     /// only: refused as no crossing, as a plane that misses is.
     #[ignore = "kernel bug: Fault::Split Dangling on the half-space's near face, the edge contact leaves a section edge nothing else reaches; the planar section faults with it (docs/BACKLOG.md, a plane touching a body along an edge)"]

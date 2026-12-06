@@ -751,7 +751,13 @@ following the ruling to rounding, and both planes of the convex corner
 cross each cylinder there. The block supplies the written trim on each
 incident face, with independent images still placed wherever they bound
 a piece. A cut with four surviving uses of the block follows the
-ordinary material-sector pairing.
+ordinary material-sector pairing. When the pairs close into distinct
+lumps, each shell has its own edge and endpoints on the ruling and two
+opposite uses of its copy. Both source edges record the two copies in
+provenance, and each original endpoint on the cylinder join maps to
+one vertex in each shell. If the pairs reconnect within one lump,
+the cut returns `NonManifold` naming the contact.
+[ADR-0090](adr/0090-a-shared-contact-is-copied-per-shell.md)
 [ADR-0136](adr/0136-share-the-axial-join-of-two-cylinder-trims.md)
 
 A section vertex nothing ends at — two traced
