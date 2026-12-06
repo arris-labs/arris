@@ -70,11 +70,11 @@ cargo install cargo-fuzz --locked
 **BenchCAD wing fillets done.** All 114 targets and 44 agreement controls pass with Full native read-back and C16 continuity.
 **Cylinder bridge fuse done.** The three-lobe reduction and Gym prefix pass Full after native read-back with C16 continuity.
 **Through-bore coverage done.** The filleted I-beam Gym reduction and both pinned programs pass Full after native read-back. The transverse-bore reduction and all 56 pinned pistons also meet the padded bounds limit.
-**Overlapping rim chamfer verified.** The Gym reduction and all ten pinned BenchCAD replays match the expected refusal reason and rim and face handles.
-**BenchCAD sprocket body-check profiling done.** All 120 replays complete, with a minimum 30 s deadline margin of 2.275 s on the tested host.
+**BenchCAD rim chamfer and sprocket replays verified.** All ten chamfers reproduce the pinned refusal. All 120 sprockets complete with at least 2.275 s of deadline margin.
 **Rounded-rim bounds done.** Two Gym reductions and both pinned BenchCAD programs meet the padded bounds limit and pass Full after native read-back.
 **BenchCAD tangent keyways done.** The chamfer-rim and cylindrical bore-wall cuts and their controls match the oracle and pass Full after native read-back, with all 42 C16 BenchCAD verdicts and 938 CAD-Recode builds preserved.
-**Next:** `/work cad-recode-sketch-contact-366` to trace the subtractive sketch interference refusal on the pinned prefix whose oracle shell has two uses per edge. The maintainer deferred the C16 patch release.
+**CAD-Recode sketch contact 366 done.** The common, cut and full stem agree with Open CASCADE and pass Full after native read-back. CAD-Recode reaches 939 builds. All 42 C16 BenchCAD verdicts hold.
+**Next:** `/plan cad-recode-sketch-contact-394` to isolate the interference refusal and test whether the touching oracle shells can survive as separate lumps. The maintainer deferred the C16 patch release.
 
 ## Rules that are not derivable from the code
 

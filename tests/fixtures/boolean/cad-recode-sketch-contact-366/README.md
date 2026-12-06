@@ -105,12 +105,10 @@ absent. The three public calls return `TangentContact` naming the seam.
 
 ## Acceptance replay
 
-Arris `74dd912c0e5f878fd9a69c1a55c6f52ec71d8936` supplies the two
-production source files changed by this repair. The
-`maturin build --release --locked` wheel
-`arris-0.14.0.dev0-cp310-abi3-manylinux_2_34_x86_64.whl` was built
-during the repair and installed in both locked Gym environments. Its
-SHA-256 is `94beea4db463210ac00e3ef4aedadc4cccd2aa87ff188838c403730f09628e89`.
+Retirement acceptance pins Arris `0aff9ab90ebee6e3ef9bbe8a6f048715c3abfd23`.
+The same `maturin build --release --locked` wheel is installed in both
+locked Gym environments. The wheel is `arris-0.14.0.dev0-cp310-abi3-manylinux_2_34_x86_64.whl`
+and its SHA-256 is `8a2fcd36f31dcdb4af8ac6a35edbf6acb56e137306f1687dcc87ba35f8c5c75b`.
 
 ### Stem 366 and its reduction
 
@@ -145,9 +143,13 @@ volume (`0x1.2a2d821dedcf4p+7`). The reversed query returns
 `149.08888333824106` with both flags false, and the sum of the forward
 common and cut volumes differs from the stock by `−3.411e-13`.
 The cache-off corpus exercises the [independent controls](#independent-controls),
-unequal-tolerance gap cases, provenance audits, and late poll and budget
-stops on public interference, common and cut. Each stop returns
-`Interrupted`, preserves model bytes and retries deterministically.
+unequal-tolerance gap cases, provenance audits, and stops on public
+interference, common and cut. On the exact pair, the query budget of
+2,335 stops in distance. Each stage has its own meter and a budget of
+2,336 completes the full query. The 2,424th poll stops in common-volume
+measurement. Both public booleans stop at budget 69 and at their 70th
+poll. Each stop returns `Interrupted`, preserves model bytes and retries
+deterministically.
 
 ### C16 continuity
 

@@ -1024,7 +1024,7 @@ existing centroid disagreement recorded below.
   [prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit)
   gives the first refusing calls, original program hashes and oracle
   prefix records on the pinned wheel.
-- Reproduce: replay stems `71`, `317`, `366` and `394` using the
+- Reproduce: replay the remaining stems `71`, `317` and `394` using the
   candidate-wheel recipe and prefix procedure in the audit.
 - The C13 wheel at `282761c2` and the C14 checkpoint wheel at
   `263156f1` build and agree with the pinned oracle on `47`, `322` and
@@ -1042,9 +1042,8 @@ existing centroid disagreement recorded below.
   result shell has three three-use edges and one four-use edge around
   the cylinder in the square hole. Trace those contacts through the
   union before assigning the cause of either named vertex.
-- State: measured. The open rows need reductions at their first refusing
-  operations to establish the Arris failure mechanism. All four still
-  return `OpDegenerateError` in the C16 checkpoint table on `bc07c586`.
+- In the C16 checkpoint table on `bc07c586`, all four returned
+  `OpDegenerateError`.
 - At the Dec 6 selection, the `a2a9a327` wheel
   (`81dcf0b2681c54f6ccde9990f940149f1717d14a297df128260c0fd4c8350800`)
   repeats `TangentContact` in stem `366`: `+f2`, `+e2`, `+f6` in the
@@ -1056,7 +1055,12 @@ existing centroid disagreement recorded below.
   the isolated disc prism with the extended polygon prism used by the
   sketch query. The common's STEP hash is
   `608767ca6bf0741f20b886158e61a37984b00f7a0e89208279f9576196d289e0`.
-  [Selection](ROADMAP.md#cad-recode-sketch-contact-366)
+- State: stem `366` is an agreement. A shared common block represents
+  the cylinder seam and planar corner once. The common, cut and final
+  union agree with Open CASCADE and pass Full after native read-back.
+  The three other stems still refuse and need reductions at their first
+  refusing operations.
+  [Fixture and replay evidence](../tests/fixtures/boolean/cad-recode-sketch-contact-366/README.md#acceptance-replay)
 
 ### cad-recode-380-oracle-mass-properties-at-the-second-union
 

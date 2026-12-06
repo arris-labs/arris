@@ -50,4 +50,8 @@ query's common volume on its scratch clone.
 The [CAD-Recode stem 366 fixture](../../tests/fixtures/boolean/cad-recode-sketch-contact-366/README.md)
 compares the common and cut to their independent Open CASCADE rows.
 Its controls include crossing, clearance and the tangent corner with
-the seam moved around the cylinder.
+the seam moved around the cylinder. The unequal-tolerance controls
+translate the tool within the tangent plane by 4 and 256 ulps at world
+coordinate 22. At 4 ulps the trims share the common block. At 256 ulps
+the crossing resolves from the seam and the query, common and cut name
+the seam in a `TangentContact` refusal.
