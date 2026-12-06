@@ -1107,8 +1107,8 @@ existing centroid disagreement recorded below.
 - State: stem `394` is an agreement. A scoped common block lets the
   interference query measure the shared volume and the cut keep two
   touching lumps. The common, cut prefix and full stem pass Full after
-  native read-back. Stems `71` and `317` still refuse and need reductions
-  at their first refusing operations.
+  native read-back. The separate stem `317` union still needs a reduction
+  and an incidence trace at its first refusal.
   [Fixture and replay evidence](../tests/fixtures/boolean/cad-recode-sketch-contact-394/README.md#acceptance-replay)
 - At stem 71 selection, the 394 retirement wheel on `78159b3e`
   repeats `TangentContact (+f12, +e49, +f23)` in both the full
@@ -1124,10 +1124,11 @@ existing centroid disagreement recorded below.
   `(-6.154703943248971, -11.996231805967518, -0.5)` and bounds
   `[(-44, -50, -29), (44, 50, 28)]`. Its STEP SHA-256 is
   `cb05228937e2fc040645ebb21159668371e84096e1d7c38ccb21239a718f54d2`.
-- The isolated 71 pair passes Full as two operands. The common has one
-  ordinary closed shell, with the first Arris refusal at the repeated
-  stock trim in the face arrangement. The cut's four-use ruling has
-  two material sectors that reconnect through each cap in one lump.
+- Stem `71` now passes interference and common. The common matches
+  Open CASCADE and passes Full live and after native read-back. The exact
+  cut returns `NonManifold (+e49)` under S2 because its two material
+  sectors reconnect through each cap in one lump. Supporting the exact
+  cut requires a separate Solid contract decision.
   [Captured pair and independent oracle](../tests/fixtures/regression/cad-recode-sketch-contact-71/README.md)
 
 ### cad-recode-380-oracle-mass-properties-at-the-second-union

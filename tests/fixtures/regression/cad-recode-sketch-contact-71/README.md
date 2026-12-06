@@ -181,6 +181,11 @@ wheel from Arris `741e5fda39777e0ed9eef93390c25129f1775b64`.
 The wheel `arris-0.14.0.dev0-cp310-abi3-manylinux_2_34_x86_64.whl` has
 SHA-256 `39b767f80fb1f5702d471ec62cefbff93ab8236f0a59c4ad01a92d19d5e096b2`.
 
+The reviewed Arris tip `cf446dee122e61006fdb40aa29c43fef05945b33`
+reproduces the same stem, corpus and native Full results with wheel
+SHA-256 `04964047ea4407481785770a2071e9388b006d60ecb0ac79983d15e355d7f320`.
+The cache-off focused checks and full workspace gate pass on that tip.
+
 The isolated prefix, full stem, independent common and independent cut
 reproduce all four source and normalized oracle STEP hashes in
 [Pinned baseline replay](#pinned-baseline-replay). The prefix and stem

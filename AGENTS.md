@@ -75,7 +75,8 @@ cargo install cargo-fuzz --locked
 **BenchCAD tangent keyways done.** The chamfer-rim and cylindrical bore-wall cuts and their controls match the oracle and pass Full after native read-back, with all 42 C16 BenchCAD verdicts and 938 CAD-Recode builds preserved.
 **CAD-Recode sketch contact 366 done.** The common, cut and full stem agree with Open CASCADE and pass Full after native read-back. CAD-Recode reaches 939 builds. All 42 C16 BenchCAD verdicts hold.
 **CAD-Recode sketch contact 394 done.** The common, two-lump cut and full stem agree with Open CASCADE and pass Full after native read-back. CAD-Recode reaches 940 builds. All 42 C16 BenchCAD verdicts hold.
-**Next:** `/plan cad-recode-sketch-contact-71` to isolate the remaining interference refusal and confirm how the four-use oracle edge fits the solid contract. The maintainer deferred the C16 patch release.
+**CAD-Recode sketch contact 71 done.** Interference and common agree with Open CASCADE. The exact cut returns a typed same-lump refusal. CAD-Recode holds at 940 builds and all 42 C16 BenchCAD verdicts hold.
+**Next:** `/plan cad-recode-sketch-contact-317` to isolate the remaining union refusal and trace its four multiple-use edges. The maintainer deferred the C16 patch release.
 
 ## Rules that are not derivable from the code
 

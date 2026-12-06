@@ -2066,19 +2066,19 @@ release stays deferred.
 
 ### CAD-Recode sketch contact 71
 
-Selected 2026-12-06 beside the cycles under ADR-0020 with both slots
-free. The 394 retirement wheel still refuses stem 71 at the region 2
-interference query. The pinned oracle's cut prefix uses a straight
-edge four times in one shell, with nonparallel incident normals.
-This plan isolates the query and determines whether the common and
-cut can each satisfy the existing Solid contract. Stem 71 precedes
-317 because its first refusal is in the sketch query path just
-exercised by 366 and 394. The 317 union has four multiple-use edges
-and needs a separate trace.
-[Plan](plans/cad-recode-sketch-contact-71.md) ·
-[Reproduction and oracle evidence](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
+Selected beside the cycles under ADR-0020 with both slots free. Its first
+refusal followed the same query path as stems 366 and 394.
 
-The pinned consumer baseline builds 940 of 968 CAD-Recode programs,
+Done. The interference query and public common share the ruling at the
+plane-cylinder joins and return the oracle overlap. The common passes Full
+live and after native read-back. The exact cut returns `NonManifold (+e49)`
+because four coedges meet at one edge and both caps reconnect the material
+sectors in one lump. Both signed offsets build and pass Full. The separate
+stem 317 union still needs a trace of its four multiple-use edges.
+[Fixture and replay evidence](../tests/fixtures/regression/cad-recode-sketch-contact-71/README.md#acceptance-replay) ·
+[Shared ruling](adr/0137-share-the-ruling-of-two-plane-cylinder-joins.md)
+
+The retirement replay builds 940 of 968 CAD-Recode programs,
 with 918 agreements, 22 unclassified outcomes and 28 typed refusals.
 All 42 BenchCAD verdicts hold after Full native read-back. The C16
 histogram covers 38 parts and the script corpus builds 70 of 71
@@ -2092,7 +2092,7 @@ and seven waits. Dec 5 remains the contiguous review marker.
 Defer the 198 historical cross-hole verdicts, two helical gear-loft
 volume deltas (−10.21% and −8.85%), and the full cam's non-bounds
 deltas. The repeated Nightly first-boss section refusal and differential
-count disagreements remain open. One plan slot remains free. The C16
+count disagreements remain open. Both plan slots are free. The C16
 patch release stays deferred.
 
 **The refactor sequence** (the `refactor-after-c10` review, option B).
