@@ -1,9 +1,11 @@
 # Idea: BenchCAD through cuts and body checks
 
-- Status: Accepted (option A), with the rounded-rim bounds absorbed by
-  [the active plan](../plans/benchcad-rounded-rim-bounds.md). The
+- Status: Accepted (option A). The
+  [rounded-rim bounds](../../tests/fixtures/query/benchcad-rounded-rim-bounds/README.md)
+  meet the Gym limit. The
   [completed sprocket replay](../../tests/fixtures/regression/benchcad-sprocket-body-check.md)
-  records deadline margins and phase timings.
+  records deadline margins and phase timings. The tangent keyway remains
+  open.
 - Raised in arris-gym's `lift-rects-and-through-cuts` step 7.
 - Pin: arris 0.11.1, BenchCAD `code_gen` revision `5919f578ab09ec283603a082fab07c7639ab56eb` (CC-BY-4.0).
 

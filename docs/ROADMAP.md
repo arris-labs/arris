@@ -1847,15 +1847,21 @@ Selected 2026-12-06 beside the cycles under ADR-0020 with one plan slot
 free. Both pinned cuts build, and the 0.13.0 replay puts their padded
 boxes outside Gym's `1e-6` limit by the deltas below. The independent
 end-cap and slot-edge extrema make the two query failures directly
-testable. Acceptance checks both reductions and full programs, including
-Full after native read-back and continuity on the recent bounds slices.
-[Finding](BACKLOG.md#benchcad-rounded-rim-bounds) ·
-[Active plan](plans/benchcad-rounded-rim-bounds.md)
+testable.
 
-| Pinned program | Maximum padded-box delta vs Open CASCADE |
-| --- | ---: |
-| `cam_001007_s20260505` | `0.0004627821772632914` |
-| `spacer_ring_002522_s20260505` | `0.014908626857035756` |
+**Done.** Both Gym reductions and both full programs meet the `1e-6`
+padded bounds limit on all six sides and pass Full before and after
+native read-back. Native body digests, topology and non-bounds measures
+match the development baseline. The 42 C16 programs, 56 transverse-bore
+pistons, three Gym lofts and 15 BenchCAD gear workers preserve their
+accepted results. The full cam's non-bounds deltas remain open.
+[Finding](BACKLOG.md#benchcad-rounded-rim-bounds) ·
+[Reduction fixtures and replay report](../tests/fixtures/query/benchcad-rounded-rim-bounds/README.md)
+
+| Pinned program | Baseline maximum padded-side delta vs Open CASCADE | Certified maximum padded-side delta vs Open CASCADE |
+| --- | ---: | ---: |
+| `cam_001007_s20260505` | `0.0004627821772632914` | `2.000e-7` |
+| `spacer_ring_002522_s20260505` | `0.014908626857035756` | `1.010e-7` |
 
 Dec 5 Nightly `47510597776` remains the latest listed main run and the
 contiguous review marker. Its real-part survey has 146 agreements and

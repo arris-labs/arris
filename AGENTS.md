@@ -66,16 +66,15 @@ cargo install cargo-fuzz --locked
 **Closed walked fillet ranges done.** The exact NURBS twin passes Full.
 **Python provenance lookup done.** All four lookups accept equal enumerated handles across orientations. The Gym scale and native import checks pass.
 **Shell offsets done.** The subdivided cup and sealed cavity match their pinned Gym records and pass Full after native read-back.
-**Explicit smooth loft parameters done.** Both Gym reductions match their pinned measures and all 15 gear worker controls pass.
-**Loft bounds done.** Three Gym lofts and all 15 gear worker runs match the reference extents with tolerance padding and pass Full after native read-back.
+**Smooth loft parameters and bounds done.** Two Gym reductions match pinned measures. Three Gym lofts and all 15 gear workers match the padded extents and pass Full after native read-back.
 **Box-and-upright fuse done.** Both pinned phone-stand prefixes pass Full after native read-back, with C16 continuity.
 **BenchCAD wing fillets done.** All 114 targets and 44 agreement controls pass with Full native read-back and C16 continuity.
 **Cylinder bridge fuse done.** The three-lobe reduction and Gym prefix pass Full after native read-back with C16 continuity.
-**Filleted I-beam through bore verified.** C14's fix passes the Gym reduction and both pinned BenchCAD programs on current main.
-**Transverse bore bounds done.** The Gym reduction and all 56 pinned BenchCAD pistons meet the padded bounds limit and pass Full after native read-back.
+**Through-bore coverage done.** The filleted I-beam Gym reduction and both pinned programs pass Full after native read-back. The transverse-bore reduction and all 56 pinned pistons also meet the padded bounds limit.
 **Overlapping rim chamfer verified.** The Gym reduction and all ten pinned BenchCAD replays match the expected refusal reason and rim and face handles.
 **BenchCAD sprocket body-check profiling done.** All 120 replays complete, with a minimum 30 s deadline margin of 2.275 s on the tested host.
-**Next:** Select the next plan from the backlog. The maintainer deferred the C16 patch release.
+**Rounded-rim bounds done.** Two Gym reductions and both pinned BenchCAD programs meet the padded bounds limit and pass Full after native read-back.
+**Next:** `/plan benchcad-tangent-keyway` to replay the chamfered-bore rim contact. The maintainer deferred the C16 patch release.
 
 ## Rules that are not derivable from the code
 

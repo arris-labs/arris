@@ -1176,8 +1176,12 @@ existing centroid disagreement recorded below.
   `0.001505` and `0.003129`. The ring's relative volume delta is
   `9.15e-7`; its section integral supplies the independent measure.
   [Frozen Gym 0.13.0 report](https://github.com/arris-labs/arris-gym/blob/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/c2/benchcad/arris-report.md)
-- State: open. The [roadmap selection](ROADMAP.md#benchcad-rounded-rim-bounds)
-  records the planned replay and acceptance scope.
+- State: resolved for padded bounds. Both pinned programs and both Gym
+  reductions meet the `1e-6` bounds limit on all six sides and pass Full
+  before and after native read-back. Both programs keep their baseline
+  native bodies and non-bounds measures. The full cam's volume, area,
+  centroid and face-count differences from Open CASCADE remain open.
+  [Reduction fixtures and replay report](../tests/fixtures/query/benchcad-rounded-rim-bounds/README.md)
 
 ### split-sides-differ-from-the-body-by-1e-8
 
