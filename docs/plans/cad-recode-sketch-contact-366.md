@@ -58,7 +58,7 @@ argument to establish. The grade sets the tier.
   that preserves the stored contact and reproduces the fault as a
   desired, ignored test in `tests/fixtures/regression/cad-recode-sketch-contact-366/`.
   Save Open CASCADE rows for the common, cut and controls.
-- [ ] Step 2 **[3]** — Correct the first invalid decision and exercise
+- [x] Step 2 **[3]** — Correct the first invalid decision and exercise
   public `interference`, `common` and `cut` on the exact pair and
   controls. Activate and bless the fixture in its passing corpus area.
   Run the pinned prefix and stem on this step's wheel. Update the
@@ -143,4 +143,4 @@ argument to establish. The grade sets the tier.
 [finding]: ../BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit
 [benchcad]: ../../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay
 [cadrecode]: ../../tests/fixtures/boolean/fuse-pull-handle-cylinder-tangency/README.md#cad-recode
-[trace]: ../../tests/fixtures/regression/cad-recode-sketch-contact-366/README.md#reduction-and-trace
+[trace]: ../../tests/fixtures/boolean/cad-recode-sketch-contact-366/README.md#reduction-and-trace

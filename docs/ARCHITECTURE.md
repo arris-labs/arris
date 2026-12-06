@@ -734,6 +734,16 @@ block supplies one boundary use in place of the repeated edge image and
 retains both source edges for provenance. Selection still decides which
 faces survive. [ADR-0131](adr/0131-share-a-bounded-block-between-transverse-planar-trims.md)
 
+A straight polygon corner can share a common block with a circular
+cylinder's axial seam. The corner's convex material sector lies on the
+cylinder side of its tangent plane. The other trim crosses the wall
+along the ruling. The two line blocks agree to rounding over the same
+two paves, and the seam's two written pcurves both follow the ruling.
+A seam already resolved as separate from the crossing stays separate.
+The common block is registered before either edge can be imaged on
+the other operand's face. It retains both chart uses of the seam and
+both source edges for provenance. [ADR-0135](adr/0135-share-a-cylinder-seam-with-a-tangent-planar-corner.md)
+
 A section vertex nothing ends at — two traced
 branches crossing on the faces' boundary and leaving both — paves no
 edge of a coincident face. A contact curve — a plane and a cylinder, or

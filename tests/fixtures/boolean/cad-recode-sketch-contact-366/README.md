@@ -85,3 +85,20 @@ back as `cut-expected.json`.
 
 The controls passed Full before repair and public interference reported
 both containment flags false and the common's bitwise volume for each.
+
+## Result incidence
+
+[ADR-0135](../../../../docs/adr/0135-share-a-cylinder-seam-with-a-tangent-planar-corner.md)
+records the shared ruling as a common block before either incidence can
+become an image. The exact pair's common and cut retain the same output
+edge from both source edges. All four variants pass Full before and
+after native read-back. The query and the public common agree bitwise
+in both operand orders. Across the four variants the common and cut
+volumes partition the stock.
+
+With the tool's entity tolerances doubled, the gap controls translate
+it in the tangent plane by 4 and 256 ulps at world coordinate 22. Their
+operands both pass Full. The first translation is within rounding and
+shares the common block. Its common and cut pass Full. At 256 ulps,
+the oblique crossing is resolved from the seam and the shared block is
+absent. The three public calls return `TangentContact` naming the seam.

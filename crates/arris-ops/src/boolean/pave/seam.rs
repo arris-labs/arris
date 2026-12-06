@@ -169,7 +169,7 @@ fn plane_rounding(frame: &Frame, point: Point3) -> f64 {
 }
 
 /// Both written pcurves must carry the same spatial ruling.
-fn written_ruling(wall: &FaceInfo<'_>, edge: &EdgeInfo<'_>, axis: &Frame) -> bool {
+pub(super) fn written_ruling(wall: &FaceInfo<'_>, edge: &EdgeInfo<'_>, axis: &Frame) -> bool {
     let mut uses = wall.uses.iter().filter(|(id, _)| *id == edge.id);
     let (Some((_, a)), Some((_, b)), None) = (uses.next(), uses.next(), uses.next()) else {
         return false;

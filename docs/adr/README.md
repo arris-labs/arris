@@ -145,3 +145,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0132](0132-continue-a-split-cap-fillet-to-the-cone.md) | Continue a split cap fillet to the cone (extends ADR-0007 and ADR-0037) | accepted |
 | [0133](0133-share-a-cylinder-bridge-ruling-with-an-inherited-seam.md) | Share a cylinder bridge ruling with an inherited seam (extends ADR-0004) | accepted |
 | [0134](0134-an-exact-conic-orders-a-section-in-the-cone-chart.md) | Exact cone–plane conic derivatives order the section in the cone chart (extends ADR-0004) | accepted |
+| [0135](0135-share-a-cylinder-seam-with-a-tangent-planar-corner.md) | Share a cylinder seam with a tangent planar corner (extends ADR-0004 and ADR-0131) | accepted |

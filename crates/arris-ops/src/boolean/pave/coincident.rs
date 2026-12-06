@@ -8,8 +8,11 @@ use arris_geom::{Curve, Curve2, MeetKind, Surface, SurfaceIntersection};
 use arris_math::{Frame, Point3, RELATIVE_ROUNDING, Vec3, is_negligible, real, shift_into_range};
 use arris_topo::{EdgeId, FaceId};
 
-use super::sections::same_line_block;
-use super::{Block, Build, End, g_face_of, geometry, projected_origin_rounding};
+use super::seam::written_ruling;
+use super::sections::{line_source_scale, same_line_block};
+use super::{
+    Block, Build, End, g_face_of, geometry, projected_origin_rounding, tangent_plane_distance,
+};
 use crate::boolean::faces::{EdgeInfo, FaceInfo};
 use crate::boolean::{CommonBlock, EdgeImage, Pave, meet_curves, pairs_reusing_section};
 use crate::error::{Fault, OpError};
@@ -548,6 +551,200 @@ impl<'m, 'c> Build<'m, 'c> {
         Ok(None)
     }
 
+    /// Find a cylinder seam already carrying the corner's bounded ruling.
+    /// Both trims of the convex material wedge must follow their planes
+    /// to rounding, one tangent and one crossing the cylinder.
+    fn matching_cylinder_seam(
+        &self,
+        edge: &EdgeInfo<'m>,
+        block: &Block,
+        wall: &FaceInfo<'m>,
+        wall_side: usize,
+        owners: [&FaceInfo<'m>; 2],
+    ) -> Result<Option<(EdgeId, Block, bool)>, OpError> {
+        let Surface::Cylinder { frame: axis, .. } = wall.surface else {
+            return Ok(None);
+        };
+        let Curve::Line { direction, .. } = edge.curve else {
+            return Ok(None);
+        };
+        let [start @ End::Section(_), end @ End::Section(_)] =
+            [block.start, block.end].map(|v| self.canonical(v))
+        else {
+            return Ok(None);
+        };
+        if start == end
+            || !is_negligible(direction.cross(&axis.z()).norm(), 1.0)
+            || self.planar_wedge(edge, block, owners)?.is_none()
+        {
+            return Ok(None);
+        }
+        let ta = [block.range.lo(), block.range.hi()];
+        let scale = [wall, owners[0], owners[1]]
+            .into_iter()
+            .map(|f| line_source_scale(f.surface))
+            .sum();
+        for &id in wall.edges() {
+            self.tick()?;
+            let Some(seam) = self.edge_info(wall_side, id) else {
+                continue;
+            };
+            let Curve::Line {
+                direction: axial, ..
+            } = seam.curve
+            else {
+                continue;
+            };
+            if !seam.bounds.intersects(&edge.bounds)
+                || self
+                    .resolved_seams
+                    .iter()
+                    .any(|s| s.edge == id && owners.iter().any(|f| s.is_pair(wall, f)))
+                || !written_ruling(wall, seam, axis)
+            {
+                continue;
+            }
+            for other in self.blocks_of(seam) {
+                self.tick()?;
+                let ends = [other.start, other.end].map(|v| self.canonical(v));
+                let tb = [other.range.lo(), other.range.hi()];
+                let (tb, reversed) = if ends == [start, end] {
+                    (tb, false)
+                } else if ends == [end, start] {
+                    ([tb[1], tb[0]], true)
+                } else {
+                    continue;
+                };
+                if (direction.dot(axial) < 0.0) == reversed
+                    && same_line_block(
+                        edge.curve,
+                        ta,
+                        seam.curve,
+                        tb,
+                        scale,
+                        edge.tolerance.min(seam.tolerance),
+                    )
+                {
+                    return Ok(Some((id, other, reversed)));
+                }
+            }
+        }
+        Ok(None)
+    }
+
+    /// Register the paired trims before either can become an image,
+    /// independently of operand order and which side supplied the hit.
+    fn cylinder_trim_blocks(
+        &self,
+        blocks: &mut Vec<CommonBlock>,
+        representative: &mut BTreeMap<(EdgeId, usize), (EdgeId, usize)>,
+        floors: &mut Vec<(End, f64)>,
+    ) -> Result<(), OpError> {
+        for &(id, face) in &self.coincident {
+            let (Some(side), Some(wall_side)) =
+                (self.operand_of_edge(id), self.operand_of_face(face))
+            else {
+                continue;
+            };
+            let Some(wall) = self.faces[wall_side].iter().find(|f| f.id == face) else {
+                continue;
+            };
+            let Surface::Cylinder {
+                frame: axis,
+                radius,
+            } = wall.surface
+            else {
+                continue;
+            };
+            let Some(edge) = self.edge_info(side, id) else {
+                continue;
+            };
+            if wall.orientation.is_reversed() || !matches!(edge.curve, Curve::Line { .. }) {
+                continue;
+            }
+            self.tick()?;
+            let mut owners = self.faces[side].iter().filter(|f| f.edges().contains(&id));
+            let (Some(a), Some(b), None) = (owners.next(), owners.next(), owners.next()) else {
+                continue;
+            };
+            let tangent = |f: &FaceInfo<'_>| {
+                matches!(f.surface, Surface::Plane { frame }
+                    if tangent_plane_distance(frame, axis, *radius)
+                        .is_some_and(|d| d * f.orientation.sign() < 0.0))
+            };
+            let crossing = match [tangent(a), tangent(b)] {
+                [true, false] => b,
+                [false, true] => a,
+                _ => continue,
+            };
+            let Some(pi) = self.pairs.iter().position(|p| {
+                [p.a, p.b].contains(&face)
+                    && [p.a, p.b].contains(&crossing.id)
+                    && meet_curves(&p.intersection, MeetKind::Crossing)
+                        .any(|(_, c)| matches!(c, Curve::Line { .. }))
+            }) else {
+                continue;
+            };
+            for block in self.blocks_of(edge) {
+                self.tick()?;
+                let Some((seam, seam_block, reversed)) =
+                    self.matching_cylinder_seam(edge, &block, wall, wall_side, [a, b])?
+                else {
+                    continue;
+                };
+                let Some(seam) = self.edge_info(wall_side, seam) else {
+                    continue;
+                };
+                let ((a, ab), (b, bb)) = if side < wall_side {
+                    ((edge, &block), (seam, &seam_block))
+                } else {
+                    ((seam, &seam_block), (edge, &block))
+                };
+                self.register_direct_block(
+                    pi,
+                    (a.id, ab),
+                    (b, bb),
+                    reversed,
+                    blocks,
+                    representative,
+                    floors,
+                )?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Add a direct alias without rewriting an existing alias group.
+    #[allow(clippy::too_many_arguments)]
+    fn register_direct_block(
+        &self,
+        pi: usize,
+        (a, ab): (EdgeId, &Block),
+        (b, bb): (&EdgeInfo<'m>, &Block),
+        reversed: bool,
+        blocks: &mut Vec<CommonBlock>,
+        representative: &mut BTreeMap<(EdgeId, usize), (EdgeId, usize)>,
+        floors: &mut Vec<(End, f64)>,
+    ) -> Result<bool, OpError> {
+        let pa = (a, ab.index);
+        let pb = (b.id, bb.index);
+        if representative.contains_key(&pa)
+            || representative.contains_key(&pb)
+            || representative.values().any(|&piece| piece == pb)
+        {
+            return Ok(false);
+        }
+        let (common, raised) = self.common_block(pi, b, bb, a, ab, reversed)?;
+        floors.extend(
+            [ab.start, ab.end, bb.start, bb.end]
+                .into_iter()
+                .map(|end| (end, raised)),
+        );
+        representative.insert(common.b, common.a);
+        blocks.push(common);
+        Ok(true)
+    }
+
     /// The straight corner spans the receiving face. Its two ends are
     /// already on the boundary and on crossing sections of both incident
     /// faces. Coincidence of the three planes' line is checked to rounding
@@ -693,7 +890,8 @@ impl<'m, 'c> Build<'m, 'c> {
         // not a section edge — has no coincident neighbour to place it on
         // that face, so pieces that split its interior are placed here,
         // under the pair of the first face that uses the edge.
-        let planar_start = blocks.len();
+        let direct_start = blocks.len();
+        self.cylinder_trim_blocks(&mut blocks, &mut representative, &mut floors)?;
         for &(eid, gid) in &self.coincident {
             let Some(side) = self.operand_of_edge(eid) else {
                 continue;
@@ -764,7 +962,7 @@ impl<'m, 'c> Build<'m, 'c> {
                     }
                     continue;
                 }
-                if shares_trim(&blocks[planar_start..], (e.id, block.index), other) {
+                if shares_trim(&blocks[direct_start..], (e.id, block.index), other) {
                     continue;
                 }
                 if let Some((gid, gb, reversed)) =
@@ -780,22 +978,15 @@ impl<'m, 'c> Build<'m, 'c> {
                     } else {
                         (g, &gb, e, &block)
                     };
-                    // This path adds direct aliases only. Existing
-                    // representatives may already have rewritten uses.
-                    let pa = (a.id, ab.index);
-                    let pb = (b.id, bb.index);
-                    if !representative.contains_key(&pa)
-                        && !representative.contains_key(&pb)
-                        && !representative.values().any(|&piece| piece == pb)
-                    {
-                        let (common, raised) = self.common_block(pi, b, bb, a.id, ab, reversed)?;
-                        floors.extend(
-                            [ab.start, ab.end, bb.start, bb.end]
-                                .into_iter()
-                                .map(|end| (end, raised)),
-                        );
-                        representative.insert(common.b, common.a);
-                        blocks.push(common);
+                    if self.register_direct_block(
+                        pi,
+                        (a.id, ab),
+                        (b, bb),
+                        reversed,
+                        &mut blocks,
+                        &mut representative,
+                        &mut floors,
+                    )? {
                         continue;
                     }
                 }
@@ -836,7 +1027,7 @@ impl<'m, 'c> Build<'m, 'c> {
             // The piece is placed once on a face, whichever pair placed it
             // first: an edge lying in the face is imaged there already.
             if shares_trim(
-                &blocks[planar_start..],
+                &blocks[direct_start..],
                 (along.edge, along.block.index),
                 other,
             ) || self.held(&images, along.edge, along.block.index, other.id)

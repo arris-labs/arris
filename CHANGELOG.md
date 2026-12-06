@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `interference`, `common` and `cut` handle an overlapping polygonal
+  extrusion whose tangent corner lies on the cylinder's seam.
 - `cut` can make a through keyway that ends at the cylindrical wall of
   a chamfered bore, retaining one far wall through the tangent ruling.
 - Python's `Model.bounds` gives tighter tolerance-padded extents for parts
