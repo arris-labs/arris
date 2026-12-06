@@ -1243,8 +1243,9 @@ existing centroid disagreement recorded below.
   `Model.tight_bounds` against the pinned oracle. All 126 clevis pins
   and 72 collars meet the `1e-6` absolute limit, with a maximum delta
   of `1.24e-7`. The historical verdicts used ordinary bounds.
-- State: measured with tight bounds. The consumer rescore remains
-  deferred through C16.
+- State: measured with tight bounds. The historical 198-row rescore
+  was selected on Dec 6 as work beside C16.
+  [Roadmap selection](ROADMAP.md#benchcad-cross-hole-bounds-rescore)
 
 [benchcad-c14-pinned-report]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
 [benchcad-c14-pinned-replay]: https://github.com/arris-labs/arris-gym/tree/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad

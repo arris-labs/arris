@@ -2132,6 +2132,39 @@ Nightly first-boss section refusal and differential count disagreements
 remain open. Both plan slots are free. The C16 patch release
 stays deferred.
 
+### BenchCAD cross-hole bounds rescore
+
+Selected 2026-12-06 beside C16 under ADR-0020 with both slots free.
+The Arris 0.12.0 BenchCAD table records 198 successful builds with
+`arris_bug` bounds verdicts. The C15 opening replay measured the
+same 126 clevis pins and 72 shaft collars after native read-back.
+All six tight bounds sides met the `1e-6` absolute limit for every
+program, with a maximum delta of `1.24e-7`. The rescore checks that
+result on the current wheel and resolves each historical verdict
+under Gym's existing measure rules. Four additional collars first
+listed under this fixture in the Gym 0.13.0 table are outside the
+historical slice.
+[Pinned cross-hole evidence](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline)
+
+The latest main Nightly is the reviewed Dec 6 run `47637956723`.
+Its 26 completed part surveys show zero kernel-row blockers, with the
+same CTC-02 AP242 survey timeout and seven waits. The C16 histogram
+covers 38 parts and the script corpus builds 70 of 71 stages, with one
+shell refusal. The contact 317 replay preserves all 42 BenchCAD verdicts
+and 940 CAD-Recode builds. The remaining slot is available for findings
+or structural work.
+[Nightly review](BACKLOG.md#findings) ·
+[C16 baselines](#c16--tangent-contact-face-arrangements) ·
+[Contact 317 continuity](../tests/fixtures/regression/cad-recode-sketch-contact-317/README.md#acceptance-replay)
+
+Defer the two gear-loft volume deltas of −10.21% and −8.85%, the full
+cam's relative volume and area deltas of approximately 0.001505 and
+0.003129 and its centroid and face-count differences, and the known
+Nightly first-boss section refusal and differential count disagreements.
+The C16 patch release stays deferred.
+[Gear loft measurements](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
+[Cam measure differences](BACKLOG.md#benchcad-rounded-rim-bounds)
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and
