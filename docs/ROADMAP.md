@@ -1988,6 +1988,35 @@ deferred. The maintainer's C16 patch deferral stands.
 [Nightly review](BACKLOG.md#findings) ·
 [C16 baselines](#c16--tangent-contact-face-arrangements)
 
+### CAD-Recode sketch contact 366
+
+Selected 2026-12-06 beside the cycles under ADR-0020 with both plan slots
+free before selection. On the `a2a9a327` wheel, the first subtractive
+sketch query in `366` still refuses with `TangentContact`. The pinned
+oracle gives the cut prefix one shell with two coedges per edge and the
+interference operands a positive shared volume. This is the single
+remaining audited sketch-contact row with that cut incidence. The plan
+traces the common used by interference, then checks the prefix cut and
+complete union through the pinned Python entry point.
+[Reproduction and oracle evidence](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
+
+Dec 5 Nightly `47510597776` remains the latest main run and contiguous
+review marker. The real-part report has 146 agreements, seven mutual
+refusals, zero kernel-row blockers, the CTC-02 drill-count disagreement
+and seven named waits. The C16 histogram covers 38 parts and the script
+corpus builds 70 of 71 stages, with one `SurfaceCollapses`. The latest
+CAD-Recode replay retains 938 builds, 916 agreements, 22 unclassified
+rows and 30 typed refusals. BenchCAD retains all 42 C16 verdicts.
+[Nightly review](BACKLOG.md#findings) ·
+[C16 baselines](#c16--tangent-contact-face-arrangements) ·
+[Latest consumer replay](../tests/fixtures/boolean/benchcad-bore-wall-keyway/README.md)
+
+Defer the other three measured CAD-Recode contacts (`71`, `317`, `394`),
+198 historical cross-hole verdicts, the two helical gear-loft volume
+deltas (−10.21% and −8.85%) and the full cam's non-bounds deltas. One
+slot remains available for findings or structural work. The maintainer's
+C16 patch deferral stands.
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and

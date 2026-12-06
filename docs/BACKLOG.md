@@ -1045,6 +1045,18 @@ existing centroid disagreement recorded below.
 - State: measured. The open rows need reductions at their first refusing
   operations to establish the Arris failure mechanism. All four still
   return `OpDegenerateError` in the C16 checkpoint table on `bc07c586`.
+- At the Dec 6 selection, the `a2a9a327` wheel
+  (`81dcf0b2681c54f6ccde9990f940149f1717d14a297df128260c0fd4c8350800`)
+  repeats `TangentContact` in stem `366`: `+f2`, `+e2`, `+f6` in the
+  isolated prefix and `+f5`, `+e5`, `+f9` in the complete program.
+  The prefix program hash is
+  `ca00ac4cd24282e2a13537df66839d743fea91e9b4df7253337a7d264c34654d`.
+  The pinned Gym oracle reproduces both STEP hashes and measures. It
+  also measures a shared volume of `149.08888333824103` when intersecting
+  the isolated disc prism with the extended polygon prism used by the
+  sketch query. The common's STEP hash is
+  `608767ca6bf0741f20b886158e61a37984b00f7a0e89208279f9576196d289e0`.
+  [Selection](ROADMAP.md#cad-recode-sketch-contact-366)
 
 ### cad-recode-380-oracle-mass-properties-at-the-second-union
 

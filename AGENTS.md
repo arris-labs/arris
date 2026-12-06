@@ -74,7 +74,7 @@ cargo install cargo-fuzz --locked
 **BenchCAD sprocket body-check profiling done.** All 120 replays complete, with a minimum 30 s deadline margin of 2.275 s on the tested host.
 **Rounded-rim bounds done.** Two Gym reductions and both pinned BenchCAD programs meet the padded bounds limit and pass Full after native read-back.
 **BenchCAD tangent keyways done.** The chamfer-rim and cylindrical bore-wall cuts and their controls match the oracle and pass Full after native read-back, with all 42 C16 BenchCAD verdicts and 938 CAD-Recode builds preserved.
-**Next:** `/plan cad-recode-sketch-contact-366` to isolate the subtractive sketch interference refusal on the pinned prefix whose oracle shell has two uses per edge. The maintainer deferred the C16 patch release.
+**Next:** `/work cad-recode-sketch-contact-366` to trace the subtractive sketch interference refusal on the pinned prefix whose oracle shell has two uses per edge. The maintainer deferred the C16 patch release.
 
 ## Rules that are not derivable from the code
 
