@@ -1961,18 +1961,27 @@ free before selection. The Gym reduction ending at `y = 2.0` fails in
 fault on `f22`. Open CASCADE builds the exact cut, and both kernels
 build the 1.99 and 2.01 controls. A through cut on kernel-built chamfered
 stock ranks first because the exact contact faults on otherwise usable
-operands. The plan will locate the first incorrect arrangement decision
-and hold the corrected cut to the pinned oracle, Full native read-back
-and the C16 BenchCAD and CAD-Recode baselines.
-[Plan](plans/benchcad-bore-wall-keyway.md) ·
+operands.
 [Measured cut](BACKLOG.md#keyway-tangent-to-the-cylindrical-bore-wall)
+
+Done 2026-12-06. The exact cone–plane conic orders the section rays
+at the lower chamfer rim. The cut retains one far wall and both rim
+vertices. The three pinned Gym programs each build a genus-one shell
+and pass Full before and after native read-back. The largest relative
+volume and area deltas from Open CASCADE are `4.654e-13` and
+`2.583e-12`. The largest padded-side delta is `2.001e-7`. The C16
+BenchCAD replay retains its 33 agreements and nine independently
+accepted rows with Full native read-back. CAD-Recode retains its
+938 builds and 30 typed refusals by source hash.
+[Fixture and replay evidence](../tests/fixtures/boolean/benchcad-bore-wall-keyway/README.md) ·
+[ADR-0134](adr/0134-an-exact-conic-orders-a-section-in-the-cone-chart.md)
 
 Dec 5 Nightly `47510597776` remains the latest listed main run and the
 contiguous review marker. Its 27-part survey records 146 agreements,
 seven mutual refusals, zero kernel-row blockers, the CTC-02 drill-count
 disagreement and seven named waits. The C16 baseline records the 38-part
 refusal histogram and 70 built script stages out of 71, with one shell
-refusal. One plan slot remains available. The 198 historical cross-hole
+refusal. Both plan slots are available. The 198 historical cross-hole
 verdicts, helical gear-loft volume deltas of −10.21% and −8.85%, four
 CAD-Recode contact reductions and the full cam's non-bounds deltas stay
 deferred. The maintainer's C16 patch deferral stands.

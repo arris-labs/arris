@@ -1186,8 +1186,8 @@ existing centroid disagreement recorded below.
 
 - What: a 1-wide through keyway ending at `y = 2.0` touches the
   radius-2 cylindrical bore along a ruling below the top chamfer. The
-  cut raises `OpInternalError` because a cycle of face `f22` does not
-  turn once.
+  original cut raises `OpInternalError` because a cycle of face `f22`
+  does not turn once.
 - Seen: Arris 0.13.0 and the release-mode development wheel from
   `71215b8d`, with Gym `abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87`.
 - Reproduce: in the [pinned Gym reduction][gym-tangent-keyway], change
@@ -1202,11 +1202,13 @@ existing centroid disagreement recorded below.
   Its STEP SHA-256 is
   `9c5248f336613505839a25be372cd2558eb79f1f828b232e640fa5b81c29486a`.
   Arris and the oracle build the `1.99` and `2.01` controls.
-- State: selected 2026-12-06. Reconstructing the exact source at
-  selection reproduced the program SHA-256. The plan pins the ruling
-  contact and traces the arrangement fault. The chamfer rim fixture
-  holds the successful point contact at `y = 2.5` and its controls.
-  [Active plan](plans/benchcad-bore-wall-keyway.md) ·
+- State: resolved 2026-12-06. The exact cone–plane conic orders the
+  section rays at the chamfer junction. The cut and both controls
+  match the pinned measures and probes and pass Full before and after
+  native read-back. The exact cut retains one far wall and both
+  contact vertices.
+  [Bore-wall fixture and replay](../tests/fixtures/boolean/benchcad-bore-wall-keyway/README.md) ·
+  [ADR-0134](adr/0134-an-exact-conic-orders-a-section-in-the-cone-chart.md) ·
   [Chamfer rim fixture](../tests/fixtures/boolean/benchcad-tangent-keyway/README.md)
 
 [gym-tangent-keyway]: https://github.com/arris-labs/arris-gym/tree/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/regression/cq-keyway-tangent-to-bore-chamfer-rim

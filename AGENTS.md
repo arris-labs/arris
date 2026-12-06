@@ -73,8 +73,8 @@ cargo install cargo-fuzz --locked
 **Overlapping rim chamfer verified.** The Gym reduction and all ten pinned BenchCAD replays match the expected refusal reason and rim and face handles.
 **BenchCAD sprocket body-check profiling done.** All 120 replays complete, with a minimum 30 s deadline margin of 2.275 s on the tested host.
 **Rounded-rim bounds done.** Two Gym reductions and both pinned BenchCAD programs meet the padded bounds limit and pass Full after native read-back.
-**BenchCAD tangent keyway verified.** The chamfer-rim cut and its three controls match the oracle and pass Full after native read-back, with all 42 C16 verdicts preserved.
-**Next:** `/work benchcad-bore-wall-keyway` to pin and trace the measured cut failure at cylindrical bore-wall contact. The maintainer deferred the C16 patch release.
+**BenchCAD tangent keyways done.** The chamfer-rim and cylindrical bore-wall cuts and their controls match the oracle and pass Full after native read-back, with all 42 C16 BenchCAD verdicts and 938 CAD-Recode builds preserved.
+**Next:** `/plan cad-recode-sketch-contact-366` to isolate the subtractive sketch interference refusal on the pinned prefix whose oracle shell has two uses per edge. The maintainer deferred the C16 patch release.
 
 ## Rules that are not derivable from the code
 

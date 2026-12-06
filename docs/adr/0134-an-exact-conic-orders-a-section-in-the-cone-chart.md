@@ -51,3 +51,11 @@ with a fitted spatial curve. Applying that method here would need a new
 test for when a plane touches a conical rim within rounding. The rational
 conic already supplies derivatives at every regular section endpoint,
 including on either side of rim tangency.
+
+## Classification clarification
+
+The spline represents the conic selected by the intersector. A plane
+parallel to a cone ruling within the angular tolerance takes the
+parabolic branch. When the included angle is nonzero within that
+tolerance, the derivatives of the returned parabola approximate the
+intersection of the input surfaces.
