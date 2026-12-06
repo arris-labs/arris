@@ -68,7 +68,7 @@ Complexity and tier scale. **[1]** routine work with mechanical checks.
   limits and provenance. Use applicable independent references and
   account for every residual discrepancy. Rerun the report generation
   from the captured measurements and compare the normalized results.
-- [ ] Step 3 **[1]** — Run the pinned 42-row C16 continuity replay on the
+- [x] Step 3 **[1]** — Run the pinned 42-row C16 continuity replay on the
   same wheel and check the existing Python bounds probes. Add commands,
   input digests, verdict totals and Full evidence to the fixture README.
 
