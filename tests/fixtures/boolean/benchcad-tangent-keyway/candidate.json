@@ -1,0 +1,402 @@
+{
+  "2.49": {
+    "direct_test_deltas": {
+      "area_relative": 0.0,
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "centroid": [
+        5.75570590790718e-20,
+        0.0,
+        3.8163916471489756e-17
+      ],
+      "volume_relative": 0.0
+    },
+    "full_after_readback": {
+      "ok": true,
+      "topology": {
+        "edges": 43,
+        "faces": 18,
+        "genus": 1,
+        "loops": 20,
+        "shells": 1,
+        "vertices": 27
+      },
+      "unchecked": 0,
+      "violations": 0
+    },
+    "full_before_readback": {
+      "ok": true,
+      "topology": {
+        "edges": 43,
+        "faces": 18,
+        "genus": 1,
+        "loops": 20,
+        "shells": 1,
+        "vertices": 27
+      },
+      "unchecked": 0,
+      "violations": 0
+    },
+    "in_process_body_sha256": "8116a8e9b5b7a2c4af79c3ab6d591dae51eba16f4682697d82b5dc1fa04c90db",
+    "measures": {
+      "area": 1683.3086450978878,
+      "bounds": [
+        [
+          -10.000000199999999,
+          -10.000000199999999,
+          -5.000000200000001
+        ],
+        [
+          10.000000199999999,
+          10.000000199999999,
+          5.0000002000000014
+        ]
+      ],
+      "centroid": [
+        1.479216418332082e-17,
+        -0.002889292787833417,
+        -0.014293447682645023
+      ],
+      "volume": 3857.8170684502193
+    },
+    "native_body_sha256": "8116a8e9b5b7a2c4af79c3ab6d591dae51eba16f4682697d82b5dc1fa04c90db",
+    "oracle_deltas": {
+      "area_relative": 3.647037193592199e-15,
+      "bounds": [
+        [
+          -1.999999987845058e-07,
+          -1.999999987845058e-07,
+          -2.0000000056086265e-07
+        ],
+        [
+          1.999999987845058e-07,
+          1.999999987845058e-07,
+          2.0000000056086265e-07
+        ]
+      ],
+      "centroid": [
+        -1.049265187011435e-16,
+        1.222980050563649e-16,
+        5.774894451526791e-15
+      ],
+      "volume_relative": 9.430148559514728e-16
+    },
+    "oracle_faces": 16,
+    "probes": [
+      "in",
+      "in"
+    ],
+    "program_sha256": "c32607e8ec43ef8bdf3ff72412fe95ac411e1325f7bab04c588620eb3b8f7171",
+    "status": "ok"
+  },
+  "2.5": {
+    "direct_test_deltas": {
+      "area_relative": 0.0,
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "centroid": [
+        -1.151171017984997e-19,
+        0.0,
+        3.642919299551295e-17
+      ],
+      "volume_relative": 0.0
+    },
+    "full_after_readback": {
+      "ok": true,
+      "topology": {
+        "edges": 41,
+        "faces": 17,
+        "genus": 1,
+        "loops": 19,
+        "shells": 1,
+        "vertices": 26
+      },
+      "unchecked": 0,
+      "violations": 0
+    },
+    "full_before_readback": {
+      "ok": true,
+      "topology": {
+        "edges": 41,
+        "faces": 17,
+        "genus": 1,
+        "loops": 19,
+        "shells": 1,
+        "vertices": 26
+      },
+      "unchecked": 0,
+      "violations": 0
+    },
+    "in_process_body_sha256": "3b34a3871235b4f0fc3dcaefa1790730d8960be593bd7024968c8c9fe7dbe7d6",
+    "measures": {
+      "area": 1683.4903881398247,
+      "bounds": [
+        [
+          -10.000000199999999,
+          -10.000000199999999,
+          -5.000000200000001
+        ],
+        [
+          10.000000199999999,
+          10.000000199999999,
+          5.000000200000001
+        ]
+      ],
+      "centroid": [
+        1.467743047930841e-17,
+        -0.0029540355334352836,
+        -0.01429380272156259
+      ],
+      "volume": 3857.7170803639833
+    },
+    "native_body_sha256": "98f7b0a37f8fba9e6ae75e94ebac6b0ea9b6fc244d9c41e2955240358af102bc",
+    "oracle_deltas": {
+      "area_relative": 1.012956520475614e-14,
+      "bounds": [
+        [
+          -1.999999987845058e-07,
+          -1.999999987845058e-07,
+          -2.0000000056086265e-07
+        ],
+        [
+          1.999999987845058e-07,
+          1.999999987845058e-07,
+          1.9999999967268423e-07
+        ]
+      ],
+      "centroid": [
+        -2.5843789353762743e-17,
+        3.629475192612475e-15,
+        1.1213252548714081e-14
+      ],
+      "volume_relative": 2.2397183325915693e-15
+    },
+    "oracle_faces": 15,
+    "probes": [
+      "out",
+      "in"
+    ],
+    "program_sha256": "d17878d71cfcb4a609c1dd958b4f8a0c470553931e0d6b64ca631d08dc96112a",
+    "status": "ok"
+  },
+  "2.51": {
+    "direct_test_deltas": {
+      "area_relative": 0.0,
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "centroid": [
+        -1.4390010743632375e-19,
+        0.0,
+        3.642919299551295e-17
+      ],
+      "volume_relative": 0.0
+    },
+    "full_after_readback": {
+      "ok": true,
+      "topology": {
+        "edges": 40,
+        "faces": 17,
+        "genus": 1,
+        "loops": 19,
+        "shells": 1,
+        "vertices": 25
+      },
+      "unchecked": 0,
+      "violations": 0
+    },
+    "full_before_readback": {
+      "ok": true,
+      "topology": {
+        "edges": 40,
+        "faces": 17,
+        "genus": 1,
+        "loops": 19,
+        "shells": 1,
+        "vertices": 25
+      },
+      "unchecked": 0,
+      "violations": 0
+    },
+    "in_process_body_sha256": "7216081c49892da1600bc25312a870b1abadaa31e1e173bfdd223f395e20a437",
+    "measures": {
+      "area": 1683.6703881398246,
+      "bounds": [
+        [
+          -10.000000199999999,
+          -10.000000199999999,
+          -5.000000200000001
+        ],
+        [
+          10.000000199999999,
+          10.000000199999999,
+          5.000000200000001
+        ]
+      ],
+      "centroid": [
+        1.4505130829581528e-17,
+        -0.0030190485708437736,
+        -0.014294173256077135
+      ],
+      "volume": 3857.617080363983
+    },
+    "native_body_sha256": "7a4aa9013905a137739984fff0e4c14ee3d7aa0da735a2b6450aca422f04b770",
+    "oracle_deltas": {
+      "area_relative": 1.0128482260166927e-14,
+      "bounds": [
+        [
+          -1.999999987845058e-07,
+          -1.999999987845058e-07,
+          -2.0000000056086265e-07
+        ],
+        [
+          1.999999987845058e-07,
+          1.999999987845058e-07,
+          1.9999999967268423e-07
+        ]
+      ],
+      "centroid": [
+        -4.996211730189207e-17,
+        2.9520656752435315e-15,
+        1.045864783666417e-14
+      ],
+      "volume_relative": 2.2397763922249113e-15
+    },
+    "oracle_faces": 15,
+    "probes": [
+      "out",
+      "out"
+    ],
+    "program_sha256": "d190cdfc950f45ae2ccda1cd2b66e06bfe6ee4255b1495b232f645e6982b34a1",
+    "status": "ok"
+  },
+  "3.0": {
+    "direct_test_deltas": {
+      "area_relative": 0.0,
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "centroid": [
+        5.763324954659134e-20,
+        0.0,
+        3.642919299551295e-17
+      ],
+      "volume_relative": 0.0
+    },
+    "full_after_readback": {
+      "ok": true,
+      "topology": {
+        "edges": 40,
+        "faces": 17,
+        "genus": 1,
+        "loops": 19,
+        "shells": 1,
+        "vertices": 25
+      },
+      "unchecked": 0,
+      "violations": 0
+    },
+    "full_before_readback": {
+      "ok": true,
+      "topology": {
+        "edges": 40,
+        "faces": 17,
+        "genus": 1,
+        "loops": 19,
+        "shells": 1,
+        "vertices": 25
+      },
+      "unchecked": 0,
+      "violations": 0
+    },
+    "in_process_body_sha256": "5ab36f31441b2b9805c989ec4c2f2a26357293b00596f930b9c6cd95b0397118",
+    "measures": {
+      "area": 1692.4903881398247,
+      "bounds": [
+        [
+          -10.000000199999999,
+          -10.000000199999999,
+          -5.000000200000001
+        ],
+        [
+          10.000000199999999,
+          10.000000199999999,
+          5.0000002000000014
+        ]
+      ],
+      "centroid": [
+        1.463884538483414e-17,
+        -0.0065267791038940625,
+        -0.014312353010129635
+      ],
+      "volume": 3852.7170803639833
+    },
+    "native_body_sha256": "3df7b57a69c1cce1205e9c7ca498d45886073a496500511b64ffaf28b7df1fbd",
+    "oracle_deltas": {
+      "area_relative": 1.0075700150347764e-14,
+      "bounds": [
+        [
+          -1.999999987845058e-07,
+          -1.999999987845058e-07,
+          -2.0000000056086265e-07
+        ],
+        [
+          1.999999987845058e-07,
+          1.999999987845058e-07,
+          2.0000000056086265e-07
+        ]
+      ],
+      "centroid": [
+        1.7289974863977079e-18,
+        3.41740524767431e-15,
+        1.1060596882828122e-14
+      ],
+      "volume_relative": 2.478690796499796e-15
+    },
+    "oracle_faces": 15,
+    "probes": [
+      "out",
+      "out"
+    ],
+    "program_sha256": "7c0173d9427e8825a2cd4fdcd449a8edeb931634958abd93974535c73db523d5",
+    "status": "ok"
+  }
+}

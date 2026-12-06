@@ -43,5 +43,66 @@ changed. The respective `.center(0.0, y)` literals are `1.245`,
 2.3.0 and Open CASCADE 7.9.3.0. The Python test reads the volume, area,
 centroid and bounds from these records.
 
+## Release-wheel replay
+
+Arris `257bea94f7065689b75c356af7e410b71e8e1bd3` built
+`arris-0.14.0.dev0-cp310-abi3-manylinux_2_34_x86_64.whl` with
+`maturin build --release --locked` using maturin 1.15.0 and Rust 1.99.0.
+The wheel SHA-256 is
+`ad3bb0fdefd5bd027b816073815dd1497595ed8103b3bad99f512e956c796da9`.
+The locked Gym environment at
+`abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87` used Python 3.12.13.
+The pinned regression passed, including its repeated worker runs.
+A separate sandbox run of the exact source preserved the frozen program
+SHA-256 without the test's per-run comments.
+
+The locked oracle runner used Python 3.12.3, CadQuery 2.3.0 and Open
+CASCADE 7.9.3.0. All three live control rows reproduced the pinned
+program and STEP digests, volume, area, centroid, bounds and face counts.
+The exact run uses the frozen oracle record.
+
+The [candidate report](candidate.json) records the source and body
+SHA-256 values, both Full checks, the padded bounds, the integral
+measures and the signed deltas from the oracle and the direct cut test.
+The four sandbox results match the table's topology and probes.
+Each passes Full after native read-back with zero violations and zero
+unchecked rows. The in-process Gym builds have the same Full reports
+and measures as the read-back bodies. Three in-process body digests
+differ from the respective sandbox digests. Reading both forms and
+writing body JSON gives identical text for each extent.
+
+| Extent | Absolute relative volume delta | Absolute relative area delta | Largest absolute centroid delta | Largest absolute padded-side delta |
+| ---: | ---: | ---: | ---: | ---: |
+| 2.49 | `9.43e-16` | `3.65e-15` | `5.77e-15` | `2.00e-7` |
+| 2.50 | `2.24e-15` | `1.01e-14` | `1.12e-14` | `2.00e-7` |
+| 2.51 | `2.24e-15` | `1.01e-14` | `1.05e-14` | `2.00e-7` |
+| 3.00 | `2.48e-15` | `1.01e-14` | `1.11e-14` | `2.00e-7` |
+
+The direct Python tangency slice passed all 27 tests. Its four keyway
+builds have the same topology, volume, area and padded bounds as the
+sandbox results. Their largest absolute centroid difference is
+`3.82e-17`.
+
+## C16 continuity
+
+The same wheel ran the [42-row C16 slice] with locked Gym
+`fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` on Python 3.12.13 and
+BenchCAD `5919f578ab09ec283603a082fab07c7639ab56eb`. Every build
+returned `ok`, keeping 33 `agree` and nine `unclassified` verdicts.
+All 42 passed Full after native read-back with zero violations and
+zero unchecked rows. The native report matches the prior rounded-rim
+replay byte for byte, including the independent acceptance checks for
+the shaft collars, I-beam and sprocket.
+
+| Replay identity | SHA-256 |
+| --- | --- |
+| Slice | `05ef942843acdc1a147d6266d0ebaad05089fc4cd94f53da007268bed9745c5c` |
+| Frozen oracle archive | `dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d` |
+| Frozen fidelity archive | `1ecd08b9e7134af41ee5ec0e62b4dbfa22c81867f494f372810de3ccdefc6620` |
+| Replayed oracle table | `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` |
+| Candidate fidelity table | `a62c0699c319ee9be5ef401f4e585dc6f0aa8b74270a1a75344ffd2ecdcc0fec` |
+| Full native report | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+
 [Gym reduction]: https://github.com/arris-labs/arris-gym/tree/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/regression/cq-keyway-tangent-to-bore-chamfer-rim
 [Python test]: ../../../../crates/arris-py/tests/test_tangency.py
+[42-row C16 slice]: ../../blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay

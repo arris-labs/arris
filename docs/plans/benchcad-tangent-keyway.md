@@ -52,7 +52,7 @@ checks. **[2]** careful geometric or numerical work within the design.
   geometry, oracle records and Arris counts under
   `tests/fixtures/boolean/benchcad-tangent-keyway/`. Run the test slice
   with Full, native read-back, provenance and interruption checks.
-- [ ] Step 2 **[1]** — Replay the complete Gym reduction and its three
+- [x] Step 2 **[1]** — Replay the complete Gym reduction and its three
   controls on a release-mode candidate wheel. Record the runner and wheel
   identities, program and native body digests, Full reports and oracle
   deltas. Replay the pinned C16 BenchCAD slice as a continuity control.
