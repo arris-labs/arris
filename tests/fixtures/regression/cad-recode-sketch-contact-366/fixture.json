@@ -1,0 +1,24 @@
+{
+  "description": "CAD-Recode stem 366's first boolean pair. A through-going polygon meets the disc prism at the corner (3, 22) in the ZX sketch, on the cylinder seam. Its right wall is tangent and its oblique wall enters the disc at the same corner.",
+  "params": {"right": 3, "chart_x": 0, "chart_z": 1, "center_u": 1, "center_v": 22},
+  "variants": {
+    "crossing": {"right": 2.99},
+    "clearance": {"right": 3.01},
+    "seam_away": {"chart_x": 1, "chart_z": 0, "center_u": 22, "center_v": -1}
+  },
+  "steps": [
+    {"name": "disc", "op": "profile", "plane": {"origin": [0, -1, 0], "x": ["chart_x", 0, "chart_z"], "y": ["chart_z", 0, "-chart_x"]},
+     "outer": {"circle": {"center": ["center_u", "center_v"], "radius": 2}}},
+    {"name": "polygon", "op": "profile", "plane": {"origin": [0, -52, 0], "x": [0, 0, 1], "y": [1, 0, 0]},
+     "outer": {"start": [0, 22], "segments": [{"line_to": ["right", 21]}, {"line_to": ["right", 22]}, {"line_to": [0, 23]}, {"line_to": [0, 22]}]}},
+    {"name": "stock", "op": "extrude", "profile": "disc", "direction": [0, 1, 0], "length": 51},
+    {"name": "tool", "op": "extrude", "profile": "polygon", "direction": [0, 1, 0], "length": 153},
+    {"name": "result", "op": "common", "a": "stock", "b": "tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "overlap", "point": [22, 24.5, 1], "expect": "in"},
+    {"label": "stock_only", "point": [22, 24.5, -0.5], "expect": "out"},
+    {"label": "tool_only", "point": [22, -25, 1], "expect": "out"}
+  ]
+}

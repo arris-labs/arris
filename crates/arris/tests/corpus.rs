@@ -25,6 +25,8 @@ mod box_upright;
 mod cad_recode_dangling_section_union;
 #[path = "corpus/cad_recode_edge_vertex_contact.rs"]
 mod cad_recode_edge_vertex_contact;
+#[path = "corpus/cad_recode_sketch_contact_366.rs"]
+mod cad_recode_sketch_contact_366;
 #[path = "corpus/cylinder_bridge.rs"]
 mod cylinder_bridge;
 #[path = "corpus/explicit_loft.rs"]

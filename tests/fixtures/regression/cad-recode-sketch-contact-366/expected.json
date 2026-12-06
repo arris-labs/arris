@@ -1,0 +1,302 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "1bc8642cdf40c7f8acf3bcc13ae40b04e6478206599da6242e48e5a248013c39",
+  "results": {
+    "clearance": {
+      "area": 416.22719321013267,
+      "centroid": [
+        22.02046439930229,
+        24.5,
+        1.4627899427293913
+      ],
+      "counts": {
+        "edges": 15,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          32429.582116187958,
+          0.0,
+          34.02087349233625
+        ],
+        [
+          0.0,
+          129.7855905021861,
+          0.0
+        ],
+        [
+          34.02087349233625,
+          0.0,
+          32346.196522109007
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 15,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "overlap",
+          "point": [
+            22.0,
+            24.5,
+            1.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "stock_only",
+          "point": [
+            22.0,
+            24.5,
+            -0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "tool_only",
+          "point": [
+            22.0,
+            -25.0,
+            1.0
+          ]
+        }
+      ],
+      "volume": 149.12570483920354
+    },
+    "crossing": {
+      "area": 415.8593118170893,
+      "centroid": [
+        22.017573629900113,
+        24.500000000000004,
+        1.4613913513147614
+      ],
+      "counts": {
+        "edges": 15,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          32398.66822226983,
+          2.9103830456733704e-11,
+          34.18159629146339
+        ],
+        [
+          2.9103830456733704e-11,
+          129.59428670573107,
+          9.094947017729282e-13
+        ],
+        [
+          34.18159629146339,
+          9.094947017729282e-13,
+          32315.708300295955
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 15,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "overlap",
+          "point": [
+            22.0,
+            24.5,
+            1.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "stock_only",
+          "point": [
+            22.0,
+            24.5,
+            -0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "tool_only",
+          "point": [
+            22.0,
+            -25.0,
+            1.0
+          ]
+        }
+      ],
+      "volume": 148.98450342758946
+    },
+    "default": {
+      "area": 416.2367002439687,
+      "centroid": [
+        22.019002155792638,
+        24.5,
+        1.4624378101549391
+      ],
+      "counts": {
+        "edges": 12,
+        "faces": 6,
+        "loops": 6,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 8
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          32421.526029311673,
+          -1.4551915228366852e-11,
+          34.105892046365625
+        ],
+        [
+          -1.4551915228366852e-11,
+          129.7692969111231,
+          -9.094947017729282e-13
+        ],
+        [
+          34.105892046365625,
+          -9.094947017729282e-13,
+          32338.274194726895
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 12,
+        "faces": 6,
+        "loops": 6,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 8
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "overlap",
+          "point": [
+            22.0,
+            24.5,
+            1.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "stock_only",
+          "point": [
+            22.0,
+            24.5,
+            -0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "tool_only",
+          "point": [
+            22.0,
+            -25.0,
+            1.0
+          ]
+        }
+      ],
+      "volume": 149.08888333824103
+    },
+    "seam_away": {
+      "area": 416.2367002439687,
+      "centroid": [
+        22.019002155792638,
+        24.499999999999996,
+        1.4624378101549393
+      ],
+      "counts": {
+        "edges": 12,
+        "faces": 6,
+        "loops": 6,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 8
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          32421.52602931166,
+          -1.4551915228366852e-11,
+          34.105892046367444
+        ],
+        [
+          -1.4551915228366852e-11,
+          129.7692969111231,
+          0.0
+        ],
+        [
+          34.105892046367444,
+          0.0,
+          32338.274194726953
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 12,
+        "faces": 6,
+        "loops": 6,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 8
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "overlap",
+          "point": [
+            22.0,
+            24.5,
+            1.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "stock_only",
+          "point": [
+            22.0,
+            24.5,
+            -0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "tool_only",
+          "point": [
+            22.0,
+            -25.0,
+            1.0
+          ]
+        }
+      ],
+      "volume": 149.088883338241
+    }
+  }
+}

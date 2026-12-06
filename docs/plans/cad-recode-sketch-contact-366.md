@@ -51,7 +51,7 @@ read-back. The C16 consumer verdicts are preserved outside this stem.
 numerical work within the design. **[3]** a robustness or bounding
 argument to establish. The grade sets the tier.
 
-- [ ] Step 1 **[2]** — Replay the pinned prefix and complete stem.
+- [x] Step 1 **[2]** — Replay the pinned prefix and complete stem.
   Use the inspect skill on the two Full-clean operands and locate the
   first wrong incidence or selection in the public query. Compare
   `common` and `cut` and record their separate outcomes. Pin a reduction
@@ -127,10 +127,13 @@ argument to establish. The grade sets the tier.
 
 ## Open questions
 
-- ⚠ OPEN: Where does the contact first become an invalid incidence, and
-  does public `cut` need a change once interference succeeds? The
-  Step 1 agent decides from the same-operand trace and separate oracle
-  comparisons.
+- Settled in Step 1. The source seam and tool corner ruling are the same
+  bounded edge. The pave model images each on the other's boundary without
+  a common block. The repeated rays tie in the arrangement shared by
+  `common_probe`, `common` and `cut`. With one common block, the exact
+  pair's existing Common and Cut selections build Full-clean results
+  and match their separate oracle volumes. Step 2 corrects the
+  shared decomposition. See the [reduction and trace][trace].
 
 [ops]: ../ARCHITECTURE.md#operations
 [invariants]: ../DATA-MODEL.md#invariants
@@ -140,3 +143,4 @@ argument to establish. The grade sets the tier.
 [finding]: ../BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit
 [benchcad]: ../../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay
 [cadrecode]: ../../tests/fixtures/boolean/fuse-pull-handle-cylinder-tangency/README.md#cad-recode
+[trace]: ../../tests/fixtures/regression/cad-recode-sketch-contact-366/README.md#reduction-and-trace
