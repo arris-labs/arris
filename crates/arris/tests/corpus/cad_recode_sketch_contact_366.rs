@@ -50,20 +50,20 @@ fn seam(model: &Model, stock: Body) -> Edge {
         .unwrap()
 }
 
-fn assert_shared_history(
+fn assert_shared_provenance(
     model: &Model,
     body: Body,
     [seam, ruling]: [Shape; 2],
-    history: &Provenance,
+    provenance: &Provenance,
 ) {
     let result_edges = model.edges(body).unwrap();
     assert!(
-        history
+        provenance
             .modified_from(ruling)
             .iter()
-            .chain(history.generated_from(ruling))
+            .chain(provenance.generated_from(ruling))
             .any(|edge| {
-                history.modified_from(seam).contains(edge)
+                provenance.modified_from(seam).contains(edge)
                     || (edge.id == seam.id
                         && result_edges.iter().any(|e| Shape::from(*e).id == seam.id))
             })
@@ -105,20 +105,20 @@ pub(super) fn fixture(name: &str) {
         let reversed = overlap(interference(&model, b, a, CONTROL).unwrap());
         assert_close(reversed, volume, tolerance);
         assert_eq!(native::to_bytes(&model).unwrap(), before);
-        let (shared, shared_history) = common(&mut model, a, b, CONTROL).unwrap();
-        let (swapped, swapped_history) = common(&mut model, b, a, CONTROL).unwrap();
-        let (kept, kept_history) = cut(&mut model, a, b, CONTROL).unwrap();
-        for (body, history, args) in [
-            (shared, &shared_history, [a, b]),
-            (swapped, &swapped_history, [b, a]),
-            (kept, &kept_history, [a, b]),
+        let (shared, shared_provenance) = common(&mut model, a, b, CONTROL).unwrap();
+        let (swapped, swapped_provenance) = common(&mut model, b, a, CONTROL).unwrap();
+        let (kept, kept_provenance) = cut(&mut model, a, b, CONTROL).unwrap();
+        for (body, provenance, args) in [
+            (shared, &shared_provenance, [a, b]),
+            (swapped, &swapped_provenance, [b, a]),
+            (kept, &kept_provenance, [a, b]),
         ] {
             assert_full(&model, body);
-            audit(&model, &args, body, history).unwrap();
+            audit(&model, &args, body, provenance).unwrap();
         }
         if let Some(contact) = contact {
-            assert_shared_history(&model, shared, contact, &shared_history);
-            assert_shared_history(&model, kept, contact, &kept_history);
+            assert_shared_provenance(&model, shared, contact, &shared_provenance);
+            assert_shared_provenance(&model, kept, contact, &kept_provenance);
         }
         let stock_volume = mass_properties(&model, a, CONTROL).unwrap().volume;
         let shared_volume = mass_properties(&model, shared, CONTROL).unwrap().volume;
@@ -138,7 +138,7 @@ pub(super) fn fixture(name: &str) {
                 fixture.recipe.result.clone(),
                 corpus::Made {
                     body: kept,
-                    provenance: kept_history,
+                    provenance: kept_provenance,
                     inputs: vec![a, b],
                     outputs: vec![kept],
                 },
@@ -205,7 +205,8 @@ fn boolean_cad_recode_sketch_contact_366_rolls_back() {
     let model = inputs.model;
     assert_stops(&model, |m, c| common(m, a, b, c), None);
     assert_stops(&model, |m, c| cut(m, a, b, c), None);
-    // The query gives each of distance, common and measurement a fresh meter.
+    // Each query stage gets a fresh meter. Distance takes the most steps
+    // on this pair, so exhaust its budget and poll late in the full query.
     let [a_shape, b_shape] = [a, b].map(|body| Operand::Shape(Shape::from(body)));
     let distance_steps = AtomicU64::new(0);
     let count = || {
@@ -259,11 +260,11 @@ fn boolean_cad_recode_sketch_contact_366_separates_resolved_gaps() {
         let common = common(&mut model, stock, shifted, CONTROL);
         let cut = cut(&mut model, stock, shifted, CONTROL);
         if expect_block {
-            let (shared, shared_history) = common.unwrap();
-            let (kept, kept_history) = cut.unwrap();
-            for (body, history) in [(shared, shared_history), (kept, kept_history)] {
+            let (shared, shared_provenance) = common.unwrap();
+            let (kept, kept_provenance) = cut.unwrap();
+            for (body, provenance) in [(shared, shared_provenance), (kept, kept_provenance)] {
                 assert_full(&model, body);
-                audit(&model, &[stock, shifted], body, &history).unwrap();
+                audit(&model, &[stock, shifted], body, &provenance).unwrap();
             }
             let volume = mass_properties(&model, shared, CONTROL).unwrap().volume;
             assert_eq!(overlap(query.unwrap()).to_bits(), volume.to_bits());

@@ -585,7 +585,6 @@ impl<'m, 'c> Build<'m, 'c> {
             .map(|f| line_source_scale(f.surface))
             .sum();
         for &id in wall.edges() {
-            self.tick()?;
             let Some(seam) = self.edge_info(wall_side, id) else {
                 continue;
             };
