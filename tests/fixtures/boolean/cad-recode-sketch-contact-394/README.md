@@ -106,6 +106,11 @@ period both preserve the oracle result. The common passes Full live
 and after native body read-back on the exact pair and both offset
 controls.
 
+A box cut leaves a notched stock in the same model with an additional
+face using `e4`. The stock, tool and notched stock pass Full. The public
+interference, common and cut on the original pair still match the
+default oracle rows with the notched stock retained.
+
 The unequal-tolerance control doubles the tool's entity tolerances.
 Displacing the tool along `x` by ±4 ulps at world coordinate 24
 shares the block and the common passes Full. At ±256 ulps the two

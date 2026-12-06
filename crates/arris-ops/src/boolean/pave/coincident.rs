@@ -567,14 +567,11 @@ impl<'m, 'c> Build<'m, 'c> {
         else {
             return Ok(false);
         };
-        let [a, b] = self.m.edge_uses(edge.id)? else {
-            return Ok(false);
-        };
-        if a.face == b.face {
-            return Ok(false);
-        }
-        let other = if a.face == wall.id { b.face } else { a.face };
-        let Some(other) = self.faces[wall_side].iter().find(|f| f.id == other) else {
+        // A retained result can share this edge with the operand.
+        let mut neighbours = self.faces[wall_side]
+            .iter()
+            .filter(|f| f.id != wall.id && f.edges().contains(&edge.id));
+        let (Some(other), None) = (neighbours.next(), neighbours.next()) else {
             return Ok(false);
         };
         for face in [wall, other] {

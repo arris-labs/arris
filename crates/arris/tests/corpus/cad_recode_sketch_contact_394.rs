@@ -12,7 +12,7 @@ use arris::math::{Frame, Isometry, Point2, Point3, Vec3, real::powi};
 use arris::ops::boolean::interferences;
 use arris::ops::measure::mass_properties;
 use arris::ops::query::{Interference, Operand, distance, interference};
-use arris::ops::{BooleanReason, OpError, Reason, common, cut, extrude, transform};
+use arris::ops::{BooleanReason, OpError, Reason, common, cut, extrude, primitive_box, transform};
 use arris::topo::provenance::Provenance;
 use arris::topo::{Body, Edge, EdgeId, EntityId, Model, Shape, Vertex, VertexId, entity};
 use arris_debug::{corpus, fixtures};
@@ -357,6 +357,47 @@ pub(super) fn operations(name: &str) {
             recharted,
         );
     }
+}
+
+#[test]
+fn boolean_cad_recode_sketch_contact_394_retains_shared_stock_edge() {
+    let dir = fixtures::corpus_root().join(NAME);
+    let fixture = fixtures::load(&dir).unwrap();
+    let variant = "default";
+    let inputs = corpus::inputs(&dir, variant).unwrap();
+    let (stock, tool) = inputs.operands().unwrap();
+    let mut model = inputs.model;
+    assert_eq!(model.edge_uses(STOCK_JOIN).unwrap().len(), 2);
+    let (notch, _) = primitive_box(
+        &mut model,
+        Point3::new(25.0, -6.0, -2.0),
+        Point3::new(27.0, -2.0, 2.0),
+        CONTROL,
+    )
+    .unwrap();
+    let (notched, _) = cut(&mut model, stock, notch, CONTROL).unwrap();
+    for body in [stock, tool, notched] {
+        assert_full(&model, body);
+    }
+    assert!(
+        model
+            .edges(notched)
+            .unwrap()
+            .iter()
+            .any(|e| e.id == STOCK_JOIN)
+    );
+    assert_eq!(model.edge_uses(STOCK_JOIN).unwrap().len(), 3);
+
+    let args = [stock, tool];
+    let volume = compare_common(&model, args, &fixture, variant);
+    compare_cut(
+        &fixture,
+        variant,
+        cut_oracle(&dir).results[variant].clone(),
+        model,
+        args,
+        volume,
+    );
 }
 
 #[test]

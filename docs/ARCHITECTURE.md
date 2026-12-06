@@ -748,15 +748,17 @@ both source edges for provenance. [ADR-0135](adr/0135-share-a-cylinder-seam-with
 The same bounded-block correspondence applies to an axial edge joining
 two outward circular cylinder faces. Each face has one axial pcurve
 following the ruling to rounding, and both planes of the convex corner
-cross each cylinder there. The block supplies the written trim on each
-incident face, with independent images still placed wherever they bound
-a piece. A cut with four surviving uses of the block follows the
-ordinary material-sector pairing. When the pairs close into distinct
-lumps, each shell has its own edge and endpoints on the ruling and two
-opposite uses of its copy. Both source edges record the two copies in
-provenance, and each original endpoint on the cylinder join maps to
-one vertex in each shell. If the pairs reconnect within one lump,
-the cut returns `NonManifold` naming the contact.
+cross each cylinder there. The join uses incidence within the cylinder
+operand, including when retained bodies share the edge. The block
+supplies the written trim on each incident face, with independent
+images still placed wherever they bound a piece. A cut with four
+surviving uses of the block follows the ordinary material-sector
+pairing. When the pairs close into distinct lumps, each shell has its
+own edge and endpoints on the ruling and two opposite uses of its copy.
+Both source edges record the two copies in provenance, and each
+original endpoint on the cylinder join maps to one vertex in each shell.
+If the pairs reconnect within one lump, the cut returns `NonManifold`
+naming the contact.
 [ADR-0090](adr/0090-a-shared-contact-is-copied-per-shell.md)
 [ADR-0136](adr/0136-share-the-axial-join-of-two-cylinder-trims.md)
 
