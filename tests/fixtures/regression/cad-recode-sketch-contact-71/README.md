@@ -203,6 +203,28 @@ the operands changes the volume by one ULP
 | Centroid distance divided by bounds diagonal | `1.117e-16` |
 | Maximum absolute delta across all six padded extents | `2.001e-7` |
 
+### Padded extents of the signed offsets
+
+Read both captured native bodies into one `Model` on the same wheel.
+For each offset in `fixture.json`, translate the extended tool along X with
+`Model.transform` and run the public common and cut. Build each oracle
+variant in memory with `tools/oracle/oracle/recipe.py` and Open CASCADE
+8.0.1.0, using the final recipe step for the corresponding boolean.
+Compare all six coordinates of `Model.bounds` against
+`BRepBndLib.AddOptimal_s(shape, box, False, True)`, with triangulation
+disabled and shape tolerances included.
+
+| Tool position | Result | Maximum absolute padded extent delta |
+| --- | --- | ---: |
+| Opening | Common | `5.00000024e-8` |
+| Opening | Cut | `5.00000041e-8` |
+| Clearance | Common | `5.00000006e-8` |
+| Clearance | Cut | `5.00000041e-8` |
+
+All four results meet the `1e-6` absolute limit. They each pass Full
+before and after native read-back with zero violations and zero unchecked
+rows. All six padded extents are bitwise equal across each round trip.
+
 ### C16 continuity
 
 The [42-row BenchCAD replay](../../blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay)
