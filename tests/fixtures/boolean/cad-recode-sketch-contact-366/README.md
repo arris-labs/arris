@@ -102,3 +102,91 @@ operands both pass Full. The first translation is within rounding and
 shares the common block. Its common and cut pass Full. At 256 ulps,
 the oblique crossing is resolved from the seam and the shared block is
 absent. The three public calls return `TangentContact` naming the seam.
+
+## Acceptance replay
+
+Arris `74dd912c0e5f878fd9a69c1a55c6f52ec71d8936` supplies the two
+production source files changed by this repair. The
+`maturin build --release --locked` wheel
+`arris-0.14.0.dev0-cp310-abi3-manylinux_2_34_x86_64.whl` was built
+during the repair and installed in both locked Gym environments. Its
+SHA-256 is `94beea4db463210ac00e3ef4aedadc4cccd2aa87ff188838c403730f09628e89`.
+
+### Stem 366 and its reduction
+
+The candidate builds the prefix and full programs at the program and
+oracle STEP hashes in [Replay](#replay) using
+`Sandbox.run(program, dialect="cq", timeout=60)`. The oracle rows retain
+the same volume, area, centroid and bounds. Running the same programs
+directly through the pinned CQ dialect also produces the same native
+body bytes as the sandbox. Full passes on the live bodies and after
+native read-back with zero violations and zero unchecked rows. The
+shell incidence check (S2) confirms two opposite uses per edge in each
+shell for the stock, tool, common, cut, prefix and full bodies.
+
+| Result | Arris shells / edges / faces | Oracle solids / faces | Arris volume | Arris area | Arris centroid |
+| --- | --- | --- | ---: | ---: | --- |
+| Common | 1 / 12 / 6 | 1 / 6 | 149.0888833382411 | 416.2367002439689 | (22.01900215579264, 24.5, 1.4624378101549393) |
+| Cut and prefix | 1 / 12 / 6 | 1 / 6 | 491.7960179940767 | 972.532820168336 | (21.99423946090556, 24.5, 0.859811112317278) |
+| Full stem | 2 / 15 / 9 | 2 / 9 | 19118.298861127972 | 5119.435122906865 | (−12.099813861860028, −24.21380811241, 0.02211764155044449) |
+
+Across these read-back comparisons the maximum relative volume and area
+errors are `9.993e-16` and `4.441e-16`. The largest centroid distance
+divided by the oracle bounds diagonal is `1.576e-16`, and the
+largest absolute padded bound delta is below `2.001e-7`. The prefix
+native body SHA-256 is
+`b3288616eced570fee39a61afd96484d70573f5394801e7902a228250d71a64c`.
+The full stem native body SHA-256 is
+`77cae73c537d0062638ce03c12fa16aaa2e5cd0368f753b58a00476e7b526bfe`.
+
+The exact pair's public query returns `Overlapping` with both containment
+flags false. Its common volume is bitwise equal to the public Common's
+volume (`0x1.2a2d821dedcf4p+7`). The reversed query returns
+`149.08888333824106` with both flags false, and the sum of the forward
+common and cut volumes differs from the stock by `−3.411e-13`.
+The cache-off corpus exercises the [independent controls](#independent-controls),
+unequal-tolerance gap cases, provenance audits, and late poll and budget
+stops on public interference, common and cut. Each stop returns
+`Interrupted`, preserves model bytes and retries deterministically.
+
+### C16 continuity
+
+The [42-row BenchCAD replay](../../blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay)
+uses Gym `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` and BenchCAD
+`5919f578ab09ec283603a082fab07c7639ab56eb`. All 42 source hashes and
+verdicts match C16. The 33 agreements and nine independently accepted
+rows pass Full after native read-back with zero violations and zero
+unchecked rows. The fidelity rows and native reports match the
+[prior keyway replay](../benchcad-bore-wall-keyway/README.md) exactly.
+
+| BenchCAD input or output | SHA-256 |
+| --- | --- |
+| Slice | `05ef942843acdc1a147d6266d0ebaad05089fc4cd94f53da007268bed9745c5c` |
+| Pinned oracle archive | `dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d` |
+| Pinned baseline fidelity archive | `1ecd08b9e7134af41ee5ec0e62b4dbfa22c81867f494f372810de3ccdefc6620` |
+| Oracle table digest | `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` |
+| Candidate fidelity table digest | `a62c0699c319ee9be5ef401f4e585dc6f0aa8b74270a1a75344ffd2ecdcc0fec` |
+| Native Full reports | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+
+The [968-program CAD-Recode replay](../fuse-pull-handle-cylinder-tangency/README.md#cad-recode)
+uses the same wheel and the Gym and CAD-Recode revisions in
+[Replay](#replay). Every stem and source hash matches C16. The replay
+preserves the verdicts of all 938 prior builds and all 29 other typed
+refusals. Stem `366` changes from `OpDegenerateError` to an agreement,
+bringing the total to 939 builds, 917 agreements and 22 unclassified
+outcomes. The corpus reports zero checker failures, internal errors or
+timeouts. All 968 oracle rows build and match the pinned rows. The
+profile-vertex reduction matches its pinned oracle in all five sandbox
+runs.
+
+| CAD-Recode input or output | SHA-256 |
+| --- | --- |
+| Oracle archive, pinned and replayed | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| Oracle table digest | `8d28ce1199f0b98f0878bdd63789fcfed2ee2e2648178b9a7289b17f2c1f195f` |
+| C16 fidelity table digest | `fea2012c39605bf56cd0256eb49de82a175b637975d087449f71cc77b89536ee` |
+| Candidate fidelity archive | `a2686170f9cfee80798f89de25b0c1b622d070f7cb6323285b3ffdff3f681b91` |
+| Candidate fidelity table digest | `edc5cd47b5435a2d3964ea645bfe25012c6adccbefd57193b95dd8dbf1f84fe2` |
+
+The focused cache-off corpus passes all 13 tests. The Rust query,
+tangency and cancellation suites pass all 53 tests, including the
+exhaustive cancellation test. The Python query suite passes all 86 tests.

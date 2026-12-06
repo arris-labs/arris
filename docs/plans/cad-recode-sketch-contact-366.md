@@ -64,7 +64,7 @@ argument to establish. The grade sets the tier.
   Run the pinned prefix and stem on this step's wheel. Update the
   affected Architecture section and add an ADR for any new geometric
   rule and an Unreleased bullet for the restored behavior.
-- [ ] Step 3 **[1]** — Run the acceptance corpus below and record
+- [x] Step 3 **[1]** — Run the acceptance corpus below and record
   wheel identity, oracle rows, Full reports and verdict comparisons
   beside the fixture.
 
