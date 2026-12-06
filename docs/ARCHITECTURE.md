@@ -1175,8 +1175,15 @@ When pieces of two operand shells contribute to one result lump, the
 rebuilt boundaries decide whether separate copies of the operand contact
 survive. A bridge that covers the contact joins the lumps. Surviving
 copies of an exposed edge or vertex contact in one lump return
-`NonManifold` naming the source entities. A retained tangent ruling
-within one lump calls for `TangentContact` (ADR-0088). The exposed
+`NonManifold` naming the source entities. A bridge under a pin tangent
+to the four walls of a square hole leaves the contacts exposed. The
+inherited-contact check names the coincident rim and seam vertices.
+The floor joins the pin and walls into one shell, with four uses at
+each ruling on the exact boundary.
+[Joined pin fixture](../tests/fixtures/regression/cad-recode-sketch-contact-317/README.md#first-refusing-decision)
+
+A retained tangent ruling within one lump calls for `TangentContact`
+(ADR-0088). The exposed
 cylinder bridge regression still builds with the left wall's seam
 touching the right wall's interior. Full misses the contact.
 [Fixture evidence](../tests/fixtures/boolean/fuse-cylinder-bridge-over-tangent-pair/README.md#controls)

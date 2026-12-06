@@ -1068,7 +1068,7 @@ existing centroid disagreement recorded below.
   [prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit)
   gives the first refusing calls, original program hashes and oracle
   prefix records on the pinned wheel.
-- Reproduce: replay the remaining stems `71` and `317` using the
+- Reproduce: replay the exact refusals for stems `71` and `317` using the
   candidate-wheel recipe and prefix procedure in the audit.
 - The C13 wheel at `282761c2` and the C14 checkpoint wheel at
   `263156f1` build and agree with the pinned oracle on `47`, `322` and
@@ -1082,8 +1082,9 @@ existing centroid disagreement recorded below.
 - `317` refuses at the second union with `NonManifold` naming `+v44`
   and `+v45`. Both operands build in isolation. The oracle's larger
   result shell has three three-use edges and one four-use edge around
-  the cylinder in the square hole. Trace those contacts through the
-  union before assigning the cause of either named vertex.
+  the cylinder in the square hole. The three odd counts include
+  internal cylinder trim uses, each of which resolves into two
+  oriented boundary uses.
 - In the C16 checkpoint table on `bc07c586`, all four returned
   `OpDegenerateError`.
 - At the Dec 6 selection, the `a2a9a327` wheel
@@ -1120,8 +1121,7 @@ existing centroid disagreement recorded below.
 - State: stem `394` is an agreement. A scoped common block lets the
   interference query measure the shared volume and the cut keep two
   touching lumps. The common, cut prefix and full stem pass Full after
-  native read-back. The separate stem `317` union still needs a reduction
-  and an incidence trace at its first refusal.
+  native read-back.
   [Fixture and replay evidence](../tests/fixtures/boolean/cad-recode-sketch-contact-394/README.md#acceptance-replay)
 - At stem 71 selection, the 394 retirement wheel on `78159b3e`
   repeats `TangentContact (+f12, +e49, +f23)` in both the full
@@ -1149,6 +1149,17 @@ existing centroid disagreement recorded below.
   area `17525.970642851917` and normalized STEP data SHA-256
   `6820d690f7944d55736e5a34dffc89b9a65314e1a809c20a01f7c7de7e8e4a17`.
   [71 replay baseline](../tests/fixtures/regression/cad-recode-sketch-contact-71/README.md#acceptance-replay)
+- State: the exact stem `317` union preserves its typed refusal in
+  `inherited_contact`. The bridge puts the plate rim and pin seam in one
+  lump. Ordinary edges keep the boundary connected with the four
+  contact rulings removed from face adjacency. The reconstructed
+  boundary violates S2 at each ruling, and the links at opposite ends
+  require different pairings. Both signed radius offsets build and
+  pass Full. Supporting the exact union requires a Solid contract
+  decision.
+  [Fixture and replay evidence](../tests/fixtures/regression/cad-recode-sketch-contact-317/README.md#acceptance-replay)
+- Clarify Python `Model.fuse`'s docstring to cover source edges and
+  vertices named by same-lump contact refusals.
 
 ### cad-recode-380-oracle-mass-properties-at-the-second-union
 

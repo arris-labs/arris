@@ -73,10 +73,10 @@ cargo install cargo-fuzz --locked
 **BenchCAD rim chamfer and sprocket replays verified.** All ten chamfers reproduce the pinned refusal. All 120 sprockets complete with at least 2.275 s of deadline margin.
 **Rounded-rim bounds done.** Two Gym reductions and both pinned BenchCAD programs meet the padded bounds limit and pass Full after native read-back.
 **BenchCAD tangent keyways done.** The chamfer-rim and cylindrical bore-wall cuts and their controls match the oracle and pass Full after native read-back, with all 42 C16 BenchCAD verdicts and 938 CAD-Recode builds preserved.
-**CAD-Recode sketch contact 366 done.** The common, cut and full stem agree with Open CASCADE and pass Full after native read-back. CAD-Recode reaches 939 builds. All 42 C16 BenchCAD verdicts hold.
-**CAD-Recode sketch contact 394 done.** The common, two-lump cut and full stem agree with Open CASCADE and pass Full after native read-back. CAD-Recode reaches 940 builds. All 42 C16 BenchCAD verdicts hold.
+**CAD-Recode sketch contacts 366 and 394 done.** Both restored cuts agree with Open CASCADE and pass Full after native read-back, bringing CAD-Recode to 940 builds while preserving all 42 C16 BenchCAD verdicts.
 **CAD-Recode sketch contact 71 done.** Interference and common agree with Open CASCADE. The exact cut returns a typed same-lump refusal. CAD-Recode holds at 940 builds and all 42 C16 BenchCAD verdicts hold.
-**Next:** `/plan cad-recode-sketch-contact-317` to isolate the remaining union refusal and trace its four multiple-use edges. The maintainer deferred the C16 patch release.
+**CAD-Recode sketch contact 317 done.** The exact union preserves its typed same-lump refusal at the plate rim and pin seam. Both offsets pass Full and all CAD-Recode and BenchCAD verdicts hold.
+**Next:** `/plan benchcad-cross-hole-bounds-rescore` to reconcile 198 historical verdicts against tight bounds after native read-back. The maintainer deferred the C16 patch release.
 
 ## Rules that are not derivable from the code
 

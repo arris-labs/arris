@@ -2074,7 +2074,7 @@ plane-cylinder joins and return the oracle overlap. The common passes Full
 live and after native read-back. The exact cut returns `NonManifold (+e49)`
 because four coedges meet at one edge and both caps reconnect the material
 sectors in one lump. Both signed offsets build and pass Full. The separate
-stem 317 union still needs a trace of its four multiple-use edges.
+stem 317 union is covered by the joined-pin fixture below.
 [Fixture and replay evidence](../tests/fixtures/regression/cad-recode-sketch-contact-71/README.md#acceptance-replay) ·
 [Shared ruling](adr/0137-share-the-ruling-of-two-plane-cylinder-joins.md)
 
@@ -2102,11 +2102,20 @@ reviewed 71 replay preserves 940 of 968 CAD-Recode builds and all 42
 BenchCAD verdicts. Stem 317 still refuses at its second union on
 `+v44` and `+v45`. Both operands build separately, and the oracle's
 larger shell has four multiple-use rulings around the cylinder in the
-square hole. The plan traces the refusal and tests whether the exact
-boundary can close as a Solid.
-[Active plan](plans/cad-recode-sketch-contact-317.md) ·
+square hole.
 [Prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit) ·
 [71 replay baseline](../tests/fixtures/regression/cad-recode-sketch-contact-71/README.md#acceptance-replay)
+
+Done. The exact union returns `NonManifold (+v44, +v45)` from the
+inherited-contact check. The bridge connects the pin and walls through
+ordinary two-use edges. The reconstructed boundary has four four-use
+rulings in one shell, and its upper and lower vertex links require
+different pairings. The boundary cannot close under S2. Both signed
+radius offsets agree with Open CASCADE and pass Full live and after
+native read-back. The replay preserves 940 of 968 CAD-Recode builds
+with 918 agreements, 22 unclassified outcomes and 28 typed refusals.
+All 42 BenchCAD verdicts and Full native read-back results hold.
+[Fixture and replay evidence](../tests/fixtures/regression/cad-recode-sketch-contact-317/README.md#acceptance-replay)
 
 The C16 refusal histogram covers 38 parts and the script corpus builds
 70 of 71 stages, with one shell refusal. Dec 6 Nightly is fully reviewed
@@ -2120,7 +2129,7 @@ with undecided S5 pairs.
 Defer 198 historical cross-hole verdicts, the two helical gear-loft volume
 deltas (−10.21% and −8.85%), and the full cam's non-bounds deltas. The
 Nightly first-boss section refusal and differential count disagreements
-remain open. One plan slot remains available. The C16 patch release
+remain open. Both plan slots are free. The C16 patch release
 stays deferred.
 
 **The refactor sequence** (the `refactor-after-c10` review, option B).

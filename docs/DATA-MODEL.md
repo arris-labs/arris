@@ -1746,7 +1746,10 @@ test scaffolding that stores a dangling reference as given), the builder
   form a solid. At a four-use edge whose radial pairs bound two material
   sectors, those pairs can reconnect through other edges of the same
   shell. S2 counts all four uses in that shell and boolean assembly
-  returns `NonManifold` naming the contact edge.
+  can return `NonManifold` naming the contact edge. When the incident
+  faces stay connected through ordinary two-use edges after removing
+  the contact rulings from shell adjacency, assigning the ruling uses
+  to different shells would also require breaking those ordinary joins.
   A lump is derived, never stored: `arris_check::lumps(&Model, Body)`
   returns them, and an operation stores a body's shells lump by lump, the
   outer shell first. `Sheet`: open shells
