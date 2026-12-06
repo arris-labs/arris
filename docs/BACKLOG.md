@@ -244,7 +244,7 @@ reproduces it.
 
 ## Findings
 
-**Last contiguous Nightly run reviewed:** `47510597776` (2026-12-05).
+**Last contiguous Nightly run reviewed:** `47637956723` (2026-12-06).
 
 C13 selection reviewed the available artifacts from four completed
 Nightlies. The 2026-11-23 differential job
@@ -508,6 +508,19 @@ its annotated four-hour limit during fuzzing and skipped artifact upload
 `blend-named+corpus` jobs are still in progress. Dec 5 remains the
 contiguous review marker.
 [Body-read fuzz job](https://github.com/arris-labs/arris/actions/runs/47637956723/job/146045416665)
+
+Stem 317 selection reviewed all 13 JUnit reports from the completed Dec 6
+run. The two late reports account for ten more failures: two
+[oblique-chain S5 draws](#blend-properties-leave-s5-undecided), three
+[grid minima](#extrema-surfaces-and-neighbours-fail-on-nurbs-grids), two
+[line–NURBS hits](#nurbs-twin-and-spline-equalities-fail), the
+[horn-torus coverage assertion](#torus-horn-and-spindle-section-test-panics),
+a [torus–cone refusal](#nurbs-trace-and-section-properties) and the
+[`every_other_pair_is_unsupported` timeout](#nightly-tests-time-out-at-four-hours).
+The late reports add no new triage signature. The real-part timeout
+and body-read fuzz cancellation remain as recorded above. The
+contiguous marker advances to Dec 6, the latest listed main Nightly.
+[Dec 6 Nightly](https://github.com/arris-labs/arris/actions/runs/47637956723)
 
 During the continuous flow pilot (ADR-0094, ADR-0121), the author
 selecting the next plan reviews new Nightly runs on `main` after the
@@ -1130,6 +1143,12 @@ existing centroid disagreement recorded below.
   sectors reconnect through each cap in one lump. Supporting the exact
   cut requires a separate Solid contract decision.
   [Captured pair and independent oracle](../tests/fixtures/regression/cad-recode-sketch-contact-71/README.md)
+- At 317 selection, the reviewed 71 wheel's fidelity row still names
+  `+v44` and `+v45` in the same `OpDegenerateError`. The pinned full
+  oracle has two solids and 49 faces, volume `69415.29031094382`,
+  area `17525.970642851917` and normalized STEP data SHA-256
+  `6820d690f7944d55736e5a34dffc89b9a65314e1a809c20a01f7c7de7e8e4a17`.
+  [71 replay baseline](../tests/fixtures/regression/cad-recode-sketch-contact-71/README.md#acceptance-replay)
 
 ### cad-recode-380-oracle-mass-properties-at-the-second-union
 
@@ -1355,6 +1374,9 @@ existing centroid disagreement recorded below.
 - At `282761c2`, 11-23 chunk 23 still leaves the torus pair undecided in
   `four_edge_vertex::fillets_through_a_vertex_of_four_edges_match_their_closed_forms::shard_0`.
 - Evidence: the same S5 gaps the backlog lines on two faces of one torus and on a plane against a torus in a far pose describe; the oblique chains' shards ran 473 s to 15,793 s and were cancelled by the job limit on 11-01 to 11-03.
+- Dec 6: shard 0 chunk 36 leaves plane/NURBS `f43/f53` undecided.
+  Shard 2 chunk 74 also leaves `f47/f55` undecided. Replay the exact
+  oblique-chain shard with the Dec 6 seed and 5000 cases.
 - State: measured.
 - The fix is: S5 decides a NURBS blend face against its plane/torus neighbours (one of the backlog lines above); the properties then drop their exclusion.
 
@@ -1399,6 +1421,9 @@ existing centroid disagreement recorded below.
 - At `282761c2`, 11-27 chunk 90 still misses the same grid minimum in
   `nurbs_heights::h1`.
 - Evidence: 11-03 `random_pairs::s3`: the sample's local minimum at [4.9131, 189.479] (39.2667) is not in `SurfaceExtrema`; 10-31 `random_pairs::s2`: [2.0153, -196.0547] (13.0301); 10-25: `isolated: []` for a minimum at 14.818. None panics; none shrunk. (The line this replaces recorded 10-16 and 10-20.)
+- Dec 6: `nurbs_feet::n0`, `::n1` and `::n2` miss grid minima in
+  chunks 143, 72 and 40. Replay each exact test with the Dec 6 seed and
+  5000 cases.
 - State: measured.
 - The fix is: shrink one NURBS case to a `regression/` fixture; the grid seeds miss a minimum on a long NURBS domain.
 
@@ -1431,6 +1456,9 @@ existing centroid disagreement recorded below.
   For chunk 21 use the 11-30 seed and
   `--test trace_torus -E 'test(=random_horn_and_spindle_sections_keep_their_band)'`.
 - Evidence: the backlog's lines on the tracer's turning points (ADR-0061 amendments), on the crease and `MAX_FIT_SPANS` (`every_other_pair_is_unsupported` exempts a creased operand) name the same refusals; here the property draws them anyway. Not shrunk.
+- Dec 6: `random_torus_and_cone_pairs_trace` repeats the turning-point
+  refusal in chunk 569. Replay the exact `trace_torus` test with the
+  Dec 6 seed and 5000 cases.
 - State: measured.
 - The fix is: shrink each signature; the properties reject the named refusal, or the tracer decides the pair.
 
@@ -1496,6 +1524,10 @@ existing centroid disagreement recorded below.
   sphere gives a tangency at `t=5`. Use the 11-27 seed and chunk with
   `--test line_nurbs -E 'test(=a_twin_is_grazed_where_its_surface_is::shard_3)'`.
 - Evidence: a backlog line gives the `CrowdedSingularity` family of the twins; the equality failures here are a different count, not a refusal. The shrunk input is printed in each failure. Not shrunk to a fixture.
+- Dec 6: `a_random_nurbs_is_met_where_its_grid_is_pierced` reports
+  the drawn point missing from the hits in shard 1 chunk 2 and shard 3
+  chunk 105. Replay the exact `line_nurbs` shard with the Dec 6 seed
+  and 5000 cases.
 - State: measured.
 - The fix is: shrink each to a `regression/` fixture and fix the count (a missed or a doubled branch).
 
@@ -1764,6 +1796,8 @@ existing centroid disagreement recorded below.
   seed, `ARRIS_PROPTEST_CASES=5000` and `cargo nextest run --profile nightly
   -p arris-ops --test sweep_prop -E 'test(=a_swept_body_round_trips_through_step::shard_3)'`.
 - Evidence: the `TIMEOUT` lines; both are listed in `tools/nightly-known.txt` under this finding, so the job is green; a chunk of 8 swept bodies costs more than the cap.
+- Dec 6: `every_other_pair_is_unsupported` and both sweep shard-0
+  tests time out at the 7200 s cap.
 - State: measured; open.
 - The fix is: find which pass of a random G1 sweep costs minutes a case and lower it (the backlog line on these two tests' cost), or give the two shards a smaller chunk; until then the listing keeps the job green.
 
@@ -1793,6 +1827,8 @@ existing centroid disagreement recorded below.
   On `282761c2` and `263156f1` the replay reports that cell (0, 0) of
   a horn torus of radius 5.917397341 is 8.355747936 from the trace of a
   second horn torus of radius 7.119366254.
+- Dec 6: chunk 123 reports cell (0, 0) about 4.912 units from the
+  trace. Replay with the Dec 6 seed and the filter above.
 - State: measured.
 - The fix is: shrink the case to a `regression/` fixture, then decide whether the trace misses a branch of the section near the horn or spindle (a kernel defect) or the band test's bound is wrong.
 

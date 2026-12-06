@@ -25,6 +25,8 @@ mod box_upright;
 mod cad_recode_dangling_section_union;
 #[path = "corpus/cad_recode_edge_vertex_contact.rs"]
 mod cad_recode_edge_vertex_contact;
+#[path = "corpus/cad_recode_sketch_contact_317.rs"]
+mod cad_recode_sketch_contact_317;
 #[path = "corpus/cad_recode_sketch_contact_366.rs"]
 mod cad_recode_sketch_contact_366;
 #[path = "corpus/cad_recode_sketch_contact_394.rs"]
@@ -61,6 +63,11 @@ mod tangent_sketch_cut;
 mod tight_bounds;
 #[path = "corpus/wing_fillet_corner.rs"]
 mod wing_fillet_corner;
+
+#[test]
+fn cad_recode_sketch_contact_317_solid_probe() {
+    cad_recode_sketch_contact_317::solid_probe();
+}
 
 #[test]
 fn cad_recode_sketch_contact_71_solid_probe() {
@@ -573,6 +580,10 @@ corpus_tests! {
     /// A rectangular notch in a ring ends at an edge of four uses.
     boolean_cad_recode_edge_vertex_contact_987 => custom "boolean/cad-recode-edge-vertex-contact-987",
         cad_recode_edge_vertex_contact::annulus_notch_contact;
+    /// The desired fuse preserves the joined material with all four contacts.
+    #[ignore = "four-use rulings remain exposed within one lump (ADR-0090)"]
+    regression_cad_recode_sketch_contact_317 => custom "regression/cad-recode-sketch-contact-317",
+        cad_recode_sketch_contact_317::desired_fuse;
     /// The cylinder seam and polygon corner share a bounded axial ruling.
     boolean_cad_recode_sketch_contact_366 => custom "boolean/cad-recode-sketch-contact-366",
         cad_recode_sketch_contact_366::fixture;

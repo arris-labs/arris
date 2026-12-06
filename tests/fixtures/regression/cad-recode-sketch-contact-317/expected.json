@@ -1,0 +1,1362 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "25bc60800615562342095d3012e12d343b61a758ac404879206c708a19dfd304",
+  "results": {
+    "clearance": {
+      "area": 678.186715628048,
+      "centroid": [
+        -5.526242813861779e-17,
+        7.048331673076478e-18,
+        -4.465072178989482
+      ],
+      "counts": {
+        "edges": 39,
+        "faces": 18,
+        "loops": 21,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 26
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          14144.456290521333,
+          6.762893450680333e-15,
+          8.563039896703773e-14
+        ],
+        [
+          6.762893450680333e-15,
+          14144.456290521326,
+          -4.892396349194991e-14
+        ],
+        [
+          8.563039896703773e-14,
+          -4.892396349194991e-14,
+          3274.0024463301284
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 39,
+        "faces": 18,
+        "loops": 21,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 26
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "east_pin",
+          "point": [
+            0.9,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "east_wall",
+          "point": [
+            1.1,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "east_ruling",
+          "point": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "east_gap_left",
+          "point": [
+            0.98,
+            0.3,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "east_gap_right",
+          "point": [
+            0.98,
+            -0.3,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "east_lower",
+          "point": [
+            1.0,
+            0.0,
+            -11.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "east_upper",
+          "point": [
+            1.0,
+            0.0,
+            3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "east_joined_below",
+          "point": [
+            1.0,
+            0.0,
+            -11.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "east_gap_below_exit",
+          "point": [
+            0.98,
+            0.3,
+            2.9
+          ]
+        },
+        {
+          "class": "out",
+          "label": "east_clear_above",
+          "point": [
+            1.1,
+            0.0,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "east_pin_above",
+          "point": [
+            0.9,
+            0.0,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_pin",
+          "point": [
+            0.0,
+            0.9,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_wall",
+          "point": [
+            0.0,
+            1.1,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "north_ruling",
+          "point": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "north_gap_left",
+          "point": [
+            -0.3,
+            0.98,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "north_gap_right",
+          "point": [
+            0.3,
+            0.98,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "north_lower",
+          "point": [
+            0.0,
+            1.0,
+            -11.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "north_upper",
+          "point": [
+            0.0,
+            1.0,
+            3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_joined_below",
+          "point": [
+            0.0,
+            1.0,
+            -11.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "north_gap_below_exit",
+          "point": [
+            -0.3,
+            0.98,
+            2.9
+          ]
+        },
+        {
+          "class": "out",
+          "label": "north_clear_above",
+          "point": [
+            0.0,
+            1.1,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_pin_above",
+          "point": [
+            0.0,
+            0.9,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_pin",
+          "point": [
+            -0.9,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_wall",
+          "point": [
+            -1.1,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "west_ruling",
+          "point": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "west_gap_left",
+          "point": [
+            -0.98,
+            -0.3,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "west_gap_right",
+          "point": [
+            -0.98,
+            0.3,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "west_lower",
+          "point": [
+            -1.0,
+            0.0,
+            -11.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "west_upper",
+          "point": [
+            -1.0,
+            0.0,
+            3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_joined_below",
+          "point": [
+            -1.0,
+            0.0,
+            -11.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "west_gap_below_exit",
+          "point": [
+            -0.98,
+            -0.3,
+            2.9
+          ]
+        },
+        {
+          "class": "out",
+          "label": "west_clear_above",
+          "point": [
+            -1.1,
+            0.0,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_pin_above",
+          "point": [
+            -0.9,
+            0.0,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_pin",
+          "point": [
+            0.0,
+            -0.9,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_wall",
+          "point": [
+            0.0,
+            -1.1,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "south_ruling",
+          "point": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_gap_left",
+          "point": [
+            0.3,
+            -0.98,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_gap_right",
+          "point": [
+            -0.3,
+            -0.98,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "south_lower",
+          "point": [
+            0.0,
+            -1.0,
+            -11.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "south_upper",
+          "point": [
+            0.0,
+            -1.0,
+            3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_joined_below",
+          "point": [
+            0.0,
+            -1.0,
+            -11.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_gap_below_exit",
+          "point": [
+            0.3,
+            -0.98,
+            2.9
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_clear_above",
+          "point": [
+            0.0,
+            -1.1,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_pin_above",
+          "point": [
+            0.0,
+            -0.9,
+            3.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "exterior",
+          "point": [
+            4.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 558.5024242358837
+    },
+    "default": {
+      "area": 679.3805208364123,
+      "centroid": [
+        1.7059289194423433e-17,
+        1.5041773984289807e-18,
+        -4.458779376940772
+      ],
+      "counts": {
+        "edges": 54,
+        "faces": 25,
+        "loops": 27,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 33
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          14191.19925113834,
+          5.29759805227439e-15,
+          1.5482559385472313e-13
+        ],
+        [
+          5.29759805227439e-15,
+          14191.199251138336,
+          3.163333380303962e-14
+        ],
+        [
+          1.5482559385472313e-13,
+          3.163333380303962e-14,
+          3275.1784635424365
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 54,
+        "faces": 25,
+        "loops": 27,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 33
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "east_pin",
+          "point": [
+            0.9,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "east_wall",
+          "point": [
+            1.1,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "east_ruling",
+          "point": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "east_gap_left",
+          "point": [
+            0.98,
+            0.3,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "east_gap_right",
+          "point": [
+            0.98,
+            -0.3,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "east_lower",
+          "point": [
+            1.0,
+            0.0,
+            -11.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "east_upper",
+          "point": [
+            1.0,
+            0.0,
+            3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "east_joined_below",
+          "point": [
+            1.0,
+            0.0,
+            -11.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "east_gap_below_exit",
+          "point": [
+            0.98,
+            0.3,
+            2.9
+          ]
+        },
+        {
+          "class": "out",
+          "label": "east_clear_above",
+          "point": [
+            1.1,
+            0.0,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "east_pin_above",
+          "point": [
+            0.9,
+            0.0,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_pin",
+          "point": [
+            0.0,
+            0.9,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_wall",
+          "point": [
+            0.0,
+            1.1,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "north_ruling",
+          "point": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "north_gap_left",
+          "point": [
+            -0.3,
+            0.98,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "north_gap_right",
+          "point": [
+            0.3,
+            0.98,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "north_lower",
+          "point": [
+            0.0,
+            1.0,
+            -11.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "north_upper",
+          "point": [
+            0.0,
+            1.0,
+            3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_joined_below",
+          "point": [
+            0.0,
+            1.0,
+            -11.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "north_gap_below_exit",
+          "point": [
+            -0.3,
+            0.98,
+            2.9
+          ]
+        },
+        {
+          "class": "out",
+          "label": "north_clear_above",
+          "point": [
+            0.0,
+            1.1,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_pin_above",
+          "point": [
+            0.0,
+            0.9,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_pin",
+          "point": [
+            -0.9,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_wall",
+          "point": [
+            -1.1,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "west_ruling",
+          "point": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "west_gap_left",
+          "point": [
+            -0.98,
+            -0.3,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "west_gap_right",
+          "point": [
+            -0.98,
+            0.3,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "west_lower",
+          "point": [
+            -1.0,
+            0.0,
+            -11.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "west_upper",
+          "point": [
+            -1.0,
+            0.0,
+            3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_joined_below",
+          "point": [
+            -1.0,
+            0.0,
+            -11.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "west_gap_below_exit",
+          "point": [
+            -0.98,
+            -0.3,
+            2.9
+          ]
+        },
+        {
+          "class": "out",
+          "label": "west_clear_above",
+          "point": [
+            -1.1,
+            0.0,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_pin_above",
+          "point": [
+            -0.9,
+            0.0,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_pin",
+          "point": [
+            0.0,
+            -0.9,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_wall",
+          "point": [
+            0.0,
+            -1.1,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "south_ruling",
+          "point": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_gap_left",
+          "point": [
+            0.3,
+            -0.98,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_gap_right",
+          "point": [
+            -0.3,
+            -0.98,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "south_lower",
+          "point": [
+            0.0,
+            -1.0,
+            -11.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "south_upper",
+          "point": [
+            0.0,
+            -1.0,
+            3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_joined_below",
+          "point": [
+            0.0,
+            -1.0,
+            -11.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_gap_below_exit",
+          "point": [
+            0.3,
+            -0.98,
+            2.9
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_clear_above",
+          "point": [
+            0.0,
+            -1.1,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_pin_above",
+          "point": [
+            0.0,
+            -0.9,
+            3.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "exterior",
+          "point": [
+            4.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 559.6902604182064
+    },
+    "overlap": {
+      "area": 648.7642315227346,
+      "centroid": [
+        7.404336759713843e-17,
+        9.170211314126303e-17,
+        -4.45253588044868
+      ],
+      "counts": {
+        "edges": 63,
+        "faces": 25,
+        "loops": 27,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 42
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          14236.57312843035,
+          -1.0506320998104005e-14,
+          -7.907545943461951e-14
+        ],
+        [
+          -1.0506320998104005e-14,
+          14236.57312843036,
+          -2.0634689390084363e-14
+        ],
+        [
+          -7.907545943461951e-14,
+          -2.0634689390084363e-14,
+          3276.2830550303124
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 63,
+        "faces": 25,
+        "loops": 27,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 42
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "east_pin",
+          "point": [
+            0.9,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "east_wall",
+          "point": [
+            1.1,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "east_ruling",
+          "point": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "east_gap_left",
+          "point": [
+            0.98,
+            0.3,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "east_gap_right",
+          "point": [
+            0.98,
+            -0.3,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "east_lower",
+          "point": [
+            1.0,
+            0.0,
+            -11.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "east_upper",
+          "point": [
+            1.0,
+            0.0,
+            3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "east_joined_below",
+          "point": [
+            1.0,
+            0.0,
+            -11.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "east_gap_below_exit",
+          "point": [
+            0.98,
+            0.3,
+            2.9
+          ]
+        },
+        {
+          "class": "out",
+          "label": "east_clear_above",
+          "point": [
+            1.1,
+            0.0,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "east_pin_above",
+          "point": [
+            0.9,
+            0.0,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_pin",
+          "point": [
+            0.0,
+            0.9,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_wall",
+          "point": [
+            0.0,
+            1.1,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_ruling",
+          "point": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "north_gap_left",
+          "point": [
+            -0.3,
+            0.98,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "north_gap_right",
+          "point": [
+            0.3,
+            0.98,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_lower",
+          "point": [
+            0.0,
+            1.0,
+            -11.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_upper",
+          "point": [
+            0.0,
+            1.0,
+            3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_joined_below",
+          "point": [
+            0.0,
+            1.0,
+            -11.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "north_gap_below_exit",
+          "point": [
+            -0.3,
+            0.98,
+            2.9
+          ]
+        },
+        {
+          "class": "out",
+          "label": "north_clear_above",
+          "point": [
+            0.0,
+            1.1,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "north_pin_above",
+          "point": [
+            0.0,
+            0.9,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_pin",
+          "point": [
+            -0.9,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_wall",
+          "point": [
+            -1.1,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_ruling",
+          "point": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "west_gap_left",
+          "point": [
+            -0.98,
+            -0.3,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "west_gap_right",
+          "point": [
+            -0.98,
+            0.3,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_lower",
+          "point": [
+            -1.0,
+            0.0,
+            -11.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_upper",
+          "point": [
+            -1.0,
+            0.0,
+            3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_joined_below",
+          "point": [
+            -1.0,
+            0.0,
+            -11.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "west_gap_below_exit",
+          "point": [
+            -0.98,
+            -0.3,
+            2.9
+          ]
+        },
+        {
+          "class": "out",
+          "label": "west_clear_above",
+          "point": [
+            -1.1,
+            0.0,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "west_pin_above",
+          "point": [
+            -0.9,
+            0.0,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_pin",
+          "point": [
+            0.0,
+            -0.9,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_wall",
+          "point": [
+            0.0,
+            -1.1,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_ruling",
+          "point": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_gap_left",
+          "point": [
+            0.3,
+            -0.98,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_gap_right",
+          "point": [
+            -0.3,
+            -0.98,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_lower",
+          "point": [
+            0.0,
+            -1.0,
+            -11.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_upper",
+          "point": [
+            0.0,
+            -1.0,
+            3.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_joined_below",
+          "point": [
+            0.0,
+            -1.0,
+            -11.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_gap_below_exit",
+          "point": [
+            0.3,
+            -0.98,
+            2.9
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_clear_above",
+          "point": [
+            0.0,
+            -1.1,
+            3.1
+          ]
+        },
+        {
+          "class": "in",
+          "label": "south_pin_above",
+          "point": [
+            0.0,
+            -0.9,
+            3.1
+          ]
+        },
+        {
+          "class": "out",
+          "label": "exterior",
+          "point": [
+            4.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "volume": 560.7840711257111
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "description": "A pin touches all four walls of a square through-hole. A bridge fills the lower end and joins the pin and frame in one lump, leaving all four rulings exposed.",
+  "params": {
+    "radius": 1
+  },
+  "variants": {
+    "clearance": {
+      "radius": 0.99
+    },
+    "overlap": {
+      "radius": 1.01
+    }
+  },
+  "steps": [
+    {"name": "stock", "op": "box", "min": [-3, -3, -12], "max": [3, 3, 3]},
+    {"name": "hole", "op": "box", "min": [-1, -1, -13], "max": [1, 1, 4]},
+    {"name": "frame", "op": "cut", "target": "stock", "tool": "hole"},
+    {"name": "pin", "op": "cylinder", "base": [0, 0, -12], "axis": [0, 0, 1], "radius": "radius", "height": 20},
+    {"name": "first", "op": "fuse", "a": "frame", "b": "pin"},
+    {"name": "bridge", "op": "box", "min": [-2, -2, -13], "max": [2, 2, -11]},
+    {"name": "result", "op": "fuse", "a": "first", "b": "bridge"}
+  ],
+  "probes": [
+    {"label": "east_pin", "point": [0.9, 0.0, 0], "expect": "in"},
+    {"label": "east_wall", "point": [1.1, 0.0, 0], "expect": "in"},
+    {"label": "east_ruling", "point": [1, 0, 0]},
+    {"label": "east_gap_left", "point": [0.98, 0.3, 0], "expect": "out"},
+    {"label": "east_gap_right", "point": [0.98, -0.3, 0], "expect": "out"},
+    {"label": "east_lower", "point": [1, 0, -11]},
+    {"label": "east_upper", "point": [1, 0, 3]},
+    {"label": "east_joined_below", "point": [1, 0, -11.1], "expect": "in"},
+    {"label": "east_gap_below_exit", "point": [0.98, 0.3, 2.9], "expect": "out"},
+    {"label": "east_clear_above", "point": [1.1, 0.0, 3.1], "expect": "out"},
+    {"label": "east_pin_above", "point": [0.9, 0.0, 3.1], "expect": "in"},
+    {"label": "north_pin", "point": [0.0, 0.9, 0], "expect": "in"},
+    {"label": "north_wall", "point": [0.0, 1.1, 0], "expect": "in"},
+    {"label": "north_ruling", "point": [0, 1, 0]},
+    {"label": "north_gap_left", "point": [-0.3, 0.98, 0], "expect": "out"},
+    {"label": "north_gap_right", "point": [0.3, 0.98, 0], "expect": "out"},
+    {"label": "north_lower", "point": [0, 1, -11]},
+    {"label": "north_upper", "point": [0, 1, 3]},
+    {"label": "north_joined_below", "point": [0, 1, -11.1], "expect": "in"},
+    {"label": "north_gap_below_exit", "point": [-0.3, 0.98, 2.9], "expect": "out"},
+    {"label": "north_clear_above", "point": [0.0, 1.1, 3.1], "expect": "out"},
+    {"label": "north_pin_above", "point": [0.0, 0.9, 3.1], "expect": "in"},
+    {"label": "west_pin", "point": [-0.9, 0.0, 0], "expect": "in"},
+    {"label": "west_wall", "point": [-1.1, 0.0, 0], "expect": "in"},
+    {"label": "west_ruling", "point": [-1, 0, 0]},
+    {"label": "west_gap_left", "point": [-0.98, -0.3, 0], "expect": "out"},
+    {"label": "west_gap_right", "point": [-0.98, 0.3, 0], "expect": "out"},
+    {"label": "west_lower", "point": [-1, 0, -11]},
+    {"label": "west_upper", "point": [-1, 0, 3]},
+    {"label": "west_joined_below", "point": [-1, 0, -11.1], "expect": "in"},
+    {"label": "west_gap_below_exit", "point": [-0.98, -0.3, 2.9], "expect": "out"},
+    {"label": "west_clear_above", "point": [-1.1, 0.0, 3.1], "expect": "out"},
+    {"label": "west_pin_above", "point": [-0.9, 0.0, 3.1], "expect": "in"},
+    {"label": "south_pin", "point": [0.0, -0.9, 0], "expect": "in"},
+    {"label": "south_wall", "point": [0.0, -1.1, 0], "expect": "in"},
+    {"label": "south_ruling", "point": [0, -1, 0]},
+    {"label": "south_gap_left", "point": [0.3, -0.98, 0], "expect": "out"},
+    {"label": "south_gap_right", "point": [-0.3, -0.98, 0], "expect": "out"},
+    {"label": "south_lower", "point": [0, -1, -11]},
+    {"label": "south_upper", "point": [0, -1, 3]},
+    {"label": "south_joined_below", "point": [0, -1, -11.1], "expect": "in"},
+    {"label": "south_gap_below_exit", "point": [0.3, -0.98, 2.9], "expect": "out"},
+    {"label": "south_clear_above", "point": [0.0, -1.1, 3.1], "expect": "out"},
+    {"label": "south_pin_above", "point": [0.0, -0.9, 3.1], "expect": "in"},
+    {"label": "exterior", "point": [4, 0, 0], "expect": "out"}
+  ],
+  "result": "result",
+  "tolerances": {"volume_rel": 1e-9, "area_rel": 1e-9, "centroid_rel": 1e-9}
+}

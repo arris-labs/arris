@@ -2095,6 +2095,34 @@ deltas. The repeated Nightly first-boss section refusal and differential
 count disagreements remain open. Both plan slots are free. The C16
 patch release stays deferred.
 
+### CAD-Recode sketch contact 317
+
+Selected beside the cycles under ADR-0020 with both slots free. The
+reviewed 71 replay preserves 940 of 968 CAD-Recode builds and all 42
+BenchCAD verdicts. Stem 317 still refuses at its second union on
+`+v44` and `+v45`. Both operands build separately, and the oracle's
+larger shell has four multiple-use rulings around the cylinder in the
+square hole. The plan traces the refusal and tests whether the exact
+boundary can close as a Solid.
+[Active plan](plans/cad-recode-sketch-contact-317.md) ·
+[Prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit) ·
+[71 replay baseline](../tests/fixtures/regression/cad-recode-sketch-contact-71/README.md#acceptance-replay)
+
+The C16 refusal histogram covers 38 parts and the script corpus builds
+70 of 71 stages, with one shell refusal. Dec 6 Nightly is fully reviewed
+and has zero kernel-row blockers across the 26 completed part surveys.
+It repeats the CTC-02 AP242 survey timeout and seven waits. The late
+reports repeat known signatures, including two oblique-chain draws
+with undecided S5 pairs.
+[C16 baselines](#c16--tangent-contact-face-arrangements) ·
+[Nightly review](BACKLOG.md#findings)
+
+Defer 198 historical cross-hole verdicts, the two helical gear-loft volume
+deltas (−10.21% and −8.85%), and the full cam's non-bounds deltas. The
+Nightly first-boss section refusal and differential count disagreements
+remain open. One plan slot remains available. The C16 patch release
+stays deferred.
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and
