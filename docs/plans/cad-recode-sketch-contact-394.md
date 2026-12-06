@@ -49,7 +49,7 @@ and full stem agree with Open CASCADE and pass Full after native read-back.
 **[1]** routine checks. **[2]** careful geometry or numerics within the
 design. **[3]** a robustness or bounding proof. The grade sets the tier.
 
-- [ ] Step 1 **[3]** — Use the inspect skill on the captured operands,
+- [x] Step 1 **[3]** — Use the inspect skill on the captured operands,
   the selected common and the oracle cut's two shells. Trace the first
   refusal, pin independent oracle rows, and register the reduction in
   `tests/fixtures/regression/cad-recode-sketch-contact-394/`. Assemble
@@ -133,11 +133,13 @@ design. **[3]** a robustness or bounding proof. The grade sets the tier.
 
 ## Open questions
 
-- ⚠ OPEN: Where does the common first refuse, and can the cut's two
-  independently built shells pass B1? The Step 1 agent decides from
-  the trace and Full probe. If the oracle sectors need a broader
-  solid-model change, record the evidence and bring the scope decision
-  back before changing the contract.
+- Settled in Step 1. The tool corner's axial block repeats the stock
+  arc join's written trim on the major cylinder, causing a direction
+  and curvature tie during face splitting before common selection.
+  The two independently extruded cut shells pass S2, S5 and B1 with
+  separate contact ids, live and after native read-back. Use the
+  existing touching-lump representation. See the [trace and oracle
+  rows](../../tests/fixtures/regression/cad-recode-sketch-contact-394/README.md).
 
 [ops]: ../ARCHITECTURE.md#operations
 [topology]: ../DATA-MODEL.md#topology

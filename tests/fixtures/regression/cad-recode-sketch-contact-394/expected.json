@@ -1,0 +1,282 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "7a5cf1ede5174a6e6eea2436bf74da423d0907236b64fff0110032a34f9ee459",
+  "results": {
+    "corner_in_tool": {
+      "area": 1413.3164145505777,
+      "centroid": [
+        26.46761444851453,
+        7.362781114596808,
+        4.0
+      ],
+      "counts": {
+        "edges": 24,
+        "faces": 10,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          207910.8542770477,
+          503.96194532018853,
+          0.0
+        ],
+        [
+          503.96194532018853,
+          141990.54232413298,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          76000.48158777808
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 24,
+        "faces": 10,
+        "loops": 10,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 16
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "large_lump",
+          "point": [
+            21.0,
+            6.0,
+            4.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "small_lump",
+          "point": [
+            24.5,
+            17.5,
+            4.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "arc_join_ruling",
+          "point": [
+            24.0,
+            17.0,
+            4.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "removed",
+          "point": [
+            26.0,
+            6.0,
+            4.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside",
+          "point": [
+            11.0,
+            6.0,
+            4.0
+          ]
+        }
+      ],
+      "volume": 2431.0732101781277
+    },
+    "corner_outside_tool": {
+      "area": 1412.786391791884,
+      "centroid": [
+        26.487837398093905,
+        7.348626741405292,
+        4.0
+      ],
+      "counts": {
+        "edges": 15,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          208129.39950187632,
+          499.38232713827165,
+          2.9103830456733704e-11
+        ],
+        [
+          499.38232713827165,
+          142078.5695245585,
+          2.9103830456733704e-11
+        ],
+        [
+          2.9103830456733704e-11,
+          2.9103830456733704e-11,
+          76135.23861240014
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 15,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "large_lump",
+          "point": [
+            21.0,
+            6.0,
+            4.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "small_lump",
+          "point": [
+            24.5,
+            17.5,
+            4.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "arc_join_ruling",
+          "point": [
+            24.0,
+            17.0,
+            4.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "removed",
+          "point": [
+            26.0,
+            6.0,
+            4.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside",
+          "point": [
+            11.0,
+            6.0,
+            4.0
+          ]
+        }
+      ],
+      "volume": 2432.5981989411384
+    },
+    "default": {
+      "area": 1412.573210155232,
+      "centroid": [
+        26.477720309556464,
+        7.3557433477380965,
+        4.0
+      ],
+      "counts": {
+        "edges": 15,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          208021.58740313147,
+          501.8046536394977,
+          -2.9103830456733704e-11
+        ],
+        [
+          501.8046536394977,
+          142035.14397857012,
+          1.4551915228366852e-11
+        ],
+        [
+          -2.9103830456733704e-11,
+          1.4551915228366852e-11,
+          76068.77801929042
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 15,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "large_lump",
+          "point": [
+            21.0,
+            6.0,
+            4.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "small_lump",
+          "point": [
+            24.5,
+            17.5,
+            4.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "arc_join_ruling",
+          "point": [
+            24.0,
+            17.0,
+            4.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "removed",
+          "point": [
+            26.0,
+            6.0,
+            4.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside",
+          "point": [
+            11.0,
+            6.0,
+            4.0
+          ]
+        }
+      ],
+      "volume": 2431.8457399030603
+    }
+  }
+}

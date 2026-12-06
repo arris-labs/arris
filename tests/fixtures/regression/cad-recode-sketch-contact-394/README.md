@@ -1,0 +1,94 @@
+# CAD-Recode sketch contact 394
+
+## Captured pair and first refusal
+
+The [prefix audit](../../boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit)
+isolates the right-hand extrusion of stem 394 at source span
+`3:127–261`. Capture the two prisms made by the sketch fold immediately
+before its interference query. The stock has arcs from `(24, 17)` through
+`(28, -3)` to `(25, 17)`, then through `(25, 18)` to `(24, 17)`.
+It runs from `z = -9` to `17`. The rectangle is
+`[24, 29] × [-2, 17]`, extruded from `z = -35` to `43`.
+The reduced recipe reproduces the captured operands and their paves with
+the same entity ids. Both operands pass Full with zero unchecked rows.
+
+| Stock face | Axis origin | Radius | Angular trim | Height trim |
+| --- | --- | ---: | --- | --- |
+| `f2` | `(24.5, 6.7, -9)` | 10.312128781197 | `[1.619301939035, 7.805476021734]` | `[0, 26]` |
+| `f3` | `(24.5, 17.5, -9)` | 0.707106781187 | `[-0.785398163397, 3.926990816987]` | `[0, 26]` |
+
+Both charts use the world axes. At the arc join the same stock edge
+`e4 [0, 26]` has a pcurve on the low angular boundary of `f2` and
+the high angular boundary of `f3`. Tool walls `f8` (`y = 17`) and
+`f9` (`x = 24`) share `e17 [0, 78]`. Its paves at `26` and
+`52` are the same section vertices as the two ends of `e4`. All four
+plane–cylinder pairs cross along that ruling on their supports, and it
+falls on the written boundary in all four trims.
+
+The pave has 20 hits, 10 section vertices and nine section edges.
+It records five coincident edge–face pairs and zero common blocks.
+At `(25, 17)`, the other stock join `e5` is imaged on `f8`.
+At `(24, 17)`, the image of `e17#1 [26, 52]` enters the
+arrangement of `f2` on its `e4` boundary pcurve. The two entries
+tie in direction and curvature at a node. `pieces::split_face` refuses
+with `TangentContact (+f2, +e4, +f8)` before selection can choose
+pieces. Public common and cut hit the same refusal.
+`query::interference` reaches the arrangement through
+`boolean::common_probe` after the distance query puts the operands
+within the model's tolerance. The scratch model never receives a common.
+
+## Oracle results and independent shell probe
+
+The common has one solid with seven faces, 15 edges and 10 vertices.
+Its clipped major cylinder occupies the upper-right part of the tool
+footprint between the caps. The small cylinder is outside the tool
+interior. Neither operand contains the other.
+
+The cut has two shells touching along `(24, 17, -9) → (24, 17, 17)`.
+The six-face region keeps the major arc up to the upper intersection
+with `x = 29` and follows the three surviving rectangle sides back
+to the join. The four-face region keeps the full small arc and the
+chord at `y = 17`. Their separate volumes measured from the pinned
+oracle STEP are `6253.945035500779` and `37.130528372545896`.
+The oracle's STEP carries two opposite uses of every edge in each
+shell. Its in-memory cut shares the contact edge and its endpoints
+across the two solids.
+
+The Full probe extrudes these regions independently, checks the two
+rulings' separate edge and vertex ids, and inserts both shells into
+one Solid. Each shell passes S2 and S5, and the Solid passes B1 with
+two lumps and no voids. The whole body matches the cut oracle and
+passes Full with zero violations and zero unchecked rows before and
+after native read-back.
+
+`expected.json` holds the independent Open CASCADE common rows.
+`cut-expected.json` is generated with the same recipe and
+`{"name":"result","op":"cut","target":"stock","tool":"tool"}`
+as the final step. For that oracle, mark `analytic.occt_odd_euler`
+with `Open CASCADE shares the contact ruling and its two vertices between the two solids.`.
+The cut probe expectations are `in` for both lump interiors and
+`out` for `removed` and `outside`. Neither recipe preassigns a
+class to the ruling in the offset variants. Shifting the rectangle by
+`(offset, -offset, 0)` puts the join inside or outside the tool.
+Open CASCADE finds two separated cut solids for `offset = -0.01`
+and a connected cut for `offset = 0.01`. A chart shifted by an integer
+period leaves the default row's geometry and probe classes unchanged.
+
+## Pinned baseline replay
+
+The [pinned CAD-Recode replay](../../boolean/fuse-pull-handle-cylinder-tangency/README.md#cad-recode)
+uses Arris `0aff9ab90ebee6e3ef9bbe8a6f048715c3abfd23`, wheel SHA-256
+`8a2fcd36f31dcdb4af8ac6a35edbf6acb56e137306f1687dcc87ba35f8c5c75b`,
+and arris-gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`.
+Read stem 394 from CAD-Recode validation revision
+`17d554bbc50a23de6cf6a742a3e0ed867f000153` (CC-BY-NC-4.0).
+Both programs reproduced the typed Arris refusal in
+`Sandbox.run(program, dialect="cq", timeout=60)`.
+For the independent common, extrude the same stock and the extended
+rectangle separately and intersect them in the CadQuery oracle.
+
+| Program | Program SHA-256 | Oracle STEP data SHA-256 | Oracle volume |
+| --- | --- | --- | ---: |
+| Prefix | `a99f343cde6b0e61c76464dbbf3c487eac1942f2fe36e1f1156e93c7d10671a3` | `d80a76164e55ef1ba6bc40b765912e530183fb1cf6815de11470fac70bfe668f` | 6291.0755638739565 |
+| Full | `0588039fe62c87ffc403b33cb051243920e367912d73f469287e0b2cdec64fe4` | `6b784521efa6a0f484b00dd5b8ad0394da0a61a5b13a0d9201035e47eb8aff21` | 15755.942581490403 |
+| Common | `f8fc6a4c5a8319611de2cf15777870e7abfeb5f2cce11e832770ae16ea096a39` | `8bc2aa2d7433e1b5555debf8ffbbcac8e39afcfcdcb164aea0f9495bf3e1331f` | 2431.8457399030603 |

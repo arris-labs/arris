@@ -1,0 +1,25 @@
+{
+  "description": "CAD-Recode stem 394's two-arc stock prism and extended subtractive rectangle. At (24, 17) the rectangle corner meets both cylinder trims, and the cut leaves two regions touching on the ruling between the caps.",
+  "params": {"offset": 0},
+  "variants": {
+    "corner_in_tool": {"offset": -0.01},
+    "corner_outside_tool": {"offset": 0.01}
+  },
+  "steps": [
+    {"name": "outline", "op": "profile", "plane": {"origin": [0, 0, -9], "x": [1, 0, 0], "y": [0, 1, 0]},
+     "outer": {"start": [24, 17], "segments": [{"arc_to": [25, 17], "via": [28, -3]}, {"arc_to": [24, 17], "via": [25, 18]}]}},
+    {"name": "rectangle", "op": "profile", "plane": {"origin": ["offset", "-offset", -35], "x": [1, 0, 0], "y": [0, 1, 0]},
+     "outer": {"start": [24, -2], "segments": [{"line_to": [29, -2]}, {"line_to": [29, 17]}, {"line_to": [24, 17]}, {"line_to": [24, -2]}]}},
+    {"name": "stock", "op": "extrude", "profile": "outline", "direction": [0, 0, 1], "length": 26},
+    {"name": "tool", "op": "extrude", "profile": "rectangle", "direction": [0, 0, 1], "length": 78},
+    {"name": "result", "op": "common", "a": "stock", "b": "tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "large_lump", "point": [21, 6, 4], "expect": "out"},
+    {"label": "small_lump", "point": [24.5, 17.5, 4], "expect": "out"},
+    {"label": "arc_join_ruling", "point": [24, 17, 4]},
+    {"label": "removed", "point": [26, 6, 4], "expect": "in"},
+    {"label": "outside", "point": [11, 6, 4], "expect": "out"}
+  ]
+}
