@@ -24,9 +24,11 @@
 //! section fitted on a cylinder leaves the point where it touches the
 //! face's rim about a tenth of a micro-radian off the rim's own
 //! direction, more than the angular tolerance that decides the tie. Only
-//! where the surface is singular, or the edge has no analytic 3D curve —
-//! a NURBS one is fitted as its pcurve is — is the pcurve's own tangent
-//! read. At a fitted crossing's tangent rim pave, the cylindrical
+//! where the surface is singular, or the edge has no analytic 3D curve,
+//! is the pcurve's own tangent read. A parabola or hyperbola from a
+//! cone–plane intersection is an exact rational spline. On the cone,
+//! project its endpoint to evaluate the chart derivatives there.
+//! At a fitted crossing's tangent rim pave, the cylindrical
 //! supports supply its tangent and curvature (ADR-0104). A torus or
 //! transverse cylinder likewise supplies the order where a section ends
 //! on a tangent ruling in the receiving cylinder's chart (ADR-0107,
@@ -53,6 +55,17 @@ use crate::rebuild::{ERef, PieceUse, SubEdge, VRef};
 
 use super::pave::projected_origin_rounding;
 
+/// Which endpoint derivatives to use for a section or boundary ray.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum DirectionSource {
+    /// Use the analytic spatial curve if available.
+    Spatial,
+    /// The cone–plane intersector supplies an exact rational conic.
+    ConePlaneConic,
+    /// This pcurve carries a certified endpoint continuation.
+    Written,
+}
+
 /// An edge that splits a face without being part of its loops, as that
 /// face sees it: a section edge of one of its pairs, or a piece of an
 /// edge of a coincident face lying inside it (its image).
@@ -73,8 +86,8 @@ pub(super) struct EdgeOnFace {
     /// For a section, its paired face. For an image on a coincident
     /// cylinder, the torus across the source edge, if there is one.
     pub ruling_support: Option<FaceId>,
-    /// This certified endpoint continuation orders its written pcurve.
-    pub written_direction: bool,
+    /// Where the directions in this chart come from.
+    pub direction_source: DirectionSource,
 }
 
 /// A piece of an operand edge that the result holds as a piece of
@@ -330,41 +343,50 @@ impl<'m> Arrangement<'m> {
         OpError::Internal(Fault::Split(fault))
     }
 
-    /// The analytic 3D curve `edge` lies on, where one is at hand: an
+    /// The 3D curve `edge` lies on, where one is at hand: an
     /// operand edge's own — none for a degenerate edge — or a section
-    /// edge's. A NURBS curve is none: fitted itself, as a walked contact
-    /// or a section with no closed form is, its tangent is no nearer the
-    /// true one than its pcurve's.
+    /// edge's.
     fn curve_of(&self, edge: ERef) -> Result<Option<&'m Curve>, OpError> {
-        let curve = match edge {
+        Ok(match edge {
             ERef::Sub { edge, .. } => match self.m.edge(edge)?.curve() {
                 Some((curve, _)) => Some(self.m.curve(curve)?),
                 None => None,
             },
             ERef::Section(k) => self.section_curves.get(k).copied(),
-        };
-        Ok(curve.filter(|c| !matches!(c, Curve::Nurbs(_))))
+        })
     }
 
-    /// The direction `edge`, over `pcurve`, leaves `t` in: its analytic
-    /// 3D curve's through the surface at the pcurve's (u, v), the
-    /// pcurve's own where that has none or carries a certified endpoint
-    /// continuation, or the arrangement's fault.
+    /// The direction `edge`, over `pcurve`, leaves `t` in. Carry the
+    /// analytic 3D derivatives through the surface where available,
+    /// except at a certified endpoint continuation. At a singular
+    /// projection or a spline fit, read the pcurve's own derivatives.
     fn dir(
         &self,
         edge: ERef,
         pcurve: Curve2Id,
         t: f64,
         reversed: bool,
-        written: bool,
+        source: DirectionSource,
     ) -> Result<Dir, OpError> {
         let c = self.m.curve2(pcurve)?;
-        let exact = if written {
-            None
-        } else {
-            self.curve_of(edge)?.and_then(|curve| {
+        let exact = match (source, self.curve_of(edge)?) {
+            (DirectionSource::Spatial, Some(Curve::Nurbs(_)))
+            | (DirectionSource::Written, _)
+            | (_, None) => None,
+            (DirectionSource::Spatial, Some(curve)) => {
                 leaving_through(self.surface, c.point(t), &curve.eval(t), reversed)
-            })
+            }
+            (DirectionSource::ConePlaneConic, Some(curve)) => {
+                // The fitted pcurve's position can move the tangent
+                // plane away from the point at which the conic is exact.
+                let eval = curve.eval(t);
+                self.surface
+                    .project(eval.point)
+                    .ok()
+                    .and_then(|projection| {
+                        leaving_through(self.surface, projection.uv, &eval, reversed)
+                    })
+            }
         };
         exact
             .or_else(|| leaving(c, t, reversed))
@@ -412,15 +434,15 @@ impl<'m> Arrangement<'m> {
         edge: ERef,
         orientation: Orientation,
         named: Shape,
-        written: bool,
+        source: DirectionSource,
     ) -> Result<usize, OpError> {
         let (t0, t1) = if reversed {
             (range.hi(), range.lo())
         } else {
             (range.lo(), range.hi())
         };
-        let start = self.dir(edge, pcurve, t0, reversed, written)?;
-        let back = self.dir(edge, pcurve, t1, !reversed, written)?;
+        let start = self.dir(edge, pcurve, t0, reversed, source)?;
+        let back = self.dir(edge, pcurve, t1, !reversed, source)?;
         self.halves.push(Half {
             from,
             to,
@@ -524,7 +546,7 @@ impl<'m> Arrangement<'m> {
                     edge,
                     orientation,
                     named,
-                    false,
+                    DirectionSource::Spatial,
                 )?;
             }
         }
@@ -551,7 +573,7 @@ impl<'m> Arrangement<'m> {
                 edge,
                 Orientation::Forward,
                 named,
-                s.written_direction,
+                s.direction_source,
             )?;
             let against = self.half(
                 end,
@@ -562,7 +584,7 @@ impl<'m> Arrangement<'m> {
                 edge,
                 Orientation::Reversed,
                 named,
-                s.written_direction,
+                s.direction_source,
             )?;
             self.halves[along].twin = Some(against);
             self.halves[against].twin = Some(along);
@@ -1592,12 +1614,86 @@ pub(super) fn split_face(
 
 #[cfg(test)]
 mod tests {
+    use arris_debug::{corpus, fixtures};
     use arris_geom::Curve2;
     use arris_math::{Control, Interval, Point3, Precision, UnitVec2};
     use arris_topo::Model;
 
     use super::*;
+    use crate::boolean::interferences;
     use crate::primitive_box;
+
+    #[test]
+    fn cone_plane_conic_orders_both_rays_at_the_rim() {
+        let dir = fixtures::corpus_root().join("boolean/benchcad-bore-wall-keyway");
+        for variant in ["default", "moved-seam"] {
+            let mut input = corpus::inputs(&dir, variant).unwrap();
+            let (stock, tool) = input.operands().unwrap();
+            let m = &mut input.model;
+            let paves = interferences(m, stock, tool, &Control::NONE).unwrap();
+            let face = m
+                .faces(stock)
+                .unwrap()
+                .into_iter()
+                .map(|face| face.id)
+                .find(|&id| {
+                    matches!(
+                        m.surface(m.face(id).unwrap().surface()).unwrap(),
+                        Surface::Cone { .. }
+                    )
+                })
+                .unwrap();
+            let contact = Point3::new(0.0, 2.0, 4.5);
+            let at_contact = |vertex: usize| {
+                let vertex = &paves.vertices[vertex];
+                (vertex.point - contact).norm() <= vertex.tolerance
+            };
+            let angular = m.precision().angular_tolerance;
+            let mut checked = Vec::new();
+            for block in &paves.sections {
+                let section = &paves.curves[block.curve];
+                let pair = &paves.pairs[section.pair];
+                let Some(side) = [pair.a, pair.b].iter().position(|&id| id == face) else {
+                    continue;
+                };
+                let (t, reversed, angle, curvature) =
+                    match (at_contact(block.start), at_contact(block.end)) {
+                        (true, false) => (block.range.lo(), false, PI, -2.0 * 2.0_f64.sqrt()),
+                        (false, true) => (block.range.hi(), true, 0.0, 2.0 * 2.0_f64.sqrt()),
+                        _ => continue,
+                    };
+                assert!(matches!(section.curve, Curve::Nurbs(_)));
+                let pcurve = m.add_curve2(block.pcurves[side].clone());
+                let arrangement = Arrangement {
+                    m,
+                    face,
+                    surface: m.surface(m.face(face).unwrap().surface()).unwrap(),
+                    section_curves: &[&section.curve],
+                    chord: 0.0,
+                    angular,
+                    distinct: 0.0,
+                    nodes: Vec::new(),
+                    halves: Vec::new(),
+                    images: BTreeMap::new(),
+                    order: Vec::new(),
+                };
+                let actual = arrangement
+                    .dir(
+                        ERef::Section(0),
+                        pcurve,
+                        t,
+                        reversed,
+                        DirectionSource::ConePlaneConic,
+                    )
+                    .unwrap();
+                assert!(turn(angle, actual.angle).abs() <= angular, "{variant}");
+                assert!((actual.curvature - curvature).abs() <= angular, "{variant}");
+                checked.push(reversed);
+            }
+            checked.sort_unstable();
+            assert_eq!(checked, [false, true], "{variant}");
+        }
+    }
 
     /// The first face of a box, its four corners in loop order, and the
     /// `split_face` of it with `diagonals` section edges, each the same
@@ -1646,7 +1742,7 @@ mod tests {
                 pcurve,
                 other: face,
                 ruling_support: None,
-                written_direction: false,
+                direction_source: DirectionSource::Spatial,
             })
             .collect();
         split_face(

@@ -64,7 +64,7 @@ argument to establish. The grade sets the tier.
   `tests/fixtures/regression/benchcad-bore-wall-keyway/`, with its
   Open CASCADE record and evidence that the stored geometry selects
   the same path. Capture oracle rows for 1.99 and 2.01.
-- [ ] Step 2 **[3]** — Correct the first invalid decision and exercise
+- [x] Step 2 **[3]** — Correct the first invalid decision and exercise
   the exact case, the two controls and an equivalent bore chart with
   its seam moved relative to the contact. Use the affected stage's
   focused assertion and the public cut. If a geometric certificate is
@@ -133,8 +133,12 @@ argument to establish. The grade sets the tier.
   rays in the cone chart. `Arrangement::next` selects a one-sided rim
   stub and returns `SplitFault::Turn`. The [fixture trace] records the
   same branch in the recipe and Gym operands.
+- Settled in Step 2. The cone–plane intersector already provides an
+  exact rational conic. Its projected spatial endpoint and derivatives
+  order the rays in the cone chart. The controls use a separate fixture
+  for their oracle count assertions. [ADR-0134](../adr/0134-an-exact-conic-orders-a-section-in-the-cone-chart.md)
 
-[fixture trace]: ../../tests/fixtures/regression/benchcad-bore-wall-keyway/README.md#paves-and-arrangement
+[fixture trace]: ../../tests/fixtures/boolean/benchcad-bore-wall-keyway/README.md#paves-and-arrangement
 
 [gym]: https://github.com/arris-labs/arris-gym/tree/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/regression/cq-keyway-tangent-to-bore-chamfer-rim
 [c16]: ../../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay

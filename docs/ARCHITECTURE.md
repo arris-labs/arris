@@ -903,8 +903,13 @@ the leaving curve bends right of the arriving one walked back, never by
 rounding. The tangent and the curvature at a node are the edge's 3D
 curve's, carried into (u, v) through the surface's first and second
 derivatives there, and the pcurve's own where the surface is singular or
-the 3D curve is a NURBS, fitted itself: a fitted pcurve is held to its curve in position, not in
-direction, and a section ellipse fitted on a cylinder leaves the point
+the 3D curve is fitted. The rational spline for a cone–plane parabola or
+hyperbola carries the exact conic's derivatives. In the owning cone
+chart, the spatial endpoint's projection supplies the chart position
+for those derivatives. The written pcurve supplies the trim and the
+period image ([ADR-0134](adr/0134-an-exact-conic-orders-a-section-in-the-cone-chart.md)).
+A fitted pcurve is held to its curve in position. A section ellipse
+fitted on a cylinder leaves the point
 where it touches the face's rim about 1e-7 rad off the rim's direction,
 which the angular tolerance reads as a crossing
 (`boolean/fuse-end-disc-tangent-to-wall`). At a pave on a circular

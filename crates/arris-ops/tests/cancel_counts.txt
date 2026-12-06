@@ -18,6 +18,8 @@ boolean/ball-polar-drill-cut: 40276
 boolean/ball-pole-drill-cut: 9748
 boolean/ball-pole-slice-cut: 4207
 boolean/ball-tilted-cylinder-common: 18536
+boolean/benchcad-bore-wall-keyway: 1027
+boolean/benchcad-bore-wall-keyway-controls: 1017
 boolean/benchcad-bucket-clearance: 34
 boolean/benchcad-bucket-frustum: 275
 boolean/benchcad-bucket-overlap: 8913

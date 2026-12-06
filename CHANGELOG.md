@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `cut` can make a through keyway that ends at the cylindrical wall of
+  a chamfered bore, retaining one far wall through the tangent ruling.
 - Python's `Model.bounds` gives tighter tolerance-padded extents for parts
   with cuts through rounded rims, including after native read-back.
 - Python's `Model.bounds` gives tighter tolerance-padded extents for

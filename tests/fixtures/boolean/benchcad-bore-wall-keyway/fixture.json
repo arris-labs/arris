@@ -1,0 +1,25 @@
+{
+  "description": "Through keyway tangent to the cylindrical bore below its rim chamfer",
+  "params": {"turn": 0.0},
+  "variants": {"moved-seam": {"turn": 180.0}},
+  "steps": [
+    {"name": "stock", "op": "box", "min": [-10, -10, -5], "max": [10, 10, 5]},
+    {"name": "bore", "op": "cylinder", "base": [0, 0, 5], "axis": [0, 0, -1], "radius": 2, "height": 30},
+    {"name": "turned_bore", "op": "transform", "of": "bore", "rotate": {"axis": [0, 0, 1], "origin": [0, 0, 0], "angle_deg": "turn"}},
+    {"name": "bored", "op": "cut", "target": "stock", "tool": "turned_bore"},
+    {"name": "chamfered", "op": "chamfer", "of": "bored", "edges": [[-10, 0, 5], [0, -10, 5], [10, 0, 5], [0, 10, 5], [0, -2, 5]], "distance": 0.5},
+    {"name": "keyway", "op": "box", "min": [-0.5, 0, -6], "max": [0.5, 2, 6]},
+    {"name": "result", "op": "cut", "target": "chamfered", "tool": "keyway"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "past the ruling", "point": [0, 2.005, 0]},
+    {"label": "beside the ruling", "point": [0.25, 1.995, 0]}
+  ],
+  "tolerances": {"volume_rel": 1e-9, "area_rel": 1e-9, "centroid_abs": 1e-7, "probe": 1e-7},
+  "analytic": {
+    "genus": 1,
+    "counts": {"vertices": 25, "edges": 39, "faces": 16, "loops": 18, "shells": 1},
+    "counts_differ": "Open CASCADE imprints the tangent ruling on the far tool wall and splits it into two faces. Arris keeps one wall with the same rim vertices."
+  }
+}

@@ -72,7 +72,7 @@ sort records the following cyclic order.
 | `Out(10)` | `s7` toward larger `u` | 2π − 4.187e-8 |
 | `Out(5)` | lower rim toward larger `u` | 0 |
 
-Both section rays sort outside the interior sector of the written rim.
+On the failing tip both section rays sort outside the interior sector of the written rim.
 Walking half 12 along `s8` back to the node finds `Out(11)` as its
 reverse ray. Its clockwise predecessor is `Stub(4)`. The
 `Entry::Stub` arm of `Arrangement::next` returns the fault before
@@ -80,25 +80,49 @@ reverse ray. Its clockwise predecessor is `Stub(4)`. The
 order and the same branch. The shape can have different entity indices
 when other bodies share its arena.
 
+## Exact cone–plane section
+
+The section's 3D curve is an exact rational hyperbola. Its spatial
+endpoint and derivatives place the west ray before the west rim stub
+and the east ray after the east rim half in increasing angular order.
+The `moved-seam` variant turns the drill half a revolution about Z.
+Its bore and chamfer seams move from the negative X side to the
+positive X side. The tangency and both endpoint incidences stay in
+place. [ADR-0134] describes how the arrangement reads the directions.
+
+There is one retained planar far wall through the tangent ruling.
+Its bottom and chamfer trims each include a vertex at a contact end.
+The Open CASCADE recipe includes a straight edge between those vertices
+and splits the far wall into two faces. Both models have one shell
+and genus one.
+
 ## Oracle records
 
-[The recipe's Open CASCADE record](expected.json) includes the two
-controls and the contact. [The pinned Gym oracle rows](oracle.json)
+[The recipe's Open CASCADE record](expected.json) includes the contact
+in both charts. [The control recipe](../benchcad-bore-wall-keyway-controls/fixture.json)
+keeps the original crossing and clearance count assertions.
+[The pinned Gym oracle rows](oracle.json)
 come from `python tools/oracle_run.py --workers 2 --timeout 60` with
 CadQuery 2.3.0 and Open CASCADE 7.9.3.0. Their source and STEP digests
 identify all three runs. The recipe and Gym runs agree on volume, area
 and centroid within the fixture tolerances. The Gym programs apply
 CadQuery's cleanup and have their own face counts.
 
-| Extent | Arris V/E/F/L/S | Gym oracle faces | Probe classes |
-| --- | --- | ---: | --- |
-| 1.99 | 27/43/18/20/1 | 17 | In / In |
-| 2.00 | Cut faults | 15 | In / Out |
-| 2.01 | 23/37/16/18/1 | 15 | Out / Out |
+| Extent | Arris V/E/F/L/S | Open CASCADE recipe V/E/F/L/S | Gym oracle faces | Probe classes |
+| --- | --- | --- | ---: | --- |
+| 1.99 | 27/43/18/20/1 | 27/43/18/20/1 | 17 | In / In |
+| 2.00 | 25/39/16/18/1 | 25/40/17/19/1 | 15 | In / Out |
+| 2.01 | 23/37/16/18/1 | 23/37/16/18/1 | 15 | Out / Out |
 
-The control results have genus one and pass Full. The probes are
+All three complete Gym programs build on the release wheel and pass
+Full before and after native read-back with zero violations and zero
+unchecked rows. The largest relative volume and area deltas from the
+pinned Gym oracle are `4.66e-13` and `2.59e-12`. The largest absolute
+centroid and padded-side deltas are `1.78e-12` and `2.01e-7`.
+The probes are
 `(0, 2.005, 0)` and `(0.25, 1.995, 0)` in that order. Open CASCADE's
 solid classifier confirms all six classes on the Gym results.
 
 [Gym program]: https://github.com/arris-labs/arris-gym/tree/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/regression/cq-keyway-tangent-to-bore-chamfer-rim
-[chamfer-rim keyway]: ../../boolean/benchcad-tangent-keyway/README.md
+[chamfer-rim keyway]: ../benchcad-tangent-keyway/README.md
+[ADR-0134]: ../../../../docs/adr/0134-an-exact-conic-orders-a-section-in-the-cone-chart.md

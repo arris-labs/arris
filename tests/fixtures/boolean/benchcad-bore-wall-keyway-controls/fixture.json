@@ -1,7 +1,7 @@
 {
-  "description": "Through keyway tangent to the cylindrical bore below its rim chamfer",
-  "params": {"extent": 2.0},
-  "variants": {"crossing": {"extent": 1.99}, "clearance": {"extent": 2.01}},
+  "description": "Through keyway crossing or clearing the cylindrical bore beside the rim contact",
+  "params": {"extent": 1.99},
+  "variants": {"clearance": {"extent": 2.01}},
   "steps": [
     {"name": "stock", "op": "box", "min": [-10, -10, -5], "max": [10, 10, 5]},
     {"name": "bore", "op": "cylinder", "base": [0, 0, 5], "axis": [0, 0, -1], "radius": 2, "height": 30},

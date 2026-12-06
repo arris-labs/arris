@@ -32,7 +32,7 @@ use super::pave::{
     BridgeRuling, CutContacts, bridge_rulings, narrow_tangent_cap, projected_origin_rounding,
     same_contact_point, tangent_plane_distance,
 };
-use super::pieces::{Alias, EdgeOnFace, FacePiece, SplitFace, split_face};
+use super::pieces::{Alias, DirectionSource, EdgeOnFace, FacePiece, SplitFace, split_face};
 use super::{EdgeImage, Interferences, Landing, VertexSource, meet_curves, pairs_reusing_section};
 use crate::error::{BooleanReason, Fault, InputReason, OpError, Reason, SplitFault};
 use crate::pass::pass;
@@ -550,7 +550,7 @@ impl<'m> Build<'m> {
         for (k, s) in self.i.sections.iter().enumerate() {
             let curve = &self.i.curves[s.curve];
             let pair = &self.i.pairs[curve.pair];
-            let fitted = matches!(curve.curve, Curve::Nurbs(_));
+            let spline = matches!(curve.curve, Curve::Nurbs(_));
             for (side, face, other) in [(0, pair.a, pair.b), (1, pair.b, pair.a)] {
                 let (edge, range, start, end) = if let Some(ruling) = self.bridge_rulings.get(&k) {
                     if side != ruling.section_side {
@@ -576,6 +576,22 @@ impl<'m> Build<'m> {
                         self.vref_of[s.end],
                     )
                 };
+                let direction_source = if self.written_direction == Some((face, k)) {
+                    DirectionSource::Written
+                } else if spline
+                    && matches!(
+                        self.m.surface(self.m.face(face)?.surface())?,
+                        Surface::Cone { .. }
+                    )
+                    && matches!(
+                        self.m.surface(self.m.face(other)?.surface())?,
+                        Surface::Plane { .. }
+                    )
+                {
+                    DirectionSource::ConePlaneConic
+                } else {
+                    DirectionSource::Spatial
+                };
                 on.entry(face).or_default().push(EdgeOnFace {
                     edge,
                     range,
@@ -583,8 +599,8 @@ impl<'m> Build<'m> {
                     end,
                     pcurve: self.section_pcurves[k][side],
                     other,
-                    ruling_support: fitted.then_some(other),
-                    written_direction: self.written_direction == Some((face, k)),
+                    ruling_support: spline.then_some(other),
+                    direction_source,
                 });
             }
             for (u, &pcurve) in s.shared.iter().zip(&self.shared_pcurves[k]) {
@@ -597,8 +613,8 @@ impl<'m> Build<'m> {
                     end: self.vref_of[s.end],
                     pcurve,
                     other,
-                    ruling_support: fitted.then_some(other),
-                    written_direction: false,
+                    ruling_support: spline.then_some(other),
+                    direction_source: DirectionSource::Spatial,
                 });
             }
         }
@@ -653,7 +669,7 @@ impl<'m> Build<'m> {
                 pcurve: self.image_pcurves[k],
                 other,
                 ruling_support: self.image_ruling_support(im, face, other)?,
-                written_direction: false,
+                direction_source: DirectionSource::Spatial,
             });
         }
         Ok(on)

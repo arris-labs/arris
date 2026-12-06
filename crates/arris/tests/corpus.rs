@@ -616,6 +616,11 @@ corpus_tests! {
     /// A column turned just above three quarters of a turn leaves the same square through-hole.
     boolean_cut_bore_tangent_column_above_three_quarters => custom
         "boolean/cut-bore-tangent-column-above-three-quarters", |name| tangent_bore_column::fixture(name, false);
+    /// A through keyway ending at the bore's tangent ruling leaves one
+    /// through-hole, including after moving the bore and chamfer seams.
+    boolean_benchcad_bore_wall_keyway => run "boolean/benchcad-bore-wall-keyway";
+    /// The crossing and clearance at either side of the bore-wall contact.
+    boolean_benchcad_bore_wall_keyway_controls => run "boolean/benchcad-bore-wall-keyway-controls";
     /// A horizontal cylinder whose end disc is tangent to a vertical
     /// cylinder's wall along a line: V = 15 pi - 8/3, the horizontal wall
     /// a crescent through the touch on its end rim, the end disc whole.
@@ -2541,9 +2546,6 @@ corpus_tests! {
     /// An off-centre section fit moves the resolved rim pave past the ruling's face tolerances.
     #[ignore = "the resolved rim pave is beyond either face tolerance of the ruling; SplitFault::Turn"]
     regression_fuse_cylinder_rim_pave_off_ruling => run "regression/fuse-cylinder-rim-pave-off-ruling";
-    /// A through keyway ending at the bore's tangent ruling leaves one through-hole.
-    #[ignore = "the cone-plane section leaves the lower chamfer rim in the wrong angular order"]
-    regression_benchcad_bore_wall_keyway => variant "regression/benchcad-bore-wall-keyway", "default";
     /// The retainer union with its analytic surfaces and curves converted to B-splines in Open CASCADE.
     #[ignore = "L5: the converted B-spline trims cross on both upper plate caps after import"]
     regression_retainer_plate_arc_union_nurbs_step => run "regression/retainer-plate-arc-union-nurbs-step";
