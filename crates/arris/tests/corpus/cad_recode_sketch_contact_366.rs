@@ -50,7 +50,7 @@ fn seam(model: &Model, stock: Body) -> Edge {
         .unwrap()
 }
 
-fn assert_shared_provenance(
+pub(super) fn assert_shared_provenance(
     model: &Model,
     body: Body,
     [seam, ruling]: [Shape; 2],
@@ -157,7 +157,7 @@ pub(super) fn fixture(name: &str) {
     }
 }
 
-fn assert_stops<T: Debug + PartialEq>(
+pub(super) fn assert_stops<T: Debug + PartialEq>(
     model: &Model,
     run: impl Fn(&mut Model, &Control<'_>) -> Result<T, OpError>,
     budget: Option<u64>,

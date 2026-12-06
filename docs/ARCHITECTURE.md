@@ -745,6 +745,15 @@ The common block is registered before either edge can be imaged on
 the other operand's face. It retains both chart uses of the seam and
 both source edges for provenance. [ADR-0135](adr/0135-share-a-cylinder-seam-with-a-tangent-planar-corner.md)
 
+The same bounded-block correspondence applies to an axial edge joining
+two outward circular cylinder faces. Each face has one axial pcurve
+following the ruling to rounding, and both planes of the convex corner
+cross each cylinder there. The block supplies the written trim on each
+incident face, with independent images still placed wherever they bound
+a piece. A cut with four surviving uses of the block follows the
+ordinary material-sector pairing.
+[ADR-0136](adr/0136-share-the-axial-join-of-two-cylinder-trims.md)
+
 A section vertex nothing ends at — two traced
 branches crossing on the faces' boundary and leaving both — paves no
 edge of a coincident face. A contact curve — a plane and a cylinder, or

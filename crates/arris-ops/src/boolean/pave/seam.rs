@@ -174,19 +174,28 @@ pub(super) fn written_ruling(wall: &FaceInfo<'_>, edge: &EdgeInfo<'_>, axis: &Fr
     let (Some((_, a)), Some((_, b)), None) = (uses.next(), uses.next(), uses.next()) else {
         return false;
     };
-    [a, b].into_iter().all(|pcurve| {
-        let Curve2::Line { direction, .. } = pcurve else {
-            return false;
-        };
-        is_negligible(direction.x, 1.0)
-            && [edge.range.lo(), edge.range.hi()].into_iter().all(|t| {
-                let spatial = edge.curve.point(t);
-                let uv = pcurve.point(t);
-                let written = wall.surface.point(uv.x, uv.y);
-                let scale = spatial.coords.norm() + (spatial - axis.origin()).norm() + t.abs();
-                is_negligible((spatial - written).norm(), scale)
-            })
-    })
+    [a, b]
+        .into_iter()
+        .all(|pcurve| pcurve_is_ruling(wall, edge, axis, pcurve))
+}
+
+pub(super) fn pcurve_is_ruling(
+    wall: &FaceInfo<'_>,
+    edge: &EdgeInfo<'_>,
+    axis: &Frame,
+    pcurve: &Curve2,
+) -> bool {
+    let Curve2::Line { direction, .. } = pcurve else {
+        return false;
+    };
+    is_negligible(direction.x, 1.0)
+        && [edge.range.lo(), edge.range.hi()].into_iter().all(|t| {
+            let spatial = edge.curve.point(t);
+            let uv = pcurve.point(t);
+            let written = wall.surface.point(uv.x, uv.y);
+            let scale = spatial.coords.norm() + (spatial - axis.origin()).norm() + t.abs();
+            is_negligible((spatial - written).norm(), scale)
+        })
 }
 
 impl ResolvedSeam<'_> {

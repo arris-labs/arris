@@ -8,7 +8,7 @@ use arris_geom::{Curve, Curve2, MeetKind, Surface, SurfaceIntersection};
 use arris_math::{Frame, Point3, RELATIVE_ROUNDING, Vec3, is_negligible, real, shift_into_range};
 use arris_topo::{EdgeId, FaceId};
 
-use super::seam::written_ruling;
+use super::seam::{pcurve_is_ruling, written_ruling};
 use super::sections::{line_source_scale, same_line_block};
 use super::{
     Block, Build, End, g_face_of, geometry, projected_origin_rounding, tangent_plane_distance,
@@ -551,16 +551,79 @@ impl<'m, 'c> Build<'m, 'c> {
         Ok(None)
     }
 
-    /// Find a cylinder seam already carrying the corner's bounded ruling.
-    /// Both trims of the convex material wedge must follow their planes
-    /// to rounding, one tangent and one crossing the cylinder.
-    fn matching_cylinder_seam(
+    /// Two outward cylindrical faces can carry one axial edge between
+    /// them. Require one written ruling per face and a transverse meeting
+    /// of each ruling's cylinder with both planes through the corner.
+    fn transverse_cylinder_join(
+        &self,
+        edge: &EdgeInfo<'m>,
+        wall: &FaceInfo<'m>,
+        wall_side: usize,
+        planes: [&FaceInfo<'m>; 2],
+    ) -> Result<bool, OpError> {
+        let Curve::Line {
+            direction: axial, ..
+        } = edge.curve
+        else {
+            return Ok(false);
+        };
+        let [a, b] = self.m.edge_uses(edge.id)? else {
+            return Ok(false);
+        };
+        if a.face == b.face {
+            return Ok(false);
+        }
+        let other = if a.face == wall.id { b.face } else { a.face };
+        let Some(other) = self.faces[wall_side].iter().find(|f| f.id == other) else {
+            return Ok(false);
+        };
+        for face in [wall, other] {
+            self.tick()?;
+            let Surface::Cylinder { frame, .. } = face.surface else {
+                return Ok(false);
+            };
+            let mut uses = face.uses.iter().filter(|(id, _)| *id == edge.id);
+            let (Some((_, pc @ Curve2::Line { origin, direction })), None) =
+                (uses.next(), uses.next())
+            else {
+                return Ok(false);
+            };
+            if face.orientation.is_reversed()
+                || direction.x != 0.0
+                || !is_negligible(axial.cross(&frame.z()).norm(), 1.0)
+                || !pcurve_is_ruling(face, edge, frame, pc)
+            {
+                return Ok(false);
+            }
+            let Some(normal) = face.surface.normal(origin.x, origin.y) else {
+                return Ok(false);
+            };
+            for plane in planes {
+                let Surface::Plane { frame } = plane.surface else {
+                    return Ok(false);
+                };
+                if normal.cross(&frame.z()).norm() <= self.precision.angular_tolerance
+                    || self
+                        .resolved_seams
+                        .iter()
+                        .any(|s| s.edge == edge.id && s.is_pair(face, plane))
+                {
+                    return Ok(false);
+                }
+            }
+        }
+        Ok(true)
+    }
+
+    /// Find an axial trim already carrying the planar corner's bounded
+    /// ruling: a seam at a tangent corner, or a transverse two-face join.
+    fn matching_cylinder_trim(
         &self,
         edge: &EdgeInfo<'m>,
         block: &Block,
-        wall: &FaceInfo<'m>,
-        wall_side: usize,
+        (wall, wall_side): (&FaceInfo<'m>, usize),
         owners: [&FaceInfo<'m>; 2],
+        tangent: bool,
     ) -> Result<Option<(EdgeId, Block, bool)>, OpError> {
         let Surface::Cylinder { frame: axis, .. } = wall.surface else {
             return Ok(None);
@@ -585,25 +648,25 @@ impl<'m, 'c> Build<'m, 'c> {
             .map(|f| line_source_scale(f.surface))
             .sum();
         for &id in wall.edges() {
-            let Some(seam) = self.edge_info(wall_side, id) else {
+            let Some(trim) = self.edge_info(wall_side, id) else {
                 continue;
             };
             let Curve::Line {
                 direction: axial, ..
-            } = seam.curve
+            } = trim.curve
             else {
                 continue;
             };
-            if !seam.bounds.intersects(&edge.bounds)
+            if !trim.bounds.intersects(&edge.bounds)
                 || self
                     .resolved_seams
                     .iter()
                     .any(|s| s.edge == id && owners.iter().any(|f| s.is_pair(wall, f)))
-                || !written_ruling(wall, seam, axis)
+                || (tangent && !written_ruling(wall, trim, axis))
             {
                 continue;
             }
-            for other in self.blocks_of(seam) {
+            for other in self.blocks_of(trim) {
                 self.tick()?;
                 let ends = [other.start, other.end].map(|v| self.canonical(v));
                 let tb = [other.range.lo(), other.range.hi()];
@@ -618,11 +681,12 @@ impl<'m, 'c> Build<'m, 'c> {
                     && same_line_block(
                         edge.curve,
                         ta,
-                        seam.curve,
+                        trim.curve,
                         tb,
                         scale,
-                        edge.tolerance.min(seam.tolerance),
+                        edge.tolerance.min(trim.tolerance),
                     )
+                    && (tangent || self.transverse_cylinder_join(trim, wall, wall_side, owners)?)
                 {
                     return Ok(Some((id, other, reversed)));
                 }
@@ -671,10 +735,11 @@ impl<'m, 'c> Build<'m, 'c> {
                     if tangent_plane_distance(frame, axis, *radius)
                         .is_some_and(|d| d * f.orientation.sign() < 0.0))
             };
-            let crossing = match [tangent(a), tangent(b)] {
-                [true, false] => b,
-                [false, true] => a,
-                _ => continue,
+            let (crossing, tangent) = match [tangent(a), tangent(b)] {
+                [true, false] => (b, true),
+                [false, true] => (a, true),
+                [false, false] => (a, false),
+                [true, true] => continue,
             };
             let Some(pi) = self.pairs.iter().position(|p| {
                 [p.a, p.b].contains(&face)
@@ -686,18 +751,18 @@ impl<'m, 'c> Build<'m, 'c> {
             };
             for block in self.blocks_of(edge) {
                 self.tick()?;
-                let Some((seam, seam_block, reversed)) =
-                    self.matching_cylinder_seam(edge, &block, wall, wall_side, [a, b])?
+                let Some((trim, trim_block, reversed)) =
+                    self.matching_cylinder_trim(edge, &block, (wall, wall_side), [a, b], tangent)?
                 else {
                     continue;
                 };
-                let Some(seam) = self.edge_info(wall_side, seam) else {
+                let Some(trim) = self.edge_info(wall_side, trim) else {
                     continue;
                 };
                 let ((a, ab), (b, bb)) = if side < wall_side {
-                    ((edge, &block), (seam, &seam_block))
+                    ((edge, &block), (trim, &trim_block))
                 } else {
-                    ((seam, &seam_block), (edge, &block))
+                    ((trim, &trim_block), (edge, &block))
                 };
                 self.register_direct_block(
                     pi,

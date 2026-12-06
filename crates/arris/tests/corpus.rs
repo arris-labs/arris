@@ -879,7 +879,7 @@ corpus_tests! {
     regression_cad_recode_edge_vertex_contact_167_near_wall => custom "regression/cad-recode-edge-vertex-contact-167-near-wall",
         cad_recode_edge_vertex_contact::near_planar_corner_cut;
     /// Two cylinder trims and a rectangular tool meet along the stock's arc join.
-    #[ignore = "the arrangement repeats the arc-join trim and refuses TangentContact"]
+    #[ignore = "pending cut and pinned replay acceptance before fixture activation"]
     regression_cad_recode_sketch_contact_394 => custom "regression/cad-recode-sketch-contact-394",
         cad_recode_sketch_contact_394::operations;
     /// A cube split by a plane that touches it along one vertical edge

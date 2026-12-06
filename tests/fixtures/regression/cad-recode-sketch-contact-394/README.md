@@ -92,3 +92,42 @@ rectangle separately and intersect them in the CadQuery oracle.
 | Prefix | `a99f343cde6b0e61c76464dbbf3c487eac1942f2fe36e1f1156e93c7d10671a3` | `d80a76164e55ef1ba6bc40b765912e530183fb1cf6815de11470fac70bfe668f` | 6291.0755638739565 |
 | Full | `0588039fe62c87ffc403b33cb051243920e367912d73f469287e0b2cdec64fe4` | `6b784521efa6a0f484b00dd5b8ad0394da0a61a5b13a0d9201035e47eb8aff21` | 15755.942581490403 |
 | Common | `f8fc6a4c5a8319611de2cf15777870e7abfeb5f2cce11e832770ae16ea096a39` | `8bc2aa2d7433e1b5555debf8ffbbcac8e39afcfcdcb164aea0f9495bf3e1331f` | 2431.8457399030603 |
+
+## Shared block and wheel replay
+
+[ADR-0136](../../../docs/adr/0136-share-the-axial-join-of-two-cylinder-trims.md)
+records one common block between `e4#0` and `e17#1`. The independent
+`e5#0` image remains on `f8`. The common has seven faces, 15 edges
+and 10 vertices, and it records both source edges for the ruling.
+The query reports overlap with both containment flags false. Its
+volume, `2431.845739903061`, agrees bit for bit with the common.
+Reversing the operands and shifting each cylinder's chart by one
+period both preserve the oracle result. The common passes Full live
+and after native body read-back on the exact pair and both offset
+controls.
+
+The unequal-tolerance control doubles the tool's entity tolerances.
+Displacing the tool along `x` by ±4 ulps at world coordinate 24
+shares the block and the common passes Full. At ±256 ulps the two
+supports remain distinct, even though the displacement is within both
+edge tolerances. The positive displacement builds a Full-clean common.
+The negative displacement returns `TangentContact` naming the stock
+join in both query and common.
+
+The Step 2 `maturin build --release --locked` wheel has SHA-256
+`579fb13ca502c137867fca7d960371c3031fc821efcd2095f82730ef138e80fc`.
+The pinned prefix and full stem both return `ok` in
+`Sandbox.run(program, dialect="cq", timeout=60)`, with the source
+and oracle STEP hashes above. Their native body SHA-256 values are
+`538ec417bdc6558e620ac4ed0573ee1732ec1cdef341140c8b4b645ee085a1bb`
+and `f5d85b9b8cd0460e2d7b3578e595a810fce0e657e287ed3bf83cece77982fdfb`.
+Full reports zero violations and zero unchecked rows on both sandbox
+bodies and on their native read-back. Running each program directly in
+its own process also passes Full on the live body and gives identical
+native bytes to the sandbox. The bounds differ from the oracle by at
+most `2.001e-7` absolute.
+
+| Program | Arris shells / faces | Arris volume | Arris area | Relative volume / area error | Normalized centroid error |
+| --- | --- | ---: | ---: | --- | ---: |
+| Prefix | 2 / 10 | 6291.0755638739465 | 3238.545596952704 | `1.555e-15 / 1.777e-15` | `1.443e-15` |
+| Full | 4 / 19 | 15755.94258149041 | 7126.386211016312 | `4.441e-16 / 6.662e-16` | `2.154e-16` |

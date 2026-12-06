@@ -33,7 +33,7 @@ boolean/benchcad-i-beam-fillet-seam-unequal: 9438
 boolean/benchcad-i-beam-three-bores: 18188
 boolean/benchcad-shaft-collar-bored-rim: 344855
 boolean/benchcad-shaft-collar-one-rim: 255649
-boolean/benchcad-shaft-collar-repeated-drill: 201558
+boolean/benchcad-shaft-collar-repeated-drill: 201562
 boolean/benchcad-shaft-collar-two-rims: 187801
 boolean/blind-hole: 22
 boolean/body-bytes-revolved-hole-loops-intersect: 54044

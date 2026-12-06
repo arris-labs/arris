@@ -56,7 +56,7 @@ design. **[3]** a robustness or bounding proof. The grade sets the tier.
   the two cut regions with separate contact ids and run the Full probe
   below. Record the common's topology and the cut's representability
   before choosing either fix.
-- [ ] Step 2 **[3]** — Correct the first invalid decision in the common
+- [x] Step 2 **[3]** — Correct the first invalid decision in the common
   path, using the exact-pair query and common comparison and the
   controls below. Run the pinned prefix and stem on the step's wheel
   and record how far each reaches.
@@ -140,6 +140,11 @@ design. **[3]** a robustness or bounding proof. The grade sets the tier.
   separate contact ids, live and after native read-back. Use the
   existing touching-lump representation. See the [trace and oracle
   rows](../../tests/fixtures/regression/cad-recode-sketch-contact-394/README.md).
+- Settled in Step 2. Register the bounded axial join and the transverse
+  planar corner as a common block under [ADR-0136][join]. The existing
+  cut pairing already builds the reduction, pinned prefix and full stem.
+  Step 3 exercises the result's incidence and provenance and activates
+  the fixture.
 
 [ops]: ../ARCHITECTURE.md#operations
 [topology]: ../DATA-MODEL.md#topology
@@ -150,3 +155,4 @@ design. **[3]** a robustness or bounding proof. The grade sets the tier.
 [benchcad]: ../../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay
 [cadrecode]: ../../tests/fixtures/boolean/fuse-pull-handle-cylinder-tangency/README.md#cad-recode
 [baseline]: ../../tests/fixtures/boolean/cad-recode-sketch-contact-366/README.md#c16-continuity
+[join]: ../adr/0136-share-the-axial-join-of-two-cylinder-trims.md

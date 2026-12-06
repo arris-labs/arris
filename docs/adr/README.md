@@ -146,3 +146,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0133](0133-share-a-cylinder-bridge-ruling-with-an-inherited-seam.md) | Share a cylinder bridge ruling with an inherited seam (extends ADR-0004) | accepted |
 | [0134](0134-an-exact-conic-orders-a-section-in-the-cone-chart.md) | Exact cone–plane conic derivatives order the section in the cone chart (extends ADR-0004) | accepted |
 | [0135](0135-share-a-cylinder-seam-with-a-tangent-planar-corner.md) | Share a cylinder seam with a tangent planar corner (extends ADR-0004 and ADR-0131) | accepted |
+| [0136](0136-share-the-axial-join-of-two-cylinder-trims.md) | Share the axial join of two cylinder trims with a transverse planar corner | accepted |
