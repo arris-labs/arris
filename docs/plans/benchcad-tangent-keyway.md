@@ -47,7 +47,7 @@ Complexity grades also set the tier. **[1]** routine with mechanical
 checks. **[2]** careful geometric or numerical work within the design.
 **[3]** a robustness or bounding argument to establish.
 
-- [ ] Step 1 **[2]** — Pin the exact cut and the `2.49`, `2.51` and `3.0`
+- [x] Step 1 **[2]** — Pin the exact cut and the `2.49`, `2.51` and `3.0`
   controls in the public Python tangency tests. Document the operand
   geometry, oracle records and Arris counts under
   `tests/fixtures/boolean/benchcad-tangent-keyway/`. Run the test slice

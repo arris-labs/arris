@@ -4,15 +4,17 @@ that build, each held to its closed form, its probes and the checker at
 (`tests/fixtures/boolean/` and `blend/`, read for the programs and closed
 forms in `fixture.json`) run on the raw binding. The two touching-lump
 fuses use the build layer. C13's flush left-edge bore and both signed
-offsets also exercise the raw binding."""
+offsets also exercise the raw binding. The BenchCAD keyway crosses, touches
+or clears the top rim of a chamfered bore."""
 
+import json
 import math
 
 import arris
 import pytest
 from arris.build import Solid, Workplane
 
-from conftest import AREA_REL, CENTROID_ABS, VOLUME_REL
+from conftest import AREA_REL, CENTROID_ABS, CORPUS, VOLUME_REL
 
 PI = math.pi
 TAU = 2 * PI
@@ -26,9 +28,8 @@ XZ = dict(origin=(0, 0, 0), normal=(0, -1, 0), x_axis=(1, 0, 0))
 
 
 def hold(model, body, *, volume, area, genus, probes, centroid=None, counts=None):
-    """The body's measures match the closed form, the checker is green at
-    `full`, its genus and (where given) its Euler counts are the closed
-    form's, and each probe classifies as its fixture says."""
+    """The body matches the expected measures and topology, passes `full`,
+    and classifies each probe as its fixture says."""
     props = model.mass_properties(body)
     assert props.volume == pytest.approx(volume, rel=VOLUME_REL)
     assert props.area == pytest.approx(area, rel=AREA_REL)
@@ -536,3 +537,119 @@ def test_the_gym_ring_refuses_oversized_chamfers(distance, with_keyway, reverse)
     assert len(raised.value.entities) == 3
     assert set(raised.value.entities) == {*rims, top}
     assert model.to_native() == before
+
+
+def top_face(model, body):
+    [top] = [
+        face for face in model.faces(body) if model.surface(face).normal == (0, 0, 1)
+    ]
+    return top
+
+
+@pytest.mark.parametrize(
+    "extent, counts, rim_tip, probe_sides",
+    [
+        pytest.param(2.49, (27, 43, 18, 20, 1), OUT, ("in", "in"), id="crossing"),
+        pytest.param(2.5, (26, 41, 17, 19, 1), ON, ("out", "in"), id="tangent"),
+        pytest.param(2.51, (25, 40, 17, 19, 1), IN, ("out", "out"), id="clearance"),
+        pytest.param(3.0, (25, 40, 17, 19, 1), IN, ("out", "out"), id="longer"),
+    ],
+)
+def test_a_keyway_at_the_chamfered_bore_rim_matches_its_oracle(
+    extent, counts, rim_tip, probe_sides
+):
+    """The exact Gym reduction and its three extent controls."""
+    fixture = CORPUS / "boolean" / "benchcad-tangent-keyway"
+    tangent = extent == 2.5
+    if tangent:
+        expected = json.loads((fixture / "oracle.json").read_text())["measures"]
+    else:
+        controls = json.loads((fixture / "oracle-controls.json").read_text())
+        expected = controls[str(extent)]["measures"]
+
+    model = arris.Model()
+    stock, _ = model.primitive_box((-10, -10, -5), (10, 10, 5))
+    bore, _ = model.primitive_cylinder((0, 0, 5), (0, 0, -1), 2, 20)
+    bored, _ = model.cut(stock, bore)
+    top_edge_ids = {edge.index for edge in model.edges_of(top_face(model, bored))}
+    rims = [edge for edge in model.edges(bored) if edge.index in top_edge_ids]
+    assert sorted(model.curve(edge).kind for edge in rims) == ["circle"] + ["line"] * 4
+    chamfered, _ = model.chamfer(bored, rims, 0.5)
+
+    [rim_edge] = [
+        edge
+        for edge in model.edges_of(top_face(model, chamfered))
+        if model.curve(edge).kind == "circle"
+    ]
+    rim = model.curve(rim_edge)
+    assert rim.origin == (0, 0, 5)
+    assert rim.radius == 2.5
+    assert rim.axis in [(0, 0, 1), (0, 0, -1)]
+    _, rim_max = model.tight_bounds(rim_edge)
+    assert rim_max[1] == pytest.approx(2.5, abs=CENTROID_ABS, rel=0)
+
+    tool, _ = model.primitive_box((-0.5, 0, -6), (0.5, extent, 6))
+    [far] = [
+        face for face in model.faces(tool) if model.surface(face).normal == (0, 1, 0)
+    ]
+    assert model.tight_bounds(far) == ((-0.5, extent, -6), (0.5, extent, 6))
+    assert list(model.classify_points(tool, [(0, rim.radius, 5)])) == [rim_tip]
+    for operand in (chamfered, tool):
+        report = model.check(operand, "full")
+        assert report.ok, report.violations
+        assert not report.unchecked
+
+    if tangent:
+        before = model.to_native()
+        token = arris.Cancel()
+        token.set()
+        with pytest.raises(arris.Interrupted) as raised:
+            model.cut(chamfered, tool, cancel=token)
+        assert raised.value.by == "poll"
+        assert model.to_native() == before
+        with pytest.raises(arris.Interrupted) as raised:
+            model.cut(chamfered, tool, budget=0)
+        assert (raised.value.by, raised.value.steps) == ("budget", 0)
+        assert model.to_native() == before
+
+    body, record = model.cut(chamfered, tool)
+    if tangent:
+        [wall] = [
+            face
+            for face in model.faces(body)
+            if model.surface(face).normal == (0, -1, 0)
+            and model.surface(face).origin[1] == extent
+        ]
+        assert ("generated", far) in record.origins(wall)
+        [side] = [
+            face
+            for face in model.faces(chamfered)
+            if model.surface(face).normal == (-1, 0, 0)
+        ]
+        assert side in model.faces(body)
+        assert not record.origins(side)
+        assert not record.modified_from(side)
+        assert not record.generated_from(side)
+        assert not record.is_deleted(side)
+
+    probes = [
+        ("before tangency", (0, 2.495, 4.9), probe_sides[0]),
+        ("past tangency", (0, 2.505, 4.9), probe_sides[1]),
+    ]
+    restored = arris.Model()
+    restored_body = restored.read_body(model.write_body(body)).body
+    for owner, checked in ((model, body), (restored, restored_body)):
+        hold(
+            owner,
+            checked,
+            volume=expected["volume"],
+            area=expected["area"],
+            centroid=expected["centroid"],
+            genus=1,
+            counts=counts,
+            probes=probes,
+        )
+        lo, hi = owner.bounds(checked)
+        want_lo, want_hi = expected["bounds"]
+        assert lo == pytest.approx(want_lo, abs=1e-6, rel=0)
+        assert hi == pytest.approx(want_hi, abs=1e-6, rel=0)
