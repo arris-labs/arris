@@ -43,7 +43,7 @@ def hold(model, body, *, volume, area, genus, probes, centroid=None, counts=None
     if counts is not None:
         assert (line.vertices, line.edges, line.faces, line.loops, line.shells) == counts
     codes = model.classify_points(body, [point for _, point, _ in probes])
-    for (label, _, expect), got in zip(probes, codes):
+    for (label, _, expect), got in zip(probes, codes, strict=True):
         assert got == CODE[expect], label
 
 
@@ -585,15 +585,15 @@ def test_a_keyway_at_the_chamfered_bore_rim_matches_its_oracle(
     assert rim.origin == (0, 0, 5)
     assert rim.radius == 2.5
     assert rim.axis in [(0, 0, 1), (0, 0, -1)]
-    _, rim_max = model.tight_bounds(rim_edge)
-    assert rim_max[1] == pytest.approx(2.5, abs=CENTROID_ABS, rel=0)
+    contact = (0, 2.5, 5)
+    assert model.distance(contact, rim_edge).distance <= CENTROID_ABS
 
     tool, _ = model.primitive_box((-0.5, 0, -6), (0.5, extent, 6))
     [far] = [
         face for face in model.faces(tool) if model.surface(face).normal == (0, 1, 0)
     ]
     assert model.tight_bounds(far) == ((-0.5, extent, -6), (0.5, extent, 6))
-    assert list(model.classify_points(tool, [(0, rim.radius, 5)])) == [rim_tip]
+    assert list(model.classify_points(tool, [contact])) == [rim_tip]
     for operand in (chamfered, tool):
         report = model.check(operand, "full")
         assert report.ok, report.violations
