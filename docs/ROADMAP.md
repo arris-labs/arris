@@ -2033,10 +2033,20 @@ free before selection. The `0aff9ab9` wheel still refuses the
 subtractive rectangle's interference query. The pinned cut oracle has
 two closed shells with two coedge uses per shell along the shared
 ruling. This gives a bounded closure test for the separate-lump
-contract after 366 restored a one-shell result. Isolate the common and
-prove the cut's shell incidence before choosing the fix.
-[Reproduction and oracle evidence](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit) ·
-[Plan](plans/cad-recode-sketch-contact-394.md)
+contract after 366 restored a one-shell result.
+[Reproduction and oracle evidence](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
+
+Done 2026-12-06. An axial join and the transverse planar corner share
+a common block. The interference query reports the common's positive
+volume with both containment flags false. The cut preserves two
+touching lumps with independently owned copies of the contact ruling.
+The common, cut, prefix and full stem agree with Open CASCADE and pass
+Full live and after native read-back. The CAD-Recode replay builds 940
+programs, including 918 agreements and 22 unclassified outcomes, with
+28 typed refusals and zero checker failures, internal errors or timeouts.
+All 42 BenchCAD verdicts and Full native reports hold.
+[Fixture and replay evidence](../tests/fixtures/boolean/cad-recode-sketch-contact-394/README.md#acceptance-replay) ·
+[ADR-0136](adr/0136-share-the-axial-join-of-two-cylinder-trims.md)
 
 The CAD-Recode baseline has 939 builds, 917 agreements, 22 unclassified
 rows and 29 typed refusals. BenchCAD retains all 42 C16 verdicts. The C16
@@ -2051,7 +2061,7 @@ timeout and seven named waits. Dec 5 remains the contiguous review marker.
 Defer stems 71 and 317, whose audited shells have edges with more than
 two uses within a shell, along with the 198 historical cross-hole verdicts,
 the two helical gear-loft volume deltas (−10.21% and −8.85%) and the full
-cam's non-bounds deltas. One plan slot remains available. The C16 patch
+cam's non-bounds deltas. Both plan slots are available. The C16 patch
 release stays deferred.
 
 **The refactor sequence** (the `refactor-after-c10` review, option B).

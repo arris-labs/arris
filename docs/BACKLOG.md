@@ -1031,7 +1031,7 @@ existing centroid disagreement recorded below.
   [prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit)
   gives the first refusing calls, original program hashes and oracle
   prefix records on the pinned wheel.
-- Reproduce: replay the remaining stems `71`, `317` and `394` using the
+- Reproduce: replay the remaining stems `71` and `317` using the
   candidate-wheel recipe and prefix procedure in the audit.
 - The C13 wheel at `282761c2` and the C14 checkpoint wheel at
   `263156f1` build and agree with the pinned oracle on `47`, `322` and
@@ -1040,10 +1040,8 @@ existing centroid disagreement recorded below.
   query for a subtractive sketch region. The oracle's `71` shell has a
   four-use edge with nonparallel incident normals. The `366` oracle
   shell has two uses per edge throughout.
-- The `394` prefix refuses on an interference query. Its oracle has
-  two shells sharing a ruling with two uses in each shell. Whether
-  Arris can represent that contact as separate touching lumps remains
-  open.
+- The `394` prefix originally refused on an interference query. Its
+  oracle has two shells sharing a ruling with two uses in each shell.
 - `317` refuses at the second union with `NonManifold` naming `+v44`
   and `+v45`. Both operands build in isolation. The oracle's larger
   result shell has three three-use edges and one four-use edge around
@@ -1065,8 +1063,6 @@ existing centroid disagreement recorded below.
 - State: stem `366` is an agreement. A shared common block represents
   the cylinder seam and planar corner once. The common, cut and final
   union agree with Open CASCADE and pass Full after native read-back.
-  The three other stems still refuse and need reductions at their first
-  refusing operations.
   [Fixture and replay evidence](../tests/fixtures/boolean/cad-recode-sketch-contact-366/README.md#acceptance-replay)
 - At 394 selection the 366 retirement wheel at `0aff9ab9` repeats
   `TangentContact` in the full replay (`+f11`, `+e19`, `+f17`) and in
@@ -1084,6 +1080,12 @@ existing centroid disagreement recorded below.
   `6b784521efa6a0f484b00dd5b8ad0394da0a61a5b13a0d9201035e47eb8aff21`.
   [Prefix audit](../tests/fixtures/boolean/tangent-sketch-cut-from-bottom/README.md#cad-recode-prefix-audit) ·
   [Wheel and baseline](../tests/fixtures/boolean/cad-recode-sketch-contact-366/README.md#acceptance-replay)
+- State: stem `394` is an agreement. A scoped common block lets the
+  interference query measure the shared volume and the cut keep two
+  touching lumps. The common, cut prefix and full stem pass Full after
+  native read-back. Stems `71` and `317` still refuse and need reductions
+  at their first refusing operations.
+  [Fixture and replay evidence](../tests/fixtures/boolean/cad-recode-sketch-contact-394/README.md#acceptance-replay)
 
 ### cad-recode-380-oracle-mass-properties-at-the-second-union
 

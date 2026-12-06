@@ -169,11 +169,14 @@ the typed same-lump refusal at the two source faces.
 
 ## Acceptance replay
 
-The acceptance wheel pins Arris `2a0a5b50fd3cd28a04bd63780bb4acb37776d08a`.
+The acceptance wheel pins Arris `78159b3ec584b3d1d7e4ddc45c9f754082d2c045`.
+It repeats the replay from `2a0a5b50fd3cd28a04bd63780bb4acb37776d08a`
+with the operand-local edge incidence fix. Both fidelity tables, the
+oracle rows and the BenchCAD Full native reports are identical.
 Both locked Gym environments install the same
 `maturin build --release --locked` wheel,
 `arris-0.14.0.dev0-cp310-abi3-manylinux_2_34_x86_64.whl`, with SHA-256
-`dd5c66964337aa852a7760fb5fc01116dc34b92f0bc1fb0096f3be4af0302bcc`.
+`ba16d4713b6e5031b24173d4922a4f285704fe0b40fd1495ff16422bce860f52`.
 
 The prefix and full stem run via `Sandbox.run(program, dialect="cq", timeout=60)`
 at the program hashes in [Pinned baseline replay](#pinned-baseline-replay).
@@ -239,8 +242,9 @@ all five sandbox runs.
 | Candidate fidelity archive | `51aa5ed4dcd02d64ec00dfb07a6d59a5c91e710904ba070fb8fd2fea71224eef` |
 | Candidate fidelity table digest | `35e10b931394d210c9580ad5c5e52d69599ba10fad50b7ab27017b1265a0aaae` |
 
-The independent shell probe and all 12 focused cache-off corpus tests pass.
+The independent shell probe and all 13 focused cache-off corpus tests pass.
 The B1 and touching-lump suites pass 17 and eight tests, respectively.
 The Rust interference, tangency and cancellation suites pass all 53
 tests, including exhaustive cancellation. The Python query suite passes
 all 86 tests.
+The full workspace gate passes on the same pin.
