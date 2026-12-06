@@ -8,10 +8,8 @@ use arris_debug::{corpus, fixtures};
 
 /// Both operations can use the corner ruling as one boundary, even when
 /// it is also the cylinder seam. The interference volume is the common's.
-#[test]
-#[ignore = "the arrangement enters the stock seam and polygon ruling as separate edges"]
-fn regression_cad_recode_sketch_contact_366() {
-    let dir = fixtures::corpus_root().join("regression/cad-recode-sketch-contact-366");
+pub(super) fn fixture(name: &str) {
+    let dir = fixtures::corpus_root().join(name);
     let fixture = fixtures::load(&dir).unwrap();
     let cut_oracle: fixtures::Expected =
         serde_json::from_slice(&std::fs::read(dir.join("cut-expected.json")).unwrap()).unwrap();

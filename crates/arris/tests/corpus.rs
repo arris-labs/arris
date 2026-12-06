@@ -866,6 +866,10 @@ corpus_tests! {
     /// name rather than built.
     #[ignore = "Reason::BesideSingularity, a section passes the sphere's pole without running through it, nearer than the face's (u, v) resolves (docs/BACKLOG.md, polygons by span and chords in length)"]
     regression_ball_beside_pole_slice_cut => run "regression/ball-beside-pole-slice-cut";
+    /// The cylinder seam and polygon corner share a bounded axial ruling.
+    #[ignore = "the arrangement enters the stock seam and polygon ruling as separate edges"]
+    regression_cad_recode_sketch_contact_366 => custom "regression/cad-recode-sketch-contact-366",
+        cad_recode_sketch_contact_366::fixture;
     /// Two new arc-wall crossings lie near the ruling when the cap is just below it.
     #[ignore = "the near-cap crossing arrangement reports TangentContact"]
     regression_cad_recode_edge_vertex_contact_670_near_cap => run "regression/cad-recode-edge-vertex-contact-670-near-cap";
