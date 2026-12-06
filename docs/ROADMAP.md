@@ -1252,8 +1252,8 @@ landed in the side slot.
 **Out:** Gym's placement admission, wheel pin and rescore for 14
 frozen scale records, the consumer rescore of the 198 cross-hole verdicts,
 gear-loft volume deltas of −10.21% and −8.85%, and the remaining
-CAD-Recode contact investigations. All 198 cross-hole rows agree when
-measured with tight bounds at the pinned absolute limit of `1e-6`.
+CAD-Recode contact investigations. All 198 tight boxes meet the pinned
+absolute bounds limit of `1e-6`.
 [Cross-hole replay](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline) ·
 [Gear-loft measurements](../tests/fixtures/loft/benchcad-gear-loft-validation.md) ·
 [CAD-Recode contacts](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
@@ -2146,13 +2146,22 @@ listed under this fixture in the Gym 0.13.0 table are outside the
 historical slice.
 [Pinned cross-hole evidence](BACKLOG.md#benchcad-cross-hole-bounds-on-the-pinned-baseline)
 
-The latest main Nightly is the reviewed Dec 6 run `47637956723`.
-Its 26 completed part surveys show zero kernel-row blockers, with the
-same CTC-02 AP242 survey timeout and seven waits. The C16 histogram
-covers 38 parts and the script corpus builds 70 of 71 stages, with one
-shell refusal. The contact 317 replay preserves all 42 BenchCAD verdicts
-and 940 CAD-Recode builds. The remaining slot is available for findings
-or structural work.
+**Status: done 2026-12-07.** All 198 builds pass Full after native
+read-back with zero violations and zero unchecked rows. Both boxes
+meet the `1e-6` limit on all six sides. The largest absolute tight
+delta is `1.236316977681895e-7`. Both scoring passes return 198
+`unclassified` outcomes. Volume and normalized centroid exceed Gym's
+limits for every row, and area exceeds its limit for 197. No checked
+independent reference matches both the stem and source hash of these
+programs. All 42 C16 verdicts and native body digests hold.
+[Replay evidence](../tests/fixtures/query/tight-bounds-cross-hole/README.md)
+
+At selection, the reviewed Dec 6 main Nightly run `47637956723`
+had 26 completed part surveys with zero kernel-row blockers, the
+recurring CTC-02 AP242 survey timeout and seven waits. The C16
+histogram covered 38 parts and the script corpus built 70 of 71
+stages, with one shell refusal. The contact 317 replay preserved all
+42 BenchCAD verdicts and 940 CAD-Recode builds.
 [Nightly review](BACKLOG.md#findings) ·
 [C16 baselines](#c16--tangent-contact-face-arrangements) ·
 [Contact 317 continuity](../tests/fixtures/regression/cad-recode-sketch-contact-317/README.md#acceptance-replay)

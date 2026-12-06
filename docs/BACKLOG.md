@@ -1243,9 +1243,18 @@ existing centroid disagreement recorded below.
   `Model.tight_bounds` against the pinned oracle. All 126 clevis pins
   and 72 collars meet the `1e-6` absolute limit, with a maximum delta
   of `1.24e-7`. The historical verdicts used ordinary bounds.
-- State: measured with tight bounds. The historical 198-row rescore
-  was selected on Dec 6 as work beside C16.
-  [Roadmap selection](ROADMAP.md#benchcad-cross-hole-bounds-rescore)
+- State: reconciled. The current wheel builds all 198 programs, and
+  every body passes Full after native read-back with zero violations
+  and zero unchecked rows. Both queries meet the `1e-6` bounds limit.
+  The largest tight delta is `+1.236316977681895e-7` on `max_z` of
+  `clevis_pin_015960_s20260505`.
+  [Replay report](../tests/fixtures/query/tight-bounds-cross-hole/report.json)
+- Follow-up: measure the 198 residual Gym outcomes with independent
+  references matched by stem and source hash. Volume and normalized
+  centroid exceed Gym's limits for all 198 programs, and area exceeds
+  its limit for 197. Both scoring passes classify all 198 as
+  `unclassified`. Four additional collars listed in Gym 0.13.0 are
+  outside the historical slice.
 
 [benchcad-c14-pinned-report]: https://github.com/arris-labs/arris-gym/blob/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad/arris-report.md
 [benchcad-c14-pinned-replay]: https://github.com/arris-labs/arris-gym/tree/1d577e97620336a122099bce4d01f66d7b4abe82/tests/fixtures/c2/benchcad
