@@ -62,8 +62,7 @@ cargo install cargo-fuzz --locked
 
 **C1–C16 done.** Releases through C15 are published. C16 preserves all 42 BenchCAD verdicts and 938 CAD-Recode builds.
 **Pull-handle cylinder tangency done.** All 176 BenchCAD handles pass Full after native read-back with C16 continuity.
-**Rigid-motion axis normalization done.** All three Gym magnitude cases pass.
-**Closed walked fillet ranges done.** The exact NURBS twin passes Full.
+**Rigid-motion axis normalization done.** All three Gym magnitude cases pass. The closed walked fillet's exact NURBS twin also passes Full.
 **Python provenance lookup done.** All four lookups accept equal enumerated handles across orientations. The Gym scale and native import checks pass.
 **Shell offsets done.** The subdivided cup and sealed cavity match their pinned Gym records and pass Full after native read-back.
 **Smooth loft parameters and bounds done.** Two Gym reductions match pinned measures. Three Gym lofts and all 15 gear workers match the padded extents and pass Full after native read-back.
@@ -74,7 +73,8 @@ cargo install cargo-fuzz --locked
 **Overlapping rim chamfer verified.** The Gym reduction and all ten pinned BenchCAD replays match the expected refusal reason and rim and face handles.
 **BenchCAD sprocket body-check profiling done.** All 120 replays complete, with a minimum 30 s deadline margin of 2.275 s on the tested host.
 **Rounded-rim bounds done.** Two Gym reductions and both pinned BenchCAD programs meet the padded bounds limit and pass Full after native read-back.
-**Next:** `/work benchcad-tangent-keyway` to pin the chamfered-bore rim replay. One plan slot is free. The maintainer deferred the C16 patch release.
+**BenchCAD tangent keyway verified.** The chamfer-rim cut and its three controls match the oracle and pass Full after native read-back, with all 42 C16 verdicts preserved.
+**Next:** `/plan benchcad-bore-wall-keyway` to investigate the measured cut failure at cylindrical bore-wall contact. The maintainer deferred the C16 patch release.
 
 ## Rules that are not derivable from the code
 

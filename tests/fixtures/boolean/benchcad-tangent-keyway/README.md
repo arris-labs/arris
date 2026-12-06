@@ -10,12 +10,13 @@ at `(0, 2.5, 5)`. At 2.49 it crosses the circle at
 clears the rim.
 
 The [Python test] selects the five edges from the top face, checks the
-stored circle and tool plane, and uses the public cut. Both operands pass
-Full. Each result passes Full before and after native read-back with zero
-violations and unchecked rows. The exact case traces the retained wall to
-the tool's far face and checks that an untouched outer side keeps its
-identity. A set cancellation token or a zero budget interrupts that cut
-with byte-identical native model state.
+stored circle and tool plane, and measures the distance from the tangent
+point to the trimmed rim edge before calling the public cut. Both
+operands pass Full. Each result passes Full before and after native
+read-back with zero violations and unchecked rows. The exact case
+traces the retained wall to the tool's far face and checks that an
+untouched outer side keeps its identity. A set cancellation token or a
+zero budget interrupts that cut with byte-identical native model state.
 
 | Extent | Arris vertices | Arris edges | Arris faces | Arris loops | Arris shells | Arris genus | Open CASCADE faces | Probes at `z = 4.9` |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -102,6 +103,12 @@ the shaft collars, I-beam and sprocket.
 | Replayed oracle table | `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` |
 | Candidate fidelity table | `a62c0699c319ee9be5ef401f4e585dc6f0aa8b74270a1a75344ffd2ecdcc0fec` |
 | Full native report | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+
+The retirement replay rebuilt the locked release wheel from Arris
+`602e0e07cbb985111b744af2867ea992238950db`, with SHA-256
+`d1bf00c1e3a7896e17ac1f12da5903508c18cbe55949a02ba35301b19eff1663`.
+Its four-case candidate report and 42-case C16 native report match the
+original replay byte for byte.
 
 [Gym reduction]: https://github.com/arris-labs/arris-gym/tree/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/regression/cq-keyway-tangent-to-bore-chamfer-rim
 [Python test]: ../../../../crates/arris-py/tests/test_tangency.py

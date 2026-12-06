@@ -1204,8 +1204,8 @@ existing centroid disagreement recorded below.
   `9c5248f336613505839a25be372cd2558eb79f1f828b232e640fa5b81c29486a`.
   Arris and the oracle build the `1.99` and `2.01` controls.
 - State: measured. Pin the ruling contact and inspect the arrangement
-  when the finding is selected. The [chamfer rim plan](ROADMAP.md#benchcad-tangent-keyway)
-  covers the point contact at `y = 2.5`.
+  when the finding is selected. The [chamfer rim fixture](../tests/fixtures/boolean/benchcad-tangent-keyway/README.md)
+  holds the successful point contact at `y = 2.5` and its controls.
 
 [gym-tangent-keyway]: https://github.com/arris-labs/arris-gym/tree/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/regression/cq-keyway-tangent-to-bore-chamfer-rim
 

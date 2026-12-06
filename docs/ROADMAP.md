@@ -1927,9 +1927,17 @@ pass Full with zero violations and unchecked rows before and after
 native read-back. The tangent result's volume is `3857.7170803639833`
 against the frozen oracle's `3857.7170803639747`. The matching fixture
 hash and fixture path search found no associated row in the frozen
-17,900-program BenchCAD baseline or the Gym 0.13.0 replay. The plan
-pins the existing behavior in Arris and replays the full Gym reduction.
-[Plan](plans/benchcad-tangent-keyway.md) ·
+17,900-program BenchCAD baseline or the Gym 0.13.0 replay.
+
+Verified 2026-12-06. The direct Python test and the release-wheel replay
+in locked Gym each build one genus-one shell for the exact tangent keyway
+and the 2.49, 2.51 and 3.0 controls. All four pass Full before and after
+native read-back with zero violations and unchecked rows. The
+largest relative volume and area deltas from Open CASCADE are
+`2.48e-15` and `1.01e-14`, and the largest padded-side delta is
+`2.00e-7`. All 42 C16 replay builds retain their verdicts and Full
+native results.
+[Fixture and replay evidence](../tests/fixtures/boolean/benchcad-tangent-keyway/README.md) ·
 [Gym reduction](https://github.com/arris-labs/arris-gym/tree/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/regression/cq-keyway-tangent-to-bore-chamfer-rim)
 
 Dec 5 Nightly `47510597776` remains the latest listed main run and the
