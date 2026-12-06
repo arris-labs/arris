@@ -1,0 +1,282 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "a5303ec447d28ec8b629fde7796afed4f542d2b1f6657afd0ead902c0f0e36c2",
+  "results": {
+    "clearance": {
+      "area": 9426.565813781852,
+      "centroid": [
+        17.708065095133467,
+        2.419074708584053,
+        -0.49999999999999956
+      ],
+      "counts": {
+        "edges": 39,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 26
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          13625147.485292923,
+          610255.1724458453,
+          2.9103830456733704e-10
+        ],
+        [
+          610255.1724458453,
+          10223539.50875513,
+          -2.1827872842550278e-11
+        ],
+        [
+          2.9103830456733704e-10,
+          -2.1827872842550278e-11,
+          5277803.031887326
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 39,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 26
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "north_material",
+          "point": [
+            5.0,
+            19.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_material",
+          "point": [
+            5.0,
+            17.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "removed",
+          "point": [
+            6.0,
+            18.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "contact",
+          "point": [
+            5.0,
+            18.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "exterior",
+          "point": [
+            4.0,
+            17.5,
+            0.0
+          ]
+        }
+      ],
+      "volume": 34295.261241294036
+    },
+    "default": {
+      "area": 9426.565813781852,
+      "centroid": [
+        17.69806509513347,
+        2.419074708584054,
+        -0.4999999999999987
+      ],
+      "counts": {
+        "edges": 39,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 26
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          13625147.485292923,
+          610255.1724458459,
+          7.566995918750763e-10
+        ],
+        [
+          610255.1724458459,
+          10223539.508755127,
+          -1.4551915228366852e-10
+        ],
+        [
+          7.566995918750763e-10,
+          -1.4551915228366852e-10,
+          5277803.031887323
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 39,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 26
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "north_material",
+          "point": [
+            5.0,
+            19.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_material",
+          "point": [
+            5.0,
+            17.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "removed",
+          "point": [
+            6.0,
+            18.0,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "contact",
+          "point": [
+            5.0,
+            18.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "exterior",
+          "point": [
+            4.0,
+            17.5,
+            0.0
+          ]
+        }
+      ],
+      "volume": 34295.261241294036
+    },
+    "opening": {
+      "area": 9426.660376104766,
+      "centroid": [
+        17.688066941543322,
+        2.4190724429447497,
+        -0.5000000000000009
+      ],
+      "counts": {
+        "edges": 45,
+        "faces": 17,
+        "loops": 17,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 30
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          13625144.92438786,
+          610254.1861674524,
+          -8.149072527885437e-10
+        ],
+        [
+          610254.1861674524,
+          10223537.354284773,
+          3.637978807091713e-11
+        ],
+        [
+          -8.149072527885437e-10,
+          3.637978807091713e-11,
+          5277801.017893812
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 45,
+        "faces": 17,
+        "loops": 17,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 30
+      },
+      "probes": [
+        {
+          "class": "out",
+          "label": "north_material",
+          "point": [
+            5.0,
+            19.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "south_material",
+          "point": [
+            5.0,
+            17.0,
+            0.0
+          ]
+        },
+        {
+          "class": "in",
+          "label": "removed",
+          "point": [
+            6.0,
+            18.0,
+            0.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "contact",
+          "point": [
+            5.0,
+            18.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "exterior",
+          "point": [
+            4.0,
+            17.5,
+            0.0
+          ]
+        }
+      ],
+      "volume": 34295.25625259246
+    }
+  }
+}

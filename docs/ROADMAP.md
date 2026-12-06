@@ -2064,6 +2064,37 @@ the two helical gear-loft volume deltas (−10.21% and −8.85%) and the full
 cam's non-bounds deltas. Both plan slots are available. The C16 patch
 release stays deferred.
 
+### CAD-Recode sketch contact 71
+
+Selected 2026-12-06 beside the cycles under ADR-0020 with both slots
+free. The 394 retirement wheel still refuses stem 71 at the region 2
+interference query. The pinned oracle's cut prefix uses a straight
+edge four times in one shell, with nonparallel incident normals.
+This plan isolates the query and determines whether the common and
+cut can each satisfy the existing Solid contract. Stem 71 precedes
+317 because its first refusal is in the sketch query path just
+exercised by 366 and 394. The 317 union has four multiple-use edges
+and needs a separate trace.
+[Plan](plans/cad-recode-sketch-contact-71.md) ·
+[Reproduction and oracle evidence](BACKLOG.md#cad-recode-sketch-contacts-after-the-bottom-edge-cut-audit)
+
+The pinned consumer baseline builds 940 of 968 CAD-Recode programs,
+with 918 agreements, 22 unclassified outcomes and 28 typed refusals.
+All 42 BenchCAD verdicts hold after Full native read-back. The C16
+histogram covers 38 parts and the script corpus builds 70 of 71
+stages, with one shell refusal. Dec 6 Nightly has zero kernel-row
+blockers in 26 completed part surveys and repeats the CTC-02 timeout
+and seven waits. Dec 5 remains the contiguous review marker.
+[394 continuity replay](../tests/fixtures/boolean/cad-recode-sketch-contact-394/README.md#c16-continuity) ·
+[C16 baselines](#c16--tangent-contact-face-arrangements) ·
+[Nightly review](BACKLOG.md#findings)
+
+Defer the 198 historical cross-hole verdicts, two helical gear-loft
+volume deltas (−10.21% and −8.85%), and the full cam's non-bounds
+deltas. The repeated Nightly first-boss section refusal and differential
+count disagreements remain open. One plan slot remains free. The C16
+patch release stays deferred.
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and

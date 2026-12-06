@@ -29,6 +29,8 @@ mod cad_recode_edge_vertex_contact;
 mod cad_recode_sketch_contact_366;
 #[path = "corpus/cad_recode_sketch_contact_394.rs"]
 mod cad_recode_sketch_contact_394;
+#[path = "corpus/cad_recode_sketch_contact_71.rs"]
+mod cad_recode_sketch_contact_71;
 #[path = "corpus/cylinder_bridge.rs"]
 mod cylinder_bridge;
 #[path = "corpus/explicit_loft.rs"]
@@ -59,6 +61,11 @@ mod tangent_sketch_cut;
 mod tight_bounds;
 #[path = "corpus/wing_fillet_corner.rs"]
 mod wing_fillet_corner;
+
+#[test]
+fn cad_recode_sketch_contact_71_solid_probe() {
+    cad_recode_sketch_contact_71::solid_probe();
+}
 
 fn run(name: &str) {
     let dir = fixtures::corpus_root().join(name);
@@ -573,6 +580,9 @@ corpus_tests! {
     /// the cut gives each touching lump its own copy of the contact ruling.
     boolean_cad_recode_sketch_contact_394 => custom "boolean/cad-recode-sketch-contact-394",
         cad_recode_sketch_contact_394::operations;
+    /// The common across one coincident axial join is a closed prism.
+    #[ignore = "the stock cylinder arrangement repeats its ruling as a tool edge image"]
+    regression_cad_recode_sketch_contact_71 => run "regression/cad-recode-sketch-contact-71";
     /// A slanted prism overlaps a box. Its ruling meets one wall without
     /// splitting it, and its faces cut the wall that it extends past.
     boolean_fuse_at_profile_vertex => run "boolean/fuse-at-profile-vertex";

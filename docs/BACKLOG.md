@@ -492,6 +492,23 @@ and seven named waits. The excluded CTC-02 AP203 read took 500.3 s.
 The contiguous marker stays at Dec 5.
 [Dec 6 Nightly](https://github.com/arris-labs/arris/actions/runs/47637956723)
 
+Stem 71 selection reviewed the 11 available Dec 6 JUnit reports.
+Triage matched eight failures to existing findings and flagged three
+signatures absent from the known list. The [tangent chunk replays](#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
+and [differential replays](#differential-multi-tool-disagreements) below
+account for the three. The other known reports are the split-side fillets
+(shard/chunk 0/124 and 1/75), split area (0/85), cut-many counts
+(3/2), cusp-corner torus pair (0/74), two sweep timeouts (shard 0)
+and the multi-tool differential counts (case 44). The seed is
+`7aa86fb75bec8ea55d1b848d1c95fd5be50355d52667995d3680403dfc981cc7`.
+The real-part result is unchanged from the 394 selection. Bench has no
+shared case past 3×. Four fuzz jobs passed. The body-read fuzz job hit
+its annotated four-hour limit during fuzzing and skipped artifact upload
+(`fuzz-job-time-limit`). The `boolean-crossing+workspace-rest` and
+`blend-named+corpus` jobs are still in progress. Dec 5 remains the
+contiguous review marker.
+[Body-read fuzz job](https://github.com/arris-labs/arris/actions/runs/47637956723/job/146045416665)
+
 During the continuous flow pilot (ADR-0094, ADR-0121), the author
 selecting the next plan reviews new Nightly runs on `main` after the
 contiguous marker above, in order of creation. Extend
@@ -898,6 +915,13 @@ existing centroid disagreement recorded below.
   `a_column_tangent_to_a_bore_matches_its_closed_forms` replay with
   the Dec 5 seed and 5000 cases passes on `5eaa8c17`.
   [Property job](https://github.com/arris-labs/arris/actions/runs/47510597776/job/145644747033)
+- Dec 6 `junit-blend-seam-high+ops-rest`: on `e46b0d79`, bore chunk
+  458 passes and boss chunk 387 reproduces the first-fuse dangling
+  section on `f16`. The latter shrinks to a posed first boss of radius
+  1 at across `-3.2313688445335114` on a bar of half-width
+  `3.232120732684979`. Replay with the Dec 6 seed, 5000 cases and
+  the exact `tangency_prop` test filters above.
+  [Property job](https://github.com/arris-labs/arris/actions/runs/47637956723/job/146045440716)
 - State: measured for the split, section and multi-tool reports, which
   still need independent reductions. Passing tangent-boss and
   tangent-bore fixtures from C16 are in `boolean/`. The Dec 4
@@ -1086,6 +1110,25 @@ existing centroid disagreement recorded below.
   native read-back. Stems `71` and `317` still refuse and need reductions
   at their first refusing operations.
   [Fixture and replay evidence](../tests/fixtures/boolean/cad-recode-sketch-contact-394/README.md#acceptance-replay)
+- At stem 71 selection, the 394 retirement wheel on `78159b3e`
+  repeats `TangentContact (+f12, +e49, +f23)` in both the full
+  program and the isolated prefix through the second sketch region.
+  The prefix program SHA-256 is
+  `4750723adfcf7fb43d9fd44836d55e63571114c44508a3fb4d37cf35107e8c31`.
+  The pinned Gym oracle reproduces the audited prefix STEP hash.
+  The prefix measures volume `169356.34139579334`, area
+  `35766.00553001142`, centroid `(-6.80382195698734, -15.054990318030251, -0.5)`
+  and bounds `[(-44, -50, -29), (44, 28, 28)]`.
+  The full oracle has two solids and 38 faces, volume `178400.76176622068`,
+  area `39602.78996646768`, centroid
+  `(-6.154703943248971, -11.996231805967518, -0.5)` and bounds
+  `[(-44, -50, -29), (44, 50, 28)]`. Its STEP SHA-256 is
+  `cb05228937e2fc040645ebb21159668371e84096e1d7c38ccb21239a718f54d2`.
+- The isolated 71 pair passes Full as two operands. The common has one
+  ordinary closed shell, with the first Arris refusal at the repeated
+  stock trim in the face arrangement. The cut's four-use ruling has
+  two material sectors that reconnect through each cap in one lump.
+  [Captured pair and independent oracle](../tests/fixtures/regression/cad-recode-sketch-contact-71/README.md)
 
 ### cad-recode-380-oracle-mass-properties-at-the-second-union
 
@@ -1467,6 +1510,13 @@ existing centroid disagreement recorded below.
   loops on both sides. Extract that recipe and run `corpus::build` and
   a Full check. `bc07c586` reproduces the shrunk Arris counts with zero
   unchecked rows.
+- Dec 6 `junit-differential` reports multi-tool case 44 and drawn
+  recipe 429. Extract each printed shrunk recipe and replay with
+  `differential::judge` and cache-off pinned Open CASCADE expectations.
+  On `e46b0d79`, both repeat `Disagree(counts)`: case 44 has 56 vertices
+  and 85 edges versus 50 and 79, and case 429 has 17 and 29 versus
+  16 and 28. Face and loop counts agree in each pair.
+  [Differential job](https://github.com/arris-labs/arris/actions/runs/47637956723/job/146045440511)
 - Reproduce: `ARRIS_PROPTEST_SEED=c9c37f3f041ea4694d0764b4b1dbf3d53551e7be57c4a4823ed2b6981db13c90 ARRIS_DIFF_CASES=1000 cargo nextest run -p arris --test differential --no-capture` (an hour; the failure prints the shrunk recipe, case 576 shrinks to 14/21/9 against 12/19/9).
 - Evidence: three of the five counts failures are +2 vertices and +2 edges at equal faces and loops; `regression/revolve-cut-many-box-extrusion-counts-differ` is the +1 vertex form. Not committed as fixtures.
 - State: measured.

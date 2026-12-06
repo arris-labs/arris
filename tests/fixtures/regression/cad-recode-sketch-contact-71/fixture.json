@@ -1,0 +1,46 @@
+{
+  "description": "CAD-Recode stem 71's stock and extended subtractive prism. Their plane–cylinder joins meet at (5, 18), and the material on both sides of the cut ruling rejoins through each cap.",
+  "params": {
+    "offset": 0
+  },
+  "variants": {
+    "opening": {
+      "offset": -0.01
+    },
+    "clearance": {
+      "offset": 0.01
+    }
+  },
+  "steps": [
+    {"name": "outline", "op": "profile", "plane": {"origin": [0, 0, 28], "x": [1, 0, 0], "y": [0, 1, 0]},
+     "outer": {"start": [-44, -50], "segments": [
+       {"line_to": [-3, -50]}, {"line_to": [-3, -18]}, {"line_to": [27, -26]},
+       {"line_to": [34, 0]}, {"line_to": [44, 0]}, {"line_to": [44, 6]},
+       {"line_to": [35, 6]}, {"line_to": [40, 22]}, {"line_to": [23, 28]},
+       {"line_to": [-8, 28]}, {"arc_to": [5, 18], "via": [-3, 21]}, {"line_to": [1, 6]},
+       {"line_to": [-9, 6]}, {"line_to": [-9, 0]}, {"line_to": [-1, 0]},
+       {"line_to": [-3, -14]}, {"line_to": [-3, -8]}, {"line_to": [-44, -8]},
+       {"line_to": [-44, -50]}
+     ]}},
+    {"name": "pocket", "op": "profile", "plane": {"origin": ["offset", 0, 85], "x": [1, 0, 0], "y": [0, 1, 0]},
+     "outer": {"start": [5, 18], "segments": [
+       {"line_to": [8, 6]}, {"line_to": [15, 6]}, {"arc_to": [15, 0], "via": [13, 3]},
+       {"line_to": [9, 0]}, {"line_to": [13, -18]}, {"line_to": [30, -14]},
+       {"line_to": [27, 0]}, {"line_to": [19, 0]}, {"arc_to": [19, 6], "via": [22, 3]},
+       {"line_to": [26, 6]}, {"line_to": [22, 24]}, {"line_to": [16, 22]},
+       {"arc_to": [5, 18], "via": [10, 19]}
+     ]}},
+    {"name": "stock", "op": "extrude", "profile": "outline", "direction": [0, 0, -1], "length": 57},
+    {"name": "tool", "op": "extrude", "profile": "pocket", "direction": [0, 0, -1], "length": 171},
+    {"name": "result", "op": "common", "a": "stock", "b": "tool"}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "north_material", "point": [5, 19, 0], "expect": "out"},
+    {"label": "south_material", "point": [5, 17, 0], "expect": "out"},
+    {"label": "removed", "point": [6, 18, 0], "expect": "in"},
+    {"label": "contact", "point": [5, 18, 0]},
+    {"label": "exterior", "point": [4, 17.5, 0], "expect": "out"}
+  ],
+  "tolerances": {"volume_rel": 1e-09, "area_rel": 1e-09, "centroid_rel": 1e-09}
+}
