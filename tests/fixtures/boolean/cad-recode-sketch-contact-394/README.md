@@ -95,7 +95,7 @@ rectangle separately and intersect them in the CadQuery oracle.
 
 ## Shared block and wheel replay
 
-[ADR-0136](../../../docs/adr/0136-share-the-axial-join-of-two-cylinder-trims.md)
+[ADR-0136](../../../../docs/adr/0136-share-the-axial-join-of-two-cylinder-trims.md)
 records one common block between `e4#0` and `e17#1`. The independent
 `e5#0` image remains on `f8`. The common has seven faces, 15 edges
 and 10 vertices, and it records both source edges for the ruling.
@@ -161,3 +161,81 @@ The [stem 565 control](../cad-recode-edge-vertex-contact-565/fixture.json)
 keeps its two lumps. The
 [left-edge cut](../tangent-sketch-cut-from-left/README.md) still gives
 the typed same-lump refusal at the two source faces.
+
+## Acceptance replay
+
+The acceptance wheel pins Arris `2a0a5b50fd3cd28a04bd63780bb4acb37776d08a`.
+Both locked Gym environments install the same
+`maturin build --release --locked` wheel,
+`arris-0.14.0.dev0-cp310-abi3-manylinux_2_34_x86_64.whl`, with SHA-256
+`dd5c66964337aa852a7760fb5fc01116dc34b92f0bc1fb0096f3be4af0302bcc`.
+
+The prefix and full stem run via `Sandbox.run(program, dialect="cq", timeout=60)`
+at the program hashes in [Pinned baseline replay](#pinned-baseline-replay).
+CadQuery 2.3.0 with Open CASCADE 7.9.3.0 reproduces the pinned STEP
+hashes for both programs and the independent common. The direct programs
+produce the same prefix and full native body bytes as the sandbox, with
+the hashes in [Shared block and wheel replay](#shared-block-and-wheel-replay).
+The direct cut of the pinned operands produces the prefix's native bytes.
+Both inputs and all four results pass Full live and after native read-back
+with zero violations and zero unchecked rows.
+
+| Result | Arris shells / edges / faces | Relative volume error | Relative area error | Normalized centroid error | Max. absolute padded bound delta |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Common | 1 / 15 / 7 | `2.221e-16` | `4.441e-16` | `1.091e-16` | `2.001e-7` |
+| Cut and prefix | 2 / 18 / 10 | `1.555e-15` | `1.777e-15` | `1.443e-15` | `2.001e-7` |
+| Full stem | 4 / 33 / 19 | `4.441e-16` | `6.662e-16` | `2.154e-16` | `2.001e-7` |
+
+Both orders of the interference query return `Overlapping` with both
+containment flags false and volume `0x1.2ffb104d21123p+11`, bitwise equal
+to the common's volume. The common and cut volumes sum to the stock
+volume within `3.638e-12`. The cache-off reduction checks classification
+on the contact ruling, in both lump interiors, and outside, as well as
+the signed offsets, periodic chart, unequal-tolerance gaps, provenance,
+and interruption with unchanged input bytes and deterministic retry.
+
+### C16 continuity
+
+The [42-row BenchCAD replay](../../blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay)
+uses Gym `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` and BenchCAD
+`5919f578ab09ec283603a082fab07c7639ab56eb`. The candidate reproduces all
+42 C16 source hashes and verdicts. The 33 agreements and nine independently
+accepted rows pass Full after native read-back with zero violations and
+zero unchecked rows. The fidelity table and native reports also match
+the [366 retirement replay](../cad-recode-sketch-contact-366/README.md#c16-continuity)
+byte for byte.
+
+| BenchCAD input or output | SHA-256 |
+| --- | --- |
+| Slice | `05ef942843acdc1a147d6266d0ebaad05089fc4cd94f53da007268bed9745c5c` |
+| Pinned oracle archive | `dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d` |
+| Pinned baseline fidelity archive | `1ecd08b9e7134af41ee5ec0e62b4dbfa22c81867f494f372810de3ccdefc6620` |
+| Oracle table digest | `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` |
+| Candidate fidelity table digest | `a62c0699c319ee9be5ef401f4e585dc6f0aa8b74270a1a75344ffd2ecdcc0fec` |
+| Native Full reports | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+
+The [968-program CAD-Recode replay](../fuse-pull-handle-cylinder-tangency/README.md#cad-recode)
+uses the same wheel with the Gym and CAD-Recode revisions in
+[Pinned baseline replay](#pinned-baseline-replay). Matching fidelity rows
+to the 366 retirement baseline by stem and program SHA-256, stem `394`
+changes from `OpDegenerateError` to an agreement. The other 967 fidelity
+rows match exactly. The candidate builds 940 programs, with 918 agreements,
+22 unclassified outcomes and 28 typed refusals. It reports zero checker
+failures, internal errors or timeouts. All 968 oracle rows build and match
+the baseline. The profile-vertex reduction matches its pinned oracle in
+all five sandbox runs.
+
+| CAD-Recode input or output | SHA-256 |
+| --- | --- |
+| Oracle archive, pinned and replayed | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| Oracle table digest | `8d28ce1199f0b98f0878bdd63789fcfed2ee2e2648178b9a7289b17f2c1f195f` |
+| 366 retirement fidelity archive | `a2686170f9cfee80798f89de25b0c1b622d070f7cb6323285b3ffdff3f681b91` |
+| 366 retirement fidelity table digest | `edc5cd47b5435a2d3964ea645bfe25012c6adccbefd57193b95dd8dbf1f84fe2` |
+| Candidate fidelity archive | `51aa5ed4dcd02d64ec00dfb07a6d59a5c91e710904ba070fb8fd2fea71224eef` |
+| Candidate fidelity table digest | `35e10b931394d210c9580ad5c5e52d69599ba10fad50b7ab27017b1265a0aaae` |
+
+The independent shell probe and all 12 focused cache-off corpus tests pass.
+The B1 and touching-lump suites pass 17 and eight tests, respectively.
+The Rust interference, tangency and cancellation suites pass all 53
+tests, including exhaustive cancellation. The Python query suite passes
+all 86 tests.

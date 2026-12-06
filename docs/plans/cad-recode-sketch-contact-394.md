@@ -66,7 +66,7 @@ design. **[3]** a robustness or bounding proof. The grade sets the tier.
   and bless the fixture, run the full stem, and document the verified
   rule in Architecture and an ADR where needed. Add the Unreleased
   bullet with the restored consumer behavior.
-- [ ] Step 4 **[1]** — Run the acceptance corpus and record the pinned
+- [x] Step 4 **[1]** — Run the acceptance corpus and record the pinned
   wheel, oracle comparisons, Full reports and verdict deltas with the
   fixture.
 
