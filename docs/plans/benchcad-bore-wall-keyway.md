@@ -55,7 +55,7 @@ builds the complete Gym program and preserves the C16 consumer baselines.
 numerical work within the design. **[3]** a robustness or bounding
 argument to establish. The grade sets the tier.
 
-- [ ] Step 1 **[2]** — Reproduce the pinned Gym cut and both controls on
+- [x] Step 1 **[2]** — Reproduce the pinned Gym cut and both controls on
   the current tip. Use the inspect skill to trace the failing face in
   its written chart. Record its support, paves, section blocks, contact
   endpoints, node order and the branch returning the fault. Confirm
@@ -128,11 +128,13 @@ argument to establish. The grade sets the tier.
 
 ## Open questions
 
-- ⚠ OPEN: Which arrangement decision first loses the correct incidence?
-  The Step 1 agent settles this from the trace. If the current tip
-  already builds the pinned program and passes the oracle and Full,
-  record the first verified passing revision if identifiable and
-  retain the fixture without an algorithm change.
+- Settled in Step 1. Both contact endpoints are paved. At the lower
+  chamfer rim, the fitted cone–plane section misorders the tangent
+  rays in the cone chart. `Arrangement::next` selects a one-sided rim
+  stub and returns `SplitFault::Turn`. The [fixture trace] records the
+  same branch in the recipe and Gym operands.
+
+[fixture trace]: ../../tests/fixtures/regression/benchcad-bore-wall-keyway/README.md#paves-and-arrangement
 
 [gym]: https://github.com/arris-labs/arris-gym/tree/abecaa23b8fc61ddcabf0a8d40d081c1c1f07e87/tests/fixtures/regression/cq-keyway-tangent-to-bore-chamfer-rim
 [c16]: ../../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay

@@ -2541,6 +2541,9 @@ corpus_tests! {
     /// An off-centre section fit moves the resolved rim pave past the ruling's face tolerances.
     #[ignore = "the resolved rim pave is beyond either face tolerance of the ruling; SplitFault::Turn"]
     regression_fuse_cylinder_rim_pave_off_ruling => run "regression/fuse-cylinder-rim-pave-off-ruling";
+    /// A through keyway ending at the bore's tangent ruling leaves one through-hole.
+    #[ignore = "the cone-plane section leaves the lower chamfer rim in the wrong angular order"]
+    regression_benchcad_bore_wall_keyway => variant "regression/benchcad-bore-wall-keyway", "default";
     /// The retainer union with its analytic surfaces and curves converted to B-splines in Open CASCADE.
     #[ignore = "L5: the converted B-spline trims cross on both upper plate caps after import"]
     regression_retainer_plate_arc_union_nurbs_step => run "regression/retainer-plate-arc-union-nurbs-step";
