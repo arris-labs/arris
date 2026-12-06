@@ -56,7 +56,7 @@ bounds must be established. The grade sets the tier.
   oracle and a minimal reduction in
   `tests/fixtures/regression/cad-recode-sketch-contact-317/`. Trace all four
   rulings and both ends and run the Solid probe and controls below.
-- [ ] Step 2 **[3]** — Implement the scoped fix if the probe proves a valid
+- [x] Step 2 **[3]** — Implement the scoped fix if the probe proves a valid
   partition. Verify material, per-shell topology, provenance and the offset
   controls; activate and bless the regression. Otherwise preserve the
   desired-behavior regression and add a focused assertion for the named

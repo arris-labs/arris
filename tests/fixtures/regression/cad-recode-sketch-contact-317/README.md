@@ -179,3 +179,25 @@ The published full and prefix records above retain the pinned Gym
 quadrature and STEP hashes. Independent adaptive integration of the exact
 oracle boundary gives volume `69415.30347705868`, area `17525.967802191164`,
 and centroid `(-6.160886350396745, -4.011361146750478, -2.5154309849458723)`.
+
+## Public fuse refusal and interruption
+
+The Solid probe asserts the reduced public fuse's
+`NonManifold (+v26, +v27)` refusal. Both named vertices coincide with
+the east ruling's upper endpoint in the reconstruction. The incidence
+and vertex-link checks tie the refusal to the exact boundary, and the
+ignored regression still requires a successful fuse and native round trip.
+
+The public fuse cancellation test exhausts its budget and interrupts its
+last poll for the exact reduction and both signed radius offsets.
+Each interruption preserves the native bytes of both operands and of
+the entire model. An unrestricted retry reproduces the exact refusal or
+the offset result and its provenance, with identical model bytes.
+
+On the `maturin build --release --locked` wheel from
+`2c5edad526b0235f065d7d9280f58ff2fc8a12e8` with SHA-256
+`fb2b2784b139a29cde86392bbe3755af4d1b1e0600205afd8c090bbdf965fefe`,
+the pinned Gym sandbox returns `OpDegenerateError`,
+`NonManifold (+v44, +v45)`, for the prefix and full stem at the second
+union. The independent CadQuery worker reproduces both source hashes,
+both normalized oracle STEP hashes and the published measures above.

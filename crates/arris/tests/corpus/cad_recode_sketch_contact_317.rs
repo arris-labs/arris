@@ -11,9 +11,10 @@ use arris::io::body;
 use arris::math::{Frame, Interval, Meter, Point2, Point3, UnitVec2, UnitVec3, Vec2, Vec3};
 use arris::ops::measure::{face_surface_properties, mass_properties};
 use arris::ops::query::tight_bounds;
-use arris::ops::{fuse, primitive_box};
+use arris::ops::{InputReason, OpError, Reason, fuse, primitive_box};
 use arris::topo::{
-    Body, Edge, EdgeId, Face, FaceId, Model, Orientation, Shell, SurfaceId, VertexId, entity,
+    Body, Edge, EdgeId, Face, FaceId, Model, Orientation, Shape, Shell, SurfaceId, Vertex,
+    VertexId, entity,
 };
 use arris_debug::{corpus, fixtures};
 
@@ -544,7 +545,22 @@ pub(super) fn solid_probe() {
         let expected = &fixture.expected.results[variant];
         if variant == "default" {
             assert_eq!(lumps(&m, a).unwrap().len(), 2);
+            let contacts = [VertexId::new(26, 0), VertexId::new(27, 0)];
+            assert_eq!(
+                fuse(&mut m, a, b, CONTROL).unwrap_err(),
+                OpError::Degenerate {
+                    reason: Reason::Input(InputReason::NonManifold),
+                    entities: contacts.map(|v| Shape::from(Vertex::forward(v))).to_vec(),
+                }
+            );
             let (boundary, rulings) = reconstructed(&mut m, b);
+            let east_rim = m.edge(rulings[0]).unwrap().end();
+            for contact in contacts {
+                assert_eq!(
+                    m.vertex(contact).unwrap().point(),
+                    m.vertex(east_rim).unwrap().point()
+                );
+            }
             assert_connected(&m, boundary, rulings);
             assert_vertex_links(&m, boundary, rulings);
             assert!(coincident_vertices(&m, boundary).unwrap().is_empty());

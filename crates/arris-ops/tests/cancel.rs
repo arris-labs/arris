@@ -15,10 +15,12 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use arris_debug::fixtures;
 use arris_debug::{corpus, dump, sample};
-use arris_io::native;
+use arris_io::{body, native};
 use arris_math::Point3;
 use arris_ops::measure::mass_properties;
-use arris_ops::{Control, Interrupted, OpError, Stop, boolean, primitive_box};
+use arris_ops::{
+    Control, InputReason, Interrupted, OpError, Reason, Stop, boolean, fuse, primitive_box,
+};
 
 fn stopped(e: OpError) -> Interrupted {
     match e {
@@ -218,6 +220,69 @@ fn a_budget_interrupts_the_exposed_cylinder_bridge() {
         let stop = stopped(source);
         assert_eq!((stop.by, stop.steps), (Stop::Budget, k));
         assert_eq!(native::to_bytes(&m).unwrap(), before, "budget {k} of {n}");
+    }
+}
+
+#[test]
+fn sketch_contact_317_fuse_interrupts_and_retries() {
+    let dir = fixtures::corpus_root().join("regression/cad-recode-sketch-contact-317");
+    for variant in ["default", "clearance", "overlap"] {
+        let inputs = corpus::inputs(&dir, variant).unwrap();
+        let (a, b) = inputs.operands().unwrap();
+        let mut model = inputs.model;
+        let before = native::to_bytes(&model).unwrap();
+        let input_bytes = |model: &arris_topo::Model| {
+            [a, b].map(|operand| body::write(model, operand, &Default::default()).unwrap())
+        };
+        let bodies_before = input_bytes(&model);
+
+        let mut baseline = model.clone();
+        let (expected, n) = steps_of(|c| fuse(&mut baseline, a, b, c));
+        if variant == "default" {
+            assert!(
+                matches!(
+                    expected,
+                    Err(OpError::Degenerate {
+                        reason: Reason::Input(InputReason::NonManifold),
+                        ..
+                    })
+                ),
+                "{expected:?}"
+            );
+            assert_eq!(native::to_bytes(&baseline).unwrap(), before);
+        } else {
+            assert!(expected.is_ok(), "{variant}: {expected:?}");
+        }
+        assert!(n >= 2, "{variant}: {n} steps");
+        let late = n - 1;
+        let asked = AtomicU64::new(0);
+        let poll = || asked.fetch_add(1, Ordering::Relaxed) >= late;
+        for (control, cause) in [
+            (Control::budget(late), Stop::Budget),
+            (Control::poll(&poll), Stop::Poll),
+        ] {
+            let stop = stopped(fuse(&mut model, a, b, &control).unwrap_err());
+            assert_eq!(stop.by, cause, "{variant}");
+            if cause == Stop::Budget || !cfg!(feature = "parallel") {
+                assert_eq!(stop.steps, late, "{variant}: {cause:?}");
+            }
+            assert_eq!(input_bytes(&model), bodies_before, "{variant}: {cause:?}");
+            assert_eq!(
+                native::to_bytes(&model).unwrap(),
+                before,
+                "{variant}: {cause:?}"
+            );
+        }
+        assert_eq!(
+            fuse(&mut model, a, b, &Control::NONE),
+            expected,
+            "{variant}"
+        );
+        assert_eq!(
+            native::to_bytes(&model).unwrap(),
+            native::to_bytes(&baseline).unwrap(),
+            "{variant}: retry"
+        );
     }
 }
 
