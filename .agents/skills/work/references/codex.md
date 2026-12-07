@@ -9,10 +9,11 @@
   relevant checks and their outcomes, and any verification still running.
   Record the pinned SHA, expected finish, job ID or exit-status path, and
   log path in the agent's log at launch. Send an interim message only when
-  the conductor needs to make a decision or take action.
-  The conductor waits on the agent with an interruptible `wait_agent`
-  timeout appropriate to the work. Reuse the existing job result or log
-  when checking a command that was started already.
+  the conductor needs to act or the job misses its expected finish.
+  The conductor waits for the owner's handback with an interruptible
+  `wait_agent` timeout suited to the expected finish. The owner reads
+  the job status and log. When the runner offers only short timed waits
+  and supports scheduled wakeups, schedule the next check near that finish.
 - Treat a terminal agent error as a handback that needs action. Check HEAD,
   the staged and unstaged diff, and any existing jobs before retrying. If
   the step is incomplete and the harness permits, use the existing
