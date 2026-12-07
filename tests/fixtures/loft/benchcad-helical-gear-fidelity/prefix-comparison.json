@@ -1,0 +1,491 @@
+{
+  "009003": {
+    "oracle_correspondences": [
+      {
+        "start": 0,
+        "winding": 1
+      },
+      {
+        "start": 169,
+        "winding": 1
+      }
+    ],
+    "cadquery_middle_v_range": null,
+    "cadquery_max_section_vertex_error": 3.580361673049448e-15,
+    "cadquery_max_rail_edge_error": 3.580361673049448e-15,
+    "cadquery_max_middle_section_interior_error": null,
+    "cadquery_side_degrees": [
+      [
+        1,
+        1
+      ]
+    ],
+    "arris_step_side_degrees": [
+      [
+        2,
+        1
+      ]
+    ],
+    "max_step_sample_deviation": 3.66205343881779e-15,
+    "first_oracle_rail": {
+      "section_indices": [
+        0,
+        169
+      ],
+      "points": [
+        [
+          9.47825,
+          -4.985,
+          -2.149
+        ],
+        [
+          9.5295,
+          -9.97,
+          -2.146
+        ],
+        [
+          9.58075,
+          -14.955000000000002,
+          -2.143
+        ]
+      ]
+    },
+    "first_oracle_side_interior": [
+      [
+        9.586845,
+        -4.985,
+        -1.8999899999999998
+      ],
+      [
+        9.61349,
+        -9.97,
+        -1.9813499999999997
+      ],
+      [
+        9.640135,
+        -14.955000000000002,
+        -2.0627099999999996
+      ]
+    ],
+    "pinned_area": 2809.727238637701,
+    "cadquery_adaptive_area": {
+      "1e-08": {
+        "area": 2809.7266113848495,
+        "estimated_error": 1.5186738610032115e-10
+      },
+      "1e-12": {
+        "area": 2809.7266113848427,
+        "estimated_error": 2.4804585300817402e-14
+      }
+    },
+    "arris_step_default_area": 2809.7272386377003,
+    "arris_step_adaptive_area": {
+      "area": 2809.7266113848436,
+      "estimated_error": 1.3998212389416382e-13
+    },
+    "arris": {
+      "drawing_chord": {
+        "parameters": null,
+        "volume": 6465.843518416672,
+        "area": 2832.791435749535,
+        "centroid": [
+          -6.505590467382423e-16,
+          -9.970011765645415,
+          5.983604745759679e-16
+        ],
+        "bounds": [
+          [
+            -12.000000199999999,
+            -19.940000200000004,
+            -11.9480002
+          ],
+          [
+            12.000000199999999,
+            2e-07,
+            11.9480002
+          ]
+        ],
+        "solids": 1,
+        "faces": 198,
+        "full": {
+          "violations": 0,
+          "unchecked": 0
+        },
+        "native_sha256": "d66e72ee3d3eb3e4c26791a7232a6a8234e3bfee229d5d45aa17dc539750be85"
+      },
+      "matched_chord": {
+        "parameters": null,
+        "volume": 7201.23737173,
+        "area": 2809.7266113848436,
+        "centroid": [
+          -8.051433975171852e-16,
+          -9.970010564131998,
+          -7.6962236527378e-17
+        ],
+        "bounds": [
+          [
+            -12.000000199999999,
+            -19.940000200000004,
+            -11.9480002
+          ],
+          [
+            12.000000199999999,
+            2e-07,
+            11.9480002
+          ]
+        ],
+        "solids": 1,
+        "faces": 198,
+        "full": {
+          "violations": 0,
+          "unchecked": 0
+        },
+        "native_sha256": "39e3019f827ba9ca98a173c78de843823815a417c6dde90bae7986f2bd6d485c"
+      }
+    },
+    "arris_delta_from_pinned": {
+      "drawing_chord": {
+        "volume": -0.10212048504334496,
+        "area": 0.00814186205901591,
+        "centroid": 3.057154980980141e-08,
+        "bounds": 1.0000000116860974e-07
+      },
+      "matched_chord": {
+        "volume": -3.7889101059632234e-16,
+        "area": -2.232433271570054e-07,
+        "centroid": 9.711143221905404e-17,
+        "bounds": 1.0000000116860974e-07
+      }
+    },
+    "arris_delta_from_adaptive_area_reference": {
+      "drawing_chord": {
+        "volume": -0.10212048504334496,
+        "area": 0.008142083484727013,
+        "centroid": 3.057154980980141e-08,
+        "bounds": 1.0000000116860974e-07
+      },
+      "matched_chord": {
+        "volume": -3.7889101059632234e-16,
+        "area": 3.2369508766002725e-16,
+        "centroid": 9.711143221905404e-17,
+        "bounds": 1.0000000116860974e-07
+      }
+    }
+  },
+  "004294": {
+    "oracle_correspondences": [
+      {
+        "start": 0,
+        "winding": 1
+      },
+      {
+        "start": 169,
+        "winding": 1
+      },
+      {
+        "start": 0,
+        "winding": 1
+      }
+    ],
+    "cadquery_middle_v_range": [
+      0.5,
+      0.5
+    ],
+    "cadquery_max_section_vertex_error": 1.1243440757244517e-14,
+    "cadquery_max_rail_edge_error": 5.329070518200751e-15,
+    "cadquery_max_middle_section_interior_error": 9.565974336450906e-15,
+    "cadquery_side_degrees": [
+      [
+        1,
+        2
+      ]
+    ],
+    "arris_step_side_degrees": [
+      [
+        2,
+        2
+      ]
+    ],
+    "max_step_sample_deviation": 1.0658141036401503e-14,
+    "first_oracle_rail": {
+      "section_indices": [
+        0,
+        169,
+        0
+      ],
+      "points": [
+        [
+          14.450000000000001,
+          -7.104999999999999,
+          -2.8295
+        ],
+        [
+          14.553,
+          -14.209999999999997,
+          -2.697
+        ],
+        [
+          14.450000000000001,
+          -21.314999999999994,
+          -2.8295
+        ]
+      ]
+    },
+    "first_oracle_side_interior": [
+      [
+        14.5388,
+        -7.104999999999999,
+        -2.7081399999999998
+      ],
+      [
+        14.604800000000001,
+        -14.209999999999997,
+        -2.70181
+      ],
+      [
+        14.5388,
+        -21.314999999999994,
+        -2.7081399999999998
+      ]
+    ],
+    "pinned_area": 6107.92155572115,
+    "cadquery_adaptive_area": {
+      "1e-08": {
+        "area": 6108.137633441751,
+        "estimated_error": 7.79650245069482e-09
+      },
+      "1e-12": {
+        "area": 6108.137633371834,
+        "estimated_error": 8.646677399297911e-13
+      }
+    },
+    "arris_step_default_area": 6107.921555721153,
+    "arris_step_adaptive_area": {
+      "area": 6108.137633371839,
+      "estimated_error": 8.64478865368858e-13
+    },
+    "arris": {
+      "drawing_chord": {
+        "parameters": null,
+        "volume": 21050.18598681599,
+        "area": 6977.588690680099,
+        "centroid": [
+          8.641203477656271e-16,
+          -14.21,
+          3.969552847548349e-15
+        ],
+        "bounds": [
+          [
+            -18.000000200000002,
+            -28.420000200000004,
+            -17.8540002
+          ],
+          [
+            18.000000200000002,
+            2e-07,
+            17.8540002
+          ]
+        ],
+        "solids": 1,
+        "faces": 198,
+        "full": {
+          "violations": 0,
+          "unchecked": 0
+        },
+        "native_sha256": "db9bdce0d5a63effca79f178ec095df53fe63ec6f28aaf9972cd2df5f6c32124"
+      },
+      "matched_chord": {
+        "parameters": null,
+        "volume": 23093.323693720005,
+        "area": 6108.137633371839,
+        "centroid": [
+          7.285937791351678e-16,
+          -14.21,
+          -1.368574801348491e-15
+        ],
+        "bounds": [
+          [
+            -18.000000200000002,
+            -28.420000200000004,
+            -17.8540002
+          ],
+          [
+            18.000000200000002,
+            2e-07,
+            17.8540002
+          ]
+        ],
+        "solids": 1,
+        "faces": 198,
+        "full": {
+          "violations": 0,
+          "unchecked": 0
+        },
+        "native_sha256": "8d2dd88ef318c09b0f87c79b924bc637bbac47fa078f3c1cf13b69ed116afff5"
+      },
+      "drawing_oracle_v": {
+        "parameters": [
+          0.0,
+          0.5,
+          1.0
+        ],
+        "volume": 21050.18598681599,
+        "area": 6977.588690680099,
+        "centroid": [
+          8.641203477656271e-16,
+          -14.21,
+          3.969552847548349e-15
+        ],
+        "bounds": [
+          [
+            -18.000000200000002,
+            -28.420000200000004,
+            -17.8540002
+          ],
+          [
+            18.000000200000002,
+            2e-07,
+            17.8540002
+          ]
+        ],
+        "solids": 1,
+        "faces": 198,
+        "full": {
+          "violations": 0,
+          "unchecked": 0
+        },
+        "native_sha256": "db9bdce0d5a63effca79f178ec095df53fe63ec6f28aaf9972cd2df5f6c32124"
+      },
+      "matched_oracle_v": {
+        "parameters": [
+          0.0,
+          0.5,
+          1.0
+        ],
+        "volume": 23093.323693720005,
+        "area": 6108.137633371839,
+        "centroid": [
+          7.285937791351678e-16,
+          -14.21,
+          -1.368574801348491e-15
+        ],
+        "bounds": [
+          [
+            -18.000000200000002,
+            -28.420000200000004,
+            -17.8540002
+          ],
+          [
+            18.000000200000002,
+            2e-07,
+            17.8540002
+          ]
+        ],
+        "solids": 1,
+        "faces": 198,
+        "full": {
+          "violations": 0,
+          "unchecked": 0
+        },
+        "native_sha256": "8d2dd88ef318c09b0f87c79b924bc637bbac47fa078f3c1cf13b69ed116afff5"
+      },
+      "matched_perturbed_v": {
+        "parameters": [
+          0.0,
+          0.45,
+          1.0
+        ],
+        "volume": 23093.70331512606,
+        "area": 6111.246446143427,
+        "centroid": [
+          4.529022014212008e-16,
+          -14.210242655321494,
+          2.559882008032874e-16
+        ],
+        "bounds": [
+          [
+            -18.000000200000002,
+            -28.420000200000004,
+            -17.865252725252525
+          ],
+          [
+            18.000000200000002,
+            2e-07,
+            17.865252725252525
+          ]
+        ],
+        "solids": 1,
+        "faces": 198,
+        "full": {
+          "violations": 0,
+          "unchecked": 0
+        },
+        "native_sha256": "4953f0532223ffab1d4b522496e8339259d52056fb3281268d2ba41364a4394d"
+      }
+    },
+    "arris_delta_from_pinned": {
+      "drawing_chord": {
+        "volume": -0.08847309005847497,
+        "area": 0.12463720255115569,
+        "centroid": 7.495830857863592e-17,
+        "bounds": 1.0000001182675078e-07
+      },
+      "matched_chord": {
+        "volume": 4.726013702498386e-16,
+        "area": 3.537537358496791e-05,
+        "centroid": 8.136995710232171e-17,
+        "bounds": 1.0000001182675078e-07
+      },
+      "drawing_oracle_v": {
+        "volume": -0.08847309005847497,
+        "area": 0.12463720255115569,
+        "centroid": 7.495830857863592e-17,
+        "bounds": 1.0000001182675078e-07
+      },
+      "matched_oracle_v": {
+        "volume": 4.726013702498386e-16,
+        "area": 3.537537358496791e-05,
+        "centroid": 8.136995710232171e-17,
+        "bounds": 1.0000001182675078e-07
+      },
+      "matched_perturbed_v": {
+        "volume": 1.6438307918129116e-05,
+        "area": 0.000544060929562996,
+        "centroid": 4.174565652216106e-06,
+        "bounds": 0.01125262525252424
+      }
+    },
+    "arris_delta_from_adaptive_area_reference": {
+      "drawing_chord": {
+        "volume": -0.08847309005847497,
+        "area": 0.12460623516969152,
+        "centroid": 7.495830857863592e-17,
+        "bounds": 1.0000001182675078e-07
+      },
+      "matched_chord": {
+        "volume": 4.726013702498386e-16,
+        "area": 7.444942766219769e-16,
+        "centroid": 8.136995710232171e-17,
+        "bounds": 1.0000001182675078e-07
+      },
+      "drawing_oracle_v": {
+        "volume": -0.08847309005847497,
+        "area": 0.12460623516969152,
+        "centroid": 7.495830857863592e-17,
+        "bounds": 1.0000001182675078e-07
+      },
+      "matched_oracle_v": {
+        "volume": 4.726013702498386e-16,
+        "area": 7.444942766219769e-16,
+        "centroid": 8.136995710232171e-17,
+        "bounds": 1.0000001182675078e-07
+      },
+      "matched_perturbed_v": {
+        "volume": 1.6438307918129116e-05,
+        "area": 0.0005087035515569526,
+        "centroid": 4.174565652216106e-06,
+        "bounds": 0.01125262525252424
+      }
+    }
+  }
+}

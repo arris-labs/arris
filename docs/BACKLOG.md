@@ -522,6 +522,19 @@ and body-read fuzz cancellation remain as recorded above. The
 contiguous marker advances to Dec 6, the latest listed main Nightly.
 [Dec 6 Nightly](https://github.com/arris-labs/arris/actions/runs/47637956723)
 
+At helical gear selection, Dec 7 Nightly `47810941546` on
+`f13c1f85` is in progress. The ten available JUnit reports have
+13 failures: eight matched known signatures and five new triage
+keys belong to the existing tangent arrangement, NURBS twin,
+NURBS extrema and differential findings below. The replay seed is
+`b90a0e1b6b84f3d973436d87e3c61bf96bc1e26f0580b07a028a91a1a1325a3d`.
+The real-part report completed 27 surveys with zero kernel-row blockers,
+one CTC-02 AP242 drill-count disagreement and seven named waits.
+Bench has no shared case past 3×. Four fuzz jobs passed. Body-read fuzz
+and three property jobs were still running. Dec 6 remains the contiguous
+review marker.
+[Dec 7 Nightly](https://github.com/arris-labs/arris/actions/runs/47810941546)
+
 During the continuous flow pilot (ADR-0094, ADR-0121), the author
 selecting the next plan reviews new Nightly runs on `main` after the
 contiguous marker above, in order of creation. Extend
@@ -681,6 +694,10 @@ existing centroid disagreement recorded below.
   negative-side shard 2, chunk 131. Replay using the Dec 5 seed and
   the exact shard filters above at 5000 cases.
 - Evidence: 10-31 shard 2 fillets the negative side of a drilled rounded box (extent 9.98 x 6.45 x 19.90, corner 1.84) and leaves `f117` (plane) against `f135` (NURBS) undecided, shard 3 chamfers the positive side with E8 `e129` self-intersecting at t = 2.66 and 3.62; 11-04 shards 0, 2, 3 (cylinder of radius 7.87, height 13.2 with a multi-cut): `L5 f48`, `S5 s12: f3 and f52`. No shrunk case.
+- Dec 7 `junit-boolean-quadric+split` repeats the Full refusal on the
+  positive side's chamfer in `a_side_is_an_operand_of_every_operation::shard_3`,
+  chunk 33. The returned body has L5 on `f55` and an S5 intersection
+  between `f5/f57`. Use the Dec 7 seed and 5000 cases with that exact test.
 - State: measured (the triage keys by signature in `tools/nightly-known.txt`; no shrunk case).
 - The fix is: shrink each signature (L5 of a fillet, S5 away from shared edges, E8 of a chamfer, NURBS pair undecided) to a `regression/` fixture, then fix the blend, the chamfer's edge curve, or S5.
 
@@ -935,6 +952,14 @@ existing centroid disagreement recorded below.
   `3.232120732684979`. Replay with the Dec 6 seed, 5000 cases and
   the exact `tangency_prop` test filters above.
   [Property job](https://github.com/arris-labs/arris/actions/runs/47637956723/job/146045440716)
+- Dec 7 `junit-blend-seam-high+ops-rest` retains two shrunk draws:
+  `a_column_tangent_to_a_bore_matches_its_closed_forms` chunk 22
+  refuses the cut on dangling section `f27` (bore radius 0.4, turn
+  `6.28297426751867`), and
+  `a_bar_with_bosses_tangent_to_its_ends_matches_its_closed_forms`
+  chunk 253 refuses the second fuse on `f22` (bar half-width
+  `1.5619323485112933`, second boss across `-1.5604802217762583`).
+  Use the Dec 7 seed and 5000 cases with those exact `tangency_prop` tests.
 - State: measured for the split, section and multi-tool reports, which
   still need independent reductions. Passing tangent-boss and
   tangent-bore fixtures from C16 are in `boolean/`. The Dec 4
@@ -1398,6 +1423,9 @@ existing centroid disagreement recorded below.
 - Dec 6: shard 0 chunk 36 leaves plane/NURBS `f43/f53` undecided.
   Shard 2 chunk 74 also leaves `f47/f55` undecided. Replay the exact
   oblique-chain shard with the Dec 6 seed and 5000 cases.
+- Dec 7 `junit-blend-named+corpus` repeats the oblique-chain S5 failure,
+  shard 0 chunk 8 and shard 1 chunk 109. The shrunk inputs and exact test
+  names are in the artifact. Replay with the Dec 7 seed and 5000 cases.
 - State: measured.
 - The fix is: S5 decides a NURBS blend face against its plane/torus neighbours (one of the backlog lines above); the properties then drop their exclusion.
 
@@ -1445,6 +1473,11 @@ existing centroid disagreement recorded below.
 - Dec 6: `nurbs_feet::n0`, `::n1` and `::n2` miss grid minima in
   chunks 143, 72 and 40. Replay each exact test with the Dec 6 seed and
   5000 cases.
+- Dec 7 `junit-boolean-crossing+workspace-rest` misses grid minima in
+  `nurbs_feet` shards `n0`, `n1` and `n2` (chunks 45, 17 and 39)
+  and `nurbs_heights::h2` chunk 8, the latter at
+  `[0.6178385416666661, 0.789713541666655]`. The artifact retains the
+  shrunk inputs. Use the Dec 7 seed and 5000 cases.
 - State: measured.
 - The fix is: shrink one NURBS case to a `regression/` fixture; the grid seeds miss a minimum on a long NURBS domain.
 
@@ -1480,6 +1513,11 @@ existing centroid disagreement recorded below.
 - Dec 6: `random_torus_and_cone_pairs_trace` repeats the turning-point
   refusal in chunk 569. Replay the exact `trace_torus` test with the
   Dec 6 seed and 5000 cases.
+- Dec 7 `junit-boolean-crossing+workspace-rest` repeats the fit limit in
+  `every_other_pair_is_unsupported` (chunk 20, deviation
+  `0.0006714880074490638` with 3992 spans) and the torus–torus turning-point
+  refusal in `random_horn_and_spindle_sections_keep_their_band` (chunk 231).
+  The artifact retains both shrunk inputs for the Dec 7 seed at 5000 cases.
 - State: measured.
 - The fix is: shrink each signature; the properties reject the named refusal, or the tracer decides the pair.
 
@@ -1549,6 +1587,10 @@ existing centroid disagreement recorded below.
   the drawn point missing from the hits in shard 1 chunk 2 and shard 3
   chunk 105. Replay the exact `line_nurbs` shard with the Dec 6 seed
   and 5000 cases.
+- Dec 7 `junit-blend-named+corpus` records a cone–cone twin fit limit,
+  `the_twins_of_two_analytic_surfaces_meet_where_the_pair_does::shard_6`,
+  chunk 70, deviation `2.4927753312863157e-8` with 3919 spans. Replay the
+  exact test with the Dec 7 seed and 5000 cases. The shrunk pair is in JUnit.
 - State: measured.
 - The fix is: shrink each to a `regression/` fixture and fix the count (a missed or a doubled branch).
 
@@ -1573,6 +1615,10 @@ existing centroid disagreement recorded below.
   [Differential job](https://github.com/arris-labs/arris/actions/runs/47637956723/job/146045440511)
 - Reproduce: `ARRIS_PROPTEST_SEED=c9c37f3f041ea4694d0764b4b1dbf3d53551e7be57c4a4823ed2b6981db13c90 ARRIS_DIFF_CASES=1000 cargo nextest run -p arris --test differential --no-capture` (an hour; the failure prints the shrunk recipe, case 576 shrinks to 14/21/9 against 12/19/9).
 - Evidence: three of the five counts failures are +2 vertices and +2 edges at equal faces and loops; `regression/revolve-cut-many-box-extrusion-counts-differ` is the +1 vertex form. Not committed as fixtures.
+- Dec 7 `junit-differential` case 793 reports `Disagree(counts)`.
+  The retained shrunk recipe gives 38 vertices, 57 edges, 24 faces and
+  25 loops against 30, 50, 24 and 24. Replay the artifact recipe with
+  `differential::judge` and cache-off pinned Open CASCADE expectations.
 - State: measured.
 - The fix is: commit the shrunk case 576 and case 598 as `regression/` fixtures; the extra vertices look like a point of the section Open CASCADE merges.
 
@@ -1969,6 +2015,10 @@ existing centroid disagreement recorded below.
   `tools/real-parts.waits` entry. The backlog's first-axis drill entry
   records the independent classifier samples that place the oracle's
   removed volume at issue.
+- Dec 7 finishes all 27 surveys, with 146 agreements and seven mutual
+  refusals across 153 battery stages. The unexcluded CTC-02 drill again
+  reports 643 faces and 1446 edges against 649 and 1452. Seven named
+  waits remain, including the AP203 read at 397.7 s.
 - State: measured, open. The maintainer closed C11 with this finding
   open on 2026-11-04. The [ignored cylinder-drill reduction](../tests/fixtures/regression/nist-ctc-02-ap242-drill-x-nurbs-cylinder/fixture.json)
   gives the candidate for a named exclusion or an exact oracle.

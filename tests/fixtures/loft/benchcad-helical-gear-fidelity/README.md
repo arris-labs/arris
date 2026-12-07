@@ -1,0 +1,100 @@
+# BenchCAD helical gear loft fidelity
+
+## Pinned prefix witnesses
+
+The [drawing-order controls](../benchcad-gear-loft-validation.md) preserve
+the first loft of each BenchCAD program. The witness runs those original
+CadQuery prefixes and checks their program and normalized STEP data hashes
+against the pinned reports. The source solid has two plane caps and 196
+polynomial B-spline sides in each case.
+
+| Prefix | Starting vertex indices | Winding | Side degrees in `(u, v)` | Middle `v` |
+| --- | --- | --- | --- | --- |
+| [009003](../benchcad-helical-gear-009003) | `[0, 169]` | forward in both sections | `(1, 1)` | |
+| [004294](../benchcad-helical-gear-004294) | `[0, 169, 0]` | forward in all sections | `(1, 2)` | 0.5 |
+
+The witness matches both ends of all 196 cap-to-cap rails to the drawn
+vertices in world coordinates using the Open CASCADE face tolerance.
+Each rail is the common isoparametric boundary of the two neighboring
+sides. The sampled 3D edges agree with these boundaries within
+(5.33 × 10⁻¹⁵) length units. Testing every cyclic start in both
+windings leaves one correspondence for each section.
+
+For 004294, bisection on the height of each side at both rail boundaries
+and at 37% across the side recovers `v = 0.5` on all 196 sides. The
+middle rail evaluation matches the drawn vertices within (1.13 × 10⁻¹⁴)
+length units, and the interior evaluation matches the corresponding
+interior point on the drawn middle edge within (9.57 × 10⁻¹⁵).
+For example, the first rail passes through
+`(14.141, 0, -3.227)`, `(14.553, -14.21, -2.697)` and
+`(14.141, -28.42, -3.227)`.
+
+## Controlled Arris rebuilds
+
+The builder rotates the vertices before calling `Sketch.loft` and uses
+the original XZ placements. Each case produces one solid with 198 faces
+and zero Full violations or unchecked rows. The comparison also reads the
+matched cases' STEP exports with Open CASCADE and compares all rail and
+side samples in world coordinates. The [saved comparison](prefix-comparison.json)
+includes raw measures, bounds, geometry samples and native body digests.
+The maximum separation across the sampled matched surfaces is
+3.67 × 10⁻¹⁵ for 009003 and 1.07 × 10⁻¹⁴ for 004294.
+
+| Prefix and control | Volume | Arris area | Relative volume delta vs. frozen | Relative area delta vs. adaptive |
+| --- | ---: | ---: | ---: | ---: |
+| 009003 drawing-order chord | 6465.843518416672 | 2832.791435749535 | −0.1021205 | +0.0081421 |
+| 009003 matched | 7201.237371730000 | 2809.726611384844 | −3.79e-16 | +3.24e-16 |
+| 004294 drawing order, chord or explicit 0.5 | 21050.18598681599 | 6977.588690680099 | −0.0884731 | +0.124606 |
+| 004294 matched, chord or explicit 0.5 | 23093.323693720005 | 6108.137633371839 | +4.73e-16 | +7.44e-16 |
+| 004294 matched, explicit 0.45 | 23093.70331512606 | 6111.246446143427 | +1.64e-5 | +5.09e-4 |
+
+The two 004294 chord sums are equal after rephasing since the first and
+last outlines coincide in XZ and the height intervals are equal. The
+drawing-order chords also happen to give 0.5. Setting 0.5 explicitly
+therefore isolates the correspondence change. The 0.45 control isolates
+the parameter change while retaining the recovered correspondence.
+
+## Area integration
+
+| Geometry and area method | 009003 | 004294 |
+| --- | ---: | ---: |
+| CadQuery prefix, frozen Gym default integration | 2809.727238637701 | 6107.92155572115 |
+| Arris STEP, same default Open CASCADE integration | 2809.7272386377003 | 6107.921555721153 |
+| CadQuery prefix, adaptive Open CASCADE at `1e-12` | 2809.7266113848427 | 6108.137633371834 |
+| Arris STEP, adaptive Open CASCADE at `1e-12` | 2809.7266113848436 | 6108.137633371839 |
+
+The standard and adaptive Open CASCADE calculations use the same
+geometry. Their differences reproduce on both kernels' bodies. In the
+frozen Gym comparison, rephased Arris differs on area by (2.23 × 10⁻⁷)
+and (3.54 × 10⁻⁵) respectively, beyond the (10⁻⁹) limit. The matched
+cases satisfy the geometry gate with the adaptive CadQuery areas. The
+volume, normalized centroid and six padded bounds still use the frozen
+references. The 93-program Gym replay keeps its frozen oracle rows.
+
+## Replay
+
+The CadQuery environment is CPython 3.12.3, CadQuery 2.3.0 and
+`cadquery-ocp` 7.9.3.0 with the Gym oracle worker from
+`fe5a8446823e3e9d144b012dd5b1fc7a4d59708e`. Its source SHA-256 is
+`059b2479f7b46421b448a6ab26d61afa74edc752170298b26d705451d14839e1`.
+The Arris interpreter is CPython 3.12.13 with the release wheel from
+Arris `4aae6a2319729837f8a6ffb7db47100a2d67ac61`, SHA-256
+`37727e1dd2c4710bed8c0150455308f329780783e0123b23d94227ea2ccffeca`.
+
+Run from the Arris checkout with those environments installed. Set the
+paths to the two interpreters and the pinned Gym worker as needed.
+
+```sh
+capture=target/benchcad-helical-step1
+script=tests/fixtures/loft/benchcad-helical-gear-fidelity/prefix_witness.py
+oracle_python=../arris-gym/tools/oracle/.venv/bin/python
+oracle_worker=../arris-gym/tools/oracle/worker.py
+arris_python=target/transverse-bore-step3/gym/.venv/bin/python
+"$oracle_python" -E -s "$script" extract "$capture" --oracle-worker "$oracle_worker"
+"$arris_python" -E -s "$script" rebuild "$capture"
+"$oracle_python" -E -s "$script" compare "$capture" --oracle-worker "$oracle_worker"
+```
+
+The capture contains `*-cadquery.step`, `*-oracle.json` with every rail
+and side sample, Arris `*.step` and `*.body` files for all seven cases,
+the `*-arris.json` checker and measure records, and `comparison.json`.

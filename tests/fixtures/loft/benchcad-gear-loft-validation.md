@@ -10,6 +10,9 @@ result expression. `program.py` translates the placed polygons into
 `Sketch.loft(kind="smooth")`, pairing the original drawing starts.
 The source starts the bevel on XY and both helical gears on XZ. A
 positive XZ offset advances along −Y in CadQuery and Arris.
+The [helical gear prefix witnesses](benchcad-helical-gear-fidelity/README.md)
+record the rail correspondence, the controlled rephased rebuilds and the
+area integration results for the same two helical prefixes.
 
 | Fixture | Original source SHA-256 | Plane offsets along the normal | Edges per section |
 | --- | --- | --- | ---: |
