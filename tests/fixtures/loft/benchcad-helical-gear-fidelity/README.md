@@ -258,3 +258,158 @@ smoke stem and diagnostic deadline options.
 .venv/bin/python -E -s "$fixture/replay_audit.py" audit \
   "$capture/frozen" "$capture/audit"
 ```
+
+## 93-program replay
+
+The source hashes match the frozen census and all 93 valid oracle rows.
+The same release wheel and Gym overlay as the diagnostic smoke runs
+were used. Gym's corpus runner classified all 93 rows as
+`timeout / unclassified` on its first pass and its timeout retry.
+Zero Arris rows delivered scored geometry within the shared 30 s
+deadline.
+
+The independent audit retains one record per stem, with the frozen
+measures, duration, deadline margin and the worker named by Gym. A
+timeout yields no returned body, measures, deltas or Full report.
+Gym judges the solid count along with its measure limits. It records
+the face-count delta for bodies that reach scoring.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Corpus runner fidelity table | `774179b2c95342b6c1e52ff68f575a83155b537ae833373c1e866b7f444ce879` |
+| Corpus runner fidelity archive | `f724fd803a8ba49afb1d58895fca1f57f45253867a8be9e91b4eefb8ba259f1e` |
+| Selected oracle table | `bdf604b03eccad8174e00c1a8ec281c8961d21dd4b526e827f9f764ac9603876` |
+| Selected oracle archive | `8d3d915d204a4591315d2eb6a4f079ce1e5324078bf27114afc600e5d2a1f2eb` |
+| Audit report (`audit/audit.json`) | `4eb5fde7daf433b697f3a538a747370cb37fd19c5bff8268fc7bcf1bd6344726` |
+| [Reconciled rows](replay-outcomes.jsonl) | `f1f5cec1b5b92abd72ad43b773f82797b64a0eb9b746d878ad6ddd496cf62012` |
+
+The audit and corpus runner agree on all 93 statuses and scores.
+The audit's exit code is 1 because all rows timed out. The deadline
+margin includes the time to collect each watchdog result.
+
+| Program after the loft | Program worker timeouts | Body worker timeouts |
+| --- | ---: | ---: |
+| Through-hole | 0 | 38 |
+| Through-hole, one `cutBlind`, through-cut | 25 | 4 |
+| Through-hole, two `cutBlind` calls, through-cut | 15 | 0 |
+| Through-hole, through-cut, four `cut` calls | 3 | 3 |
+| Through-hole, through-cut, six `cut` calls | 1 | 4 |
+| Total | 44 | 49 |
+
+Program worker margins range from −34.4 ms to −31.8 ms. Body worker
+margins range from −25.7 ms to −4.8 ms. The supplemental pre-loft
+check of the placed sections recovered a correspondence for all 93
+stems and middle `v = 0.5` for every triple. Its smallest mean pairing
+score gap was `6.56e-5`, above the model's linear tolerance of `1e-7`.
+
+### Frozen area residual on 004294
+
+Stopping the original chain at `loft()` preserves the scoring
+disagreement. The through-hole of radius 3.525 spans the full 28.42
+depth. It removes two disks and adds one cylindrical wall. Its net
+area contribution, `2πr(h − r)`, is `551.3801412333813`. The two
+frozen CadQuery rows gain `551.3801412333814` from prefix to full
+program. Arris gains `551.3801412333805` from the matched prefix to
+the Full-clean full program. The agreement of these increments
+locates the frozen area difference at the first loft. The hole
+removes `1109.4102879861568` units of volume by `πr²h`, in agreement
+with the frozen prefix and full volumes.
+
+### Tracing the deadlines
+
+A separate instrumented run of 004294 recorded the end of the program
+worker at 8.22 s. Gym read back the body and finished Full with zero
+violations and unchecked rows by 21.82 s. The body worker reached the
+deadline during measurement. Removing the hole and its face selection
+left the exact first loft, which completed in 23.41 s under the same
+deadline. The 011780 prefix stopped after `hole()` reached Full before
+timing out. The prefix stopped after the first `cutBlind()` reached
+native read-back before timing out. Open CASCADE validated the two
+prefixes and measured 255 and 259 faces respectively. Full-program
+009738 also reached its deadline in Full. Keeping only the loft and
+its cap selection reproduced the same stage on a valid 324-face oracle
+body. The 507-face 004966 reached its deadline during native read-back.
+Its corresponding query-only reduction reproduced the phase with a
+valid 506-face oracle body.
+
+The program worker traces also reproduced a deadline in
+`Workplane.faces()`. The selector computes a centroid for each
+candidate nonplanar face group to rank the groups along the specified
+axis. In 017362 the first selector took 17.83 s and the second reached
+the deadline. In 011780 and 016598 the third and fourth selectors,
+respectively, reached the deadline after the preceding cuts finished.
+The 000683 chain reached its deadline in the second selector. Its
+reduction keeps the 422-face loft and repeats the first cap query.
+One query delivers the native body to the body worker. Two queries
+reproduce the program worker timeout in the second `faces()` call.
+The two reductions have identical Open CASCADE measures and normalized
+STEP data with SHA-256
+`409fb6c47a03c9d67b67133c5158fcf7dca8900f34fa9587fe06a9f86ade3c99`.
+The [retained traces and oracle reports](residual-evidence.json) include
+the four full program-worker witnesses and the cropped programs. The
+full-program Open CASCADE captures reproduce their frozen rows exactly.
+The bundled report SHA-256 is
+`00627c3341ac159e7e633f9c92f79588f9a3fe2bd26eb2a052d24d0ba6dcb24a`.
+
+Run the traces in a disposable diagnostic Gym clone with the overlay,
+release wheel and frozen inputs installed as above. Install the pinned
+oracle environment in that clone before requesting oracle captures.
+Use a fresh output directory for each run. Keep these probes separate
+from the timed corpus replay.
+
+```sh
+cd "$capture/gym"
+uv sync --frozen --project tools/oracle --python /usr/bin/python3.12
+export HF_HUB_OFFLINE=1
+.venv/bin/python -E -s "$fixture/replay_residual.py" \
+  "$capture/frozen" "$capture/reductions" helical_gear_004294_s20260505 --oracle
+.venv/bin/python -E -s "$fixture/replay_residual.py" \
+  "$capture/frozen" "$capture/reductions" helical_gear_004294_s20260505 --through 1 --oracle
+.venv/bin/python -E -s "$fixture/replay_residual.py" \
+  "$capture/frozen" "$capture/reductions" helical_gear_011780_s20260505 --through 2 --oracle
+.venv/bin/python -E -s "$fixture/replay_residual.py" \
+  "$capture/frozen" "$capture/reductions" helical_gear_011780_s20260505 --through 3 --oracle
+.venv/bin/python -E -s "$fixture/replay_residual.py" \
+  "$capture/frozen" "$capture/reductions" helical_gear_000683_s20260505 --oracle
+.venv/bin/python -E -s "$fixture/replay_residual.py" \
+  "$capture/frozen" "$capture/reductions" helical_gear_000683_s20260505 --repeat-selector 1 --oracle
+.venv/bin/python -E -s "$fixture/replay_residual.py" \
+  "$capture/frozen" "$capture/reductions" helical_gear_000683_s20260505 --repeat-selector 2 --oracle
+for stem in helical_gear_009738_s20260505 helical_gear_004966_s20260505; do
+  .venv/bin/python -E -s "$fixture/replay_residual.py" \
+    "$capture/frozen" "$capture/reductions" "$stem" --oracle
+  .venv/bin/python -E -s "$fixture/replay_residual.py" \
+    "$capture/frozen" "$capture/reductions" "$stem" --repeat-selector 1 --oracle
+done
+```
+
+The trace saves the exact source, program and body worker events, and
+any native bytes delivered by the program worker. The oracle option
+saves the fresh Open CASCADE report and STEP. Evidence filenames use
+`full` for the original source, the body operation ordinal for
+`--through`, and `faces-N` for `--repeat-selector N`. A completed audit
+result requires the measured body and a clean Full report within the
+deadline.
+
+### Stock adapter continuity
+
+The same release wheel preserved every [contact 317 baseline
+row](../../regression/cad-recode-sketch-contact-317/README.md#acceptance-replay)
+in separate stock Gym environments. The 42 C16 BenchCAD bodies
+passed Full after native read-back with zero violations and unchecked
+rows. All native hashes, the frozen oracle rows, and all 33 agreements
+and nine unclassified outcomes matched. The independent sprocket
+calculation passed. The native report SHA-256 is
+`3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c`.
+
+CAD-Recode matched all 968 oracle and fidelity rows. It produced 940
+builds, 918 agreements, 22 unclassified outcomes and 28 typed refusals.
+Stem 317 kept its pinned refusal. The fidelity table SHA-256 is
+`6d2fb62c17c5d90011eaf117055bbada6533ffe4d6fcb7515134f72d5cefa1ec`.
+
+All [15 drawing-order workers](../benchcad-gear-loft-validation.md#replay)
+completed in 12.29–23.85 s and matched their saved native hashes, measures
+and Full reports. The [three stock Gym lofts](../gym-explicit-loft-validation.md#tight-bounds-release-wheel-replay)
+matched their saved reports and digests before and after read-back. The
+release `loft_` corpus run passed 26 tests. The dedicated
+`tight_bounds_loft_` test also passed.

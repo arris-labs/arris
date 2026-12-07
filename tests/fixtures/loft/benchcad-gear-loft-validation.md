@@ -247,7 +247,7 @@ sha="$(git rev-parse HEAD)"
 job="$PWD/target/benchcad-workers-$(git rev-parse --short "$sha")"
 tools/launch-at-commit.sh "$sha" "$job" sh -c '
   "$1" tests/fixtures/benchcad_loft_probe.py --repeat 5 \
-    tests/fixtures/loft/benchcad-*-gear-* > "$2/workers.jsonl"
+    tests/fixtures/loft/benchcad-*-gear-[0-9]* > "$2/workers.jsonl"
 ' sh "$python_bin" "$job"
 ```
 
@@ -258,10 +258,10 @@ once the probe creates the file. A complete run records 15 workers.
 Run the diagnostic and corpus checks separately.
 
 ```sh
-for fixture in tests/fixtures/loft/benchcad-*-gear-*; do
+for fixture in tests/fixtures/loft/benchcad-*-gear-[0-9]*; do
   python tests/fixtures/benchcad_loft_probe.py --stages "$fixture"
 done
-python tests/fixtures/benchcad_loft_probe.py --discard tests/fixtures/loft/benchcad-*-gear-*
+python tests/fixtures/benchcad_loft_probe.py --discard tests/fixtures/loft/benchcad-*-gear-[0-9]*
 python tests/fixtures/benchcad_loft_probe.py --control ../arris-gym/tests/fixtures/lofts/runtime-contexts.json
 cargo test --release -p arris --test corpus loft_benchcad_
 ```
@@ -278,9 +278,9 @@ pinned prefix oracle reports, run from the arris-gym checkout.
 
 ```sh
 python tools/oracle_run.py --workers 1 --out prefix-reports.jsonl \
-  ../arris/tests/fixtures/loft/benchcad-*-gear-*/oracle.py
+  ../arris/tests/fixtures/loft/benchcad-*-gear-[0-9]*/oracle.py
 ```
 
 Regenerate workspace expectations with
-`uv run --project tools/oracle tools/oracle/expected.py tests/fixtures/loft/benchcad-*-gear-*`
+`uv run --project tools/oracle tools/oracle/expected.py tests/fixtures/loft/benchcad-*-gear-[0-9]*`
 from Arris.

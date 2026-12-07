@@ -1,0 +1,2936 @@
+{
+  "helical_gear_000683_s20260505-1-30": {
+    "oracle": {
+      "measures": {
+        "area": 6643.838241550269,
+        "bounds": [
+          [
+            -1e-07,
+            -22.0000001,
+            -21.9990001
+          ],
+          [
+            16.260000100000006,
+            22.0000001,
+            21.9990001
+          ]
+        ],
+        "centroid": [
+          8.13000000000001,
+          -2.3802066811343223e-15,
+          -1.947218046981296e-15
+        ],
+        "faces": 422,
+        "solids": 1,
+        "volume": 21600.978355536005
+      },
+      "message": "",
+      "program_sha256": "7130d9665d9971c511a25a49f583183a750130d1995140cbf3c58b298efff843",
+      "status": "ok",
+      "step_sha256": "409fb6c47a03c9d67b67133c5158fcf7dca8900f34fa9587fe06a9f86ade3c99",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "03e4007c86c8447c5773218b8be03349e5e6204cfad6525f377e98ab53c90b43",
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the body worker ran past the 30.0 s deadline",
+        "program_sha256": "7130d9665d9971c511a25a49f583183a750130d1995140cbf3c58b298efff843",
+        "refusal": null,
+        "seconds": 30.03537930495804,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_000683_s20260505",
+      "timeout": 30.0,
+      "trace": [
+        {
+          "end_seconds": 0.6086631990037858,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.48489557299762964
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.48501603299519047
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.48545402102172375
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4854704510071315
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.48588906903751194
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.6013841180247255
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 0.601412327028811
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 0.6038243180373684
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 30.03535781503888,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 1.0986887119943276
+            },
+            {
+              "event": "end",
+              "operation": "native_read",
+              "seconds": 16.550276638008654
+            },
+            {
+              "event": "begin",
+              "operation": "full",
+              "seconds": 16.55035505699925
+            }
+          ],
+          "start_seconds": 0.6094088260433637,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_000683_s20260505-2-30": {
+    "oracle": {
+      "measures": {
+        "area": 6984.3516993616795,
+        "bounds": [
+          [
+            -1e-07,
+            -22.0000001,
+            -21.9990001
+          ],
+          [
+            16.260000100000006,
+            22.0000001,
+            21.9990001
+          ]
+        ],
+        "centroid": [
+          8.130000000000011,
+          -6.224454904759943e-15,
+          3.7061536342848e-16
+        ],
+        "faces": 423,
+        "solids": 1,
+        "volume": 20482.153463636907
+      },
+      "message": "",
+      "program_sha256": "f38ac532ab18a126a55257516734e31952697b001e0286e14c43a6f5a35d3c27",
+      "status": "ok",
+      "step_sha256": "413b4cd3f26538d274cb6070f98b93253b20a3a78a460f04de882f6538dc9ace",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "fbb7c3bdadd57ddf86f5b19673417915809ae416bc3f05f519c07d1ff2323f02",
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the body worker ran past the 30.0 s deadline",
+        "program_sha256": "f38ac532ab18a126a55257516734e31952697b001e0286e14c43a6f5a35d3c27",
+        "refusal": null,
+        "seconds": 30.01807228999678,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_000683_s20260505",
+      "timeout": 30.0,
+      "trace": [
+        {
+          "end_seconds": 17.792323418951128,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.4824732919805683
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.5987117469776422
+            },
+            {
+              "event": "begin",
+              "operation": "hole",
+              "seconds": 17.736566326988395
+            },
+            {
+              "event": "end",
+              "operation": "hole",
+              "seconds": 17.784109570959117
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 17.784148550999817
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 17.786742739961483
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 30.01805387996137,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 18.274590871995315
+            }
+          ],
+          "start_seconds": 17.793441683985293,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_000683_s20260505-faces-1-30": {
+    "oracle": {
+      "measures": {
+        "area": 6643.838241550269,
+        "bounds": [
+          [
+            -1e-07,
+            -22.0000001,
+            -21.9990001
+          ],
+          [
+            16.260000100000006,
+            22.0000001,
+            21.9990001
+          ]
+        ],
+        "centroid": [
+          8.13000000000001,
+          -2.3802066811343223e-15,
+          -1.947218046981296e-15
+        ],
+        "faces": 422,
+        "solids": 1,
+        "volume": 21600.978355536005
+      },
+      "message": "",
+      "program_sha256": "1a30633bce328dcb084c8424dbb2e18a05c1aacc6c7248d35259a4248eebb0ab",
+      "status": "ok",
+      "step_sha256": "409fb6c47a03c9d67b67133c5158fcf7dca8900f34fa9587fe06a9f86ade3c99",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "03e4007c86c8447c5773218b8be03349e5e6204cfad6525f377e98ab53c90b43",
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the body worker ran past the 30 s deadline",
+        "program_sha256": "1a30633bce328dcb084c8424dbb2e18a05c1aacc6c7248d35259a4248eebb0ab",
+        "refusal": null,
+        "seconds": 30.01784248399781,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_000683_s20260505",
+      "timeout": 30,
+      "trace": [
+        {
+          "end_seconds": 17.26610766199883,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4817563029937446
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4818701120093465
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4823177309590392
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.48233231098856777
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.4827576989773661
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.59735096298391
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.5973658729926683
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 17.257640394964255
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 17.25769085501088
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 17.260391943971626
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 30.01782494399231,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 17.74697900901083
+            }
+          ],
+          "start_seconds": 17.26710262801498,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_000683_s20260505-faces-2-30": {
+    "oracle": {
+      "measures": {
+        "area": 6643.838241550269,
+        "bounds": [
+          [
+            -1e-07,
+            -22.0000001,
+            -21.9990001
+          ],
+          [
+            16.260000100000006,
+            22.0000001,
+            21.9990001
+          ]
+        ],
+        "centroid": [
+          8.13000000000001,
+          -2.3802066811343223e-15,
+          -1.947218046981296e-15
+        ],
+        "faces": 422,
+        "solids": 1,
+        "volume": 21600.978355536005
+      },
+      "message": "",
+      "program_sha256": "84b8cbb3443a10afd56522642b3488cfc1a48f1464b33533d815eb76df4f3374",
+      "status": "ok",
+      "step_sha256": "409fb6c47a03c9d67b67133c5158fcf7dca8900f34fa9587fe06a9f86ade3c99",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": null,
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the program worker ran past the 30 s deadline",
+        "program_sha256": "84b8cbb3443a10afd56522642b3488cfc1a48f1464b33533d815eb76df4f3374",
+        "refusal": null,
+        "seconds": 30.03347472799942,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_000683_s20260505",
+      "timeout": 30,
+      "trace": [
+        {
+          "end_seconds": 30.033449098002166,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.49843033897923306
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.49855558801209554
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4990010460023768
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.49901563598541543
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.49943837500177324
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.615162804024294
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.6151885840226896
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 17.114358856983017
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 17.114388737012632
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        }
+      ]
+    }
+  },
+  "helical_gear_000683_s20260505-full-30": {
+    "oracle": {
+      "measures": {
+        "area": 7891.407048701325,
+        "bounds": [
+          [
+            -1e-07,
+            -22.0000001,
+            -21.9990001
+          ],
+          [
+            16.260000100000006,
+            22.0000001,
+            21.9990001
+          ]
+        ],
+        "centroid": [
+          8.130000000000006,
+          -1.4480773171130301e-15,
+          -0.02582753879252509
+        ],
+        "faces": 430,
+        "solids": 1,
+        "volume": 19156.151454245235
+      },
+      "message": "",
+      "program_sha256": "01ab7a946fda82936fdc31bbc8796cc12d1f1bf7aff781397f526a49ae003ba9",
+      "status": "ok",
+      "step_sha256": "bfaf45cbe4b64e8f770f39dbb68d6b88a10eada20cb41a46bc16bda7b977542a",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": null,
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the program worker ran past the 30 s deadline",
+        "program_sha256": "01ab7a946fda82936fdc31bbc8796cc12d1f1bf7aff781397f526a49ae003ba9",
+        "refusal": null,
+        "seconds": 30.03311256103916,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_000683_s20260505",
+      "timeout": 30,
+      "trace": [
+        {
+          "end_seconds": 30.033092290977947,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.48230595100903884
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.48242141999071464
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4828637479804456
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4828781280084513
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.48331356700509787
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.5983411089982837
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.5983583279885352
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 17.499243350001052
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 17.499273029970936
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 17.499307319987565
+            },
+            {
+              "event": "begin",
+              "operation": "hole",
+              "seconds": 17.49931474996265
+            },
+            {
+              "event": "end",
+              "operation": "hole",
+              "seconds": 17.5480317499605
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 17.54805123998085
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        }
+      ]
+    }
+  },
+  "helical_gear_004294_s20260505-1-30": {
+    "oracle": {
+      "measures": {
+        "area": 6107.92155572115,
+        "bounds": [
+          [
+            -18.0000001,
+            -28.420000099999992,
+            -17.8540001
+          ],
+          [
+            18.0000001,
+            1e-07,
+            17.8540001
+          ]
+        ],
+        "centroid": [
+          -1.0462289325195252e-16,
+          -14.209999999999997,
+          1.6405723354065183e-15
+        ],
+        "faces": 198,
+        "solids": 1,
+        "volume": 23093.323693719994
+      },
+      "message": "",
+      "program_sha256": "200c13f71ade9b606f812a9c6e21bc9fe26e902a622075066d81400a45e3da97",
+      "status": "ok",
+      "step_sha256": "1138ed4fa58246690edbbf8094c6c713d37b6284f4ad3e33fbaa40c7c6ee92a8",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "8d2dd88ef318c09b0f87c79b924bc637bbac47fa078f3c1cf13b69ed116afff5",
+      "result": {
+        "dialect": "cq",
+        "measures": {
+          "area": 6108.137633371839,
+          "bounds": [
+            [
+              -18.000000200000002,
+              -28.420000200000004,
+              -17.8540002
+            ],
+            [
+              18.000000200000002,
+              2e-07,
+              17.8540002
+            ]
+          ],
+          "centroid": [
+            7.285937791351678e-16,
+            -14.21,
+            -1.368574801348491e-15
+          ],
+          "face_kinds": [
+            [
+              "nurbs",
+              196
+            ],
+            [
+              "plane",
+              2
+            ]
+          ],
+          "faces": 198,
+          "genus": 0,
+          "shells": 1,
+          "solids": 1,
+          "volume": 23093.323693720005
+        },
+        "message": "",
+        "program_sha256": "200c13f71ade9b606f812a9c6e21bc9fe26e902a622075066d81400a45e3da97",
+        "refusal": null,
+        "seconds": 23.41092304501217,
+        "status": "ok",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_004294_s20260505",
+      "timeout": 30.0,
+      "trace": [
+        {
+          "end_seconds": 0.5139896970358677,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.4775366300018504
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.5097164640319534
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 0.5097429440356791
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 0.5109367890399881
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 23.410850045038387,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 0.9915860660257749
+            },
+            {
+              "event": "end",
+              "operation": "native_read",
+              "seconds": 7.920995244989172
+            },
+            {
+              "event": "begin",
+              "operation": "full",
+              "seconds": 7.921053775004111
+            },
+            {
+              "event": "end",
+              "operation": "full",
+              "seconds": 14.61026295699412
+            },
+            {
+              "event": "begin",
+              "operation": "measure",
+              "seconds": 14.610322377004195
+            },
+            {
+              "event": "end",
+              "operation": "measure",
+              "seconds": 23.40689460100839
+            }
+          ],
+          "start_seconds": 0.5142999360105023,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_004294_s20260505-full-30": {
+    "oracle": {
+      "measures": {
+        "area": 6659.3016969545315,
+        "bounds": [
+          [
+            -18.0000001,
+            -28.420000099999992,
+            -17.8540001
+          ],
+          [
+            18.0000001,
+            1e-07,
+            17.8540001
+          ]
+        ],
+        "centroid": [
+          5.909496414576181e-16,
+          -14.209999999999997,
+          -5.472898080971499e-16
+        ],
+        "faces": 199,
+        "solids": 1,
+        "volume": 21983.913405733834
+      },
+      "message": "",
+      "program_sha256": "c101ea48fda87fc6f7dac846329d5786ea46bc059dc387c9ea373ae398cb383d",
+      "status": "ok",
+      "step_sha256": "b64ac92e4e434c78822b26c3f4ad0862d12448ecee6012644f525701d3279c7d",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "9e16c9497d2b618443f1795d44065287a29d0f6b7d406ac63648db3b1cca76e6",
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the body worker ran past the 30.0 s deadline",
+        "program_sha256": "c101ea48fda87fc6f7dac846329d5786ea46bc059dc387c9ea373ae398cb383d",
+        "refusal": null,
+        "seconds": 30.02584861102514,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_004294_s20260505",
+      "timeout": 30.0,
+      "trace": [
+        {
+          "end_seconds": 8.22370770102134,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.4814489930286072
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.5135540070477873
+            },
+            {
+              "event": "begin",
+              "operation": "hole",
+              "seconds": 8.194390106014907
+            },
+            {
+              "event": "end",
+              "operation": "hole",
+              "seconds": 8.219001749996096
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 8.219037880015094
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 8.219846676045563
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 30.025829841033556,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 8.707615305029321
+            },
+            {
+              "event": "end",
+              "operation": "native_read",
+              "seconds": 15.314955794019625
+            },
+            {
+              "event": "begin",
+              "operation": "full",
+              "seconds": 15.31501402403228
+            },
+            {
+              "event": "end",
+              "operation": "full",
+              "seconds": 21.81692804902559
+            },
+            {
+              "event": "begin",
+              "operation": "measure",
+              "seconds": 21.81698884902289
+            }
+          ],
+          "start_seconds": 8.224060000036843,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_004966_s20260505-faces-1-30": {
+    "oracle": {
+      "measures": {
+        "area": 30744.01655385202,
+        "bounds": [
+          [
+            -47.5000001,
+            -47.5000001,
+            -1e-07
+          ],
+          [
+            47.5000001,
+            47.5000001,
+            32.67000010000001
+          ]
+        ],
+        "centroid": [
+          2.765764828905979e-15,
+          -1.9137639005495515e-15,
+          16.334999999999994
+        ],
+        "faces": 506,
+        "solids": 1,
+        "volume": 205946.58840228003
+      },
+      "message": "",
+      "program_sha256": "f9ca9471e9dd09cfbed8a8db49dc2aad1dba2af4ae4d734d95c925c4f99e36c0",
+      "status": "ok",
+      "step_sha256": "3f407254226069a187781a10536dfb4e0c483bbee37eefd4756e60daa3537bf8",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "69150ffc51d67a8ead0ad4c40dc325e104f88553899ef4fb2094154b6484b719",
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the body worker ran past the 30 s deadline",
+        "program_sha256": "f9ca9471e9dd09cfbed8a8db49dc2aad1dba2af4ae4d734d95c925c4f99e36c0",
+        "refusal": null,
+        "seconds": 30.014038697001524,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_004966_s20260505",
+      "timeout": 30,
+      "trace": [
+        {
+          "end_seconds": 21.453711759008,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.48945051501505077
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4895521750440821
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.49006006302079186
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4900738230207935
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.4905811410280876
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.652980918996036
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.6530035079922527
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 21.444429174996912
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 21.44447486504214
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 21.44776394200744
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 30.01402078702813,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 21.931101360998582
+            }
+          ],
+          "start_seconds": 21.45487974502612,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_004966_s20260505-full-30": {
+    "oracle": {
+      "measures": {
+        "area": 31639.43156410227,
+        "bounds": [
+          [
+            -47.5000001,
+            -47.5000001,
+            -1e-07
+          ],
+          [
+            47.5000001,
+            47.5000001,
+            32.67000010000001
+          ]
+        ],
+        "centroid": [
+          3.1267407576616125e-16,
+          3.4209679401933133e-16,
+          16.335000000000022
+        ],
+        "faces": 507,
+        "solids": 1,
+        "volume": 203187.3036019239
+      },
+      "message": "",
+      "program_sha256": "9e0997d35b243d6b1227670bb4cdf1a8da3b0904cc76e3f3649189ced552fe09",
+      "status": "ok",
+      "step_sha256": "53b9fd050f94eeb6e104fd386cb8631442cfca010cb6f06261085deb96098511",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "28625d951425b9f460d8ed1cf91af6b25d5529c8952a0e7a1718f3bf05df7bce",
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the body worker ran past the 30 s deadline",
+        "program_sha256": "9e0997d35b243d6b1227670bb4cdf1a8da3b0904cc76e3f3649189ced552fe09",
+        "refusal": null,
+        "seconds": 30.01454655698035,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_004966_s20260505",
+      "timeout": 30,
+      "trace": [
+        {
+          "end_seconds": 20.5276782400324,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4840153660043143
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.48413432599045336
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4846490640193224
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.48466363397892565
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.4851772320107557
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.6455977269797586
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.6456185569986701
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 20.463077532011084
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 20.46310563199222
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 20.46313992101932
+            },
+            {
+              "event": "begin",
+              "operation": "hole",
+              "seconds": 20.463145250978414
+            },
+            {
+              "event": "end",
+              "operation": "hole",
+              "seconds": 20.518711735028774
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 20.518746014975477
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 20.521510093996767
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 30.014528326981235,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 21.007906061015092
+            }
+          ],
+          "start_seconds": 20.52882387599675,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_009738_s20260505-faces-1-30": {
+    "oracle": {
+      "measures": {
+        "area": 10512.90995353893,
+        "bounds": [
+          [
+            -24.902000100000002,
+            -24.995000100000002,
+            -1e-07
+          ],
+          [
+            25.0000001,
+            24.9800001,
+            27.900000100000007
+          ]
+        ],
+        "centroid": [
+          2.2979977684195943e-05,
+          1.9530875805855485e-05,
+          13.950000000000003
+        ],
+        "faces": 324,
+        "solids": 1,
+        "volume": 46667.96817978
+      },
+      "message": "",
+      "program_sha256": "058f4ce75ec79849657a0e57ef9d4c632fca2888d6c96ed18d7653e669fbcb08",
+      "status": "ok",
+      "step_sha256": "90470f487804b2dcccc6b112c912977efeb3076f8486c5cdd2ac6d87415ae782",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "011791fac6e56d2d71fdb70a877b9011e76777f017a1c4bb730b35934dd5cc4d",
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the body worker ran past the 30 s deadline",
+        "program_sha256": "058f4ce75ec79849657a0e57ef9d4c632fca2888d6c96ed18d7653e669fbcb08",
+        "refusal": null,
+        "seconds": 30.020702883019112,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_009738_s20260505",
+      "timeout": 30,
+      "trace": [
+        {
+          "end_seconds": 13.323989709024318,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.48021572100697085
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4803294200100936
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.48067460901802406
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.48068912903545424
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.481027948029805
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.5534910650458187
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.5535030250321142
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 13.31729840504704
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 13.317345535033382
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 13.319465006992687
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 30.020687383017503,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 13.802657326043118
+            },
+            {
+              "event": "end",
+              "operation": "native_read",
+              "seconds": 24.693443369993474
+            },
+            {
+              "event": "begin",
+              "operation": "full",
+              "seconds": 24.69350133999251
+            }
+          ],
+          "start_seconds": 13.324469626997598,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_009738_s20260505-full-30": {
+    "oracle": {
+      "measures": {
+        "area": 11264.422270256222,
+        "bounds": [
+          [
+            -24.902000100000002,
+            -24.995000100000002,
+            -1e-07
+          ],
+          [
+            25.0000001,
+            24.9800001,
+            27.900000100000007
+          ]
+        ],
+        "centroid": [
+          2.42547831719021e-05,
+          2.061434368463095e-05,
+          13.950000000000012
+        ],
+        "faces": 325,
+        "solids": 1,
+        "volume": 44215.14964071271
+      },
+      "message": "",
+      "program_sha256": "dfd5cae95f3709ad143e5d066b0a762a5faa8c646d8b7a55aa5ddc5bc06217f7",
+      "status": "ok",
+      "step_sha256": "1469149911898cf328484528ff2eeb7b9c5ce1819f5551b16c0eb6181179d529",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "be3c5a0ffea51ceaee9c90271c0827b388a2bbd4ffe24520abfec24f59b39eb7",
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the body worker ran past the 30 s deadline",
+        "program_sha256": "dfd5cae95f3709ad143e5d066b0a762a5faa8c646d8b7a55aa5ddc5bc06217f7",
+        "refusal": null,
+        "seconds": 30.02096440998139,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_009738_s20260505",
+      "timeout": 30,
+      "trace": [
+        {
+          "end_seconds": 13.349377940001432,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.48285579995717853
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4829653190099634
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.48330919799627736
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4833236279664561
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.4836569359758869
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.5563909329939634
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.5564038929878734
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 13.305515710962936
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 13.305542381014675
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 13.305576151004061
+            },
+            {
+              "event": "begin",
+              "operation": "hole",
+              "seconds": 13.305581410997547
+            },
+            {
+              "event": "end",
+              "operation": "hole",
+              "seconds": 13.342765865963884
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 13.342796345998067
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 13.344707907992415
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 30.020947269978933,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 13.829682439973112
+            },
+            {
+              "event": "end",
+              "operation": "native_read",
+              "seconds": 24.7242451919592
+            },
+            {
+              "event": "begin",
+              "operation": "full",
+              "seconds": 24.72430798196001
+            }
+          ],
+          "start_seconds": 13.34987806796562,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_011780_s20260505-2-30": {
+    "oracle": {
+      "measures": {
+        "area": 2930.2865376119157,
+        "bounds": [
+          [
+            -13.7500001,
+            -14.810000100000002,
+            -13.748000099999999
+          ],
+          [
+            13.7500001,
+            1e-07,
+            13.748000099999999
+          ]
+        ],
+        "centroid": [
+          -1.022984748755581e-15,
+          -7.405000000000006,
+          1.3781990148502935e-16
+        ],
+        "faces": 255,
+        "solids": 1,
+        "volume": 7119.763999508489
+      },
+      "message": "",
+      "program_sha256": "590df5afabfa0d9fd9a8d7a15a60d02040e89bfb1c9f74de8691a0a3a7afc257",
+      "status": "ok",
+      "step_sha256": "12bd856a6d8f00fefddd20fef1990da727cb281b5cedacb9e202dae5f0700816",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "a7f21aff2ca0004ddee25aecb597a73213712d4a386a3625c04d9627b3e02e79",
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the body worker ran past the 30.0 s deadline",
+        "program_sha256": "590df5afabfa0d9fd9a8d7a15a60d02040e89bfb1c9f74de8691a0a3a7afc257",
+        "refusal": null,
+        "seconds": 30.023935481032822,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_011780_s20260505",
+      "timeout": 30.0,
+      "trace": [
+        {
+          "end_seconds": 10.85821733501507,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4793313390109688
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4794462390127592
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.47972770803608
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.47974187799263746
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.4800098570412956
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.5274836620083079
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.5274941510288045
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 10.82324699201854
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 10.823275002010632
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 10.823312071035616
+            },
+            {
+              "event": "begin",
+              "operation": "hole",
+              "seconds": 10.823318190989085
+            },
+            {
+              "event": "end",
+              "operation": "hole",
+              "seconds": 10.852587887027767
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 10.852620196994394
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 10.853953012032434
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 30.023917431011796,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 11.33566487202188
+            },
+            {
+              "event": "end",
+              "operation": "native_read",
+              "seconds": 21.733370859001298
+            },
+            {
+              "event": "begin",
+              "operation": "full",
+              "seconds": 21.733435219037347
+            }
+          ],
+          "start_seconds": 10.85860426403815,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_011780_s20260505-3-30": {
+    "oracle": {
+      "measures": {
+        "area": 3236.6219806263944,
+        "bounds": [
+          [
+            -13.7500001,
+            -14.810000100000002,
+            -13.748000099999999
+          ],
+          [
+            13.7500001,
+            1e-07,
+            13.748000099999999
+          ]
+        ],
+        "centroid": [
+          -2.038956315887593e-15,
+          -7.030168504234785,
+          3.102380891381666e-16
+        ],
+        "faces": 259,
+        "solids": 1,
+        "volume": 6629.627290685325
+      },
+      "message": "",
+      "program_sha256": "d2fcbeb0164cee5cee04e832a65df306cc2f9ceb09fcfc9e247ac02d60869283",
+      "status": "ok",
+      "step_sha256": "4b493ada74c6c830176d38e2cd13d391829e708f6f7aa9560e21f4ef31fdd007",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "6a9fb45cc69e6402358ddb4508f24e5ac75c16574f3c0b2238ed99125f40625b",
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the body worker ran past the 30.0 s deadline",
+        "program_sha256": "d2fcbeb0164cee5cee04e832a65df306cc2f9ceb09fcfc9e247ac02d60869283",
+        "refusal": null,
+        "seconds": 30.014400840969756,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_011780_s20260505",
+      "timeout": 30.0,
+      "trace": [
+        {
+          "end_seconds": 21.135286556032952,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.48125733103370294
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4813706610002555
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4816571190021932
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4816781090339646
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.4819514080299996
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.5300062310416251
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.5300174209987745
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 10.802244730002712
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 10.802272120025009
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 10.802307840029243
+            },
+            {
+              "event": "begin",
+              "operation": "hole",
+              "seconds": 10.80231336003635
+            },
+            {
+              "event": "end",
+              "operation": "hole",
+              "seconds": 10.831939914030954
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 10.831952094042208
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 21.095770520041697
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 21.095794619992375
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 21.095822089991998
+            },
+            {
+              "event": "begin",
+              "operation": "cutBlind",
+              "seconds": 21.095857200038154
+            },
+            {
+              "event": "end",
+              "operation": "cutBlind",
+              "seconds": 21.12980494799558
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 21.129843027039897
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 21.130905792990234
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 30.0143832610338,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 21.61110916902544
+            }
+          ],
+          "start_seconds": 21.135674945020583,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_011780_s20260505-full-30": {
+    "oracle": {
+      "measures": {
+        "area": 3253.3085048104367,
+        "bounds": [
+          [
+            -13.7500001,
+            -14.810000100000002,
+            -13.748000099999999
+          ],
+          [
+            13.7500001,
+            1e-07,
+            13.748000099999999
+          ]
+        ],
+        "centroid": [
+          1.0370334358528347e-15,
+          -7.029745519407664,
+          -0.00211458109408106
+        ],
+        "faces": 262,
+        "solids": 1,
+        "volume": 6622.154410550673
+      },
+      "message": "",
+      "program_sha256": "365d50f07468c2fdbc69dd0ccd75eccb7c7bd7779a174b2fb5c251cb50b91420",
+      "status": "ok",
+      "step_sha256": "9b7408c163d8c740953bc7874c79a7723d23dcd5d6f268c2c6e83be1f5a46dec",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": null,
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the program worker ran past the 30.0 s deadline",
+        "program_sha256": "365d50f07468c2fdbc69dd0ccd75eccb7c7bd7779a174b2fb5c251cb50b91420",
+        "refusal": null,
+        "seconds": 30.034093805006705,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_011780_s20260505",
+      "timeout": 30.0,
+      "trace": [
+        {
+          "end_seconds": 30.034071624977514,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.48317460296675563
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4833104530116543
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.48360254196450114
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4836176820099354
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.4838867909857072
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.5317016039625742
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.5317167839966714
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 10.89828561100876
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 10.898313731013332
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 10.89835197996581
+            },
+            {
+              "event": "begin",
+              "operation": "hole",
+              "seconds": 10.898357559985016
+            },
+            {
+              "event": "end",
+              "operation": "hole",
+              "seconds": 10.92764355597319
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 10.92765732598491
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 21.298242641962133
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 21.298272601969074
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 21.29830382199725
+            },
+            {
+              "event": "begin",
+              "operation": "cutBlind",
+              "seconds": 21.29834708198905
+            },
+            {
+              "event": "end",
+              "operation": "cutBlind",
+              "seconds": 21.333130835962947
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 21.33315818599658
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        }
+      ]
+    }
+  },
+  "helical_gear_016598_s20260505-3-30": {
+    "oracle": {
+      "measures": {
+        "area": 15915.273018409669,
+        "bounds": [
+          [
+            -1e-07,
+            -23.289000100000003,
+            -23.370000100000006
+          ],
+          [
+            52.2900001,
+            23.3750001,
+            23.324000100000013
+          ]
+        ],
+        "centroid": [
+          28.543621921120522,
+          0.00013819614301488728,
+          0.00014996127341017137
+        ],
+        "faces": 217,
+        "solids": 1,
+        "volume": 63710.93585199974
+      },
+      "message": "",
+      "program_sha256": "79daa405bcc5a40527c4a48fe47ae4c7f00111b502ea6b566e1c412ff8119dd0",
+      "status": "ok",
+      "step_sha256": "e8667820f569288cbac6f8439181234434585e922e37a922a2a079d37e1766eb",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "871b994d8d76ffbe554f8b5d56158815e54b5c87d6a94d8e277bea79386cb59c",
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the body worker ran past the 30.0 s deadline",
+        "program_sha256": "79daa405bcc5a40527c4a48fe47ae4c7f00111b502ea6b566e1c412ff8119dd0",
+        "refusal": null,
+        "seconds": 30.016043698997237,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_016598_s20260505",
+      "timeout": 30.0,
+      "trace": [
+        {
+          "end_seconds": 18.95405241701519,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.48050807701656595
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4806184559711255
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4808513449970633
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.48086467501707375
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.48107734497170895
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.5166315759997815
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.5166422660113312
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 9.687729626020882
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 9.687755415972788
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 9.68779000500217
+            },
+            {
+              "event": "begin",
+              "operation": "hole",
+              "seconds": 9.687795294972602
+            },
+            {
+              "event": "end",
+              "operation": "hole",
+              "seconds": 9.713416785001755
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 9.713441835017875
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 18.875037505000364
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 18.87506528501399
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 18.87509589502588
+            },
+            {
+              "event": "begin",
+              "operation": "cutBlind",
+              "seconds": 18.875139664974995
+            },
+            {
+              "event": "end",
+              "operation": "cutBlind",
+              "seconds": 18.949178236012813
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 18.949226235970855
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 18.950117352011148
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 30.01602542999899,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 19.434235355001874
+            },
+            {
+              "event": "end",
+              "operation": "native_read",
+              "seconds": 27.049980783020146
+            },
+            {
+              "event": "begin",
+              "operation": "full",
+              "seconds": 27.050039422989357
+            }
+          ],
+          "start_seconds": 18.954373625980224,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_016598_s20260505-4-30": {
+    "oracle": {
+      "measures": {
+        "area": 17192.196600246876,
+        "bounds": [
+          [
+            -1e-07,
+            -23.289000100000003,
+            -23.370000100000006
+          ],
+          [
+            52.2900001,
+            23.3750001,
+            23.324000100000013
+          ]
+        ],
+        "centroid": [
+          26.145000000000024,
+          0.00015565039498014477,
+          0.0001689014680731747
+        ],
+        "faces": 221,
+        "solids": 1,
+        "volume": 56566.54841162054
+      },
+      "message": "",
+      "program_sha256": "9697452afd764e3842e74379dac05ecb1c5775f664af14188219175b8c24ea8c",
+      "status": "ok",
+      "step_sha256": "0b3654192775d7050e86a01d5cf88ed6161c1bd1deaa9dc9c4326d0a1347df51",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "f0e1324f34314f19d4154bd401b4e1eaa368a30ce9f929ecfdc2b439f69d51d5",
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the body worker ran past the 30.0 s deadline",
+        "program_sha256": "9697452afd764e3842e74379dac05ecb1c5775f664af14188219175b8c24ea8c",
+        "refusal": null,
+        "seconds": 30.008349898969755,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_016598_s20260505",
+      "timeout": 30.0,
+      "trace": [
+        {
+          "end_seconds": 26.061273190018255,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.47782715602079406
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.47794340597465634
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4781901650130749
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.47820437501650304
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.4784148840117268
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.513700635987334
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.5137106460169889
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 8.961031868995633
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 8.961058188986499
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 8.961091018980369
+            },
+            {
+              "event": "begin",
+              "operation": "hole",
+              "seconds": 8.961095788981766
+            },
+            {
+              "event": "end",
+              "operation": "hole",
+              "seconds": 8.98607403197093
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 8.986086481017992
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 17.437945998972282
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 17.437972609011922
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 17.438003148999996
+            },
+            {
+              "event": "begin",
+              "operation": "cutBlind",
+              "seconds": 17.438041859015357
+            },
+            {
+              "event": "end",
+              "operation": "cutBlind",
+              "seconds": 17.51008397800615
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 17.510100268002134
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 25.97016353602521
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 25.97019255597843
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 25.97021884599235
+            },
+            {
+              "event": "begin",
+              "operation": "cutBlind",
+              "seconds": 25.9702445960138
+            },
+            {
+              "event": "end",
+              "operation": "cutBlind",
+              "seconds": 26.055354603973683
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 26.05539921298623
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 26.056318850023672
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 30.0083310190239,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 26.536232137994375
+            }
+          ],
+          "start_seconds": 26.061612809018698,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_016598_s20260505-full-30": {
+    "oracle": {
+      "measures": {
+        "area": 17270.369322525636,
+        "bounds": [
+          [
+            -2.0000000233721948e-07,
+            -23.289000100000003,
+            -23.370000100000006
+          ],
+          [
+            52.2900001,
+            23.3750001,
+            23.324000100000013
+          ]
+        ],
+        "centroid": [
+          26.145000000770573,
+          0.00015577534968310916,
+          -0.0025887086478314798
+        ],
+        "faces": 224,
+        "solids": 1,
+        "volume": 56521.173690149255
+      },
+      "message": "",
+      "program_sha256": "ad9d204ceef0755da022570163ee50ff7fc9781bbd2128784f0028a3434bc039",
+      "status": "ok",
+      "step_sha256": "714347a4c071d88644741a6718ae0114842cc1c0f057bb512454f8bee64a81cb",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": null,
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the program worker ran past the 30.0 s deadline",
+        "program_sha256": "ad9d204ceef0755da022570163ee50ff7fc9781bbd2128784f0028a3434bc039",
+        "refusal": null,
+        "seconds": 30.033353468985297,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_016598_s20260505",
+      "timeout": 30.0,
+      "trace": [
+        {
+          "end_seconds": 30.033331618993543,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4787196319666691
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4788277319748886
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4790662009618245
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4790797909954563
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.47928358998615295
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.5152500499971211
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.5152601399458945
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 8.79253274697112
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 8.792557066946756
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 8.792592686950229
+            },
+            {
+              "event": "begin",
+              "operation": "hole",
+              "seconds": 8.792598086991347
+            },
+            {
+              "event": "end",
+              "operation": "hole",
+              "seconds": 8.817880857968703
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 8.817893017956521
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 17.096719850960653
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 17.096745540970005
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 17.096776800986845
+            },
+            {
+              "event": "begin",
+              "operation": "cutBlind",
+              "seconds": 17.096825340995565
+            },
+            {
+              "event": "end",
+              "operation": "cutBlind",
+              "seconds": 17.16885357996216
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 17.16887215996394
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 25.454066070960835
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 25.45409486099379
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 25.454122970986646
+            },
+            {
+              "event": "begin",
+              "operation": "cutBlind",
+              "seconds": 25.454149119963404
+            },
+            {
+              "event": "end",
+              "operation": "cutBlind",
+              "seconds": 25.539404767972883
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 25.53942989796633
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        }
+      ]
+    }
+  },
+  "helical_gear_017362_s20260505-1-30": {
+    "oracle": {
+      "measures": {
+        "area": 24071.784221683814,
+        "bounds": [
+          [
+            -1e-07,
+            -45.261000100000004,
+            -45.3660001
+          ],
+          [
+            24.680000099999994,
+            45.3750001,
+            45.3570001
+          ]
+        ],
+        "centroid": [
+          12.339999999999993,
+          9.03593166695138e-05,
+          2.0660043683000426e-05
+        ],
+        "faces": 436,
+        "solids": 1,
+        "volume": 139934.74851202933
+      },
+      "message": "",
+      "program_sha256": "205905461befb2822d2f945763a30fc90ee40d6e331df48e50009b4d612387c2",
+      "status": "ok",
+      "step_sha256": "3ec7ed7f8fba922db9fec7abf1fe9fda543f78147c9724605f75fd22a02cf7a0",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "223b8007a045bf5ee3b46285ddccae9255cbb99770dc5db7bc8954ebeff23492",
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the body worker ran past the 30.0 s deadline",
+        "program_sha256": "205905461befb2822d2f945763a30fc90ee40d6e331df48e50009b4d612387c2",
+        "refusal": null,
+        "seconds": 30.034245971997734,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_017362_s20260505",
+      "timeout": 30.0,
+      "trace": [
+        {
+          "end_seconds": 0.6206994149833918,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4885484609985724
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.48868415103061125
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4891361789777875
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4891505489940755
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.48959102702792734
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.6126969570177607
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 0.6127339359954931
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 0.6152994059957564
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 30.034224601986352,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 1.1083608500193805
+            },
+            {
+              "event": "end",
+              "operation": "native_read",
+              "seconds": 17.501729890995193
+            },
+            {
+              "event": "begin",
+              "operation": "full",
+              "seconds": 17.501812340982724
+            }
+          ],
+          "start_seconds": 0.6214971920126118,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_017362_s20260505-2-30": {
+    "oracle": {
+      "measures": {
+        "area": 24773.607852354886,
+        "bounds": [
+          [
+            -1e-07,
+            -45.261000100000004,
+            -45.3660001
+          ],
+          [
+            24.680000099999994,
+            45.3750001,
+            45.3570001
+          ]
+        ],
+        "centroid": [
+          12.339999999999986,
+          9.217965960899533e-05,
+          2.107625273276778e-05
+        ],
+        "faces": 437,
+        "solids": 1,
+        "volume": 137171.3489125205
+      },
+      "message": "",
+      "program_sha256": "e39a8646b3af7e2fb0ded997f301d0058d0607aaf0ec8fe1e15e21956cdb28c2",
+      "status": "ok",
+      "step_sha256": "2f19e39769009a3b03b5f01b514cefb9741bdd534b9ab768eafab16b5893762d",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": "49dc57a45f42bfbf91d4d37e00105fce9276b3bd5e32c2e6045c1ba2570122cf",
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the body worker ran past the 30.0 s deadline",
+        "program_sha256": "e39a8646b3af7e2fb0ded997f301d0058d0607aaf0ec8fe1e15e21956cdb28c2",
+        "refusal": null,
+        "seconds": 30.017149754974525,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_017362_s20260505",
+      "timeout": 30.0,
+      "trace": [
+        {
+          "end_seconds": 17.698359945963603,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.49087311199400574
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.49099530099192634
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.49145919998409227
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4914746299618855
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.4919169879867695
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.6185028229956515
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.6185309829888865
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 17.63940173696028
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 17.639434586977586
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 17.639469586953055
+            },
+            {
+              "event": "begin",
+              "operation": "hole",
+              "seconds": 17.63947468699189
+            },
+            {
+              "event": "end",
+              "operation": "hole",
+              "seconds": 17.689093502995092
+            },
+            {
+              "event": "begin",
+              "operation": "native_write",
+              "seconds": 17.689144031959586
+            },
+            {
+              "event": "end",
+              "operation": "native_write",
+              "seconds": 17.69199081195984
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        },
+        {
+          "end_seconds": 30.017131244996563,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "native_read",
+              "seconds": 18.178799838991836
+            }
+          ],
+          "start_seconds": 17.6991860329872,
+          "worker": "BODY"
+        }
+      ]
+    }
+  },
+  "helical_gear_017362_s20260505-full-30": {
+    "oracle": {
+      "measures": {
+        "area": 27986.70936908488,
+        "bounds": [
+          [
+            -1e-07,
+            -45.261000100000004,
+            -45.3660001
+          ],
+          [
+            24.680000099999997,
+            45.3750001,
+            45.3570001
+          ]
+        ],
+        "centroid": [
+          12.340000000000003,
+          9.756568551161433e-05,
+          -0.017520998421044147
+        ],
+        "faces": 446,
+        "solids": 1,
+        "volume": 129598.92799242836
+      },
+      "message": "",
+      "program_sha256": "81c858928f66aa5b04de7d7c190cd8032bf6869f6b70a751ad9063f3a3b0cbb4",
+      "status": "ok",
+      "step_sha256": "49e405c2e69596d8718764e0fb5dc1dac10e544281aad3544a65f7eb68c312e4",
+      "versions": {
+        "cadquery": "2.3.0",
+        "ocp": "7.9.3.0",
+        "python": "3.12.3"
+      }
+    },
+    "trace": {
+      "body_sha256": null,
+      "result": {
+        "dialect": "cq",
+        "measures": null,
+        "message": "the program worker ran past the 30.0 s deadline",
+        "program_sha256": "81c858928f66aa5b04de7d7c190cd8032bf6869f6b70a751ad9063f3a3b0cbb4",
+        "refusal": null,
+        "seconds": 30.03334422397893,
+        "status": "timeout",
+        "versions": {
+          "arris": "0.14.0.dev0",
+          "arris_gym": "0.3.1.dev0",
+          "numpy": "2.3.4"
+        },
+        "violations": []
+      },
+      "stem": "helical_gear_017362_s20260505",
+      "timeout": 30.0,
+      "trace": [
+        {
+          "end_seconds": 30.03331809397787,
+          "events": [
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.4851381729822606
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.48526268295245245
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 0.48571592097869143
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 0.4857303209719248
+            },
+            {
+              "event": "begin",
+              "operation": "loft",
+              "seconds": 0.48618187895044684
+            },
+            {
+              "event": "end",
+              "operation": "loft",
+              "seconds": 0.6104820729815401
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 0.6105068529723212
+            },
+            {
+              "event": "end",
+              "operation": "faces",
+              "seconds": 18.437493938952684
+            },
+            {
+              "event": "begin",
+              "operation": "workplane",
+              "seconds": 18.437522928987164
+            },
+            {
+              "event": "end",
+              "operation": "workplane",
+              "seconds": 18.437557008990552
+            },
+            {
+              "event": "begin",
+              "operation": "hole",
+              "seconds": 18.437561918981373
+            },
+            {
+              "event": "end",
+              "operation": "hole",
+              "seconds": 18.487254383973777
+            },
+            {
+              "event": "begin",
+              "operation": "faces",
+              "seconds": 18.487274633953348
+            }
+          ],
+          "start_seconds": 0.0,
+          "worker": "PROGRAM"
+        }
+      ]
+    }
+  }
+}

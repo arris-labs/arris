@@ -70,7 +70,7 @@ for robustness or a bound.
   write/read, Full violation and unchecked, and measure/score failures.
   Assert a nonzero exit and a saved stem, stage and typed detail for
   each injected failure.
-- [ ] Step 4 **[2]** — Replay the 93 rows with a release wheel and frozen
+- [x] Step 4 **[2]** — Replay the 93 rows with a release wheel and frozen
   oracle input. Record the verdicts, typed residuals and deadline margins,
   save the first failing operation and an oracle-backed reduction for
   each distinct failure, and rerun the continuity controls.
