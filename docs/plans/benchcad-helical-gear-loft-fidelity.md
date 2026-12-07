@@ -58,7 +58,7 @@ for robustness or a bound.
   pinned CadQuery prefix geometry. Rebuild both prefixes with those
   inputs, compare controlled phase and parameter variations against the
   pinned measures, and save the [witness geometry and comparisons](../../tests/fixtures/loft/benchcad-helical-gear-fidelity/README.md).
-- [ ] Step 2 **[3]** — Establish and document the deterministic rule in
+- [x] Step 2 **[3]** — Establish and document the deterministic rule in
   an ADR and add passing prefix regressions. Use the same rule for both
   prefixes. Exercise shifted starts, reversed outlines, a rigid pose and
   symmetric ties using checker-valid oracle-backed controls. Run both
@@ -135,11 +135,11 @@ for robustness or a bound.
 
 ## Open questions
 
-- ⚠ OPEN: Which rail correspondence and middle parameter explain the
-  oracle on both prefixes? Step 1 measured drawing-order shifts
-  `[0, 169]` and `[0, 169, 0]` on 196-vertex rings with winding
-  preserved. All 004294 sides give middle `v = 0.5`. Step 2 records a
-  rule that recovers these results and its ambiguous-input behavior.
+- Settled ([ADR-0139](../adr/0139-pair-parallel-polygon-loft-sections-before-interpolation.md)):
+  minimize the wire-centred vertex distance between adjacent sections
+  over starts and windings. Refuse scores tied within the model's linear
+  tolerance. For three sections use the Euclidean chord of the full
+  aligned pole array with the first vertex repeated at the end.
 - Settled (maintainer, 2026-12-07): use the pinned prefix solids'
   adaptive area for the geometry gate. Applying Gym's default integration
   to the CadQuery prefix solids and the Arris STEP results reproduces

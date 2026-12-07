@@ -98,3 +98,66 @@ arris_python=target/transverse-bore-step3/gym/.venv/bin/python
 The capture contains `*-cadquery.step`, `*-oracle.json` with every rail
 and side sample, Arris `*.step` and `*.body` files for all seven cases,
 the `*-arris.json` checker and measure records, and `comparison.json`.
+
+## Correspondence regression
+
+[ADR-0139](../../../../docs/adr/0139-pair-parallel-polygon-loft-sections-before-interpolation.md)
+defines the bounded rule used by [the replay builder](polygon_loft.py).
+It finds both pinned correspondences from the placed polygons. The gaps
+between the best and second-best mean distances are `0.00576386` for
+009003 and `0.00286532` for both pairs in 004294. The model's linear
+tolerance is `1e-7`. In 004294 both pole chords have equal length, so the
+explicit middle parameter is `0.5`.
+
+[The controls](oracle-controls.json) retain Open CASCADE's measurements
+and rail samples. The asymmetric triple separates the pole chord from
+height-based and Arris default parameters. Its anchored starts give middle
+`v = 0.34297762356626493`, including after remapping later starts, reversing
+the middle outline and applying an oblique rigid pose. Moving the first
+start changes the repeated pole and gives `v = 0.34351089262133233`. The
+square-to-diamond bodies have score gaps of `0`, `3.58e-9` and `1.83e-6`.
+The first two produce a typed ambiguity listing the same two pairings.
+The third recovers the oracle's pairing. Building the first two with the
+oracle's recorded pairings also passes Full. The control bounds use the
+tight query, since their intermediate poles extend beyond the surfaces.
+The largest difference between corresponding oracle and Arris STEP rail
+samples across the controls is `5.41e-15` length units.
+
+The Python regression runs Full on each prefix before and after native
+read-back in a diagnostic process. Five fresh workers per prefix then
+build and measure the same body after native read-back and Full, with 30
+seconds and 512 MiB per worker. The provenance audit checks one loft role
+per output body, shell, face, edge and vertex in both models. Geometry
+and provenance digests agree across the diagnostic and timed workers.
+The geometry gate uses the adaptive areas above and the original volumes,
+centroids and padded bounds. Gym's comparator reports both prefixes as
+`unclassified` against the frozen areas. Full also passes before and
+after native read-back on all control bodies.
+
+| Prefix | Timed workers | Minimum time (s) | Maximum time (s) | Minimum deadline margin (s) |
+| --- | ---: | ---: | ---: | ---: |
+| 009003 | 5 | 16.63 | 17.94 | 12.06 |
+| 004294 | 5 | 22.89 | 23.82 | 6.18 |
+
+Run the correspondence regression from the Arris checkout with the
+CadQuery interpreter and Gym oracle worker above. Set `gym_python` to the
+interpreter with the Arris release wheel and Gym
+`fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` installed. The captured run used
+CPython 3.12.13 and the wheel from Arris
+`54a6338c3ed0f20f9eb8d1cfd528d7e8ee5c6472`, SHA-256
+`873ed468a11286b205d2b02ef430032e8f0a557d9e1d6547005b47a402880591`.
+
+```sh
+capture=target/benchcad-helical-step2
+dir=tests/fixtures/loft/benchcad-helical-gear-fidelity
+script=$dir/prefix_regression.py
+"$oracle_python" -E -s "$script" oracle "$capture" --oracle-worker "$oracle_worker"
+cmp "$capture/oracle-controls.json" "$dir/oracle-controls.json"
+"$gym_python" -E -s "$script" check "$capture"
+"$oracle_python" -E -s "$script" compare "$capture"
+```
+
+The capture contains the controls' oracle and Arris STEP bodies, Arris
+native bodies with provenance, `prefix-full.json`, `prefix-workers.json`,
+`control-results.json` and `control-rail-deviations.json` from Open
+CASCADE's Arris STEP read-back.

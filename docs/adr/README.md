@@ -149,3 +149,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0136](0136-share-the-axial-join-of-two-cylinder-trims.md) | Share the axial join of two cylinder trims with a transverse planar corner | accepted |
 | [0137](0137-share-the-ruling-of-two-plane-cylinder-joins.md) | Share the ruling of two plane–cylinder joins | accepted |
 | [0138](0138-scope-retirement-for-standalone-replays.md) | Scope retirement for standalone replays (extends ADR-0085) | accepted |
+| [0139](0139-pair-parallel-polygon-loft-sections-before-interpolation.md) | Pair parallel polygon loft sections before interpolation | accepted |
