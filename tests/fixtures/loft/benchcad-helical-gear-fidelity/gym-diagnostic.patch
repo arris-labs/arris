@@ -1,0 +1,187 @@
+diff --git a/src/arris_gym/cq/_workplane.py b/src/arris_gym/cq/_workplane.py
+index 268c75c..3e70aa3 100644
+--- a/src/arris_gym/cq/_workplane.py
++++ b/src/arris_gym/cq/_workplane.py
+@@ -2166,20 +2166,24 @@ class Workplane:
+             raise UnsupportedApi("Workplane.loft on nested wires")
+         if len(sections) == 1:
+             raise ValueError("More than one wire is required")
+-        if len(sections) != 2:
+-            raise UnsupportedApi("Workplane.loft on more than two sections")
+-        first, second = _loft_sections(*sections)
+-        solid = arris.build.Sketch.loft((first, second), kind="smooth")
+-        if not isinstance(first, _Disc):
+-            model = solid.model
+-            curved_sides = sum(
+-                model.surface(face).kind != "plane" for face in model.faces(solid.body)
+-            )
+-            if curved_sides > MAX_CURVED_SIDES:
+-                # See over-curved-side-limit in lofts/runtime-contexts.json.
+-                raise UnsupportedApi(
+-                    f"Workplane.loft on more than {MAX_CURVED_SIDES} nonplanar side faces"
++        from arris_gym import _helical_diagnostic
++
++        solid = _helical_diagnostic.loft(sections, _ClosedPath)
++        if solid is None:
++            if len(sections) != 2:
++                raise UnsupportedApi("Workplane.loft on more than two sections")
++            first, second = _loft_sections(*sections)
++            solid = arris.build.Sketch.loft((first, second), kind="smooth")
++            if not isinstance(first, _Disc):
++                model = solid.model
++                curved_sides = sum(
++                    model.surface(face).kind != "plane" for face in model.faces(solid.body)
+                 )
++                if curved_sides > MAX_CURVED_SIDES:
++                    # See over-curved-side-limit in lofts/runtime-contexts.json.
++                    raise UnsupportedApi(
++                        f"Workplane.loft on more than {MAX_CURVED_SIDES} nonplanar side faces"
++                    )
+         result = self._combined(solid) if combine else self._derive(solid)
+         return result._with_seams(None)._consume_wires()
+
+diff --git a/src/arris_gym/sandbox/_body.py b/src/arris_gym/sandbox/_body.py
+index d433edf..94efa26 100644
+--- a/src/arris_gym/sandbox/_body.py
++++ b/src/arris_gym/sandbox/_body.py
+@@ -15,15 +15,13 @@ import re
+
+ import arris
+
++from arris_gym import _helical_diagnostic as _audit
+ from arris_gym.sandbox._frame import BodyFrame
+ from arris_gym.sandbox._program import exception_line, read_all, write_frame
+ from arris_gym.sandbox.outcome import Measures, Status
+
+ # The level of the checker every delivered body must pass.
+ CHECK_LEVEL = "full"
+-# The message of a body that `read_body` accepted and the full check did not:
+-# the violations themselves are the checker's words.
+-FAILED_FULL_CHECK = f'the body read back fails check(body, "{CHECK_LEVEL}")'
+
+ # The AP214 writer emits one of these entities per outer shell, including
+ # when that shell contains cavities. Match entity records only.
+@@ -41,11 +39,6 @@ def _solid_count(model: arris.Model, body: arris.Body, shells: int) -> int | Non
+     return sum(1 for _ in _STEP_SOLID.finditer(step))
+
+
+-def _violations(report: arris.Report) -> tuple[str, ...]:
+-    """The checker's violations, each as the kernel writes it."""
+-    return tuple(str(v) for v in report.violations)
+-
+-
+ def _measures(model: arris.Model, body: arris.Body, report: arris.Report) -> Measures:
+     mass = model.mass_properties(body)
+     bounds = model.bounds(body)
+@@ -73,38 +66,34 @@ def _measures(model: arris.Model, body: arris.Body, report: arris.Report) -> Mea
+
+ def _verdict(data: bytes) -> BodyFrame:
+     model = arris.Model()
+-    try:
+-        body = model.read_body(data).body
+-    except arris.BodyRejectedError as error:
+-        return BodyFrame(
+-            status=Status.CHECKER_FAIL,
+-            message=str(error),
+-            measures=None,
+-            violations=_violations(error.report),
+-        )
+-    report = model.check(body, CHECK_LEVEL)
+-    if not report.ok:
+-        return BodyFrame(
+-            status=Status.CHECKER_FAIL,
+-            message=FAILED_FULL_CHECK,
+-            measures=None,
+-            violations=_violations(report),
+-        )
++    body = _audit.call("native_read", model.read_body, data).body
++    report = _audit.call("full", model.check, body, CHECK_LEVEL)
++    _audit.full(report)
+     return BodyFrame(
+-        status=Status.OK, message="", measures=_measures(model, body, report), violations=()
++        status=Status.OK,
++        message="",
++        measures=_audit.call("measure", _measures, model, body, report),
++        violations=(),
+     )
+
+
+ def verdict(data: bytes) -> BodyFrame:
+     """What the body bytes `data` are: ok with measures, checker_fail, or runtime.
+
+-    `BodyRejectedError` from `read_body` is `checker_fail` with its report's
+-    violations, as is a body the full check refuses; any other error, while
+-    reading or measuring, is `runtime` with Python's own line for it. Never
+-    raises.
++    A rejected body with violations is `checker_fail`. Other failures
++    carry the failing stage and typed detail in their message. Never raises.
+     """
+     try:
+         return _verdict(data)
++    except _audit.StageError as error:
++        violations = tuple(error.detail.get("violations", ()))
++        return BodyFrame(
++            status=Status.CHECKER_FAIL if violations else Status.RUNTIME,
++            message=error.wire(),
++            measures=None,
++            violations=violations,
++            out_of_memory=isinstance(error.__cause__, MemoryError),
++        )
+     except BaseException as error:  # noqa: BLE001 - MemoryError and the kernel's other refusals
+         return BodyFrame(
+             status=Status.RUNTIME,
+diff --git a/src/arris_gym/sandbox/_program.py b/src/arris_gym/sandbox/_program.py
+index 6a86dbb..beb27b9 100644
+--- a/src/arris_gym/sandbox/_program.py
++++ b/src/arris_gym/sandbox/_program.py
+@@ -25,6 +25,7 @@ import arris
+ import arris.build
+ from pydantic import BaseModel
+
++from arris_gym import _helical_diagnostic as _audit
+ from arris_gym.cq import UnsupportedApi
+ from arris_gym.cq._module import program_module
+ from arris_gym.cq._result import NotASolid, solid_of
+@@ -143,7 +144,7 @@ def _deliver(solid: arris.build.Solid) -> ProgramFrame:
+     Nothing is checked or measured here: the program can reach everything in
+     this process, `solid.model` included, so the bytes go to a body worker.
+     """
+-    data = solid.model.write_body(solid.body)
++    data = _audit.call("native_write", solid.model.write_body, solid.body)
+     return ProgramFrame(status=Status.OK, message="", refusal=None, body=data)
+
+
+@@ -232,6 +233,7 @@ def classify(text: str, dialect: Dialect) -> ProgramFrame:
+     missing or not a `Solid`, under `cq` one that does not resolve to a
+     solid (ADR-0007; a compound is one, ADR-0016).
+     """
++    _audit.select(text)
+     try:
+         code = compile(text, _SOURCE_NAME, "exec")
+     except (SyntaxError, UnicodeEncodeError) as error:
+@@ -255,14 +257,22 @@ def classify(text: str, dialect: Dialect) -> ProgramFrame:
+         if isinstance(found, ProgramFrame):
+             return found
+         return _deliver(found)
++    except _audit.StageError as error:
++        return _failure(Status.RUNTIME, error.wire(), error=error.__cause__)
+     except UnsupportedApi as error:
+-        return _failure(Status.UNSUPPORTED_API, _text(error))
++        message = _audit.build_detail(error, type(error).__name__) or _text(error)
++        return _failure(Status.UNSUPPORTED_API, message)
+     except NotASolid as error:
+         return _failure(Status.RUNTIME, _text(error))
+     except arris.ArrisError as error:
+-        return _failure(Status.ARRIS_REFUSAL, _text(error), refusal_of(error))
++        refusal = refusal_of(error)
++        message = _audit.build_detail(error, refusal.kind) or _text(error)
++        return _failure(Status.ARRIS_REFUSAL, message, refusal)
+     except BaseException as error:  # noqa: BLE001 - SystemExit and MemoryError included
+-        return _failure(Status.RUNTIME, exception_line(error), error=error)
++        message = _audit.build_detail(error, type(error).__name__)
++        if message is None:
++            message = exception_line(error)
++        return _failure(Status.RUNTIME, message, error=error)
+
+
+ def execute(payload_fd: int, result_fd: int) -> None:

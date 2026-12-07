@@ -161,3 +161,100 @@ The capture contains the controls' oracle and Arris STEP bodies, Arris
 native bodies with provenance, `prefix-full.json`, `prefix-workers.json`,
 `control-results.json` and `control-rail-deviations.json` from Open
 CASCADE's Arris STEP read-back.
+
+## Full-program diagnostic
+
+The [replay installer](replay_audit.py) verifies the three archived
+Gym files, selects the 93 deferred helical stems from the pinned
+program census, and checks their source hashes against both the pinned
+BenchCAD corpus and the valid frozen oracle rows. The
+[disposable Gym patch](gym-diagnostic.patch) calls the ADR-0139 builder
+in `Workplane.loft` for those exact source hashes, with three closed
+straight polygons and no holes. It passes the original placed sections.
+Gym then combines with stock as requested and consumes the pending wires
+on the result. The subsequent operations run on the original chain.
+
+Gym's sandbox runs the source and writes the native body in the program
+worker. The body worker imports it into a fresh model, checks Full with
+zero violations and unchecked rows, and uses Gym's measures. Both workers
+share the 30 s program deadline and each has a 512 MiB limit. The audit
+records their combined time and deadline margin, the candidate and frozen
+measures, each signed bounds difference, Gym's comparator output and the
+native digest. Gym judges solid count and retains the face-count delta
+in the score record. The audit saves a JSON record per stem and a
+native body whenever Gym returns one. A failed stage or score makes the
+audit exit 1 after saving the records.
+
+The full `004294` chain includes a through-hole. The `012605` chain
+includes a hole, a `cutBlind` counterbore and a through-cut. Both hit the
+30 s deadline in the body worker on the smoke run. With a 180 s diagnostic
+deadline, both finish with one solid and a clean Full read-back. The
+frozen area deltas below leave both Gym scores unclassified. The bounds,
+volume and centroid meet Gym's limits.
+
+| Full program | Diagnostic time (s) | Relative area delta | Candidate minus oracle faces |
+| --- | ---: | ---: | ---: |
+| `004294` | 31.45 | 3.24e-5 | 0 |
+| `012605` | 50.86 | 2.48e-5 | +1 |
+
+The regression verifies placement, default stock combination,
+`combine=False`, and the separately retained branch. It checks a
+nonzero exit and the saved stem, stage and type for build refusal and
+timeout, native write and read, Full violation and unchecked, measure
+failure, score exception and score disagreement. Gym's loft and
+plane-change fixture suites also run against the disposable patch.
+
+### Replay the audit
+
+From the Arris checkout, set `capture` to an absolute output directory.
+Use the release wheel and Gym revision from the correspondence replay
+above. The commands below use the cached pinned BenchCAD Parquet shards.
+Without a populated Hugging Face cache, omit `HF_HUB_OFFLINE=1` to fetch
+the pinned revision. For local shards at another path, pass
+`--parquet /absolute/path/to/code_gen/data` to the installer and audit.
+
+```sh
+capture="$PWD/target/benchcad-helical-step3"
+fixture="$PWD/tests/fixtures/loft/benchcad-helical-gear-fidelity"
+gym_pin=fe5a8446823e3e9d144b012dd5b1fc7a4d59708e
+mkdir -p "$capture/frozen"
+git clone --shared ../arris-gym "$capture/gym"
+git -C "$capture/gym" checkout --detach "$gym_pin"
+for archive in programs.jsonl.gz oracle.jsonl.gz fidelity.json.gz; do
+  git -C "$capture/gym" show "$gym_pin:tests/fixtures/c2/benchcad/$archive" \
+    > "$capture/frozen/$archive"
+done
+cd "$capture/gym"
+uv sync --frozen --extra corpus
+uv pip install --python .venv/bin/python --reinstall --no-deps "$wheel"
+export HF_HUB_OFFLINE=1
+.venv/bin/python -E -s "$fixture/replay_audit.py" install "$capture/frozen" "$capture"
+.venv/bin/python -E -s "$fixture/replay_regression.py" "$capture/failure-regression"
+.venv/bin/python -E -s -m pytest -q tests/test_cq_loft.py tests/test_cq_plane_sections.py
+```
+
+Set `wheel` to the absolute wheel path before running these commands.
+Run the smoke audits separately from that same directory. Each writes
+`audit.json`, individual stem records and any native bodies. Both
+captured runs exit 1 because the timed runs reached the body-worker
+deadline and the longer runs disagree on frozen area.
+
+```sh
+.venv/bin/python -E -s "$fixture/replay_audit.py" audit \
+  "$capture/frozen" "$capture/smoke-timed" \
+  --stem helical_gear_004294_s20260505 --stem helical_gear_012605_s20260505
+.venv/bin/python -E -s "$fixture/replay_audit.py" audit \
+  "$capture/frozen" "$capture/smoke-diagnostic" --timeout 180 \
+  --stem helical_gear_004294_s20260505 --stem helical_gear_012605_s20260505
+```
+
+For the 93-row run, use fresh output and chunk directories and omit the
+smoke stem and diagnostic deadline options.
+
+```sh
+.venv/bin/python -E -s tools/cq_corpus.py --corpus benchcad \
+  --slice "$capture/stems.txt" --replay-oracle-rows "$capture/frozen/oracle.jsonl.gz" \
+  --out-dir "$capture/out" --work-dir "$capture/chunks" --workers 1 --timeout 30
+.venv/bin/python -E -s "$fixture/replay_audit.py" audit \
+  "$capture/frozen" "$capture/audit"
+```

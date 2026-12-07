@@ -63,7 +63,7 @@ for robustness or a bound.
   prefixes. Exercise shifted starts, reversed outlines, a rigid pose and
   symmetric ties using checker-valid oracle-backed controls. Run both
   prefixes through Python and Full native read-back in this step.
-- [ ] Step 3 **[2]** — Add the diagnostic adapter and replay audit. Run
+- [x] Step 3 **[2]** — Add the diagnostic adapter and replay audit. Run
   the full `004294` chain and a selected three-section chain with
   downstream `cutBlind`. Check placement, stock combination and retained
   wires against Gym's controls. Test build refusal and timeout, native
