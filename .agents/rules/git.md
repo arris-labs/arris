@@ -54,6 +54,23 @@
   supported. With neither mechanism, return the job ID and result path so
   the run can resume from them. Each status check reads the result first
   and opens the log only for a failure or a missed expected finish.
+- **Build space.** Before the first build of a work step or retirement, run
+  `tools/build-headroom.sh` with any additional target and replay paths.
+  It checks the checkout and verification targets. Its 20 GiB estimate
+  can be set for the job with `ARRIS_BUILD_MIN_FREE_GIB`. On low space,
+  wait for builds using the cache to finish, then reclaim generated
+  artifacts under the verification lock before starting another build.
+  Use the cleanup portion of the retirement sweep to recover space without
+  rebuilding first:
+
+  ```sh
+  flock "$(git rev-parse --git-common-dir)/arris-verify/lock" sh -c '
+    rm -rf target/debug/incremental target/verify/debug/incremental
+    CARGO_TARGET_DIR=target cargo sweep --time 2 &&
+      CARGO_TARGET_DIR=target/verify cargo sweep --time 2'
+  ```
+
+  Run the headroom check again. Keep oracle caches and replay captures.
 - **The full gate** is `tools/full-gate.sh <log>`, run with
   `run_in_background`: the layer rule, fmt, clippy `-D warnings`, nextest
   over the workspace (256 cases, `real_*` included), the doctests, `cargo

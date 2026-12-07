@@ -20,6 +20,8 @@ review or waiting on verification.
    `docs/plans/<slug>.md` is ticked. Check that HEAD matches the verified
    SHA, or verify HEAD with `tools/verify.sh --status HEAD` if starting
    directly. Use the harness-specific wait in `.agents/rules/git.md`.
+   Before retirement builds, follow **Build space** there with the planned
+   target and replay paths.
    Start the review in a tier 3 subagent (`.agents/tiers.md`). Give it the
    plan file, `.agents/review.md`, `.agents/rules/kernel.md`, `GLOSSARY.md`
    and the plan commits from `git log --format='%h %s' --grep='plans/<slug>'`.

@@ -23,8 +23,10 @@ miss); reporting after one step and waiting for another `/work` is a bug.
    one's next step. Re-read its *Design deltas* and any `⚠ OPEN:` naming it. A
    **[CI]** step is worked on `plan/<slug>`, and the push its test needs is
    asked for before writing it, not after.
-2. Implement the step with its test, fixture or oracle comparison, the docs
-   it changes and rustdoc on every new public item.
+2. Before the step's first build, follow **Build space** in
+   `.agents/rules/git.md` with the planned target and replay paths. Implement
+   the step with its test, fixture or oracle comparison, the docs it changes
+   and rustdoc on every new public item.
 3. Run only the step's own tests (`ARRIS_PROPTEST_CASES=16 cargo nextest
    run --profile fast -p <crate> --test <file>` or `-E 'test(/^<area>_/)'`;
    a slow-set test the step changes by name, without the profile) and
