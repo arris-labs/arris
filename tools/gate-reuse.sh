@@ -9,8 +9,10 @@
 #                                          code path is dirty
 #   tools/gate-reuse.sh --reaches-code <a> <b>
 #                                          exit 0 when the diff a..b touches a
-#                                          code path: the one list, also
-#                                          `/retire-plan`'s
+#                                          code path
+#   tools/gate-reuse.sh --retirement-scope <a> <b>
+#                                          print focused or full for local plan
+#                                          acceptance (ADR-0138)
 #
 # A record is a file `arris-verify/gated/<sha>` of the common git dir; a swept
 # one costs one more gate, never a wrong reuse.
@@ -37,12 +39,41 @@ reaches_code() {
   return 1
 }
 
+retirement_scope() {
+  local paths f
+  paths=$(git diff --no-renames --name-only "$1" "$2" --)
+  while IFS= read -r f; do
+    case $f in
+      ""|tests/fixtures/query/tight-bounds-cross-hole/README.md|\
+      tests/fixtures/query/tight-bounds-cross-hole/rescore.py|\
+      tests/fixtures/query/tight-bounds-cross-hole/report.py|\
+      tests/fixtures/query/tight-bounds-cross-hole/report.json) continue ;;
+      tools/at-commit.sh|tools/launch-at-commit.sh|tools/verify-tree.sh)
+        echo full
+        return ;;
+    esac
+    if ! is_code "$f"; then
+      case $f in
+        *.md|.agents/*|.claude/*|tools/*.sh|.github/workflows/*.yml|.github/workflows/*.yaml)
+          continue ;;
+      esac
+    fi
+    echo full
+    return
+  done <<<"$paths"
+  echo focused
+}
+
 gated=$(realpath "$(git rev-parse --git-common-dir)")/arris-verify/gated
 
 case ${1:-} in
   --reaches-code)
     [ $# -eq 3 ] || { echo "usage: tools/gate-reuse.sh --reaches-code <a> <b>" >&2; exit 2; }
     reaches_code "$2" "$3"
+    ;;
+  --retirement-scope)
+    [ $# -eq 3 ] || { echo "usage: tools/gate-reuse.sh --retirement-scope <a> <b>" >&2; exit 2; }
+    retirement_scope "$2" "$3"
     ;;
   --record)
     while IFS= read -r line; do
@@ -66,7 +97,7 @@ case ${1:-} in
     exit 1
     ;;
   *)
-    echo "usage: tools/gate-reuse.sh [--record | --reaches-code <a> <b>]" >&2
+    echo "usage: tools/gate-reuse.sh [--record | --reaches-code <a> <b> | --retirement-scope <a> <b>]" >&2
     exit 2
     ;;
 esac

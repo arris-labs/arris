@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Tests `tools/gate-reuse.sh` (ADR-0085 §3) in a scratch repository: a docs
-# commit reuses, a code commit does not, a dirty code path refuses `--record`,
-# and a red full gate records nothing (a stub `cargo` and the real
+# commit reuses, a code commit does not, focused retirement preserves that
+# rule, a dirty code path refuses `--record`, and a red full gate records
+# nothing (a stub `cargo` and the real
 # `tools/full-gate.sh` stages replaced by a copy). Runs no cargo.
 #
 #   tools/gate-reuse-test.sh
@@ -38,6 +39,7 @@ for f in crates/a/lib.rs tools/y.py tools/oracle/z tools/check-q.sh tools/foo-ga
   equals "code commit does not reuse ($f)" "$rc" 1
   "$reuse" --reaches-code "$base" HEAD && rc=0 || rc=$?
   equals "reaches-code ($f)" "$rc" 0
+  equals "full retirement ($f)" "$("$reuse" --retirement-scope "$base" HEAD)" full
 done
 # a move out of a code path still reaches code (no rename following)
 git reset -q --hard "$base"
@@ -47,6 +49,35 @@ equals "rename out of code reaches" "$rc" 0
 git reset -q --hard "$base"
 "$reuse" --reaches-code "$base" HEAD && rc=0 || rc=$?
 equals "empty diff reaches none" "$rc" 1
+
+fixture=tests/fixtures/query/tight-bounds-cross-hole
+mkdir -p "$fixture" .github/workflows
+for f in README.md rescore.py report.py report.json; do
+  echo replay >"$fixture/$f"
+done
+echo workflow >.github/workflows/replay.yml
+git add -- "$fixture" .github/workflows/replay.yml
+git commit -qm replay
+equals "replay-only retirement" "$("$reuse" --retirement-scope "$base" HEAD)" focused
+"$reuse" && rc=0 || rc=$?
+equals "replay-only diff does not reuse a recorded full gate" "$rc" 1
+
+echo fixture >"$fixture/fixture.json"
+git add -- "$fixture/fixture.json"
+git commit -qm fixture
+equals "replay and corpus fixture retirement" "$("$reuse" --retirement-scope "$base" HEAD)" full
+git reset -q --hard HEAD^
+echo changed >tools/at-commit.sh
+git add -- tools/at-commit.sh
+git commit -qm runner
+equals "replay and pinned runner retirement" "$("$reuse" --retirement-scope "$base" HEAD)" full
+git reset -q --hard HEAD^
+echo changed >>crates/a/lib.rs
+git commit -qam kernel
+equals "replay and kernel retirement" "$("$reuse" --retirement-scope "$base" HEAD)" full
+"$reuse" --retirement-scope no-such-ref HEAD 2>/dev/null && rc=0 || rc=$?
+[[ $rc != 0 ]] || { echo "FAIL invalid retirement base" >&2; fail=1; }
+git reset -q --hard "$base"
 
 echo dirty >>crates/a/lib.rs
 "$reuse" --record 2>/dev/null && rc=0 || rc=$?

@@ -47,12 +47,11 @@ review or waiting on verification.
    records the SHA, log and exit status in the job directory. Once
    independent work is done, use `tools/launch-at-commit.sh --wait <job-directory>`
    for an interruptible wait that returns the recorded status.
-   For a tooling-only diff limited to shell scripts under
-   `tools/`, GitHub workflow YAML and prose, run the affected checks named
-   in the plan and exercise any changed routing. Use the full gate if the
-   diff changes kernel or test behavior, including how the full gate runs
-   tests. For other diffs that reach code, include
-   `tools/full-gate.sh <absolute-log>` with its normal cache setting.
+   Run `tools/gate-reuse.sh --retirement-scope <base> <sha>`, using the parent
+   of the first plan step as the base. For `focused`, run the plan's named
+   acceptance checks on the verified SHA and exercise any changed routing.
+   For `full`, also include `tools/full-gate.sh <absolute-log>` with its
+   normal cache setting (ADR-0138).
    Prefix the commands for oracle comparisons the plan touched with
    `ARRIS_ORACLE_CACHE=off`, for example
    `ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus -E 'test(=primitive_box)'`.
