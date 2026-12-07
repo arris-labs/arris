@@ -2176,35 +2176,45 @@ The C16 patch release stays deferred.
 
 ### BenchCAD helical gear loft fidelity
 
+**Status: done 2026-12-08.** Both pinned prefixes match the CadQuery
+volumes, centroids, padded bounds and adaptive areas using polygon
+correspondence and explicit smooth loft section parameters. Both pass
+Full before and after native read-back with deterministic provenance.
+All ten fresh prefix workers complete within 30 s at 512 MiB each.
+Gym scores both prefixes as unclassified against the frozen areas.
+[Correspondence rule](adr/0139-pair-parallel-polygon-loft-sections-before-interpolation.md) ·
+[Prefix and runtime evidence](../tests/fixtures/loft/benchcad-helical-gear-fidelity/README.md)
+
+All 93 guarded three-section programs time out under the stock 30 s
+deadline with the diagnostic adapter. The first audit records 44 deadlines
+in the program worker and 49 in the body worker. At retirement five of
+the body-worker deadlines move to the program worker. Reproductions reach
+face selection, native read-back, Full and measurement. The 42 C16 BenchCAD
+verdicts and native body digests, all 940 CAD-Recode builds, all 15
+drawing-order workers and the three stock Gym lofts match the pinned
+baselines.
+
 Selected 2026-12-07 beside C16 under ADR-0020 with both slots free.
-The two pinned gear prefixes differ from CadQuery by −10.21% and −8.85%
-in volume. The drawing-order construction matches its independent
-reference. The bounds replay already meets the six-side limit and all
-15 prefix workers passed before this selection. The loft plan tests
-which rail correspondence and smooth loft section parameters account
-for the remaining differences. Gym's frozen census has 93 three-section
-helical programs behind its loft guard, all with valid oracle rows at
-matching source hashes. A bounded replay measures full-program geometry
-and runtime under the existing worker limits.
-[Plan](plans/benchcad-helical-gear-loft-fidelity.md) ·
-[Prefix and runtime evidence](../tests/fixtures/loft/benchcad-gear-loft-validation.md)
+The drawing-order gear prefixes differ from CadQuery by −10.21% and
+−8.85% in volume despite meeting the padded bounds limit. Gym's frozen
+census provides 93 valid oracle rows at matching source hashes.
 
 The Dec 7 in-progress Nightly completed 27 part surveys with zero
 kernel-row blockers and the recurring CTC-02 drill-count difference.
 The C16 refusal histogram covers 38 parts. Its script corpus built 70
-of 71 stages, with one shell refusal. The latest continuity replay
-preserved all 42 C16 BenchCAD verdicts and native body digests, and the
-last CAD-Recode replay built 940 of 968 programs.
+of 71 stages, with one shell refusal.
 [Nightly review](BACKLOG.md#findings) ·
 [C16 baselines](#c16--tangent-contact-face-arrangements) ·
 [Contact 317 continuity](../tests/fixtures/regression/cad-recode-sketch-contact-317/README.md#acceptance-replay)
 
-Defer 198 cross-hole measure verdicts, the full cam's relative volume
-and area gaps of approximately 0.001505 and 0.003129, and admission
-of 189 bevel and 110 two-section helical gears. The Nightly tangent
-refusals and count disagreements remain open. The recurring split-side
-chamfer Full violation is recorded for the free slot. The C16 patch
-release remains deferred.
+Defer the helical worker deadlines, the frozen area scoring discrepancy
+and Gym admission. The guard still covers 93 three-section helical
+programs, 189 bevel programs and 110 two-section helical programs.
+The 198 cross-hole measure verdicts and the full cam's relative volume
+and area gaps of approximately 0.001505 and 0.003129 remain open. The
+Nightly tangent refusals and count disagreements remain open. The recurring
+split-side chamfer Full violation is recorded for the free slot. The C16
+patch release remains deferred.
 [Cross-hole replay](#benchcad-cross-hole-bounds-rescore) ·
 [Cam measure differences](BACKLOG.md#benchcad-rounded-rim-bounds)
 

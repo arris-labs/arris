@@ -75,7 +75,8 @@ cargo install cargo-fuzz --locked
 **BenchCAD tangent keyways done.** The chamfer-rim and cylindrical bore-wall cuts and their controls match the oracle and pass Full after native read-back, with all 42 C16 BenchCAD verdicts and 938 CAD-Recode builds preserved.
 **CAD-Recode sketch contacts done.** Cuts 366 and 394 agree with Open CASCADE and pass Full. The exact cut 71 and union 317 preserve typed same-lump refusals. CAD-Recode holds at 940 builds and all 42 C16 BenchCAD verdicts hold.
 **BenchCAD cross-hole bounds rescore done.** All 198 pinned bodies pass Full after native read-back and both boxes meet the six-side limit. Residual measure differences leave 198 Gym outcomes unclassified. All 42 C16 verdicts and native digests hold.
-**Next:** `/plan benchcad-helical-gear-loft-fidelity` to investigate the two pinned volume differences and replay the 93 guarded programs. The maintainer deferred the C16 patch release.
+**BenchCAD helical gear prefixes done.** Both pass the adaptive geometry gate and Full after native read-back. All 93 guarded three-section programs time out.
+**Next:** `/plan split-side-chamfer-full` to reduce the recurring Nightly Full violation. The maintainer deferred the C16 patch release.
 
 ## Rules that are not derivable from the code
 

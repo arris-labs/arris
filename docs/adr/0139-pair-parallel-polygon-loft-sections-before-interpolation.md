@@ -10,7 +10,7 @@
 ## Context
 
 Two pinned BenchCAD helical gear first lofts have 196 line segments per
-section. Drawing-order Arris lofts pass Full but differ in volume from
+loft section. Drawing-order Arris lofts pass Full but differ in volume from
 their CadQuery prefixes by 10.2% and 8.8%. The [oracle rail witnesses](../../tests/fixtures/loft/benchcad-helical-gear-fidelity/README.md)
 recover winding-preserving start indices `[0, 169]` and `[0, 169, 0]`.
 Every side of the three-section loft reaches its middle section at `v = 0.5`.
@@ -30,8 +30,8 @@ winding. Its score is the mean Euclidean distance of the paired vertices,
 including the separation normal to the planes. The candidate with the
 lowest score wins if its gap to the second score exceeds the model's
 linear tolerance. Otherwise return `LoftCorrespondenceError` naming the
-section and the candidates within the tolerance, ordered by drawn start
-and forward winding first. A distinct rail choice in a symmetric shape
+loft section and the candidates within the tolerance, ordered by drawn
+start and forward winding first. A distinct rail choice in a symmetric body
 can have the same measures. The aligned ordering changes only where each
 wire starts and the direction in which it is walked.
 
