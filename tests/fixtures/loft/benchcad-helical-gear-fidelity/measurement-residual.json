@@ -1,0 +1,81 @@
+{
+  "body_budget_seconds": 21.775939999963157,
+  "body_sha256": "9e16c9497d2b618443f1795d44065287a29d0f6b7d406ac63648db3b1cca76e6",
+  "full": {
+    "ok": true,
+    "unchecked": 0,
+    "violations": 0
+  },
+  "memory_bytes": 536870912,
+  "message": "the body worker ran past the 21.775939999963157 s deadline",
+  "oracle": {
+    "measures": {
+      "area": 6659.3016969545315,
+      "bounds": [
+        [
+          -18.0000001,
+          -28.420000099999992,
+          -17.8540001
+        ],
+        [
+          18.0000001,
+          1e-07,
+          17.8540001
+        ]
+      ],
+      "centroid": [
+        5.909496414576181e-16,
+        -14.209999999999997,
+        -5.472898080971499e-16
+      ],
+      "faces": 199,
+      "solids": 1,
+      "volume": 21983.913405733834
+    },
+    "message": "",
+    "program_sha256": "c101ea48fda87fc6f7dac846329d5786ea46bc059dc387c9ea373ae398cb383d",
+    "status": "ok",
+    "step_sha256": "b64ac92e4e434c78822b26c3f4ad0862d12448ecee6012644f525701d3279c7d",
+    "versions": {
+      "cadquery": "2.3.0",
+      "ocp": "7.9.3.0",
+      "python": "3.12.3"
+    }
+  },
+  "program_sha256": "c101ea48fda87fc6f7dac846329d5786ea46bc059dc387c9ea373ae398cb383d",
+  "source_capture": "helical_gear_004294_s20260505-full-30",
+  "status": "timeout",
+  "stem": "helical_gear_004294_s20260505",
+  "trace": {
+    "end_seconds": 21.801438636961393,
+    "events": [
+      {
+        "event": "begin",
+        "operation": "native_read",
+        "seconds": 0.4901020819670521
+      },
+      {
+        "event": "end",
+        "operation": "native_read",
+        "seconds": 7.366337327985093
+      },
+      {
+        "event": "begin",
+        "operation": "full",
+        "seconds": 7.366399738006294
+      },
+      {
+        "event": "end",
+        "operation": "full",
+        "seconds": 14.05698701000074
+      },
+      {
+        "event": "begin",
+        "operation": "measure",
+        "seconds": 14.057051001000218
+      }
+    ],
+    "start_seconds": 0.0,
+    "worker": "BODY"
+  }
+}

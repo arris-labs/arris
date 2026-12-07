@@ -61,6 +61,12 @@ one solid, with zero violations and zero unchecked rows after native
 read-back. The bevel has 144 NURBS side faces and two planar caps. Each
 helical has 196 NURBS side faces and two planar caps.
 
+The [rephased helical prefixes](benchcad-helical-gear-fidelity/README.md)
+recover the pinned CadQuery volumes and adaptive areas using the same
+smooth loft API. This page retains the drawing-order controls. All 15
+stock workers match their saved measures, Full reports and native body
+digests in the [continuity replay](benchcad-helical-gear-fidelity/README.md#stock-adapter-continuity).
+
 ## Baseline timings
 
 The release build is Arris `a1934769fe6bf80ebad7eb9360c2e2528075e49c`

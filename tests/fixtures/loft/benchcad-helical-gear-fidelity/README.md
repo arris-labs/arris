@@ -351,45 +351,92 @@ full-program Open CASCADE captures reproduce their frozen rows exactly.
 The bundled report SHA-256 is
 `00627c3341ac159e7e633f9c92f79588f9a3fe2bd26eb2a052d24d0ba6dcb24a`.
 
-Run the traces in a disposable diagnostic Gym clone with the overlay,
+The [body-worker reduction](measurement-residual.json) replays only the
+native result captured from the unchanged 004294 source. Gym delivered
+the body worker at 8.22406 s of the original 30 s run, leaving
+21.77594 s. With that budget and the same 512 MiB limit, the reduction
+completed native import at 7.366 s and Full at 14.057 s, with zero
+violations and unchecked rows. The watchdog returned a timeout at
+21.801 s while measuring. The report retains the original source and
+native body SHA-256 values, the frozen 199-face Open CASCADE row and the
+observed body worker trace. SHA-256 of the report is
+`9eb2288fd8d4e2515c9093a11d172b3d0bdc517b413dfe8e622a2cdf6716ce1d`.
+
+### Reproduce the reports and reductions
+
+Reconcile the raw corpus and audit captures to regenerate the 93 rows.
+
+```sh
+python3 "$fixture/replay_reports.py" reconcile "$capture" "$capture/replay-outcomes.jsonl"
+```
+
+The table lists the last observed stage for each of the 20 captures.
+Each timeout stopped inside that stage. The 004294 first-loft control
+completed measurement.
+
+| Stem suffix | Full chain | Body operation prefixes | Repeated first face query after loft |
+| --- | --- | --- | --- |
+| 000683 | second `faces` | 1 Full, 2 native read | 1 native read, 2 second `faces` |
+| 004294 | measurement | 1 completed | |
+| 004966 | native read | | 1 native read |
+| 009738 | Full | | 1 Full |
+| 011780 | third `faces` | 2 Full, 3 native read | |
+| 016598 | fourth `faces` | 3 Full, 4 native read | |
+| 017362 | second `faces` | 1 Full, 2 native read | |
+
+Run the traces in the disposable diagnostic Gym clone with the overlay,
 release wheel and frozen inputs installed as above. Install the pinned
-oracle environment in that clone before requesting oracle captures.
-Use a fresh output directory for each run. Keep these probes separate
-from the timed corpus replay.
+oracle environment before requesting fresh oracle captures. Use a fresh
+output directory and keep the probes separate from the timed corpus replay.
+Without a populated BenchCAD cache, leave `HF_HUB_OFFLINE` unset.
 
 ```sh
 cd "$capture/gym"
 uv sync --frozen --project tools/oracle --python /usr/bin/python3.12
-export HF_HUB_OFFLINE=1
-.venv/bin/python -E -s "$fixture/replay_residual.py" \
-  "$capture/frozen" "$capture/reductions" helical_gear_004294_s20260505 --oracle
-.venv/bin/python -E -s "$fixture/replay_residual.py" \
-  "$capture/frozen" "$capture/reductions" helical_gear_004294_s20260505 --through 1 --oracle
-.venv/bin/python -E -s "$fixture/replay_residual.py" \
-  "$capture/frozen" "$capture/reductions" helical_gear_011780_s20260505 --through 2 --oracle
-.venv/bin/python -E -s "$fixture/replay_residual.py" \
-  "$capture/frozen" "$capture/reductions" helical_gear_011780_s20260505 --through 3 --oracle
-.venv/bin/python -E -s "$fixture/replay_residual.py" \
-  "$capture/frozen" "$capture/reductions" helical_gear_000683_s20260505 --oracle
-.venv/bin/python -E -s "$fixture/replay_residual.py" \
-  "$capture/frozen" "$capture/reductions" helical_gear_000683_s20260505 --repeat-selector 1 --oracle
-.venv/bin/python -E -s "$fixture/replay_residual.py" \
-  "$capture/frozen" "$capture/reductions" helical_gear_000683_s20260505 --repeat-selector 2 --oracle
-for stem in helical_gear_009738_s20260505 helical_gear_004966_s20260505; do
+traces="$capture/reductions"
+trace() {
+  number=$1
+  shift
   .venv/bin/python -E -s "$fixture/replay_residual.py" \
-    "$capture/frozen" "$capture/reductions" "$stem" --oracle
-  .venv/bin/python -E -s "$fixture/replay_residual.py" \
-    "$capture/frozen" "$capture/reductions" "$stem" --repeat-selector 1 --oracle
+    "$capture/frozen" "$traces" "helical_gear_${number}_s20260505" --oracle "$@"
+}
+for number in 000683 004294 004966 009738 011780 016598 017362; do
+  trace "$number" || exit
 done
+for number in 000683 004294 017362; do
+  trace "$number" --through 1 || exit
+done
+for number in 000683 011780 017362; do
+  trace "$number" --through 2 || exit
+done
+for number in 011780 016598; do
+  trace "$number" --through 3 || exit
+done
+trace 016598 --through 4
+for number in 000683 004966 009738; do
+  trace "$number" --repeat-selector 1 || exit
+done
+trace 000683 --repeat-selector 2
+
+python3 "$fixture/replay_reports.py" bundle \
+  "$capture/frozen" "$traces" "$capture/residual-evidence.json"
+.venv/bin/python -E -s "$fixture/replay_residual.py" \
+  "$capture/frozen" "$traces" helical_gear_004294_s20260505 \
+  --body-only-from "$traces/helical_gear_004294_s20260505-full-30.json"
 ```
 
-The trace saves the exact source, program and body worker events, and
-any native bytes delivered by the program worker. The oracle option
-saves the fresh Open CASCADE report and STEP. Evidence filenames use
-`full` for the original source, the body operation ordinal for
-`--through`, and `faces-N` for `--repeat-selector N`. A completed audit
-result requires the measured body and a clean Full report within the
-deadline.
+Each of the 20 captures writes `<stem>-<selection>-30.py` for the
+source, `.json` for the timed trace, `.body` when the program worker
+delivers native data, and `.oracle.json` and `.oracle.step` for the
+fresh oracle. The selection is `full` for the original source, the
+operation ordinal for `--through`, or `faces-N` for
+`--repeat-selector N`. The bundle command checks the complete matrix,
+source and body digests, normalized STEP data hashes, and the full
+chains against their frozen oracle rows. The body-only probe uses the
+full 004294 capture's source, native bytes and measured remaining
+budget. It asserts the same measurement deadline and writes
+`helical_gear_004294_s20260505-measure-only.json` with its frozen oracle
+row. Worker times and deadline cutoffs depend on the machine.
 
 ### Stock adapter continuity
 

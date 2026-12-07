@@ -7,6 +7,18 @@ from hashlib import sha256
 from pathlib import Path
 from time import monotonic
 
+MEASUREMENT_STEM = "helical_gear_004294_s20260505"
+MEASUREMENT_BODY_SHA = (
+    "9e16c9497d2b618443f1795d44065287a29d0f6b7d406ac63648db3b1cca76e6"
+)
+MEASUREMENT_EVENTS = [
+    ("begin", "native_read"),
+    ("end", "native_read"),
+    ("begin", "full"),
+    ("end", "full"),
+    ("begin", "measure"),
+]
+
 
 def chain(source):
     (assign,) = [
@@ -46,6 +58,80 @@ def measure_oracle(source, output):
     )
 
 
+def worker_trace(kind, outcome, start, origin):
+    events = []
+    for line in outcome.stderr.decode("utf-8").splitlines():
+        try:
+            event = json.loads(line)
+            event["seconds"] = event.pop("time") - origin
+            events.append(event)
+        except (json.JSONDecodeError, KeyError, TypeError):
+            continue
+    return {
+        "worker": kind.name,
+        "start_seconds": start - origin,
+        "end_seconds": monotonic() - origin,
+        "events": events,
+    }
+
+
+def event_stages(trace):
+    return [(event["event"], event["operation"]) for event in trace["events"]]
+
+
+def replay_measurement(program, oracle, original, report_file):
+    """Run only the body worker on the saved result of the original program."""
+    import replay_audit as audit
+    from arris_gym.sandbox import Sandbox, Status, _run, _zygote
+
+    capture = json.loads(original.read_text())
+    assert capture["stem"] == program.stem == MEASUREMENT_STEM
+    assert capture["timeout"] == audit.DEADLINE
+    source_sha = audit.digest(original.with_suffix(".py").read_bytes())
+    assert source_sha == capture["result"]["program_sha256"] == oracle.program_sha256
+    assert source_sha == audit.digest(program.text.encode())
+    native = original.with_suffix(".body").read_bytes()
+    native_sha = audit.digest(native)
+    assert native_sha == capture["body_sha256"] == MEASUREMENT_BODY_SHA
+    assert capture["result"]["status"] == Status.TIMEOUT.value
+    program_trace, body_trace = capture["trace"]
+    assert (program_trace["worker"], body_trace["worker"]) == ("PROGRAM", "BODY")
+    assert event_stages(body_trace) == MEASUREMENT_EVENTS
+    budget = capture["timeout"] - body_trace["start_seconds"]
+    assert 0 < budget < audit.DEADLINE
+
+    _zygote._ENTRY = "arris_gym._helical_reduction_worker"
+    with Sandbox() as sandbox:
+        zygote = sandbox._live_zygote()
+        kind = _zygote.JobKind.BODY
+        start = monotonic()
+        outcome = zygote.execute(
+            kind, native, deadline=start + budget, memory=audit.MEMORY
+        )
+        trace = worker_trace(kind, outcome, start, start)
+    verdict = _run.body_verdict(outcome, native, budget)
+    assert verdict.status is Status.TIMEOUT and verdict.measures is None, verdict
+    assert event_stages(trace) == MEASUREMENT_EVENTS, trace
+    # Entering measure proves Gym accepted the Full report's violation and
+    # unchecked counts before the watchdog stopped the worker.
+    audit.save(
+        report_file,
+        {
+            "stem": program.stem,
+            "program_sha256": source_sha,
+            "body_sha256": native_sha,
+            "source_capture": original.stem,
+            "body_budget_seconds": budget,
+            "memory_bytes": audit.MEMORY,
+            "status": verdict.status.value,
+            "message": verdict.message,
+            "full": {"ok": True, "violations": 0, "unchecked": 0},
+            "trace": trace,
+            "oracle": oracle.model_dump(mode="json", exclude={"step", "seconds"}),
+        },
+    )
+
+
 def collect(stem, source, timeout, report_file):
     from arris_gym.sandbox import Dialect, Sandbox, _run, _zygote
 
@@ -64,22 +150,7 @@ def collect(stem, source, timeout, report_file):
             if clock_start is None:
                 clock_start = started
             outcome = run(kind, payload, **kwargs)
-            events = []
-            for line in outcome.stderr.decode("utf-8").splitlines():
-                try:
-                    event = json.loads(line)
-                    event["seconds"] = event.pop("time") - clock_start
-                    events.append(event)
-                except (json.JSONDecodeError, KeyError, TypeError):
-                    continue
-            trace.append(
-                {
-                    "worker": kind.name,
-                    "start_seconds": started - clock_start,
-                    "end_seconds": monotonic() - clock_start,
-                    "events": events,
-                }
-            )
+            trace.append(worker_trace(kind, outcome, started, clock_start))
             if kind is _zygote.JobKind.PROGRAM:
                 frame = _run.program_verdict(outcome, timeout)
                 native = getattr(frame, "body", None)
@@ -117,6 +188,11 @@ def main():
         choices=(1, 2),
         help="evaluate the first face selector on the loft",
     )
+    selection.add_argument(
+        "--body-only-from",
+        type=Path,
+        help="replay the saved 004294 full-program capture under its remaining budget",
+    )
     parser.add_argument(
         "--oracle", action="store_true", help="also save the pinned oracle result"
     )
@@ -129,11 +205,24 @@ def main():
     if not audit.has_patch(gym):
         parser.error("install the diagnostic overlay in a disposable Gym clone first")
     hashes, _ = audit.cohort(args.frozen)
-    programs, _ = audit.benchcad(gym, args.frozen, hashes)
+    programs, oracle = audit.benchcad(gym, args.frozen, hashes)
     try:
         program = next(program for program in programs if program.stem == args.stem)
     except StopIteration:
         parser.error(f"{args.stem}: not in the pinned cohort")
+    args.out.mkdir(parents=True, exist_ok=True)
+    worker = Path(__file__).with_name("reduction_worker.py")
+    (package / "_helical_reduction_worker.py").write_bytes(worker.read_bytes())
+    if args.body_only_from is not None:
+        if args.stem != MEASUREMENT_STEM or args.oracle or args.timeout != audit.DEADLINE:
+            parser.error("--body-only-from uses the pinned 004294 oracle and deadline")
+        replay_measurement(
+            program,
+            oracle[program.stem],
+            args.body_only_from,
+            args.out / f"{args.stem}-measure-only.json",
+        )
+        return
     calls = operations(program.text)
     source = program.text
     if args.through is not None:
@@ -150,12 +239,9 @@ def main():
         source += f"result.faces({selector})\n" * args.repeat_selector
         source += "show_object(result)\n"
         suffix = f"faces-{args.repeat_selector}"
-    args.out.mkdir(parents=True, exist_ok=True)
     time_label = f"{args.timeout:g}".replace(".", "p")
     filename = args.out / f"{args.stem}-{suffix}-{time_label}"
     filename.with_suffix(".py").write_bytes(source.encode())
-    worker = Path(__file__).with_name("reduction_worker.py")
-    (package / "_helical_reduction_worker.py").write_bytes(worker.read_bytes())
     with (package / "_helical_sources.py").open("a") as pins:
         pins.write(f"SOURCES |= {{{sha256(source.encode()).hexdigest()!r}}}\n")
     collect(args.stem, source, args.timeout, filename.with_suffix(".json"))
