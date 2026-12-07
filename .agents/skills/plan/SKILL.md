@@ -77,6 +77,9 @@ and the human can read in two minutes: under ~150 lines and ~10 steps.
      separately. Exercise applicable tolerance gaps, equivalent
      periodic charts, numerical stopping limits, and caller interruption
      through the first public entry point as soon as it lands.
+     For a replay tool, exercise each failure stage named in acceptance in
+     the step that adds the tool. Assert the nonzero exit and the saved
+     stage, stem and typed details.
      Before setting a numerical threshold tighter than the model's linear
      tolerance, check it against the stored fixture or oracle record. If a
      step later shows the threshold is infeasible, raise the acceptance
