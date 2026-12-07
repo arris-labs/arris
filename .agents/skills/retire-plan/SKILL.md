@@ -8,8 +8,8 @@ argument-hint: <plan slug>
 # /retire-plan — move the durable parts, delete the rest
 
 Run by the human or a fresh coordinator after `/work`'s last step.
-The handoff carries the plan slug, verified SHA, acceptance commands and
-docs checklist. Deletion is the done signal.
+The handoff carries the plan slug, verified SHA, acceptance commands,
+required replay inputs and the docs checklist. Deletion is the done signal.
 
 ## Do
 

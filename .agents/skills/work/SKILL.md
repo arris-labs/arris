@@ -64,10 +64,13 @@ miss); reporting after one step and waiting for another `/work` is a bug.
    diagnosis loop (a red loop, then ranked hypotheses) before any theory. A geometry failure outside the step's scope becomes an ignored
    `regression/` fixture in the same step (`inspect` skill); its fix is a
    backlog line.
-7. Reply: what landed, the commit, anything surprising. Then list every
-   remaining unchecked step, one line each — number, `[weight]`, short
-   title, what it depends on or may rewrite — mark the next, and end with
-   `/work <slug> step N` (or `N-M`). Stop unless a range was requested.
+7. Reply: what landed, the commit, anything surprising. For a replay capture,
+   include the capture path and the exact successful command for consuming
+   it, with its working directory, interpreter and required environment.
+   Then list every remaining unchecked step, one line each — number,
+   `[weight]`, short title, what it depends on or may rewrite — mark the
+   next, and end with `/work <slug> step N` (or `N-M`). Stop unless a range
+   was requested.
 
 ## Keep to
 
@@ -100,6 +103,7 @@ or waiting on subagents.
 2. For each step in order, include a short reading list in the handoff:
    applicable repository rules, relevant ADRs and design sections, and
    source entry points. The step agent follows references as needed.
+   Pass on the command and capture path from any earlier replay it uses.
    Start one fresh subagent on the step's tier
    (`.agents/tiers.md` says how in this harness), and wait for its
    hand-back: the harness delivers it, never a poll of its output. Its prompt: "Work step N of `docs/plans/<slug>.md` in this
@@ -135,8 +139,9 @@ or waiting on subagents.
    a run in flight. `pass` is the plan's tip verified. `fail` is an earlier
    step's red: a fresh subagent on that step's tier fixes it in a commit
    carrying that step's suffix, before retirement. Start a fresh
-   retirement coordinator with only the slug, verified SHA, acceptance
-   commands and docs checklist from the plan, and the path to
+   retirement coordinator with the slug, verified SHA, acceptance commands,
+   any replay commands and capture paths it needs, the plan's docs
+   checklist, and the path to
    `.agents/skills/retire-plan/SKILL.md`. Use a fresh agent when it can
    delegate the review and fixes on their specified tiers. Where nesting
    cannot do that, hand off to a fresh top-level session with the same
