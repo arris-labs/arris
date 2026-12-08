@@ -18,6 +18,12 @@
   result first. Open the log on failure or a missed finish. If the turn
   resumes, recover the pinned SHA and existing job results before
   launching a run.
+  If the runner terminates the waiter, keep the same job directory and
+  expected finish. Read its verdict if present. Otherwise use a completion
+  notification or schedule a check near the expected finish when supported.
+  A new waiter can attach to the same job. If it reports a missing verdict
+  after acquiring the completion lock, inspect the job log and recover
+  from the last recorded passing phase.
 - In the review brief for singular topology or tolerance changes, ask
   which fixtures exercise both sides of the threshold and which downstream
   operations prove the resulting topology can be used or fails with the

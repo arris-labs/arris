@@ -55,8 +55,8 @@ if ! wait_for_file "$scratch/ready"; then
 fi
 # The waiter blocks while the job runs. Interrupting it leaves the job live.
 status=0
-timeout 1 "$launcher" --wait "$job" || status=$?
-[ "$status" = 124 ]
+timeout --preserve-status 1 "$launcher" --wait "$job" || status=$?
+[ "$status" = 143 ]
 [ ! -e "$job/exit.status" ]
 
 # Closing the launching session must leave the verdict writer alive.
