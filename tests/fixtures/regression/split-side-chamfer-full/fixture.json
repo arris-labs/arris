@@ -1,0 +1,19 @@
+{
+  "description": "The Dec 7 split-side chamfer reduction. The selected ellipse crosses the cylinder seam and a 0.05 normal-plane chord reaches beyond the far cap. The corpus test asks for that refusal on the operand of the valid 0.04965 reference chamfer, with the original split cap chart and the same chart turned half a revolution. At 200 sections of the selected ellipse, the maximum wall and cap chord errors are 1.41e-4 and 2.02e-4 for Open CASCADE and 1.22e-9 and 1.49e-9 for Arris. The fixture tolerances cover the measured effects on the nearby control under ADR-0062.",
+  "params": {"chart": 1},
+  "variants": {"turned_chart": {"chart": -1}},
+  "steps": [
+    {"name": "cylinder", "op": "cylinder", "base": [0, 0, -5.131367330593584], "axis": [0, 0, 1], "radius": 7.942762901327879, "height": 10.262734661187167},
+    {"name": "posed", "op": "transform", "of": "cylinder", "rotate": {"axis": [0, 1, 0], "angle_deg": 180}},
+    {"name": "side", "op": "split", "of": "posed", "plane": {"origin": [-2.669725985732893, 0.6381225345714687, 0.4846457117995093], "normal": [0.6420224188145023, 0.27067916217392773, -0.717314439353061], "x": ["0.0788749916341318 * chart", "-0.9539587581487726 * chart", "-0.28938110416191165 * chart"]}},
+    {"name": "result", "op": "chamfer", "of": "side", "edges": [[-3.2462804174499493, -7.24907897308282, -3.007633028716712]], "distance": 0.04965}
+  ],
+  "result": "result",
+  "tolerances": {"volume_rel": 3e-8, "area_rel": 1e-7, "centroid_abs": 2e-7, "inertia_rel": 5e-7},
+  "probes": [
+    {"label": "inside", "point": [0, 0, 0], "expect": "in"},
+    {"label": "outside", "point": [0, 0, 4], "expect": "out"},
+    {"label": "rim_removed", "point": [-3.2462804174499493, -7.24907897308282, -3.007633028716712], "expect": "out"},
+    {"label": "far_cap", "point": [0, 0, -5.131367330593584], "expect": "on"}
+  ]
+}

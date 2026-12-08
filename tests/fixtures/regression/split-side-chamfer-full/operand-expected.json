@@ -1,0 +1,198 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "24f06da1486906bc5503a8e53cd7977214f20c10d66d10acd378cbd74ef5c341",
+  "results": {
+    "default": {
+      "area": 772.0554296375149,
+      "centroid": [
+        1.5078268938801416,
+        0.6357057143549223,
+        -0.9178643831757074
+      ],
+      "counts": {
+        "edges": 6,
+        "faces": 4,
+        "loops": 4,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 4
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "half_space": {
+        "area": 772.0554296374612,
+        "counts": {
+          "edges": 6,
+          "faces": 4,
+          "loops": 4,
+          "shells": 1,
+          "solids": 1,
+          "vertices": 4
+        },
+        "degenerate": false,
+        "volume": 1411.4192256414935
+      },
+      "inertia": [
+        [
+          32908.472193967995,
+          2464.0398121561025,
+          -4779.431939400667
+        ],
+        [
+          2464.0398121561025,
+          28102.87850955812,
+          -2015.0271932544886
+        ],
+        [
+          -4779.431939400667,
+          -2015.0271932544886,
+          39190.14417393149
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 6,
+        "faces": 4,
+        "loops": 4,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 4
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "inside",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside",
+          "point": [
+            0.0,
+            0.0,
+            4.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "rim",
+          "point": [
+            -3.2462804174499493,
+            -7.24907897308282,
+            -3.007633028716712
+          ]
+        },
+        {
+          "class": "on",
+          "label": "far_cap",
+          "point": [
+            0.0,
+            0.0,
+            -5.131367330593584
+          ]
+        }
+      ],
+      "volume": 1411.4192256416109
+    },
+    "turned_chart": {
+      "area": 772.0554296375149,
+      "centroid": [
+        1.5078268938801416,
+        0.6357057143549223,
+        -0.9178643831757074
+      ],
+      "counts": {
+        "edges": 6,
+        "faces": 4,
+        "loops": 4,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 4
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "half_space": {
+        "area": 772.0554296375044,
+        "counts": {
+          "edges": 6,
+          "faces": 4,
+          "loops": 4,
+          "shells": 1,
+          "solids": 1,
+          "vertices": 4
+        },
+        "degenerate": false,
+        "volume": 1411.41922564159
+      },
+      "inertia": [
+        [
+          32908.472193967995,
+          2464.0398121561025,
+          -4779.431939400667
+        ],
+        [
+          2464.0398121561025,
+          28102.87850955812,
+          -2015.0271932544888
+        ],
+        [
+          -4779.431939400667,
+          -2015.0271932544888,
+          39190.14417393149
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 6,
+        "faces": 4,
+        "loops": 4,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 4
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "inside",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "class": "out",
+          "label": "outside",
+          "point": [
+            0.0,
+            0.0,
+            4.0
+          ]
+        },
+        {
+          "class": "on",
+          "label": "rim",
+          "point": [
+            -3.2462804174499493,
+            -7.24907897308282,
+            -3.007633028716712
+          ]
+        },
+        {
+          "class": "on",
+          "label": "far_cap",
+          "point": [
+            0.0,
+            0.0,
+            -5.131367330593584
+          ]
+        }
+      ],
+      "volume": 1411.4192256416109
+    }
+  }
+}

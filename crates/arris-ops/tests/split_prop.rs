@@ -39,9 +39,11 @@ use arris_debug::{prop, prop_shards};
 use arris_geom::Surface;
 use arris_math::nalgebra::UnitQuaternion;
 use arris_math::{Frame, Isometry, Point3, Vec3};
-use arris_ops::{OpError, Section, ShellSide, Split};
+use arris_ops::{BlendReason, OpError, Reason, Section, ShellSide, Split};
 use arris_topo::provenance::{PlaneSide, Role, SplitPart, audit, audit_many};
-use arris_topo::{Body, EntityId, Face, FaceId, Model, Orientation, Origin, Provenance, Shape};
+use arris_topo::{
+    Body, Edge, EntityId, Face, FaceId, Model, Orientation, Origin, Provenance, Shape,
+};
 use proptest::prelude::*;
 
 /// What the body is besides its target.
@@ -445,6 +447,28 @@ prop_shards! {
         }
 }
 
+/// A split side's cut face, by its role in the split record.
+fn split_cap(halves: &Split, side: PlaneSide) -> Option<Face> {
+    halves
+        .provenance
+        .generated_from(Role::Split(SplitPart::Cap(side)))
+        .iter()
+        .find_map(|s| match s.id {
+            EntityId::Face(id) => Some(Face::forward(id)),
+            _ => None,
+        })
+}
+
+/// The first coedge of the cap's outer loop, as the operand property selects it.
+fn cap_rim(m: &Model, cap: Face) -> Result<Option<Edge>, TestCaseError> {
+    Ok(m.face(cap.id)
+        .map_err(fail)?
+        .loops()
+        .first()
+        .and_then(|l| l.coedges().first())
+        .map(|c| c.edge_use()))
+}
+
 prop_shards! {
     /// Each side is an operand of every other operation: a boolean, a
     /// blend, an offset and a shell each return a body clean at `Full` or
@@ -470,30 +494,15 @@ prop_shards! {
                 settle(&m, &format!("fuse with the {name} side"), &[side, probe], made)?;
                 // The side's own cut face: what a consumer presses, shells
                 // away or rounds the rim of next.
-                let role = Role::Split(SplitPart::Cap(if side == halves.positive {
+                let plane_side = if side == halves.positive {
                     PlaneSide::Positive
                 } else {
                     PlaneSide::Negative
-                }));
-                let cap = halves
-                    .provenance
-                    .generated_from(role)
-                    .iter()
-                    .find_map(|s| match s.id {
-                        EntityId::Face(id) => Some(Face::forward(id)),
-                        _ => None,
-                    });
-                let Some(cap) = cap else {
+                };
+                let Some(cap) = split_cap(&halves, plane_side) else {
                     continue;
                 };
-                let rim = m
-                    .face(cap.id)
-                    .map_err(fail)?
-                    .loops()
-                    .first()
-                    .and_then(|l| l.coedges().first())
-                    .map(|c| c.edge_use());
-                if let Some(rim) = rim {
+                if let Some(rim) = cap_rim(&m, cap)? {
                     // A blend of the cut face's rim is the blend cycle's
                     // residue where it faults; the side must still be
                     // accepted as an operand, and clean where it works.
@@ -774,4 +783,69 @@ fn a_hole_loop_meets_a_shallow_section_line_beyond_the_vertex_tolerance() {
         made,
     )
     .unwrap();
+}
+
+/// Dec 7 Nightly's exact Case. At the ellipse's lowest point, the wall
+/// contact runs axially past the far cap. The trim must refuse by name.
+#[test]
+#[ignore = "walked chamfer admits an outer-loop crossing between its samples"]
+fn split_side_chamfer_full_nightly_case() {
+    use arris_debug::prop::body::MultiTool;
+    use arris_math::nalgebra::{Quaternion, Unit};
+
+    let unused_tool = MultiTool {
+        through: (0.1, 0.1, 0.1),
+        direction: Vec3::x_axis(),
+        radius: 0.1,
+    };
+    let case = Case {
+        cut: MultiCut {
+            target: MultiTarget::Cylinder {
+                radius: 7.942762901327879,
+                height: 10.262734661187167,
+            },
+            tools: vec![unused_tool; 2],
+            pose: Isometry::new(
+                Unit::new_unchecked(Quaternion::new(0.0, 0.0, 1.0, 0.0)),
+                Vec3::zeros(),
+            ),
+        },
+        kind: Kind::Plain,
+        at: [
+            0.16806028449411262,
+            0.04017006062618253,
+            -0.04722383729089287,
+        ],
+        turn: Unit::new_unchecked(Quaternion::new(
+            0.6647650776344145,
+            0.13656462111632336,
+            -0.35027544102152597,
+            -0.6455575971470255,
+        )),
+    };
+    let mut m = Model::default();
+    let (_, _, halves) = split_of(&mut m, &case).unwrap().unwrap();
+    let cap = split_cap(&halves, PlaneSide::Positive).unwrap();
+    let rim = cap_rim(&m, cap).unwrap().unwrap();
+    let wall = m
+        .edge_uses(rim.id)
+        .unwrap()
+        .iter()
+        .find(|incidence| incidence.face != cap.id)
+        .unwrap()
+        .face;
+    match chamfer(&mut m, halves.positive, &[rim], 0.05) {
+        Err(OpError::Degenerate {
+            reason: Reason::Blend(BlendReason::TooLarge),
+            entities,
+        }) => {
+            assert!(entities.contains(&Edge::forward(rim.id).shape()));
+            assert!(entities.contains(&Face::forward(wall).shape()));
+        }
+        Err(other) => panic!("expected BlendTooLarge, got {other}"),
+        Ok((body, _)) => panic!(
+            "expected BlendTooLarge, got a body\n{}",
+            check(&m, body, Level::Full)
+        ),
+    }
 }

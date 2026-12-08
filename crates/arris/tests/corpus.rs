@@ -49,6 +49,8 @@ mod retainer_plate_arc_union;
 mod shell;
 #[path = "corpus/sketch_left_edge_cut.rs"]
 mod sketch_left_edge_cut;
+#[path = "corpus/split_side_chamfer.rs"]
+mod split_side_chamfer;
 #[path = "corpus/tangent_bore_column.rs"]
 mod tangent_bore_column;
 #[path = "corpus/tangent_boss_corner.rs"]
@@ -2524,6 +2526,10 @@ corpus_tests! {
     /// common with a half-space box offsets clean.
     #[ignore = "kernel bug: offset_faces of a split side's cut face fails the checker at V2, V3 and L2, 2.6e-7 and 1.5e-2 (docs/BACKLOG.md, a split side's cap offset)"]
     regression_split_cap_offset_checker_fault => run "regression/split-cap-offset-checker-fault";
+    /// The split-side rim's axial clearance controls whether its chamfer fits.
+    #[ignore = "walked chamfer admits an outer-loop crossing between its samples"]
+    regression_split_side_chamfer_full => custom "regression/split-side-chamfer-full",
+        split_side_chamfer::run;
     /// Open CASCADE's own STEP of `blend/bead-root-fillet`, read as a part: its
     /// walked blend of degree 2 by 14, on which the reader fits a contact's
     /// pcurve for minutes and then refuses it.

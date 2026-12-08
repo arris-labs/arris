@@ -2218,6 +2218,37 @@ patch release remains deferred.
 [Cross-hole replay](#benchcad-cross-hole-bounds-rescore) ·
 [Cam measure differences](BACKLOG.md#benchcad-rounded-rim-bounds)
 
+### Split-side chamfer Full validation
+
+**Status: selected 2026-12-08 beside C16.** Both plan slots were free.
+Dec 7 Nightly repeats the positive-side chamfer that returns a body with
+a self-crossing face loop and an intersection away from shared edges.
+Dec 5 and Nov 30 recorded the same pair of Full rows on positive-side
+chamfers. The Dec 7 JUnit shrinks the case to a plain cylinder and one
+split-cap rim edge. ADR-0020 gives this returned-body defect priority:
+the split side passes Full as an operand, and its chamfer must produce
+valid geometry or give a geometrically justified typed refusal.
+[Split-side finding](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full) ·
+[Plan](plans/split-side-chamfer-full.md)
+
+The completed Dec 7 review covers all 13 JUnit reports. The 27 real-part
+surveys completed 153 stages with zero kernel-row blockers, the CTC-02
+drill-count disagreement and seven named waits. The C16 histogram spans
+38 parts, and the script corpus built 70 of 71 stages with one shell
+refusal. Carry forward the 42 BenchCAD verdicts and native body digests
+and the 940 CAD-Recode builds.
+[Nightly review](BACKLOG.md#findings) ·
+[C16 baselines](#c16--tangent-contact-face-arrangements)
+
+Defer the 93 helical deadlines, the 198 unclassified cross-hole measure
+outcomes, and the pending Gym thin-box checker and same-domain cleanup
+reports. The thin-box case is at the oracle's minimum admitted width.
+Same-domain cleanup affects selection for a joined rim chamfer even
+though the split cylinder agrees in measures. The C16 patch release
+decision remains deferred.
+[Helical replay](#benchcad-helical-gear-loft-fidelity) ·
+[Cross-hole replay](#benchcad-cross-hole-bounds-rescore)
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and
