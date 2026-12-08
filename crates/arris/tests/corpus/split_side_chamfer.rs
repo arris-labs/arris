@@ -1,10 +1,13 @@
 //! The positive split side has an oblique rim that almost reaches the far cap.
 
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use arris_check::{Level, check};
-use arris_debug::{corpus, fixtures};
-use arris_ops::{BlendReason, Control, OpError, Reason, chamfer};
+use arris_debug::{corpus, dump_text, fixtures};
+use arris_io::{body, native};
+use arris_ops::{BlendReason, Control, OpError, Reason, Stop, chamfer};
 use arris_topo::provenance::{PlaneSide, Role, SplitPart};
-use arris_topo::{Edge, EntityId, Face, Model};
+use arris_topo::{Body, Edge, EntityId, Face, Model};
 
 pub(super) fn run(name: &str) {
     let dir = fixtures::corpus_root().join(name);
@@ -30,10 +33,16 @@ pub(super) fn run(name: &str) {
         corpus::measure_stage(&fixture, &chain, expected).unwrap();
         corpus::probe_stage(&fixture, &chain, expected).unwrap();
         corpus::provenance_stage(&fixture, &chain).unwrap();
-        let bytes =
-            arris_io::body::write(&chain.model, body, &chain.steps["result"].provenance).unwrap();
+        let dump = dump_text(&chain.model, body).unwrap();
+        let dump_path = corpus::dump_path(&dir, &variant);
+        if corpus::blessing() {
+            std::fs::write(&dump_path, &dump).unwrap();
+        } else {
+            assert_eq!(std::fs::read_to_string(&dump_path).unwrap(), dump);
+        }
+        let bytes = body::write(&chain.model, body, &chain.steps["result"].provenance).unwrap();
         let mut read_back = Model::default();
-        let native = arris_io::body::read(&mut read_back, &bytes, &Control::NONE).unwrap();
+        let native = body::read(&mut read_back, &bytes, &Control::NONE).unwrap();
         let report = check(&read_back, native.body, Level::Full);
         assert!(
             report.is_ok() && report.unchecked().is_empty(),
@@ -97,6 +106,50 @@ pub(super) fn run(name: &str) {
                 )),
             }
         }
+        if variant == "default" {
+            assert_interruptions(&chain.model, side.body, rim, 0.04965);
+        }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+fn assert_interruptions(model: &Model, body: Body, rim: Edge, distance: f64) {
+    let before = native::to_bytes(model).unwrap();
+    let mut baseline = model.clone();
+    let calls = AtomicU64::new(0);
+    let count = || {
+        calls.fetch_add(1, Ordering::Relaxed);
+        false
+    };
+    let expected = chamfer(
+        &mut baseline,
+        body,
+        &[rim],
+        distance,
+        &Control::poll(&count),
+    )
+    .unwrap();
+    let total = calls.load(Ordering::Relaxed);
+    assert!(total > 1);
+    let late = total - 1;
+    let asked = AtomicU64::new(0);
+    let stop = || asked.fetch_add(1, Ordering::Relaxed) == late;
+    let mut retry = model.clone();
+    for (control, cause) in [
+        (Control::budget(late), Stop::Budget),
+        (Control::poll(&stop), Stop::Poll),
+    ] {
+        let error = chamfer(&mut retry, body, &[rim], distance, &control).unwrap_err();
+        let OpError::Interrupted(interrupted) = error else {
+            panic!("expected interruption at the last tick, got {error}");
+        };
+        assert_eq!((interrupted.by, interrupted.steps), (cause, late));
+        assert_eq!(native::to_bytes(&retry).unwrap(), before);
+    }
+    let repeated = chamfer(&mut retry, body, &[rim], distance, &Control::NONE).unwrap();
+    assert_eq!(repeated, expected);
+    assert_eq!(
+        native::to_bytes(&retry).unwrap(),
+        native::to_bytes(&baseline).unwrap()
+    );
 }

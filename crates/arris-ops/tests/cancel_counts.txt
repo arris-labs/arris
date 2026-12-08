@@ -493,6 +493,7 @@ blend/split-rim-disc-chamfer: 8
 blend/split-rim-disc-fillet: 8
 blend/split-rim-two-edge-vertex-chamfer: 8
 blend/split-rim-two-edge-vertex-fillet: 8
+blend/split-side-chamfer-full: 100001
 blend/split-torus-collar-fillet: 8
 blend/split-torus-ring-fillet: 8
 blend/stadium-outline-chamfer: 18

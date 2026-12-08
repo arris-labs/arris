@@ -207,9 +207,7 @@ pub(super) fn chord(a: Point3, b: Point3, tol: Tolerance) -> Result<(Curve, Inte
 /// edge's own tolerance of that edge's curve, in 3D, is on that edge: a
 /// read edge's pcurve may stand off its curve by as much (ADR-0062, step
 /// 10b), and an arc ending on the edge at a grazing angle runs inside it.
-/// A curve that stays on `side` at every sample is still off it where it
-/// crosses a loop neither of its ends lies on: a hole that fits between
-/// two samples (`blend/split-cylinder-rim-chamfer-past-a-hole`).
+/// A separate loop crossing can locate an excursion between samples.
 pub(super) fn on_side_of_face(
     m: &Model,
     face: FaceId,
@@ -217,6 +215,30 @@ pub(super) fn on_side_of_face(
     range: Interval,
     side: Side,
     samples: usize,
+) -> Result<bool, OpError> {
+    fit_on_side(m, face, pcurve, range, side, samples, false)
+}
+
+/// A walked chamfer's retained contact lies inside its face, including
+/// between crossings of the loops its ends meet.
+pub(super) fn walked_chamfer_fits(
+    m: &Model,
+    face: FaceId,
+    pcurve: &Curve2,
+    range: Interval,
+    samples: usize,
+) -> Result<bool, OpError> {
+    fit_on_side(m, face, pcurve, range, Side::Inside, samples, true)
+}
+
+fn fit_on_side(
+    m: &Model,
+    face: FaceId,
+    pcurve: &Curve2,
+    range: Interval,
+    side: Side,
+    samples: usize,
+    check_end_loops: bool,
 ) -> Result<bool, OpError> {
     let tolerance = m.face(face)?.tolerance();
     let domain = FaceDomain::of(m, face, tolerance)?;
@@ -228,22 +250,25 @@ pub(super) fn on_side_of_face(
             return Ok(false);
         }
     }
-    Ok(!crosses_a_loop(m, &domain, pcurve, range)?)
+    Ok(!crosses_a_loop(
+        m,
+        &domain,
+        pcurve,
+        range,
+        check_end_loops.then_some(side),
+    )?)
 }
 
-/// `true` when `pcurve` over `range` crosses a loop of the domain that
-/// neither of its ends lies on: a hole, or an island of the outer loop,
-/// small enough to pass between [`on_side_of_face`]'s samples. The curve is
-/// a polyline within the band at its midpoint, tried in the translates the
-/// domain's loops may be written in, and only its segments in a loop's box
-/// are tried against that loop. An end lies on a loop within the band of
-/// the widest of the face's edges: a read edge's pcurve may stand off its
-/// curve by its own tolerance, as [`near_wide_edge`] allows a sample.
+/// A loop away from the contact ends must not meet the contact. On a loop
+/// an end meets, `side_at_end_loops` gives the required side for a walked
+/// chamfer. Evaluate the pcurve between its polygon crossings, using the
+/// face's periodic translates together so a seam alone does not change sides.
 fn crosses_a_loop(
     m: &Model,
     domain: &FaceDomain<'_>,
     pcurve: &Curve2,
     range: Interval,
+    side_at_end_loops: Option<Side>,
 ) -> Result<bool, OpError> {
     let piece = Piece::along(pcurve, range);
     let surface = domain.surface();
@@ -255,18 +280,19 @@ fn crosses_a_loop(
         widest = widest.max(m.edge(x)?.tolerance());
     }
     let wide = band(surface, mid, widest).max(near);
-    let points = piece.sample(piece.segment_count(near));
+    let segments = piece.segment_count(near);
+    let points = piece.sample(segments);
     let periods = surface.period();
+    let mut crossings = Vec::new();
     for polygon in domain.polygons() {
-        // A loop an end lies on is the corner's own: the curve meets it
-        // there by construction, within the band and the polygon's chord.
+        // A read edge's pcurve may stand off its curve by its tolerance.
         let reach = 2.0 * (wide + polygon.chord_deviation());
         let holds_an_end = ends.iter().any(|&end| {
             polygon
                 .segments()
                 .any(|(a, b)| distance_to_segment(end, a, b) <= reach)
         });
-        if holds_an_end {
+        if holds_an_end && side_at_end_loops.is_none() {
             continue;
         }
         let mut ring: Vec<Point2> = polygon.points().to_vec();
@@ -278,22 +304,50 @@ fn crosses_a_loop(
             for dv in shifts(periods[1]) {
                 let shift = Vec2::new(du, dv);
                 let moved: Vec<Point2> = points.iter().map(|&p| p + shift).collect();
-                for (curve_run, curve_box) in runs(&moved) {
+                for (run, (curve_run, curve_box)) in runs(&moved).into_iter().enumerate() {
                     for (loop_run, loop_box) in &loop_runs {
                         if !boxes_meet(curve_box, *loop_box) {
                             continue;
                         }
-                        let crossed = curve_run.windows(2).any(|a| {
-                            loop_run
-                                .windows(2)
-                                .any(|b| segments_intersect(a[0], a[1], b[0], b[1]))
-                        });
-                        if crossed {
-                            return Ok(true);
+                        for (i, (&a0, &a1)) in
+                            curve_run.iter().zip(curve_run.iter().skip(1)).enumerate()
+                        {
+                            for (&b0, &b1) in loop_run.iter().zip(loop_run.iter().skip(1)) {
+                                if !segments_intersect(a0, a1, b0, b1) {
+                                    continue;
+                                }
+                                if !holds_an_end {
+                                    return Ok(true);
+                                }
+                                let across = b1 - b0;
+                                let denominator = (a1 - a0).perp(&across);
+                                if denominator != 0.0 {
+                                    let s = ((b0 - a0).perp(&across) / denominator).clamp(0.0, 1.0);
+                                    crossings.push((run * RUN + i) as f64 + s);
+                                }
+                            }
                         }
                     }
                 }
             }
+        }
+    }
+    let Some(side) = side_at_end_loops else {
+        return Ok(false);
+    };
+    if crossings.is_empty() {
+        return Ok(false);
+    }
+    // A polyline crossing locates a place to try the actual curve.
+    crossings.extend([0.0, segments as f64]);
+    crossings.sort_by(f64::total_cmp);
+    crossings.dedup();
+    for (&lo, &hi) in crossings.iter().zip(crossings.iter().skip(1)) {
+        let t = range.lerp(lo.midpoint(hi) / segments as f64);
+        let uv = pcurve.point(t);
+        let found = domain.side(uv).0;
+        if found != side && found != Side::Boundary && !near_wide_edge(m, domain, uv)? {
+            return Ok(true);
         }
     }
     Ok(false)

@@ -1763,6 +1763,9 @@ corpus_tests! {
     /// within the distance of it: the contact would run through the hole,
     /// between the fit test's samples, and is refused as too large.
     blend_split_cylinder_rim_chamfer_past_a_hole => run "blend/split-cylinder-rim-chamfer-past-a-hole";
+    /// The split-side rim's axial clearance controls whether its chamfer fits.
+    blend_split_side_chamfer_full => custom "blend/split-side-chamfer-full",
+        split_side_chamfer::run;
     /// A spherical dimple's rim split in two, one half filleted: a plane
     /// against a sphere, convex; Open CASCADE builds the ring as one face.
     blend_split_dimple_rim_fillet => run "blend/split-dimple-rim-fillet";
@@ -2526,10 +2529,17 @@ corpus_tests! {
     /// common with a half-space box offsets clean.
     #[ignore = "kernel bug: offset_faces of a split side's cut face fails the checker at V2, V3 and L2, 2.6e-7 and 1.5e-2 (docs/BACKLOG.md, a split side's cap offset)"]
     regression_split_cap_offset_checker_fault => run "regression/split-cap-offset-checker-fault";
-    /// The split-side rim's axial clearance controls whether its chamfer fits.
-    #[ignore = "walked chamfer admits an outer-loop crossing between its samples"]
-    regression_split_side_chamfer_full => custom "regression/split-side-chamfer-full",
-        split_side_chamfer::run;
+    /// Full must decide the two fillet stripes across the seam of a posed split cap.
+    #[ignore = "the two NURBS fillet stripes are undecided at S5"]
+    regression_split_cap_fillet_seam_undecided => custom "regression/split-cap-fillet-seam-undecided",
+        |name| {
+            let dir = fixtures::corpus_root().join(name);
+            let fixture = fixtures::load(&dir).unwrap();
+            let chain = corpus::chain(&dir, "default").unwrap();
+            let (_, report) = corpus::check_stage(&fixture, &chain).unwrap();
+            assert!(report.unchecked().is_empty(), "{report}");
+            run(name);
+        };
     /// Open CASCADE's own STEP of `blend/bead-root-fillet`, read as a part: its
     /// walked blend of degree 2 by 14, on which the reader fits a contact's
     /// pcurve for minutes and then refuses it.

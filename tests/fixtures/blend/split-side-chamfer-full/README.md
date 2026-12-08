@@ -9,7 +9,9 @@ is from `f13c1f8513e0f177adc7463d321636e7fc304951`. The extracted
 Run the following from the repository root, and repeat under the pinned
 revision with `tools/replay-in-worktree.sh`. Both that revision and
 `87f1b425cc327ac29867c29ed832e704a76a3695` report L5 on `f55` and S5 in
-`s13` between `f5` and `f57`. The chunk stops at that failure.
+`s13` between `f5` and `f57`. With the chamfer corrected, the chunk
+reaches a [separate fillet failure](../../regression/split-cap-fillet-seam-undecided/README.md),
+`S5? s12` on NURBS faces `f52/f53`.
 
 ```sh
 ARRIS_PROPTEST_SEED=b90a0e1b6b84f3d973436d87e3c61bf96bc1e26f0580b07a028a91a1a1325a3d \
@@ -22,14 +24,15 @@ The direct test keeps the saved `Case`, including its cylinder pose,
 plane rotation and origin fractions. It audits both split sides and
 selects the first cap coedge through the positive cap's role. The
 reduction removes the unused drills and the property's unrelated
-operations. It gives the same L5 and S5 violations, with IDs assigned
-by the shorter build. Native read-back rejects the same two violations.
+operations. Before the fix it gave the same L5 and S5 violations, with
+IDs assigned by the shorter build. Native read-back rejected the same two
+violations.
 
 ```sh
 cargo nextest run -p arris-ops --test split_prop \
-  -E 'test(=split_side_chamfer_full_nightly_case)' --run-ignored ignored-only
+  -E 'test(=split_side_chamfer_full_nightly_case)'
 cargo nextest run -p arris --test corpus \
-  -E 'test(=regression_split_side_chamfer_full)' --run-ignored ignored-only
+  -E 'test(=blend_split_side_chamfer_full)'
 ```
 
 ## Contact and trim
@@ -61,20 +64,23 @@ rim twice, near `(-7.289877171, -3.153596889, -5.131367331)` and
 `(-7.347264753, -3.017479603, -5.131367331)` in the L5 polygon. These
 witnesses are outside the entity tolerance of `1e-7`.
 
-The first bad decision is the wall contact's fit test in `walked_contacts`.
-After the end trims and period placement, `on_side_of_face` misses the
+The first bad decision was the wall contact's fit test in `walked_contacts`.
+After the end trims and period placement, `on_side_of_face` missed the
 excursion between its fixed interior samples. Its second check,
-`crosses_a_loop`, skips the entire outer loop because a contact end is on
+`crosses_a_loop`, skipped the entire outer loop because a contact end was on
 it. The end coedges and the crossed coedge are distinct incidences on
-that loop. `rebuild::rewrite` receives an already invalid retained trim.
-Changing only the split cap chart by a half turn reproduces the failure.
+that loop. `rebuild::rewrite` received an already invalid retained trim.
+Changing only the split cap chart by a half turn reproduced the failure.
 
 The exact axial clearance is `0.049668443138394`. A chord can move down
 by at most its length, so the control at `0.04965` stays above the far cap
 all along the rim. It builds and passes Full live and after native
 read-back in both cap charts. Distances `0.04970` and `0.05` exceed the
-clearance by more than the model tolerance. The desired outcome is
+clearance by more than the model tolerance. Both charts now return
 `BlendTooLarge` naming the selected rim and its cylindrical wall.
+The admitted chamfer's final tick can be stopped by budget or by polling.
+Both interruptions preserve the model bytes, and retry reproduces the
+body, provenance and model bytes.
 
 ## Open CASCADE reference
 
@@ -99,7 +105,7 @@ area and largest inertia component differences are `1.93e-8`, `7.31e-8`
 and `3.13e-7`. The centroid separation is `1.09e-7`.
 
 ```sh
-fixture=tests/fixtures/regression/split-side-chamfer-full
+fixture=tests/fixtures/blend/split-side-chamfer-full
 operand=$(mktemp -d)
 tools/oracle/.venv/bin/python - "$fixture" "$operand" <<'PY'
 import json

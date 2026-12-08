@@ -701,6 +701,10 @@ existing centroid disagreement recorded below.
   between `f5/f57`. Use the Dec 7 seed and 5000 cases with that exact test.
 - State: measured (the triage keys by signature in `tools/nightly-known.txt`; no shrunk case).
 - The fix is: shrink each signature (L5 of a fillet, S5 away from shared edges, E8 of a chamfer, NURBS pair undecided) to a `regression/` fixture, then fix the blend, the chamfer's edge curve, or S5.
+- The Dec 7 chunk continues past the chamfer and reports the positive-side
+  fillet's undecided NURBS pair `f52/f53` in `s12`. The
+  [posed cylinder reduction](../tests/fixtures/regression/split-cap-fillet-seam-undecided/README.md)
+  also reproduces on `c09e6c8b`.
 
 ### cut-many-differs-from-the-chain-of-cuts
 

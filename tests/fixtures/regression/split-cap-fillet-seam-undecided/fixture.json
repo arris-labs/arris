@@ -1,0 +1,17 @@
+{
+  "description": "A fillet on the positive cap of a posed, obliquely split cylinder. Full leaves the two joined NURBS fillet stripes undecided at their seam.",
+  "steps": [
+    {"name": "cylinder", "op": "cylinder", "base": [0, 0, -5.131367330593584], "axis": [0, 0, 1], "radius": 7.942762901327879, "height": 10.262734661187167},
+    {"name": "posed", "op": "transform", "of": "cylinder", "rotate": {"axis": [0.8126731107454824, -0.5368713206432479, -0.20229941327861534], "angle_deg": 168.2898594967584}, "translate": [-1.6294123288902236, 0.0, -74.46820951001142]},
+    {"name": "side", "op": "split", "of": "posed", "plane": {"origin": [-1.0352467429226098, -2.7217028794966396, -74.37429802944324], "normal": [-0.758823457962312, 0.5145979742406028, -0.3992190934231318], "x": [0.6392538059088269, 0.47114288884552724, -0.6077655386095623]}},
+    {"name": "result", "op": "fillet", "of": "side", "edges": [[4.187792199982809, 0.1073179851295509, -80.65545067724136]], "radius": 0.05}
+  ],
+  "result": "result",
+  "tolerances": {"volume_rel": 3e-08, "area_rel": 1e-07, "centroid_abs": 2e-07, "inertia_rel": 5e-07},
+  "probes": [
+    {"label": "inside", "point": [-1.6294123288902236, 0.0, -74.46820951001142], "expect": "in"},
+    {"label": "outside", "point": [0.12395464851236748, -0.2056475834123196, -70.8788623111477], "expect": "out"},
+    {"label": "rim_removed", "point": [4.187792199982808, 0.10731798512955759, -80.65545067724136], "expect": "out"},
+    {"label": "far_cap", "point": [-3.878704835486542, 0.2638133227843741, -79.07277424861313], "expect": "on"}
+  ]
+}

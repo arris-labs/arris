@@ -56,7 +56,7 @@ requiring a robustness or bounding argument. The grade sets the tier.
   and chamfer, and record the first bad decision. Compare Dec 5 shard
   1/chunk 2 and Nov 30 shard 3/chunk 5 to establish whether they take
   the same failing path.
-- [ ] Step 2 **[3]**. Correct that decision and run the exact case,
+- [x] Step 2 **[3]**. Correct that decision and run the exact case,
   reduction and controls below in the same commit. Check interruption
   and deterministic retry through public `chamfer`. Activate and bless
   the passing fixture in `blend/`, including the cancellation counts.
@@ -141,6 +141,11 @@ requiring a robustness or bounding argument. The grade sets the tier.
   draw crosses the far cap on the second seam arc and Dec 5 crosses a
   drilled edge on the outer loop. The fixture records both Full witnesses
   and the valid nearby Open CASCADE reference. [Reduction and evidence][reduction]
+- Settled in Step 2. Open walked chamfer contacts are checked between
+  their crossings of loops that carry an end. The shared fillet fit
+  keeps its existing treatment of those loops, which two NIST fillets
+  need. The Dec 7 chunk reaches a separate `S5?` on a positive-side
+  fillet after the chamfer is corrected. [Fillet reduction][fillet]
 
 [finding]: ../BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full
 [junit]: https://github.com/arris-labs/arris/actions/runs/47810941546/artifacts/16072575622
@@ -150,4 +155,5 @@ requiring a robustness or bounding argument. The grade sets the tier.
 [benchcad]: ../../tests/fixtures/blend/benchcad-sprocket-point-contact/README.md#pinned-42-row-replay
 [cadrecode]: ../../tests/fixtures/boolean/fuse-pull-handle-cylinder-tangency/README.md#cad-recode
 [baseline]: ../../tests/fixtures/regression/cad-recode-sketch-contact-317/README.md#acceptance-replay
-[reduction]: ../../tests/fixtures/regression/split-side-chamfer-full/README.md
+[reduction]: ../../tests/fixtures/blend/split-side-chamfer-full/README.md
+[fillet]: ../../tests/fixtures/regression/split-cap-fillet-seam-undecided/README.md

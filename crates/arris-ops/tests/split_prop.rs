@@ -788,7 +788,6 @@ fn a_hole_loop_meets_a_shallow_section_line_beyond_the_vertex_tolerance() {
 /// Dec 7 Nightly's exact Case. At the ellipse's lowest point, the wall
 /// contact runs axially past the far cap. The trim must refuse by name.
 #[test]
-#[ignore = "walked chamfer admits an outer-loop crossing between its samples"]
 fn split_side_chamfer_full_nightly_case() {
     use arris_debug::prop::body::MultiTool;
     use arris_math::nalgebra::{Quaternion, Unit};

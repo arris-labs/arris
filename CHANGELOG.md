@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `chamfer` reports `BlendTooLarge` when a split cap's rim chamfer
+  reaches through the far rim of its cylindrical wall. The error names
+  the blended edge and the wall.
 - `interference` and `common` handle extruded profiles whose
   plane–cylinder joins cross along the same axial edge.
 - `interference` and `common` handle an extruded rectangle whose
