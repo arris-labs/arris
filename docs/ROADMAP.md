@@ -1442,6 +1442,16 @@ The Open CASCADE STEP import of the reduced second boss remains a
   Twine checks passed. The maintainer approved the expanded batch after
   reviewing the version derivation and check results on 2026-12-08.
   [Main CI](https://github.com/arris-labs/arris/actions/runs/46966042007)
+- **2026-12-08 release follow-up.** The `v0.14.0` tag triggered its
+  release workflow at 21:50:07 UTC. The oracle jobs for the tag and main
+  both reproduced a STEP self-read topology change in the turned
+  pull-handle fixture. The freshly built Open CASCADE result agreed with
+  the pinned oracle data. Its own STEP read-back changed 7 vertices and
+  10 edges to 8 vertices and 12 edges. The fixture records this under
+  `analytic.step_differs` (ADR-0023). Both registry publications were
+  pending when the failure was diagnosed.
+  [Tag oracle](https://github.com/arris-labs/arris/actions/runs/48169637469/job/147844110099)
+  · [Main oracle](https://github.com/arris-labs/arris/actions/runs/48169622798/job/147843936293)
 
 | Checkpoint identity | Revision or SHA-256 |
 | --- | --- |

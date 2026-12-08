@@ -20,7 +20,8 @@
   ],
   "analytic": {
     "genus": 0,
-    "occt_odd_euler": "Open CASCADE keeps two wires that meet at the touch vertex on the crossbar wall."
+    "occt_odd_euler": "Open CASCADE keeps two wires that meet at the touch vertex on the crossbar wall.",
+    "step_differs": "Open CASCADE's own STEP read-back changes the tangent contact topology from 7 vertices and 10 edges (odd Euler characteristic) to 8 vertices and 12 edges (genus 1), with the same measures and probe classifications within tolerance."
   },
   "tolerances": {"volume_rel": 1e-09, "area_rel": 1e-09, "centroid_abs": 1e-09, "probe": 1e-07}
 }
