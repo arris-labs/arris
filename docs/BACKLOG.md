@@ -699,8 +699,13 @@ existing centroid disagreement recorded below.
   positive side's chamfer in `a_side_is_an_operand_of_every_operation::shard_3`,
   chunk 33. The returned body has L5 on `f55` and an S5 intersection
   between `f5/f57`. Use the Dec 7 seed and 5000 cases with that exact test.
-- State: measured (the triage keys by signature in `tools/nightly-known.txt`; no shrunk case).
-- The fix is: shrink each signature (L5 of a fillet, S5 away from shared edges, E8 of a chamfer, NURBS pair undecided) to a `regression/` fixture, then fix the blend, the chamfer's edge curve, or S5.
+- State: the Dec 7 positive-side chamfer returns `BlendTooLarge` at
+  the out-of-range distance. The Dec 5 and Nov 30 same-cause replays pass.
+  The admitted control passes Full live and after native read-back.
+  [Chamfer evidence](../tests/fixtures/blend/split-side-chamfer-full/README.md)
+- The remaining fillet and independent chamfer signatures stay open.
+  Reduce the L5, S5 and E8 cases separately and preserve the matching
+  triage keys in `tools/nightly-known.txt` while they cover other draws.
 - The Dec 7 chunk continues past the chamfer and reports the positive-side
   fillet's undecided NURBS pair `f52/f53` in `s12`. The
   [posed cylinder reduction](../tests/fixtures/regression/split-cap-fillet-seam-undecided/README.md)

@@ -2220,7 +2220,22 @@ patch release remains deferred.
 
 ### Split-side chamfer Full validation
 
-**Status: selected 2026-12-08 beside C16.** Both plan slots were free.
+**Status: done 2026-12-08 beside C16.** The walked chamfer checks for a wall
+excursion between sampled trim crossings when the contact ends meet that
+loop. It refuses the Dec 7 split cap at `0.04970` and `0.05` with
+`BlendTooLarge` naming its edge and wall. The nearby `0.04965` control
+matches the Open CASCADE fixture and passes Full live and after native
+read-back in both cap charts. NX's default offset leaves the wall
+contact above the far cap at all three distances. The native contact
+measurements show where its construction differs from Arris's chord.
+[Fixture and independent comparison](../tests/fixtures/blend/split-side-chamfer-full/README.md)
+
+The Dec 5 and Nov 30 chunks pass. The Dec 7 chunk reaches a separate
+undecided fillet pair. The reviewed wheel preserves all 42 BenchCAD
+verdicts and native body digests and all 940 CAD-Recode builds.
+[Remaining fillet finding](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+
+Selected 2026-12-08 with both plan slots free.
 Dec 7 Nightly repeats the positive-side chamfer that returns a body with
 a self-crossing face loop and an intersection away from shared edges.
 Dec 5 and Nov 30 recorded the same pair of Full rows on positive-side
@@ -2228,8 +2243,7 @@ chamfers. The Dec 7 JUnit shrinks the case to a plain cylinder and one
 split-cap rim edge. ADR-0020 gives this returned-body defect priority:
 the split side passes Full as an operand, and its chamfer must produce
 valid geometry or give a geometrically justified typed refusal.
-[Split-side finding](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full) ·
-[Plan](plans/split-side-chamfer-full.md)
+[Split-side finding](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
 
 The completed Dec 7 review covers all 13 JUnit reports. The 27 real-part
 surveys completed 153 stages with zero kernel-row blockers, the CTC-02

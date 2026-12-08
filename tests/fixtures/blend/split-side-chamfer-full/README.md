@@ -127,6 +127,47 @@ tools/oracle/.venv/bin/python tools/oracle/expected.py "$fixture" "$operand"
 cmp "$operand/expected.json" "$fixture/operand-expected.json"
 ```
 
+## Independent NX comparison
+
+NX 2506 build 9120 imports the positive operand at scale 100, with
+optional STEP repair disabled. Its in-memory operand volume and area
+agree with Arris to relative differences below `3.1e-10` and
+`3.7e-10`, respectively. The saved selector finds one edge and NX's
+tangent rule follows both rim arcs with no update warnings. The
+comparison uses symmetric offsets and mass-property accuracy `1.0`.
+The default method reproduces explicit Edges Along Faces, with the same
+results in both cap charts.
+
+The wall contact comes from evaluating the native edge between the
+cylinder and the chamfer in the axial plane through the lowest rim
+point. Volume and area come from NX's in-memory solid. The table gives
+fixture units.
+
+| NX method | Distance | Wall contact Z | Clearance to far cap | Volume | Area |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Edges Along Faces | 0.04965 | −5.113737729855 | 0.017629600738 | 1411.357956704210 | 771.102131887965 |
+| Edges Along Faces | 0.04970 | −5.113770003274 | 0.017597327319 | 1411.357830428308 | 771.101153505701 |
+| Edges Along Faces | 0.05000 | −5.113963643647 | 0.017403686946 | 1411.357070056443 | 771.095282449265 |
+| Faces and Trim | 0.04965 | −5.102679676046 | 0.028687654548 | 1411.393636965489 | 771.435232389408 |
+
+At `0.04965`, Edges Along Faces reduces the wall height at the witness
+by `0.032038842400`. Its centroid is `9.39838e-5` from Arris's and
+its largest component-relative inertia difference is `2.80314e-4`.
+Faces and Trim reduces the same height by `0.020980788591`. At
+`0.05` the default NX offset still clears the far cap by
+`0.017403686946`, while the ADR-0062 chord reaches `0.000331556862`
+past it. The imported operand and selected contour agree, so the
+contact construction explains the different fit verdicts and measures.
+
+The exported NX STEP differs from its in-memory volume by `0.8–1.0%`
+when Open CASCADE reads it. The comparison uses the journal's
+in-memory properties and native edge evaluations. The Open CASCADE
+control and the closed-form clearance witness remain the fixture gates.
+The default runs use journal revision `62c6209`. The two method controls
+set the builder's offset method explicitly. The native contact report
+has SHA-256
+`ed68e3590e50232b5835f0d48c7504ea9aeb70e8699c0696123083888af75454`.
+
 ## Replay on the corrected revision
 
 The saved Dec 7 chamfer case returns `BlendTooLarge` on
@@ -137,18 +178,27 @@ read-back. The fixture and exact-case checks passed with the near-hole,
 disc and sprocket chamfers and walked split-cap fillets. The L5 and S5
 checker tests, fixture lint and cancellation checks passed. The fast
 profile passed 182 split and blend tests at 16 property cases.
+The retirement gate on `e684ccb4c8289e7f2191b596293263c80f560709`
+passes layers, formatting, Clippy, all 3,422 workspace tests, doctests
+and rustdoc. All eight uncached chamfer and fillet controls pass on the
+same revision.
 
 The locked Open CASCADE run of `tools/oracle/expected.py` reproduces the
-chamfer, split operand and separate fillet records byte for byte. The
-Dec 5 and Nov 30 chunks pass. The Dec 7 chunk reaches the separate
-positive-side fillet `S5? s12` on `f52/f53`. Its reduced recipe still
-reports `S5? s2g1` on `f9g1/f10g1`.
+chamfer, split operand and separate fillet records byte for byte. On
+both the corrected and retirement revisions, the Dec 5 and Nov 30
+chunks pass, and the Dec 7 chunk reaches the separate positive-side
+fillet `S5? s12` on `f52/f53`. Its reduced recipe still reports
+`S5? s2g1` on `f9g1/f10g1`.
 
 ## Consumer replay
 
 Both replays used the same `maturin build --release --locked` wheel
 from `c1f3dbe72bb974b219cc31caf08c6ca60f9f0a7a`. Its SHA-256 is
 `15ee40452f1c9dbb8e791a7530c10205d4703ab31d66101c74cb879862a01082`.
+The retirement wheel from `e684ccb4c8289e7f2191b596293263c80f560709`
+repeats both oracle and fidelity tables and all 42 native body hashes
+with the cancellation checkpoints in place. Its SHA-256 is
+`05880e19528cd8d85cbedb0d85f6981ab67bcf9329d74273a9dc37497622d756`.
 
 The [42-row BenchCAD recipe](../benchcad-sprocket-point-contact/README.md#pinned-42-row-replay)
 uses Gym `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` and BenchCAD

@@ -61,9 +61,6 @@ cargo install cargo-fuzz --locked
 ## Current state
 
 **C1–C16 done.** Releases through C15 are published. C16 preserves all 42 BenchCAD verdicts and 938 CAD-Recode builds.
-**Pull-handle cylinder tangency done.** All 176 BenchCAD handles pass Full after native read-back with C16 continuity.
-**Rigid-motion axis normalization done.** All three Gym magnitude cases pass. The closed walked fillet's exact NURBS twin also passes Full.
-**Python provenance lookup done.** All four lookups accept equal enumerated handles across orientations. The Gym scale and native import checks pass.
 **Shell offsets done.** The subdivided cup and sealed cavity match their pinned Gym records and pass Full after native read-back.
 **Smooth loft parameters and bounds done.** Two Gym reductions match pinned measures. Three Gym lofts and all 15 gear workers match the padded extents and pass Full after native read-back.
 **Box-and-upright fuse done.** Both pinned phone-stand prefixes pass Full after native read-back, with C16 continuity.
@@ -76,7 +73,8 @@ cargo install cargo-fuzz --locked
 **CAD-Recode sketch contacts done.** Cuts 366 and 394 agree with Open CASCADE and pass Full. The exact cut 71 and union 317 preserve typed same-lump refusals. CAD-Recode holds at 940 builds and all 42 C16 BenchCAD verdicts hold.
 **BenchCAD cross-hole bounds rescore done.** All 198 pinned bodies pass Full after native read-back and both boxes meet the six-side limit. Residual measure differences leave 198 Gym outcomes unclassified. All 42 C16 verdicts and native digests hold.
 **BenchCAD helical gear prefixes done.** Both pass the adaptive geometry gate and Full after native read-back. All 93 guarded three-section programs time out.
-**Next:** `/plan split-side-chamfer-full` to reduce the recurring Nightly Full violation. The maintainer deferred the C16 patch release.
+**Split-side chamfer Full validation done.** The overreaching chamfer gives a typed refusal and the nearby control passes Full after native read-back. Both consumer replays hold.
+**Next:** `/plan box-checker-thin-face-area` for Gym's pinned thin-box checker failure. The maintainer deferred the C16 patch release.
 
 ## Rules that are not derivable from the code
 
