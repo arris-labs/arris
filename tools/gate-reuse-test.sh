@@ -50,6 +50,25 @@ git reset -q --hard "$base"
 "$reuse" --reaches-code "$base" HEAD && rc=0 || rc=$?
 equals "empty diff reaches none" "$rc" 1
 
+helical=tests/fixtures/loft/benchcad-helical-gear-fidelity
+mkdir -p "$helical"
+for f in README.md gym-diagnostic.patch gym_diagnostic.py polygon_loft.py \
+  prefix_regression.py prefix_witness.py reduction_worker.py replay_audit.py \
+  replay_regression.py replay_reports.py replay_residual.py \
+  measurement-residual.json oracle-controls.json prefix-comparison.json \
+  replay-outcomes.jsonl residual-evidence.json; do
+  echo replay >"$helical/$f"
+done
+echo replay >tests/fixtures/loft/benchcad-gear-loft-validation.md
+git add -- tests/fixtures/loft
+git commit -qm helical
+equals "helical diagnostics retirement" "$("$reuse" --retirement-scope "$base" HEAD)" focused
+echo fixture >"$helical/fixture.json"
+git add -- "$helical/fixture.json"
+git commit -qm helical-fixture
+equals "helical diagnostics with corpus input retirement" "$("$reuse" --retirement-scope "$base" HEAD)" full
+git reset -q --hard "$base"
+
 fixture=tests/fixtures/query/tight-bounds-cross-hole
 mkdir -p "$fixture" .github/workflows
 for f in README.md rescore.py report.py report.json; do

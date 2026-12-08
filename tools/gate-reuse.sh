@@ -41,13 +41,23 @@ reaches_code() {
 
 retirement_scope() {
   local paths f
+  local helical=tests/fixtures/loft/benchcad-helical-gear-fidelity
   paths=$(git diff --no-renames --name-only "$1" "$2" --)
   while IFS= read -r f; do
     case $f in
       ""|tests/fixtures/query/tight-bounds-cross-hole/README.md|\
       tests/fixtures/query/tight-bounds-cross-hole/rescore.py|\
       tests/fixtures/query/tight-bounds-cross-hole/report.py|\
-      tests/fixtures/query/tight-bounds-cross-hole/report.json) continue ;;
+      tests/fixtures/query/tight-bounds-cross-hole/report.json|\
+      "$helical"/README.md|"$helical"/gym-diagnostic.patch|\
+      "$helical"/gym_diagnostic.py|"$helical"/polygon_loft.py|\
+      "$helical"/prefix_regression.py|"$helical"/prefix_witness.py|\
+      "$helical"/reduction_worker.py|"$helical"/replay_audit.py|\
+      "$helical"/replay_regression.py|"$helical"/replay_reports.py|\
+      "$helical"/replay_residual.py|"$helical"/measurement-residual.json|\
+      "$helical"/oracle-controls.json|"$helical"/prefix-comparison.json|\
+      "$helical"/replay-outcomes.jsonl|"$helical"/residual-evidence.json|\
+      tests/fixtures/loft/benchcad-gear-loft-validation.md) continue ;;
       tools/at-commit.sh|tools/launch-at-commit.sh|tools/verify-tree.sh)
         echo full
         return ;;

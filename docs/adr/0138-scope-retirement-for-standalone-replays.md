@@ -24,3 +24,12 @@ Focused retirement runs the plan's named acceptance on the verified tip
 and exercises changed routing. A full retirement runs those checks and
 the workspace gate. Focused acceptance writes no full-gate record.
 Commit verification and full-gate reuse retain their existing rules.
+
+## Extension: helical gear diagnostics
+
+The explicit focused list includes the manually invoked helical gear
+diagnostic scripts, Gym patch, reports and replay instructions. Retirement
+still runs the named Rust loft probes, the pinned Gym replay and the
+continuity checks. The full gate spent 2,413 seconds in workspace Nextest
+on this standalone replay (session `01a251e4-ca02`). Added files outside
+the list follow the ordinary retirement scope rule.
