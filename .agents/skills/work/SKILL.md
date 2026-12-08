@@ -50,6 +50,9 @@ miss); reporting after one step and waiting for another `/work` is a bug.
    public item nothing calls or tests, a test whose input or assertion got
    weaker while its name and doc comment keep the old claim. A weakened
    test is a plan open question, never a quiet edit.
+   Before ticking a replay step, regenerate its tracked reports using the
+   files staged for the step and the declared pinned inputs. Verify that
+   every retained reduction reproduces its claimed stage and typed outcome.
 5. Commit `type(scope): summary (plans/<slug> step N)` with the box ticked
    in the same commit; the body says why, cites docs/ADRs, names any public
    type or signature changed.
