@@ -632,7 +632,7 @@ pub(super) fn walked_contacts(
         };
         let fits = match env.kind {
             Kind::Fillet { .. } => on_side_of_face(m, face, &on_face, range, Side::Inside, samples),
-            Kind::Chamfer { .. } => walked_chamfer_fits(m, face, &on_face, range, samples),
+            Kind::Chamfer { .. } => walked_chamfer_fits(m, face, &on_face, range, samples, meter),
         }?;
         if !fits {
             return Err(too_large());

@@ -216,7 +216,7 @@ pub(super) fn on_side_of_face(
     side: Side,
     samples: usize,
 ) -> Result<bool, OpError> {
-    fit_on_side(m, face, pcurve, range, side, samples, false)
+    fit_on_side(m, face, pcurve, range, side, samples, None)
 }
 
 /// A walked chamfer's retained contact lies inside its face, including
@@ -227,8 +227,9 @@ pub(super) fn walked_chamfer_fits(
     pcurve: &Curve2,
     range: Interval,
     samples: usize,
+    meter: &mut Meter<'_>,
 ) -> Result<bool, OpError> {
-    fit_on_side(m, face, pcurve, range, Side::Inside, samples, true)
+    fit_on_side(m, face, pcurve, range, Side::Inside, samples, Some(meter))
 }
 
 fn fit_on_side(
@@ -238,7 +239,7 @@ fn fit_on_side(
     range: Interval,
     side: Side,
     samples: usize,
-    check_end_loops: bool,
+    end_loop_meter: Option<&mut Meter<'_>>,
 ) -> Result<bool, OpError> {
     let tolerance = m.face(face)?.tolerance();
     let domain = FaceDomain::of(m, face, tolerance)?;
@@ -250,25 +251,19 @@ fn fit_on_side(
             return Ok(false);
         }
     }
-    Ok(!crosses_a_loop(
-        m,
-        &domain,
-        pcurve,
-        range,
-        check_end_loops.then_some(side),
-    )?)
+    Ok(!crosses_a_loop(m, &domain, pcurve, range, end_loop_meter)?)
 }
 
-/// A loop away from the contact ends must not meet the contact. On a loop
-/// an end meets, `side_at_end_loops` gives the required side for a walked
-/// chamfer. Evaluate the pcurve between its polygon crossings, using the
-/// face's periodic translates together so a seam alone does not change sides.
+/// A loop away from the contact ends must not meet the contact. With
+/// `end_loop_meter`, a walked chamfer also checks that the pcurve stays
+/// inside between its crossings of loops an end meets. The face's
+/// periodic translates are used together so a seam alone does not change sides.
 fn crosses_a_loop(
     m: &Model,
     domain: &FaceDomain<'_>,
     pcurve: &Curve2,
     range: Interval,
-    side_at_end_loops: Option<Side>,
+    mut end_loop_meter: Option<&mut Meter<'_>>,
 ) -> Result<bool, OpError> {
     let piece = Piece::along(pcurve, range);
     let surface = domain.surface();
@@ -292,7 +287,8 @@ fn crosses_a_loop(
                 .segments()
                 .any(|(a, b)| distance_to_segment(end, a, b) <= reach)
         });
-        if holds_an_end && side_at_end_loops.is_none() {
+        let mut meter = end_loop_meter.as_deref_mut().filter(|_| holds_an_end);
+        if holds_an_end && meter.is_none() {
             continue;
         }
         let mut ring: Vec<Point2> = polygon.points().to_vec();
@@ -305,8 +301,17 @@ fn crosses_a_loop(
                 let shift = Vec2::new(du, dv);
                 let moved: Vec<Point2> = points.iter().map(|&p| p + shift).collect();
                 for (run, (curve_run, curve_box)) in runs(&moved).into_iter().enumerate() {
-                    for (loop_run, loop_box) in &loop_runs {
-                        if !boxes_meet(curve_box, *loop_box) {
+                    for (i, (loop_run, loop_box)) in loop_runs.iter().enumerate() {
+                        let overlap = boxes_meet(curve_box, *loop_box);
+                        // Bound both the cheap box tests and the more
+                        // expensive segment tests between polls.
+                        if let Some(meter) = meter
+                            .as_deref_mut()
+                            .filter(|_| overlap || i % BOX_CHECKS_PER_STEP == 0)
+                        {
+                            meter.tick()?;
+                        }
+                        if !overlap {
                             continue;
                         }
                         for (i, (&a0, &a1)) in
@@ -332,7 +337,7 @@ fn crosses_a_loop(
             }
         }
     }
-    let Some(side) = side_at_end_loops else {
+    let Some(meter) = end_loop_meter else {
         return Ok(false);
     };
     if crossings.is_empty() {
@@ -343,10 +348,11 @@ fn crosses_a_loop(
     crossings.sort_by(f64::total_cmp);
     crossings.dedup();
     for (&lo, &hi) in crossings.iter().zip(crossings.iter().skip(1)) {
+        meter.tick()?;
         let t = range.lerp(lo.midpoint(hi) / segments as f64);
         let uv = pcurve.point(t);
         let found = domain.side(uv).0;
-        if found != side && found != Side::Boundary && !near_wide_edge(m, domain, uv)? {
+        if found == Side::Outside && !near_wide_edge(m, domain, uv)? {
             return Ok(true);
         }
     }
@@ -356,6 +362,9 @@ fn crosses_a_loop(
 /// The segments of [`crosses_a_loop`]'s polylines in a run, tried pair by
 /// pair only where two runs' boxes meet.
 const RUN: usize = 64;
+
+/// Box tests between checkpoints when the runs do not overlap.
+const BOX_CHECKS_PER_STEP: usize = 64;
 
 /// `points` as runs of [`RUN`] segments, consecutive runs sharing an end
 /// point, each with its box.

@@ -130,21 +130,26 @@ fn assert_interruptions(model: &Model, body: Body, rim: Edge, distance: f64) {
     )
     .unwrap();
     let total = calls.load(Ordering::Relaxed);
-    assert!(total > 1);
-    let late = total - 1;
-    let asked = AtomicU64::new(0);
-    let stop = || asked.fetch_add(1, Ordering::Relaxed) == late;
+    // The default contact first scans polygon runs on the cylinder wall,
+    // then checks the curve between their crossings.
+    let scan = 85_000;
+    let interval = 91_454;
+    assert!(total > interval + 1);
     let mut retry = model.clone();
-    for (control, cause) in [
-        (Control::budget(late), Stop::Budget),
-        (Control::poll(&stop), Stop::Poll),
-    ] {
-        let error = chamfer(&mut retry, body, &[rim], distance, &control).unwrap_err();
-        let OpError::Interrupted(interrupted) = error else {
-            panic!("expected interruption at the last tick, got {error}");
-        };
-        assert_eq!((interrupted.by, interrupted.steps), (cause, late));
-        assert_eq!(native::to_bytes(&retry).unwrap(), before);
+    for step in [scan, interval, total - 1] {
+        let asked = AtomicU64::new(0);
+        let stop = || asked.fetch_add(1, Ordering::Relaxed) == step;
+        for (control, cause) in [
+            (Control::budget(step), Stop::Budget),
+            (Control::poll(&stop), Stop::Poll),
+        ] {
+            let error = chamfer(&mut retry, body, &[rim], distance, &control).unwrap_err();
+            let OpError::Interrupted(interrupted) = error else {
+                panic!("expected interruption at step {step}, got {error}");
+            };
+            assert_eq!((interrupted.by, interrupted.steps), (cause, step));
+            assert_eq!(native::to_bytes(&retry).unwrap(), before);
+        }
     }
     let repeated = chamfer(&mut retry, body, &[rim], distance, &Control::NONE).unwrap();
     assert_eq!(repeated, expected);

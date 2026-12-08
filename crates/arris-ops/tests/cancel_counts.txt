@@ -318,7 +318,7 @@ sweep/sweep-spline-handle: 100954
 sweep/sweep-spring: 420898
 sweep/sweep-spring-cut-split: 270128
 sweep/sweep-thread: 160466
-sweep/sweep-thread-chamfer: 275141
+sweep/sweep-thread-chamfer: 275145
 blend/barrel-ridge-fan-chamfer: 155
 blend/barrel-ridge-fan-fillet: 597
 blend/bead-root-chamfer: 6
@@ -330,7 +330,7 @@ blend/benchcad-wing-fillet-corner: 10172
 blend/benchcad-wing-fillet-corner-drill: 8057
 blend/benchcad-wing-fillet-corner-short-reach: refused
 blend/benchcad-wing-fillet-missing-trim: refused
-blend/bicubic-top-box-edge-chamfer: 20579
+blend/bicubic-top-box-edge-chamfer: 20788
 blend/bicubic-top-box-edge-fillet: 6399584
 blend/bicubic-top-fillet-common-spline-sweep: 240719
 blend/bicubic-top-fillet-cut-by-spline-sweep: 240719
@@ -391,7 +391,7 @@ blend/cut-torus-rims-chamfer: 6
 blend/cut-torus-rims-fillet: 6
 blend/cylinder-rim-spindle-fillet: 3
 blend/d-chord-edge: 6
-blend/d-chord-edge-chamfer: 1037
+blend/d-chord-edge-chamfer: 1043
 blend/d-notch-off-axis-rim-fillet: 2021
 blend/d-notch-rim-chamfer: 3
 blend/d-notch-rim-fillet: 3
@@ -442,7 +442,7 @@ blend/nist-ftc-11-ap242-slot-chain-fillet: 65913
 blend/nurbs-box-edge-fillet-unsupported: refused
 blend/nurbs-cap-cylinder-rim-chamfer: 136767
 blend/nurbs-cap-cylinder-rim-fillet: 20090732
-blend/nurbs-slot-plate-rim-chamfer: 61383
+blend/nurbs-slot-plate-rim-chamfer: 61468
 blend/nurbs-slot-plate-rim-fillet: 2514622
 blend/oblique-cut-cone-fillet: 152697
 blend/ogive-bar-cylinder-end-fillet: 448
@@ -476,7 +476,7 @@ blend/s-bend-oblique-top-fillet: 190333
 blend/second-fillet: 6
 blend/slot-chain-posed-pcurve-end: 65913
 blend/sphere-cylinder-fillet: 2924842
-blend/sphere-cylinder-oblique-seam-chamfer: 96107
+blend/sphere-cylinder-oblique-seam-chamfer: 96868
 blend/sphere-cylinder-oblique-seam-fillet: 257940
 blend/sphere-cylinder-pin-seam-slant-fillet: 187605
 blend/sphere-cylinder-shallow-seam-fillet: refused
@@ -493,7 +493,7 @@ blend/split-rim-disc-chamfer: 8
 blend/split-rim-disc-fillet: 8
 blend/split-rim-two-edge-vertex-chamfer: 8
 blend/split-rim-two-edge-vertex-fillet: 8
-blend/split-side-chamfer-full: 100001
+blend/split-side-chamfer-full: 113900
 blend/split-torus-collar-fillet: 8
 blend/split-torus-ring-fillet: 8
 blend/stadium-outline-chamfer: 18
