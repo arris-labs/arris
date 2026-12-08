@@ -62,8 +62,9 @@ requiring a robustness or bounding argument. The grade sets the tier.
   the passing fixture in `blend/`, including the cancellation counts.
   Write an ADR if the trim or checker needs a new geometric rule. Record
   the restored consumer behavior in `CHANGELOG.md` under Unreleased.
-- [ ] Step 3 **[1]**. Run the replay corpus and record the source, oracle
-  methods, Full reports and verdict deltas. Run the full gate at retirement.
+- [x] Step 3 **[1]**. Run the replay corpus and record the source, oracle
+  methods, Full reports and verdict deltas in the [fixture][reduction].
+  Run the full gate at retirement.
 
 ## Acceptance
 

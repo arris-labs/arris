@@ -125,6 +125,72 @@ tools/oracle/.venv/bin/python tools/oracle/expected.py "$fixture" "$operand"
 cmp "$operand/expected.json" "$fixture/operand-expected.json"
 ```
 
+## Replay on the corrected revision
+
+The saved Dec 7 chamfer case returns `BlendTooLarge` on
+`c1f3dbe72bb974b219cc31caf08c6ca60f9f0a7a`. Both split sides and the
+admitted control in both cap charts have zero Full violations and zero
+unchecked rows. The admitted control also passes Full after native
+read-back. The fixture and exact-case checks passed with the near-hole,
+disc and sprocket chamfers and walked split-cap fillets. The L5 and S5
+checker tests, fixture lint and cancellation checks passed. The fast
+profile passed 182 split and blend tests at 16 property cases.
+
+The locked Open CASCADE run of `tools/oracle/expected.py` reproduces the
+chamfer, split operand and separate fillet records byte for byte. The
+Dec 5 and Nov 30 chunks pass. The Dec 7 chunk reaches the separate
+positive-side fillet `S5? s12` on `f52/f53`. Its reduced recipe still
+reports `S5? s2g1` on `f9g1/f10g1`.
+
+## Consumer replay
+
+Both replays used the same `maturin build --release --locked` wheel
+from `c1f3dbe72bb974b219cc31caf08c6ca60f9f0a7a`. Its SHA-256 is
+`15ee40452f1c9dbb8e791a7530c10205d4703ab31d66101c74cb879862a01082`.
+
+The [42-row BenchCAD recipe](../benchcad-sprocket-point-contact/README.md#pinned-42-row-replay)
+uses Gym `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` and BenchCAD
+`5919f578ab09ec283603a082fab07c7639ab56eb`. The
+[968-program CAD-Recode recipe](../../boolean/fuse-pull-handle-cylinder-tangency/README.md#cad-recode)
+uses Gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e`. Both recipes
+replay frozen CadQuery 2.3.0 and Open CASCADE 7.9.3.0 oracle rows.
+The local CAD-Recode sources were matched to the oracle archive by stem
+and source SHA-256 before running the pinned scorer. Two stems, 99 and
+146, share one source hash and identical oracle reports.
+
+Each extracted input passed `sha256sum --check --strict`.
+
+| Extracted input | SHA-256 |
+| --- | --- |
+| `junit.xml` | `15c6dc2f6c63594102f5e24e2df3f93e8669a3ff4620490e4aac6d8651b47e34` |
+| `benchcad-slice.txt` | `05ef942843acdc1a147d6266d0ebaad05089fc4cd94f53da007268bed9745c5c` |
+| `benchcad-oracle.jsonl.gz` | `dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d` |
+| `benchcad-baseline-fidelity.json.gz` | `1ecd08b9e7134af41ee5ec0e62b4dbfa22c81867f494f372810de3ccdefc6620` |
+| `cadrecode-oracle.jsonl.gz` | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+
+Against the [contact 317 baseline](../../regression/cad-recode-sketch-contact-317/README.md#acceptance-replay),
+all 42 BenchCAD verdicts and native body digests matched by stem and
+source SHA-256. The 33 agreements and nine unclassified outcomes held.
+Every body passed Full after native read-back with zero violations and
+zero unchecked rows. The scorer also repeated the independent sprocket
+calculation.
+
+All 968 CAD-Recode verdicts matched that baseline, with 940 builds,
+918 agreements, 22 unclassified outcomes and 28 typed refusals. There
+were zero checker failures, internal errors or timeouts. All 968 oracle
+programs built. Stem 317 retained its `OpDegenerateError` on `+v44`
+and `+v45`. Both corpora reproduced every oracle and fidelity row.
+
+| Replay output | SHA-256 |
+| --- | --- |
+| BenchCAD oracle table | `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` |
+| BenchCAD fidelity table | `a62c0699c319ee9be5ef401f4e585dc6f0aa8b74270a1a75344ffd2ecdcc0fec` |
+| BenchCAD fidelity archive | `111bae05ed6d6503c8a1136437133cf7e2103737ad6eaa79fa8dc3700dfa68e4` |
+| BenchCAD native Full report | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+| CAD-Recode oracle table | `8d28ce1199f0b98f0878bdd63789fcfed2ee2e2648178b9a7289b17f2c1f195f` |
+| CAD-Recode fidelity table | `6d2fb62c17c5d90011eaf117055bbada6533ffe4d6fcb7515134f72d5cefa1ec` |
+| CAD-Recode fidelity archive | `2d26bcf0936695cfc9d75b49fa7c384b1c1c14d8c7d8abc7d8171e116e0e7981` |
+
 ## Historical cases
 
 The same property on `87f1b425` reproduced both earlier chunks at 5000
