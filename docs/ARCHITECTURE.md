@@ -1693,11 +1693,11 @@ chord from `q` to `p`, as the table's chamfers.
 
 The open walked chamfer's fit test checks the contact against its face's loop
 polygons. A loop can carry the contact's end on one coedge and cross its
-interior on another. Where the contact meets such a loop, crossings
-partition the contact's parameter range. The face's domain classifies
-the contact between crossings using its periodic translates and entity
-tolerances. An excursion into the opposite side returns `BlendTooLarge`
-under the existing fit bound.
+interior on another. Crossings of the sampled polylines locate
+intervals in the contact's parameter range. At each interval's
+midpoint, the face's domain classifies the actual contact curve using
+its periodic translates and entity tolerances. An excursion into the
+opposite side returns `BlendTooLarge` under the existing fit bound.
 
 `ops::offset_faces(m, body, faces: &[Face], distance, control)` moves the
 chosen faces of a solid along their outward normals by a signed distance —

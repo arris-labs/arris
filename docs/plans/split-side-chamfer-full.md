@@ -147,6 +147,11 @@ requiring a robustness or bounding argument. The grade sets the tier.
   keeps its existing treatment of those loops, which two NIST fillets
   need. The Dec 7 chunk reaches a separate `S5?` on a positive-side
   fillet after the chamfer is corrected. [Fillet reduction][fillet]
+- **Retirement gate pending.** The independent NX comparison still
+  needs an in-memory operand and chamfer record for the two cap charts.
+  The six inputs are prepared for `0.04965`, `0.04970` and `0.05`.
+  The configured NX runner's SSH connection timed out. Resume the
+  comparison when it is reachable.
 
 [finding]: ../BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full
 [junit]: https://github.com/arris-labs/arris/actions/runs/47810941546/artifacts/16072575622

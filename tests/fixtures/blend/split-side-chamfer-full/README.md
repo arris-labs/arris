@@ -89,10 +89,12 @@ unique ellipse at the saved midpoint has the same parameter interval
 and forward orientation. `BRepFilletAPI_MakeChamfer` takes both seam
 arcs on contour 1 in both charts. At `0.05` it reports done and exact
 `BRepCheck_Analyzer` rejects the retained cylinder. The invalid solid has
-no reference measures. At `0.04970` Open CASCADE builds a valid solid
-but its fitted contacts can depart from the requested chord by more
-than the excess over the exact limit. The limit follows from the
-closed-form witness above.
+no reference measures. At `0.04970` Open CASCADE builds a valid solid.
+Intersect its cylindrical face's fitted wall edge with the axial
+plane through the lowest rim point. In both charts the fitted contact
+is at `z = -5.1312860067812`, which is `8.1323812e-5` above the far cap
+and `1.1288067e-4` above the exact chord endpoint. The exact chord
+extends `3.1556862e-5` past the far cap.
 
 At `0.04965` exact `BRepCheck_Analyzer` accepts the result in both charts.
 `expected.json` and `operand-expected.json` record the counts, probes and
