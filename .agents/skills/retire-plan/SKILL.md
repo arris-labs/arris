@@ -47,6 +47,13 @@ review or waiting on verification.
    records the SHA, log and exit status in the job directory. Once
    independent work is done, use `tools/launch-at-commit.sh --wait <job-directory>`
    for an interruptible wait that returns the recorded status.
+   For acceptance with large captures, use separate build and capture
+   phases. Immediately before each phase, run
+   `tools/build-headroom.sh --phase <GiB> <output-paths...>` with that
+   phase's estimate. Place captures and job records on filesystems with
+   sufficient space for their writes. Launch each phase in its own job
+   directory so its SHA and exit status survive a later phase's failure.
+   Resume from the first phase without a recorded pass on the same SHA.
    Run `tools/gate-reuse.sh --retirement-scope <base> <sha>`, using the parent
    of the first plan step as the base. For `focused`, run the plan's named
    acceptance checks on the verified SHA and exercise any changed routing.

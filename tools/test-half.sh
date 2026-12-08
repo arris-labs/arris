@@ -21,6 +21,7 @@ for t in $(gate_value tool_tests); do
 done
 # A range that reaches no crate and no prose (tools alone) builds nothing.
 [ "$(gate_value filter)" != 'none()' ] || exit 0
+tools/build-headroom.sh --phase "${ARRIS_BUILD_MIN_FREE_GIB:-20}" "${CARGO_TARGET_DIR:-target}"
 echo "test-half: cargo nextest --profile fast ($(gate_value cases) cases)"
 ARRIS_PROPTEST_CASES=$(gate_value cases) ARRIS_DIFF_CASES=$(gate_value diff_cases) \
   ARRIS_READ_BACK=$(gate_value read_back) cargo nextest run --workspace --profile fast \

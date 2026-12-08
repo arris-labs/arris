@@ -71,6 +71,9 @@
   ```
 
   Run the headroom check again. Keep oracle caches and replay captures.
+  The test half checks the active Cargo target again before building.
+  Use `tools/build-headroom.sh --phase <GiB> <paths...>` to check only
+  the output paths of a later phase with its own estimate.
 - **The full gate** is `tools/full-gate.sh <log>`, run with
   `run_in_background`: the layer rule, fmt, clippy `-D warnings`, nextest
   over the workspace (256 cases, `real_*` included), the doctests, `cargo
