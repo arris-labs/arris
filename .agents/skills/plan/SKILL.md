@@ -84,6 +84,9 @@ and the human can read in two minutes: under ~150 lines and ~10 steps.
      tolerance, check it against the stored fixture or oracle record. If a
      step later shows the threshold is infeasible, raise the acceptance
      decision as soon as there is evidence.
+     Name the oracle's measurement method for tolerance-gated comparisons.
+     If acceptance covers both geometry agreement and consumer scoring,
+     name the measurement method and baseline for each.
      A fixture with no closed form (a walked blend) is held to the second oracle's
      record (ADR-0073), taken before a law is chosen: when it is missing,
      step 1 takes it and no ADR fixes a law before it. A plan that needs
