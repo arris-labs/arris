@@ -60,7 +60,7 @@ cargo install cargo-fuzz --locked
 
 ## Current state
 
-**C1–C16 done.** Releases through C15 are published. C16 preserves all 42 BenchCAD verdicts and 938 CAD-Recode builds.
+**C1–C16 done.** Releases through C15 are published. The C16 release is prepared for tagging. C16 preserves all 42 BenchCAD verdicts and 938 CAD-Recode builds.
 **Shell offsets done.** The subdivided cup and sealed cavity match their pinned Gym records and pass Full after native read-back.
 **Smooth loft parameters and bounds done.** Two Gym reductions match pinned measures. Three Gym lofts and all 15 gear workers match the padded extents and pass Full after native read-back.
 **Box-and-upright fuse done.** Both pinned phone-stand prefixes pass Full after native read-back, with C16 continuity.
@@ -74,7 +74,7 @@ cargo install cargo-fuzz --locked
 **BenchCAD cross-hole bounds rescore done.** All 198 pinned bodies pass Full after native read-back and both boxes meet the six-side limit. Residual measure differences leave 198 Gym outcomes unclassified. All 42 C16 verdicts and native digests hold.
 **BenchCAD helical gear prefixes done.** Both pass the adaptive geometry gate and Full after native read-back. All 93 guarded three-section programs time out.
 **Split-side chamfer Full validation done.** The overreaching chamfer gives a typed refusal and the nearby control passes Full after native read-back. Both consumer replays hold.
-**Next:** `/plan box-checker-thin-face-area` for Gym's pinned thin-box checker failure. The maintainer deferred the C16 patch release.
+**Next:** `/plan box-checker-thin-face-area` for Gym's pinned thin-box checker failure.
 
 ## Rules that are not derivable from the code
 

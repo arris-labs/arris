@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+## 0.14.0 — 2026-12-08
+
 - `chamfer` reports `BlendTooLarge` when a split cap's rim chamfer
   reaches through the far rim of its cylindrical wall. The error names
   the blended edge and the wall.

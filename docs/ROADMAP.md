@@ -1429,6 +1429,19 @@ The Open CASCADE STEP import of the reduced second boss remains a
   work on the next ideas. The batch remains in `Unreleased`. Pilot continuation
   is pending. Publication intervals will be recorded when available.
   [Pilot decision](adr/0121-prepare-the-first-pilot-release-at-retirement.md)
+- **Release preparation resumed on 2026-12-08.** Pinned split-side
+  chamfer retirement `6a7744ac67aa53925472242247fb27a4df0c00af` at
+  20:49 UTC. The expanded batch carries two Rust API breaks and calls for
+  a minor release. The last completed main CI, including Python, passed
+  at `f13c1f8513e0f177adc7463d321636e7fc304951`. The pinned source needed
+  a fresh local full gate. The first verification attempt exhausted local
+  disk space and was retried with smaller build artifacts.
+  The candidate became eligible at 21:36:00 UTC on 2026-12-08. The full
+  gate passed with 3422 tests and 148 skips. Semver, Cargo package
+  verification, 1009 Python tests with two skips, strict mypy and strict
+  Twine checks passed. The maintainer approved the expanded batch after
+  reviewing the version derivation and check results on 2026-12-08.
+  [Main CI](https://github.com/arris-labs/arris/actions/runs/46966042007)
 
 | Checkpoint identity | Revision or SHA-256 |
 | --- | --- |
