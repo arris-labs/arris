@@ -1,0 +1,18 @@
+{
+  "description": "Gym's origin-anchored box at the first binary64 width admitted by CadQuery",
+  "params": {"h": 1.0000000000000001e-7},
+  "steps": [
+    {"name": "box", "op": "box", "min": [0, 0, 0], "max": ["h", 3, 4]}
+  ],
+  "result": "box",
+  "probes": [
+    {"label": "outside", "point": [1, 1.5, 2], "expect": "out"}
+  ],
+  "analytic": {
+    "volume": "12*h",
+    "area": "24+14*h",
+    "centroid": ["h/2", 1.5, 2],
+    "counts": {"vertices": 8, "edges": 12, "faces": 6, "loops": 6, "shells": 1},
+    "genus": 0
+  }
+}

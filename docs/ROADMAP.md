@@ -2286,6 +2286,39 @@ decision remains deferred.
 [Helical replay](#benchcad-helical-gear-loft-fidelity) ·
 [Cross-hole replay](#benchcad-cross-hole-bounds-rescore)
 
+### Thin-box checker
+
+Selected 2026-12-09 beside C16, with both slots free at selection. Gym's
+pinned thin box exercises closure at the primitive entry point
+(ADR-0020). The 0.14.0 candidate gives the same four L4 rows at the
+oracle's first admitted width and refuses its own native body on
+read-back. Full adds S5 for the opposite broad faces at the threshold
+and the float below it. The bounded plan tests a clearance decision
+for exactly closed planar rectangles and retains the cylindrical
+seam-strip controls.
+[Active plan](plans/box-checker-thin-face-area.md) ·
+[Pinned Gym fixture](https://github.com/arris-labs/arris-gym/tree/5fb13d145d4638c548a1451ba285faf1da2336a9/tests/fixtures/regression/arris-box-oracle-minimum)
+
+The review is contiguous through Dec 9. The 38-part C16 histogram and
+70 of 71 script stages remain the last shared checkpoint. Dec 9 reports
+zero kernel-row blockers in 26 completed part surveys plus the CTC-02
+AP242 survey timeout. One slot stays open for findings or structural
+work. The latest sweep and split-side fillet recurrences and the Dec 8
+turned-end E8 remain tracked with exact replays in Findings.
+[Nightly findings](BACKLOG.md#findings) ·
+[C16 checkpoint](#c16--tangent-contact-face-arrangements)
+
+Deferred consumer work includes the split cylinder with five native
+faces versus four after oracle cleanup, the three-circle Venturi loft
+with a 0.456% volume gap, 93 guarded helical deadlines and 198
+unclassified cross-hole measure outcomes. The thin box has a
+closed-form target and a reproduced native admission failure that
+can be addressed within one checker rule.
+[Same-domain cleanup](ideas/unify-same-domain-body-faces.md) ·
+[Tilted loft](ideas/arris-gym-tilted-circle-loft.md) ·
+[Helical replay](#benchcad-helical-gear-loft-fidelity) ·
+[Cross-hole replay](#benchcad-cross-hole-bounds-rescore)
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and

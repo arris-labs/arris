@@ -245,7 +245,7 @@ reproduces it.
 
 ## Findings
 
-**Last contiguous Nightly run reviewed:** `47637956723` (2026-12-06).
+**Last contiguous Nightly run reviewed:** `48328746495` (2026-12-09).
 
 C13 selection reviewed the available artifacts from four completed
 Nightlies. The 2026-11-23 differential job
@@ -536,6 +536,62 @@ and three property jobs were still running. Dec 6 remains the contiguous
 review marker.
 [Dec 7 Nightly](https://github.com/arris-labs/arris/actions/runs/47810941546)
 
+Split-side chamfer selection reviewed all 13 JUnit reports from the
+completed Dec 7 run. The three late reports (`boolean-rest+loft`,
+`boolean-quartic+multi-tool-operands` and `multi-tool-rest+twin-rest`)
+had no failures. Across the run, eight failures matched known signatures
+and five new keys mapped to existing findings for
+[tangent arrangements](#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties),
+[NURBS twins](#nurbs-twin-and-spline-equalities-fail),
+[surface extrema](#extrema-surfaces-and-neighbours-fail-on-nurbs-grids)
+and [differential counts](#differential-multi-tool-disagreements).
+The green split job retained the known positive-side chamfer failure.
+The real-part report confirms the CTC-02 drill-count disagreement and
+the seven named waits. Bench has no shared case past 3×. Four fuzz jobs
+passed. The body-read fuzz job hit its annotated four-hour limit during
+fuzzing and skipped artifact upload (`fuzz-job-time-limit`). The
+contiguous marker advances to Dec 7, the latest listed main Nightly.
+[Dec 7 Nightly](https://github.com/arris-labs/arris/actions/runs/47810941546) ·
+[Body-read fuzz job](https://github.com/arris-labs/arris/actions/runs/47810941546/job/146600842071)
+
+Thin-box selection reviewed all 13 JUnit reports and the real-part
+report for each of Dec 8 and Dec 9. Both differential jobs passed. Dec 8
+recorded 15 known failures and three new triage keys for existing
+findings. Dec 9 recorded 17 known failures. The table maps the failing
+draws to their existing findings. The JUnit artifacts retain the exact
+test names, shrunk inputs and replay commands. Use 5,000 cases for the
+property chunks below.
+
+| Nightly run | Main commit | Property and differential seed |
+|---|---|---|
+| [`48067503678`](https://github.com/arris-labs/arris/actions/runs/48067503678) (Dec 8) | `f13c1f8513e0f177adc7463d321636e7fc304951` | `83c79fdf587a2227a38a1156b9493155ace8c65f62d1294ae99dff196b8d8bc6` |
+| [`48328746495`](https://github.com/arris-labs/arris/actions/runs/48328746495) (Dec 9) | `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb` | `772ec56887c924a0c593d07bcd7c9d20fc8a2278eb8ee3aa860c285145720df5` |
+
+| Finding | Dec 8 draws | Dec 9 draws |
+|---|---|---|
+| [Cusp complement fillets](#cusp-corner-complement-fillets-no-closed-form-torus-pair) | rollback shard 0 chunk 225, mutual trim shard 2 chunk 3 | rollback shard 1 chunk 127, mutual trim shard 2 chunk 14 |
+| [Undecided blend pairs](#blend-properties-leave-s5-undecided) | four-edge fillet shard 1 chunk 61, torus pair f35/f36 (new triage key) | oblique chain shard 3 chunk 29, plane/NURBS f64/f72 |
+| [Turned-end edge](#turned-end-fillet-edge-self-intersects) | shard 0 chunk 127, E8 on e55 near parameter 1.14850697 | — |
+| [Tangent arrangement](#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties) | tangent column chunk 8, dangling section on f29 (new triage key on the pre-fix nightly commit) | — |
+| [Extrema](#extrema-surfaces-and-neighbours-fail-on-nurbs-grids) | feet n0/201, n1/145, n2/33, heights h0/23 (new triage key), h1/50, pairs s1/67 | feet n0/19, n1/11, pairs s3/22 |
+| [NURBS twins and line hits](#nurbs-twin-and-spline-equalities-fail) | line against NURBS shard 0 chunk 152 | analytic twins shard 0 chunk 40, line against NURBS shard 0 chunk 45 |
+| [Section turning points](#nurbs-trace-and-section-properties) | horn/spindle chunk 343, torus/cone chunk 346 | horn/spindle chunk 549 |
+| [Split measures](#split-sides-differ-from-the-body-by-1e-8) | reversed plane area shard 0 chunk 133 | — |
+| [Split-side Full](#split-side-of-a-body-is-not-an-operand-clean-at-full) | fillet shard 1 chunk 13, L5/S5 | fillet shards 1/58 and 2/10 undecided, shard 3/59 L5/S5 |
+| [Multi-tool counts](#cut-many-differs-from-the-chain-of-cuts) | shards 2/44 and 6/35 | — |
+| [Sweep S5](#sweep-props-leave-faces-crossing-away-from-their-edges) | — | both properties, shards 0 and 2 chunk 4 |
+| [Timeout](#nightly-tests-time-out-at-four-hours) | — | `every_other_pair_is_unsupported` |
+
+The real-part jobs retained seven named waits and zero kernel-row
+blockers. Dec 8 recorded 153 battery stages across 27 surveys and the
+CTC-02 AP242 drill-count disagreement. Dec 9 recorded 146 stages across
+26 completed surveys and the CTC-02 AP242 survey timeout. Both bench
+reports have zero shared cases past 3×. Four fuzz jobs passed on each
+run; each body-read fuzz job exceeded its annotated four-hour limit
+during fuzzing (`fuzz-job-time-limit`), with no crash artifact.
+[Dec 8 body-read job](https://github.com/arris-labs/arris/actions/runs/48067503678/job/147481261885) ·
+[Dec 9 body-read job](https://github.com/arris-labs/arris/actions/runs/48328746495/job/148391004463)
+
 During the continuous flow pilot (ADR-0094, ADR-0121), the author
 selecting the next plan reviews new Nightly runs on `main` after the
 contiguous marker above, in order of creation. Extend
@@ -699,6 +755,21 @@ existing centroid disagreement recorded below.
   positive side's chamfer in `a_side_is_an_operand_of_every_operation::shard_3`,
   chunk 33. The returned body has L5 on `f55` and an S5 intersection
   between `f5/f57`. Use the Dec 7 seed and 5000 cases with that exact test.
+  The JUnit's shrunk input is a plain cylinder of radius
+  `7.942762901327879` and height `10.262734661187167`, cut by a posed plane.
+  The property chamfers the first rim edge of the positive split cap at
+  `0.05`. The artifact retains the cylinder pose and the split origin
+  fractions and rotation needed to reproduce the cap chart and selection.
+  [Split JUnit artifact](https://github.com/arris-labs/arris/actions/runs/47810941546/artifacts/16072575622)
+- Dec 8 and Dec 9: the fillet path repeats L5 and S5 after successful
+  construction on drilled cylinders. Dec 8 shard 1 chunk 13 reports
+  L5 f87 and S5 f44/f88 on the positive side. Dec 9 shard 3 chunk 59
+  reports L5 f86 and S5 f3/f89 on the negative side. Dec 9 shards 1 and
+  2 (chunks 58 and 10) leave one S5 pair undecided each. Use the
+  respective run seeds and exact `a_side_is_an_operand_of_every_operation`
+  shards with 5,000 cases.
+  [Dec 8 split JUnit](https://github.com/arris-labs/arris/actions/runs/48067503678/artifacts/16195104167) ·
+  [Dec 9 split JUnit](https://github.com/arris-labs/arris/actions/runs/48328746495/artifacts/16315910983)
 - State: the Dec 7 positive-side chamfer returns `BlendTooLarge` at
   the out-of-range distance. The Dec 5 and Nov 30 same-cause replays pass.
   The admitted control passes Full live and after native read-back.
@@ -1644,6 +1715,12 @@ existing centroid disagreement recorded below.
   `e90c73e27bd79b14730c1a372126017313caf42e60233c927616dd8474cdb5f8`.
 - Reproduce: `ARRIS_PROPTEST_SEED=9a5028763b8b5525e18ac9a5a598a4d9994aa77acdcb1e81aac966d11bfa5a5c ARRIS_PROPTEST_CASES=5000 cargo nextest run -p arris-ops --test sweep_prop` (a shard takes 4 hours).
 - Evidence: both properties draw the same case on a shard (the two report the same face pair); the shard runs 8,000 to 16,500 s, which is why `sweep-bodies` is cancelled at 350 minutes on most nights. Not shrunk.
+- Dec 9: both properties reproduce two inputs at chunk 4. Shard 2's
+  arc/helix/helix disc sweep reports three S5 pairs, starting at f0/f4.
+  Shard 0's three-helix rectangular sweep reports six S5 pairs, starting
+  at f2/f11, and seventeen undecided pairs. Use the Dec 9 seed, 5,000 cases
+  and the exact shard filter from the JUnit.
+  [Sweep JUnit](https://github.com/arris-labs/arris/actions/runs/48328746495/artifacts/16316969573)
 - State: measured.
 - The fix is: shrink the pair, then fix S5's verdict or the sweep; `sweep_prop`'s per-case cost has its own backlog line.
 
