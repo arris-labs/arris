@@ -74,7 +74,8 @@ cargo install cargo-fuzz --locked
 **BenchCAD cross-hole bounds rescore done.** All 198 pinned bodies pass Full after native read-back and both boxes meet the six-side limit. Residual measure differences leave 198 Gym outcomes unclassified. All 42 C16 verdicts and native digests hold.
 **BenchCAD helical gear prefixes done.** Both pass the adaptive geometry gate and Full after native read-back. All 93 guarded three-section programs time out.
 **Split-side chamfer Full validation done.** The overreaching chamfer gives a typed refusal and the nearby control passes Full after native read-back. Both consumer replays hold.
-**Next:** `/plan box-checker-thin-face-area` for Gym's pinned thin-box checker failure.
+**Thin-box checker done.** Gym's minimum-width box passes Full live and after native read-back, with all 42 BenchCAD verdicts and 940 CAD-Recode builds preserved.
+**Next:** `/plan unify-same-domain-body-faces` for Gym's split cylinder with five native faces and four after oracle cleanup.
 
 ## Rules that are not derivable from the code
 

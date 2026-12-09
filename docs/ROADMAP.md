@@ -2288,16 +2288,22 @@ decision remains deferred.
 
 ### Thin-box checker
 
-Selected 2026-12-09 beside C16, with both slots free at selection. Gym's
-pinned thin box exercises closure at the primitive entry point
-(ADR-0020). The 0.14.0 candidate gives the same four L4 rows at the
-oracle's first admitted width and refuses its own native body on
-read-back. Full adds S5 for the opposite broad faces at the threshold
-and the float below it. The bounded plan tests a clearance decision
-for exactly closed planar rectangles and retains the cylindrical
-seam-strip controls.
-[Active plan](plans/box-checker-thin-face-area.md) ·
+**Done.** Gym's pinned box at the oracle's first admitted width passes
+Full live and after native read-back with zero violations or unchecked
+rows. The six face areas and tight bounds, body measures, topology and
+box-role provenance agree with the stored reference and closed form.
+L4 uses the shorter side of exactly closed planar chart rectangles
+and retains the cylindrical seam-strip admission and typed refusal.
+The exact chart threshold and the adjacent smaller float still fail.
+Gym passes all five attempts using the locked fixture and the isolated
+scorer patch that supplies the expected shell count and genus.
+[Checker decision and fixture](adr/0140-use-the-shorter-side-of-an-exact-planar-chart-rectangle.md) ·
 [Pinned Gym fixture](https://github.com/arris-labs/arris-gym/tree/5fb13d145d4638c548a1451ba285faf1da2336a9/tests/fixtures/regression/arris-box-oracle-minimum)
+
+All 42 BenchCAD native digests and Full read-back reports match the
+split-side baseline. CAD-Recode reproduces all 968 frozen oracle rows,
+with 940 builds, 28 typed refusals and zero checker failures,
+internal errors or timeouts.
 
 The review is contiguous through Dec 9. The 38-part C16 histogram and
 70 of 71 script stages remain the last shared checkpoint. Dec 9 reports
@@ -2311,9 +2317,7 @@ turned-end E8 remain tracked with exact replays in Findings.
 Deferred consumer work includes the split cylinder with five native
 faces versus four after oracle cleanup, the three-circle Venturi loft
 with a 0.456% volume gap, 93 guarded helical deadlines and 198
-unclassified cross-hole measure outcomes. The thin box has a
-closed-form target and a reproduced native admission failure that
-can be addressed within one checker rule.
+unclassified cross-hole measure outcomes.
 [Same-domain cleanup](ideas/unify-same-domain-body-faces.md) ·
 [Tilted loft](ideas/arris-gym-tilted-circle-loft.md) ·
 [Helical replay](#benchcad-helical-gear-loft-fidelity) ·
