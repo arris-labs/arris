@@ -104,3 +104,117 @@ uv run --no-sync pytest --runxfail tests/test_regression.py -k arris-box-oracle-
 The candidate was built with `maturin build --release --locked` and has
 SHA-256 `adee66fce4a12c845d7a9131d634bced4cbb48122065c48911171bbe22751739`.
 The patched test passed across all five attempts.
+
+## Consumer continuity
+
+The same candidate wheel also ran on Gym
+`fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` for BenchCAD and
+`90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e` for CAD-Recode. Use the
+[split-side continuity recipes](../../blend/split-side-chamfer-full/README.md#consumer-replay)
+for the reference datasets, scoring and native read-back. The candidate
+source is the Step 2 tree at `f5fc8b44f8a450be04d561ecef06a3173cbfec8f`.
+
+The capture is under `target/box-checker-replay/continuity` in the
+Arris checkout. It holds the two locked Gym checkouts (`bench-gym` and
+`cad-gym`), each with its own Python 3.12.13 candidate environment.
+Each oracle environment uses `/usr/bin/python3.12` (3.12.3). In each Gym
+checkout, run `uv sync --locked --extra corpus` and
+`uv sync --locked --project tools/oracle --python /usr/bin/python3.12`
+before installing the same candidate wheel with
+`uv pip install --python .venv/bin/python --reinstall --no-deps "$wheel"`.
+
+Extract these inputs with `git show` and verify their SHA-256 digests
+with `sha256sum --check --strict`. The table's file paths are relative
+to the capture.
+
+| Input | Source | SHA-256 |
+| --- | --- | --- |
+| `bench/slice.txt` | Arris `af8a24ec:tests/fixtures/blend/benchcad-sprocket-point-contact/replay-slice.txt` | `05ef942843acdc1a147d6266d0ebaad05089fc4cd94f53da007268bed9745c5c` |
+| `bench/oracle.jsonl.gz` | Gym `1d577e97620336a122099bce4d01f66d7b4abe82:tests/fixtures/c2/benchcad/oracle.jsonl.gz` | `dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d` |
+| `bench/fidelity.json.gz` | Same Gym revision, `tests/fixtures/c2/benchcad/fidelity.json.gz` | `1ecd08b9e7134af41ee5ec0e62b4dbfa22c81867f494f372810de3ccdefc6620` |
+| `cad/oracle.jsonl.gz` | CAD-Recode Gym pin above, `tests/fixtures/c2/cadrecode/oracle.jsonl.gz` | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+
+Start from the Arris checkout with a fresh capture prepared as above.
+The replay uses local dataset snapshots via `HF_HUB_OFFLINE=1`.
+
+```sh
+set -eu
+checkout=$(git rev-parse --show-toplevel)
+capture="$checkout/target/box-checker-replay/continuity"
+fixture="$checkout/tests/fixtures/blend/benchcad-sprocket-point-contact"
+export HF_HUB_OFFLINE=1
+cat > "$capture/cad-local.py" <<'PYTHON'
+import gzip
+from hashlib import sha256
+import importlib
+import json
+from pathlib import Path
+import sys
+
+from arris_gym.census import cadrecode
+
+oracle_path = Path(sys.argv.pop(1))
+with gzip.open(oracle_path, 'rt', encoding='utf-8') as stream:
+    rows = [json.loads(line) for line in stream]
+expected = {entry['stem']: entry['report']['program_sha256'] for entry in rows}
+root = Path.home() / '.cache/huggingface/hub/datasets--filapro--cad-recode/snapshots'
+paths = sorted((root / cadrecode.REVISION / cadrecode.CONFIG).rglob('*.py'))
+found = {path.stem: sha256(path.read_bytes()).hexdigest() for path in paths}
+assert len(expected) == len(rows) == len(found) == len(paths) == 968
+assert expected == found
+print(f'Validated {len(found)} cached source hashes against the pinned oracle rows', flush=True)
+cadrecode.download = lambda: paths
+sys.path.insert(0, str(Path.cwd() / 'tools'))
+runner = importlib.import_module('cq_corpus')
+raise SystemExit(runner.main(sys.argv[1:]))
+PYTHON
+(
+  cd "$capture/bench-gym"
+  .venv/bin/python -E -s tools/cq_corpus.py --corpus benchcad \
+    --slice "$capture/bench/slice.txt" --replay-oracle-rows "$capture/bench/oracle.jsonl.gz" \
+    --out-dir "$capture/bench/out" --work-dir "$capture/bench/chunks" --workers 4 --timeout 240
+  PYTHONPATH=tools .venv/bin/python -s "$fixture/check_replay.py" "$capture/bench"
+  .venv/bin/python "$fixture/analytic_sprocket.py" "$capture/bench/sprocket.py"
+)
+(
+  cd "$capture/cad-gym"
+  .venv/bin/python -E -s "$capture/cad-local.py" "$capture/cad/oracle.jsonl.gz" \
+    --corpus cadrecode --oracle-rows "$capture/cad/oracle.jsonl.gz" \
+    --out-dir "$capture/cad/out" --work-dir "$capture/cad/chunks" --workers 4
+)
+```
+
+The local CAD-Recode wrapper in the capture reads the `val` snapshot of
+`filapro/cad-recode` at `17d554bbc50a23de6cf6a742a3e0ed867f000153`.
+It verifies that all 968 stems and the SHA-256 of their source bytes
+match the frozen oracle rows, supplies those paths to
+`arris_gym.census.cadrecode.download` and calls `tools/cq_corpus.py`'s
+`main` with the remaining arguments. The runner reports 967 distinct
+oracle source hashes because stems 99 and 146 share one source.
+
+BenchCAD built all 42 programs, with 33 agreements and nine unclassified
+outcomes. By stem and source SHA-256, all 42 native body digests and Full
+read-back reports match the split-side baseline. Every read-back has
+zero violations and zero unchecked rows. The independent sprocket
+calculation also repeats.
+
+CAD-Recode built 940 of 968 programs, with 918 agreements, 22
+unclassified outcomes, and 28 typed `OpDegenerateError` refusals.
+Stem 317 retains that refusal on `+v44` and `+v45`. There were zero
+checker failures, internal errors or timeouts. All 968 frozen
+oracle rows and all 42 selected BenchCAD oracle rows reproduce
+byte for byte. Every fidelity row, keyed by stem and source hash,
+matches the split-side baseline after accounting for the new Arris
+version field.
+
+| Replay output | SHA-256 |
+| --- | --- |
+| BenchCAD oracle table | `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` |
+| BenchCAD oracle archive | `20d861f8d4b34de5565564dc31840242e4ebd6421022b3f1bc932e7bdaf7dcbb` |
+| BenchCAD fidelity table | `29b861ada8dc9771f5bb7fa8a86c9fb327d1c7c76ae2b9e67c17571951f67be7` |
+| BenchCAD fidelity archive | `c926c9892c5da830204ebeee29ebfa0e8db4f0063e7ac8ad71af14b53d27fc93` |
+| BenchCAD native Full report | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+| CAD-Recode oracle table | `8d28ce1199f0b98f0878bdd63789fcfed2ee2e2648178b9a7289b17f2c1f195f` |
+| CAD-Recode oracle archive | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| CAD-Recode fidelity table | `acbed513416efe14449ed8c65da8757352a91c29a60b294f8d79ed47f14345b1` |
+| CAD-Recode fidelity archive | `cd3a749553af54ec73db87d3033e898ef41679d1b88df5d290adf820076b133b` |

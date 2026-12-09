@@ -61,7 +61,7 @@ algorithm whose robustness or bound must be established.
   query, bless the passing fixture under `primitive/`, and run the
   public Rust and Gym probes, including native read-back. Write the ADR,
   the design changes and the `Unreleased` changelog in this commit.
-- [ ] Step 3 **[1]** — Replay the pinned 42 BenchCAD and 968 CAD-Recode
+- [x] Step 3 **[1]** — Replay the pinned 42 BenchCAD and 968 CAD-Recode
   cases with the same candidate wheel. Record the wheel and input
   digests, verdict totals and comparisons in the fixture README.
 
