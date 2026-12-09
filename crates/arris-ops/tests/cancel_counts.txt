@@ -544,6 +544,7 @@ transform/scale-placed-box: 149
 transform/scale-thin-annulus-refusal: refused
 transform/scale-through-bore: 77
 primitive/box: 1
+primitive/box-checker-thin-face-area: 1
 primitive/cylinder: 1
 split/box-corner: 105
 split/box-mid: 66
