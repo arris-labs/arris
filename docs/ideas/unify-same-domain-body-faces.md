@@ -17,9 +17,9 @@ The locked oracle can chamfer that rim. It also retains the unified side
 through a second cut and can chamfer the surviving parallel edges. The
 native body needs another selection cleanup after the cut and still has
 split faces. The strict fixtures record both differences.
-[Measured control](../../../arris-gym/tests/fixtures/solid-cut/) ·
-[Joined rim](../../../arris-gym/tests/fixtures/regression/cq-solid-clean-joined-rim/) ·
-[Second cut](../../../arris-gym/tests/fixtures/regression/cq-solid-clean-after-new-cut/)
+[Measured control](https://github.com/arris-labs/arris-gym/tree/2d225b163aad41004c370cfd7ce09e8a99a3344a/tests/fixtures/solid-cut) ·
+[Joined rim](https://github.com/arris-labs/arris-gym/tree/31d3eefd02a87e1dfeed4af522d5e6aacbc499ea/tests/fixtures/regression/cq-solid-clean-joined-rim) ·
+[Second cut](https://github.com/arris-labs/arris-gym/tree/31d3eefd02a87e1dfeed4af522d5e6aacbc499ea/tests/fixtures/regression/cq-solid-clean-after-new-cut)
 
 ## Constraints
 
