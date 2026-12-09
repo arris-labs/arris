@@ -8,7 +8,7 @@ use arris::ops::measure::{face_surface_properties, mass_properties};
 use arris::ops::query::tight_bounds;
 use arris::topo::provenance::{BoxPart, Coord, Provenance, Role, Side, audit};
 use arris::topo::{Body, Face, Model};
-use arris_debug::{corpus, fixtures};
+use arris_debug::{corpus, dump_text, fixtures};
 
 pub(super) fn run(name: &str) {
     let dir = fixtures::corpus_root().join(name);
@@ -43,6 +43,14 @@ pub(super) fn run(name: &str) {
         expected,
         expected_bounds,
     );
+    corpus::probe_stage(&fixture, &chain, expected).unwrap();
+    let dump = dump_text(&chain.model, made.body).unwrap();
+    let path = corpus::dump_path(&dir, "default");
+    if corpus::blessing() {
+        fs::write(path, dump).unwrap();
+    } else {
+        assert_eq!(fs::read_to_string(path).unwrap(), dump);
+    }
 }
 
 fn assert_body(

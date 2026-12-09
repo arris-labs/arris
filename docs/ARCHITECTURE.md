@@ -2015,6 +2015,14 @@ that constructs it and sees it reported, and a level:
   encloses positive volume. Runs on demand, in the fixture corpus
   and in `/close-cycle`.
 
+L4 checks loop winding and nesting. A planar loop of four bounded straight
+pcurves qualifies as a rectangle when its written endpoints meet exactly
+and visit the four corners of an axis-aligned rectangle in order. L4
+requires the shorter side to exceed the chart clearance and uses the
+winding to sign the product of the sides. Other loops use the sampled
+polygon's mean width. The Boolean's seam-strip query shares this decision
+(ADR-0112 and ADR-0140).
+
 L5 sweeps the face's loop polygons and resolves candidates between
 internally tangent circular trims on a plane against the two supporting
 circles and their shared trim vertex. The circle comparison is bounded

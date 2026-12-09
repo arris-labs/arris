@@ -1,6 +1,8 @@
 //! L1–L4.
 
-use arris_check::{Level, LoopBreak, NestingFault, Violation, check, check_boolean_result};
+use arris_check::{
+    Level, LoopBreak, NestingFault, Violation, check, check_boolean_result, loop_clears_l4,
+};
 use arris_geom::{Curve, Curve2};
 use arris_math::{Frame, Interval, Point2, Point3, Precision, Vec2, Vec3};
 use arris_topo::entity::{Coedge, Edge, EdgeGeometry, Loop, Vertex};
@@ -286,4 +288,123 @@ fn l4_a_face_whose_only_loop_turns_the_wrong_way() {
             fault: NestingFault::NoOuter,
         }
     );
+}
+
+/// At or below the chart clearance, either winding has no resolved area.
+/// Just above it the signed area still controls whether the loop is outer.
+#[test]
+fn l4_exact_chart_rectangle_brackets_clearance() {
+    let clearance = Precision::DEFAULT.parametric_tolerance;
+    for (width, clears) in [
+        (clearance.next_down(), false),
+        (clearance, false),
+        (clearance.next_up(), true),
+    ] {
+        for exchange_axes in [false, true] {
+            let (x, y) = if exchange_axes {
+                (4.0, width)
+            } else {
+                (width, 4.0)
+            };
+            for clockwise in [false, true] {
+                for first in 0..4 {
+                    let mut m = Model::default();
+                    let surface = ground(&mut m);
+                    let mut coedges = ring(&mut m, &rect(0.0, 0.0, x, y, true)).coedges;
+                    if clockwise {
+                        coedges.reverse();
+                        for coedge in &mut coedges {
+                            *coedge =
+                                Coedge::new(coedge.edge(), Orientation::Reversed, coedge.pcurve());
+                        }
+                    }
+                    coedges.rotate_left(first);
+                    let fault = if !clears {
+                        Some(NestingFault::ZeroArea { loop_index: 0 })
+                    } else if clockwise {
+                        Some(NestingFault::NoOuter)
+                    } else {
+                        None
+                    };
+                    assert_l4(&mut m, surface, coedges, fault, clears);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn l4_translated_chart_rectangle_still_clears() {
+    let mut m = Model::default();
+    let surface = ground(&mut m);
+    let clearance = m.precision().parametric_tolerance;
+    let lo = 1.0;
+    let hi = (lo + clearance).next_up();
+    assert!(hi - lo > clearance);
+    let coedges = ring(&mut m, &rect(lo, 8.0, hi, 12.0, true)).coedges;
+    assert_l4(&mut m, surface, coedges, None, true);
+}
+
+#[test]
+fn l4_four_straight_pieces_need_a_rectangle() {
+    for corners in [
+        [p2(0.0, 0.0), p2(1.0, 0.0), p2(2.0, 0.0), p2(3.0, 0.0)],
+        [p2(0.0, 0.0), p2(2.0, 2.0), p2(0.0, 2.0), p2(2.0, 0.0)],
+    ] {
+        let mut m = Model::default();
+        let surface = ground(&mut m);
+        let coedges = ring(&mut m, &corners).coedges;
+        assert_l4(
+            &mut m,
+            surface,
+            coedges,
+            Some(NestingFault::ZeroArea { loop_index: 0 }),
+            false,
+        );
+    }
+}
+
+/// Discretisation closes the loop to the same four corners even when the
+/// last pcurve is shifted. The two gaps fit within L2's tolerance.
+#[test]
+fn l4_tolerance_closed_junction_uses_mean_width() {
+    let mut m = Model::default();
+    let surface = ground(&mut m);
+    let clearance = m.precision().parametric_tolerance;
+    let mut coedges = ring(&mut m, &rect(0.0, 0.0, clearance.next_up(), 4.0, true)).coedges;
+    let last = coedges.last_mut().unwrap();
+    let Curve2::Line { origin, direction } = *m.curve2(last.pcurve()).unwrap() else {
+        panic!("a ring's pcurves are lines")
+    };
+    let shifted = m.add_curve2(Curve2::Line {
+        origin: origin + Vec2::new(0.0, clearance / 4.0),
+        direction,
+    });
+    *last = Coedge::new(last.edge(), last.orientation(), shifted);
+    assert_l4(
+        &mut m,
+        surface,
+        coedges,
+        Some(NestingFault::ZeroArea { loop_index: 0 }),
+        false,
+    );
+}
+
+fn assert_l4(
+    m: &mut Model,
+    surface: arris_topo::SurfaceId,
+    coedges: Vec<Coedge>,
+    fault: Option<NestingFault>,
+    clears: bool,
+) {
+    let tol = m.precision().default_tolerance;
+    let (body, id, _) = one_face(m, surface, vec![Loop::new(coedges)], tol);
+    let report = check(m, body, Level::Fast);
+    let expected: Vec<_> = fault
+        .map(|fault| Violation::LoopNesting { face: id, fault })
+        .into_iter()
+        .collect();
+    assert_eq!(report.violations(), expected, "{report}");
+    let face = m.face(id).unwrap();
+    assert_eq!(loop_clears_l4(m, face, &face.loops()[0]).unwrap(), clears);
 }

@@ -195,10 +195,11 @@ distinct plane section along a parallel ruling. If a boolean keeps the
 strip, its assembled loop must clear L4 (ADR-0112).
 
 **Chart clearance**:
-The threshold a loop's mean width must exceed under L4. At the loop
-polygon's first point, the checker divides the model's parametric
-tolerance by the surface speed in each chart direction, using the
-unscaled tolerance for a collapsed direction, and takes the smaller band.
+The L4 threshold that the shorter side of an exact planar chart rectangle
+or the mean width of another loop must exceed. At the loop polygon's
+first point, the checker divides the model's parametric tolerance by the
+surface speed in each chart direction, using the unscaled tolerance for
+a collapsed direction, and takes the smaller band.
 
 **Cap wedge**:
 The piece of a planar cap bounded by the short circular section of a boss

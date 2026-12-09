@@ -8,6 +8,10 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Boxes with an axis-aligned planar face whose shorter side just exceeds
+  the model's chart clearance pass validation, including after native
+  read-back.
+
 ## 0.14.0 — 2026-12-08
 
 - `chamfer` reports `BlendTooLarge` when a split cap's rim chamfer

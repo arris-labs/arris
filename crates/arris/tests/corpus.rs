@@ -277,6 +277,10 @@ corpus_tests! {
     /// Two bodies with off-axis cones that pruning skips: the bars' distance.
     query_distance_cones_pruned => query "query/distance-cones-pruned";
     primitive_box => run "primitive/box";
+    /// The public box at Gym's first CadQuery-admitted width passes Full
+    /// live and after native read-back, with its measures and box roles.
+    primitive_box_checker_thin_face_area => custom "primitive/box-checker-thin-face-area",
+        box_checker_thin_face_area::run;
     primitive_cylinder => run "primitive/cylinder";
     /// A consumer's own topology through `ops::build` (ADR-0028): a
     /// tetrahedron, straight and skewed.
@@ -877,11 +881,6 @@ corpus_tests! {
     /// through its centre is this case.
     #[ignore = "kernel bug: the face arrangement is not a subdivision, a section edge of f0 ends at a node nothing else reaches: coincident spheres under frames a half turn apart are not one surface to the split (docs/BACKLOG.md, coincident quadrics under different frames)"]
     regression_coincident_spheres_rotated_frame => run "regression/coincident-spheres-rotated-frame";
-    /// The public box at Gym's first CadQuery-admitted width passes Full
-    /// live and after native read-back, with its measures and box roles.
-    #[ignore = "L4 on four faces of the oracle-minimum box"]
-    box_checker_thin_face_area => custom "regression/box-checker-thin-face-area",
-        box_checker_thin_face_area::run;
     /// ring.
     #[ignore = "L4 f0 no outer loop: the reader builds no outer loop for the torus face of Open CASCADE's STEP of a mirrored ring, whose torus frame is left-handed (docs/BACKLOG.md, a reader of left-handed surface frames)"]
     regression_mirror_torus_ring => run "regression/mirror-torus-ring";

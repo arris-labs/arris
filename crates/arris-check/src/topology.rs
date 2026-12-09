@@ -12,7 +12,7 @@
 use core::f64::consts::{PI, TAU};
 use std::collections::{BTreeMap, BTreeSet};
 
-use arris_geom::region2::{Polygon2, discretise};
+use arris_geom::region2::{Piece, Polygon2, discretise};
 use arris_geom::{Curve2, Surface, torus_v_reaches_axis};
 use arris_math::{DisjointSets, Interval, Point2, real, shift_into_range, wrap_signed};
 use arris_topo::entity::{BodyKind, Coedge, Face, Loop};
@@ -277,15 +277,6 @@ impl<'m> Checker<'m> {
         }
     }
 
-    /// The polygon of a loop in (u, v) at the minimum segment counts —
-    /// all a sign, a winding number and a containment question need.
-    /// `None` when the loop is empty, a range is not bounded (E1's) or a
-    /// reference does not resolve (M1's).
-    fn loop_polygon(&self, l: &'m Loop, chord: f64) -> Option<Polygon2> {
-        let pieces = bounded_pieces(self.model, l).ok()??;
-        Some(discretise(&pieces, chord))
-    }
-
     /// L4: every loop turns, and the loops nest — one positively wound
     /// outer loop per connected component of the domain, every negatively
     /// wound hole inside one of them.
@@ -327,8 +318,8 @@ impl<'m> Checker<'m> {
     /// deviation times its perimeter, not clear of zero, or a hole with
     /// no point (on its curve) farther than twice the deviation from the
     /// polygon it is asked to be inside — so the answer is also the one
-    /// a finer polygon gives. A loop of zero area is never decided
-    /// coarse.
+    /// a finer polygon gives. A sampled polygon of zero area is never
+    /// decided coarse.
     fn nesting_faults(
         &self,
         face: &'m Face,
@@ -339,14 +330,15 @@ impl<'m> Checker<'m> {
         let mut faults: Vec<NestingFault> = Vec::new();
         let mut areas: Vec<(usize, Polygon2, f64)> = Vec::new();
         for (loop_index, l) in face.loops().iter().enumerate() {
-            let Some(polygon) = self.loop_polygon(l, chord) else {
+            let Ok(Some(pieces)) = bounded_pieces(self.model, l) else {
                 continue;
             };
+            let polygon = discretise(&pieces, chord);
             let Some(&p) = polygon.points().first() else {
                 return Some(Vec::new());
             };
             let width = band(surface, p, self.precision.parametric_tolerance);
-            let (area, clears) = l4_loop_area(&polygon, width, certain)?;
+            let (area, clears) = l4_loop_area(surface, &pieces, &polygon, width, certain)?;
             if !clears {
                 faults.push(NestingFault::ZeroArea { loop_index });
                 continue;
@@ -822,7 +814,7 @@ pub fn loop_clears_l4(model: &Model, face: &Face, ring: &Loop) -> Result<bool, N
         let polygon = discretise(&pieces, chord);
         let &p = polygon.points().first()?;
         let width = band(surface, p, tolerance);
-        l4_loop_area(&polygon, width, coarse).map(|(_, clears)| clears)
+        l4_loop_area(surface, &pieces, &polygon, width, coarse).map(|(_, clears)| clears)
     };
     Ok(L4_COARSENING
         .iter()
@@ -831,10 +823,22 @@ pub fn loop_clears_l4(model: &Model, face: &Face, ring: &Loop) -> Result<bool, N
         .unwrap_or(false))
 }
 
-/// A loop's area and whether its mean width clears the parametric band.
+/// A loop's signed area and whether its width clears the parametric band.
+/// A planar chart rectangle uses its shorter side. Other loops use mean width.
 /// A coarse polygon needs an area margin and an upper bound on the
 /// finer perimeter. Defer to a finer chord without this certificate.
-fn l4_loop_area(polygon: &Polygon2, width: f64, coarse: bool) -> Option<(f64, bool)> {
+fn l4_loop_area(
+    surface: &Surface,
+    pieces: &[Piece<'_>],
+    polygon: &Polygon2,
+    width: f64,
+    coarse: bool,
+) -> Option<(f64, bool)> {
+    if matches!(surface, Surface::Plane { .. })
+        && let Some((area, short_side)) = rectangle_area_and_width(pieces)
+    {
+        return Some((area, area.is_finite() && area != 0.0 && short_side > width));
+    }
     let area = polygon.signed_area();
     let perimeter: f64 = polygon.segments().map(|(a, b)| (b - a).norm()).sum();
     if coarse {
@@ -847,6 +851,39 @@ fn l4_loop_area(polygon: &Polygon2, width: f64, coarse: bool) -> Option<(f64, bo
         area,
         area.is_finite() && area.abs() > width * perimeter / 2.0,
     ))
+}
+
+/// Signed area and shorter side of an exact rectangle in the written chart.
+/// See the original bounded pieces because discretisation closes junctions.
+fn rectangle_area_and_width(pieces: &[Piece<'_>]) -> Option<(f64, f64)> {
+    let &[ab, bc, cd, da] = pieces else {
+        return None;
+    };
+    if !pieces
+        .iter()
+        .all(|p| matches!(p.curve, Curve2::Line { .. }))
+    {
+        return None;
+    }
+    let [a, b, c, d] = [ab, bc, cd, da].map(|p| p.first());
+    if ab.last() != b || bc.last() != c || cd.last() != d || da.last() != a {
+        return None;
+    }
+    let diagonal = c - a;
+    if diagonal.x == 0.0 || diagonal.y == 0.0 {
+        return None;
+    }
+    let x_corner = Point2::new(c.x, a.y);
+    let y_corner = Point2::new(a.x, c.y);
+    let area = diagonal.x * diagonal.y;
+    let width = diagonal.x.abs().min(diagonal.y.abs());
+    if b == x_corner && d == y_corner {
+        Some((area, width))
+    } else if b == y_corner && d == x_corner {
+        Some((-area, width))
+    } else {
+        None
+    }
 }
 
 /// `true` when `inner`'s ring lies inside `outer`'s: its first vertex

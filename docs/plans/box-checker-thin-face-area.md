@@ -56,7 +56,7 @@ algorithm whose robustness or bound must be established.
   baseline wheel and record the precise live check, native read-back
   result and failing planar widths. Pin the expected boundary in the
   ignored corpus test.
-- [ ] Step 2 **[2]** — Prove the rectangle decision with the pinned box
+- [x] Step 2 **[2]** — Prove the rectangle decision with the pinned box
   and the focused controls below. Apply it in L4 and its shared loop
   query, bless the passing fixture under `primitive/`, and run the
   public Rust and Gym probes, including native read-back. Write the ADR,
@@ -136,4 +136,9 @@ algorithm whose robustness or bound must be established.
 
 ## Open questions
 
-None.
+- Settled in Step 2. At the Gym pin, the scorer requires `shells` and
+  `genus` and the frozen fixture omits both. The
+  [isolated replay patch](../../tests/fixtures/primitive/box-checker-thin-face-area/gym-expected-measures.patch)
+  supplies one shell and genus zero in memory from the analytic box.
+  The original files and all scorer assertions are retained. The
+  pinned pytest command passes all five attempts with the patch.

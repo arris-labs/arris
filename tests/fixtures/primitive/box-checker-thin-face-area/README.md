@@ -18,7 +18,7 @@ probe. Regenerate it from the Arris root.
 
 ```sh
 tools/oracle/.venv/bin/python tools/oracle/expected.py \
-  tests/fixtures/regression/box-checker-thin-face-area
+  tests/fixtures/primitive/box-checker-thin-face-area
 ```
 
 ## Baseline
@@ -59,8 +59,9 @@ width test uses `h*l/(h+l)` for a rectangle with sides `h` and `l`.
 Both effective widths fall below the `1e-7` chart clearance. The broad
 `f3/f5` faces are separated by `h`.
 
-The ignored Rust corpus test states the required outcome for the same
-geometry. Expose the failure on this revision from the Arris root.
+The ignored Rust corpus test at `8a1aa897` states the required outcome
+for the same geometry. Expose the failure on that revision from the
+Arris root.
 
 ```sh
 ARRIS_ORACLE_CACHE=off cargo test -p arris --test corpus \
@@ -69,3 +70,37 @@ ARRIS_ORACLE_CACHE=off cargo test -p arris --test corpus \
 
 In the debug test build, the constructor's output check raises the
 kernel-bug assertion on the same four L4 rows.
+
+## Candidate
+
+The [box corpus test](../../../../crates/arris/tests/corpus/box_checker_thin_face_area.rs)
+checks Full, the tight bounds and areas of all six faces, the body
+measures and its box-role provenance live and after native read-back.
+The [dump](dump.txt) records the six axis-aligned rectangular charts and
+zero Euler residual. The exact boundary and the adjacent smaller float
+still report the four L4 violations and the S5 violation between the
+broad faces. At the pinned width and at `2e-7`, Full reports zero
+violations and zero unchecked rows live and after native read-back.
+
+The unmodified Gym runner reaches `Status.OK` with the candidate wheel
+then raises `KeyError: 'shells'` while comparing the fixture. The pinned
+`expected.json` predates the required `shells` and `genus` fields. The
+[replay patch](gym-expected-measures.patch) supplements this box's
+in-memory expected measures with one shell and genus zero so Gym can
+check them along with the pinned values. All extracted inputs retain
+their SHA-256 digests. The patch's SHA-256 is
+`365a69e3cd90744930ec091328ec26f011744aa166cc54b7e37b118d289dd280`.
+
+In the isolated Gym checkout at `5fb13d145d4638c548a1451ba285faf1da2336a9`,
+use its locked environment on Python 3.12.13.
+
+```sh
+uv sync --locked
+uv pip install --reinstall /path/to/arris-0.15.0.dev0-cp310-abi3-manylinux_2_34_x86_64.whl
+patch -p1 < /path/to/arris/tests/fixtures/primitive/box-checker-thin-face-area/gym-expected-measures.patch
+uv run --no-sync pytest --runxfail tests/test_regression.py -k arris-box-oracle-minimum
+```
+
+The candidate was built with `maturin build --release --locked` and has
+SHA-256 `adee66fce4a12c845d7a9131d634bced4cbb48122065c48911171bbe22751739`.
+The patched test passed across all five attempts.
