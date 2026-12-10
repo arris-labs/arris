@@ -557,10 +557,16 @@ pub(crate) struct Rewrite {
     /// edge it is a piece of, when it is one — a corner edge shortened
     /// by a trim — and `None` for an edge the operation makes.
     pub edges: Vec<(EdgeSpec, Option<EdgeId>)>,
-    /// The operand faces replaced, each by its new loops in stored order;
-    /// the shell's use and the tolerance stay the face's, and the surface
-    /// too unless [`Rewrite::surfaces`] names another.
+    /// Additional operand edges joined into a new edge, by its index.
+    pub joined_edges: BTreeMap<EdgeId, usize>,
+    /// The operand faces replaced by new loops in stored order. The shell's
+    /// face use is preserved. Surface and tolerance can be replaced by
+    /// [`Rewrite::surfaces`] and [`Rewrite::face_tolerances`].
     pub faces: BTreeMap<FaceId, Vec<Vec<StoredUse>>>,
+    /// Tolerances that replace those of faces receiving new loops.
+    pub face_tolerances: BTreeMap<FaceId, f64>,
+    /// Additional operand faces joined into a replaced face, by its id.
+    pub joined_faces: BTreeMap<FaceId, FaceId>,
     /// Operand faces consumed whole by the rewrite.
     pub omitted_faces: BTreeSet<FaceId>,
     /// The surface a replaced face moves to, where it is not its own — an
@@ -761,7 +767,11 @@ pub(crate) fn rewrite_unverified(
                             .unwrap_or(old.surface()),
                         orientation: face.orientation,
                         loops: stored_to_spec(face.orientation, loops),
-                        tolerance: old.tolerance(),
+                        tolerance: rewrite
+                            .face_tolerances
+                            .get(&face.id)
+                            .copied()
+                            .unwrap_or(old.tolerance()),
                     });
                 }
                 None => faces.push(FaceSpec::Keep(face)),
@@ -845,6 +855,14 @@ pub(crate) fn rewrite_unverified(
             pieces_of.entry(*parent).or_default().push(id);
         }
     }
+    for (&parent, &index) in &rewrite.joined_edges {
+        let Some(&image) = edges.get(index) else {
+            return Err(OpError::Internal(Fault::Invariant {
+                what: "the image of a joined edge",
+            }));
+        };
+        pieces_of.entry(parent).or_default().push(image);
+    }
     for &e in &closure.edges {
         if out.edges.binary_search(&e).is_ok() {
             continue;
@@ -862,7 +880,7 @@ pub(crate) fn rewrite_unverified(
         if out.faces.binary_search(&f).is_ok() {
             continue;
         }
-        match faces.get(&f) {
+        match faces.get(rewrite.joined_faces.get(&f).unwrap_or(&f)) {
             Some(&new) => p.add_modified(forward(f), forward(new)),
             None => p.add_deleted(forward(f)),
         }

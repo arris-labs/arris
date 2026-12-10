@@ -65,6 +65,24 @@ cap uses `+e62/+e63` on the same angular intervals; their wall uses
 are reversed. The trim oracle applies CadQuery cleanup before the
 second cut and keeps one cylindrical face.
 
+## Native cleanup and positive-X cap chamfer
+
+The [cleaned dump](split-topology-dump.txt) shows four vertices, six edges,
+four faces and one shell of genus zero. The retained cylinder develops
+over `[-α, α] × [0, 4]`. Each cap has one joined arc over `[-α, α]`
+and one chord. Both original walls map to the joined wall, and each
+pair of arcs maps to one rim. The divider and its two junctions have no
+image. Public tight bounds follow the analytic segment on each face. Point
+classification agrees around the divider and its two rim junctions.
+
+Gym's `>X` selector takes the arc and chord of the cap at `X = 2`.
+Their distance-0.25 chamfers meet at each convex axial corner in the
+cone–plane section. Both bodies pass Full live and after native
+read-back with zero unchecked rows. The cleanup and chamfer agree with
+the locked measures in the table above, including the native public
+tight bounds. `ARRIS_BLESS=1` regenerates the cleanup dump and renders
+the two bodies under `target/inspect/` when running the Rust reduction.
+
 ## Reproduce
 
 Run the native reduction from the Arris root.

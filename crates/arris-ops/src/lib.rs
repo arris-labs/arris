@@ -1,7 +1,8 @@
 //! Operations of the Arris kernel: primitives, `build` for a consumer's
 //! own topology, planar profiles, extrude,
 //! revolve, transform, uniform scale, the booleans (and `boolean::interferences`, their
-//! decomposition as a value), the blends (`fillet`, `chamfer`), `offset_faces`, `shell`, `measure` for
+//! decomposition as a value), `unify_same_domain`, the blends (`fillet`,
+//! `chamfer`), `offset_faces`, `shell`, `measure` for
 //! mass properties, and `query` for the projection of edges and vertices
 //! onto a plane.
 //!
@@ -40,6 +41,7 @@ mod pass;
 mod primitive;
 pub mod query;
 mod rebuild;
+mod same_domain;
 mod shell;
 mod sweep;
 mod transform;
@@ -56,6 +58,7 @@ pub use error::{
 pub use mirror::mirror;
 pub use offset::offset_faces;
 pub use primitive::{primitive_box, primitive_cylinder};
+pub use same_domain::unify_same_domain;
 pub use shell::{ShellSide, shell};
 pub use sweep::{
     LoftKind, extrude, loft, loft_with_section_parameters, planar_face, revolve, sweep,

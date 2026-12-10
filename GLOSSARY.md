@@ -158,6 +158,11 @@ Copying a solid by multiplying its world coordinates by one positive
 finite factor. The copy keeps the solid's orientation and incidences
 (ADR-0119).
 
+**Same-domain faces**:
+Adjacent trimmed faces whose geometric supports coincide and whose
+material sides agree. `unify_same_domain` joins certified circular
+cylinder trims in one shell (ADR-0141).
+
 **Pave**:
 A parameter on an edge or section curve where something meets it; paves
 are shared between operands, never matched (ADR-0004).

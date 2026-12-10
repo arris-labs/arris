@@ -12,7 +12,7 @@ use super::super::mutual::{Cusp, CuspJoin};
 use super::super::ring::{CuspEnd, Ring, contact_on, in_row, ring};
 use super::super::stripe::{Section, stripe};
 use super::super::walked_blend::{walked_end, walked_ring, walked_stripe};
-use super::super::{degenerate, invariant};
+use super::super::{Kind, degenerate, invariant};
 use super::{BlendCtx, Classified, Env, Meets};
 use crate::error::{BlendReason, OpError, Reason};
 use crate::rebuild::forward;
@@ -206,7 +206,7 @@ pub(super) fn vertex_joins(
             && let Some((next, spine)) = cusp_at(m, view, ea, v, kind.size(), tol)?
             && next == eb
         {
-            match cusp_of(&env, [ea, eb], spine, v, (open, arcs))? {
+            match cusp_of(&env, [ea, eb], spine, v, (open, arcs), false)? {
                 Some(join) => {
                     cusps.push(join);
                     continue;
@@ -218,6 +218,18 @@ pub(super) fn vertex_joins(
                     ));
                 }
             }
+        }
+        // A straight edge and an arc selected together on a square cap
+        // use the same mutual trim at an axial corner of the cylinder.
+        if let [ea, eb] = es[..]
+            && matches!(kind, Kind::Chamfer { .. })
+            && arcs.contains(&ea) != arcs.contains(&eb)
+            && let Some(at) = view.vertex_edges.get(&v).filter(|at| at.len() == 3)
+            && let Some(&spine) = at.iter().find(|e| **e != ea && **e != eb)
+            && let Some(join) = cusp_of(&env, [ea, eb], spine, v, (open, arcs), true)?
+        {
+            cusps.push(join);
+            continue;
         }
         if es.len() > 3 || (es.len() > 1 && es.iter().any(|e| arcs.contains(e))) {
             let entities = es.iter().map(|&e| forward(e)).chain([forward(v)]).collect();
@@ -248,13 +260,15 @@ pub(super) fn vertex_joins(
 /// each an arc among `arcs` (a circle, its wall a cylinder about an axis
 /// normal to `T`) or a line among `open` (a closed-form stripe, its
 /// wall a plane normal to `T`), not both lines. `None` for any other such
-/// cusp, which keeps its refusal.
+/// cusp, which keeps its refusal. For a sharp join the spine must also
+/// be a convex straight edge perpendicular to the shared plane.
 fn cusp_of(
     env: &Env<'_>,
     edges: [EdgeId; 2],
     spine: EdgeId,
     vertex: VertexId,
     (open, arcs): (&[EdgeId], &[EdgeId]),
+    sharp: bool,
 ) -> Result<Option<CuspJoin>, OpError> {
     let (m, view) = (env.m, env.view);
     let size = env.kind.size();
@@ -284,6 +298,23 @@ fn cusp_of(
         return Ok(None);
     };
     let normal = frame.z().into_inner();
+    if sharp {
+        let Some((curve, _)) = m.edge(spine)?.curve() else {
+            return Ok(None);
+        };
+        let wall_pair: BTreeSet<_> = edges
+            .into_iter()
+            .flat_map(faces_of)
+            .filter(|&f| f != top)
+            .collect();
+        if !convex
+            || view.convex(m, spine)? != Some(true)
+            || faces_of(spine) != wall_pair
+            || !matches!(m.curve(curve)?, Curve::Line { direction, .. } if direction.cross(&normal).norm() <= env.tol.angular)
+        {
+            return Ok(None);
+        }
+    }
     let mut tops: Vec<Curve> = Vec::with_capacity(2);
     for (e, is_arc) in edges.into_iter().zip(is_arc) {
         for wall in faces_of(e).into_iter().filter(|&f| f != top) {
@@ -336,7 +367,11 @@ fn cusp_of(
         cusp: Cusp {
             top: frame,
             vertex: point,
-            side: m.curve(curve)?.point(range.midpoint()),
+            side: if sharp {
+                point
+            } else {
+                m.curve(curve)?.point(range.midpoint())
+            },
             inward,
             size,
         },

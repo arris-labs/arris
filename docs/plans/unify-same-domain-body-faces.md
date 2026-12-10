@@ -55,7 +55,7 @@ Grades set the tier (`.agents/tiers.md`). **[1]** routine and mechanical.
 - [x] Step 1 **[2]** — Pin the three Gym programs and the exact native
   cut/trim prefixes as oracle-backed regressions. Use `/inspect` to record
   supports, pcurve intervals, and the divider and rim uses in the reduction.
-- [ ] Step 2 **[3]** — Prove the face and rim merge together through the
+- [x] Step 2 **[3]** — Prove the face and rim merge together through the
   public Rust operation. Bless the four-face fixture and test the
   positive-X rim through `ops::chamfer` in the same step. Exercise
   recharting, near-but-distinct supports, provenance and interruption.
@@ -144,6 +144,9 @@ Grades set the tier (`.agents/tiers.md`). **[1]** routine and mechanical.
 
 ## Open questions
 
-- ⚠ OPEN (agent, Steps 2–3): Do the existing chamfer and cut consume the
-  merged topology? If either needs a new blend family or general Boolean
-  cleanup, isolate the failure and record a separate follow-up.
+- Settled in Step 2. Gym's positive-X selector takes the joined arc and
+  the chord. The square cap uses the existing cone–plane mutual trim at
+  the two convex axial corners ([ADR-0141](../adr/0141-unify-same-domain-circular-cylinder-trims.md)).
+- ⚠ OPEN (agent, Step 3): Does the second cut consume the merged topology?
+  If it needs general Boolean cleanup, isolate the failure and record a
+  separate follow-up.

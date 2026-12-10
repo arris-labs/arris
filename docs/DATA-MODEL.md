@@ -1808,6 +1808,14 @@ loop polygon carries the two copies a period apart, so the wall's
 triangles use the one run of indices twice and the mesh closes across the
 seam by construction (architecture §Tessellation).
 
+A divider between two faces on the same circular cylinder may be removed
+by `unify_same_domain` when the two bounded trims develop into one simple
+loop in a common chart. The operation retains true seams. At a degree-two
+junction exposed by divider removal, two consecutive arcs on the same
+circle may be joined if they bound the same two faces. The joined edge
+keeps the external endpoints and carries a pcurve on each receiving face
+(ADR-0141).
+
 ### Euler operators
 
 Entities are immutable and Euler operators mutate; the two meet in
@@ -2391,6 +2399,11 @@ pub struct Provenance {
   contact left and the closed-form blend are `Modified` into their cut
   pieces, the face across is untouched, and the rolled face and the two
   crossing vertices are `Generated` from the blended edge.
+  In same-domain unification, both input faces are `Modified` into the
+  joined face and both fragments of a rim into the joined edge. Changed
+  caps and re-tolerated neighbours also keep their source relations.
+  Interior dividers and orphaned junction vertices have no image and are
+  `Deleted` (ADR-0141).
 - **Deleted**: the input has no image of its own kind in the output — the
   part of the tool inside the target, a face swallowed by a fuse.
 - **Kept** is not recorded: an entity untouched by the operation keeps its

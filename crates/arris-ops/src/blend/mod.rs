@@ -398,7 +398,8 @@ pub fn fillet(
 /// along their own section, which cuts the edge between the walls; the
 /// cusp vertex goes and no face is added. A distance past the gap there is
 /// [`BlendReason::TooLarge`] naming both edges; the other cusp refusals
-/// are the fillet's.
+/// are the fillet's. An arc and a chord on a square planar cap of a
+/// cylinder can use the same mutual trim at their convex axial corner.
 ///
 /// ```
 /// use arris_ops::measure::mass_properties;

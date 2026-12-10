@@ -8,6 +8,10 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Use `ops::unify_same_domain` to remove a divider between circular
+  cylindrical faces and join their cap arcs, with provenance for the
+  merged faces and edges. A square cap's joined arc and chord can be
+  chamfered together.
 - Boxes with an axis-aligned planar face whose shorter side just exceeds
   the model's chart clearance pass validation, including after native
   read-back.

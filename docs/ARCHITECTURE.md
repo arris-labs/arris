@@ -215,6 +215,15 @@ build (§The checker). The other operations that create from nothing
 take no key. Their roles already name each part, and
 `Provenance::rerooted` puts the consumer's key in their place.
 
+`ops::unify_same_domain(m: &mut Model, body: Body, control: &Control<'_>)`
+returns `Result<(Body, Provenance), OpError>`. It removes certified dividers
+between circular cylinder faces in one shell and joins consecutive arcs
+at the exposed rim junctions. A body with no admitted pair returns with
+its original handle and empty provenance. The rewrite preserves source
+entities and checks the result at Full inside the transaction, including
+unchecked rows. A failed check or interruption restores the model and its
+next ids ([ADR-0141](adr/0141-unify-same-domain-circular-cylinder-trims.md)).
+
 `ops::transform(m, body, motion: &Isometry, control)` moves a body rigidly. Every
 curve and surface is appended transformed and every pcurve id is reused as
 it stands — a rigid motion carries the parametrisation with it, so
