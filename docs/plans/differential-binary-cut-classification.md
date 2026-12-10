@@ -8,18 +8,18 @@
 
 ## Goal
 
-Pin the Dec 10 binary cut and its oracle occupancy. Establish where the
-two kernels first differ at the saved world-space point. If the evidence
-supports a local correction, the result classifies the saved point
-`Inside` and agrees on nearby controls through the public query. If
-current main already agrees, preserve the regression and identify the
-change that resolved it.
+Preserve the Dec 10 binary-cut reduction and its recorded oracle
+occupancy. Hold Arris to the proven `Outside` classification at the
+saved world-space point and to oracle agreement on both cap controls.
+Report the pinned Open CASCADE false positive as a known disagreement
+in the differential.
 
 ## Non-goals
 
 - The [November multi-tool disagreement](../BACKLOG.md#differential-multi-tool-probe-classifies-out-instead-of-in).
-- Changes to the shared classification, tolerance or oracle contract.
-  Any broader design starts with a separate decision and, when required, an ADR.
+- Changes to kernel classification, construction or tolerances. The
+  oracle disagreement is specific to the saved probe and its pinned
+  recipes.
 
 ## Design deltas
 
@@ -35,7 +35,7 @@ change that resolved it.
   crate dependencies and provenance contracts stay as specified in
   [Architecture §Operations](../ARCHITECTURE.md#operations) and
   [ADR-0004](../adr/0004-booleans-by-general-fuse-over-coedges.md).
-- Compare `o0`, `o1`, `m2`, `r1` and `r2` at that point using both
+- Step 2 compares `o0`, `o1`, `m2`, `r1` and `r2` at that point using both
   recipe interpreters. Measure distance to the **trimmed** boundary,
   including edges and vertices, using Open CASCADE's
   `BRepExtrema_DistShapeShape` from a probe vertex to boundary faces and
@@ -44,15 +44,18 @@ change that resolved it.
   check the union and difference membership identities. Compare the
   local result boundaries and ray hits to distinguish incorrect
   construction from incorrect query parity.
-- A construction correction takes the first divergent operation in
-  `arris-ops`. A predicate correction takes the first divergent
-  decision in the query path or the existing `arris-check` classifier.
-  The latter also serves shell nesting and boolean piece selection.
-  Preserve the [checker rules](../ARCHITECTURE.md#the-checker) and
-  [entity tolerances](../DATA-MODEL.md#tolerances). Apply
-  [ADR-0024](../adr/0024-the-measuring-harness.md) to the fixture and
-  [ADR-0015](../adr/0015-a-fixture-may-declare-the-oracle-wrong.md) if
-  independent evidence contradicts the oracle.
+- Apply [ADR-0015](../adr/0015-a-fixture-may-declare-the-oracle-wrong.md)'s
+  independent-evidence rule to this exact probe and record the
+  classification amendment with the test change. Keep Open CASCADE's
+  actual `In` in the generated oracle record. Require Arris `Outside`
+  independently of that record. All other comparisons follow
+  [ADR-0024](../adr/0024-the-measuring-harness.md).
+- Identify the original and reduced cases by recipe identity, the
+  corresponding probe label, exact coordinates, oracle pin and
+  `In` versus `Outside` result. A match accounts for that probe only.
+  Check every other probe and all remaining stages, including provenance.
+  Count the known disagreement separately from agreement and from the
+  differential's recipe exclusions.
 
 ## Steps
 
@@ -67,25 +70,23 @@ design, **[3]** unproven algorithm or bound. The grade is the execution tier.
   locate the resolving change by replay and land the passing fixture.
   The [regression fixture](../../tests/fixtures/regression/differential-binary-cut-classification/README.md)
   reproduces `Out` against `In` at the probes stage.
-- [ ] Step 2 **[3]** — Run the operand and prefix comparisons above,
+- [x] Step 2 **[3]** — Run the operand and prefix comparisons above,
   inspect the geometry with `/inspect`, and pin measured inside/outside
   controls with oracle classes and clearance on either side of the
-  relevant boundary. Record the first divergence, ray and trim evidence,
-  and the supported correction in the fixture README. If Step 1 found a
-  prior fix, use the historical failure for diagnosis and check the
-  controls on current main. If a local change
-  cannot resolve it within the existing contracts, stop for a scope
-  decision with the saved evidence.
-- [ ] Step 3 **[2]** — Correct the demonstrated local decision, if needed.
-  Run the saved case and controls through the public query live and after
-  native write/read, and run the
-  affected layer's tests. Move the passing fixture into `boolean/`,
-  enable `boolean_differential_binary_cut_classification`, and bless its
-  dump. Add an Unreleased bullet if the behavior changes in this step.
+  relevant boundary. The fixture README records the first divergence,
+  ray and trim evidence, cap controls, original draw identity and the
+  approved scope decision.
+- [ ] Step 3 **[2]** — Record the pinned disagreement in the corpus
+  and differential. Run the saved case and controls through the public
+  query live and after native write/read. Move the passing fixture
+  into `boolean/`, record both controls, enable
+  `boolean_differential_binary_cut_classification` and bless its dump.
+  Amend ADR-0015 and verify that the acceptance applies to the saved
+  probe only.
 - [ ] Step 4 **[2]** — Run final acceptance and record the revisions,
   differential histograms and consumer replay comparisons in the fixture
-  README. If Step 1 found a prior fix, use that evidence in place of a
-  correction commit and run the same acceptance on current main.
+  README. Record the known oracle disagreement separately in the Dec 10
+  replay histogram.
 
 ## Acceptance
 
@@ -102,17 +103,18 @@ design, **[3]** unproven algorithm or bound. The grade is the execution tier.
   boolean_differential_binary_cut_classification` and
   `cargo test -p arris --test corpus_lint` pass. The saved probe is
   `In` by Open CASCADE's `BRepClass3d_SolidClassifier` at the recorded
-  probe tolerance and `Inside` in Arris, live and after native read-back.
+  probe tolerance and `Outside` in Arris, live and after native read-back.
   The nearby controls retain their pinned classes. Full, counts, mesh,
   provenance and dump hold under the existing corpus checks, with
   measures from the oracle's `GProp` path and the recipe's limits.
-- Run `cargo test -p arris-check --test classify` if the shared classifier
-  changes, plus `cargo test -p arris --test touching_lumps` for shell
-  nesting and downstream cuts. Run `cargo test -p arris --test differential
+- Run `cargo test -p arris --test touching_lumps` for shell nesting
+  and downstream cuts. Run `cargo test -p arris --test differential
   arris_and_the_oracle_agree_on_drawn_recipes -- --exact --nocapture`
   with `ARRIS_DIFF_CASES=1000` and `ARRIS_ORACLE_CACHE=off`, first with the Dec 10
   seed and then with `ARRIS_PROPTEST_SEED` unset for the fixed seed.
-  Case 237 agrees and neither run introduces failures or exclusions.
+  Case 237 reports the known disagreement at the exact saved probe.
+  Both runs have zero failures and introduce zero exclusions or other
+  accepted disagreements.
 - From one candidate wheel, run the pinned
   [consumer replays](../../tests/fixtures/blend/split-side-chamfer-full/README.md#consumer-replay)
   against the frozen CadQuery and Open CASCADE rows. Match the
@@ -126,12 +128,11 @@ design, **[3]** unproven algorithm or bound. The grade is the execution tier.
 - Roadmap and Backlog Findings record the diagnosed layer, fixture and
   replay evidence. Replace the roadmap's plan link with the fixture
   evidence at retirement. Update the AGENTS.md current state and next item.
-- Update Architecture §Operations or §The checker if the correction
-  changes an algorithm documented there. Update public-facing release
-  notes through the Unreleased bullet in the behavior-changing commit.
+## Settled
 
-## Open questions
-
-- ⚠ OPEN: Where does the first divergence occur, and is the saved point
-  clear of both boundary bands? The executing agent settles this by Step 2
-  and records the evidence that supports the correction or a scope decision.
+- On 2026-12-11 the maintainer approved `Outside` as the required Arris
+  result and `In` as a known Open CASCADE disagreement. The first
+  divergence occurs on the ellipse prism before its pose, fuse and cut.
+  The inverse poses put the saved probe above the upper caps of both
+  fuse operands, and the probe clears both kernels' trimmed boundary
+  bands by at least 8.0895 units on every measured body.
