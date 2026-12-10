@@ -112,7 +112,8 @@ impl Class {
             Outcome::BothRefuse => Some(Class::BothRefuse),
             Outcome::OracleRefuses(_) => Some(Class::OracleRefuses),
             Outcome::ArrisRefuses(name) => Some(Class::ArrisRefuses(name.clone())),
-            Outcome::Disagree { .. }
+            Outcome::KnownOracleDisagreement(_)
+            | Outcome::Disagree { .. }
             | Outcome::CheckerViolation(_)
             | Outcome::Panic(_)
             | Outcome::Internal(_)

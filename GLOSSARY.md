@@ -462,7 +462,9 @@ causes is not residue.
 
 **Differential**:
 Random recipes run through Arris and the oracle, disagreements shrunk to a
-fixture (`differential::run`).
+fixture (`differential::run`). A **known oracle disagreement** is a
+comparison that passes using an independently proven Arris probe class
+at a pinned oracle false positive (ADR-0015).
 
 **Property test**:
 Random operands in random poses held to an identity (volume additivity,

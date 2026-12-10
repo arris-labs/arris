@@ -282,3 +282,12 @@ still comes from seeds adding up, at a smaller step a night.
   §3–5). A night green end to end still means nothing about the harness, and
   a known signature is not acceptance.
 
+## Amendment (2026-12-11, differential binary-cut classification)
+
+`KnownOracleDisagreement` counts a compared recipe with one
+independently proven Arris probe class under
+[ADR-0015](0015-a-fixture-may-declare-the-oracle-wrong.md). The report
+names the draw index and probe. This class has its own histogram entry
+outside `Agree` and `Excluded`, and requires every comparison
+to pass with the proven class at the pinned probe.
+

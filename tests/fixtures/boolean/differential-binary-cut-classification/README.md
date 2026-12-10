@@ -8,23 +8,30 @@ point, relabelled `m2-centre`, after 64 candidates. The reduction fuses
 the posed extrusions `o0` and `o1` into `r1`, then cuts the mirrored,
 posed revolve `m2` from `r1` to make `r2`.
 
-`fixture.json` is the decoded JSON object immediately after the
+The original reduction is the decoded JSON object immediately after the
 `shrunk in 64 candidates` line in the failing test's `<failure>` text
 from `junit-differential/junit.xml`, followed by one LF. Its SHA-256 is
 `a4fc1a0055d7770916458113598a7b28d937a931f3020dfa210fa2a85f413cce`.
+The original bytes are also recorded in Arris `a1b4781e` at
+`tests/fixtures/regression/differential-binary-cut-classification/fixture.json`.
+This fixture adds the two cap controls to the saved recipe. Its oracle
+recipe hash is
+`61512b28e240220de4080b95e64a8c5effc30c0b3d7b6eb9dde88b712500823e`,
+and the reduction's oracle recipe hash before adding the controls is
+`7c8b0190fc6fe94dbec07d505e039e5a77d52b21a1276950303d0b20e7eae50a`.
 
-From the repository root, regenerate the oracle record and run the
-ignored corpus test explicitly.
+From the repository root, regenerate the oracle record in the pinned
+Python environment and run the corpus test.
 
 ```sh
-ARRIS_ORACLE_CACHE=off uv run --project tools/oracle tools/oracle/expected.py tests/fixtures/regression/differential-binary-cut-classification
-ARRIS_ORACLE_CACHE=off cargo test -p arris --test corpus regression_differential_binary_cut_classification -- --exact --ignored --nocapture
+ARRIS_ORACLE_CACHE=off uv run --project tools/oracle tools/oracle/expected.py tests/fixtures/boolean/differential-binary-cut-classification
+ARRIS_ORACLE_CACHE=off cargo test -p arris --test corpus boolean_differential_binary_cut_classification -- --exact --nocapture
 ```
 
 Open CASCADE 8.0.1.0.0 records two solids with 15 faces, 33 edges and 22
 vertices. Its GProp volume is `1207.2298377841803` and its area is
 `1009.9473192255025`. `BRepClass3d_SolidClassifier` at the recipe's
-`1e-7` probe tolerance records `In` for all three probes, including
+`1e-7` probe tolerance records `In` for all three original probes, including
 `m2-centre` at `[-92.06648579316303, 21.16612425056386, 55.83038979527974]`.
 
 Arris `0fb778275234dcbfabf1798a6e3853d73b7bd91a` passes the corpus
@@ -128,8 +135,10 @@ Both tools measure a clearance of 0.05 on `o1`, `r1` and
 | `o1-cap-inside` | `[70.96907164186732, 88.82951689872641, -15.70094428248102]` | Inside | In |
 | `o1-cap-outside` | `[70.94342533465999, 88.9177414129912, -15.661463882161767]` | Outside | Out |
 
-These controls were measured in a copy of the recipe. The saved
-recipe and its expected record preserve the Nightly probe evidence.
+The fixture's oracle record holds both controls. The corpus test uses
+Arris's public point query to assert both classes and the saved point's
+`Outside` on the live body and after native write/read. Both bodies
+pass Full with no unchecked rows, and the native body retains provenance.
 
 ## Accepted classification
 
@@ -138,5 +147,7 @@ saved point on 2026-12-11. Open CASCADE's original `In` remains in
 the oracle record. Under
 [ADR-0015](../../../../docs/adr/0015-a-fixture-may-declare-the-oracle-wrong.md),
 the inverse-pose and extrusion-cap proof supports a known disagreement
-for this exact probe. All other probes and corpus checks still use
-their ordinary expectations.
+for this exact probe. The differential reports it under
+`KnownOracleDisagreement` after the other probes and checks pass.
+Open CASCADE also classifies the saved point as `In` when reading
+Arris's STEP, so the existing STEP comparison uses all recorded classes.

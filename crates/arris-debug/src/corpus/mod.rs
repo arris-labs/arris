@@ -11,7 +11,8 @@
 //! signed volume within `mesh_volume_rel` of that volume, with the corner
 //! block asked for and every face-local vertex held to ADR-0012's two
 //! invariants so the whole corpus covers them ([`mesh_stage`]); the
-//! probes against the oracle's classes ([`probe_stage`]); the provenance
+//! probes against the oracle's classes or the independently proven class
+//! for the pinned binary-cut probe (ADR-0015, [`probe_stage`]); the provenance
 //! accounting of every step ([`provenance_stage`]); STEP written and read
 //! back by the oracle (`compare.py`); and the text dump diffed against
 //! the committed `dump.txt` — written only under `ARRIS_BLESS=1`. The six
@@ -79,7 +80,7 @@ pub use stages::{
     Target, check_stage, counts_stage, measure_stage, mesh_stage, probe_stage, provenance_stage,
     stages, within_own_tolerance,
 };
-pub(crate) use stages::{compare_mass, mesh_check};
+pub(crate) use stages::{compare_mass, known_oracle_probe, mesh_check, stages_with_probe};
 
 /// The environment variable that makes [`run`] write `dump.txt` instead
 /// of diffing against it.
@@ -272,10 +273,8 @@ pub enum CorpusError {
         /// Why.
         source: LumpError,
     },
-    /// Arris classifies a probe point differently from the oracle.
-    #[error(
-        "{fixture}: probe {label:?} at {point:?}: Arris says {found}, the oracle says {expected:?}"
-    )]
+    /// Arris classifies a probe point differently from its expected class.
+    #[error("{fixture}: probe {label:?} at {point:?}: Arris says {found}, expected {expected:?}")]
     Probe {
         /// The fixture.
         fixture: String,
@@ -283,7 +282,7 @@ pub enum CorpusError {
         label: String,
         /// The point.
         point: [f64; 3],
-        /// The oracle's class.
+        /// The oracle's class, or the proven class under ADR-0015.
         expected: Class,
         /// What Arris said — a classification, or why it could not.
         found: String,

@@ -1,4 +1,37 @@
 use super::*;
+
+#[test]
+fn the_known_oracle_probe_requires_the_exact_record() {
+    let dir = fixtures::corpus_root().join("boolean/differential-binary-cut-classification");
+    let fixture = fixtures::load(&dir).unwrap();
+    let expected = &fixture.expected.results["default"];
+    let index = known_oracle_probe(&fixture, "default", expected).unwrap();
+    let probe = &expected.probes[index];
+    assert_eq!(probe.label, "m2-centre");
+    assert_eq!(known_oracle_probe(&fixture, "other", expected), None);
+
+    let mut wrong = fixture.clone();
+    wrong.expected.occt.push('1');
+    assert_eq!(known_oracle_probe(&wrong, "default", expected), None);
+    wrong.expected.occt.clone_from(&fixture.expected.occt);
+    wrong.recipe_sha256.push('0');
+    assert_eq!(known_oracle_probe(&wrong, "default", expected), None);
+    wrong
+        .expected
+        .recipe_sha256
+        .clone_from(&wrong.recipe_sha256);
+    assert_eq!(known_oracle_probe(&wrong, "default", expected), None);
+
+    let mut wrong = expected.clone();
+    wrong.probes[index].label.push('x');
+    assert_eq!(known_oracle_probe(&fixture, "default", &wrong), None);
+    wrong.probes[index].clone_from(probe);
+    wrong.probes[index].point[0] = probe.point[0].next_up();
+    assert_eq!(known_oracle_probe(&fixture, "default", &wrong), None);
+    wrong.probes[index].clone_from(probe);
+    wrong.probes[index].class = Class::On;
+    assert_eq!(known_oracle_probe(&fixture, "default", &wrong), None);
+}
 use crate::unmetered::primitive_box;
 
 /// The recipe's `precision` is the model's, and an inconsistent one

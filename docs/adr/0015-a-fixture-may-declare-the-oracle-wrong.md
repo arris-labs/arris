@@ -171,3 +171,23 @@ survives the round trip to 1e-10, as every other fixture's does. Under
 still takes from the oracle — counts, genus and probes, which do survive
 it — and not to the measurements, which the corpus no longer takes from
 the oracle at all. Nothing else in the decision changes.
+
+## Amendment (2026-12-11, plan `differential-binary-cut-classification` step 3)
+
+The [binary-cut fixture](../../tests/fixtures/boolean/differential-binary-cut-classification/README.md)
+records a single Open CASCADE 8.0.1.0.0 false positive. Inverting each
+extrusion's pose puts the saved world point outside its cap interval.
+The point is consequently outside their union and outside any
+difference cut from it. Both kernels' trimmed-boundary distances
+place it clear of the boundary bands. The two nearby cap controls
+retain their oracle classes.
+
+The corpus and differential hold Arris to `Outside` at that probe.
+They require the pinned recipe hash and oracle version, the default
+variant and precision, the recorded probe tolerance, and the exact
+probe label, coordinates and oracle class `In`. The match covers the
+original draw and its reduction, including the reduction with controls.
+The oracle record retains the observed `In`. All ordinary checks,
+including the other probes and provenance, must pass. The differential
+reports `KnownOracleDisagreement` only after those checks pass.
+Open CASCADE's STEP comparisons continue to use its recorded classes.

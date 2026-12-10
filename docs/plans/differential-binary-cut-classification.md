@@ -55,7 +55,8 @@ in the differential.
   `In` versus `Outside` result. A match accounts for that probe only.
   Check every other probe and all remaining stages, including provenance.
   Count the known disagreement separately from agreement and from the
-  differential's recipe exclusions.
+  differential's recipe exclusions with the debug harness outcome
+  `Outcome::KnownOracleDisagreement`.
 
 ## Steps
 
@@ -68,15 +69,15 @@ design, **[3]** unproven algorithm or bound. The grade is the execution tier.
   add the ignored `regression_differential_binary_cut_classification`
   corpus fixture and demonstrate the exact failing stage. If it passes,
   locate the resolving change by replay and land the passing fixture.
-  The [regression fixture](../../tests/fixtures/regression/differential-binary-cut-classification/README.md)
-  reproduces `Out` against `In` at the probes stage.
+  The [reduction](../../tests/fixtures/boolean/differential-binary-cut-classification/README.md)
+  reproduced `Out` against `In` at the probes stage.
 - [x] Step 2 **[3]** — Run the operand and prefix comparisons above,
   inspect the geometry with `/inspect`, and pin measured inside/outside
   controls with oracle classes and clearance on either side of the
   relevant boundary. The fixture README records the first divergence,
   ray and trim evidence, cap controls, original draw identity and the
   approved scope decision.
-- [ ] Step 3 **[2]** — Record the pinned disagreement in the corpus
+- [x] Step 3 **[2]** — Record the pinned disagreement in the corpus
   and differential. Run the saved case and controls through the public
   query live and after native write/read. Move the passing fixture
   into `boolean/`, record both controls, enable

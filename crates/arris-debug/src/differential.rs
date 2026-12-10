@@ -11,7 +11,8 @@
 //! them. A panic is caught here, on the test side, with `catch_unwind`;
 //! the kernel never catches its own.
 //!
-//! `Agree`, `BothRefuse`, `ArrisRefuses` and `OracleRefuses` are counted;
+//! `Agree`, `KnownOracleDisagreement`, `BothRefuse`, `ArrisRefuses`
+//! and `OracleRefuses` are counted;
 //! `Disagree`, `CheckerViolation`, `Panic` and `Internal` fail the run
 //! ([`Outcome::fails`]), unless a named [`Exclusion`] covers the failure,
 //! which is then counted under its name. The mass properties are held to
@@ -81,6 +82,9 @@ fn count(var: &str, default: usize) -> usize {
 pub enum Outcome {
     /// Both build, and every stage passes.
     Agree,
+    /// Both build and every stage passes with the independently proven
+    /// Arris classification at the named probe (ADR-0015).
+    KnownOracleDisagreement(String),
     /// Open CASCADE builds no solid or refuses the recipe, and Arris
     /// returns a typed refusal.
     BothRefuse,
@@ -135,6 +139,7 @@ impl Outcome {
     pub fn class(&self) -> &'static str {
         match self {
             Outcome::Agree => "Agree",
+            Outcome::KnownOracleDisagreement(_) => "KnownOracleDisagreement",
             Outcome::BothRefuse => "BothRefuse",
             Outcome::ArrisRefuses(_) => "ArrisRefuses",
             Outcome::OracleRefuses(_) => "OracleRefuses",
@@ -147,10 +152,10 @@ impl Outcome {
     }
 
     /// `true` when both kernels built the recipe and it was compared: an
-    /// agreement, or a disagreement past the build.
+    /// agreement, a known oracle disagreement or a disagreement past the build.
     pub fn compared(&self) -> bool {
         match self {
-            Outcome::Agree => true,
+            Outcome::Agree | Outcome::KnownOracleDisagreement(_) => true,
             Outcome::Disagree { stage, .. } => *stage != Stage::Build,
             _ => false,
         }
@@ -177,6 +182,13 @@ impl core::fmt::Display for Outcome {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
             Outcome::Agree | Outcome::BothRefuse => f.write_str(self.class()),
+            Outcome::KnownOracleDisagreement(label) => {
+                write!(
+                    f,
+                    "{}: {label}: Arris Outside, Open CASCADE In",
+                    self.class()
+                )
+            }
             Outcome::ArrisRefuses(why) | Outcome::OracleRefuses(why) | Outcome::Internal(why) => {
                 write!(f, "{}: {why}", self.class())
             }
@@ -611,13 +623,21 @@ fn sort(name: &str, recipe: &Recipe, oracle: Result<&Fixture, &str>) -> Outcome 
             "Open CASCADE's volume {volume} is outside what the operands bound, Arris's body is additive"
         ));
     }
+    let known_probe = if recipe == &fixture.recipe {
+        corpus::known_oracle_probe(fixture, "default", expected)
+    } else {
+        None
+    };
     let mut fixture = fixture.clone();
     fixture.recipe.tolerances = held_to(&fixture, &chain, expected);
     let expected = &net_of_removable(expected, &chain);
     match catch_unwind(AssertUnwindSafe(|| {
-        corpus::stages(&fixture, &chain, expected)
+        corpus::stages_with_probe(&fixture, &chain, expected, known_probe)
     })) {
-        Ok(Ok(_)) => Outcome::Agree,
+        Ok(Ok(_)) => match known_probe.and_then(|index| expected.probes.get(index)) {
+            Some(probe) => Outcome::KnownOracleDisagreement(probe.label.clone()),
+            None => Outcome::Agree,
+        },
         Ok(Err(e)) if e.stage() == Stage::Check => Outcome::CheckerViolation(e.to_string()),
         Ok(Err(e)) => Outcome::Disagree {
             stage: e.stage(),
@@ -937,6 +957,11 @@ impl Run {
             let indent = if class.contains('/') { "    " } else { "  " };
             let name = class.rsplit('/').next().unwrap_or(&class);
             out.push_str(&format!("{indent}{name:<40} {count:>5}\n"));
+        }
+        for case in &self.cases {
+            if matches!(case.outcome, Outcome::KnownOracleDisagreement(_)) {
+                out.push_str(&format!("  case {}: {}\n", case.index, case.outcome));
+            }
         }
         out
     }
@@ -1390,6 +1415,7 @@ mod tests {
             seed: prop::DEFAULT_SEED,
             cases: vec![
                 case(Outcome::Agree),
+                case(Outcome::KnownOracleDisagreement("m3-centre".into())),
                 case(Outcome::ArrisRefuses("Degenerate(TangentContact)".into())),
                 case(Outcome::ArrisRefuses("Degenerate(TangentContact)".into())),
                 case(Outcome::Disagree {
@@ -1402,10 +1428,15 @@ mod tests {
         };
         let h = run.histogram();
         assert_eq!(h["Agree"], 1);
+        assert_eq!(h["KnownOracleDisagreement"], 1);
         assert_eq!(h["ArrisRefuses"], 2);
         assert_eq!(h["ArrisRefuses/Degenerate(TangentContact)"], 2);
         assert_eq!(h["Disagree/probes"], 1);
-        assert!(run.report().contains("2 of 4 compared (50%)"));
+        assert!(run.report().contains("3 of 5 compared (60%)"));
+        assert!(
+            run.report()
+                .contains("case 0: KnownOracleDisagreement: m3-centre")
+        );
     }
 
     /// The shrink keeps the failure while it simplifies: a stand-in judge

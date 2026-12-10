@@ -258,6 +258,16 @@ impl Refusal {
 /// corpus::stages(&fixture, &chain, &fixture.expected.results["default"]).unwrap();
 /// ```
 pub fn stages(fixture: &Fixture, chain: &Chain, expected: &Measured) -> Result<Body, CorpusError> {
+    let known_probe = known_oracle_probe(fixture, &chain.variant, expected);
+    stages_with_probe(fixture, chain, expected, known_probe)
+}
+
+pub(crate) fn stages_with_probe(
+    fixture: &Fixture,
+    chain: &Chain,
+    expected: &Measured,
+    known_probe: Option<usize>,
+) -> Result<Body, CorpusError> {
     let (body, report) = check_stage(fixture, chain)?;
     counts_stage(fixture, chain, &report, expected)?;
     let target = measure_stage(fixture, chain, expected)?;
@@ -265,7 +275,7 @@ pub fn stages(fixture: &Fixture, chain: &Chain, expected: &Measured) -> Result<B
     // probe (the mesh of a sheet is `tests/sheet_operands.rs`'s).
     if !expected.sheet {
         mesh_stage(fixture, chain, &target)?;
-        probe_stage(fixture, chain, expected)?;
+        check_probes(fixture, chain, expected, known_probe)?;
     }
     provenance_stage(fixture, chain)?;
     Ok(body)
@@ -871,16 +881,58 @@ pub(crate) fn mesh_check(
     Ok(())
 }
 
-/// Arris's classification of each of the oracle's probe points against
-/// the oracle's, exactly. Both sides have their own tolerance for "on" —
-/// the fixture's `probe` for the oracle, the entities' own for Arris —
-/// and a probe is placed so that the two agree; a disagreement is a
-/// finding, never something a band is widened to cover. Errors:
-/// [`CorpusError::Probe`].
+/// The false positive proven by the extrusion cap intervals in
+/// `boolean/differential-binary-cut-classification/README.md` (ADR-0015).
+/// Only the saved probe of the original draw, the reduction, or the
+/// reduction with its two cap controls is held to the proven `Out`.
+pub(crate) fn known_oracle_probe(
+    fixture: &Fixture,
+    variant: &str,
+    expected: &Measured,
+) -> Option<usize> {
+    const ORACLE_PROBE_TOLERANCE: f64 = 1e-7; // tol-literal: recorded oracle probe tolerance
+    if expected.sheet
+        || expected.degenerate
+        || variant != "default"
+        || fixture.expected.occt != "8.0.1.0.0"
+        || fixture.expected.recipe_sha256 != fixture.recipe_sha256
+        || fixture.recipe.precision != Default::default()
+        || fixture.recipe.tolerances.probe.to_bits() != ORACLE_PROBE_TOLERANCE.to_bits()
+    {
+        return None;
+    }
+    let label = match fixture.recipe_sha256.as_str() {
+        "a42788be1f2976968ad4a369c751b9bce68a6a3812675987f7fc1dfd6daf61ad" => "m3-centre",
+        "7c8b0190fc6fe94dbec07d505e039e5a77d52b21a1276950303d0b20e7eae50a"
+        | "61512b28e240220de4080b95e64a8c5effc30c0b3d7b6eb9dde88b712500823e" => "m2-centre",
+        _ => return None,
+    };
+    let point: [f64; 3] = [-92.06648579316303, 21.16612425056386, 55.83038979527974];
+    expected.probes.iter().position(|probe| {
+        probe.label == label
+            && probe.point.map(f64::to_bits) == point.map(f64::to_bits)
+            && probe.class == Class::In
+    })
+}
+
+/// Arris's classifications of the oracle's probe points against the
+/// recorded classes, with the exact exception in ADR-0015. The fixture's
+/// `probe` sets the oracle's boundary band, and the entities' tolerances
+/// set Arris's. Errors: [`CorpusError::Probe`].
 pub fn probe_stage(
     fixture: &Fixture,
     chain: &Chain,
     expected: &Measured,
+) -> Result<(), CorpusError> {
+    let known_probe = known_oracle_probe(fixture, &chain.variant, expected);
+    check_probes(fixture, chain, expected, known_probe)
+}
+
+fn check_probes(
+    fixture: &Fixture,
+    chain: &Chain,
+    expected: &Measured,
+    known_probe: Option<usize>,
 ) -> Result<(), CorpusError> {
     if expected.probes.is_empty() {
         return Ok(());
@@ -897,7 +949,12 @@ pub fn probe_stage(
             step: chain.result.clone(),
             source,
         })?;
-    for (probe, answer) in expected.probes.iter().zip(answers) {
+    for (index, (probe, answer)) in expected.probes.iter().zip(answers).enumerate() {
+        let target = if known_probe == Some(index) {
+            Class::Out
+        } else {
+            probe.class
+        };
         let found = match answer {
             Some(Classification::Inside) => Ok(Class::In),
             Some(Classification::Outside) => Ok(Class::Out),
@@ -905,7 +962,7 @@ pub fn probe_stage(
             None => Err("undecided: no ray decided the point".to_string()),
         };
         let matches = match &found {
-            Ok(class) => *class == probe.class,
+            Ok(class) => *class == target,
             Err(_) => false,
         };
         if !matches {
@@ -913,7 +970,7 @@ pub fn probe_stage(
                 fixture: fixture.name.clone(),
                 label: probe.label.clone(),
                 point: probe.point,
-                expected: probe.class,
+                expected: target,
                 found: match found {
                     Ok(class) => format!("{class:?}"),
                     Err(e) => e,
