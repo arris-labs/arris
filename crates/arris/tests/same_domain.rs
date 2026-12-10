@@ -6,7 +6,7 @@ use arris::{
     geom::{Curve, Curve2, Profile, ProfileLoop, ProfileSegment, Surface},
     io::body,
     math::{
-        Frame, Frame2, Handedness, Interval, Isometry, Point2, Point3, UnitVec2, Vec3,
+        Frame, Frame2, Handedness, Interval, Isometry, Point2, Point3, UnitVec2, Vec2, Vec3,
         nalgebra::UnitQuaternion, real,
     },
     ops::{
@@ -578,10 +578,10 @@ fn interrupted_unification_restores_native_bytes_and_next_ids() {
         false
     };
     let expected = unify_same_domain(&mut complete, base, &Control::poll(&count)).unwrap();
-    // The last tick follows assembly and Full validation. A stop here
-    // exercises the rollback of pcurves, topology, ids and adjacency.
+    // The last three ticks span the last rebuild sample, the start of Full
+    // validation and its completion. Stops here exercise transaction rollback.
     let ticks = polls.load(Relaxed);
-    for stop_after in [0, ticks / 2, ticks - 1] {
+    for stop_after in [0, ticks / 2, ticks - 3, ticks - 2, ticks - 1] {
         let budget = unify_same_domain(&mut model, base, &Control::budget(stop_after)).unwrap_err();
         assert!(
             matches!(budget, OpError::Interrupted(stop) if stop.by == Stop::Budget && stop.steps == stop_after)
@@ -786,6 +786,149 @@ fn unification_accepts_periodic_charts_and_opposite_axes_in_a_pose() {
     }
 }
 
+#[test]
+fn unification_refuses_sampled_growth_past_the_cap() {
+    use arris::math::Precision;
+    use arris::topo::builder::VertexKey;
+
+    let cap = Precision::DEFAULT.default_tolerance / 64.0;
+    let mut model = Model::new(Precision {
+        default_tolerance: cap / 2.0,
+        max_tolerance: cap,
+        ..Precision::DEFAULT
+    })
+    .unwrap();
+    let (base, _) = cut_prefix(&mut model);
+    let base = independent_charts(&mut model, base, false);
+    let (mut assembly, index) = Assembly::of_body(&mut model, base, &mut KeepGeometry).unwrap();
+    let cap_face = model.faces(base).unwrap().into_iter().find(|f| {
+        let surface = model.face(f.id).unwrap().surface();
+        matches!(model.surface(surface).unwrap(), Surface::Plane { frame } if frame.origin().x == -2.0)
+    }).unwrap();
+    let (shell, face) = index.faces[&cap_face.id];
+    let FaceSpec::New { loops, .. } = &mut assembly.shells[shell][face] else {
+        unreachable!()
+    };
+    let (chord_use, origin, direction) = loops
+        .iter_mut()
+        .flatten()
+        .find_map(|u| match *model.curve2(u.pcurve).unwrap() {
+            Curve2::Line { origin, direction } => Some((u, origin, direction)),
+            _ => None,
+        })
+        .unwrap();
+    // The displaced pcurve is still within the checker's rounding allowance.
+    // The adjoining rim raises the other endpoint enough to copy this chord.
+    let displaced = origin + Vec2::new(cap + f64::EPSILON, 0.0);
+    assert!(displaced.x - origin.x > cap);
+    chord_use.pcurve = model.add_curve2(Curve2::Line {
+        origin: displaced,
+        direction,
+    });
+    let EdgeKey::New(i) = chord_use.edge else {
+        unreachable!()
+    };
+    let EdgeSpec::New {
+        tolerance,
+        start,
+        end,
+        ..
+    } = &mut assembly.edges[i]
+    else {
+        unreachable!()
+    };
+    *tolerance = cap - f64::EPSILON;
+    for key in [*start, *end] {
+        let VertexKey::New(i) = key else {
+            unreachable!()
+        };
+        let VertexSpec::New { tolerance, .. } = &mut assembly.vertices[i] else {
+            unreachable!()
+        };
+        if *tolerance >= cap {
+            *tolerance = cap + 4.0 * f64::EPSILON;
+        } else {
+            *tolerance = cap - f64::EPSILON;
+        }
+    }
+    let base = finish_assembly(&mut model, assembly);
+    assert_full(&model, base);
+    assert_measures(
+        &model,
+        base,
+        &oracle_report("split-topology", "split-topology-program"),
+    );
+    let chord = model
+        .edges(base)
+        .unwrap()
+        .into_iter()
+        .find(|e| model.edge(e.id).unwrap().tolerance() == cap - f64::EPSILON)
+        .unwrap();
+    let before = body::write(&model, base, &Provenance::new()).unwrap();
+    #[cfg(feature = "serde")]
+    let snapshot = serde_json::to_vec(&model).unwrap();
+    let err = unify_same_domain(&mut model, base, &Control::NONE).unwrap_err();
+    assert!(
+        matches!(err, OpError::Tolerance { entity, wanted }
+        if entity.id == chord.id.into() && wanted > cap),
+        "{err:?}"
+    );
+    assert_eq!(
+        body::write(&model, base, &Provenance::new()).unwrap(),
+        before
+    );
+    #[cfg(feature = "serde")]
+    assert_eq!(serde_json::to_vec(&model).unwrap(), snapshot);
+}
+
+#[test]
+fn unification_inherits_joined_source_tolerances_past_the_cap() {
+    use arris::math::Precision;
+
+    let cap = Precision::DEFAULT.default_tolerance;
+    let floor = 2.0 * cap;
+    let mut model = Model::new(Precision {
+        max_tolerance: cap,
+        ..Precision::DEFAULT
+    })
+    .unwrap();
+    let (base, _) = cut_prefix(&mut model);
+    let base = independent_charts(&mut model, base, false);
+    let (mut assembly, _) = Assembly::of_body(&mut model, base, &mut KeepGeometry).unwrap();
+    // Give the unjoined edges and vertices the higher tolerance up front, so
+    // the merged wall and rims can inherit it without growing their neighbours.
+    for edge in &mut assembly.edges {
+        if let EdgeSpec::New {
+            geometry: EdgeGeometry::Curve { curve, .. },
+            tolerance,
+            ..
+        } = edge
+            && matches!(model.curve(*curve).unwrap(), Curve::Line { .. })
+        {
+            *tolerance = floor;
+        }
+    }
+    for vertex in &mut assembly.vertices {
+        if let VertexSpec::New { tolerance, .. } = vertex {
+            *tolerance = floor;
+        }
+    }
+    let base = finish_assembly(&mut model, assembly);
+    assert_full(&model, base);
+    let (clean, history) = unify_same_domain(&mut model, base, &Control::NONE).unwrap();
+    audit(&model, &[base], clean, &history).unwrap();
+    assert_many_to_one(&model, base, clean, &history);
+    assert_clean_topology(&model, clean);
+    let wall = cylindrical_faces(&model, clean)[0];
+    assert_eq!(model.face(wall.id).unwrap().tolerance(), floor);
+    for e in model.edges(clean).unwrap() {
+        assert_eq!(model.edge(e.id).unwrap().tolerance(), floor);
+    }
+    let expected = oracle_report("split-topology", "split-topology-program");
+    assert_measures(&model, clean, &expected);
+    assert_read_back(&model, clean, &history, &expected);
+}
+
 fn distinct_cylinders(model: &mut Model, separation: f64) -> Body {
     let z = 24.0_f64.sqrt();
     let (y_mid, z_mid) = (15.0_f64.sqrt(), 10.0_f64.sqrt());
@@ -833,7 +976,9 @@ fn unification_preserves_creases_and_nearby_distinct_supports() {
         };
         assert_ne!(a, b);
         assert!(first.tolerance() < second.tolerance());
-        assert_eq!((a - b).abs() < first.tolerance(), separation < family);
+        for tolerance in [first.tolerance(), second.tolerance()] {
+            assert_eq!((a - b).abs() < tolerance, separation < family);
+        }
         let before = body::write(&model, body, &Provenance::new()).unwrap();
         assert_eq!(
             unify_same_domain(&mut model, body, &Control::NONE).unwrap(),

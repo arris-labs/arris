@@ -201,7 +201,7 @@ fn build(
     meter: &mut Meter<'_>,
 ) -> Result<(Body, Provenance), OpError> {
     let offset = pieces(m, body, chosen, distance, meter)?;
-    let out = rebuild::rewrite_unverified(m, body, offset.rewrite)?;
+    let out = rebuild::rewrite_unverified(m, body, offset.rewrite, None)?;
     checked_full(m, out.body)?;
     Ok((out.body, out.provenance))
 }

@@ -34,12 +34,15 @@ chord on that cap in one call.
    constant-height line on the cylinder. Bound residuals with the
    analytic coefficients. Retain source tolerance floors and raise
    edge and vertex floors to satisfy incidence ordering within the
-   model's growth cap.
-3. Meter traversal, chart work and assembly preparation. Assemble the
-   draft once with the topology builder and require Full with zero
-   unchecked rows before committing the model transaction. No admitted
-   face pair yields the original body and empty provenance. Both faces
-   and both arcs are `Modified` to their corresponding common image.
+   model's growth cap. The greatest tolerance of the contributing source
+   entities is inherited, including a tolerance already above the cap.
+   Recheck any growth from the rebuild's final pcurve-gap measurements
+   against that cap before creating new topology.
+3. Meter traversal, chart work, assembly preparation and final pcurve-gap
+   samples. Assemble the draft once with the topology builder and require
+   Full with zero unchecked rows before committing the model transaction.
+   With no admitted face pair, return the original body and empty provenance.
+   Both faces and both arcs are `Modified` to their corresponding common image.
    Changed caps and entities rebuilt for tolerance retain their own
    origins. Deleted dividers and orphan vertices have no image.
 4. A convex chamfer of an arc and a chord on a shared planar cap can

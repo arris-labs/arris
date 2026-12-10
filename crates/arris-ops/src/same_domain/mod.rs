@@ -25,8 +25,10 @@ use crate::rebuild::{Rewrite, StoredUse, forward, rewrite_unverified};
 /// returns `body` and empty provenance.
 ///
 /// Both source faces and both fragments of a joined rim are `Modified` into
-/// their common image. The operation checks its rewritten body at Full. An
-/// error, including interruption, leaves the input model and its next ids intact.
+/// their common image. A rewrite that would grow an entity's tolerance past
+/// the model cap returns [`OpError::Tolerance`]. The operation checks its
+/// rewritten body at Full. An error, including interruption, leaves the input
+/// model and its next ids intact.
 ///
 /// ```
 /// use arris_math::{Axis, Point3};
@@ -82,7 +84,7 @@ pub fn unify_same_domain(
     }
     m.transaction(|m| {
         let rewrite = draft.rewrite(m, &mut meter)?;
-        let out = rewrite_unverified(m, body, rewrite)?;
+        let out = rewrite_unverified(m, body, rewrite, Some(&mut meter))?;
         meter.tick()?;
         let report = check(m, out.body, Level::Full);
         meter.tick()?;
@@ -289,7 +291,11 @@ impl Draft {
         for (&id, edge) in &self.edges {
             meter.tick()?;
             let tolerance = edge_tolerance[&id];
-            tolerance_growth(m, forward(id), m.edge(id)?.tolerance(), tolerance)?;
+            let mut source_floor = m.edge(id)?.tolerance();
+            for &parent in &edge.joined {
+                source_floor = source_floor.max(m.edge(parent)?.tolerance());
+            }
+            tolerance_growth(m, forward(id), source_floor, tolerance)?;
             for v in edge.ends {
                 let floor = vertex_tolerance.entry(v).or_default();
                 *floor = floor.max(tolerance);
@@ -374,7 +380,7 @@ impl Draft {
             }
             let original = m.face(id)?.tolerance();
             if face.tolerance > original {
-                tolerance_growth(m, forward(id), original, face.tolerance)?;
+                // This floor is inherited from the joined faces.
                 rewrite.face_tolerances.insert(id, face.tolerance);
             }
             rewrite.faces.insert(id, loops);

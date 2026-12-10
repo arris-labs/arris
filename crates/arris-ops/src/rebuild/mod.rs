@@ -9,7 +9,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use arris_geom::Curve2;
-use arris_math::Point2;
+use arris_math::{Meter, Point2};
 use arris_topo::builder::{
     Assembly, Builder, EdgeKey, EdgeSpec, FaceSpec, UseSpec, VertexKey, VertexSpec, effective_uses,
 };
@@ -639,8 +639,10 @@ pub(crate) fn stored_to_spec(
 fn raise_to_measured_gaps(
     m: &Model,
     assembly: &mut Assembly,
-    samples: usize,
+    rewrite: &Rewrite,
+    mut meter: Option<&mut Meter<'_>>,
 ) -> Result<(), OpError> {
+    let precision = m.precision();
     let mut gaps: BTreeMap<usize, f64> = BTreeMap::new();
     for face in assembly.shells.iter().flatten() {
         let FaceSpec::New { surface, loops, .. } = face else {
@@ -660,7 +662,17 @@ fn raise_to_measured_gaps(
             };
             let (curve, pcurve) = (m.curve(*curve)?, m.curve2(u.pcurve)?);
             let gap = gaps.entry(i).or_insert(0.0);
-            for t in range.samples(samples) {
+            let samples = precision.check_samples;
+            // Generate the same parameters as Interval::samples after each poll.
+            for i in 0..samples.max(1) {
+                if let Some(meter) = meter.as_deref_mut() {
+                    meter.tick()?;
+                }
+                let t = if samples <= 1 {
+                    range.midpoint()
+                } else {
+                    range.lerp(i as f64 / (samples - 1) as f64)
+                };
                 let uv = pcurve.point(t);
                 *gap = gap.max((surface.point(uv.x, uv.y) - curve.point(t)).norm());
             }
@@ -676,6 +688,10 @@ fn raise_to_measured_gaps(
             ..
         }) = assembly.edges.get_mut(i)
         {
+            if meter.is_some() && gap > tolerance.max(precision.max_tolerance) {
+                let entity = rewrite.edges.get(i).and_then(|(_, parent)| *parent);
+                return Err(measured_growth_error(entity.map(forward), gap));
+            }
             *tolerance = tolerance.max(gap);
             for end in [*start, *end] {
                 if let VertexKey::New(k) = end {
@@ -686,10 +702,23 @@ fn raise_to_measured_gaps(
     }
     for (k, tol) in raised {
         if let Some(VertexSpec::New { tolerance, .. }) = assembly.vertices.get_mut(k) {
+            if meter.is_some() && tol > tolerance.max(precision.max_tolerance) {
+                let entity = rewrite.vertex_parents.get(&k).copied();
+                return Err(measured_growth_error(entity.map(forward), tol));
+            }
             *tolerance = tolerance.max(tol);
         }
     }
     Ok(())
+}
+
+fn measured_growth_error(parent: Option<Shape>, wanted: f64) -> OpError {
+    match parent {
+        Some(entity) => OpError::Tolerance { entity, wanted },
+        None => OpError::Internal(Fault::Invariant {
+            what: "the source of an entity retolerated above the growth cap",
+        }),
+    }
 }
 
 /// What [`rewrite`] built: the body, the ids behind the rewrite's new
@@ -723,7 +752,7 @@ pub(crate) struct Rewritten {
 /// The output is verified as every operation's is. Errors: the builder's
 /// refusal as [`OpError::Internal`], an id that does not resolve.
 pub(crate) fn rewrite(m: &mut Model, body: Body, rewrite: Rewrite) -> Result<Rewritten, OpError> {
-    let out = rewrite_unverified(m, body, rewrite)?;
+    let out = rewrite_unverified(m, body, rewrite, None)?;
     crate::verify(m, out.body)?;
     Ok(out)
 }
@@ -731,16 +760,19 @@ pub(crate) fn rewrite(m: &mut Model, body: Body, rewrite: Rewrite) -> Result<Rew
 /// [`rewrite`] without the output guard, for an operation whose result may
 /// be well-formed locally and wrong globally and that runs the checker
 /// itself, at a level that includes the guard's, to refuse it by name.
+/// With a meter, the draft has already checked its source floors and cap.
+/// This meters face assembly and sampling and caps further tolerance growth.
 pub(crate) fn rewrite_unverified(
     m: &mut Model,
     body: Body,
-    rewrite: Rewrite,
+    mut rewrite: Rewrite,
+    mut meter: Option<&mut Meter<'_>>,
 ) -> Result<Rewritten, OpError> {
     let precision = m.precision();
     let closure = m.closure(body)?;
     let shells = m.shells(body)?;
     let mut assembly = Assembly {
-        vertices: rewrite.vertices,
+        vertices: std::mem::take(&mut rewrite.vertices),
         edges: rewrite.edges.iter().map(|(spec, _)| *spec).collect(),
         shells: Vec::with_capacity(shells.len()),
     };
@@ -751,6 +783,9 @@ pub(crate) fn rewrite_unverified(
         let entity = m.shell(shell.id)?;
         let mut faces: Vec<FaceSpec> = Vec::with_capacity(entity.faces().len());
         for face_use in entity.faces() {
+            if let Some(meter) = meter.as_deref_mut() {
+                meter.tick()?;
+            }
             let face = face_use.oriented_by(shell.orientation);
             if rewrite.omitted_faces.contains(&face.id) {
                 continue;
@@ -780,6 +815,9 @@ pub(crate) fn rewrite_unverified(
         assembly.shells.push(faces);
     }
     for added in &rewrite.added {
+        if let Some(meter) = meter.as_deref_mut() {
+            meter.tick()?;
+        }
         let Some(shell) = assembly.shells.get_mut(added.shell) else {
             return Err(OpError::Internal(Fault::Invariant {
                 what: "the shell an added face joins",
@@ -794,7 +832,7 @@ pub(crate) fn rewrite_unverified(
         });
     }
 
-    raise_to_measured_gaps(m, &mut assembly, precision.check_samples)?;
+    raise_to_measured_gaps(m, &mut assembly, &rewrite, meter)?;
     let (builder, slots) = Builder::assemble(m, precision.default_tolerance, assembly)?;
     let built = builder.finish(m, BodyKind::Solid)?;
     let id_at = |(s, i): (usize, usize)| -> Result<FaceId, OpError> {
