@@ -67,7 +67,7 @@ Grades set the tier (`.agents/tiers.md`). **[1]** routine and mechanical.
 - [x] Step 4 **[1]** — Add the Python binding, stub and example. Test
   provenance and cancellation with `tools/py-test.sh tests/test_operations.py`.
   Run the five-attempt Gym replay with the candidate wheel and isolated adapter.
-- [ ] Step 5 **[1]** — Run the pinned BenchCAD and CAD-Recode replays
+- [x] Step 5 **[1]** — Run the pinned BenchCAD and CAD-Recode replays
   with the same wheel. Record digests and verdicts in the fixture README.
 
 ## Acceptance

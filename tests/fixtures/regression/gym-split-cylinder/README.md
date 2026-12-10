@@ -141,6 +141,49 @@ PYTEST_ADDOPTS="--junitxml=../step4-gym-final.xml" uv run --no-sync pytest \
   -k 'cq-solid-clean-split-topology or cq-solid-clean-joined-rim or cq-solid-clean-after-new-cut'
 ```
 
+## Consumer continuity
+
+The same wheel from Arris `7e5bfb3056385dadc37b954ed4eca79134ab02e3`
+ran both [consumer replay recipes][continuity] with Python 3.12.3.
+The BenchCAD replay used Gym `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e`
+and BenchCAD `5919f578ab09ec283603a082fab07c7639ab56eb`. The CAD-Recode
+replay used Gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e` and the
+cached validation snapshot at `17d554bbc50a23de6cf6a742a3e0ed867f000153`.
+The cached CAD-Recode programs matched the frozen archive by stem and
+source SHA-256 before scoring with the pinned Gym runner. The input
+slice and three pinned archives passed `sha256sum --check --strict`.
+
+BenchCAD matched all 42 verdicts and native body digests by stem and
+source SHA-256 against the [continuity baseline][continuity]. All 42
+bodies passed Full after native read-back with zero violations and zero
+unchecked rows. The native Full report matches byte for byte, and the
+independent sprocket calculation passes. There are 33 agreements and nine
+unclassified builds.
+
+CAD-Recode matched all 968 verdicts by stem and source SHA-256. There
+are 940 builds, with 918 agreements and 22 unclassified outcomes, and
+28 `OpDegenerateError` refusals. There are zero checker failures,
+internal errors or timeouts. Stem 317 still reports the same-lump
+contact at `+v44` and `+v45`. All 968 frozen oracle rows built and
+were reused. Stems 99 and 146 share one source hash and identical
+reports, so the pinned runner counts 967 cached reports.
+
+Both replayed oracle archives match the continuity baseline byte for
+byte. The fidelity tables retain every baseline field apart from the
+Arris wheel version and the resulting table digest.
+
+| Replay output | SHA-256 |
+| --- | --- |
+| BenchCAD oracle table | `7b9ffcd9f558301422ffa0feb98c8b54b52e8dbdda4bb767baa240bea7ce646e` |
+| BenchCAD oracle archive | `20d861f8d4b34de5565564dc31840242e4ebd6421022b3f1bc932e7bdaf7dcbb` |
+| BenchCAD fidelity table | `29b861ada8dc9771f5bb7fa8a86c9fb327d1c7c76ae2b9e67c17571951f67be7` |
+| BenchCAD fidelity archive | `c926c9892c5da830204ebeee29ebfa0e8db4f0063e7ac8ad71af14b53d27fc93` |
+| BenchCAD native Full report | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+| CAD-Recode oracle table | `8d28ce1199f0b98f0878bdd63789fcfed2ee2e2648178b9a7289b17f2c1f195f` |
+| CAD-Recode oracle archive | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| CAD-Recode fidelity table | `acbed513416efe14449ed8c65da8757352a91c29a60b294f8d79ed47f14345b1` |
+| CAD-Recode fidelity archive | `cd3a749553af54ec73db87d3033e898ef41679d1b88df5d290adf820076b133b` |
+
 ## Reproduce
 
 Run the native reduction from the Arris root.
@@ -201,3 +244,4 @@ cmp "$capture/gym-native-prefixes.jsonl" "$fixture/native-0.14.0.jsonl"
 [gym]: https://github.com/arris-labs/arris-gym/tree/2d225b163aad41004c370cfd7ce09e8a99a3344a/tests/fixtures/regression
 [fixtures]: https://github.com/arris-labs/arris-gym/tree/31d3eefd02a87e1dfeed4af522d5e6aacbc499ea/tests/fixtures/regression
 [stages]: https://github.com/arris-labs/arris-gym/blob/2d225b163aad41004c370cfd7ce09e8a99a3344a/tests/fixtures/solid-cut/stages.jsonl
+[continuity]: ../../blend/split-side-chamfer-full/README.md#consumer-replay
