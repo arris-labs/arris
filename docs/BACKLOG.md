@@ -592,6 +592,15 @@ during fuzzing (`fuzz-job-time-limit`), with no crash artifact.
 [Dec 8 body-read job](https://github.com/arris-labs/arris/actions/runs/48067503678/job/147481261885) ·
 [Dec 9 body-read job](https://github.com/arris-labs/arris/actions/runs/48328746495/job/148391004463)
 
+Same-domain selection reviewed the available artifacts from the
+in-progress Dec 10 run `48597705697` on
+`af8a24ec0ad475fdce94872a9ffc5d90c9468fbb`. The real-part report repeats
+the [CTC-02 drill count disagreement](#ctc-02-ap242-e2-survey-timeout-and-drill-counts).
+The [differential probe disagreement](#differential-binary-cut-probe-classifies-out-instead-of-in)
+has a saved reduction. The available blend-seam-low and sweep-rest JUnit
+has no failures. The contiguous marker remains at Dec 9.
+[Dec 10 Nightly](https://github.com/arris-labs/arris/actions/runs/48597705697)
+
 During the continuous flow pilot (ADR-0094, ADR-0121), the author
 selecting the next plan reviews new Nightly runs on `main` after the
 contiguous marker above, in order of creation. Extend
@@ -2050,6 +2059,23 @@ existing centroid disagreement recorded below.
 - State: measured.
 - The fix is: shrink the recipe and pinpoint where its result or probe classification diverges.
 
+### differential-binary-cut-probe-classifies-out-instead-of-in
+
+- What: after a fuse and cut of posed extrusions and a mirrored revolve,
+  Arris classifies the probe `m3-centre` as Out where Open CASCADE says In.
+- Seen: [Dec 10 Nightly differential](https://github.com/arris-labs/arris/actions/runs/48597705697/job/149334935180),
+  commit `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb`, case 237 of 1,000,
+  seed `5aa6a647a19bb7850d14659588adcaed41ccab02772c51d4c6d1936c0117cd52`.
+  The JUnit artifact `junit-differential` retains the recipe shrunk in
+  64 candidates, with the same point relabelled `m2-centre` at
+  `[-92.06648579316303, 21.16612425056386, 55.83038979527974]`.
+- Reproduce: set `ARRIS_DIFF_CASES=1000` and `ARRIS_PROPTEST_SEED` to the
+  seed above and run `cargo test -p arris --test differential
+  arris_and_the_oracle_agree_on_drawn_recipes -- --exact --nocapture`.
+  For a focused replay, build the saved JSON through `corpus::build`
+  and classify that point with `query::classify_points`.
+- State: measured in Nightly. Local replay and diagnosis are pending.
+
 ### ctc-02-ap242-e2-survey-timeout-and-drill-counts
 
 - What: CTC-02 AP242 e2 sometimes exceeds the survey timeout. When it
@@ -2106,6 +2132,10 @@ existing centroid disagreement recorded below.
   refusals across 153 battery stages. The unexcluded CTC-02 drill again
   reports 643 faces and 1446 edges against 649 and 1452. Seven named
   waits remain, including the AP203 read at 397.7 s.
+- Dec 10 repeats the drill count disagreement and all seven waits.
+  Across 27 surveys and 153 battery stages, 146 agree and seven are
+  mutual refusals, with zero kernel-row blockers.
+  [Dec 10 real-part report](https://github.com/arris-labs/arris/actions/runs/48597705697/job/149334874133)
 - State: measured, open. The maintainer closed C11 with this finding
   open on 2026-11-04. The [ignored cylinder-drill reduction](../tests/fixtures/regression/nist-ctc-02-ap242-drill-x-nurbs-cylinder/fixture.json)
   gives the candidate for a named exclusion or an exact oracle.

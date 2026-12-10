@@ -1,0 +1,29 @@
+{
+  "dialect": "cq",
+  "status": "ok",
+  "measures": {
+    "volume": 116.63380282604507,
+    "area": 149.10325046302057,
+    "centroid": [
+      -0.011731685193576662,
+      2.672779736107943,
+      -4.593802548055495e-16
+    ],
+    "bounds": [
+      [
+        -2.0,
+        0.9999999999999996,
+        -4.898979485566357
+      ],
+      [
+        2.000000000000001,
+        5.000000000000001,
+        4.8989794855663575
+      ]
+    ],
+    "shells": 1,
+    "genus": 0,
+    "solids": 1
+  },
+  "xfail": "A chamfer on the joined rim needs a boundary edge that spans multiple arris edges"
+}

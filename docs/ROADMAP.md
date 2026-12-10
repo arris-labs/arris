@@ -2318,7 +2318,39 @@ Deferred consumer work includes the split cylinder with five native
 faces versus four after oracle cleanup, the three-circle Venturi loft
 with a 0.456% volume gap, 93 guarded helical deadlines and 198
 unclassified cross-hole measure outcomes.
-[Same-domain cleanup](ideas/unify-same-domain-body-faces.md) ·
+[Same-domain cleanup](#same-domain-body-unification) ·
+[Tilted loft](ideas/arris-gym-tilted-circle-loft.md) ·
+[Helical replay](#benchcad-helical-gear-loft-fidelity) ·
+[Cross-hole replay](#benchcad-cross-hole-bounds-rescore)
+
+### Same-domain body unification
+
+**Selected 2026-12-10, beside C16.** Gym's pinned cut cylinder has five
+faces and agrees in measures with the cleaned four-face oracle solid.
+With Arris 0.14.0 at the pinned Gym runner, the cleanup fixture still
+reports five faces. The positive-X rim selector reports a split boundary.
+After the second cut, the parallel-edge chamfer selects the divider and
+returns a typed tangent-dihedral refusal. All three locked oracle
+replays match the recorded measures and STEP hashes. The explicit body
+operation will test the joined rim and second cut directly. The locked
+BenchCAD 42-row slice and CAD-Recode's 940 builds are continuity controls.
+[Gym stage report](https://github.com/arris-labs/arris-gym/blob/2d225b163aad41004c370cfd7ce09e8a99a3344a/tests/fixtures/solid-cut/README.md)
+
+The C16 shared histogram covers 38 parts and the script corpus builds
+70 of 71 stages, with one shell refusal. Dec 10 Nightly's available
+real-part report covers 27 parts and 153 battery stages with zero
+kernel-row blockers and a recurring CTC-02 AP242 drill count mismatch.
+Its differential reports one new probe disagreement across 1,000 draws.
+The contiguous review stays at Dec 9 while Dec 10 runs. One plan slot
+remains available for findings or structural work.
+[C16 checkpoint](#c16--tangent-contact-face-arrangements) ·
+[Nightly review](BACKLOG.md#findings)
+
+The unfiltered chamfer on the same body, the Venturi loft's 0.456% volume
+gap, 93 guarded helical deadlines and 198 unclassified cross-hole
+measure outcomes remain deferred. The named breadth-and-speed cycle
+still holds general same-domain merging.
+[Unfiltered blend](https://github.com/arris-labs/arris-gym/tree/31d3eefd02a87e1dfeed4af522d5e6aacbc499ea/tests/fixtures/regression/cq-solid-clean-unfiltered-blend) ·
 [Tilted loft](ideas/arris-gym-tilted-circle-loft.md) ·
 [Helical replay](#benchcad-helical-gear-loft-fidelity) ·
 [Cross-hole replay](#benchcad-cross-hole-bounds-rescore)

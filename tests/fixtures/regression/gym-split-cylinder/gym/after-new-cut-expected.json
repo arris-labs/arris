@@ -1,0 +1,29 @@
+{
+  "dialect": "cq",
+  "status": "ok",
+  "measures": {
+    "volume": 87.82666238875672,
+    "area": 127.89614974907579,
+    "centroid": [
+      -0.49999999999999983,
+      2.675175177521597,
+      -1.1002718875666517e-16
+    ],
+    "bounds": [
+      [
+        -2.0000001,
+        0.9999999,
+        -4.842871488651569
+      ],
+      [
+        1.0000001000000005,
+        5.000000100000001,
+        4.842871488651569
+      ]
+    ],
+    "shells": 1,
+    "genus": 0,
+    "solids": 1
+  },
+  "xfail": "A new Boolean loses unified selection while CadQuery retains the earlier topology changes"
+}

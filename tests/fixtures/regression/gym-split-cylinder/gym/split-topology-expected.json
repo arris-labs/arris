@@ -1,0 +1,30 @@
+{
+  "dialect": "cq",
+  "status": "ok",
+  "measures": {
+    "volume": 117.34792265819115,
+    "area": 152.64333345380905,
+    "centroid": [
+      0.0,
+      2.6718384098669126,
+      -5.287771573748955e-16
+    ],
+    "bounds": [
+      [
+        -2.0,
+        0.9999999999999996,
+        -4.8989794855663575
+      ],
+      [
+        2.0,
+        5.000000000000001,
+        4.8989794855663575
+      ]
+    ],
+    "shells": 1,
+    "genus": 0,
+    "solids": 1,
+    "faces": 4
+  },
+  "xfail": "The pinned wheel keeps the split cylindrical face in the checked body"
+}
