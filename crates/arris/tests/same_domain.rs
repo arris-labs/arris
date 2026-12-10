@@ -28,7 +28,7 @@ use sha2::{Digest, Sha256};
 
 const FIXTURE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../tests/fixtures/regression/gym-split-cylinder"
+    "/../../tests/fixtures/boolean/gym-split-cylinder"
 );
 
 fn fixture_text(name: &str) -> String {

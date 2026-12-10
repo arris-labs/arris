@@ -54,7 +54,7 @@ chord on that cap in one call.
 
 ## Evidence
 
-The [Gym split-cylinder fixture](../../tests/fixtures/regression/gym-split-cylinder/README.md)
+The [Gym split-cylinder fixture](../../tests/fixtures/boolean/gym-split-cylinder/README.md)
 checks the four-face cleanup and six-face positive-X cap chamfer against
 CadQuery and Open CASCADE. Both pass Full and preserve the measures after
 native read-back. The controls include posed and reversed charts, distinct
