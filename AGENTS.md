@@ -76,7 +76,7 @@ cargo install cargo-fuzz --locked
 **Split-side chamfer Full validation done.** The overreaching chamfer gives a typed refusal and the nearby control passes Full after native read-back. Both consumer replays hold.
 **Thin-box checker done.** Gym's minimum-width box passes Full live and after native read-back, with all 42 BenchCAD verdicts and 940 CAD-Recode builds preserved.
 **Same-domain body unification done.** Gym's split cylinder cleans to four faces. Both downstream chamfers pass Full after native read-back, and all 42 BenchCAD native digests and 940 CAD-Recode builds hold.
-**Next:** Reconcile Nightly and assess the [differential binary-cut classification finding](docs/BACKLOG.md#differential-binary-cut-probe-classifies-out-instead-of-in) for the next plan.
+**Next:** Diagnose the saved probe disagreement in the [differential binary-cut classification plan](docs/plans/differential-binary-cut-classification.md).
 
 ## Rules that are not derivable from the code
 

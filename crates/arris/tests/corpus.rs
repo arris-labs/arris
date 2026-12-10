@@ -2792,6 +2792,9 @@ corpus_tests! {
     /// itself, so the mesh is refused. The desired mesh is closed and valid.
     #[ignore = "MeshError::Face: the polygon of a cap's loop of an ellipse and two fitted section edges crosses itself at chord 0.001 (docs/BACKLOG.md, findings of the differential)"]
     regression_prism_mirror_revolve_fuse_mesh_crossing => run "regression/prism-mirror-revolve-fuse-mesh-crossing";
+    /// Dec 10 differential case 237, reduced to a fuse and a binary cut.
+    #[ignore = "probes: Arris classifies m2-centre as Out where Open CASCADE says In"]
+    regression_differential_binary_cut_classification => run "regression/differential-binary-cut-classification";
     /// The cone faces of two off-axis frusta, 9.43 apart: no other pair is
     /// nearer to prune it, and `extrema_surface_surface` of two off-axis cones
     /// is `Unsupported`. The desired answer is Open CASCADE's distance.

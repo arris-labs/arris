@@ -596,10 +596,40 @@ Same-domain selection reviewed the available artifacts from the
 in-progress Dec 10 run `48597705697` on
 `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb`. The real-part report repeats
 the [CTC-02 drill count disagreement](#ctc-02-ap242-e2-survey-timeout-and-drill-counts).
-The [differential probe disagreement](#differential-binary-cut-probe-classifies-out-instead-of-in)
+The [differential probe disagreement](https://github.com/arris-labs/arris/actions/runs/48597705697/job/149334935180)
 has a saved reduction. The available blend-seam-low and sweep-rest JUnit
 has no failures. The contiguous marker remains at Dec 9.
 [Dec 10 Nightly](https://github.com/arris-labs/arris/actions/runs/48597705697)
+
+Binary-cut selection reviewed all 12 available JUnit reports, the
+real-part report and the bench comparison. The differential disagrees
+on one probe in 1,000 draws. Nine property failures match known
+signatures. Three new triage keys cover a recurring NURBS minimum
+miss, a split cap area discrepancy and a torus section refusal. The
+real-part report has 153 battery stages across 27 surveys, with zero
+kernel-row blockers, the CTC-02 AP242 drill-count disagreement and
+seven named waits. Bench has zero shared cases past 3×. Four fuzz jobs
+passed. Body-read fuzz hit the annotated four-hour limit during fuzzing
+(`fuzz-job-time-limit`) with no crash artifact. `blend-named+corpus`
+is still running, so the contiguous marker stays at Dec 9.
+[Dec 10 Nightly](https://github.com/arris-labs/arris/actions/runs/48597705697) ·
+[Body-read fuzz job](https://github.com/arris-labs/arris/actions/runs/48597705697/job/149334874293)
+
+Replay the property draws with `ARRIS_PROPTEST_CASES=5000`,
+the indicated `ARRIS_PROPTEST_CHUNK` and Dec 10 seed
+`5aa6a647a19bb7850d14659588adcaed41ccab02772c51d4c6d1936c0117cd52`.
+The JUnit reports retain the exact tests and shrunk inputs.
+
+| Finding | Dec 10 draws |
+|---|---|
+| [Turned-end edge](#turned-end-fillet-edge-self-intersects) | `turned::ends_fillet_as_their_sections::shard_1`, chunk 88, E8 on e55 near parameter 1.27625817 |
+| [Extrema](#extrema-surfaces-and-neighbours-fail-on-nurbs-grids) | `nurbs_feet` n0/24 and n2/39; `nurbs_heights` h0/169 (new triage key), minimum at UV `[1.8268229166667507, 1.4462890625]` missing from three reported points |
+| [Section turning points](#nurbs-trace-and-section-properties) | `random_horn_and_spindle_sections_keep_their_band`, chunk 365 |
+| [Torus and elliptic cylinder](#torus-and-elliptic-cylinder-section-refuses-as-curve-tangent) | `every_quadric_pair_meets_on_both_surfaces::shard_1`, chunk 24 (new triage key) |
+| [Split measures](#split-sides-differ-from-the-body-by-1e-8) | `a_section_is_the_splits_cap::shard_0`, chunk 7 (new triage key), area `101.53991413747444` against `101.53991370685668` |
+| [Split-side Full](#split-side-of-a-body-is-not-an-operand-clean-at-full) | `a_side_is_an_operand_of_every_operation` fillet shard 3/5 (L5 and S5), 0/91 and 1/117 (S5?) |
+| [Multi-tool counts](#cut-many-differs-from-the-chain-of-cuts) | `cut_many_is_the_chain_of_cuts::shard_1`, chunk 29, counts `[1, 9, 36, 24]` against `[1, 9, 38, 26]` |
+| [Timeout](#nightly-tests-time-out-at-four-hours) | `every_other_pair_is_unsupported` |
 
 During the continuous flow pilot (ADR-0094, ADR-0121), the author
 selecting the next plan reviews new Nightly runs on `main` after the
@@ -1897,6 +1927,21 @@ existing centroid disagreement recorded below.
   against a cone, covered by the [trace finding](#nurbs-trace-and-section-properties).
   Pin the shrunk pair in a `regression/` fixture first.
 
+### torus-and-elliptic-cylinder-section-refuses-as-curve-tangent
+
+- What: a torus against an elliptic cylinder returns a degenerate section
+  because it reports the surfaces tangent along a curve. The property
+  fails on the typed refusal.
+- Where: `arris-geom` test `intersect_surfaces`,
+  `every_quadric_pair_meets_on_both_surfaces::shard_1`.
+- Seen: [Dec 10 Nightly property job](https://github.com/arris-labs/arris/actions/runs/48597705697/job/149334935863),
+  commit `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb`.
+  `junit-boolean-crossing+workspace-rest` retains the shrunk pair.
+- Reproduce: use the Dec 10 seed, `ARRIS_PROPTEST_CASES=5000` and
+  `ARRIS_PROPTEST_CHUNK=24` with
+  `cargo nextest run -p arris-geom --test intersect_surfaces -E 'test(=every_quadric_pair_meets_on_both_surfaces::shard_1)'`.
+- State: measured in Nightly. Local replay and diagnosis are pending.
+
 ### Meridian twin blend reports invalid edge ranges
 
 - What: a debug output-check panic reported `E1 e26` and
@@ -2058,23 +2103,6 @@ existing centroid disagreement recorded below.
   `bc07c586` the result still reports `Outside`.
 - State: measured.
 - The fix is: shrink the recipe and pinpoint where its result or probe classification diverges.
-
-### differential-binary-cut-probe-classifies-out-instead-of-in
-
-- What: after a fuse and cut of posed extrusions and a mirrored revolve,
-  Arris classifies the probe `m3-centre` as Out where Open CASCADE says In.
-- Seen: [Dec 10 Nightly differential](https://github.com/arris-labs/arris/actions/runs/48597705697/job/149334935180),
-  commit `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb`, case 237 of 1,000,
-  seed `5aa6a647a19bb7850d14659588adcaed41ccab02772c51d4c6d1936c0117cd52`.
-  The JUnit artifact `junit-differential` retains the recipe shrunk in
-  64 candidates, with the same point relabelled `m2-centre` at
-  `[-92.06648579316303, 21.16612425056386, 55.83038979527974]`.
-- Reproduce: set `ARRIS_DIFF_CASES=1000` and `ARRIS_PROPTEST_SEED` to the
-  seed above and run `cargo test -p arris --test differential
-  arris_and_the_oracle_agree_on_drawn_recipes -- --exact --nocapture`.
-  For a focused replay, build the saved JSON through `corpus::build`
-  and classify that point with `query::classify_points`.
-- State: measured in Nightly. Local replay and diagnosis are pending.
 
 ### ctc-02-ap242-e2-survey-timeout-and-drill-counts
 

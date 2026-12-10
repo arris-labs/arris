@@ -2356,6 +2356,30 @@ still holds general same-domain merging.
 [Helical replay](#benchcad-helical-gear-loft-fidelity) ·
 [Cross-hole replay](#benchcad-cross-hole-bounds-rescore)
 
+### Differential binary-cut classification
+
+**Planned (2026-12-11).** Option A takes one slot beside C16, leaving
+one available. Dec 10 Nightly saved a reduced binary cut
+that returns `Out` for a probe Open CASCADE classifies `In`, after
+the differential's checker, counts, measures and mesh stages passed.
+Replay the saved case on current main and compare the probe against the
+posed operands, fused target and final cut. The first divergence and
+its boundary clearance determine the scope of any correction. The
+November multi-tool probe disagreement remains a separate finding.
+[Plan](plans/differential-binary-cut-classification.md) ·
+[Nightly review](BACKLOG.md#findings)
+
+The latest script baseline builds 70 of 71 stages, with one shell
+refusal. Dec 10 real-part coverage reports zero kernel-row blockers
+across 153 stages, with the recurring CTC-02 drill-count disagreement.
+The reduced cut gives a focused next correctness check while the
+Venturi loft's 0.456% volume gap, 93 guarded helical deadlines and 198
+unclassified cross-hole measure outcomes remain deferred.
+[C16 acceptance](#c16--tangent-contact-face-arrangements) ·
+[Tilted loft](ideas/arris-gym-tilted-circle-loft.md) ·
+[Helical replay](#benchcad-helical-gear-loft-fidelity) ·
+[Cross-hole replay](#benchcad-cross-hole-bounds-rescore)
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and
