@@ -220,9 +220,10 @@ returns `Result<(Body, Provenance), OpError>`. It removes certified dividers
 between circular cylinder faces in one shell and joins consecutive arcs
 at the exposed rim junctions. A body with no admitted pair returns with
 its original handle and empty provenance. The rewrite preserves source
-entities and checks the result at Full inside the transaction, including
-unchecked rows. A failed check or interruption restores the model and its
-next ids ([ADR-0141](adr/0141-unify-same-domain-circular-cylinder-trims.md)).
+entities, meters trim sampling, and checks the result at Full inside the
+transaction with no unchecked rows. Excess tolerance growth, check failure
+or interruption restores the model and its next ids
+([ADR-0141](adr/0141-unify-same-domain-circular-cylinder-trims.md)).
 Python exposes it as `Model.unify_same_domain(body, *, cancel=None, budget=None)`.
 
 `ops::transform(m, body, motion: &Isometry, control)` moves a body rigidly. Every

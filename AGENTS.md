@@ -75,7 +75,8 @@ cargo install cargo-fuzz --locked
 **BenchCAD helical gear prefixes done.** Both pass the adaptive geometry gate and Full after native read-back. All 93 guarded three-section programs time out.
 **Split-side chamfer Full validation done.** The overreaching chamfer gives a typed refusal and the nearby control passes Full after native read-back. Both consumer replays hold.
 **Thin-box checker done.** Gym's minimum-width box passes Full live and after native read-back, with all 42 BenchCAD verdicts and 940 CAD-Recode builds preserved.
-**Next:** Review [the same-domain body unification plan](docs/plans/unify-same-domain-body-faces.md) for Gym's split cylinder and its downstream chamfers.
+**Same-domain body unification done.** Gym's split cylinder cleans to four faces. Both downstream chamfers pass Full after native read-back, and all 42 BenchCAD native digests and 940 CAD-Recode builds hold.
+**Next:** Reconcile Nightly and assess the [differential binary-cut classification finding](docs/BACKLOG.md#differential-binary-cut-probe-classifies-out-instead-of-in) for the next plan.
 
 ## Rules that are not derivable from the code
 

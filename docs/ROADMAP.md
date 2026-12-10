@@ -2325,24 +2325,25 @@ unclassified cross-hole measure outcomes.
 
 ### Same-domain body unification
 
-**Selected 2026-12-10, beside C16.** Gym's pinned cut cylinder has five
-faces and agrees in measures with the cleaned four-face oracle solid.
-With Arris 0.14.0 at the pinned Gym runner, the cleanup fixture still
-reports five faces. The positive-X rim selector reports a split boundary.
-After the second cut, the parallel-edge chamfer selects the divider and
-returns a typed tangent-dihedral refusal. All three locked oracle
-replays match the recorded measures and STEP hashes. The explicit body
-operation will test the joined rim and second cut directly. The locked
-BenchCAD 42-row slice and CAD-Recode's 940 builds are continuity controls.
-[Gym stage report](https://github.com/arris-labs/arris-gym/blob/2d225b163aad41004c370cfd7ce09e8a99a3344a/tests/fixtures/solid-cut/README.md)
+**Done.** Explicit same-domain unification replaces Gym's two cylindrical
+faces with one and joins both cap arcs. Cleanup returns one solid and one
+genus-zero shell with four faces and zero Euler residual. The positive-X
+cap arc and chord chamfer together, and the second cut keeps one cylindrical
+wall whose two axial rulings chamfer directly. The cleanup, cut and both
+chamfers match locked CadQuery measures and bounds and pass Full live and
+after native read-back with zero violations or unchecked rows. All 15 Gym
+attempts pass using the same wheel that preserves all 42 BenchCAD verdicts
+and native Full reports and all 968 CAD-Recode verdicts, including 940 builds.
+[Admission decision](adr/0141-unify-same-domain-circular-cylinder-trims.md) ·
+[Fixture and replay](../tests/fixtures/boolean/gym-split-cylinder/README.md)
 
 The C16 shared histogram covers 38 parts and the script corpus builds
 70 of 71 stages, with one shell refusal. Dec 10 Nightly's available
 real-part report covers 27 parts and 153 battery stages with zero
 kernel-row blockers and a recurring CTC-02 AP242 drill count mismatch.
 Its differential reports one new probe disagreement across 1,000 draws.
-The contiguous review stays at Dec 9 while Dec 10 runs. One plan slot
-remains available for findings or structural work.
+The contiguous review stays at Dec 9 while Dec 10 runs. Both plan slots
+are available for findings or structural work.
 [C16 checkpoint](#c16--tangent-contact-face-arrangements) ·
 [Nightly review](BACKLOG.md#findings)
 
