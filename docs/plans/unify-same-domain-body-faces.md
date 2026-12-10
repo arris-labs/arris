@@ -64,7 +64,7 @@ Grades set the tier (`.agents/tiers.md`). **[1]** routine and mechanical.
   on the cleaned body. Assert one cylindrical side immediately after the
   cut. If a divider returns, isolate it and fix the local assembly or
   apply the scope decision below.
-- [ ] Step 4 **[1]** — Add the Python binding, stub and example. Test
+- [x] Step 4 **[1]** — Add the Python binding, stub and example. Test
   provenance and cancellation with `tools/py-test.sh tests/test_operations.py`.
   Run the five-attempt Gym replay with the candidate wheel and isolated adapter.
 - [ ] Step 5 **[1]** — Run the pinned BenchCAD and CAD-Recode replays
@@ -151,3 +151,6 @@ Grades set the tier (`.agents/tiers.md`). **[1]** routine and mechanical.
   arc on each cap. The two boundary rulings selected by `|X` take the
   existing chamfer operation. Both results match their pinned Gym
   measures and pass Full live and after native read-back.
+- Settled in Step 4. The Python padded bounds certify the fitted cone
+  trim of the joined-rim chamfer within the existing work limit. The
+  pinned Gym replay meets its unchanged bounds limit in all five attempts.

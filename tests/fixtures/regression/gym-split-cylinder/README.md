@@ -99,6 +99,48 @@ oracle measures and tight bounds and passes Full live and after native
 read-back with zero unchecked rows. `ARRIS_BLESS=1` regenerates both
 dumps and renders the bodies under `target/inspect/`.
 
+## Gym candidate replay
+
+The pinned Gym runner passes five uncached attempts each for the cleanup,
+joined-rim chamfer and parallel-edge chamfer. The release wheel has SHA-256
+`033fce53e04716f01ff46385f6d9ced8c81c05b9636ff35872495367e87490bd`.
+
+The joined-rim chamfer exposed a padded-bounds difference in Python.
+The cone chart rectangle combined the smaller cap radius with the angular
+endpoint from the larger radius, giving a minimum Y of `0.9499997402`.
+Certifying the fitted cone trims with the existing 64-step refinement
+limit brings the padded bound within the pinned limit of the oracle's
+`Y = 1`. The Rust tight query already certified the trimmed cone.
+
+In an isolated checkout of Gym at [the runner pin][gym], replace the
+body of `cq._solid.Solid.clean` with these lines. The ordinary selectors
+read the returned topology. The adapter carries the seam placement records
+and standalone-cylinder flag through cleanup, and a standalone cylinder
+keeps its true seam and bounds.
+
+```python
+source = self._solid
+cleaned = source.apply(source.model.unify_same_domain(source.body))
+return Solid._from_solid(
+    cleaned,
+    self._seams,
+    standalone_cylinder=self._standalone_cylinder,
+)
+```
+
+From the isolated Gym root, start with Python 3.12.3 and set `wheel` to
+the absolute path of the candidate wheel. The locked environment supplies
+Gym's dependencies, then the wheel supplies Arris. The runner uses
+`.venv/bin/python`.
+
+```sh
+uv sync --locked --python 3.12.3
+uv pip install --reinstall --no-deps --python .venv/bin/python "$wheel"
+PYTEST_ADDOPTS="--junitxml=../step4-gym-final.xml" uv run --no-sync pytest \
+  --runxfail tests/test_regression.py \
+  -k 'cq-solid-clean-split-topology or cq-solid-clean-joined-rim or cq-solid-clean-after-new-cut'
+```
+
 ## Reproduce
 
 Run the native reduction from the Arris root.

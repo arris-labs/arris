@@ -151,9 +151,11 @@ impl Bounds<'_> {
         let eps = self.model.precision().default_tolerance;
         let (planar, knot_domain) = match surface {
             Surface::Plane { .. } => (true, None),
-            Surface::Cone { .. } => (false, None),
-            Surface::Cylinder { .. } | Surface::Torus { .. } => {
-                return self.refines_cylinder_or_torus(face);
+            Surface::Cone { .. } | Surface::Cylinder { .. } | Surface::Torus { .. } => {
+                // Cone–plane corner trims can couple angle and radius. A
+                // rectangle in the cone chart loses that coupling.
+                let needs_fitted_trim = !matches!(surface, Surface::Cone { .. });
+                return self.refines_analytic_trim(face, needs_fitted_trim);
             }
             Surface::Nurbs(nurbs) if has_ruled_direction(nurbs, eps) => {
                 (false, Some(nurbs.domain()))
@@ -189,7 +191,11 @@ impl Bounds<'_> {
         Ok(true)
     }
 
-    fn refines_cylinder_or_torus(&self, face: &topo::entity::Face) -> Result<bool, NotFound> {
+    fn refines_analytic_trim(
+        &self,
+        face: &topo::entity::Face,
+        needs_fitted_trim: bool,
+    ) -> Result<bool, NotFound> {
         let mut fitted_trim = false;
         for trim in face.loops() {
             let pieces = self.model.loop_pieces(trim)?;
@@ -212,7 +218,7 @@ impl Bounds<'_> {
                 fitted_trim = true;
             }
         }
-        Ok(fitted_trim)
+        Ok(fitted_trim || !needs_fitted_trim)
     }
 }
 

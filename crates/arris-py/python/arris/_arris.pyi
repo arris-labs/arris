@@ -590,6 +590,9 @@ class Model:
         cancel: Cancel | None = None,
         budget: int | None = None,
     ) -> Section | None: ...
+    def unify_same_domain(
+        self, body: Body, *, cancel: Cancel | None = None, budget: int | None = None
+    ) -> _Made: ...
     def cut(
         self, target: Body, tool: Body, *, cancel: Cancel | None = None, budget: int | None = None
     ) -> _Made: ...

@@ -210,6 +210,40 @@ impl Model {
         })
     }
 
+    /// Join same-domain circular cylinder faces and their consecutive cap arcs.
+    /// The record maps each merged face and arc to its common image.
+    /// When no pair can be joined, return the original body and an empty record.
+    ///
+    /// Raises `ForeignHandleError` for a body of another model and
+    /// `Interrupted` when `cancel` or `budget` stops the operation.
+    ///
+    /// ```python
+    /// import arris
+    ///
+    /// model = arris.Model()
+    /// stock, _ = model.primitive_cylinder((0, 0, -2), (0, 0, 1), 5, 4)
+    /// tool, _ = model.primitive_box((-11, -6, -3), (1, 6, 3))
+    /// split, _ = model.cut(stock, tool)
+    /// cleaned, record = model.unify_same_domain(split)
+    /// assert len(model.faces(split)) == 5
+    /// assert len(model.faces(cleaned)) == 4
+    /// assert record.modified_from(split) == [cleaned]
+    /// ```
+    #[pyo3(signature = (body, *, cancel=None, budget=None))]
+    fn unify_same_domain(
+        &self,
+        py: Python<'_>,
+        body: &Body,
+        cancel: Option<&Cancel>,
+        budget: Option<u64>,
+    ) -> PyResult<Made> {
+        let body = body.resolve(&self.shared)?;
+        let limits = Limits::new(cancel, budget);
+        self.operate(py, &limits, move |m, control| {
+            arris::ops::unify_same_domain(m, body, control)
+        })
+    }
+
     /// `target` with `tool` removed. The tool's faces that bound the new
     /// cavity are generated from; see the returned `Provenance`.
     /// An external point touch leaves the target whole.

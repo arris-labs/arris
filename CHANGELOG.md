@@ -8,7 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
-- Use `ops::unify_same_domain` to remove a divider between circular
+- Use Rust's `ops::unify_same_domain` or Python's
+  `Model.unify_same_domain` to remove a divider between circular
   cylindrical faces and join their cap arcs, with provenance for the
   merged faces and edges. A square cap's joined arc and chord can be
   chamfered together.

@@ -284,6 +284,71 @@ def test_scale_body_honours_cancel_and_budget_and_can_retry():
     assert model.mass_properties(image).volume == pytest.approx(8000)
 
 
+def test_unify_same_domain_maps_both_walls_and_rim_fragments():
+    model = arris.Model()
+    stock, _ = model.primitive_cylinder((0, 0, -2), (0, 0, 1), 5, 4)
+    tool, _ = model.primitive_box((-11, -6, -3), (1, 6, 3))
+    split, source_record = model.cut(stock, tool)
+    before = model.write_body(split, source_record)
+    walls = [face for face in model.faces(split) if model.surface(face).kind == "cylinder"]
+    first, second = walls
+    [divider] = set(model.edges_of(first)) & set(model.edges_of(second))
+    arcs = [edge for edge in model.edges(split) if model.curve(edge).kind == "circle"]
+
+    token = arris.Cancel()
+    token.set()
+    with pytest.raises(arris.Interrupted) as stopped:
+        model.unify_same_domain(split, cancel=token)
+    assert stopped.value.by == "poll"
+    with pytest.raises(arris.Interrupted) as stopped:
+        model.unify_same_domain(split, budget=1)
+    assert (stopped.value.by, stopped.value.steps) == ("budget", 1)
+
+    token.reset()
+    cleaned, record = model.unify_same_domain(split, cancel=token)
+    assert cleaned.index == split.index + 1
+    assert record.modified_from(split) == [cleaned]
+    [wall] = record.modified_from(first)
+    assert record.modified_from(second) == [wall]
+    assert wall in model.faces(cleaned)
+    assert len(model.faces(cleaned)) == 4
+    assert len(arcs) == 4
+    rim_images = [record.modified_from(arc) for arc in arcs]
+    rims = [edge for edge in model.edges(cleaned) if model.curve(edge).kind == "circle"]
+    assert len(rims) == 2
+    assert all(rim_images.count([rim]) == 2 for rim in rims)
+    assert record.is_deleted(divider)
+    assert model.write_body(split, source_record) == before
+
+    again, empty = model.unify_same_domain(cleaned)
+    assert again == cleaned
+    assert not empty.generated and not empty.modified and not empty.deleted
+    with pytest.raises(arris.ForeignHandleError):
+        arris.Model().unify_same_domain(split)
+
+
+def test_joined_rim_chamfer_padded_bounds_follow_the_cone_trim():
+    model = arris.Model()
+    stock, _ = model.primitive_cylinder((0, 0, -2), (0, 0, 1), 5, 4)
+    tool, _ = model.primitive_box((-11, -6, -3), (1, 6, 3))
+    split, _ = model.cut(stock, tool)
+    cleaned, _ = model.unify_same_domain(split)
+    [cap] = [
+        face
+        for face in model.faces(cleaned)
+        if model.tight_bounds(face)[0][2] == 2
+    ]
+    rim = model.edges_of(cap)
+    assert len(rim) == 2
+    chamfered, _ = model.chamfer(cleaned, rim, 0.25)
+    assert len(model.faces(chamfered)) == 6
+
+    # Cycle the pinned Gym oracle axes (X, Y, Z) to (Z, X, Y).
+    lo, hi = model.bounds(chamfered)
+    assert lo == pytest.approx((1, -24**0.5, -2), rel=1e-6, abs=1e-6)
+    assert hi == pytest.approx((5, 24**0.5, 2), rel=1e-6, abs=1e-6)
+
+
 def test_fillet_and_chamfer_take_edges_found_through_provenance():
     model = arris.Model()
     a, record = box(model)
