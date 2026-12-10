@@ -83,6 +83,22 @@ the locked measures in the table above, including the native public
 tight bounds. `ARRIS_BLESS=1` regenerates the cleanup dump and renders
 the two bodies under `target/inspect/` when running the Rust reduction.
 
+## Second cut and parallel-edge chamfer
+
+The [second cut on the cleaned body](clean-trim-dump.txt) leaves one
+cylinder wall, `f35`, over `[−α, α] × [0, 3]`. It retains the joined
+arc `e35` at `X = −2` and creates one arc `e63` at `X = 1`.
+The only lines parallel to X are the ruling edges `e61` and `e62`
+where the cylinder meets the cut plane at `Y = 1`. Both go directly
+to chamfer at distance 0.25.
+
+The [parallel-edge chamfer](after-new-cut-dump.txt) has one cylinder
+wall and two chamfer faces. The second cut and chamfer each have one
+genus-zero shell with Euler residual zero. Each matches the locked
+oracle measures and tight bounds and passes Full live and after native
+read-back with zero unchecked rows. `ARRIS_BLESS=1` regenerates both
+dumps and renders the bodies under `target/inspect/`.
+
 ## Reproduce
 
 Run the native reduction from the Arris root.

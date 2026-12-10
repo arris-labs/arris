@@ -502,6 +502,66 @@ fn gym_unifies_the_split_wall_and_chamfers_the_joined_rim() {
     }
 }
 
+#[test]
+fn gym_cuts_and_chamfers_the_cleaned_wall() {
+    let mut model = Model::default();
+    let (base, _) = cut_prefix(&mut model);
+    let (clean, _) = unify_same_domain(&mut model, base, &Control::NONE).unwrap();
+    let (trimmed, history) = trim_prefix(&mut model, clean);
+    let trim_dump = dump_text(&model, trimmed).unwrap();
+    assert_eq!(cylindrical_faces(&model, trimmed).len(), 1, "{trim_dump}");
+    assert_clean_topology(&model, trimmed);
+    let expected = oracle_report("trim-prefix", "trim-prefix");
+    assert_measures(&model, trimmed, &expected);
+    assert_read_back(&model, trimmed, &history, &expected);
+    assert_downstream_dump(&model, trimmed, "clean-trim", &trim_dump);
+
+    // Gym's |X selects every line parallel to X, including a divider if
+    // the cut reintroduces one. Select from the result's full edge list.
+    let parallel: Vec<_> = model
+        .edges(trimmed)
+        .unwrap()
+        .into_iter()
+        .filter(|e| {
+            let (curve, _) = model.edge(e.id).unwrap().curve().unwrap();
+            matches!(model.curve(curve).unwrap(), Curve::Line { direction, .. } if direction.x.abs() == 1.0)
+        })
+        .collect();
+    assert_eq!(parallel.len(), 2, "{trim_dump}");
+    let (chamfered, history) =
+        chamfer(&mut model, trimmed, &parallel, 0.25, &Control::NONE).unwrap();
+    audit(&model, &[trimmed], chamfered, &history).unwrap();
+    assert_full(&model, chamfered);
+    assert_eq!(cylindrical_faces(&model, chamfered).len(), 1);
+    let euler = check(&model, chamfered, Level::Fast).euler().unwrap();
+    assert_eq!((euler.genus, euler.residual()), (0, 0));
+    let expected = oracle_report("after-new-cut", "after-new-cut-program");
+    assert_eq!(
+        model.faces(chamfered).unwrap().len() as u64,
+        expected["faces"].as_u64().unwrap()
+    );
+    assert_measures(&model, chamfered, &expected);
+    assert_read_back(&model, chamfered, &history, &expected);
+    let chamfer_dump = dump_text(&model, chamfered).unwrap();
+    assert_downstream_dump(&model, chamfered, "after-new-cut", &chamfer_dump);
+}
+
+fn assert_downstream_dump(model: &Model, result: Body, name: &str, dump: &str) {
+    let file = format!("{name}-dump.txt");
+    if std::env::var_os("ARRIS_BLESS").is_some() {
+        std::fs::write(std::path::Path::new(FIXTURE).join(&file), dump).unwrap();
+        arris_debug::render_body(
+            model,
+            result,
+            arris_debug::View::Iso,
+            None,
+            format!("gym-split-cylinder-{name}"),
+        )
+        .unwrap();
+    }
+    assert_eq!(dump, fixture_text(&file));
+}
+
 #[cfg(feature = "serde")]
 #[test]
 fn interrupted_unification_restores_native_bytes_and_next_ids() {

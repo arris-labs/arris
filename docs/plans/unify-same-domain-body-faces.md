@@ -60,7 +60,7 @@ Grades set the tier (`.agents/tiers.md`). **[1]** routine and mechanical.
   positive-X rim through `ops::chamfer` in the same step. Exercise
   recharting, near-but-distinct supports, provenance and interruption.
   Write the ADR, public Rust example and Unreleased changelog entry.
-- [ ] Step 3 **[2]** — Run the pinned second cut and parallel-edge chamfer
+- [x] Step 3 **[2]** — Run the pinned second cut and parallel-edge chamfer
   on the cleaned body. Assert one cylindrical side immediately after the
   cut. If a divider returns, isolate it and fix the local assembly or
   apply the scope decision below.
@@ -147,6 +147,7 @@ Grades set the tier (`.agents/tiers.md`). **[1]** routine and mechanical.
 - Settled in Step 2. Gym's positive-X selector takes the joined arc and
   the chord. The square cap uses the existing cone–plane mutual trim at
   the two convex axial corners ([ADR-0141](../adr/0141-unify-same-domain-circular-cylinder-trims.md)).
-- ⚠ OPEN (agent, Step 3): Does the second cut consume the merged topology?
-  If it needs general Boolean cleanup, isolate the failure and record a
-  separate follow-up.
+- Settled in Step 3. The second cut keeps one cylindrical face with one
+  arc on each cap. The two boundary rulings selected by `|X` take the
+  existing chamfer operation. Both results match their pinned Gym
+  measures and pass Full live and after native read-back.
