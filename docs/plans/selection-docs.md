@@ -25,7 +25,7 @@ ADR-0121). Update the instructions that create these records.
 
 [1] routine, [2] careful, [3] unproven.
 
-- [ ] Step 1 **[2]** — Compact BACKLOG. Group raw ideas, retain each
+- [x] Step 1 **[2]** — Compact BACKLOG. Group raw ideas, retain each
   action and link longer evidence. Keep current finding summaries and
   replay links, separate historical records. Check all 57 real headings,
   226 ideas, triage, marker, replay fields and relative links.
