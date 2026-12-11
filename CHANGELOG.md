@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `fillet` reports `BlendTooLarge` when the rolling-ball contact of an
+  oblique split rim crosses the far trim of its cylindrical wall. The
+  error names the overreaching rim edge and the wall.
 - Python's `Model.bounds` reports tighter tolerance-padded extents for
   smooth lofts of three tilted circles, including after native read-back.
 - Use Rust's `ops::unify_same_domain` or Python's

@@ -434,6 +434,43 @@ with its Python class, `GeomOffsetFoldsError`.
   stays `TangentChain` only where that vertex's tolerance would pass
   `max_tolerance`.
 
+- **An open walked contact can cross the loop that carries its ends
+  (2026-12-11, plans/split-side-fillet-full step 2).** In an oblique
+  cylinder split, the ball centre lies on the offset split plane and
+  on the coaxial cylinder of radius `R − r`. The cylindrical wall
+  contact has the same axial coordinate as that centre. For a split
+  normal `n` and plane equation `n · x = d` in the cylinder frame with
+  `n.z > 0`, its maximum height is
+  `(d + r + (R − r) hypot(n.x, n.y)) / n.z` if the retained stripe
+  contains that angular direction. In the saved split side this leaves
+  `0.000018329971322` to the far cap at radius `0.0348` and overruns it
+  by `0.002919681536405` at radius `0.05`. The fitted contact agrees
+  with the exact excursion. Open CASCADE builds an invalid body at
+  `0.05` and NX refuses it because the blend rolls across a sharp edge.
+
+  Use the open walked chamfer's trim-loop check on the fillet's
+  cylindrical rolling-ball contact after trimming the stripe ends and
+  placing its pcurve in the support chart. Keep loops the contact ends
+  meet in the crossing scan. The scan uses the contact and loop
+  polylines to locate intervals for evaluation of the fitted contact
+  pcurve. The domain classifies each witness in the periodic
+  translates of the trim, with the existing face and wider-edge
+  tolerances. A witnessed excursion gives `BlendTooLarge` naming the
+  stripe's originating rim edge and the obstructing support face before
+  loop rewrite. Use the same control checkpoints as the chamfer scan.
+
+  Increasing the fixed number of interior samples can still miss a
+  smaller interval. The chord distance of a chamfer describes its own
+  contact. The two operations share the trim query and each supplies
+  the contact constructed by its own law. Fillet uses the added check
+  on cylindrical supports, where the far-rim excursion has a spatial
+  witness. Extending it to B-spline supports refused both CTC-05 AP242
+  fillets on their B-spline contacts. The documented fit for their
+  tolerance-carrying vanishing ends follows ADR-0074. The
+  [split fixture](../../tests/fixtures/blend/split-side-fillet-full/README.md)
+  records both oracle verdicts and the exact clearance on either side
+  of the limiting radius.
+
 ## Alternatives considered
 
 - **Marching the ball's centre by Newton on the two distance constraints**

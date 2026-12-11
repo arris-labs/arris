@@ -61,7 +61,7 @@ or a bound to establish.
   f5/f52. Commit a regression with the desired verdict and a nearby
   admitted radius. Record Open CASCADE and NX verdicts and native
   measures for these cases and the saved Dec 7 seam before selecting a fix.
-- [ ] Step 2 **[3]** — Fix the proven cause of the L5/S5 pair and promote
+- [x] Step 2 **[3]** — Fix the proven cause of the L5/S5 pair and promote
   the fixture. Add or amend an ADR to record the geometric decision.
   Pass the oracle-backed fit control in equivalent charts and run the
   shard 3 chunk. For a proven overrun, assert `BlendTooLarge` with the
@@ -149,7 +149,12 @@ dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d  benchcad-oracl
   live and after native read-back. NX refuses the larger radius because
   its blend crosses a sharp edge and cannot be trimmed. NX and Open
   CASCADE both build the control and Dec 7 seam. The
-  [reduction and oracle records](../../tests/fixtures/regression/split-side-fillet-full/README.md)
+  [reduction and oracle records](../../tests/fixtures/blend/split-side-fillet-full/README.md)
   preserve the measures and local ball-to-support comparisons.
+- Settled: apply the end-loop crossing scan to cylindrical fillet
+  contacts. The all-support trial refused the two existing CTC-05 AP242
+  B-spline contacts, whose vanishing ends use tolerance-carrying
+  remnants. The [ADR-0062 amendment](../adr/0062-a-blend-with-no-closed-form-is-a-walked-stripe.md#amendments)
+  records the scope and the wall witness.
 - ⚠ OPEN: Which Dec 10 seam pairs share the saved Dec 7 cause? The agent
   decides in step 3 from the exact arc and trimmed overlap witnesses.

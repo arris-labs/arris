@@ -28,16 +28,19 @@ full-circle trim in the same outer loop. The fillet follows the chosen
 contour across the seam.
 
 At `b4502c69` the corpus reduction returns L5 on `f19` and S5 in `s5`
-on `f5/f22` at radius `0.05`. Native body read-back of the direct
-reduction rejects the same two violations. The control at `0.0348`
-passes Full live and after native read-back, audits provenance and
-matches the Open CASCADE counts, measures and probes.
+on `f5/f22` at radius `0.05`. Native body read-back of that result
+reports the same two violations. The contact fit now detects the
+overrun before rebuild. At radii `0.05` and `0.035`, the public operation
+returns `BlendTooLarge` naming the second ellipse arc and the cylindrical
+wall and leaves the model bytes intact. The `0.0348` control passes Full
+live and after native read-back, audits provenance and matches the Open
+CASCADE counts, measures and probes. Both outcomes hold after turning
+the split plane's chart through a half turn. The control also exercises
+budget and cancellation rollback and byte-identical retry.
 
 ```sh
-cargo nextest run -p arris --test corpus \
-  -E 'test(=split_side_fillet_full_admitted_radius)'
-cargo nextest run -p arris --test corpus \
-  -E 'test(=regression_split_side_fillet_full)' --run-ignored ignored-only
+ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
+  -E 'test(=blend_split_side_fillet_full)'
 ```
 
 ## Rolling-ball clearance
@@ -54,6 +57,7 @@ Its wall contact shares the centre's axial coordinate. Its maximum
 height is therefore `(d + r + h * (R - r)) / n.z`, attained at the
 horizontal direction opposite `n.xy` on the second ellipse arc. Setting
 that height to `H` gives `r = 0.034894831338601`.
+At `0.035` the wall contact overruns the far cap by `0.000020328074832`.
 
 At `0.05`, the wall contact exceeds `H` by `0.002919681536405`, while
 the ball's planar contact stays below `H`. Its circular stripe section
@@ -67,16 +71,18 @@ crosses the retained far rim twice, near
 self-intersects, and the stripe crosses the interior of the cap. The
 model's spatial tolerance is `1e-7`.
 
-The failed decision is the wall contact fit in `walked_contacts`, after
+The failed decision was the wall contact fit in `walked_contacts`, after
 end trimming and period placement. The largest axial value among its
 23 interior samples gives `v = 18.535075574360` in the cylinder chart,
 which is inside the far trim at `v = 18.537847701574`. The fitted
 contact instead reaches `v = 18.540767375097` at `t = 2π`, outside
-the trim by the predicted amount. `crosses_a_loop` skips the outer loop
+the trim by the predicted amount. `crosses_a_loop` skipped the outer loop
 because the contact ends meet it. The far circular trim is a different
 coedge on that loop from the intended end incidences. The rebuild
-receives an already invalid retained trim. At `0.0348`, the maximum wall
-contact height clears the far cap by `0.000018329971322`.
+received an already invalid retained trim. The cylindrical contact fit
+now evaluates the pcurve between detected crossings even on the end loops.
+At `0.0348`, the maximum wall contact height clears the far cap by
+`0.000018329971322`.
 
 ## Oracle runs
 
@@ -88,7 +94,7 @@ gives in-memory counts and measures of each body, including diagnostic
 measures of the invalid output, and the maximum ball-to-support residual
 per stripe on a 16 × 16 grid of the trimmed skin. The expected record
 holds the admitted control's corpus expectations.
-[Dec 7 seam](../split-cap-fillet-seam-undecided/README.md) ·
+[Dec 7 seam](../../regression/split-cap-fillet-seam-undecided/README.md) ·
 [Diagnostic record](occt-diagnostics.json) · [Expected record](expected.json)
 
 | Open CASCADE case | Volume change from operand | Area change from operand | Maximum plane residual | Maximum wall residual |
@@ -98,7 +104,7 @@ holds the admitted control's corpus expectations.
 | Dec 7, 0.05, valid | −0.011295237671 | −0.452343541018 | 1.95e-5 | 1.18e-5 |
 
 ```sh
-fixture=tests/fixtures/regression/split-side-fillet-full
+fixture=tests/fixtures/blend/split-side-fillet-full
 tools/oracle/.venv/bin/python "$fixture/occt_diagnostics.py" > /tmp/split-side-fillet-occt.json
 cmp /tmp/split-side-fillet-occt.json "$fixture/occt-diagnostics.json"
 tools/oracle/.venv/bin/python tools/oracle/expected.py "$fixture" \
@@ -141,7 +147,7 @@ measures the rolling-ball residuals in memory before STEP export.
 
 ```sh
 capture=target/split-side-fillet-full-replay
-fixture=tests/fixtures/regression/split-side-fillet-full
+fixture=tests/fixtures/blend/split-side-fillet-full
 bash "$capture/run-nx.sh" ../nx-distill
 bash "$capture/run-nx-residuals.sh" ../nx-distill "$fixture/nx_diagnostics.py"
 python3 "$fixture/nx_record.py" "$capture" > "$capture/nx-diagnostics.regenerated.json"

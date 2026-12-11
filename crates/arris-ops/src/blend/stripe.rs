@@ -219,9 +219,9 @@ pub(super) fn on_side_of_face(
     fit_on_side(m, face, pcurve, range, side, samples, None)
 }
 
-/// A walked chamfer's retained contact lies inside its face, including
+/// A walked stripe's retained contact lies inside its face, including
 /// between crossings of the loops its ends meet.
-pub(super) fn walked_chamfer_fits(
+pub(super) fn walked_contact_fits(
     m: &Model,
     face: FaceId,
     pcurve: &Curve2,
@@ -255,7 +255,7 @@ fn fit_on_side(
 }
 
 /// A loop away from the contact ends must not meet the contact. With
-/// `end_loop_meter`, a walked chamfer also checks that the pcurve stays
+/// `end_loop_meter`, a walked contact also checks that its pcurve stays
 /// inside between its crossings of loops an end meets. The face's
 /// periodic translates are used together so a seam alone does not change sides.
 fn crosses_a_loop(

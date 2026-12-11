@@ -30,7 +30,7 @@ use super::build::Env;
 use super::ends::{Arced, End, Pole, Remnant, corner_of, finish_end, near_tangent_corner};
 use super::ring::{Ring, RingContact, RingEnds, RingSeam, SeamCut, cut_seams, placed_uv};
 use super::stripe::{
-    Contact, Section, Stripe, in_band, on_side_of_face, placed, walked_chamfer_fits,
+    Contact, Section, Stripe, in_band, on_side_of_face, placed, walked_contact_fits,
 };
 use super::traced::traced_end;
 use super::walked::{Refusal, Rolling, Skin, Spine, Walked, arc, contacts as contact_rows, spine};
@@ -631,8 +631,12 @@ pub(super) fn walked_contacts(
             None => on_face,
         };
         let fits = match env.kind {
-            Kind::Fillet { .. } => on_side_of_face(m, face, &on_face, range, Side::Inside, samples),
-            Kind::Chamfer { .. } => walked_chamfer_fits(m, face, &on_face, range, samples, meter),
+            Kind::Fillet { .. } if !matches!(surface, Surface::Cylinder { .. }) => {
+                on_side_of_face(m, face, &on_face, range, Side::Inside, samples)
+            }
+            Kind::Fillet { .. } | Kind::Chamfer { .. } => {
+                walked_contact_fits(m, face, &on_face, range, samples, meter)
+            }
         }?;
         if !fits {
             return Err(too_large());

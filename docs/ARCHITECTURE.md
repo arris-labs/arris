@@ -1710,13 +1710,16 @@ contact curves and `u = 0`, `u = 1` are the contacts. `Section::Walked` has no
 `centres` for it, and its junction with the next stripe of a chain is the
 chord from `q` to `p`, as the table's chamfers.
 
-The open walked chamfer's fit test checks the contact against its face's loop
-polygons. A loop can carry the contact's end on one coedge and cross its
-interior on another. Crossings of the sampled polylines locate
-intervals in the contact's parameter range. At each interval's
-midpoint, the face's domain classifies the actual contact curve using
-its periodic translates and entity tolerances. An excursion into the
-opposite side returns `BlendTooLarge` under the existing fit bound.
+An open walked fillet checks its cylindrical contacts against the
+support's loop polygons after end trimming. An open walked chamfer
+checks each contact this way. A loop can carry the contact's end on one
+coedge and cross its interior on another. Crossings of the sampled
+polylines locate intervals in the contact's parameter range. At each
+interval midpoint, the face's domain classifies a point evaluated on
+the fitted contact pcurve, using its periodic translates and entity
+tolerances. An exterior point beyond those tolerances gives
+`BlendTooLarge` with the stripe's edge and the support face
+([ADR-0062](adr/0062-a-blend-with-no-closed-form-is-a-walked-stripe.md)).
 
 `ops::offset_faces(m, body, faces: &[Face], distance, control)` moves the
 chosen faces of a solid along their outward normals by a signed distance —
