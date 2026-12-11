@@ -410,12 +410,12 @@ The JUnit reports retain the exact tests and shrunk inputs.
 
 ## December 11
 
-On 2026-12-12 the [Dec 11 run](https://github.com/arris-labs/arris/actions/runs/48844036096)
-at `af8a24ec` still had two property jobs running and body_read fuzz
-cancelled. Differential passed. Keep the marker at Dec 10. Replay with
-5000 cases and seed
-`8cf7e84e772af381bbdb0fbfa849bc4a11aa576b02ba494abe2a71c4cfafad12`.
-The available JUnits include four known failures (shard/chunk).
+[Run 48844036096](https://github.com/arris-labs/arris/actions/runs/48844036096)
+at `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb` completed with 13
+JUnit reports. Replay with `ARRIS_PROPTEST_CASES=5000`, the indicated
+shard and `ARRIS_PROPTEST_CHUNK`, and
+`ARRIS_PROPTEST_SEED=8cf7e84e772af381bbdb0fbfa849bc4a11aa576b02ba494abe2a71c4cfafad12`.
+The green property jobs reported five known failures (shard/chunk).
 
 - [Split Full](../../BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full),
   positive side, boolean-quadric+split. Fillet 2/12 S5? f66/f67,
@@ -423,6 +423,30 @@ The available JUnits include four known failures (shard/chunk).
 - [Cusp corner](../../BACKLOG.md#cusp-corner-complement-fillets-no-closed-form-torus-pair),
   blend-rest mutual trim 3/131, no closed form for torus edges e15/e22.
 - [Undecided blend](../../BACKLOG.md#blend-properties-leave-s5-undecided).
-  The subsequent blend-named+corpus report adds a fifth known draw.
+  The blend-named+corpus report includes a fifth known draw.
   Oblique chains shard 2, chunk 45 leaves S5? on s5, plane f43 against
-  NURBS f53. Only boolean-crossing+workspace-rest remains in progress.
+  NURBS f53.
+
+The [boolean-crossing+workspace-rest JUnit](https://github.com/arris-labs/arris/actions/runs/48844036096/artifacts/16578623002)
+has eight known failures and two failures under one unlisted signature.
+
+- [Extrema](../../BACKLOG.md#extrema-surfaces-and-neighbours-fail-on-nurbs-grids).
+  `nurbs_heights` misses the grid minimum at UV
+  `[1.1748046875, 0.030273437500003723]` among three points (h1/68)
+  and `[0.1089620590209961, 0.2247937520345046]` among two (h0/90).
+  Triage lists maxima only. Known draws are `random_nurbs_pairs`
+  n2/95 and `nurbs_feet` n0/92, n1/1 and n2/7.
+- [Line and NURBS](../../BACKLOG.md#nurbs-twin-and-spline-equalities-fail).
+  The grid piercing is missing on shard 0, chunk 130.
+- [Section turning points](../../BACKLOG.md#nurbs-trace-and-section-properties).
+  NURBS/torus chunk 142, horn/spindle chunk 402 and torus/cone chunk
+  583 all refuse indistinguishable turning points.
+
+Differential passed. Four fuzz jobs passed and
+[body_read](https://github.com/arris-labs/arris/actions/runs/48844036096/job/150191415859)
+exceeded four hours before artifact upload.
+[Real parts](https://github.com/arris-labs/arris/actions/runs/48844036096/artifacts/16555698592)
+reports 146 agreements and seven mutual refusals across 153 stages.
+The CTC-02 AP242 drill count and seven named waits remain.
+[Bench](https://github.com/arris-labs/arris/actions/runs/48844036096/artifacts/16559077765)
+has no shared case past 3×.

@@ -4,19 +4,15 @@
 
 ## Findings
 
-**Last contiguous Nightly run reviewed:** `48597705697` (2026-12-10).
+**Last contiguous Nightly run reviewed:** `48844036096` (2026-12-11).
 
-**Gap.** Dec 11 still has one property job running. Five known
-draws are accounted for so far. [Run and replays](evidence/backlog/nightly-runs.md#december-11)
-
-Dec 10 review covered all 13 JUnits, ten known property failures and
-three added triage keys. The saved binary-cut probe accounts for the
-differential disagreement. Real-parts has 153 stages, zero kernel-row
-blockers, the CTC-02 drill-count disagreement and seven waits. Bench
-has zero shared cases past 3×. Four fuzz jobs passed and body-read hit
-its job limit without a crash artifact.
-[Dec 10 run and replay](evidence/backlog/nightly-runs.md#december-10) ·
-[Binary-cut probe](#dec-10-binary-cut-probe)
+**Final Dec 11 review.** This supersedes the partial review at selection.
+All jobs are accounted for. The 13 JUnit reports
+contain 15 property failures, including two omitted NURBS minima under
+a signature outside the current triage list. The real-part drill-count
+disagreement and seven waits persist. Body-read fuzz reached four hours.
+[Run and replays](evidence/backlog/nightly-runs.md#december-11) ·
+[Extrema](#extrema-surfaces-and-neighbours-fail-on-nurbs-grids)
 
 During the continuous flow pilot (ADR-0094, ADR-0121), review Nightly
 runs on `main` after the marker in creation order. Set the limit on
@@ -416,7 +412,8 @@ regression still takes minutes and reports the recorded centroid gap.
   Dec 10 `nurbs_heights` shard 0/chunk 169 omits a minimum at
   UV `[1.8268229166667507, 1.4462890625]` from three returned points.
   Reduce the feet, heights and surface-pair failures independently.
-  [Dec 10 seed](evidence/backlog/nightly-runs.md#december-10)
+  [Dec 10 seed](evidence/backlog/nightly-runs.md#december-10) ·
+  [Dec 11 minima, h1/68 and h0/90](evidence/backlog/nightly-runs.md#december-11)
 - Seen and reproduce: [Recorded draws and replay](evidence/backlog/geometry-replays.md#extrema-surfaces-and-neighbours-fail-on-nurbs-grids).
 
 ### nurbs-trace-and-section-properties
