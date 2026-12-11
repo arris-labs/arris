@@ -449,6 +449,14 @@ with an unbounded edge range or loop has no box (`None`); an edge or face
 whose box the query cannot certify within the linear tolerance is
 `QueryReason::BoundsUncertified`, naming it.
 
+Python's `Model.bounds` uses this certificate with a separate per-face
+budget for a closed biquadratic skin with four spans around the seam,
+one open span along the loft and bounded isoparametric line trims.
+It joins the certified box with the padded boundary boxes and adds the
+face tolerance. When certification exhausts its budget and the lifted
+chart leaves the closed knot range, it bounds the whole support and
+boundary conservatively (ADR-0130).
+
 `ops::boolean::interferences(&Model, a, b, &Control) -> Result<Interferences,
 OpError>` is another query: the boolean decomposition of ADR-0004 as
 a value, computed without building anything. It is the two-operand case

@@ -68,7 +68,7 @@ from measuring them. The default loft serves as the interpolation control.
   work. Save the failing padded-box assertion as an ignored regression
   with the oracle and the desired six sides.
   [Baseline fixture](../../tests/fixtures/regression/gym-tilted-circle-loft/README.md)
-- [ ] Step 2 **[3]** — Add the measured bounds eligibility and work limit.
+- [x] Step 2 **[3]** — Add the measured bounds eligibility and work limit.
   In the binding tests cover a non-ruled checker-valid side with an
   interior extremum, its shifted seam chart, padded boundary entities with
   unequal tolerances and a budget-exhausted fallback. Exercise cancellation
@@ -137,8 +137,10 @@ from measuring them. The default loft serves as the interpolation control.
 
 ## Open questions
 
-- ⚠ OPEN: Which stored entities need refinement and what meter limits
-  certify them within the worker deadline? Agent, steps 1–2.
+- Settled, steps 1–2. The closed biquadratic side alone needs refinement.
+  Allow 96 steps for its 73-step explicit and 71-step default certificates.
+  A shifted chart can leave the closed knot interval, so a failed certificate
+  then falls back to the full support and padded boundary (ADR-0130).
 - ⚠ OPEN: How much of each residual is integration error on either body
   and how much is surface geometry? Agent, step 3.
 

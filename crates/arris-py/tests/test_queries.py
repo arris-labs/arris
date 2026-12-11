@@ -677,17 +677,58 @@ def test_padded_bounds_of_the_two_circle_venturi_loft(venturi_loft):
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="the non-ruled side's control hull exceeds the oracle at min Y and both Z sides",
-)
 def test_padded_bounds_of_the_explicit_venturi_loft(venturi_loft):
     model, body, _ = venturi_loft("three-explicit")
     lo, hi = model.bounds(body)
     assert (*lo, *hi) == pytest.approx(
         venturi_oracle_box("three-circle"), abs=VENTURI_BOUNDS_LIMIT, rel=0
     )
+
+
+@pytest.mark.parametrize("mode", ["two-circle", "three-default", "three-explicit"])
+def test_venturi_loft_pads_each_certified_entity(venturi_loft, mode):
+    model, body, _ = venturi_loft(mode)
+    tol = model.tolerance
+
+    def inflated(box):
+        lo, hi = box
+        return tuple(x - tol for x in lo), tuple(x + tol for x in hi)
+
+    def union(boxes):
+        return (
+            tuple(min(b[0][axis] for b in boxes) for axis in range(3)),
+            tuple(max(b[1][axis] for b in boxes) for axis in range(3)),
+        )
+
+    def check_padding(got, expected):
+        lo, hi = got
+        want_lo, want_hi = expected
+        # The old curve hull and the clipped certificate can round their
+        # common extrema differently before the same padding is applied.
+        assert all(a <= b + 4 * math.ulp(b) for a, b in zip(lo, want_lo))
+        assert all(a >= b - 4 * math.ulp(b) for a, b in zip(hi, want_hi))
+        assert (*lo, *hi) == pytest.approx((*want_lo, *want_hi), abs=0.5 * tol, rel=0)
+
+    for edge in model.edges(body):
+        check_padding(model.bounds(edge), inflated(model.tight_bounds(edge)))
+    faces = model.faces(body)
+    for face in faces:
+        boundary = [model.bounds(edge) for edge in model.edges_of(face)]
+        check_padding(model.bounds(face), inflated(union([model.tight_bounds(face), *boundary])))
+    assert model.bounds(body) == union([model.bounds(face) for face in faces])
+
+
+def test_tight_bounds_controls_on_the_venturi_skin(venturi_loft):
+    model, _, provenance = venturi_loft("three-explicit")
+    (side,) = provenance.generated_from(arris.Role("loft", "Side", 0, 0, 0))
+    with pytest.raises(arris.Interrupted) as stopped:
+        model.tight_bounds(side, budget=64)
+    assert (stopped.value.by, stopped.value.steps) == ("budget", 64)
+    token = arris.Cancel()
+    token.set()
+    with pytest.raises(arris.Interrupted) as stopped:
+        model.tight_bounds(side, cancel=token)
+    assert stopped.value.by == "poll"
 
 
 def rounded_rim_fixture(slug):

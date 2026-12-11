@@ -66,6 +66,7 @@ def replay_oracle(capture):
 def replay_workers(capture):
     from arris_gym import run
 
+    oracle = json.loads((FIXTURE / "expected.json").read_text())
     rows = {}
     for name, count, explicit in CANDIDATES:
         program = candidate_program(count, explicit)
@@ -78,6 +79,18 @@ def replay_workers(capture):
         (capture / f"{name}.body").write_bytes(result.body.data)
         rows[name] = result.model_dump(mode="json", exclude={"body"})
         rows[name]["body_sha256"] = result.body.sha256
+        oracle_name = "two-circle" if count == 2 else "three-circle"
+        assert result.measures.bounds is not None
+        gap = max(
+            abs(actual - expected)
+            for corner, reference in zip(
+                result.measures.bounds, oracle[oracle_name]["measures"]["bounds"], strict=True
+            )
+            for actual, expected in zip(corner, reference, strict=True)
+        )
+        rows[name]["max_padded_bounds_gap"] = gap
+        if count == 2 or explicit:
+            assert gap <= 1e-6, (name, gap)
     result = run((FIXTURE / "frozen-prediction.py").read_text(), dialect="cq", timeout=5.0)
     assert result.status.value == "unsupported_api" and result.message == "Solid.makeLoft"
     rows["frozen-prediction"] = result.model_dump(mode="json", exclude={"body"})

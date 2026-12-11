@@ -67,7 +67,7 @@ f1, the `Side` is f2, `StartEdge` and `EndEdge` generate e0 and e1, and
 dump and isometric render show a single side with the seam used twice and
 two planar caps.
 
-The explicit loft's public boxes below agree live and after native read-back.
+The explicit loft's baseline boxes below agree live and after native read-back.
 Each row gives the lower and upper XYZ corners. The cap and rim boxes
 match the drawing-frame closed forms with two and one units of tolerance
 padding respectively. The quadratic seam has monotone X and Y, constant Z,
@@ -110,6 +110,29 @@ The explicit loft's native measures differ from the oracle by
 magnitude. Its centroid distance over the oracle box diagonal is
 `9.91782e-6`. The default control gives `0.00455966`, `0.00201794` and
 `0.000783508` respectively.
+
+## Certified bounds
+
+The candidate treats the side as a closed biquadratic skin and certifies
+it within 96 meter steps per face. The explicit body's padded box is
+`(-0.454504360010, -0.182127425843, -0.105271829686)` to
+`(-0.238574573690, 0.032100866708, 0.105271829686)`. Its maximum absolute
+gap from the pinned AddOptimal box is `1.00334e-7` live and after native
+read-back. Each cap, rim and seam retains its baseline box. The candidate
+reproduces all three native hashes and complete Full reports. The
+[explicit loft dump](dump.txt) matches the baseline and shows the
+clamped side and its paired uses of the seam.
+
+| Loft | Tight steps, side / body | Candidate body bounds median, padded / tight | Max padded gap | 5 s worker margin |
+| --- | ---: | ---: | ---: | ---: |
+| Two circles | 12 / 19 | 0.265 / 0.007 ms | `1.00001e-7` | 4.871 s |
+| Three circles, default | 71 / 78 | 1.164 / 0.904 ms | `3.07222e-4` | 4.855 s |
+| Three circles, explicit | 73 / 80 | 1.243 / 0.983 ms | `1.00334e-7` | 4.862 s |
+
+Times are medians over 25 queries in the installed release wheel. The
+default control's residual extents follow its different section
+placement. The unmodified frozen prediction still ends at
+`unsupported_api` with `Solid.makeLoft`.
 
 ## Reproduce
 
@@ -158,13 +181,14 @@ The reports are `workers.json`, `native-geometry.json`, `oracle.json` and
 under `$capture/continuity/` with the names in `SHA256SUMS`, then run
 `(cd "$capture" && sha256sum --check --strict "$fixture/SHA256SUMS")`.
 
-From the Arris root, these tests exercise the bounds failure and the two
-controls in the normal Python entry point. The strict expected failure
-goes red on exactly min Y and min and max Z when run with `--runxfail`.
+From the Arris root, the Python tests check both oracle boxes, per-entity
+padding and the body union. They also exercise the budget and cancellation
+through `Model.tight_bounds`. The Rust binding test checks a whole-turn
+shift of the trim chart and the conservative box when the budget is spent.
 
 ```sh
 tools/py-test.sh tests/test_queries.py -k venturi
-tools/py-test.sh tests/test_queries.py -k test_padded_bounds_of_the_explicit_venturi_loft --runxfail
+ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast -p arris-py -E 'test(/^geometry::bounds/)'
 ```
 
 [gym]: https://github.com/arris-labs/arris-gym/blob/dd7df8d1463d7de1773d2d70abee8090736f9c51/docs/reports/arris-0.14.0.md#three-section-luna-prefix

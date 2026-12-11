@@ -1,6 +1,7 @@
 //! Padded bounds for the Python geometry query.
 
 use arris::check::domain::FaceDomain;
+use arris::geom::region2::Piece;
 use arris::geom::{Curve, Curve2, NurbsCurve, NurbsCurve2, NurbsSurface, Surface};
 use arris::math::{Aabb, Control, Interval, Meter};
 use arris::ops::{OpError, query::tight_bounds};
@@ -15,17 +16,14 @@ const CYLINDER_REFINEMENT_STEPS: u64 = 160;
 /// The pinned keyway's inner fillet takes up to 673 steps, including
 /// winding tests of its stationary extrema.
 const TORUS_REFINEMENT_STEPS: u64 = 768;
+/// The tilted-circle loft side uses 73 steps at its explicit section
+/// parameter and 71 with the default placement.
+const QUADRATIC_SKIN_REFINEMENT_STEPS: u64 = 96;
 
 /// The tolerance envelope of an entity, with bounded refinement for
 /// eligible curves and faces.
 pub(crate) fn bounds(model: &topo::Model, entity: EntityId) -> Result<Option<Aabb>, NotFound> {
-    Bounds {
-        model,
-        control: Control::budget(REFINEMENT_STEPS),
-        cylinder_control: Control::budget(CYLINDER_REFINEMENT_STEPS),
-        torus_control: Control::budget(TORUS_REFINEMENT_STEPS),
-    }
-    .entity_box(entity)
+    Bounds::new(model).entity_box(entity)
 }
 
 struct Bounds<'a> {
@@ -33,9 +31,20 @@ struct Bounds<'a> {
     control: Control<'static>,
     cylinder_control: Control<'static>,
     torus_control: Control<'static>,
+    quadratic_skin_control: Control<'static>,
 }
 
-impl Bounds<'_> {
+impl<'a> Bounds<'a> {
+    fn new(model: &'a topo::Model) -> Self {
+        Self {
+            model,
+            control: Control::budget(REFINEMENT_STEPS),
+            cylinder_control: Control::budget(CYLINDER_REFINEMENT_STEPS),
+            torus_control: Control::budget(TORUS_REFINEMENT_STEPS),
+            quadratic_skin_control: Control::budget(QUADRATIC_SKIN_REFINEMENT_STEPS),
+        }
+    }
+
     fn entity_box(&self, entity: EntityId) -> Result<Option<Aabb>, NotFound> {
         let faces = match entity {
             EntityId::Vertex(v) => return self.vertex_box(v).map(Some),
@@ -108,16 +117,7 @@ impl Bounds<'_> {
     fn face_box(&self, face: FaceId) -> Result<Option<Aabb>, NotFound> {
         let entity = self.model.face(face)?;
         let surface = self.model.surface(entity.surface())?;
-        if self.refines_face(entity, surface)? {
-            let control = match surface {
-                Surface::Cylinder { .. } => &self.cylinder_control,
-                Surface::Torus { .. } => &self.torus_control,
-                Surface::Plane { .. }
-                | Surface::Cone { .. }
-                | Surface::EllipticCylinder { .. }
-                | Surface::Sphere { .. }
-                | Surface::Nurbs(_) => &self.control,
-            };
+        if let Some(control) = self.face_control(entity, surface)? {
             match tight_bounds(self.model, face.into(), control) {
                 Ok(Some(mut b)) => {
                     for coedge in entity.loops().iter().flat_map(|l| l.coedges()) {
@@ -131,64 +131,101 @@ impl Bounds<'_> {
             }
         }
         let tolerance = self.model.precision().parametric_tolerance;
-        if let Some(b) = FaceDomain::of(self.model, face, tolerance)?.bounds() {
+        let domain = FaceDomain::of(self.model, face, tolerance)?;
+        // The clipped hull can omit wrapped spans of a clamped-closed
+        // skin. Use its whole support when the trim chart leaves the knots.
+        let wrapped_skin = if let (Surface::Nurbs(nurbs), Some(uv)) = (surface, domain.uv_box())
+            && let Some(axis) = quadratic_skin_closed_axis(nurbs)
+        {
+            let knot = nurbs.domain()[axis];
+            !knot.contains(uv[axis].lo()) || !knot.contains(uv[axis].hi())
+        } else {
+            false
+        };
+        if !wrapped_skin && let Some(b) = domain.bounds() {
             return Ok(Some(b));
         }
         let Some(mut b) = surface.bounds(surface.domain()) else {
             return Ok(None);
         };
-        b = b.inflated(entity.tolerance());
+        let face_tolerance = entity.tolerance();
+        b = b.inflated(face_tolerance);
         for coedge in entity.loops().iter().flat_map(|l| l.coedges()) {
-            b = b.union(self.edge_box(coedge.edge(), None)?);
+            let edge_box = self.edge_box(coedge.edge(), None)?;
+            b = b.union(if wrapped_skin {
+                edge_box.inflated(face_tolerance)
+            } else {
+                edge_box
+            });
         }
         Ok(Some(b))
     }
 
-    fn refines_face(&self, face: &topo::entity::Face, surface: &Surface) -> Result<bool, NotFound> {
+    fn face_control(
+        &self,
+        face: &topo::entity::Face,
+        surface: &Surface,
+    ) -> Result<Option<&Control<'static>>, NotFound> {
         if face.loops().is_empty() {
-            return Ok(false);
+            return Ok(None);
         }
         let eps = self.model.precision().default_tolerance;
-        let (planar, knot_domain) = match surface {
-            Surface::Plane { .. } => (true, None),
-            Surface::Cone { .. } | Surface::Cylinder { .. } | Surface::Torus { .. } => {
+        let (knot_domain, closed_axis, control) = match surface {
+            Surface::Plane { .. } => (None, None, &self.control),
+            Surface::Cone { .. } => {
                 // Cone–plane corner trims can couple angle and radius. A
                 // rectangle in the cone chart loses that coupling.
-                let needs_fitted_trim = !matches!(surface, Surface::Cone { .. });
-                return self.refines_analytic_trim(face, needs_fitted_trim);
+                return Ok(self
+                    .refines_analytic_trim(face, false)?
+                    .then_some(&self.control));
+            }
+            Surface::Cylinder { .. } => {
+                return Ok(self
+                    .refines_analytic_trim(face, true)?
+                    .then_some(&self.cylinder_control));
+            }
+            Surface::Torus { .. } => {
+                return Ok(self
+                    .refines_analytic_trim(face, true)?
+                    .then_some(&self.torus_control));
             }
             Surface::Nurbs(nurbs) if has_ruled_direction(nurbs, eps) => {
-                (false, Some(nurbs.domain()))
+                (Some(nurbs.domain()), None, &self.control)
             }
-            Surface::Nurbs(_) | Surface::EllipticCylinder { .. } | Surface::Sphere { .. } => {
-                return Ok(false);
+            Surface::Nurbs(nurbs) => {
+                let Some(axis) = quadratic_skin_closed_axis(nurbs) else {
+                    return Ok(None);
+                };
+                (
+                    Some(nurbs.domain()),
+                    Some(axis),
+                    &self.quadratic_skin_control,
+                )
             }
+            Surface::EllipticCylinder { .. } | Surface::Sphere { .. } => return Ok(None),
         };
-        let eligible_trim = |curve, range| {
-            if planar {
-                is_planar_trim_candidate(curve, range, eps)
-            } else {
-                is_isoline(curve)
+        let eligible_trim = |p: &Piece<'_>| {
+            if !p.range.is_bounded() || p.range.lo() >= p.range.hi() {
+                return false;
             }
+            let Some(domain) = knot_domain else {
+                return is_planar_trim_candidate(p.curve, p.range, eps);
+            };
+            is_isoline(p.curve)
+                && [p.first(), p.last()].iter().all(|point| {
+                    (0..2).all(|axis| {
+                        point[axis].is_finite()
+                            && (closed_axis == Some(axis) || domain[axis].contains(point[axis]))
+                    })
+                })
         };
         for trim in face.loops() {
             let pieces = self.model.loop_pieces(trim)?;
-            if pieces.is_empty()
-                || !pieces.iter().all(|p| {
-                    p.range.is_bounded()
-                        && p.range.lo() < p.range.hi()
-                        && eligible_trim(p.curve, p.range)
-                        && knot_domain.is_none_or(|[u, v]| {
-                            [p.first(), p.last()]
-                                .iter()
-                                .all(|p| u.contains(p.x) && v.contains(p.y))
-                        })
-                })
-            {
-                return Ok(false);
+            if pieces.is_empty() || !pieces.iter().all(eligible_trim) {
+                return Ok(None);
             }
         }
-        Ok(true)
+        Ok(Some(control))
     }
 
     fn refines_analytic_trim(
@@ -282,15 +319,49 @@ fn has_ruled_direction(surface: &NurbsSurface, eps: f64) -> bool {
     })
 }
 
+/// One open clamped quadratic span along the skin and four clamped
+/// quadratic spans around it. The tight query handles the lifted chart.
+fn quadratic_skin_closed_axis(surface: &NurbsSurface) -> Option<usize> {
+    let axis = match surface.closure() {
+        [Some(_), None] => 0,
+        [None, Some(_)] => 1,
+        _ => return None,
+    };
+    let open = 1 - axis;
+    let counts = surface.counts();
+    if surface.degree() != [2, 2]
+        || surface.period()[axis].is_some()
+        || counts[axis] != 9
+        || counts[open] != 3
+    {
+        return None;
+    }
+    let domain = surface.domain();
+    let knots = surface.knots();
+    let [_, _, _, a, aa, b, bb, c, cc, _, _, _] = *knots[axis] else {
+        return None;
+    };
+    (a == aa
+        && b == bb
+        && c == cc
+        && domain[axis].lo() < a
+        && a < b
+        && b < c
+        && c < domain[axis].hi()
+        && is_clamped_single_span(knots[open], domain[open]))
+    .then_some(axis)
+}
+
+fn is_clamped_single_span(knots: &[f64], domain: Interval) -> bool {
+    knots.iter().all(|&t| t == domain.lo() || t == domain.hi())
+}
+
 /// Smooth lofts can store a linear section as a quadratic span. Use the
 /// middle controls to select candidates, then leave the certificate to
 /// the tight query, which also checks for interior extrema.
 fn near_elevated_linear_span(surface: &NurbsSurface, axis: usize, eps: f64) -> bool {
     let domain = surface.domain()[axis];
-    if !surface.knots()[axis]
-        .iter()
-        .all(|&t| t == domain.lo() || t == domain.hi())
-    {
+    if !is_clamped_single_span(surface.knots()[axis], domain) {
         return false;
     }
     let [u_count, v_count] = surface.counts();
@@ -387,10 +458,8 @@ mod tests {
         );
 
         let fallback = Bounds {
-            model: &model,
             control: Control::budget(0),
-            cylinder_control: Control::budget(0),
-            torus_control: Control::budget(0),
+            ..Bounds::new(&model)
         };
         let envelope = hull.inflated(edge_tol).union(vertices);
         assert_eq!(fallback.entity_box(edge.into()).unwrap(), Some(envelope));

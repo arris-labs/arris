@@ -143,14 +143,15 @@ fn planar_trim_uses_padded_boundary_or_the_conservative_envelope() {
                 assert_eq!(bounds(model, edge.id.into()).unwrap(), Some(*expected));
             }
             let fallback = Bounds {
-                model,
                 control: Control::budget(0),
-                cylinder_control: Control::budget(0),
-                torus_control: Control::budget(0),
+                ..Bounds::new(model)
             };
             let entity = model.face(face).unwrap();
             let surface = model.surface(entity.surface()).unwrap();
-            assert_eq!(fallback.refines_face(entity, surface).unwrap(), eligible);
+            assert_eq!(
+                fallback.face_control(entity, surface).unwrap().is_some(),
+                eligible
+            );
             let envelope = FaceDomain::of(model, face, model.precision().parametric_tolerance)
                 .unwrap()
                 .bounds()
@@ -334,10 +335,8 @@ fn fitted_torus_refines_an_interior_extremum_in_equivalent_charts() {
         );
         before_and_after_readback(&model, body, |model, _, face| {
             let fallback = Bounds {
-                model,
-                control: Control::budget(REFINEMENT_STEPS),
-                cylinder_control: Control::budget(CYLINDER_REFINEMENT_STEPS),
                 torus_control: Control::budget(4),
+                ..Bounds::new(model)
             };
             assert!(matches!(
                 tight_bounds(model, face.into(), &fallback.torus_control),
@@ -436,21 +435,198 @@ fn rational_ruled_face_refines_with_unequal_positive_weights() {
     .inflated(tol)
     .inflated(tol);
     before_and_after_readback(&model, body, |model, _, face| {
-        let query = Bounds {
-            model,
-            control: Control::budget(REFINEMENT_STEPS),
-            cylinder_control: Control::budget(CYLINDER_REFINEMENT_STEPS),
-            torus_control: Control::budget(TORUS_REFINEMENT_STEPS),
-        };
+        let query = Bounds::new(model);
         let entity = model.face(face).unwrap();
         let surface = model.surface(entity.surface()).unwrap();
-        assert!(query.refines_face(entity, surface).unwrap());
+        assert!(query.face_control(entity, surface).unwrap().is_some());
         let tight = tight_bounds(model, face.into(), &query.control)
             .unwrap()
             .unwrap();
         assert!(tight.max[2] >= 1.0);
         assert_eq!(bounds(model, face.into()).unwrap(), Some(exact));
     });
+}
+
+#[test]
+fn quadratic_skin_refines_an_interior_extremum_in_equivalent_charts() {
+    let mut model = topo::Model::default();
+    let tol = model.precision().default_tolerance;
+    let bottom = Point3::new(1.0, 0.0, 0.0);
+    let top = Point3::new(1.0, 0.0, 1.0);
+    // The radius is 1 + 4v(1-v). Its maximum of 2 occurs halfway
+    // between the rims. The seam follows +X, so both Y extrema are
+    // in the face interior and the seam also has an interior curve extremum.
+    let meridian = NurbsCurve::new(
+        2,
+        vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+        vec![bottom, Point3::new(3.0, 0.0, 0.5), top],
+        vec![1.0; 3],
+    )
+    .unwrap();
+    let patch =
+        NurbsSurface::revolution(&meridian, Point3::origin(), Vec3::z_axis(), Interval::TURN)
+            .unwrap();
+    let surface = model.add_surface(Surface::Nurbs(patch));
+    let vertex_boxes = [
+        Aabb::of_point(bottom).inflated(6.0 * tol),
+        Aabb::of_point(top).inflated(7.0 * tol),
+    ];
+    let bottom_vertex = model.raw().add_vertex(Vertex::new(bottom, 6.0 * tol));
+    let top_vertex = model.raw().add_vertex(Vertex::new(top, 7.0 * tol));
+    let rim_edge = |model: &mut topo::Model, z, vertex, edge_tol| {
+        let frame = Frame::new(Point3::new(0.0, 0.0, z), Vec3::z(), Vec3::x()).unwrap();
+        let rim = NurbsCurve::circle(&frame, 1.0, Interval::TURN).unwrap();
+        let curve = model.add_curve(Curve::Nurbs(rim));
+        model.raw().add_edge(Edge::new(
+            EdgeGeometry::Curve {
+                curve,
+                range: Interval::TURN,
+            },
+            vertex,
+            vertex,
+            edge_tol,
+        ))
+    };
+    let bottom_rim = rim_edge(&mut model, 0.0, bottom_vertex, 2.0 * tol);
+    let top_rim = rim_edge(&mut model, 1.0, top_vertex, 3.0 * tol);
+    let curve = model.add_curve(Curve::Nurbs(meridian));
+    let seam = model.raw().add_edge(Edge::new(
+        EdgeGeometry::Curve {
+            curve,
+            range: Interval::UNIT,
+        },
+        bottom_vertex,
+        top_vertex,
+        4.0 * tol,
+    ));
+    let expected_edges = [
+        Aabb {
+            min: [-1.0, -1.0, 0.0],
+            max: [1.0, 1.0, 0.0],
+        }
+        .inflated(2.0 * tol)
+        .union(vertex_boxes[0]),
+        Aabb {
+            min: [1.0, 0.0, 0.0],
+            max: [2.0, 0.0, 1.0],
+        }
+        .inflated(4.0 * tol)
+        .union(vertex_boxes[0])
+        .union(vertex_boxes[1]),
+        Aabb {
+            min: [-1.0, -1.0, 1.0],
+            max: [1.0, 1.0, 1.0],
+        }
+        .inflated(3.0 * tol)
+        .union(vertex_boxes[1]),
+    ];
+    let exact = Aabb {
+        min: [-2.0, -2.0, 0.0],
+        max: [2.0, 2.0, 1.0],
+    };
+    let padded = expected_edges
+        .into_iter()
+        .fold(exact, Aabb::union)
+        .inflated(tol);
+    // The fallback retains the unclipped poles at radius 3 and the
+    // unrefined seam hull, with its own edge padding.
+    let conservative = Aabb {
+        min: [-3.0, -3.0, 0.0],
+        max: [3.0, 3.0, 1.0],
+    }
+    .union(Aabb::of_point(Point3::new(3.0, 0.0, 0.5)).inflated(4.0 * tol))
+    .union(vertex_boxes[0])
+    .union(vertex_boxes[1])
+    .inflated(tol);
+    for shift in [0.0, TAU] {
+        let coedges = [
+            (
+                bottom_rim,
+                Orientation::Forward,
+                Point2::new(shift, 0.0),
+                Vec2::x(),
+            ),
+            (
+                seam,
+                Orientation::Forward,
+                Point2::new(shift + TAU, 0.0),
+                Vec2::y(),
+            ),
+            (
+                top_rim,
+                Orientation::Reversed,
+                Point2::new(shift, 1.0),
+                Vec2::x(),
+            ),
+            (
+                seam,
+                Orientation::Reversed,
+                Point2::new(shift, 0.0),
+                Vec2::y(),
+            ),
+        ]
+        .map(|(edge, orientation, origin, direction)| {
+            let pcurve = model.add_curve2(Curve2::Line {
+                origin,
+                direction: UnitVec2::new_unchecked(direction),
+            });
+            Coedge::new(edge, orientation, pcurve)
+        });
+        let body = sheet(
+            &mut model,
+            Face::new(surface, vec![Loop::new(coedges.to_vec())], tol),
+        );
+        before_and_after_readback(&model, body, |model, body, face| {
+            let within = |got: Aabb, expected: Aabb| {
+                assert_eq!(got.union(expected), got, "{got:?} vs {expected:?}");
+                for (a, b) in got
+                    .min
+                    .into_iter()
+                    .chain(got.max)
+                    .zip(expected.min.into_iter().chain(expected.max))
+                {
+                    assert!((a - b).abs() <= 0.5 * tol, "{got:?} vs {expected:?}");
+                }
+            };
+            for (vertex, expected) in model.vertices(body).unwrap().iter().zip(vertex_boxes) {
+                assert_eq!(bounds(model, vertex.id.into()).unwrap(), Some(expected));
+            }
+            for (edge, expected) in model.edges(body).unwrap().iter().zip(expected_edges) {
+                within(bounds(model, edge.id.into()).unwrap().unwrap(), expected);
+            }
+            let fallback = Bounds {
+                quadratic_skin_control: Control::budget(8),
+                ..Bounds::new(model)
+            };
+            let entity = model.face(face).unwrap();
+            let surface = model.surface(entity.surface()).unwrap();
+            let control = fallback.face_control(entity, surface).unwrap().unwrap();
+            assert!(matches!(
+                tight_bounds(model, face.into(), control),
+                Err(OpError::Interrupted(stop)) if stop.by == Stop::Budget && stop.steps == 8
+            ));
+            let envelope = fallback.entity_box(face.into()).unwrap().unwrap();
+            assert_eq!(envelope.union(padded), envelope);
+            for (a, b) in envelope
+                .min
+                .into_iter()
+                .chain(envelope.max)
+                .zip(conservative.min.into_iter().chain(conservative.max))
+            {
+                assert!(
+                    (a - b).abs() <= 0.5 * tol,
+                    "{envelope:?} vs {conservative:?}"
+                );
+            }
+            within(
+                tight_bounds(model, face.into(), &Control::NONE)
+                    .unwrap()
+                    .unwrap(),
+                exact,
+            );
+            within(bounds(model, face.into()).unwrap().unwrap(), padded);
+        });
+    }
 }
 
 #[test]
@@ -488,10 +664,9 @@ fn transverse_bore_falls_back_when_its_certificates_spend_the_budget() {
     let domain = FaceDomain::of(&model, face.id, model.precision().parametric_tolerance).unwrap();
     let envelope = domain.bounds().unwrap();
     let fallback = Bounds {
-        model: &model,
         control: Control::budget(0),
         cylinder_control: Control::budget(REFINEMENT_STEPS),
-        torus_control: Control::budget(0),
+        ..Bounds::new(&model)
     };
     let face = face.id.into();
     let Err(OpError::Interrupted(stop)) = tight_bounds(&model, face, &fallback.cylinder_control)

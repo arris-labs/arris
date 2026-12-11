@@ -127,3 +127,27 @@ exact corners is within `2.011e-7`.
 A checker-valid torus patch exercises whole-period shifts, a tolerated
 trim join, an interior stationary maximum and an excluded maximum. Its
 four-step budget recovers the conservative envelope.
+
+## Closed biquadratic loft sides
+
+A NURBS skin can also have four quadratic spans with double interior
+knots in one clamped-closed direction and a single clamped quadratic
+span in the open direction. Every trim is an isoparametric line with a
+finite, nonempty range, and both endpoints stay within the open knot
+interval. The closed direction can use a translated chart. The
+certificate follows the lifted trims and their closure and includes
+interior extrema (ADR-0093 §§2, 4). Pad the certified result with the
+same edge, vertex and face rules. If the certificate fails and the
+trim chart extends beyond the closed knot range, bound the whole
+support and its padded boundary, then apply the face tolerance. The
+clipped control hull alone can omit wrapped spans in this case.
+
+The tilted Venturi side certifies in 73 steps at its explicit section
+placement and 71 with the default placement. Allow 96 steps per
+eligible face. The two-circle ruled control takes 12 steps through the
+64-step route. The explicit body agrees with all six padded oracle
+sides within `1.004e-7` live and after native read-back. The binding
+control checks a closed-form interior extremum, unequal edge and
+vertex tolerances, a whole-turn chart shift and the conservative box
+after an eight-step budget is spent.
+[Venturi fixture](../../tests/fixtures/regression/gym-tilted-circle-loft/README.md)
