@@ -5,32 +5,59 @@ fn the_known_oracle_probe_requires_the_exact_record() {
     let dir = fixtures::corpus_root().join("boolean/differential-binary-cut-classification");
     let fixture = fixtures::load(&dir).unwrap();
     let expected = &fixture.expected.results["default"];
-    let index = known_oracle_probe(&fixture, "default", expected).unwrap();
+    let known = |fixture: &Fixture, expected: &Measured| {
+        known_oracle_probe(fixture, &fixture.recipe, "default", expected)
+    };
+    let index = known(&fixture, expected).unwrap();
     let probe = &expected.probes[index];
     assert_eq!(probe.label, "m2-centre");
-    assert_eq!(known_oracle_probe(&fixture, "other", expected), None);
+    assert_eq!(
+        known_oracle_probe(&fixture, &fixture.recipe, "other", expected),
+        None
+    );
+
+    let mut raw = serde_json::to_value(&fixture.recipe).unwrap();
+    *raw.pointer_mut("/steps/0/plane/origin/0").unwrap() = serde_json::json!(-0.0);
+    let other_recipe = serde_json::from_value(raw).unwrap();
+    assert_eq!(fixture.recipe, other_recipe);
+    assert_eq!(
+        known_oracle_probe(&fixture, &other_recipe, "default", expected),
+        None
+    );
 
     let mut wrong = fixture.clone();
     wrong.expected.occt.push('1');
-    assert_eq!(known_oracle_probe(&wrong, "default", expected), None);
+    assert_eq!(known(&wrong, expected), None);
     wrong.expected.occt.clone_from(&fixture.expected.occt);
     wrong.recipe_sha256.push('0');
-    assert_eq!(known_oracle_probe(&wrong, "default", expected), None);
+    assert_eq!(known(&wrong, expected), None);
     wrong
         .expected
         .recipe_sha256
         .clone_from(&wrong.recipe_sha256);
-    assert_eq!(known_oracle_probe(&wrong, "default", expected), None);
+    assert_eq!(known(&wrong, expected), None);
 
     let mut wrong = expected.clone();
     wrong.probes[index].label.push('x');
-    assert_eq!(known_oracle_probe(&fixture, "default", &wrong), None);
+    assert_eq!(known(&fixture, &wrong), None);
     wrong.probes[index].clone_from(probe);
     wrong.probes[index].point[0] = probe.point[0].next_up();
-    assert_eq!(known_oracle_probe(&fixture, "default", &wrong), None);
+    assert_eq!(known(&fixture, &wrong), None);
     wrong.probes[index].clone_from(probe);
     wrong.probes[index].class = Class::On;
-    assert_eq!(known_oracle_probe(&fixture, "default", &wrong), None);
+    assert_eq!(known(&fixture, &wrong), None);
+
+    let mut wrong = expected.clone();
+    let control = wrong
+        .probes
+        .iter_mut()
+        .find(|p| p.label == "o1-cap-inside")
+        .unwrap();
+    control.point[0] = control.point[0].next_up();
+    assert_eq!(known(&fixture, &wrong), None);
+    let mut wrong = expected.clone();
+    wrong.probes[(index + 1) % expected.probes.len()].clone_from(probe);
+    assert_eq!(known(&fixture, &wrong), None);
 }
 use crate::unmetered::primitive_box;
 

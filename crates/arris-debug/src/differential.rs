@@ -623,11 +623,7 @@ fn sort(name: &str, recipe: &Recipe, oracle: Result<&Fixture, &str>) -> Outcome 
             "Open CASCADE's volume {volume} is outside what the operands bound, Arris's body is additive"
         ));
     }
-    let known_probe = if recipe == &fixture.recipe {
-        corpus::known_oracle_probe(fixture, "default", expected)
-    } else {
-        None
-    };
+    let known_probe = corpus::known_oracle_probe(fixture, recipe, "default", expected);
     let mut fixture = fixture.clone();
     fixture.recipe.tolerances = held_to(&fixture, &chain, expected);
     let expected = &net_of_removable(expected, &chain);

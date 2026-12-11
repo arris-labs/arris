@@ -33,7 +33,7 @@ pub(super) fn run(name: &str) {
         classes.push(Some(arris));
     }
 
-    let chain = corpus::chain(&dir, "default").unwrap();
+    let mut chain = corpus::chain(&dir, "default").unwrap();
     let made = &chain.steps[&chain.result];
     let bytes = native_body::write(&chain.model, made.body, &made.provenance).unwrap();
     let mut fresh = Model::new(chain.model.precision()).unwrap();
@@ -43,7 +43,7 @@ pub(super) fn run(name: &str) {
         let report = check(model, body, Level::Full);
         assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
         assert_eq!(
-            classify_points(model, body, &points, &Control::NONE).unwrap(),
+            classify_points(model, body, &points, &Control::budget(points.len() as u64)).unwrap(),
             classes
         );
     }
@@ -52,6 +52,32 @@ pub(super) fn run(name: &str) {
         judge(name, &fixture.recipe, Ok(&fixture)),
         Outcome::KnownOracleDisagreement("m2-centre".into())
     );
+    assert!(matches!(
+        corpus::stages(&fixture, &chain, expected),
+        Err(corpus::CorpusError::Probe { label, .. }) if label == "m2-centre"
+    ));
+    chain.result = "r1".into();
+    assert!(matches!(
+        corpus::probe_stage(&fixture, &chain, expected),
+        Err(corpus::CorpusError::Probe { label, .. }) if label == "m2-centre"
+    ));
+
+    let mut stale_recipe = fixture.clone();
+    stale_recipe.recipe.result = chain.result;
+    let outcome = judge(name, &stale_recipe.recipe, Ok(&stale_recipe));
+    assert_probe_disagreement(outcome, "m2-centre");
+
+    let mut missing_controls = fixture.clone();
+    missing_controls
+        .expected
+        .results
+        .get_mut("default")
+        .unwrap()
+        .probes
+        .retain(|p| p.label == "m2-centre");
+    let outcome = judge(name, &missing_controls.recipe, Ok(&missing_controls));
+    assert_probe_disagreement(outcome, "m2-centre");
+
     let mut wrong_control = fixture.clone();
     let control = wrong_control
         .expected
@@ -64,8 +90,12 @@ pub(super) fn run(name: &str) {
         .unwrap();
     control.class = fixtures::Class::In;
     let outcome = judge(name, &wrong_control.recipe, Ok(&wrong_control));
+    assert_probe_disagreement(outcome, "o1-cap-outside");
+}
+
+fn assert_probe_disagreement(outcome: Outcome, label: &str) {
     assert!(
-        matches!(&outcome, Outcome::Disagree { stage: Stage::Probes, what } if what.contains("o1-cap-outside")),
+        matches!(&outcome, Outcome::Disagree { stage: Stage::Probes, what } if what.contains(label)),
         "{outcome}"
     );
 }

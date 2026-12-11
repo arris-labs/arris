@@ -258,8 +258,7 @@ impl Refusal {
 /// corpus::stages(&fixture, &chain, &fixture.expected.results["default"]).unwrap();
 /// ```
 pub fn stages(fixture: &Fixture, chain: &Chain, expected: &Measured) -> Result<Body, CorpusError> {
-    let known_probe = known_oracle_probe(fixture, &chain.variant, expected);
-    stages_with_probe(fixture, chain, expected, known_probe)
+    stages_with_probe(fixture, chain, expected, None)
 }
 
 pub(crate) fn stages_with_probe(
@@ -887,6 +886,7 @@ pub(crate) fn mesh_check(
 /// reduction with its two cap controls is held to the proven `Out`.
 pub(crate) fn known_oracle_probe(
     fixture: &Fixture,
+    recipe: &Recipe,
     variant: &str,
     expected: &Measured,
 ) -> Option<usize> {
@@ -896,8 +896,8 @@ pub(crate) fn known_oracle_probe(
         || variant != "default"
         || fixture.expected.occt != "8.0.1.0.0"
         || fixture.expected.recipe_sha256 != fixture.recipe_sha256
-        || fixture.recipe.precision != Default::default()
-        || fixture.recipe.tolerances.probe.to_bits() != ORACLE_PROBE_TOLERANCE.to_bits()
+        || recipe.precision != Default::default()
+        || recipe.tolerances.probe.to_bits() != ORACLE_PROBE_TOLERANCE.to_bits()
     {
         return None;
     }
@@ -908,24 +908,48 @@ pub(crate) fn known_oracle_probe(
         _ => return None,
     };
     let point: [f64; 3] = [-92.06648579316303, 21.16612425056386, 55.83038979527974];
-    expected.probes.iter().position(|probe| {
+    let index = expected.probes.iter().position(|probe| {
         probe.label == label
             && probe.point.map(f64::to_bits) == point.map(f64::to_bits)
             && probe.class == Class::In
-    })
+    })?;
+    // The recorded digest can outlive edits to the public typed recipe.
+    // Recompute it only for the pins, then account for every oracle row.
+    if recipe != &fixture.recipe || expected.probes.len() != recipe.probes.len() {
+        return None;
+    }
+    let raw = serde_json::to_value(recipe).ok()?;
+    if fixtures::recipe_hash(&raw).ok()? != fixture.recipe_sha256 {
+        return None;
+    }
+    let all_probes_match =
+        recipe
+            .probes
+            .iter()
+            .zip(&expected.probes)
+            .all(|(declared, measured)| {
+                declared.label == measured.label
+                    && declared
+                        .point
+                        .iter()
+                        .zip(measured.point)
+                        .all(|(number, coordinate)| {
+                            number.eval(&recipe.params).map(f64::to_bits)
+                                == Ok(coordinate.to_bits())
+                        })
+            });
+    all_probes_match.then_some(index)
 }
 
 /// Arris's classifications of the oracle's probe points against the
-/// recorded classes, with the exact exception in ADR-0015. The fixture's
-/// `probe` sets the oracle's boundary band, and the entities' tolerances
-/// set Arris's. Errors: [`CorpusError::Probe`].
+/// recorded classes. The fixture's `probe` sets the oracle's boundary band,
+/// and the entities' tolerances set Arris's. Errors: [`CorpusError::Probe`].
 pub fn probe_stage(
     fixture: &Fixture,
     chain: &Chain,
     expected: &Measured,
 ) -> Result<(), CorpusError> {
-    let known_probe = known_oracle_probe(fixture, &chain.variant, expected);
-    check_probes(fixture, chain, expected, known_probe)
+    check_probes(fixture, chain, expected, None)
 }
 
 fn check_probes(

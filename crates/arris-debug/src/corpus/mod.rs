@@ -11,8 +11,8 @@
 //! signed volume within `mesh_volume_rel` of that volume, with the corner
 //! block asked for and every face-local vertex held to ADR-0012's two
 //! invariants so the whole corpus covers them ([`mesh_stage`]); the
-//! probes against the oracle's classes or the independently proven class
-//! for the pinned binary-cut probe (ADR-0015, [`probe_stage`]); the provenance
+//! probes against the oracle's classes ([`probe_stage`]), with the independently
+//! proven class for the pinned binary-cut probe in [`run`] (ADR-0015); the provenance
 //! accounting of every step ([`provenance_stage`]); STEP written and read
 //! back by the oracle (`compare.py`); and the text dump diffed against
 //! the committed `dump.txt` — written only under `ARRIS_BLESS=1`. The six
@@ -784,7 +784,8 @@ pub fn run(dir: &Path, variant: &str) -> Result<(), CorpusError> {
         params,
         variant: variant.to_string(),
     };
-    let body = stages(&fixture, &chain, expected)?;
+    let known_probe = known_oracle_probe(&fixture, &fixture.recipe, variant, expected);
+    let body = stages_with_probe(&fixture, &chain, expected, known_probe)?;
     let m = &chain.model;
     // STEP through the oracle.
     let text = io_step::write(m, &[body]).map_err(|source| CorpusError::Step {

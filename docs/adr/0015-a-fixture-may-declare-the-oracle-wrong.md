@@ -183,11 +183,16 @@ place it clear of the boundary bands. The two nearby cap controls
 retain their oracle classes.
 
 The corpus and differential hold Arris to `Outside` at that probe.
-They require the pinned recipe hash and oracle version, the default
-variant and precision, the recorded probe tolerance, and the exact
-probe label, coordinates and oracle class `In`. The match covers the
+They require the pinned recipe hash, recomputed from the recipe used
+to build the chain, and the pinned oracle version, default variant and
+precision, recorded probe tolerance, and exact probe label, coordinates
+and oracle class `In`. The oracle rows must cover the recipe's probes in
+order at their declared coordinates. The match covers the
 original draw and its reduction, including the reduction with controls.
 The oracle record retains the observed `In`. All ordinary checks,
 including the other probes and provenance, must pass. The differential
 reports `KnownOracleDisagreement` only after those checks pass.
+The corpus runner and differential apply the exception to chains they
+build themselves. Public stages taking a caller-supplied chain compare
+against the recorded oracle classes.
 Open CASCADE's STEP comparisons continue to use its recorded classes.
