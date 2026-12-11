@@ -116,7 +116,7 @@ The continuous flow pilot uses C16 as its shared checkpoint
     §The version. The maintainer chooses whether and when to run `/release`.
     For other cycles, hand over to `/release` for the cycle-close minor
     bump when `Unreleased` has bullets. Tags and pushes stay the human's.
-    Once a new cycle opens, suggest `/refactor-review` unless a
+    Once a new cycle opens, suggest `/refactor` unless a
     `docs/ideas/refactor-*.md` is still open: its milestone plans run in the
     new cycle's side slot.
 

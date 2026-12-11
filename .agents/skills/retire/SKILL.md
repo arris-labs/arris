@@ -1,11 +1,11 @@
 ---
-name: retire-plan
+name: retire
 description: Close a completed plan: verify, review its commits against the plan, update the docs, delete the plan, sweep the build cache.
 disable-model-invocation: true
 argument-hint: <plan slug>
 ---
 
-# /retire-plan — move the durable parts, delete the rest
+# /retire — move the durable parts, delete the rest
 
 Run by the human or a fresh coordinator after `/work`'s last step.
 The handoff carries the plan slug, verified SHA, acceptance commands,

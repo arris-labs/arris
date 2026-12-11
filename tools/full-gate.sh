@@ -9,7 +9,7 @@
 #   tools/full-gate.sh <log>
 #   tools/at-commit.sh <sha> tools/full-gate.sh <log>
 #                     the gate of <sha> on the verification's tree, while
-#                     the checkout moves on (ADR-0081): what `/retire-plan`
+#                     the checkout moves on (ADR-0081): what `/retire`
 #                     runs; <log> absolute
 #
 # About an hour here: run it with `run_in_background` and wait for its

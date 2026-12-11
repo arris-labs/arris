@@ -167,7 +167,7 @@ def mentions(path, slug):
         return any(slug in line for line in stream)
 
 
-COMMAND = re.compile(r"^[/\$](plan|work|retire-plan|retro)(?:\s+(\S+))?(?:\s|$)")
+COMMAND = re.compile(r"^[/\$](plan|work|retire(?:-plan)?|retro)(?:\s+(\S+))?(?:\s|$)")
 CODEX_CONTEXT = ("# AGENTS.md instructions", "<environment_context>", "<skill>")
 NESTED_WAIT = re.compile(r"\btools\s*\.\s*(write_stdin)\s*\(")
 
@@ -225,7 +225,7 @@ def plan_session(path, slug):
     plan_path = re.compile(rf"(?<![\w.-])docs/plans/{re.escape(slug)}\.md(?![\w./-])")
     retrospective = False
     for row in records(path, containing=(slug, "/retro", "$retro", "/work", "$work",
-                                          "/plan", "$plan", "/retire-plan", "$retire-plan")):
+                                          "/plan", "$plan", "/retire", "$retire")):
         for kind, value in selection_inputs(row):
             if kind == "prompt":
                 command = COMMAND.match(value.strip())

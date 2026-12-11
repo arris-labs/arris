@@ -38,7 +38,7 @@ Full rules in `docs/README.md` ("Document lifecycle"). The short version:
   term.
 - An idea holds options and a decision, its steps left to the plan; a plan
   links its idea's decision (and the ADR if one was needed) as settled.
-- Skills: `/idea`, `/plan`, `/work`, `/retire-plan` (which reviews the
+- Skills: `/idea`, `/plan`, `/work`, `/retire` (which reviews the
   plan's diff against it and `.agents/review.md`) walk this pipeline;
   `/close-cycle` closes a roadmap cycle once its last plan is retired,
   reviews drift and compresses the finished section. At the pilot

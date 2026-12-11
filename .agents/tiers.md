@@ -28,7 +28,7 @@ The conductor (`/work` with no range) starts a step with the Agent tool,
 the harness's current release of that family.
 
 The conductor needs no tier of its own: it starts steps, checks what
-landed and runs `/retire-plan`, whose review and hard fixes are
+landed and runs `/retire`, whose review and hard fixes are
 subagents. Tier 2 is enough; it conducted development-throughput.
 
 ## Codex

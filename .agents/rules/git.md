@@ -78,7 +78,7 @@
   `run_in_background`: the layer rule, fmt, clippy `-D warnings`, nextest
   over the workspace (256 cases, `real_*` included), the doctests, `cargo
   doc` with warnings denied. Every stage runs; its last lines name each red
-  stage and test. It runs once per plan that requires it (`/retire-plan`,
+  stage and test. It runs once per plan that requires it (`/retire`,
   on the tip's own tree by `tools/at-commit.sh` so fixes go on beside it,
   ADR-0081), at
   `/close-cycle` and `/release`. CI runs it at 1000 cases plus the
@@ -174,7 +174,7 @@ Name any public type or signature it changes.
 `CHANGELOG.md` is what a consumer reads (ADR-0027).
 
 - An entry is written in the commit that makes the change; a plan's
-  bullets by its `/retire-plan` commit. Changes no consumer can see
+  bullets by its `/retire` commit. Changes no consumer can see
   (process, tooling, tests, docs) write nothing.
 - Bullets go under `## Unreleased`, for a reader who has read only
   `README.md`: what they can now do (not what was built), the refusals

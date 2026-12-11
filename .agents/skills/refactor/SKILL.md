@@ -1,10 +1,10 @@
 ---
-name: refactor-review
+name: refactor
 description: Review the whole workspace for structural debt — duplicated code, oversized files and functions, seams later features will hit, what earlier refactor reviews left open — and write the result as one idea under docs/ideas/ whose milestone plans the side slot works through. Use when the human says "refactor", "review the codebase", "we added features without refactoring", or after /close-cycle hands over. Analysis only; never edits code.
 argument-hint: [focus, e.g. a crate or "before <cycle>"]
 ---
 
-# /refactor-review — measure, read, then one idea
+# /refactor — measure, read, then one idea
 
 A review finds structure to change with **no behaviour change**. What it
 writes is an idea (`docs/ideas/refactor-<when>.md`, e.g.

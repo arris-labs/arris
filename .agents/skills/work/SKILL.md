@@ -33,7 +33,7 @@ miss); reporting after one step and waiting for another `/work` is a bug.
    `cargo fmt --all`. The hook runs
    fmt and clippy at the commit; the doctests and the `fast` slice run after
    it, verified on the commit's own tree (ADR-0078, `tools/verify.sh
-   --status`). `/retire-plan` the full gate — a step needing it sooner says
+   --status`). `/retire` the full gate — a step needing it sooner says
    why in its commit. A step that makes a
    property's cases dearer names its slowest shard's time at 16 cases in
    the commit body; the full gate pays sixteen times that, and `fast`
@@ -93,7 +93,7 @@ miss); reporting after one step and waiting for another `/work` is a bug.
   push, publish, branch, a change to the plan's acceptance or a product
   question (what the kernel offers its callers) waits for the human.
 - The last ticked box of a step or range leaves the plan open for
-  `/retire-plan`.
+  `/retire`.
 
 ## Conduct
 
@@ -145,7 +145,7 @@ or waiting on subagents.
    retirement coordinator with the slug, verified SHA, acceptance commands,
    any replay commands and capture paths it needs, the plan's docs
    checklist, and the path to
-   `.agents/skills/retire-plan/SKILL.md`. Use a fresh agent when it can
+   `.agents/skills/retire/SKILL.md`. Use a fresh agent when it can
    delegate the review and fixes on their specified tiers. Where nesting
    cannot do that, hand off to a fresh top-level session with the same
    brief. Wait for its hand-back using the harness rule above.

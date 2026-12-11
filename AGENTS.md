@@ -42,17 +42,17 @@ reading list and follow references as needed.
 Skills live in
 `.agents/skills/` (same symlink arrangement): the idea → plan → work →
 retire → close-cycle → release pipeline, `contribute` for preparing a fork
-PR, `review-pr` for maintainer review and landing, `refactor-review`
+PR, `review-pr` for maintainer review and landing, `refactor`
 (structural debt, measured and read, as one idea), `inspect` for seeing geometry,
 `map` for seeing the architecture (charts and checks derived from the code),
-and for the human `/next`, `/handoff`, `/retro` and `/wait-what`.
+and for the human `/next`, `/handoff` and `/retro`.
 
 ## Setup (once per clone)
 
 ```sh
 git config core.hooksPath .githooks   # fmt, clippy -D warnings before every commit; the path-scoped fast tests after it (verified before a push, ADR-0078)
 cargo install cargo-nextest --locked  # the verification runs the fast profile under nextest
-cargo install cargo-sweep --locked    # /retire-plan sweeps stale build output
+cargo install cargo-sweep --locked    # /retire sweeps stale build output
 # Optional, only for the fuzz targets in fuzz/ (outside the workspace):
 rustup toolchain install nightly --profile minimal
 cargo install cargo-fuzz --locked
@@ -106,14 +106,14 @@ cargo install cargo-fuzz --locked
 - Update this file's "Current state" when a milestone lands; keep it under
   ~15 lines — the roadmap holds the detail.
 - Backlog line → `/idea` (brainstorm, `docs/ideas/`) → `/plan` (todo,
-  `docs/plans/`) → `/work` (one step, one commit) → `/retire-plan` (the
+  `docs/plans/`) → `/work` (one step, one commit) → `/retire` (the
   diff reviewed against the plan, docs updated, plan deleted);
   `/close-cycle` at a roadmap boundary. Follow the version rule in
   `.agents/rules/git.md` for `/release`. Not every idea becomes a plan. Details:
   `.agents/rules/docs-lifecycle.md`.
 - `/work <slug>` with no step **conducts** the plan: each step a fresh
   subagent on its tier (`.agents/tiers.md` maps tiers to models), then a
-  fresh coordinator follows `retire-plan`'s SKILL.md. Use the harness
+  fresh coordinator follows `retire`'s SKILL.md. Use the harness
   completion waits in `.agents/rules/git.md`.
 - Trunk-based git, `main` always green (a pushed tip is a verified commit,
   ADR-0078), commit per plan step, never push or publish unasked: `.agents/rules/git.md`. `main` carries the next

@@ -2701,11 +2701,11 @@ integrates mass properties over the B-Rep.
   inline over the changes since the last verified commit.
   `ARRIS_VERIFY=inline` waits for an in-flight verdict and runs the test
   half before committing (ADR-0078, ADR-0085).
-  For changes to code or test behavior, `/retire-plan` runs the full
+  For changes to code or test behavior, `/retire` runs the full
   profile at 256 cases and records the verdict. `/close-cycle` and
   `/release` can reuse that verdict through `tools/gate-reuse.sh` while
   no code path differs. For a tooling-only change limited to shell
-  scripts under `tools/`, workflow YAML and prose, `/retire-plan` runs
+  scripts under `tools/`, workflow YAML and prose, `/retire` runs
   the affected checks and exercises changed routing. Full CI runs 1000
   cases. A pull
   request runs the cheap jobs and `pr-fast`, which uses the base

@@ -107,7 +107,7 @@ no design doc names the module by a path.
 - a flow box bound to nothing.
 
 **Observations** are not rules: cycles and tangles at every level,
-undocumented modules, busy charts. They are input to `/refactor-review`
+undocumented modules, busy charts. They are input to `/refactor`
 and to a plan's *Design deltas*, never a fix of their own. Name boxes in
 the project's words (`GLOSSARY.md`) when you write about them.
 

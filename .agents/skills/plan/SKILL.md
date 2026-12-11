@@ -97,9 +97,9 @@ and the human can read in two minutes: under ~150 lines and ~10 steps.
      `pre-push` accepts it. For landing, cover a rebase whose final amend
      changes only prose and assert that static checks ran on the final tree.
      For tooling-only plans, name the affected checks and how to exercise
-     any changed routing (see `/retire-plan`).
+     any changed routing (see `/retire`).
    - *Docs to update* is written now, while the deltas are fresh — it is
-     what `/retire-plan` executes; `GLOSSARY.md` is on it when a term is
+     what `/retire` executes; `GLOSSARY.md` is on it when a term is
      new. Rustdoc on new public items is part of the steps.
    - *Open questions* carry `⚠ OPEN:` items, each with who decides and by
      which step. The agent decides by default — a speed bar, a tolerance,

@@ -14,7 +14,7 @@ kickoff.
 | [roadmap](ROADMAP.md) | Cycles and milestones with acceptance corpora; the work that stands beside them, and the named cycles not yet opened |
 | [adr/](adr/README.md) | Architecture decision records |
 | [glossary](../GLOSSARY.md) | The project's words, one meaning each, and the synonyms they replace |
-| [review](../.agents/review.md) | What the review of a plan's diff checks, read by the reviewer at `/retire-plan` |
+| [review](../.agents/review.md) | What the review of a plan's diff checks, read by the reviewer at `/retire` |
 
 Conventions used in these docs: `⚠ OPEN:` marks a question deliberately left
 for implementation time; a decision that closes it gets an ADR.
@@ -30,7 +30,7 @@ how long it should stay true.
 | Design | `ARCHITECTURE.md`, `DATA-MODEL.md`, `ROADMAP.md` | Living | Present tense describes the system as it is *now*. The commit that changes behaviour updates the doc. Git keeps the history. `ROADMAP.md` carries one status line per milestone. During the continuous flow pilot the roadmap also records plan selection, deferrals and shared acceptance evidence (ADR-0094, ADR-0121). |
 | Ideas | `ideas/<slug>.md` | Until decided | A **brainstorm**, not a todo: problem, options with trade-offs, cost, conflicts, recommendation, the decision for the human. From `ideas/TEMPLATE.md`. Accepted → absorbed by its plan and deleted (a plan covering only part of it cuts the file down to the rest); rejected → one line under "Rejected" in `BACKLOG.md` with the reason, file deleted; parked → kept with `Status: Parked`. |
 | Finding | `BACKLOG.md` §Findings | Until fixed | A defect a nightly, a fuzz target or the differential **measured**, in the fixed shape there: what, where, the run and commit and seed it was seen on, how to replay it, the measured numbers, and its state. Written down the moment it is seen — `Seen` and `Reproduce` are what keep it replayable after the run's artifacts age out. Shrinking it to a `regression/` fixture changes its state, not its home. Reconciled at `/close-cycle` and at plan selection during the pilot (ADR-0094, ADR-0121). |
-| Changelog | `../CHANGELOG.md` | Append-only per release | What a consumer can now do, the refusals they will hit, and each break with its fix. The commit that makes a change a consumer would notice writes its bullet under `Unreleased` (a plan's, at `/retire-plan`); `/release` alone turns `Unreleased` into a version (ADR-0027). |
+| Changelog | `../CHANGELOG.md` | Append-only per release | What a consumer can now do, the refusals they will hit, and each break with its fix. The commit that makes a change a consumer would notice writes its bullet under `Unreleased` (a plan's, at `/retire`); `/release` alone turns `Unreleased` into a version (ADR-0027). |
 | Plans | `plans/<slug>.md` | Ephemeral | Created from `plans/TEMPLATE.md` when an idea is picked up; edited together; executed with checkboxes ticked and commits referencing it; on completion its commits are reviewed against it, the durable parts move to tier 1/2 and **the plan is deleted**. Deletion is the "done" signal; git keeps it. At most two plans active, each under ~150 lines and ~10 steps; larger work is milestone plans. |
 
 Raw ideas go in `BACKLOG.md`, one line each. A line that needs thinking
@@ -44,7 +44,7 @@ the marker only through the last contiguous reviewed run. The roadmap gives the 
 which measured consumer problems were deferred.
 Capture new findings even with both active plan slots filled. The
 pipeline is walked by the shared skills `/idea`,
-`/plan`, `/work`, `/retire-plan` and, at a cycle boundary, `/close-cycle`
+`/plan`, `/work`, `/retire` and, at a cycle boundary, `/close-cycle`
 (`.agents/skills/`, symlinked into `.claude/skills/`), under the rules in
 `.agents/rules/`. `/work <slug>` with no step **conducts** the plan: each
 remaining step runs in a fresh subagent on its tier (`.agents/tiers.md`), and
@@ -55,18 +55,17 @@ maintainer through review and a verified landing (ADR-0091).
 `inspect`, beside them, is how the agent sees a shape it is
 changing without a GUI; `map` is how it sees the architecture — the crates,
 then each module down to the deepest, an operation's stages — drawn from the
-code and checked against the design docs. `/refactor-review` measures
+code and checked against the design docs. `/refactor` measures
 structural debt and records it as one idea whose milestone plans run
 in the side slot. For the human, `/next` says where things stand and
 what to run, `/handoff` writes a note a fresh session continues from,
-`/retro` mines a plan's sessions for improvements to this environment, and
-`/wait-what` asks for the last reply again in plain words.
+`/retro` mines a plan's sessions for improvements to this environment.
 
 `AGENTS.md`'s "Current state" is capped at ~15 lines and speaks at milestone
 granularity only; progress narrative goes into the roadmap's status lines
 and the plan being executed.
 
-**Drift review** at `/retire-plan` covers the design docs the plan
+**Drift review** at `/retire` covers the design docs the plan
 touches. Step 3 of `/close-cycle` checks the whole project's design docs
 and glossary against the code. During the pilot the shared
 checkpoint uses that review alongside the cycle's corpus acceptance and

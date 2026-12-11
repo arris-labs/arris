@@ -22,7 +22,7 @@ reproduces it.
 - A time breakdown per plan (agent, gate, CI, human) in `/retro`'s session digest, from the transcripts
 - Another harness's tier table in `.agents/tiers.md` and its conductor, a driver script that starts the harness's command line once per step on the tier's model, when one first runs a plan here (development-throughput idea)
 - Two plans at once in two worktrees, once verify-after-commit has run a cycle and its memory numbers are in: the hook's lock is per worktree, so they would compete for memory, not queue (development-throughput idea)
-- `/retire-plan` runs the full gate while the docs are edited, and a review's hard fix lands after it with only the fast hook; the gate's scope has no unit name, so its `MemoryPeak` cannot be read to check the 48G bound (development-throughput review)
+- `/retire` runs the full gate while the docs are edited, and a review's hard fix lands after it with only the fast hook; the gate's scope has no unit name, so its `MemoryPeak` cannot be read to check the 48G bound (development-throughput review)
 - Two `unwrap_or` fallbacks the `unwrap_or` read could not justify by reading, no input reproduces either: `trace_torus.rs` takes vanishing order `0` when no patch ends at the edge's `v0` (`along` empty), and `check.rs`'s seam `PeriodMismatch` reports `period: 0.0` when neither direction is periodic. Find a case or prove each unreachable
 - `crates/arris/tests/docs_refs.rs` reads any hyphenated word before `step N` as a retired plan's slug, so prose like "two-step 3" would trip it; clean today, an allow-list when it first does
 - The other 14 script-corpus parts on `arris.build` (`build.py` beside each `part.py`), after the first four showed the layer's line counts and models' sizes (`corpus/README.md`).

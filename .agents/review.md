@@ -1,6 +1,6 @@
 # Review: a plan's diff, read against the plan and the standards
 
-Read by the reviewer subagent `/retire-plan` starts, never by the agent
+Read by the reviewer subagent `/retire` starts, never by the agent
 implementing a step: the reviewer gets the commits and has no exploration
 to do, so the judgement calls live here instead of in every session's
 context. What the compiler, clippy, the hook, `tools/check-layers.sh`, the
