@@ -74,7 +74,7 @@ or a bound to establish.
   an ADR if it changes the existing rule. Test opposite chart placements,
   a shared-edge pair with an interior crossing, and the bounded stopping
   path if a certificate is added. Re-run the L5/S5 control.
-- [ ] Step 4 **[2]** — Run the acceptance corpus and record the candidate
+- [x] Step 4 **[2]** — Run the acceptance corpus and record the candidate
   hashes, live and native Full reports, provenance and interrupted-call
   results. Keep Nightly triage keys covering independent draws.
 
@@ -113,6 +113,10 @@ or a bound to establish.
   body digests, clean Full after native read-back and the independent
   sprocket comparison. Require all 968 matching CAD-Recode verdicts
   with 940 builds and 28 typed refusals.
+
+The [candidate acceptance record](../../tests/fixtures/blend/split-side-fillet-full/README.md#candidate-acceptance)
+holds the Full and provenance results, interrupted-call checks and
+consumer hashes.
 
 Input SHA-256 values use the extracted JUnit files and the consumer
 revisions in the replay recipes. Dec 7 is `f13c1f851` and Dec 10 is

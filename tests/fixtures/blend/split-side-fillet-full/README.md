@@ -152,3 +152,67 @@ bash "$capture/run-nx.sh" ../nx-distill
 bash "$capture/run-nx-residuals.sh" ../nx-distill "$fixture/nx_diagnostics.py"
 python3 "$fixture/nx_record.py" "$capture" > "$capture/nx-diagnostics.regenerated.json"
 ```
+
+## Candidate acceptance
+
+All four [pinned Nightly chunks](../split-cap-fillet-seam/README.md#pinned-draws)
+pass on the candidate. At the public operation, the Dec 10 overrun at
+`0.05` and `0.035` returns `BlendTooLarge` with `e22` and `f13` in
+both chart placements and leaves the model bytes intact. The admitted
+`0.0348` control and the Dec 7 seam pass Full in both charts, live and
+after native read-back, with zero violations and zero unchecked rows.
+For each admitted blend, provenance generates one stripe from each
+rim arc, removes both arcs and modifies both support faces. On each
+default chart, budget and poll stops at the halfway and final
+checkpoints leave the model byte-identical. An unrestricted retry
+matches the uninterrupted body, provenance and model bytes.
+
+The two other Dec 10 reductions both build at `0.05` and pass Full
+with zero violations and zero unchecked rows live and after native
+read-back. Each produces two stripes, removes both rim arcs and modifies
+both support faces. The shared isocurve is confined to the common
+trimmed arc. Budget and poll stops at step 182980 of 365961 for shard 0,
+chunk 91 and at step 123420 of 246840 for shard 1, chunk 117 leave the
+model bytes intact. Each retry matches the uninterrupted body,
+provenance and model bytes. The Open CASCADE expectations and
+diagnostics and the retained NX report regenerate byte for byte.
+All seven focused oracle corpus tests and all 1,227 checker and
+operations tests in the 16-case fast profile pass.
+
+| Admitted case | Chart | Native body SHA-256 |
+| --- | --- | --- |
+| Dec 10 shard 3, chunk 5 control | Default | `abe6652222ae3d7c0769868f3d06f2f32686e37fa5dba398e2cc84b768336872` |
+| Dec 10 shard 3, chunk 5 control | Turned | `9dfd609923caad50d4918d7e7eb2dc0d38d73e14c37d477c01db292c3728c51a` |
+| Dec 7 shard 3, chunk 33 seam | Default | `aca5620c84dc892a9832b27c665b8fcfb3bce592ec7b9ee02b7d686299c03fda` |
+| Dec 7 shard 3, chunk 33 seam | Turned | `d83a5f87282192feb08991cce4b50bf08dd4603580ee786b266938c569dadbbe` |
+| Dec 10 shard 0, chunk 91 seam | Default | `163fab2e93b9a0d37960b49782f03f34554947eea0ea9758277a2fb50fefdb7f` |
+| Dec 10 shard 1, chunk 117 seam | Default | `5513fc8d0a7c4ddce84bad0317176b818f74e6a3d1b43fbfbc0b30b5d06a869e` |
+
+### Consumer replay
+
+Arris `767f6ccee1c64b393de64ad0ef1c8956f742030f` built the
+`0.15.0.dev0` wheel with `maturin build --release --locked` and Python
+3.12.3. Both consumers ran with that wheel. The input archives and
+consumer revisions are pinned by the [consumer replay recipes](../split-side-chamfer-full/README.md#consumer-replay).
+
+Against the [Venturi baseline](../../query/gym-tilted-circle-loft/README.md#consumer-continuity),
+all 42 BenchCAD verdicts and native body digests match by stem and
+source SHA-256. All 42 pass Full after native read-back with zero
+violations and zero unchecked rows. The independent sprocket comparison
+passes the pinned volume, area, centroid and bounds limits. There are
+33 agreements and nine unclassified builds.
+
+All 968 CAD-Recode verdicts match by stem and source SHA-256. There are
+940 builds with 918 agreements and 22 unclassified outcomes, and 28
+`OpDegenerateError` refusals. There are zero checker failures,
+internal errors and timeouts. Both oracle archives, both fidelity
+archives and the BenchCAD native report match the baseline byte for byte.
+
+| Candidate output | SHA-256 |
+| --- | --- |
+| Locked wheel | `04106129985e7e6dc392cebaae4e3dcc8ee3f518a9561885bc6162919141b97d` |
+| BenchCAD oracle archive | `20d861f8d4b34de5565564dc31840242e4ebd6421022b3f1bc932e7bdaf7dcbb` |
+| BenchCAD fidelity archive | `c926c9892c5da830204ebeee29ebfa0e8db4f0063e7ac8ad71af14b53d27fc93` |
+| BenchCAD native Full report | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+| CAD-Recode oracle archive | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| CAD-Recode fidelity archive | `cd3a749553af54ec73db87d3033e898ef41679d1b88df5d290adf820076b133b` |

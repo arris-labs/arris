@@ -845,6 +845,12 @@ existing centroid disagreement recorded below.
   latest Nightly on main and the contiguous marker remains there.
   [Dec 10 split JUnit](https://github.com/arris-labs/arris/actions/runs/48597705697/artifacts/16454895587) ·
   [Plan and pinned replays](plans/split-side-fillet-full.md)
+- Split-side fillet acceptance covers the Dec 10 far-cap overrun and
+  the Dec 7 and Dec 10 seam pairs. Keep the four fillet Nightly keys
+  for L and S on both sides. The Dec 8 and Dec 9 drilled-cylinder
+  draws and the Dec 4 and Dec 5 undecided seam draws still require
+  independent replays. The chamfer L and E keys also stay in place.
+  [Fillet acceptance](../tests/fixtures/blend/split-side-fillet-full/README.md#candidate-acceptance)
 
 ### cut-many-differs-from-the-chain-of-cuts
 
