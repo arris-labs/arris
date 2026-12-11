@@ -70,11 +70,11 @@ cargo install cargo-fuzz --locked
 **CAD-Recode sketch contacts done.** Cuts 366 and 394 agree with Open CASCADE and pass Full. The exact cut 71 and union 317 preserve typed same-lump refusals. CAD-Recode holds at 940 builds and all 42 C16 BenchCAD verdicts hold.
 **BenchCAD cross-hole bounds rescore done.** All 198 pinned bodies pass Full after native read-back and both boxes meet the six-side limit. Residual measure differences leave 198 Gym outcomes unclassified. All 42 C16 verdicts and native digests hold.
 **BenchCAD helical gear prefixes done.** Both pass the adaptive geometry gate and Full after native read-back. All 93 guarded three-section programs time out.
-**Split-side chamfer Full validation done.** The overreaching chamfer gives a typed refusal and the nearby control passes Full after native read-back. Both consumer replays hold.
 **Thin-box checker done.** Gym's minimum-width box passes Full live and after native read-back, with all 42 BenchCAD verdicts and 940 CAD-Recode builds preserved.
 **Same-domain cleanup and the differential binary-cut probe done.** The split cylinder cleans to four faces and both chamfers pass Full after native read-back. The saved probe classifies `Outside` live and after native read-back.
 **Tilted Venturi loft done.** The explicit three-circle prefix meets Gym's padded bounds limit on all six sides and passes Full live and after native read-back. The fixture attributes the remaining measure gaps.
-**Next:** `/plan split-side-fillet-full` to reduce the recurring Full failures from filleting a checker-valid split side.
+**Split-side blend Full validation done.** Overreaching chamfers and fillets return typed refusals, both admitted controls and three fillet seam reductions pass Full after native read-back, and both consumer replays match.
+**Next:** `/plan split-side-blend-residuals` to reconcile the independent Full failures on checker-valid split operands.
 
 ## Rules that are not derivable from the code
 

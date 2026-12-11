@@ -825,7 +825,7 @@ existing centroid disagreement recorded below.
   the out-of-range distance. The Dec 5 and Nov 30 same-cause replays pass.
   The admitted control passes Full live and after native read-back.
   [Chamfer evidence](../tests/fixtures/blend/split-side-chamfer-full/README.md)
-- The remaining fillet and independent chamfer signatures stay open.
+- The independent fillet and chamfer draws listed below stay open.
   Reduce the L5, S5 and E8 cases separately and preserve the matching
   triage keys in `tools/nightly-known.txt` while they cover other draws.
 - The Dec 7 chunk continues past the chamfer and reports the positive-side
@@ -843,8 +843,7 @@ existing centroid disagreement recorded below.
   plain cylinder. The Dec 7 posed-cylinder fixture still reports
   `S5? s2g1` on `f9g1/f10g1` at `b4502c69`. Dec 10 is still the
   latest Nightly on main and the contiguous marker remains there.
-  [Dec 10 split JUnit](https://github.com/arris-labs/arris/actions/runs/48597705697/artifacts/16454895587) ·
-  [Plan and pinned replays](plans/split-side-fillet-full.md)
+  [Dec 10 split JUnit](https://github.com/arris-labs/arris/actions/runs/48597705697/artifacts/16454895587)
 - Split-side fillet acceptance covers the Dec 10 far-cap overrun and
   the Dec 7 and Dec 10 seam pairs. Keep the four fillet Nightly keys
   for L and S on both sides. The Dec 8 and Dec 9 drilled-cylinder

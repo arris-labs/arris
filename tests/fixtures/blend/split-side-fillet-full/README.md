@@ -237,3 +237,12 @@ archives and the BenchCAD native report match the baseline byte for byte.
 | BenchCAD native Full report | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
 | CAD-Recode oracle archive | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
 | CAD-Recode fidelity archive | `cd3a749553af54ec73db87d3033e898ef41679d1b88df5d290adf820076b133b` |
+
+The reviewed source `00640e4219c7f318300834f286c8d82f9c4adf34` repeats
+both consumer replays with one locked wheel, SHA-256
+`7e72a6bdf118e9587fd9b4f4fa7657d87d743de1a7e575d2f0dc7ae3477b3fb8`.
+The oracle and fidelity archives and native Full report keep the hashes
+above. The fixture-local NX runner also reproduces both builds and the
+sharp-edge refusal, with identical sampled contact residuals in both
+built cases. The native volume deltas vary by at most 4.77 × 10⁻¹³ in
+fixture units between NX runs.

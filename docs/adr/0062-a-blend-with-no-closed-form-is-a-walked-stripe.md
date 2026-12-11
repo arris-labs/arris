@@ -435,7 +435,7 @@ with its Python class, `GeomOffsetFoldsError`.
   `max_tolerance`.
 
 - **An open walked contact can cross the loop that carries its ends
-  (2026-12-11, plans/split-side-fillet-full step 2).** In an oblique
+  (2026-12-11, `d1b9cec0`).** In an oblique
   cylinder split, the ball centre lies on the offset split plane and
   on the coaxial cylinder of radius `R − r`. The cylindrical wall
   contact has the same axial coordinate as that centre. For a split

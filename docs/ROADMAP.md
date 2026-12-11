@@ -2435,18 +2435,36 @@ allowance.
 
 ### Split-side fillet Full validation
 
-Selected 2026-12-11 beside C16, with one plan slot still free. Dec 10
-Nightly returned a filleted split side with L5 and S5 violations and
-reported two other split-side fillets with undecided NURBS pairs. The
-saved Dec 7 posed-cylinder reduction still reports an undecided seam
-on the local tip. The returned-body violations take priority under
-ADR-0020. First establish the rolling-ball clearance and repair the
-proved cause, then resolve the saved seam and replay the two Dec 10
-seam draws. The plan requires Full live and after native read-back on
-admitted cases and preserves the 42 BenchCAD verdicts and native
-digests and 940 CAD-Recode builds.
-[Plan](plans/split-side-fillet-full.md) ·
-[Finding and replay](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+**Status: done 2026-12-11 beside C16.** The Dec 10 split rim
+returns `BlendTooLarge` at `0.035` and `0.05`, naming the overreaching
+rim arc and cylindrical wall. The exact rolling-ball limit is
+`0.034894831338601`. Radius `0.0348` passes Full live and after native
+read-back in both cap charts. NX also refuses `0.05` and builds the
+control. Open CASCADE builds the control and reports an invalid solid
+at `0.05`.
+[Wall contact evidence](../tests/fixtures/blend/split-side-fillet-full/README.md) ·
+[Reach decision](adr/0062-a-blend-with-no-closed-form-is-a-walked-stripe.md)
+
+The Dec 7 posed-cylinder fillet and both Dec 10 seam reductions pass
+Full live and after native read-back. The NURBS marcher bounds the
+singular-point search to each surface's parameter limits in open
+directions, retaining the shared trimmed isocurve as a boundary meeting. A shared-edge pair with an
+interior crossing still reports `FacesIntersect`.
+[Seam evidence](../tests/fixtures/blend/split-cap-fillet-seam/README.md) ·
+[Marcher decision](adr/0068-the-section-of-two-nurbs-surfaces-is-marched-between-certified-seeds.md)
+
+All four pinned Nightly chunks pass. The reviewed source `00640e42`
+preserves all 42 BenchCAD verdicts and native body digests, including Full
+read-back and the independent sprocket comparison. It preserves all 968
+CAD-Recode verdicts, including 940 builds and 28 typed refusals. Independent
+split-side signatures keep their Nightly keys.
+[Consumer continuity](../tests/fixtures/blend/split-side-fillet-full/README.md#candidate-acceptance) ·
+[Remaining split-side findings](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+
+Selected 2026-12-11 beside C16 for the Dec 10 L5 and S5 returned-body
+violations and recurrent undecided NURBS pairs. A fillet on the
+checker-valid split operand must return a valid body or a geometrically
+justified refusal under ADR-0020.
 
 The Nightly marker remains at Dec 10, the latest completed run on
 main. The 38-part refusal histogram and 70 of 71 built script stages
