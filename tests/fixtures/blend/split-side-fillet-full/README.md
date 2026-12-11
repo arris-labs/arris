@@ -179,6 +179,17 @@ diagnostics and the retained NX report regenerate byte for byte.
 All seven focused oracle corpus tests and all 1,227 checker and
 operations tests in the 16-case fast profile pass.
 
+The two committed Dec 10 seam regressions rebuild the reduced cylinders,
+select the saved split side and its first cap coedge, and require the
+public fillet to build at radius `0.05`. They require Full live and after
+native read-back, audit the provenance of both rim arcs and their
+supports, and exercise both rollback paths and a byte-identical retry.
+
+```sh
+cargo nextest run -p arris-ops --test split_prop \
+  -E 'test(/^split_side_fillet_full_dec10_/)'
+```
+
 | Admitted case | Chart | Native body SHA-256 |
 | --- | --- | --- |
 | Dec 10 shard 3, chunk 5 control | Default | `abe6652222ae3d7c0769868f3d06f2f32686e37fa5dba398e2cc84b768336872` |

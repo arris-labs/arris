@@ -848,3 +848,202 @@ fn split_side_chamfer_full_nightly_case() {
         ),
     }
 }
+
+/// Dec 10 Nightly, shard 0 chunk 91: the drilled cylinder's negative side.
+#[test]
+fn split_side_fillet_full_dec10_shard_0_chunk_91() {
+    use arris_debug::prop::body::MultiTool;
+    use arris_math::nalgebra::{Quaternion, Unit};
+
+    let case = Case {
+        cut: MultiCut {
+            target: MultiTarget::Cylinder {
+                radius: 6.17715546512266,
+                height: 8.894356181240004,
+            },
+            tools: vec![
+                MultiTool {
+                    through: (0.7589074704645649, 0.15379321874888496, 0.11325131236360354),
+                    direction: Unit::new_unchecked(Vec3::new(
+                        -0.6186554424271472,
+                        -0.6387295489344356,
+                        -0.45748224760451983,
+                    )),
+                    radius: 0.1,
+                },
+                unused_split_tool(),
+            ],
+            pose: Isometry::new(
+                Unit::new_unchecked(Quaternion::new(
+                    0.32574601225061034,
+                    0.0,
+                    0.6572703595549935,
+                    0.6796213724959471,
+                )),
+                Vec3::new(0.0, -5.445881789818006, 99.32375772672087),
+            ),
+        },
+        kind: Kind::Drilled(1),
+        at: [
+            -0.07468163996800599,
+            -0.05758197506033155,
+            -0.11645150560495114,
+        ],
+        turn: Unit::new_unchecked(Quaternion::new(
+            0.08174431635623751,
+            0.43338398475033424,
+            0.8959483551866644,
+            -0.05265675021955122,
+        )),
+    };
+    assert_split_side_fillet_full(&case, PlaneSide::Negative);
+}
+
+/// Dec 10 Nightly, shard 1 chunk 117: the plain cylinder's positive side.
+#[test]
+fn split_side_fillet_full_dec10_shard_1_chunk_117() {
+    use arris_math::nalgebra::{Quaternion, Unit};
+
+    let case = Case {
+        cut: MultiCut {
+            target: MultiTarget::Cylinder {
+                radius: 4.723799039223952,
+                height: 12.577062992210555,
+            },
+            tools: vec![unused_split_tool(); 2],
+            pose: Isometry::new(
+                Unit::new_unchecked(Quaternion::new(
+                    0.5007394587595712,
+                    -0.8604303186992104,
+                    0.05471468257008831,
+                    0.07698028718835481,
+                )),
+                Vec3::new(-3.406126002748605, 68.04074116717182, 0.0),
+            ),
+        },
+        kind: Kind::Plain,
+        at: [
+            -0.10672877722827019,
+            -0.1401873670616446,
+            0.20758222159384046,
+        ],
+        turn: Unit::new_unchecked(Quaternion::new(
+            0.3196950185107008,
+            -0.4388716337168306,
+            -0.8027588840462421,
+            -0.24650549353512388,
+        )),
+    };
+    assert_split_side_fillet_full(&case, PlaneSide::Positive);
+}
+
+// Keep the unused tools from the reductions: the property builds all tools
+// before selecting the ones it cuts, which affects the arena's ids.
+fn unused_split_tool() -> arris_debug::prop::body::MultiTool {
+    arris_debug::prop::body::MultiTool {
+        through: (0.1, 0.1, 0.1),
+        direction: Vec3::x_axis(),
+        radius: 0.1,
+    }
+}
+
+fn assert_split_side_fillet_full(case: &Case, plane_side: PlaneSide) {
+    use arris_io::{body, native};
+    use arris_ops::{Control, Stop};
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    const RADIUS: f64 = 0.05;
+
+    let mut model = Model::default();
+    let (_, _, halves) = split_of(&mut model, case).unwrap().unwrap();
+    let side = match plane_side {
+        PlaneSide::Positive => halves.positive,
+        PlaneSide::Negative => halves.negative,
+    };
+    let cap = split_cap(&halves, plane_side).unwrap();
+    let selected = cap_rim(&model, cap).unwrap().unwrap();
+    let wall = model
+        .edge_uses(selected.id)
+        .unwrap()
+        .iter()
+        .find(|incidence| incidence.face != cap.id)
+        .map(|incidence| Face::forward(incidence.face))
+        .unwrap();
+    let rim: Vec<_> = model.face(cap.id).unwrap().loops()[0]
+        .coedges()
+        .iter()
+        .map(|coedge| Edge::forward(coedge.edge()))
+        .filter(|edge| {
+            model
+                .edge_uses(edge.id)
+                .unwrap()
+                .iter()
+                .any(|incidence| incidence.face == wall.id)
+        })
+        .collect();
+    assert_eq!(rim.len(), 2);
+
+    let mut retry = model.clone();
+    let before = native::to_bytes(&retry).unwrap();
+    let calls = AtomicU64::new(0);
+    let count = || {
+        calls.fetch_add(1, Ordering::Relaxed);
+        false
+    };
+    let (built, provenance) = arris_ops::fillet(
+        &mut model,
+        side,
+        &[selected],
+        RADIUS,
+        &Control::poll(&count),
+    )
+    .unwrap();
+    assert_clean(&model, "live fillet", built).unwrap();
+    audit(&model, &[side], built, &provenance).unwrap();
+    for edge in rim {
+        assert_eq!(
+            provenance
+                .generated_from(edge.shape())
+                .iter()
+                .filter(|shape| matches!(shape.id, EntityId::Face(_)))
+                .count(),
+            1,
+            "one stripe from {edge:?}"
+        );
+        assert!(provenance.is_deleted(edge.shape()), "rim {edge:?} removed");
+    }
+    for support in [cap, wall] {
+        assert_eq!(
+            provenance.modified_from(support.shape()).len(),
+            1,
+            "support {support:?} modified"
+        );
+    }
+    let bytes = body::write(&model, built, &provenance).unwrap();
+    let mut read_back = Model::default();
+    let read = body::read(&mut read_back, &bytes, &Control::NONE).unwrap();
+    assert_clean(&read_back, "fillet after native read-back", read.body).unwrap();
+
+    let step = calls.load(Ordering::Relaxed) / 2;
+    assert!(step > 0);
+    let asked = AtomicU64::new(0);
+    let stop = || asked.fetch_add(1, Ordering::Relaxed) == step;
+    for (control, cause) in [
+        (Control::budget(step), Stop::Budget),
+        (Control::poll(&stop), Stop::Poll),
+    ] {
+        let error = arris_ops::fillet(&mut retry, side, &[selected], RADIUS, &control).unwrap_err();
+        let OpError::Interrupted(interrupted) = error else {
+            panic!("expected {cause:?} interruption at step {step}, got {error}");
+        };
+        assert_eq!((interrupted.by, interrupted.steps), (cause, step));
+        assert_eq!(native::to_bytes(&retry).unwrap(), before);
+    }
+    let (repeated, repeated_provenance) =
+        arris_ops::fillet(&mut retry, side, &[selected], RADIUS, &Control::NONE).unwrap();
+    assert_eq!((repeated, repeated_provenance), (built, provenance));
+    assert_eq!(
+        native::to_bytes(&retry).unwrap(),
+        native::to_bytes(&model).unwrap()
+    );
+}

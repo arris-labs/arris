@@ -101,6 +101,8 @@ or a bound to establish.
   replay_split "$dec10" 3 5
   replay_split "$dec10" 0 91
   replay_split "$dec10" 1 117
+  cargo nextest run -p arris-ops --test split_prop \
+    -E 'test(/^split_side_fillet_full_dec10_/)'
   ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
     -E 'test(/split_cap.*fillet|split_side_(chamfer|fillet)_full/)'
   cargo nextest run -P fast -p arris-check -p arris-ops
