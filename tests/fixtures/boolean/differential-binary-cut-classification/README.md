@@ -151,3 +151,77 @@ for this exact probe. The differential reports it under
 `KnownOracleDisagreement` after the other probes and checks pass.
 Open CASCADE also classifies the saved point as `In` when reading
 Arris's STEP, so the existing STEP comparison uses all recorded classes.
+
+## Differential replay
+
+The corpus fixture, corpus lint and eight touching-lump tests pass at
+Arris `71c545d384e8002bd73deddf5d68de02f220f5c4`. The pinned Python
+3.12.3 oracle environment regenerates the committed expected record
+byte for byte. Run the acceptance from the repository root.
+
+```sh
+ARRIS_ORACLE_CACHE=off cargo test -p arris --test corpus boolean_differential_binary_cut_classification
+cargo test -p arris --test corpus_lint
+cargo test -p arris --test touching_lumps
+ARRIS_DIFF_CASES=1000 ARRIS_ORACLE_CACHE=off \
+  ARRIS_PROPTEST_SEED=5aa6a647a19bb7850d14659588adcaed41ccab02772c51d4c6d1936c0117cd52 \
+  cargo test -p arris --test differential arris_and_the_oracle_agree_on_drawn_recipes -- --exact --nocapture
+env -u ARRIS_PROPTEST_SEED ARRIS_DIFF_CASES=1000 ARRIS_ORACLE_CACHE=off \
+  cargo test -p arris --test differential arris_and_the_oracle_agree_on_drawn_recipes -- --exact --nocapture
+```
+
+The fixed seed is
+`61727269732d70726f70657274792d74657374732d736565642d763100000000`.
+Each run draws 1,000 recipes.
+
+| Outcome | Dec 10 Nightly | Dec 10 replay | Fixed-seed replay |
+| --- | ---: | ---: | ---: |
+| `Agree` | 745 | 745 | 722 |
+| `ArrisRefuses` | 50 | 50 | 46 |
+| `ArrisRefuses/Degenerate(Empty)` | 50 | 50 | 46 |
+| `BothRefuse` | 195 | 195 | 229 |
+| `Disagree` | 1 | 0 | 0 |
+| `Disagree/probes` | 1 | 0 | 0 |
+| `Excluded` | 3 | 3 | 0 |
+| `Excluded/extra-faces` | 1 | 1 | 0 |
+| `Excluded/mesh-not-closed` | 2 | 2 | 0 |
+| `KnownOracleDisagreement` | 0 | 1 | 0 |
+| `OracleRefuses` | 6 | 6 | 3 |
+
+Case 237 reports `KnownOracleDisagreement` for `m3-centre`, with Arris
+`Outside` and Open CASCADE `In`. Its fresh oracle answer matches the
+original draw's captured answer byte for byte. The Dec 10 replay
+compares 746 recipes and retains the original Nightly's three
+exclusions, one `extra-faces` and two `mesh-not-closed`. Both replays
+have zero failures. The exclusion registry is identical at the two
+revisions.
+
+## Consumer replay
+
+Both [pinned consumer recipes](../../blend/split-side-chamfer-full/README.md#consumer-replay)
+ran on a single `maturin build --release --locked` wheel from Arris
+`71c545d384e8002bd73deddf5d68de02f220f5c4` with Python 3.12.3.
+The wheel SHA-256 is
+`464a3e01c1c156160e6471b43eec273bda345072329be371e4dbf531489ef334`.
+BenchCAD used Gym `fe5a8446823e3e9d144b012dd5b1fc7a4d59708e`
+and BenchCAD `5919f578ab09ec283603a082fab07c7639ab56eb`. CAD-Recode
+used Gym `90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e` and the cached
+validation snapshot `17d554bbc50a23de6cf6a742a3e0ed867f000153`.
+The slice and three frozen CadQuery 2.3.0 and Open CASCADE 7.9.3.0
+archives pass their pinned SHA-256 checks. The cached CAD-Recode
+programs match the frozen oracle rows by stem and source SHA-256.
+
+All 42 BenchCAD verdicts and native body digests match the
+[same-domain retirement baseline](../gym-split-cylinder/README.md#consumer-continuity)
+by stem and source SHA-256. All 42 pass Full after native read-back
+with zero violations and zero unchecked rows. There are 33 agreements
+and nine unclassified builds. The independent sprocket calculation passes.
+
+All 968 CAD-Recode verdicts match by stem and source SHA-256. There are
+940 builds, with 918 agreements and 22 unclassified outcomes, and 28
+`OpDegenerateError` refusals. There are zero checker failures, internal
+errors or timeouts. Stem 317 returns the typed same-lump refusal on
+`+v44` and `+v45`. All 968 frozen oracle rows built. Stems 99 and 146
+share a source hash and identical reports, so the runner counts 967
+cached reports. Both oracle and fidelity archives and the BenchCAD Full
+report match the same-domain retirement capture byte for byte.

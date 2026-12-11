@@ -84,7 +84,7 @@ design, **[3]** unproven algorithm or bound. The grade is the execution tier.
   `boolean_differential_binary_cut_classification` and bless its dump.
   Amend ADR-0015 and verify that the acceptance applies to the saved
   probe only.
-- [ ] Step 4 **[2]** — Run final acceptance and record the revisions,
+- [x] Step 4 **[2]** — Run final acceptance and record the revisions,
   differential histograms and consumer replay comparisons in the fixture
   README. Record the known oracle disagreement separately in the Dec 10
   replay histogram.
