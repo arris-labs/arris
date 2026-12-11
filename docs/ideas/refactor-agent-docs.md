@@ -1,6 +1,6 @@
 # Idea — smaller reads for kernel work
 
-- Status: Accepted (B). Selection and retirement absorbed by plans/selection-docs
+- Status: Accepted (B). [Selection and retirement](../ROADMAP.md#agent-reading-paths) are complete.
 - Raised: 2026-12-12
 - Prompt (verbatim from the human): "ARCHITECTURE.md, BACKLOG.md, DATA-MODEL.md and ROADMAP.md became too bloated. Your task is to figure out why and how to shrink/trim/decompose them so that they were usable by agents like you without spoiling context"
 
@@ -84,8 +84,14 @@ bytes per source after each. Also test /next for the current marker,
 open gaps and plan without reading past runs. Warn on growth of these
 reads so a directory split alone cannot pass for improvement.
 
+After milestone A the pending selection still takes 1,954 bytes and
+the residuals bullet 558 (2,512 together). Reading the whole split-side
+finding takes 1,723 bytes instead of 9,961, or 3,677 with the selection.
+The Dec 11 Nightly summary separately takes 738 bytes. Include routing
+in the milestone B measurement.
+
 ## Decision
 
 The maintainer accepted option B and linked pages on 2026-12-12.
-Complete the selection milestone first, then decompose the design
-documents. Trial blends first. Preserve the four entry points.
+Decompose the design documents next, starting with blends. Preserve
+the four entry points.

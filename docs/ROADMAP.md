@@ -95,7 +95,7 @@ The primitive, transform, boolean, sweep and provenance fixtures pass Full, orac
 
 ## C6 — the blend network
 
-**Status: done 2026-10-05, tag `c6`, release `v0.5.0`.** Reduced C4's 17 of 38 fillet blockers with oracle-backed fixtures and posed properties for each new face pair. NURBS operands and remaining residue were deferred.
+**Status: done 2026-10-05, tag `c6`, release `v0.5.0`.** Blend network blockers at fillet fell from 17 to 3 of 38 parts. Each new face pair has oracle-backed fixtures and posed properties. NURBS operands and remaining residue were deferred.
 [Scope, histogram and acceptance][old-c6]
 
 ## C7 — prismatic features
@@ -110,17 +110,17 @@ The primitive, transform, boolean, sweep and provenance fixtures pass Full, orac
 
 ## C9 — the healing cycle
 
-**Status: done 2026-10-12, tag `c9`.** Sheets, tolerance-bounded gap and orientation healing, and writer units pass Open CASCADE measure comparisons, sewn-face provenance and unit round trips. Read blockers fell below C8's 14 of 38. Wire bodies and boolean sheet operands remained outside C9.
+**Status: done 2026-10-12, tag `c9`.** Sheets, tolerance-bounded gap and orientation healing, and writer units pass Open CASCADE measure comparisons, sewn-face provenance and unit round trips. Healing blockers at read fell from 14 to 0 of 38 parts. Wire bodies and boolean sheet operands remained outside C9.
 [Scope, histogram and acceptance][old-c9]
 
 ## C10 — the NURBS cycle
 
-**Status: done 2026-10-22, tag `c10`.** NURBS booleans, path sweep and loft pass oracle fixtures and pose properties. NURBS blockers fell below C9's six of 38 and the script corpus gained a pinned baseline. Attributes, IGES and general same-domain merging stayed deferred.
+**Status: done 2026-10-22, tag `c10`.** NURBS booleans, path sweep and loft pass oracle fixtures and pose properties. NURBS blockers fell from 6 to 0 of 38 parts and the script corpus gained a pinned baseline. Attributes, IGES and general same-domain merging stayed deferred.
 [Scope, histograms and acceptance][old-c10]
 
 ## C11 — the blend residue
 
-**Status: done 2026-11-04, tag `c11`.** Tangent blend chains and their refused real-part and script cases became fixtures. Blend blockers fell below four of 38 and script fillet refusals below three. Remaining refusals name the edge. Variable radius and other chamfer modes stayed deferred.
+**Status: done 2026-11-04, tag `c11`.** Tangent blend chains and their refused real-part and script cases became fixtures. Blend blockers fell from 4 to 0 of 38 parts and script fillet refusals from 3 to 0. Remaining refusals name the edge. Variable radius and other chamfer modes stayed deferred.
 [Scope, histograms and acceptance][old-c11]
 
 ## C12 — the training harness's refusals
@@ -197,16 +197,6 @@ with 28 typed refusals.
 
 Read the active plans for current scope and steps, and the
 [Findings marker and open Nightly gap](BACKLOG.md#findings) for coverage.
-
-### Agent reading paths
-
-Selected 2026-12-12 for the side slot. BACKLOG and ROADMAP account for
-86% of growth across the four design and selection entry points since
-C16 close. Split-side Full failures retain kernel priority. The Dec 11
-report has zero kernel-row blockers across 153 stages. The 93 gear-loft
-timeouts and outer Venturi's 0.151% volume gap stay deferred.
-[Selection docs plan](plans/selection-docs.md) ·
-[Other measured deferrals](#tilted-circle-venturi-loft)
 
 ### Completed milestones
 
@@ -442,6 +432,16 @@ seam reductions pass Full live and after native read-back. All four pinned
 chunks pass and independent signatures retain their Nightly keys.
 [Wall, seam and continuity evidence](../tests/fixtures/blend/split-side-fillet-full/README.md#candidate-acceptance) ·
 [Open split-side findings](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+
+### Agent reading paths
+
+Selected 2026-12-12 because BACKLOG and ROADMAP account for 86% of growth
+across the four entry points since C16 close. Split-side Full failures
+retain kernel priority. The split-side selection takes 1,954 bytes and
+its residuals bullet 558. All 57 finding headings, 226 raw ideas and the
+committed histogram survive. All 13 docs tests pass.
+[Findings and replay links](BACKLOG.md#findings) ·
+[Measured deferrals](#tilted-circle-venturi-loft)
 
 ## Earlier tooling
 
