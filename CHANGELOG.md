@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Python's `Model.bounds` reports tighter tolerance-padded extents for
+  smooth lofts of three tilted circles, including after native read-back.
 - Use Rust's `ops::unify_same_domain` or Python's
   `Model.unify_same_domain` to remove a divider between circular
   cylindrical faces and join their cap arcs, with provenance for the
@@ -57,8 +59,6 @@ into its version (ADR-0027).
 - Python's `Model.bounds` reports tighter, tolerance-padded extents for
   smooth lofts with straight rulings, including quadratic rails, and for
   lofts with rotated polygonal caps or tilted conical sides.
-- Python's `Model.bounds` reports tighter tolerance-padded extents for
-  smooth lofts of three tilted circles, including after native read-back.
 - Place the sections of an open smooth loft at explicit parameters with
   `ops::loft_with_section_parameters` in Rust or the `section_parameters`
   keyword on Python's `Model.loft` and `Sketch.loft`.

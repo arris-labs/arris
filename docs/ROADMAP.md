@@ -2385,16 +2385,23 @@ unclassified cross-hole measure outcomes remain open.
 
 ### Tilted-circle Venturi loft
 
-**Selected 2026-12-11.** Gym defers the frozen Luna Venturi's
-`Solid.makeLoft` call. Its three-circle prefix has a 0.456% default
-volume gap on both published pins. In 0.14.0 the recovered middle
-parameter reduces that gap to 2.37 × 10⁻⁷ and the tight box discrepancy
-to about 1 × 10⁻⁷. The padded box still misses by 0.0195904. The
-plan targets certified padded bounds for this kernel-built body and
-measures the remaining volume, area and centroid differences on the
-stored surfaces. The reduction and existing tight query give a focused
-case for improving the binding's query on its own output.
-[Plan](plans/arris-gym-tilted-circle-loft.md) ·
+**Done 2026-12-11.** Python's bounded refinement certifies the closed
+biquadratic side through its lifted trims and interior extrema. With the
+oracle-derived middle section parameter, all six padded sides agree with
+Open CASCADE within 1.004 × 10⁻⁷ at Gym's 1 × 10⁻⁶ limit. The skin
+certifies in 73 steps of its 96-step limit. The explicit loft, default
+loft and two-circle control each pass Full live and after native
+read-back with their pinned hashes. The same wheel preserves all 42
+BenchCAD verdicts, native hashes and Full reports, and all 968
+CAD-Recode verdicts, including 940 builds. The reviewed source is
+`0c31d36d`.
+[Fixture and replay](../tests/fixtures/query/gym-tilted-circle-loft/README.md) ·
+[Bounds decision](adr/0130-certify-bounded-refinement-of-the-python-tolerance-envelope.md#closed-biquadratic-loft-sides)
+
+Selected 2026-12-11. The recovered middle parameter already reduced the
+volume and tight bounds gaps, while the padded box still differed by
+0.0195904. The locked three-circle prefix isolates the excess on a single
+loft side and provides an oracle for the remaining measure differences.
 [Gym 0.14.0 replay](https://github.com/arris-labs/arris-gym/blob/dd7df8d1463d7de1773d2d70abee8090736f9c51/docs/reports/arris-0.14.0.md#three-section-luna-prefix)
 
 The 38-part C16 histogram and 70 of 71 built script stages remain the
@@ -2402,7 +2409,7 @@ shared baseline. The completed Dec 10 Nightly has zero kernel-row
 blockers across 153 battery stages, the CTC-02 drill-count disagreement
 and seven named waits. The binary-cut replay accounts for its new
 differential disagreement. The recurring blend Full and extrema
-findings remain open, with one plan slot free.
+findings remain open, with both plan slots free.
 [C16 acceptance](#c16--tangent-contact-face-arrangements) ·
 [Nightly review](BACKLOG.md#findings)
 
@@ -2411,12 +2418,20 @@ deadlines, two filleted collars with outward gaps of 3.73 × 10⁻⁴ and
 1.01 × 10⁻³, and 11 loose-box propeller verdicts remain deferred. Gym's
 0.14.0 replay classifies 126 clevis pins and 74 shaft collars as
 `occt_wrong` against independent integrals, updating the earlier
-cross-hole rescore evidence. The three-circle prefix has a locked
-oracle and a certified tight box before the cut and addresses the
-specific factory blocker Gym referred to Arris.
+cross-hole rescore evidence.
 [Gym BenchCAD rescore](https://github.com/arris-labs/arris-gym/blob/dd7df8d1463d7de1773d2d70abee8090736f9c51/docs/reports/arris-0.14.0.md#benchcad) ·
 [Helical replay](#benchcad-helical-gear-loft-fidelity) ·
 [Cross-hole replay](#benchcad-cross-hole-bounds-rescore)
+
+Gym still scores the frozen Luna prediction as `unsupported_api` at
+`Solid.makeLoft`. On the explicit prefix, Open CASCADE's default GProp
+accounts for most of the frozen volume and centroid deltas. Independent
+integration gives relative volume and area
+gaps of 3.92 × 10⁻⁹ and 2.71 × 10⁻⁹, and a normalized centroid distance
+of 9.45 × 10⁻¹⁰. The Z first-moment difference lies within the integration
+allowance.
+[Measure error budget](../tests/fixtures/query/gym-tilted-circle-loft/README.md#measure-error-budget) ·
+[Remaining Venturi gaps](BACKLOG.md#tilted-venturi-loft-measures-and-admission)
 
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,

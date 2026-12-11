@@ -72,9 +72,9 @@ cargo install cargo-fuzz --locked
 **BenchCAD helical gear prefixes done.** Both pass the adaptive geometry gate and Full after native read-back. All 93 guarded three-section programs time out.
 **Split-side chamfer Full validation done.** The overreaching chamfer gives a typed refusal and the nearby control passes Full after native read-back. Both consumer replays hold.
 **Thin-box checker done.** Gym's minimum-width box passes Full live and after native read-back, with all 42 BenchCAD verdicts and 940 CAD-Recode builds preserved.
-**Same-domain body unification done.** Gym's split cylinder cleans to four faces. Both downstream chamfers pass Full after native read-back, and all 42 BenchCAD native digests and 940 CAD-Recode builds hold.
-**Differential binary-cut probe done.** The saved point classifies `Outside` live and after native read-back, with the exact Open CASCADE disagreement recorded in the Dec 10 replay.
-**Next:** `/work arris-gym-tilted-circle-loft` to certify the padded bounds and diagnose the remaining measure gaps in the pinned three-circle Venturi loft.
+**Same-domain cleanup and the differential binary-cut probe done.** The split cylinder cleans to four faces and both chamfers pass Full after native read-back. The saved probe classifies `Outside` live and after native read-back.
+**Tilted Venturi loft done.** The explicit three-circle prefix meets Gym's padded bounds limit on all six sides and passes Full live and after native read-back. The fixture attributes the remaining measure gaps.
+**Next:** `/plan split-side-fillet-full` to reduce the recurring Full failures from filleting a checker-valid split side.
 
 ## Rules that are not derivable from the code
 

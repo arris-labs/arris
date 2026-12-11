@@ -44,6 +44,7 @@ reproduces it.
 - BenchCAD helical worker deadlines: all 93 diagnostic three-section programs time out in two audits. The program and body worker counts are 44 and 49 in the first audit, then 49 and 44 at retirement. Reduce the cost in face selection, native read-back, Full and measurement using the saved reproductions. [Deadline traces](../tests/fixtures/loft/benchcad-helical-gear-fidelity/README.md#tracing-the-deadlines)
 - BenchCAD helical frozen area and Gym admission: both pinned prefixes match adaptive CadQuery areas, and 004294 retains the frozen area gap at the first loft. Admission awaits a Gym scoring decision and completions within the existing worker limits. [Pinned area evidence](../tests/fixtures/loft/benchcad-helical-gear-fidelity/README.md#area-integration)
 - Python padded bounds: add a ruled NURBS control on each side of the near-degree-elevated candidate threshold (ADR-0130). The gear exercises admitted rulings within rounding and the planar controls straddle the tolerance.
+- Python padded bounds: add a checker-valid non-ruled skin outside the closed biquadratic eligibility conditions and check its conservative box (ADR-0130).
 - Check the padded outer wall and body with the unequal-tolerance transverse-bore control. The control checks the rims and bore wall, and the default-tolerance reduction checks the remaining boxes (ADR-0130).
 - If BenchCAD sprocket deadline misses recur, measure reuse of the native read's Full report in the body worker on the affected host and worker setting. [Profiling evidence](../tests/fixtures/regression/benchcad-sprocket-body-check.md#recommendation)
 - Frame laws beyond rotation-minimising and fixed binormal: Frenet, a guide rail, an auxiliary surface, a twist or scale law (ADR-0063, decision 2); picked up when a consumer asks
@@ -1373,6 +1374,21 @@ existing centroid disagreement recorded below.
   `regression/retainer-plate-arc-union-seam-mesh`.
 - The fix is: reconstruct and split the near circular intersections and
   keep the valid cap boundaries ordered at coarse chords.
+
+### Tilted Venturi loft measures and admission
+
+- The explicit three-circle prefix meets Gym's padded bounds limit
+  and passes Full live and after native read-back. The frozen prediction
+  still receives `unsupported_api` at `Solid.makeLoft`.
+- Against Gym's frozen Open CASCADE measures, the explicit
+  loft's relative volume and area gaps are `2.37084e-7` and `2.71171e-9`.
+  Its centroid distance over the oracle diagonal is `9.91782e-6`.
+  Converged integration of the stored surfaces gives `3.91810e-9`,
+  `2.71171e-9` and `9.45335e-10`. The unresolved Z first-moment
+  interval is `[-3.72e-16, 3.72e-16]`.
+  [Measure replay](../tests/fixtures/query/gym-tilted-circle-loft/README.md#measure-error-budget)
+- The frozen CadQuery factory remains a Gym admission question.
+  The eight-section outer loft still has a 0.151% volume gap.
 
 ### benchcad-cross-hole-bounds-on-the-pinned-baseline
 
