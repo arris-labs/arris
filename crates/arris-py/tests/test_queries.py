@@ -613,7 +613,7 @@ def test_tight_bounds_checks_handle_ownership_and_accepts_controls():
         model.tight_bounds(body, cancel=token)
 
 
-VENTURI = CORPUS / "regression/gym-tilted-circle-loft"
+VENTURI = CORPUS / "query/gym-tilted-circle-loft"
 VENTURI_BOUNDS_LIMIT = 1e-6  # Gym's six-side agreement limit.
 
 
@@ -654,6 +654,22 @@ def test_tight_bounds_of_the_venturi_loft(venturi_loft, mode):
     assert topology == (2, 3, 3, 3, 1, 0)
     assert model.body_kind(body) == "solid"
     assert provenance.generated_from(arris.Role("loft", "Body", 0)) == [body]
+    assert not provenance.modified and not provenance.deleted
+    assert {
+        role: [(type(entity), entity.index) for entity in entities]
+        for role, entities in provenance.generated
+    } == {
+        arris.Role("loft", "Body", 0): [(arris.Body, 0)],
+        arris.Role("loft", "Shell", 0): [(arris.Shell, 0)],
+        arris.Role("loft", "StartCap", 0): [(arris.Face, 0)],
+        arris.Role("loft", "EndCap", 0): [(arris.Face, 1)],
+        arris.Role("loft", "Side", 0, 0, 0): [(arris.Face, 2)],
+        arris.Role("loft", "StartEdge", 0, 0, 0): [(arris.Edge, 0)],
+        arris.Role("loft", "EndEdge", 0, 0, 0): [(arris.Edge, 1)],
+        arris.Role("loft", "Rise", 0, 0, 0): [(arris.Edge, 2)],
+        arris.Role("loft", "StartVertex", 0, 0, 0): [(arris.Vertex, 0)],
+        arris.Role("loft", "EndVertex", 0, 0, 0): [(arris.Vertex, 1)],
+    }
 
     lo, hi = model.tight_bounds(body)
     goal = venturi_oracle_box("two-circle" if mode == "two-circle" else "three-circle")

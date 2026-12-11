@@ -150,4 +150,4 @@ sides within `1.004e-7` live and after native read-back. The binding
 control checks a closed-form interior extremum, unequal edge and
 vertex tolerances, a whole-turn chart shift and the conservative box
 after an eight-step budget is spent.
-[Venturi fixture](../../tests/fixtures/regression/gym-tilted-circle-loft/README.md)
+[Venturi fixture](../../tests/fixtures/query/gym-tilted-circle-loft/README.md)

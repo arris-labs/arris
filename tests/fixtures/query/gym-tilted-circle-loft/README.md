@@ -319,10 +319,13 @@ under `$capture/continuity/` with the names in `SHA256SUMS`, then run
 `(cd "$capture" && sha256sum --check --strict "$fixture/SHA256SUMS")`.
 
 From the Arris root, run the focused loft corpus and Python query suite.
-The Python tests check both oracle boxes, per-entity padding and the
-body union, and exercise the budget and cancellation through
-`Model.tight_bounds`. The Rust binding test checks a whole-turn shift
-of the trim chart and the conservative box when the budget is spent.
+The corpus rebuilds the explicit loft from `sections.json` and compares its
+live and native read-back dumps with `dump.txt`. The Python tests check both
+oracle boxes, per-entity padding, the body union and all ten provenance
+roles live and after native read-back. They exercise the budget and
+cancellation through `Model.tight_bounds`. The Rust binding test checks a
+whole-turn shift of the trim chart and the conservative box when the budget
+is spent.
 
 ```sh
 ARRIS_ORACLE_CACHE=off cargo test -p arris --test corpus loft_

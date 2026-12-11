@@ -1,11 +1,47 @@
 //! Pinned Arris Gym three-section reductions (ADR-0129).
 
 use arris::check::{Level, check};
-use arris::math::{Control, Point3};
-use arris::ops::{measure::mass_properties, query::tight_bounds};
-use arris::topo::{Body, Model};
-use arris_debug::{corpus, fixtures};
-use arris_io::{native, step};
+use arris::geom::{Profile, ProfileLoop};
+use arris::math::{Control, Frame, Point2, Point3, Vec3};
+use arris::ops::{loft_with_section_parameters, measure::mass_properties, query::tight_bounds};
+use arris::topo::{Body, IdMap, Model};
+use arris_debug::{corpus, dump_text, fixtures};
+use arris_io::{body, native, step};
+
+/// Rebuild the Python bounds fixture from its pinned section recipe.
+#[test]
+fn loft_gym_venturi_matches_dump() {
+    let dir = fixtures::corpus_root().join("query/gym-tilted-circle-loft");
+    let mut recipe: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(dir.join("sections.json")).unwrap()).unwrap();
+    let circles: [([f64; 3], [f64; 3], f64); 3] =
+        serde_json::from_value(recipe["sections"].take()).unwrap();
+    let parameters: [f64; 3] = serde_json::from_value(recipe["section_parameters"].take()).unwrap();
+    let sections = circles.map(|(origin, normal, radius)| Profile {
+        plane: Frame::new(
+            Point3::from(origin),
+            Vec3::from(normal),
+            Vec3::new(-normal[1], normal[0], 0.0),
+        )
+        .unwrap(),
+        outer: ProfileLoop::Circle {
+            center: Point2::origin(),
+            radius,
+        },
+        holes: vec![],
+    });
+    let mut model = Model::default();
+    let (loft, record) =
+        loft_with_section_parameters(&mut model, &sections, &parameters, &Control::NONE).unwrap();
+    let expected = std::fs::read_to_string(dir.join("dump.txt")).unwrap();
+    assert_eq!(dump_text(&model, loft).unwrap(), expected);
+
+    let bytes = body::write(&model, loft, &record).unwrap();
+    let mut restored = Model::default();
+    let imported = body::read(&mut restored, &bytes, &Control::NONE).unwrap();
+    assert_eq!(dump_text(&restored, imported.body).unwrap(), expected);
+    assert_eq!(imported.translated(&IdMap::default()), record);
+}
 
 struct GymMeasures {
     volume: f64,

@@ -67,7 +67,7 @@ from measuring them. The default loft serves as the interpolation control.
   excess by entity. Record Full, native hashes, provenance and certificate
   work. Save the failing padded-box assertion as an ignored regression
   with the oracle and the desired six sides.
-  [Baseline fixture](../../tests/fixtures/regression/gym-tilted-circle-loft/README.md)
+  [Baseline fixture](../../tests/fixtures/query/gym-tilted-circle-loft/README.md)
 - [x] Step 2 **[3]** — Add the measured bounds eligibility and work limit.
   In the binding tests cover a non-ruled checker-valid side with an
   interior extremum, its shifted seam chart, padded boundary entities with
@@ -145,7 +145,7 @@ from measuring them. The default loft serves as the interpolation control.
   most of the explicit loft's volume and X/Y moment gaps. The converged
   geometry retains the area gap and a smaller volume gap. The Z moment
   difference lies within the integration allowance.
-  [Measure error budget](../../tests/fixtures/regression/gym-tilted-circle-loft/README.md#measure-error-budget)
+  [Measure error budget](../../tests/fixtures/query/gym-tilted-circle-loft/README.md#measure-error-budget)
 
 [gym]: https://github.com/arris-labs/arris-gym/blob/dd7df8d1463d7de1773d2d70abee8090736f9c51/docs/reports/arris-0.14.0.md#three-section-luna-prefix
 [continuity]: ../../tests/fixtures/blend/split-side-chamfer-full/README.md#consumer-replay
