@@ -134,6 +134,83 @@ default control's residual extents follow its different section
 placement. The unmodified frozen prediction still ends at
 `unsupported_api` with `Solid.makeLoft`.
 
+## Measure error budget
+
+The independent integration uses the trimmed surfaces on the original
+CadQuery solid and on each pinned three-circle native body. It checks all
+four line pcurves of each skin, including both seam uses. It integrates
+each planar cap over a fan from an interior point to its stored rim
+pcurve and checks the direction of the fan Jacobian at the quadrature
+nodes. Open CASCADE supplies the original surfaces and pcurve
+derivatives. The native integration evaluates the serialized control
+points and weights in homogeneous Bernstein form with analytic first
+derivatives.
+
+Tensor Gauss–Legendre integration splits at every knot break. Orders 8,
+12, 20 and 28 use one cell per span and the final order-28 pass bisects
+each span in both coordinates. Area integrates the norm of the surface
+Jacobian. Volume and first moments use the divergence theorem, with
+sums evaluated about a point near the body and moments then expressed
+about the global origin. One radial and three axis-aligned flux fields
+give the same integrals on a closed boundary. The empirical error
+allowance takes the larger of the last two refinement changes and adds
+32 machine epsilons scaled by area and a length of 0.4. The table takes
+the largest allowance across all four flux fields. These estimates
+describe observed integration convergence and floating-point scale.
+
+| Independent body | Area error | Volume error | First moment error, max over XYZ | Derived centroid X / Y |
+| --- | ---: | ---: | ---: | --- |
+| Original Open CASCADE | `1.22e-15` | `4.69e-16` | `1.87e-16` | `-0.349999512608905 / -0.082569511797961` |
+| Arris default | `1.22e-15` | `4.70e-16` | `1.88e-16` | `-0.349829701007760 / -0.082800891425060` |
+| Arris explicit | `1.16e-15` | `4.70e-16` | `1.88e-16` | `-0.349999512584927 / -0.082569511449077` |
+
+The original oracle's volume changes by as much as `7.64e-7` over the
+four flux fields between orders 8 and 12, `8.43e-12` from 12 to 20 and
+`4.34e-18` from 20 to 28. Bisecting the spans at order 28 changes
+volume by at most `8.68e-19`. Adaptive GProp on that same original
+solid at requested relative errors `1e-8`, `1e-11` and `1e-13`
+agrees with the independent radial integral to `3.61e-16` in area,
+`1.22e-17` in volume and `4.34e-18` in every first moment.
+
+For each row, the three contributions sum to Arris native minus frozen
+Gym. The geometry term uses the finest radial integral on each body.
+Its interval includes all four corresponding flux differences and
+both empirical error allowances.
+
+| Explicit loft measure | Arris native minus own integral | Geometry, Arris integral minus oracle integral | Oracle integral minus default GProp | Arris native minus default GProp | Geometry interval |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Area | `+2.78e-17` | `+4.42586e-10` | `-1.67e-16` | `+4.42586e-10` | `[4.42583e-10, 4.42589e-10]` |
+| Volume | `+8.67e-19` | `+2.06968e-11` | `+1.23167e-9` | `+1.25237e-9` | `[2.06958e-11, 2.06978e-11]` |
+| First moment X | `-2.17e-19` | `-7.11722e-12` | `-1.55433e-9` | `-1.56145e-9` | `[-7.11760e-12, -7.11684e-12]` |
+| First moment Y | `+1.08e-19` | `+1.34006e-13` | `-1.94514e-8` | `-1.94513e-8` | `[1.33633e-13, 1.34378e-13]` |
+| First moment Z | `+3.75e-21` | `-7.91e-20` | `-1.11e-19` | `-1.86e-19` | `[-3.72e-16, 3.72e-16]` |
+
+The Z moment is unresolved within the integration allowance. The geometry
+contribution to the centroid Z difference lies within `±7.05e-14` in
+length units. The nearly symmetric bodies put both modeled Z centroids
+within that scale of zero. For X and Y, dividing the integrated moments
+by their volumes gives the centroids in the first table. The original
+oracle's default GProp centroid is `(-0.349999299968078,
+-0.08256584871992348, 3.29e-17)`. Its same-body centroid shift dominates
+the frozen centroid delta.
+
+| Loft and measure source | Relative volume | Relative area | Centroid distance / oracle diagonal |
+| --- | ---: | ---: | ---: |
+| Default, Gym | `4.55966e-3` | `2.01794e-3` | `7.83508e-4` |
+| Default, independent | `4.55943e-3` | `2.01794e-3` | `7.75840e-4` |
+| Explicit, Gym | `2.37084e-7` | `2.71171e-9` | `9.91782e-6` |
+| Explicit, independent | `3.91810e-9` | `2.71171e-9` | `9.45335e-10` |
+
+The independent explicit centroid distance has an estimated interval
+of `[9.45080e-10, 9.45589e-10]` after dividing by the oracle diagonal
+`0.369929618088661`. The independent default control retains geometry
+differences of `+3.30020e-4` in area, `+2.41949e-5` in volume,
+`-7.56708e-6` in the X moment and `-3.22559e-6` in the Y moment.
+Its geometry difference in the Z moment lies within `±3.72e-16`.
+Its Arris native measures agree with its own integral within the
+estimated error. The report retains the default GProp values for Gym,
+including the explicit volume, area and centroid gaps above `1e-9`.
+
 ## Reproduce
 
 From the Arris root, set `fixture` to this directory's absolute path and
@@ -171,13 +248,18 @@ PYTHONPATH=tools/oracle tools/oracle/.venv/bin/python "$fixture/replay.py" oracl
 tools/oracle/.venv/bin/python "$fixture/inspect_loft.py" oracle "$capture"
 PYTHONPATH=src:tools .venv/bin/python "$fixture/replay.py" workers "$capture"
 .venv/bin/python "$fixture/inspect_loft.py" candidate "$capture"
+tools/oracle/.venv/bin/python "$fixture/measure_loft.py" oracle "$capture"
+.venv/bin/python "$fixture/measure_loft.py" candidate "$capture"
+.venv/bin/python "$fixture/measure_loft.py" summary "$capture"
 cmp "$fixture/expected.json" "$capture/oracle.json"
 gzip -dc "$fixture/oracle.step.gz" | cmp - "$capture/three-circle-oracle.step"
 gzip -dc "$fixture/two-circle-oracle.step.gz" | cmp - "$capture/two-circle-oracle.step"
 ```
 
 The reports are `workers.json`, `native-geometry.json`, `oracle.json` and
-`oracle-geometry.json`. Store the four [pinned continuity inputs][continuity]
+`oracle-geometry.json`. The measure replay adds `arris-measures.json`,
+`oracle-measures.json` and `measure-budget.json`. Store the four
+[pinned continuity inputs][continuity]
 under `$capture/continuity/` with the names in `SHA256SUMS`, then run
 `(cd "$capture" && sha256sum --check --strict "$fixture/SHA256SUMS")`.
 

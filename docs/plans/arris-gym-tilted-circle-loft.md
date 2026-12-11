@@ -75,7 +75,7 @@ from measuring them. The default loft serves as the interpolation control.
   and a short budget via public `Model.tight_bounds`. Replay the pinned
   prefix from the changed wheel, enable the passing fixture and bless its
   dump. Amend ADR-0130 and add the bounds changelog bullet.
-- [ ] Step 3 **[2]** — Run the same-body and cross-body integrations above.
+- [x] Step 3 **[2]** — Run the same-body and cross-body integrations above.
   Publish the error budget for volume, area and each first moment in
   the fixture evidence, with the derived centroid and integration error
   estimates. If estimates overlap a residual, report the unresolved
@@ -141,8 +141,11 @@ from measuring them. The default loft serves as the interpolation control.
   Allow 96 steps for its 73-step explicit and 71-step default certificates.
   A shifted chart can leave the closed knot interval, so a failed certificate
   then falls back to the full support and padded boundary (ADR-0130).
-- ⚠ OPEN: How much of each residual is integration error on either body
-  and how much is surface geometry? Agent, step 3.
+- Settled, step 3. Default GProp on the original oracle solid supplies
+  most of the explicit loft's volume and X/Y moment gaps. The converged
+  geometry retains the area gap and a smaller volume gap. The Z moment
+  difference lies within the integration allowance.
+  [Measure error budget](../../tests/fixtures/regression/gym-tilted-circle-loft/README.md#measure-error-budget)
 
 [gym]: https://github.com/arris-labs/arris-gym/blob/dd7df8d1463d7de1773d2d70abee8090736f9c51/docs/reports/arris-0.14.0.md#three-section-luna-prefix
 [continuity]: ../../tests/fixtures/blend/split-side-chamfer-full/README.md#consumer-replay
