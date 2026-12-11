@@ -1,0 +1,20 @@
+{
+  "description": "A drilled cylinder split across its outer wall. The 0.05 size overruns the far cap. A 0.00069 control fits.",
+  "params": {"chart": 1},
+  "variants": {"turned_chart": {"chart": -1}},
+  "steps": [
+    {"name": "target", "op": "cylinder", "base": [0.0, 0.0, -9.998286146607292], "axis": [0, 0, 1], "radius": 4.783753641706921, "height": 19.996572293214584},
+    {"name": "posed", "op": "transform", "of": "target", "rotate": {"axis": [0, 1, 0], "angle_deg": 180}},
+    {"name": "bore1", "op": "cylinder", "base": [37.21228653978781, 1.3838001863709333, 2.006040564276055], "axis": [-1.0, 0.0, 0.0], "radius": 1.8308226597778614, "height": 72.43228321975636},
+    {"name": "drilled", "op": "cut", "target": "posed", "tools": ["bore1"]},
+    {"name": "side", "op": "split", "of": "drilled", "plane": {"origin": [1.1720963699514726, -2.6208059034842117, 2.899277661264001], "normal": [-0.6241345844876018, -0.6259244214836283, -0.467626602148417], "x": ["0.03450856993358642 * chart", "0.5758430373975799 * chart", "-0.8168316563906348 * chart"]}, "side": -1},
+    {"name": "result", "op": "fillet", "of": "side", "edges": [[-4.644717685104859, 1.144943898284277, 5.62239061360635]], "radius": 0.00069}
+  ],
+  "result": "result",
+  "probes": [
+    {"label": "retained", "point": [0, 4, 0], "expect": "in"},
+    {"label": "remote", "point": [20, 0, 0], "expect": "out"},
+    {"label": "rim_removed", "point": [-4.644717685104859, 1.144943898284277, 5.62239061360635], "expect": "out"}
+  ],
+  "analytic": {"counts_differ": "Open CASCADE adds a fitted third face to the tangent fillet contour where Arris builds two stripes.", "counts": {"vertices": 9, "edges": 14, "faces": 6, "loops": 7, "shells": 1, "solids": 1}, "genus": 1}
+}

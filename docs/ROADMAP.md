@@ -198,6 +198,38 @@ with 28 typed refusals.
 Read the active plans for current scope and steps, and the
 [Findings marker and open Nightly gap](BACKLOG.md#findings) for coverage.
 
+### Split-side blend residuals
+
+Selected 2026-12-11 beside C16. The Dec 8 positive-side and Dec 9
+negative-side fillets returned bodies with L5 and S5 violations. The
+Dec 1 positive-side chamfer returned E8 and L5 witnesses. These saved
+draws test whether a split's own output remains usable as a blend
+operand, and whether a refusal names a demonstrated geometric limit.
+Previous fixes cover the pinned far-cap overruns and three fillet seam
+reductions. The independent undecided pairs stay in the findings, with
+the two Dec 9 pairs scheduled for candidate replay. One plan slot stays
+free.
+[Selection and acceptance](plans/split-side-blend-residuals.md) ·
+[Nightly findings](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+
+The Dec 11 Nightly real-part report retains zero kernel-row blockers
+across 153 battery stages, the CTC-02 drill-count disagreement and
+seven named waits. The shared refusal histogram remains 38 parts and
+the script corpus baseline remains 70 of 71 stages built. Deferred
+consumer work includes the 93 guarded gear-loft deadlines, the outer
+Venturi loft's 0.151% volume gap, the two filleted collars'
+outward bounds gaps of 3.73 × 10⁻⁴ and 1.01 × 10⁻³, and 11 loose-box
+propeller verdicts. The local Gym 0.14.0 pin replay gains 282 BenchCAD
+agreements. Its construction checks classify residual oracle measure
+differences for 126 clevis pins and 74 shaft collars as `occt_wrong`.
+The 198 unclassified cross-hole outcomes belong to the earlier
+pinned slice. The explicit Luna prefix still exceeds Gym's volume,
+area and centroid agreement thresholds even with the tighter box.
+[Nightly review](BACKLOG.md#findings) ·
+[Cross-hole rescore](#benchcad-cross-hole-bounds-rescore) ·
+[Gym 0.14.0 report](https://github.com/arris-labs/arris-gym/blob/dd7df8d1463d7de1773d2d70abee8090736f9c51/docs/reports/arris-0.14.0.md#fidelity-replay) ·
+[Venturi and other fidelity evidence](#tilted-circle-venturi-loft)
+
 ### Completed milestones
 
 **Pull-handle cylinder tangency.** Selected 2026-12-03 to restore closure

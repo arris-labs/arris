@@ -6,6 +6,17 @@
 
 **Last contiguous Nightly run reviewed:** `48844036096` (2026-12-11).
 
+Split-side blend residuals selection reviewed the available reports from
+the [Dec 11 Nightly](https://github.com/arris-labs/arris/actions/runs/48844036096)
+on `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb`. The real-parts report
+repeats the CTC-02 AP242 drill-count disagreement and seven named waits.
+Its 27 surveys give 146 agreements and seven mutual refusals across 153
+battery stages, with zero kernel-row blockers. Bench reports zero shared
+cases past 3×. The differential and property jobs were still running.
+At selection the contiguous marker was still at Dec 10.
+[Real-parts report](https://github.com/arris-labs/arris/actions/runs/48844036096/artifacts/16555698592) ·
+[Bench report](https://github.com/arris-labs/arris/actions/runs/48844036096/artifacts/16559077765)
+
 **Final Dec 11 review.** This supersedes the partial review at selection.
 All jobs are accounted for. The 13 JUnit reports
 contain 15 property failures, including two omitted NURBS minima under
@@ -99,6 +110,15 @@ regression still takes minutes and reports the recorded centroid gap.
   [Chamfer](../tests/fixtures/blend/split-side-chamfer-full/README.md) ·
   [Fillet](../tests/fixtures/blend/split-side-fillet-full/README.md#candidate-acceptance)
 - Seen and reproduce: [Recorded draws and replay](evidence/backlog/blend-replays.md#split-side-of-a-body-is-not-an-operand-clean-at-full).
+- Residuals selection rechecked the archived Dec 1, Dec 8 and Dec 9
+  split JUnits. The Dec 1 chamfer also reports L5 on `f88`; the
+  first E8 witness on `e159` lies at parameters `3.0422980451935624`
+  and `3.2408874992173033`. Dec 9 shard 1/chunk 58 pairs NURBS
+  `f119/f120` on the negative side; shard 2/chunk 10 pairs plane
+  `f82` and NURBS `f85` on the positive side. The plan pins the
+  three returned-body crossing draws and records the two undecided
+  cases in candidate replay.
+  [Plan and hashes](plans/split-side-blend-residuals.md#acceptance)
 
 ### cut-many-differs-from-the-chain-of-cuts
 

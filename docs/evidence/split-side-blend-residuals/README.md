@@ -1,0 +1,218 @@
+# Split-side blend residuals
+
+## Pinned baseline
+
+All seven input hashes in the [plan](../../plans/split-side-blend-residuals.md)
+checked with `sha256sum --check --strict`. The three property commands
+ran on a detached worktree at the planned start `17dd56a17bf4`.
+The intervening commits through `7149ed15` leave the workspace crates
+and fixtures identical. Each direct case checks both halves live
+and after native read-back, with zero Full violations and zero unchecked
+rows. The two invalid results are also rejected by the native reader
+with the same violation kinds.
+
+| Nightly draw | Start-revision replay | Direct public call at 0.05 |
+| --- | --- | --- |
+| Dec 1 shard 0 / chunk 102 | Fails in 54.85 s, E8 `e159`, L5 `f88` | [Reduced box](../../../tests/fixtures/regression/split-bore-chamfer-fold/fixture.json) returns E8 and L5 |
+| Dec 8 shard 1 / chunk 13 | Fails in 428.67 s, L5 `f87`, S5 `f44/f88` | [Three-bores reduction](../../../tests/fixtures/regression/split-bore-fillet-crossing/fixture.json) returns L5 and S5 |
+| Dec 9 shard 3 / chunk 59 | Passes in 11.43 s | [Drilled-cylinder reduction](split-cylinder-far-cap-fillet/fixture.json) refuses with `BlendTooLarge` |
+
+The reductions remove the probe boolean and unrelated operations in
+the property and use points on the selected rims to retain its choice.
+The original cap chart and the chart turned by a half turn give the
+same Full outcomes on both residuals and all three controls.
+
+## Dec 8 positive fillet
+
+The first cap coedge selects the ellipse on bore 1, interval
+`[5.4661713077691, 10.1837960244909]` in the direct draw and midpoint
+`(0.475854900757, 1.547004826139, 0.287506679380)`. The blend follows
+one edge. Dropping bore 2 preserves the selected rim and makes the blend
+pass. Dropping bore 3 changes the endpoint of the ellipse and leads to a
+`VertexBlend` refusal, so the reduction retains all three bores.
+
+Let `n` point into the positive side and let `o` be the split-frame
+origin. The concave rolling ball on bore 1 of radius `R` has centre
+`c` at radial distance `R + r` from its axis and `n · (c − o) = r`.
+Its planar contact is `c − r n`. Minimise the signed radial distance
+of this contact to bore 2 over the ellipse. The minimum clears the
+second bore by `0.002777758555` at radius `0.04`, is zero at
+`0.044339419545`, and is `−0.003621534969` at `0.05`.
+The two exact planar contact crossings at `0.05` are near
+`(0.026763490720, 1.354348686836, 0.361648731067)` and
+`(0.229803461805, 1.460174194070, 0.301373350284)`.
+
+The fitted stripe at `(u, v) = (0.950000030711, 7.907938040188)`
+meets the cylindrical surface of bore 2 at
+`(0.185466335630, 1.435417744875, 0.317168521288)` with a radial
+residual of `4.4e-16`. Both trimmed domains classify the point inside.
+The stripe and bore 2 have no shared edge. The original cylinder caps
+are at world `z = ±4.189571169032`, clear of this witness. The same
+outer loop of the split cap contains both the contact's end incidences and
+the two retained arcs of bore 2. In [walked_contacts](../../../crates/arris-ops/src/blend/walked_blend.rs#L597),
+the planar fillet branch samples 23 interior points and skips crossing
+the loop that holds an end. The out-of-face interval between stripe
+parameters `v ≈ 7.891714` and `7.964172` lies between successive
+samples. The fit is already out of bounds before rebuild.
+
+Open CASCADE builds a body at `0.05` and exact BRepCheck rejects it.
+NX builds a one-stripe blend at the same radius with a residual of
+`5.58e-15` to the rolling-ball law. Its exported body passes exact
+BRepCheck and has one more planar face than its admitted control. The
+additional face lies on the split plane and divides the retained cap
+trim into pieces with areas `35.89148` and `44.66462`. The current
+single-stripe rebuild would need that additional subdivision to admit
+this size. [Open CASCADE](occt-dec08.json) · [NX at 0.05](nx/dec08-0p05.json) ·
+[NX local residuals](nx/dec08-0p05-contact.json)
+
+## Dec 9 negative fillet
+
+The bore divides the outer-wall ellipse into two tangent arcs and
+keeps the historical selector at
+`(-4.644717685105, 1.144943898284, 5.622390613606)`. In the direct
+draw the selected arc is `e48`, range
+`[3.928422618017744, 4.411794822835375]`, and the mate is `e49`.
+The fitted contact on the mate would leave the original cylindrical
+wall `f31` through the far cap. The public call returns
+`Degenerate { reason: Blend(TooLarge), entities: [e49, f31] }`.
+Removing the drill also refuses and merges the selected arc and its mate
+into one. The reduction keeps the drill and the two-arc chain.
+
+Use world `z` toward the far cap and set `n` to the negated split
+normal, `d = n · o`, `h = hypot(n.x, n.y)` and `R` to the outer
+radius. The inside of the cylindrical wall puts the ball centre at radial
+distance `R − r`. The maximum wall contact height is
+`(d + r + h * (R − r)) / n.z`. The far cap is at
+`z = 9.998286146607`. The unblended rim clears it by
+`0.000173270532`. The contact reaches it at `r = 0.000698054553`,
+crosses by `0.012237688705` at `0.05`, and clears it by
+`0.000001999264` at `0.00069`. This is the same far-cap geometry that
+the existing cylindrical contact fit checks for the
+[Dec 10 fillet](../../../tests/fixtures/blend/split-side-fillet-full/README.md#rolling-ball-clearance).
+
+Open CASCADE fails the build at `0.05` and NX refuses it with “The
+blend rolls across a sharp edge and cannot be trimmed.” All three
+kernels build the control. Arris keeps two stripes, Open CASCADE
+has three, and NX uses one. The corresponding body counts are
+`9/14/6/7/1` for Arris and `10/16/7/8/1` for Open CASCADE
+(`V/E/F/L/S`, genus 1). NX has five faces and 12 edges. At radius
+`0.00069`, the maximum support residual is `1.79e-7` for
+Open CASCADE and `2.19e-15` for NX. [Open CASCADE](occt-dec09.json) ·
+[NX at 0.05](nx/dec09-0p05.json) · [NX local residuals](nx/dec09-0p00069-contact.json)
+
+## Dec 1 positive chamfer
+
+Replacing the rounded block with a box drops four corner faces while
+preserving the drilled wall, the split ellipse interval
+`[2.1388210378920274, 4.261070576757857]`, and the E8 parameter pair.
+The historical first coedge is now the same geometric ellipse selected
+at `(-3.531054770217, -0.326358673134, -0.289906373261)`. Removing the
+drill removes that rim and the failure. The chamfer follows one edge.
+
+The 3D contact on the bore is a degree-three NURBS over
+`[2.130280429372939, 4.260191089740131]`. Its first E8 parameters are
+`3.042298045194` and `3.240887499217`. Direct evaluation reports
+`8.98e-8` separation at edge tolerance `1e-7`, with unit tangent
+dot product `−0.04645`. On the bore, both pcurve lifts are within
+`7.42e-9` of the 3D points and are `9.38e-8` apart. The stripe
+pcurve is its `u = 0` isocurve and reproduces the 3D points exactly.
+The UV in the stripe remains separated along `v`, while the bore's
+pcurve returns to the same part of the cylinder.
+
+For an independent check, let `p` and `T` be the exact ellipse
+point and unit tangent, `b` the bore axis and `e` its radial unit
+vector at `p`. A candidate bore-wall chord can be written
+`v = R * ((cos θ − 1) * e + sin θ * (b × e)) + z * b`.
+Solve `v · T = 0`, `|v| = distance`, on the side into the retained
+face. For unique local solves the two variables can be reduced to the
+angle `a` with `θ = 2 asin(distance * sin a / (2 R))` and
+`z = distance * cos a`. At distance `0.05` the exact locus
+returns to `(-3.519783603895, -0.341655458557, -0.242018554967)`
+at `t = 3.042297714926` and `3.240887592254`. At distance
+`0.025` the two original E8 parameters are `0.036215519352`
+apart on the same law. The fold is present in the contact construction
+that feeds the pcurve fit and precedes rebuild.
+
+Exact BRepCheck rejects Open CASCADE's result at `0.05` and accepts
+its control at `0.025`. NX's symmetric-offset mode builds both
+sizes on the original rounded operand, with changes at `0.025` of
+`−0.001167344968` in volume and `−0.017574724126` in area.
+The Dec 7 measurements also established that this NX mode uses a
+different wall chord. The exact construction and the Open CASCADE
+control give the reference values for the box reduction.
+[Open CASCADE](occt-dec01.json) · [NX at 0.025](nx/dec01-0p025.json) ·
+[NX at 0.05](nx/dec01-0p05.json) ·
+[Dec 7 NX chord comparison](../../../tests/fixtures/blend/split-side-chamfer-full/README.md#independent-nx-comparison)
+
+## Controls and independent measures
+
+Each entry is a result-minus-operand change from that kernel's own
+in-memory shapes in fixture units. The admitted fixture comparisons
+use an absolute tolerance of `1e-6` on each change. The two live
+regressions have desired assertions for `BlendTooLarge` and unchanged
+native model bytes. Their controls check counts and probes against
+Open CASCADE, along with provenance and native read-back. The Dec 9
+fixture is staged as evidence for the next acceptance step.
+
+| Control and source | Volume change | Area change |
+| --- | ---: | ---: |
+| Dec 1 `0.025`, Arris | −0.000744843016 | −0.013097321520 |
+| Dec 1 `0.025`, Open CASCADE | −0.000744757526 | −0.013097411022 |
+| Dec 8 `0.04`, Arris | −0.007571697605 | −0.381842243968 |
+| Dec 8 `0.04`, Open CASCADE | −0.007574440375 | −0.381884377320 |
+| Dec 8 `0.04`, NX | −0.007572075213 | −0.381842089086 |
+| Dec 9 `0.00069`, Arris | −0.000012206395 | −0.035400657349 |
+| Dec 9 `0.00069`, Open CASCADE | −0.000012165516 | −0.035400707008 |
+| Dec 9 `0.00069`, NX | −0.000012172850 | −0.035401112554 |
+
+At the admitted Dec 8 size Open CASCADE's wall residual is
+`5.19e-6` and NX's is `2.84e-15`. These local measurements support
+using the NX changes for the fillet controls under ADR-0073. The
+[Dec 8 native report](nx/dec08-0p04.json) and
+[local residuals](nx/dec08-0p04-contact.json) retain the two runs.
+
+## Replay
+
+Run from the Arris checkout root with the locked oracle Python.
+The ignored tests run the desired public call. They go red on the
+start revision with the E8/L5 and L5/S5 reports above.
+
+```sh
+ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
+  --run-ignored ignored-only --no-fail-fast -E 'test(/^regression_split_bore_/)'
+
+evidence=docs/evidence/split-side-blend-residuals
+chamfer=tests/fixtures/regression/split-bore-chamfer-fold
+bore=tests/fixtures/regression/split-bore-fillet-crossing
+far_cap="$evidence/split-cylinder-far-cap-fillet"
+oracle=tools/oracle/.venv/bin/python
+"$oracle" "$evidence/occt_diagnostics.py" "$chamfer" 0.05 0.025
+"$oracle" "$evidence/occt_diagnostics.py" "$bore" 0.05 0.04 0.045
+"$oracle" "$evidence/occt_diagnostics.py" "$far_cap" 0.05 0.00069
+"$oracle" tools/oracle/expected.py "$chamfer" "$bore" "$far_cap"
+```
+
+The original NX inputs in the step's capture tree have
+[SHA-256 hashes](nx-inputs.sha256) relative to its root. To generate
+fresh native inputs, pass `--nx-cases "$replay/nx" --label dec08`
+or `--label dec09` to the corresponding diagnostic command.
+Use the [original rounded recipe](dec01-rounded-fixture.json) as
+`fixture.json` in a temporary directory to stage the two chamfer
+comparisons with `--label dec01`. Use a new absolute `replay`
+directory. The script builds the independently checked Open CASCADE
+operand, scales it by 100, and exports it for NX import. The NX
+launcher uses the pinned `nx-distill` checkout at `62c6209` and
+`NX_HOST` from that checkout's local machine notes.
+
+```sh
+../nx-distill/tools/nx_run.sh "$replay"/nx/arris-split-residual-*-x100
+case_dir="$replay/nx/arris-split-residual-dec08-0p04-x100"
+bash "$evidence/replay-nx-contacts.sh" ../nx-distill "$case_dir" "$bore" \
+  "$replay/dec08-control-contact"
+```
+
+Repeat the contact command for `dec08-0p05` with `"$bore"` and
+`dec09-0p00069` with `"$far_cap"`. The journal samples a 16 × 16
+grid on the imported operand's native blend before STEP export and
+writes `nx.json`. Its support selector verifies that duplicated planar
+faces share the same underlying plane.

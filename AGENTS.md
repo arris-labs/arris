@@ -74,7 +74,7 @@ cargo install cargo-fuzz --locked
 **Same-domain cleanup and the differential binary-cut probe done.** The split cylinder cleans to four faces and both chamfers pass Full after native read-back. The saved probe classifies `Outside` live and after native read-back.
 **Tilted Venturi loft done.** The explicit three-circle prefix meets Gym's padded bounds limit on all six sides and passes Full live and after native read-back. The fixture attributes the remaining measure gaps.
 **Split-side blend Full validation done.** Overreaching chamfers and fillets return typed refusals, both admitted controls and three fillet seam reductions pass Full after native read-back, and both consumer replays match.
-**Next:** `/plan split-side-blend-residuals` to reconcile the independent Full failures on checker-valid split operands.
+**Next:** `/work split-side-blend-residuals` to resolve the pinned Full crossing failures on split operands.
 
 ## Rules that are not derivable from the code
 
