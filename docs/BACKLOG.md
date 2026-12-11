@@ -832,6 +832,17 @@ existing centroid disagreement recorded below.
   fillet's undecided NURBS pair `f52/f53` in `s12`. The
   [posed cylinder reduction](../tests/fixtures/regression/split-cap-fillet-seam-undecided/README.md)
   also reproduces on `c09e6c8b`.
+- Split-side fillet selection (2026-12-11): the Dec 10 split JUnit
+  retains three shrunk inputs. Positive-side shard 3, chunk 5 gives
+  L5 on `f49` and S5 on `f5/f52` from a plain cylinder of radius
+  `7.058587205821759` and height `18.537847701573632`. Negative-side
+  shard 0, chunk 91 leaves `f89/f90` undecided from a drilled cylinder.
+  Positive-side shard 1, chunk 117 leaves `f52/f53` undecided from a
+  plain cylinder. The Dec 7 posed-cylinder fixture still reports
+  `S5? s2g1` on `f9g1/f10g1` at `b4502c69`. Dec 10 is still the
+  latest Nightly on main and the contiguous marker remains there.
+  [Dec 10 split JUnit](https://github.com/arris-labs/arris/actions/runs/48597705697/artifacts/16454895587) ·
+  [Plan and pinned replays](plans/split-side-fillet-full.md)
 
 ### cut-many-differs-from-the-chain-of-cuts
 

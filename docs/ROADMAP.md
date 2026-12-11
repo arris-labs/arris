@@ -2433,6 +2433,33 @@ allowance.
 [Measure error budget](../tests/fixtures/query/gym-tilted-circle-loft/README.md#measure-error-budget) ·
 [Remaining Venturi gaps](BACKLOG.md#tilted-venturi-loft-measures-and-admission)
 
+### Split-side fillet Full validation
+
+Selected 2026-12-11 beside C16, with one plan slot still free. Dec 10
+Nightly returned a filleted split side with L5 and S5 violations and
+reported two other split-side fillets with undecided NURBS pairs. The
+saved Dec 7 posed-cylinder reduction still reports an undecided seam
+on the local tip. The returned-body violations take priority under
+ADR-0020. First establish the rolling-ball clearance and repair the
+proved cause, then resolve the saved seam and replay the two Dec 10
+seam draws. The plan requires Full live and after native read-back on
+admitted cases and preserves the 42 BenchCAD verdicts and native
+digests and 940 CAD-Recode builds.
+[Plan](plans/split-side-fillet-full.md) ·
+[Finding and replay](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+
+The Nightly marker remains at Dec 10, the latest completed run on
+main. The 38-part refusal histogram and 70 of 71 built script stages
+remain the shared baseline. The latest real-parts report has zero
+kernel-row blockers across 153 stages, the CTC-02 drill-count
+disagreement and seven named waits. The consumer deferrals remain
+the 93 guarded helical deadlines, the outer Venturi loft's 0.151%
+volume gap, the two filleted collars' outward bounds gaps of
+3.73 × 10⁻⁴ and 1.01 × 10⁻³, and 11 loose-box propeller verdicts.
+[Nightly review](BACKLOG.md#findings) ·
+[C16 acceptance](#c16--tangent-contact-face-arrangements) ·
+[Consumer evidence](#tilted-circle-venturi-loft)
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and

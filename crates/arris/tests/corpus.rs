@@ -55,6 +55,8 @@ mod shell;
 mod sketch_left_edge_cut;
 #[path = "corpus/split_side_chamfer.rs"]
 mod split_side_chamfer;
+#[path = "corpus/split_side_fillet.rs"]
+mod split_side_fillet;
 #[path = "corpus/tangent_bore_column.rs"]
 mod tangent_bore_column;
 #[path = "corpus/tangent_boss_corner.rs"]
@@ -78,6 +80,11 @@ fn cad_recode_sketch_contact_317_solid_probe() {
 #[test]
 fn cad_recode_sketch_contact_71_solid_probe() {
     cad_recode_sketch_contact_71::solid_probe();
+}
+
+#[test]
+fn split_side_fillet_full_admitted_radius() {
+    split_side_fillet::admitted();
 }
 
 fn run(name: &str) {
@@ -2537,6 +2544,10 @@ corpus_tests! {
     /// common with a half-space box offsets clean.
     #[ignore = "kernel bug: offset_faces of a split side's cut face fails the checker at V2, V3 and L2, 2.6e-7 and 1.5e-2 (docs/BACKLOG.md, a split side's cap offset)"]
     regression_split_cap_offset_checker_fault => run "regression/split-cap-offset-checker-fault";
+    /// The rolling-ball wall contact crosses the retained far rim.
+    #[ignore = "the walked fillet admits the overrun and returns L5 and S5 violations"]
+    regression_split_side_fillet_full => custom "regression/split-side-fillet-full",
+        split_side_fillet::overrun;
     /// Full must decide the two fillet stripes across the seam of a posed split cap.
     #[ignore = "the two NURBS fillet stripes are undecided at S5"]
     regression_split_cap_fillet_seam_undecided => custom "regression/split-cap-fillet-seam-undecided",

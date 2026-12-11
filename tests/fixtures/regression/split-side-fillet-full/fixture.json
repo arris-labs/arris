@@ -1,0 +1,17 @@
+{
+  "description": "An oblique cylinder split with only 0.006744830002 of axial clearance at its farthest point. The radius 0.0348 keeps the rolling-ball wall contact inside the positive side. At radius 0.05 the contact crosses the retained far rim and the stripe enters the far cap.",
+  "steps": [
+    {"name": "cylinder", "op": "cylinder", "base": [0, 0, -9.268923850786816], "axis": [0, 0, 1], "radius": 7.058587205821759, "height": 18.537847701573632},
+    {"name": "posed", "op": "transform", "of": "cylinder", "rotate": {"axis": [0, 1, 0], "angle_deg": 180}},
+    {"name": "side", "op": "split", "of": "posed", "plane": {"origin": [1.6326756632343042, 4.084056122663916, 3.309575366180279], "normal": [0.6090125551921537, -0.7001643024582496, -0.37265756020974106], "x": [-0.7717396020064166, -0.6315432678145454, -0.07463971846881048]}},
+    {"name": "result", "op": "fillet", "of": "side", "edges": [[-6.541620373125178, -2.6515761795777695, 2.6059813659981668]], "radius": 0.0348}
+  ],
+  "result": "result",
+  "tolerances": {"volume_rel": 3e-08, "area_rel": 1e-07, "centroid_abs": 2e-07, "inertia_rel": 5e-07},
+  "probes": [
+    {"label": "inside", "point": [0, 0, 0], "expect": "in"},
+    {"label": "outside", "point": [1.6326756632343042, 4.084056122663916, 5], "expect": "out"},
+    {"label": "rim_removed", "point": [-6.541620373125178, -2.6515761795777695, 2.6059813659981668], "expect": "out"},
+    {"label": "far_cap", "point": [0, 0, -9.268923850786816], "expect": "on"}
+  ]
+}
