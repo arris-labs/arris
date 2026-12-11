@@ -55,7 +55,7 @@ NURBS intersection or Full validation coverage remain follow-ups.
 or numeric case within a given design. **[3]** unproven, with robustness
 or a bound to establish.
 
-- [ ] Step 1 **[3]** — Reduce Dec 10 shard 3 chunk 5 first. Save the original
+- [x] Step 1 **[3]** — Reduce Dec 10 shard 3 chunk 5 first. Save the original
   rim coedge, its range and adjacent trims, prove the input sides pass
   Full, and locate the first bad decision behind L5 on f49 and S5 on
   f5/f52. Commit a regression with the desired verdict and a nearby
@@ -140,14 +140,16 @@ dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d  benchcad-oracl
 
 ## Open questions
 
-- Settled locally: chunk 5 exceeds the rolling-ball reach of the far
+- Settled: chunk 5 exceeds the rolling-ball reach of the far
   retained cap. The exact limiting radius is `0.034894831338601`.
   Radius `0.05` overruns the cap by `0.002919681536405` along the
   axis. The fitted wall contact agrees with the exact witness, but
   the fit check skips the outer loop after its interior samples miss
   the excursion. The `0.0348` control clears the cap and passes Full
-  live and after native read-back. The
-  [reduction and OCCT record](../../tests/fixtures/regression/split-side-fillet-full/README.md)
-  preserve the evidence. Step 1 still requires the NX runs.
+  live and after native read-back. NX refuses the larger radius because
+  its blend crosses a sharp edge and cannot be trimmed. NX and Open
+  CASCADE both build the control and Dec 7 seam. The
+  [reduction and oracle records](../../tests/fixtures/regression/split-side-fillet-full/README.md)
+  preserve the measures and local ball-to-support comparisons.
 - ⚠ OPEN: Which Dec 10 seam pairs share the saved Dec 7 cause? The agent
   decides in step 3 from the exact arc and trimmed overlap witnesses.

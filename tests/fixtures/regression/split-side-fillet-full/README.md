@@ -105,7 +105,44 @@ tools/oracle/.venv/bin/python tools/oracle/expected.py "$fixture" \
   tests/fixtures/regression/split-cap-fillet-seam-undecided
 ```
 
-NX remains pending. The workspace capture under
-`target/split-side-fillet-full-replay/nx/` holds the three job inputs
-with positive operands at scale 100, a tangent-chain selector and
-in-memory accuracy 1.0.
+### NX native results
+
+NX 2506 build 9120 found one edge at each selector and followed two
+tangent edges. It refused `0.05` on the Dec 10 side with “The blend
+rolls across a sharp edge and cannot be trimmed.” It built the `0.0348`
+control and the Dec 7 seam, each with one blend face, five total faces
+and nine edges. Open CASCADE uses two blend faces in each built case.
+
+The recorded volume and area changes compare each result with its own
+imported operand. The residual journal sampled the native NX blend on
+a 16 × 16 grid and located the exact supports in the imported body by
+the split normal and cylinder radius. Each built body had 256 trimmed
+samples. The maximum difference from the expected distance to either
+support was `1.14e-14` in fixture units. The corresponding Open CASCADE
+maxima were `2.13e-6` on the control and `1.95e-5` on the seam. Under
+ADR-0073, those local residuals establish that the sampled NX surfaces
+track the rolling-ball law more closely. The volume-change differences
+between the oracles are `9.67e-6` on the control and `1.27e-5` on the
+seam.
+[NX diagnostic record](nx-diagnostics.json) ·
+[ADR-0073](../../../../docs/adr/0073-a-fixtures-measure-differs-may-rest-on-a-second-oracles-record.md)
+
+| NX case | Volume change from operand | Area change from operand | Maximum plane residual | Maximum wall residual |
+| --- | ---: | ---: | ---: | ---: |
+| Dec 10, 0.05, refused | — | — | — | — |
+| Dec 10, 0.0348, built | −0.004153131987 | −0.238857825066 | 2.09e-15 | 2.46e-15 |
+| Dec 7, 0.05, built | −0.011282519646 | −0.452325204855 | 8.95e-15 | 1.14e-14 |
+
+Run the saved jobs from the Arris checkout root with Bash, Python 3.10
+or later, the sibling `nx-distill` checkout at `62c6209` and its saved NX
+SSH configuration. The jobs use scale 100 and native mass-property
+accuracy 1.0. The first command checks the six input hashes. The second
+measures the rolling-ball residuals in memory before STEP export.
+
+```sh
+capture=target/split-side-fillet-full-replay
+fixture=tests/fixtures/regression/split-side-fillet-full
+bash "$capture/run-nx.sh" ../nx-distill
+bash "$capture/run-nx-residuals.sh" ../nx-distill "$fixture/nx_diagnostics.py"
+python3 "$fixture/nx_record.py" "$capture" > "$capture/nx-diagnostics.regenerated.json"
+```
