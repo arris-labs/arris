@@ -198,6 +198,15 @@ with 28 typed refusals.
 Read the active plans for current scope and steps, and the
 [Findings marker and open Nightly gap](BACKLOG.md#findings) for coverage.
 
+### Focused design references
+
+Selected 2026-12-12 beside C16. The Operations introduction alone
+costs 120,614 bytes to retrieve by heading. Use the side slot for
+[focused design references](plans/design-docs.md). Split-side Full
+failures retain kernel priority. The Dec 11 review still has zero
+kernel blockers in 153 stages. Keep the [shared baseline](#beside-the-cycles)
+and defer the 93 gear timeouts and [other measured gaps](#tilted-circle-venturi-loft).
+
 ### Completed milestones
 
 **Pull-handle cylinder tangency.** Selected 2026-12-03 to restore closure

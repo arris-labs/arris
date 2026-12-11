@@ -407,3 +407,22 @@ The JUnit reports retain the exact tests and shrunk inputs.
 | [Split-side Full](../../BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full) | `a_side_is_an_operand_of_every_operation` fillet shard 3/5 (L5 and S5), 0/91 and 1/117 (S5?) |
 | [Multi-tool counts](../../BACKLOG.md#cut-many-differs-from-the-chain-of-cuts) | `cut_many_is_the_chain_of_cuts::shard_1`, chunk 29, counts `[1, 9, 36, 24]` against `[1, 9, 38, 26]` |
 | [Timeout](../../BACKLOG.md#nightly-tests-time-out-at-four-hours) | `every_other_pair_is_unsupported` |
+
+## December 11
+
+On 2026-12-12 the [Dec 11 run](https://github.com/arris-labs/arris/actions/runs/48844036096)
+at `af8a24ec` still had two property jobs running and body_read fuzz
+cancelled. Differential passed. Keep the marker at Dec 10. Replay with
+5000 cases and seed
+`8cf7e84e772af381bbdb0fbfa849bc4a11aa576b02ba494abe2a71c4cfafad12`.
+The available JUnits include four known failures (shard/chunk).
+
+- [Split Full](../../BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full),
+  positive side, boolean-quadric+split. Fillet 2/12 S5? f66/f67,
+  chamfer 0/96 E8 e114, fillet 3/72 L5 f73 and f76 and S5 f29/f78.
+- [Cusp corner](../../BACKLOG.md#cusp-corner-complement-fillets-no-closed-form-torus-pair),
+  blend-rest mutual trim 3/131, no closed form for torus edges e15/e22.
+- [Undecided blend](../../BACKLOG.md#blend-properties-leave-s5-undecided).
+  The subsequent blend-named+corpus report adds a fifth known draw.
+  Oblique chains shard 2, chunk 45 leaves S5? on s5, plane f43 against
+  NURBS f53. Only boolean-crossing+workspace-rest remains in progress.

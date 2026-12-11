@@ -6,18 +6,8 @@
 
 **Last contiguous Nightly run reviewed:** `48597705697` (2026-12-10).
 
-On 2026-12-12 the [Dec 11 run](https://github.com/arris-labs/arris/actions/runs/48844036096)
-at `af8a24ec` still had two property jobs running and body_read fuzz
-cancelled. Differential passed. Keep the marker at Dec 10. Replay with
-5000 cases and seed
-`8cf7e84e772af381bbdb0fbfa849bc4a11aa576b02ba494abe2a71c4cfafad12`.
-The available JUnits include four known failures (shard/chunk).
-
-- [Split Full](#split-side-of-a-body-is-not-an-operand-clean-at-full),
-  positive side, boolean-quadric+split. Fillet 2/12 S5? f66/f67,
-  chamfer 0/96 E8 e114, fillet 3/72 L5 f73 and f76 and S5 f29/f78.
-- [Cusp corner](#cusp-corner-complement-fillets-no-closed-form-torus-pair),
-  blend-rest mutual trim 3/131, no closed form for torus edges e15/e22.
+**Gap.** Dec 11 still has one property job running. Five known
+draws are accounted for so far. [Run and replays](evidence/backlog/nightly-runs.md#december-11)
 
 Dec 10 review covered all 13 JUnits, ten known property failures and
 three added triage keys. The saved binary-cut probe accounts for the
