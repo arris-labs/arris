@@ -5,7 +5,8 @@ here is used as written in code, docs, plans and commits; the words under
 _Avoid_ are the synonyms it replaces. Definitions say what a thing **is**;
 how it works lives in the design doc section named beside it. Standard
 B-Rep and NURBS vocabulary (face, loop, coedge, pcurve, knot) means what
-the literature means and is defined in `docs/DATA-MODEL.md`, not here.
+the literature means. The [data-model index](docs/DATA-MODEL.md) links
+to the topic pages that define these terms.
 
 ## The model
 

@@ -58,7 +58,11 @@ the E8, L5 and S5 rows in the data model. Include the documentation index
 rows for those four routes, the roadmap's Active work link and preamble,
 the backlog's Findings link, the Operation index's walked-stripe bullet
 and the Invariants heading and preamble. Recheck the route if any of these
-entries grows or moves.
+entries grows or moves. If the selection or finding is absent, use the
+2026-12-12 working-tree measurements for both (1,954 bytes for the
+selection and 1,723 for the finding). Count all other entries from
+the current tree. Include trailing blank lines for complete sections.
+Stop the Invariants preamble at the end of its first paragraph.
 
 The pipeline is walked by the shared skills `/idea`,
 `/plan`, `/work`, `/retire` and, at a cycle boundary, `/close-cycle`

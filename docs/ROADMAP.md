@@ -198,15 +198,6 @@ with 28 typed refusals.
 Read the active plans for current scope and steps, and the
 [Findings marker and open Nightly gap](BACKLOG.md#findings) for coverage.
 
-### Focused design references
-
-Selected 2026-12-12 beside C16. The Operations introduction alone
-costs 120,614 bytes to retrieve by heading. Use the side slot for
-[focused design references](plans/design-docs.md). Split-side Full
-failures retain kernel priority. The Dec 11 review still has zero
-kernel blockers in 153 stages. Keep the [shared baseline](#beside-the-cycles)
-and defer the 93 gear timeouts and [other measured gaps](#tilted-circle-venturi-loft).
-
 ### Completed milestones
 
 **Pull-handle cylinder tangency.** Selected 2026-12-03 to restore closure
@@ -451,6 +442,15 @@ its residuals bullet 558. All 57 finding headings, 226 raw ideas and the
 committed histogram survive. All 13 docs tests pass.
 [Findings and replay links](BACKLOG.md#findings) ·
 [Measured deferrals](#tilted-circle-venturi-loft)
+
+### Focused design references
+
+Selected 2026-12-12 because the Operations introduction alone took
+120,614 bytes to read by heading. The [split-side reading route](README.md#document-lifecycle)
+now takes 12,260 bytes, down from 156,068. All 187 code paths resolve
+across the [architecture](ARCHITECTURE.md) and [data model](DATA-MODEL.md)
+pages. Split-side Full failures retain priority over the
+[measured deferrals](#tilted-circle-venturi-loft).
 
 ## Earlier tooling
 
