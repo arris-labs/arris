@@ -17,6 +17,12 @@ into its version (ADR-0027).
   the model's chart clearance pass validation, including after native
   read-back.
 
+### Breaking
+
+- Handle `arris_debug::differential::Outcome::KnownOracleDisagreement`
+  in exhaustive matches. It carries the label of a probe held to an
+  independently proven classification where the pinned oracle disagrees.
+
 ## 0.14.0 — 2026-12-08
 
 - `chamfer` reports `BlendTooLarge` when a split cap's rim chamfer

@@ -2090,6 +2090,28 @@ existing centroid disagreement recorded below.
 - State: measured.
 - The fix is: shrink both examples and localise the missed part of each section.
 
+### dec-10-binary-cut-probe
+
+- What: Arris reports `Outside` where Open CASCADE reports `In` at one
+  binary-cut probe.
+- Where: `arris_and_the_oracle_agree_on_drawn_recipes` in
+  `crates/arris/tests/differential.rs`.
+- Seen: Dec 10 Nightly run `48597705697` on
+  `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb`, case 237 of 1,000 draws.
+- Reproduce: use the Dec 10 seed and the commands in the
+  [binary-cut fixture](../tests/fixtures/boolean/differential-binary-cut-classification/README.md#differential-replay).
+- Evidence: Open CASCADE first disagrees on the ellipse prism before its
+  pose. Inverse poses put the saved probe beyond both fuse operands'
+  upper caps, and the measured trimmed-boundary clearance on every
+  operand and prefix is at least 8.0895 units. The two cap controls
+  agree on both kernels. Dec 10 case 237 is the sole known oracle
+  disagreement and the three original exclusions hold. The fixed seed
+  has 722 agreements, zero exclusions and zero known disagreements.
+  Both replays pass, and the BenchCAD and CAD-Recode continuity rows
+  match the same-domain baseline.
+- State: pinned oracle disagreement under ADR-0015. The fixture
+  requires `Outside` live and after native read-back.
+
 ### differential-multi-tool-probe-classifies-out-instead-of-in
 
 - What: the multi-tool differential classified a probe as Out where Open CASCADE reported In.

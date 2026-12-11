@@ -2866,7 +2866,7 @@ integrates mass properties over the B-Rep.
   every `op ==` branch of the oracle's `recipe.py` — the fixture test of
   roadmap §Fixtures, one function per `corpus::Stage`, the six that read
   no file — checker, counts, measure, mesh, probes, provenance — run
-  together by `corpus::stages` before the STEP round trip and the dump — a `profile` step built into a `geom::Profile` kept
+  together by `corpus::run` before the STEP round trip and the dump — a `profile` step built into a `geom::Profile` kept
   beside the bodies for the sweep steps that name it, no body and no
   accounting of its own; a `scale_body` step finds its source by `of` and
   applies its positive finite `factor` about the world origin, using
@@ -2887,11 +2887,10 @@ integrates mass properties over the B-Rep.
   the oracle's reading
   of the STEP, the mass properties against the oracle's within the
   fixture's tolerances, the mesh closed and within `mesh_volume_rel`,
-  every probe classified as the oracle classifies it
-  (`classify_point`, exactly: both sides have their own tolerance for
-  "on" and a probe is placed so the two agree, so a disagreement is a
-  finding and never something a band is widened to cover), provenance
-  accounting, the dump; `ARRIS_BLESS=1` writing `dump.txt` (`dump.<variant>.txt` for another
+  every probe held to the recorded oracle class at the recipe's probe
+  tolerance, or to the independently proven class for a pinned oracle
+  disagreement (ADR-0015), provenance accounting, the dump;
+  `ARRIS_BLESS=1` writing `dump.txt` (`dump.<variant>.txt` for another
   variant); a result the
   oracle recorded no solid for must fail with `OpError::Degenerate`, and
   one the recipe marks `analytic.expect_error` with that typed refusal,
@@ -2946,6 +2945,8 @@ integrates mass properties over the B-Rep.
   under `target/inspect/differential/`, answered by one
   `expected_batch`, judged on every core against `corpus::stages` with
   no dump and no STEP round trip, and sorted into `Agree`, `BothRefuse`,
+  `KnownOracleDisagreement` after the independently proven class and all
+  ordinary stages pass for a pinned probe (ADR-0015),
   `ArrisRefuses` counted per refusal name (`differential::refusal`: a
   `Degenerate`'s or an `Unsupported`'s), `OracleRefuses`, and the four
   that fail the run — `Disagree { stage }` (measurements held to the

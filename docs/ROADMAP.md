@@ -2358,24 +2358,27 @@ still holds general same-domain merging.
 
 ### Differential binary-cut classification
 
-**Planned (2026-12-11).** Option A takes one slot beside C16, leaving
-one available. Dec 10 Nightly saved a reduced binary cut
-that returns `Out` for a probe Open CASCADE classifies `In`, after
-the differential's checker, counts, measures and mesh stages passed.
-Replay the saved case on current main and compare the probe against the
-posed operands, fused target and final cut. The first divergence and
-its boundary clearance determine the scope of any correction. The
-November multi-tool probe disagreement remains a separate finding.
-[Plan](plans/differential-binary-cut-classification.md) ·
-[Nightly review](BACKLOG.md#findings)
+**Done.** Open CASCADE first returns `In` on the unposed ellipse prism.
+The saved probe lies beyond the upper cap in each fuse operand's local
+frame, so it is outside their union and the cut. The fixture requires
+Arris `Outside` live and after native read-back, and both cap controls
+agree with the oracle. The Dec 10 replay reports one known oracle
+disagreement at case 237 and retains the three existing exclusions.
+The fixed-seed replay has 722 agreements and zero exclusions. Both
+replays pass. All 42 BenchCAD verdicts, native digests and Full
+reports hold, as do all 968 CAD-Recode verdicts, including 940 builds.
+The reviewed source is `99c5ec23`.
+[Fixture and replay](../tests/fixtures/boolean/differential-binary-cut-classification/README.md) ·
+[Nightly review](BACKLOG.md#dec-10-binary-cut-probe)
 
 The latest script baseline builds 70 of 71 stages, with one shell
 refusal. Dec 10 real-part coverage reports zero kernel-row blockers
 across 153 stages, with the recurring CTC-02 drill-count disagreement.
-The reduced cut gives a focused next correctness check while the
-Venturi loft's 0.456% volume gap, 93 guarded helical deadlines and 198
-unclassified cross-hole measure outcomes remain deferred.
+Both plan slots are free. The November multi-tool probe, the Venturi
+loft's 0.456% volume gap, 93 guarded helical deadlines and 198
+unclassified cross-hole measure outcomes remain open.
 [C16 acceptance](#c16--tangent-contact-face-arrangements) ·
+[Multi-tool probe](BACKLOG.md#differential-multi-tool-probe-classifies-out-instead-of-in) ·
 [Tilted loft](ideas/arris-gym-tilted-circle-loft.md) ·
 [Helical replay](#benchcad-helical-gear-loft-fidelity) ·
 [Cross-hole replay](#benchcad-cross-hole-bounds-rescore)

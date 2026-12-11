@@ -61,10 +61,7 @@ cargo install cargo-fuzz --locked
 ## Current state
 
 **C1–C16 done.** Releases through C15 are published. The C16 release is prepared for tagging. C16 preserves all 42 BenchCAD verdicts and 938 CAD-Recode builds.
-**Shell offsets done.** The subdivided cup and sealed cavity match their pinned Gym records and pass Full after native read-back.
-**Smooth loft parameters and bounds done.** Two Gym reductions match pinned measures. Three Gym lofts and all 15 gear workers match the padded extents and pass Full after native read-back.
-**Box-and-upright fuse done.** Both pinned phone-stand prefixes pass Full after native read-back, with C16 continuity.
-**BenchCAD wing fillets done.** All 114 targets and 44 agreement controls pass with Full native read-back and C16 continuity.
+**Shell offsets, smooth lofts, phone-stand fuses and wing fillets done.** The roadmap records the pinned geometry, Full native read-back and consumer evidence.
 **Cylinder bridge fuse done.** The three-lobe reduction and Gym prefix pass Full after native read-back with C16 continuity.
 **Through-bore coverage done.** The filleted I-beam Gym reduction and both pinned programs pass Full after native read-back. The transverse-bore reduction and all 56 pinned pistons also meet the padded bounds limit.
 **BenchCAD rim chamfer and sprocket replays verified.** All ten chamfers reproduce the pinned refusal. All 120 sprockets complete with at least 2.275 s of deadline margin.
@@ -76,7 +73,8 @@ cargo install cargo-fuzz --locked
 **Split-side chamfer Full validation done.** The overreaching chamfer gives a typed refusal and the nearby control passes Full after native read-back. Both consumer replays hold.
 **Thin-box checker done.** Gym's minimum-width box passes Full live and after native read-back, with all 42 BenchCAD verdicts and 940 CAD-Recode builds preserved.
 **Same-domain body unification done.** Gym's split cylinder cleans to four faces. Both downstream chamfers pass Full after native read-back, and all 42 BenchCAD native digests and 940 CAD-Recode builds hold.
-**Next:** Diagnose the saved probe disagreement in the [differential binary-cut classification plan](docs/plans/differential-binary-cut-classification.md).
+**Differential binary-cut probe done.** The saved point classifies `Outside` live and after native read-back, with the exact Open CASCADE disagreement recorded in the Dec 10 replay.
+**Next:** `/plan arris-gym-tilted-circle-loft` to isolate the 0.456% volume gap in the pinned three-circle Venturi reduction.
 
 ## Rules that are not derivable from the code
 
