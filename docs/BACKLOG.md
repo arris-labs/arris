@@ -830,8 +830,10 @@ existing centroid disagreement recorded below.
   triage keys in `tools/nightly-known.txt` while they cover other draws.
 - The Dec 7 chunk continues past the chamfer and reports the positive-side
   fillet's undecided NURBS pair `f52/f53` in `s12`. The
-  [posed cylinder reduction](../tests/fixtures/regression/split-cap-fillet-seam-undecided/README.md)
-  also reproduces on `c09e6c8b`.
+  [posed cylinder reduction](../tests/fixtures/blend/split-cap-fillet-seam/README.md)
+  reproduces on `c09e6c8b` and `d1b9cec0`. It now passes Full live and
+  after native read-back with the singular descent limited to the
+  surfaces' open parameter domains.
 - Split-side fillet selection (2026-12-11): the Dec 10 split JUnit
   retains three shrunk inputs. Positive-side shard 3, chunk 5 gives
   L5 on `f49` and S5 on `f5/f52` from a plain cylinder of radius

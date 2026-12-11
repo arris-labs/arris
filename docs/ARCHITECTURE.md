@@ -2064,6 +2064,12 @@ larger face tolerance. The ordinary face-pair test handles any
 remaining pair. B1 and the boolean's inherited contact search
 continue to use their usual pair predicates (ADR-0105).
 
+The NURBS pair marcher constrains each singular-point descent to its
+open parameter intervals and follows wrapped directions through their
+seams (ADR-0068). Two walked stripes that meet at a seam supply an exact
+isocurve to the section. S5 tests that isocurve against both trims using
+the shared-edge tolerance.
+
 `arris_check::domain::FaceDomain::of(&model, face_id, tolerance) ->
 Result<FaceDomain, NotFound>` is the one answer to "where is this (u, v)
 point on this face": a face's loops read once as polygons within a chord

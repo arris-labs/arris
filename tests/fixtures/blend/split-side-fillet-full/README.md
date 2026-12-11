@@ -94,7 +94,7 @@ gives in-memory counts and measures of each body, including diagnostic
 measures of the invalid output, and the maximum ball-to-support residual
 per stripe on a 16 × 16 grid of the trimmed skin. The expected record
 holds the admitted control's corpus expectations.
-[Dec 7 seam](../../regression/split-cap-fillet-seam-undecided/README.md) ·
+[Dec 7 seam](../split-cap-fillet-seam/README.md) ·
 [Diagnostic record](occt-diagnostics.json) · [Expected record](expected.json)
 
 | Open CASCADE case | Volume change from operand | Area change from operand | Maximum plane residual | Maximum wall residual |
@@ -108,7 +108,7 @@ fixture=tests/fixtures/blend/split-side-fillet-full
 tools/oracle/.venv/bin/python "$fixture/occt_diagnostics.py" > /tmp/split-side-fillet-occt.json
 cmp /tmp/split-side-fillet-occt.json "$fixture/occt-diagnostics.json"
 tools/oracle/.venv/bin/python tools/oracle/expected.py "$fixture" \
-  tests/fixtures/regression/split-cap-fillet-seam-undecided
+  tests/fixtures/blend/split-cap-fillet-seam
 ```
 
 ### NX native results

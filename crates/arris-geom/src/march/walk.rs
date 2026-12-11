@@ -488,11 +488,7 @@ pub(crate) fn march(
         meter.tick()?;
         if let Some(at) = marcher.singular(z.at, meter)? {
             *done = true;
-            // Where the first surface is: a descent may end a rounding's
-            // step past an edge of its domain.
-            let [u, v] =
-                [0, 1].map(|k| at[k].clamp(marcher.domain[k].lo(), marcher.domain[k].hi()));
-            let point = marcher.surfaces[0].eval(u, v).point;
+            let point = marcher.surfaces[0].eval(at[0], at[1]).point;
             if !isocurves
                 .iter()
                 .any(|c| c.project(point).is_ok_and(|p| p.distance <= tol.linear))
@@ -1439,7 +1435,19 @@ impl<'a> Marcher<'a> {
             Some((r, j))
         };
         let size = |r: &[f64; 5]| r.iter().map(|c| c * c).sum::<f64>();
-        let mut x = at;
+        // Extrapolating open directions can find a tangent point outside
+        // both surfaces beside a shared isocurve. Closed directions
+        // still wrap as in the section walk.
+        let in_domain = |x: [f64; 4]| {
+            core::array::from_fn(|k| {
+                if self.closure[k].is_some() {
+                    x[k]
+                } else {
+                    x[k].clamp(self.domain[k].lo(), self.domain[k].hi())
+                }
+            })
+        };
+        let mut x = in_domain(at);
         let Some((mut r, mut j)) = residual(x) else {
             return Ok(None);
         };
@@ -1468,7 +1476,7 @@ impl<'a> Marcher<'a> {
                 let Some(step) = tried.lu().solve(&g) else {
                     continue;
                 };
-                let next: [f64; 4] = core::array::from_fn(|k| x[k] - step[k]);
+                let next = in_domain(core::array::from_fn(|k| x[k] - step[k]));
                 if let Some((rn, jn)) = residual(next)
                     && size(&rn) < size(&r)
                 {

@@ -1,9 +1,11 @@
 {
-  "description": "A fillet on the positive cap of a posed, obliquely split cylinder. Full leaves the two joined NURBS fillet stripes undecided at their seam.",
+  "description": "A fillet on the positive cap of a posed, obliquely split cylinder. The two rolling-ball stripes meet along the arc where the contact crosses the cylinder seam.",
+  "params": {"chart": 1},
+  "variants": {"turned_chart": {"chart": -1}},
   "steps": [
     {"name": "cylinder", "op": "cylinder", "base": [0, 0, -5.131367330593584], "axis": [0, 0, 1], "radius": 7.942762901327879, "height": 10.262734661187167},
     {"name": "posed", "op": "transform", "of": "cylinder", "rotate": {"axis": [0.8126731107454824, -0.5368713206432479, -0.20229941327861534], "angle_deg": 168.2898594967584}, "translate": [-1.6294123288902236, 0.0, -74.46820951001142]},
-    {"name": "side", "op": "split", "of": "posed", "plane": {"origin": [-1.0352467429226098, -2.7217028794966396, -74.37429802944324], "normal": [-0.758823457962312, 0.5145979742406028, -0.3992190934231318], "x": [0.6392538059088269, 0.47114288884552724, -0.6077655386095623]}},
+    {"name": "side", "op": "split", "of": "posed", "plane": {"origin": [-1.0352467429226098, -2.7217028794966396, -74.37429802944324], "normal": [-0.758823457962312, 0.5145979742406028, -0.3992190934231318], "x": ["0.6392538059088269 * chart", "0.47114288884552724 * chart", "-0.6077655386095623 * chart"]}},
     {"name": "result", "op": "fillet", "of": "side", "edges": [[4.187792199982809, 0.1073179851295509, -80.65545067724136]], "radius": 0.05}
   ],
   "result": "result",

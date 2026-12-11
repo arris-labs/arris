@@ -10,7 +10,7 @@ Run the following from the repository root, and repeat under the pinned
 revision with `tools/replay-in-worktree.sh`. Both that revision and
 `87f1b425cc327ac29867c29ed832e704a76a3695` report L5 on `f55` and S5 in
 `s13` between `f5` and `f57`. With the chamfer corrected, the chunk
-reaches a [separate fillet failure](../../regression/split-cap-fillet-seam-undecided/README.md),
+reaches a [separate fillet failure](../split-cap-fillet-seam/README.md),
 `S5? s12` on NURBS faces `f52/f53`.
 
 ```sh

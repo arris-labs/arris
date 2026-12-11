@@ -129,5 +129,5 @@ if __name__ == "__main__":
     print(json.dumps({
         "occt": occt_version(),
         "dec10": inspect(HERE, extra_radii=(0.05,)),
-        "dec07": inspect(HERE.parents[1] / "regression" / "split-cap-fillet-seam-undecided"),
+        "dec07": inspect(HERE.parent / "split-cap-fillet-seam"),
     }, indent=2))

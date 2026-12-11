@@ -484,6 +484,7 @@ blend/sphere-cylinder-shallow-seam-fillet: refused
 blend/spindle-blend-cylinder-fuse: 14079
 blend/split-boss-base-chamfer: 8
 blend/split-boss-base-fillet: 8
+blend/split-cap-fillet-seam: 281788
 blend/split-cone-hole-rim-chamfer: 8
 blend/split-cone-hole-rim-fillet: 8
 blend/split-cylinder-rim-chamfer-past-a-hole: refused

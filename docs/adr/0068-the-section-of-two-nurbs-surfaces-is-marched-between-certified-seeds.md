@@ -272,3 +272,23 @@ the table above with both conditions.
   skins whose surfaces overlap past their faces (the junction in the
   normal plane, cut at one parameter) are still `is_flush` and
   `Unsupported`: a backlog line.
+
+## Amendment, 2026-12-11
+
+- **A singular descent stays in each open domain.** Project the initial
+  parameters and every Gauss–Newton trial onto each open interval before
+  evaluating the residual and testing for descent. A closed direction
+  follows the wrapped chart. The final normal and distance tests read the
+  same point as the descent.
+- In the posed split cylinder, both walked stripes supply the same exact
+  seam isocurve. The old descent left the second stripe's lowest `v` by
+  `3.1e-8` and ran beyond the two arcs' high `u` ends by `7.8e-6`.
+  The extrapolated surfaces supplied a tangent candidate `4.3e-7` from
+  the seam. Its uncertified departures yielded `CrowdedSingularity`.
+  The in-domain descent leaves the exact arc as the only section in
+  either placement of the split plane's chart. S5 tests this arc against
+  the two trims using its existing shared-edge rule. A separate pair of
+  patches with the same boundary isocurve and an interior crossing
+  still reports `FacesIntersect`.
+- The existing continua accounting, isolation and stopping rules apply
+  to the real domains. [Posed-cylinder reduction and replay](../../tests/fixtures/blend/split-cap-fillet-seam/README.md)

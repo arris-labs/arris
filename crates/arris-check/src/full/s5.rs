@@ -459,6 +459,62 @@ mod tests {
     }
 
     #[test]
+    fn s5_reports_an_interior_crossing_beside_a_shared_nurbs_isocurve() {
+        let mut model = Model::default();
+        let make_face = |model: &mut Model, heights: [[f64; 3]; 2]| {
+            let points = [0.0, 1.0]
+                .into_iter()
+                .zip(heights)
+                .flat_map(|(x, heights)| {
+                    [0.0, 0.5, 1.0]
+                        .into_iter()
+                        .zip(heights)
+                        .map(move |(y, z)| Point3::new(x, y, z))
+                })
+                .collect();
+            sample_face(
+                model,
+                bezier([1, 2], points, vec![1.0; 6]),
+                [Interval::UNIT; 2],
+            )
+        };
+        // The graph z = y(y - 1/4 - x/2) meets the flat patch at the
+        // shared boundary y = 0 and crosses it at y = 1/4 + x/2.
+        let a = make_face(&mut model, [[0.0; 3]; 2]);
+        let b = make_face(&mut model, [[0.0, -0.125, 0.75], [0.0, -0.375, 0.25]]);
+        let first = |model: &Model, f| model.face(f).unwrap().loops()[0].coedges()[0].edge();
+        let id = first(&model, a);
+        let ea = *model.edge(id).unwrap();
+        let eb = *model.edge(first(&model, b)).unwrap();
+        let b = attach(
+            &mut model,
+            b,
+            Some(id),
+            &[(eb.start(), ea.start()), (eb.end(), ea.end())],
+        );
+        let shell = model.raw().add_shell(Shell::new(vec![
+            arris_topo::Face::forward(a),
+            arris_topo::Face::forward(b).reversed(),
+        ]));
+        let body = Body::forward(model.raw().add_body(BodyEntity::new(
+            BodyKind::Sheet,
+            vec![ShellUse::forward(shell)],
+            Vec::new(),
+            Vec::new(),
+        )));
+        let report = crate::check(&model, body, crate::Level::Full);
+        assert!(report.unchecked().is_empty(), "{report}");
+        assert!(
+            matches!(
+                report.violations(),
+                [crate::Violation::FacesIntersect { face_a, face_b, .. }]
+                    if (*face_a, *face_b) == (a, b)
+            ),
+            "{report}"
+        );
+    }
+
+    #[test]
     fn s5_cover_leaves_equivalent_periodic_nurbs_charts_to_the_tracer() {
         let mut model = Model::default();
         let tolerance = model.precision().default_tolerance;

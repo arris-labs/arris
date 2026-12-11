@@ -67,7 +67,7 @@ or a bound to establish.
   shard 3 chunk. For a proven overrun, assert `BlendTooLarge` with the
   relevant entities and unchanged model bytes. Exercise public
   cancellation, budget and deterministic retry on the admitted case.
-- [ ] Step 3 **[3]** — Resolve the posed-cylinder seam and replay Dec 7
+- [x] Step 3 **[3]** — Resolve the posed-cylinder seam and replay Dec 7
   shard 3 chunk 33 and Dec 10 shards 0 and 1, chunks 91 and 117.
   Reduce either Dec 10 pair that requires a distinct witness.
   Promote the seam fixture and record the construction or S5 decision in
@@ -156,5 +156,10 @@ dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d  benchcad-oracl
   B-spline contacts, whose vanishing ends use tolerance-carrying
   remnants. The [ADR-0062 amendment](../adr/0062-a-blend-with-no-closed-form-is-a-walked-stripe.md#amendments)
   records the scope and the wall witness.
-- ⚠ OPEN: Which Dec 10 seam pairs share the saved Dec 7 cause? The agent
-  decides in step 3 from the exact arc and trimmed overlap witnesses.
+- Settled: both Dec 10 pairs take the same exact-isocurve path as the
+  Dec 7 seam. In each direct replay the two stripes meet along the
+  shared trimmed arc and pass Full live and after native read-back.
+  The marcher constrains the singular descent to each open domain,
+  which keeps an extrapolated tangent candidate from taking the exact
+  arc's place. The [ADR-0068 amendment](../adr/0068-the-section-of-two-nurbs-surfaces-is-marched-between-certified-seeds.md#amendment-2026-12-11)
+  records the decision. S5 keeps its existing shared-edge test.
