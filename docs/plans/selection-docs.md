@@ -29,7 +29,7 @@ ADR-0121). Update the instructions that create these records.
   action and link longer evidence. Keep current finding summaries and
   replay links, separate historical records. Check all 57 real headings,
   226 ideas, triage, marker, replay fields and relative links.
-- [ ] Step 2 **[2]** — Compress ROADMAP and update docs/README.md,
+- [x] Step 2 **[2]** — Compress ROADMAP and update docs/README.md,
   lifecycle, /plan, /next, /retire and /close-cycle. Check histogram,
   acceptance, dated deferrals, incoming anchors and /next lookup.
   Keep a separate heading for older tooling.

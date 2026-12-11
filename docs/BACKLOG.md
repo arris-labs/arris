@@ -872,10 +872,17 @@ the panel control and both oracle-backed reductions.
 
 ## Raw ideas
 
+[Consumers and APIs](#consumers-and-apis) ·
+[Booleans, splits and provenance](#booleans-splits-and-provenance) ·
+[Blends, offsets, sweeps and lofts](#blends-offsets-sweeps-and-lofts) ·
+[Geometry, checker and meshes](#geometry-checker-and-meshes) ·
+[STEP and native format](#step-and-native-format) ·
+[Tooling, tests and maintenance](#tooling-tests-and-maintenance)
+
 Pick up an idea with `/idea` if it needs design work or `/plan` if the
 action is clear. Remove the line when its plan or roadmap cycle takes it.
 
-**Consumers and APIs**
+### Consumers and APIs
 
 - Gym CadQuery adapter: support the `cq.Plane` call used after the Matched Sol phone-stand upright union. The fuse passes Full and the unsupported call keeps the prediction unpaired. [Replay evidence](../tests/fixtures/boolean/fuse-box-upright-rear-edge/README.md#frozen-predictions-and-scoring)
 - The other 14 script-corpus parts on `arris.build` (`build.py` beside each `part.py`), after the first four showed the layer's line counts and models' sizes (`corpus/README.md`).
@@ -899,7 +906,7 @@ action is clear. Remove the line when its plan or roadmap cycle takes it.
 - Pin an independent first-axis drill oracle for CTC-02 AP242 e2 and investigate the difference between Open CASCADE's removed volume and its classifier. [Evidence](evidence/backlog/idea-evidence.md#pin-an-independent-first-axis-drill-oracle-for-ctc-02-ap242-e2-and-investigate-the-difference-between-open-cascades-removed-volume-and-its-classifier)
 - A JS binding over the facade for browser and Node callers, its ADR first checking wasm-bindgen under `forbid(unsafe_code)` as ADR-0034 checked pyo3; ranked after the MCP server (ideas/developer-first-positioning, Q10)
 
-**Booleans, splits and provenance**
+### Booleans, splits and provenance
 
 - Compare the face-piece boundary key against the full generated edge origins when a boolean section is shared. ADR-0009 describes all boundary origins, while the key currently uses the owner pair for a shared section. Seek an ordering regression before changing the key.
 - Exercise the ADR-0112 plane and drill seam in a multi-tool cut where a third candidate falls outside the certified seam neighborhood. Check whether proximity merging can connect the two labeled incidences through that candidate.
@@ -957,7 +964,7 @@ action is clear. Remove the line when its plan or roadmap cycle takes it.
 - `coplanar_prop`'s chained-fuse property accepts "both refuse" when the chain and `fuse_many` both refuse, without comparing the refusals: hold them to the same reason and entities (plans/flat-edge-read-as-tangent-contact review)
 - Use signed swept volume in `BandPair::volume_bound` to catch unchanged tilt bodies, and pin the half-tolerance PipeElbow tilt refusal. [Evidence](evidence/backlog/idea-evidence.md#use-signed-swept-volume-in-bandpairvolume_bound-to-catch-unchanged-tilt-bodies-and-pin-the-half-tolerance-pipeelbow-tilt-refusal)
 
-**Blends, offsets, sweeps and lofts**
+### Blends, offsets, sweeps and lofts
 
 - Refactor eight blend functions over 150 lines and finish the `blend-phases` cleanup of refusals, contact placement, entity docs and imports. [Evidence](evidence/backlog/idea-evidence.md#refactor-eight-blend-functions-over-150-lines-and-finish-the-blend-phases-cleanup-of-refusals-contact-placement-entity-docs-and-imports)
 - Global self-intersection of a sweep: a path that comes back through its own tube. The local fold is refused (`SweepReason::SweepFolds`); the global case is left to the checker's face-pair test, and Open CASCADE does not detect it either (sweep non-goal)
@@ -1008,7 +1015,7 @@ action is clear. Remove the line when its plan or roadmap cycle takes it.
 - Repair offset and shell through a split cap's traced curve. Compare the V2, V3 and L2 output with the equivalent half-space common. [Evidence](evidence/backlog/idea-evidence.md#repair-offset-and-shell-through-a-split-caps-traced-curve-compare-the-v2-v3-and-l2-output-with-the-equivalent-half-space-common)
 - Two blends on different axes whose bands overlap on one face (adjacent holes in a plate, say) are not compared by the crowded-contacts check (`blend/crowd.rs` reads only coaxial closed edges on a plane, a cylinder or a cone): the overlap reaches the build rather than a refusal naming both edges (tangency-faults review)
 
-**Geometry, checker and meshes**
+### Geometry, checker and meshes
 
 - A cheaper `FaceDomain` for a many-faced B-spline part: building the classifier for NIST FTC-07's first solid (269 faces) takes about 0.29 s of the 0.39 s that `classify_points` takes for 10,648 points (release), almost all of it sampling the faces' B-spline pcurves at the model's tolerance (`Piece::sample`, 10^5 points a face) and indexing the polygons (`SideIndex::new`); the 10,648 classifications are 0.1 s. A lazy domain, a coarser sampling for the box only, or a sampler that walks a knot span once would each cut it; `classify_points`' 0.15 s bar was relaxed to 0.6 s on that account
 - Two `unwrap_or` fallbacks the `unwrap_or` read could not justify by reading, no input reproduces either: `trace_torus.rs` takes vanishing order `0` when no patch ends at the edge's `v0` (`along` empty), and `check.rs`'s seam `PeriodMismatch` reports `period: 0.0` when neither direction is periodic. Find a case or prove each unreachable
@@ -1067,7 +1074,7 @@ action is clear. Remove the line when its plan or roadmap cycle takes it.
 - Pin the far-origin rigid copy V3 failure at axis scales `1.25390625` and `2**900` and account for coordinate rounding. [Evidence](evidence/backlog/idea-evidence.md#pin-the-far-origin-rigid-copy-v3-failure-at-axis-scales-125390625-and-2900-and-account-for-coordinate-rounding)
 - The near-parallel verdict of two NURBS lines has no property since `MIN_SKEW` keeps `two_skew_lines…` off parallel: one that only asserts not-`Coincident` within a tolerance of parallel (`crates/arris-geom/tests/intersect_nurbs_curves.rs`; plans/nightly-panics review)
 
-**STEP and native format**
+### STEP and native format
 
 - Determine how to sew duplicate STEP vertices at a crescent cap touch. Compare the count-only case and the crescent wall rejected as an open loop. [Evidence](evidence/backlog/idea-evidence.md#determine-how-to-sew-duplicate-step-vertices-at-a-crescent-cap-touch-compare-the-count-only-case-and-the-crescent-wall-rejected-as-an-open-loop)
 - A whole sphere bounded by one `VERTEX_LOOP` and no seam, as Open CASCADE writes the sphere of a cut-out void, is refused by the STEP reader ("a VERTEX_LOOP beside other than one EDGE_LOOP"): map it to the seamed sphere Arris builds — `shell/sphere-closed-in` and `-out` hold it as `occt_step_refused` (shell step 4 finding)
@@ -1095,7 +1102,7 @@ action is clear. Remove the line when its plan or roadmap cycle takes it.
 - A dedicated wire schema for body bytes (flat tables rather than `serde` of the model's types), so a consumer in another language can write them: taken when a second consumer asks for one (ADR-0029 option B; body-bytes non-goal)
 - The STEP reader builds no outer loop (`L4 f0: no outer loop`) for the torus face of Open CASCADE's STEP of a mirrored ring, whose torus frame is left-handed: it reads left-handed surface frames (a `Mirror`'s image, `BRepBuilderAPI_Transform` with a reflection) as if right-handed; a fixture at `tests/fixtures/regression/mirror-torus-ring` holds the desired read-back (mirror step 4)
 
-**Tooling, tests and maintenance**
+### Tooling, tests and maintenance
 
 - GitHub setup for outside contributions (ADR-0091). Create `full-ci`, protect `main` from force pushes and deletion, and confirm the two CI tiers on PR #2 after its changelog conflict is resolved.
 - `.githooks/*` runs the whole `fast` profile, though only the shell tests the static half already runs read it: place it (ADR-0085)

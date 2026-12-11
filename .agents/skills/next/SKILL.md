@@ -8,15 +8,17 @@ disable-model-invocation: true
 
 Read-only: it changes nothing, it orients the human. Gather in parallel:
 
-- `AGENTS.md` "Current state" and the open cycle's section of
-  `docs/ROADMAP.md` (its in-list against what landed), or the latest
-  shared checkpoint if it is complete and no cycle has opened after it;
+- `AGENTS.md` "Current state" and the roadmap links to the open cycle
+  (its in-list against what landed), or the latest shared checkpoint if
+  the cycle is complete. Read §Active work for side-plan selection and
+  the linked measured deferrals when they bear on the next action;
 - `docs/plans/*.md` but `TEMPLATE.md`: each plan's unchecked steps with
   their grades;
 - `docs/ideas/*.md`: each idea's `Status` and any unanswered round;
-- `docs/BACKLOG.md` §Findings: how many, and any naming the open cycle;
-  during the pilot, the last contiguous Nightly run reviewed and newer runs
-  visible in the run list;
+- `docs/BACKLOG.md` §Findings: use the marker, open gap and relevant
+  headings to count open findings and identify those naming the cycle.
+  During the pilot, compare the marker to the run list for newer runs.
+  Follow replay links when a finding bears on the next action;
 - `CHANGELOG.md` `## Unreleased`: whether it has bullets, and a
   `### Breaking`;
 - `git status --short`, `git log --oneline origin/main..main | wc -l`

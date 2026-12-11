@@ -7,9 +7,10 @@ argument-hint: <cycle or milestone, e.g. v0.2 — and optionally the next cycle'
 
 # /close-cycle — one roadmap, one section per cycle
 
-`docs/ROADMAP.md` is a living design doc. A finished cycle shrinks to
-its status line and the next section is appended when opened. Keep
-the history in git and the roadmap in one file.
+`docs/ROADMAP.md` is a living design doc. Read the affected cycle or shared
+checkpoint section and its linked evidence. A finished cycle keeps a
+compact section, and the next section is appended when opened. Keep the
+roadmap in one file.
 
 ## Who does what
 
@@ -80,9 +81,10 @@ The continuous flow pilot uses C16 as its shared checkpoint
    List the fixes in the reply, or say why nothing drifted.
 5. **Compress the finished section** to: goal, one `**Status: done <date>,
    tag `vN`.**` line naming the risk retired and the ADRs taken, then the
-   in / out / accept lists. Before deleting a sentence, grep `docs/`,
-   `crates/` and `README.md` for its fact: a measurement or rationale that
-   lives only here moves to the doc or code comment that wants it.
+   short in / out / accept summary. Preserve incoming anchors and link
+   detailed measurements, pins and replay commands to fixtures, reports
+   or the previous roadmap at a pinned commit. Search `docs/`, `crates/`
+   and `README.md` for rationale that belongs with a design or code decision.
    At the shared checkpoint, use `**Status: done <date>.**` and record
    corpus results, which evidence changed plan selection, recurring
    deferrals, Nightly coverage and verification-to-publication intervals

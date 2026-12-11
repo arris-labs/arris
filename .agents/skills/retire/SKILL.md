@@ -79,8 +79,12 @@ review or waiting on verification.
    list the fixes in the reply. During the pilot, `/close-cycle` does the
    whole-project design and glossary review at the shared checkpoint
    (ADR-0094, ADR-0121).
-5. `docs/ROADMAP.md`: update the status line. If the plan completes a
-   milestone, report it and follow the tag rules in `.agents/rules/git.md`.
+5. `docs/ROADMAP.md`: update the status line. For a side plan, move its
+   entry from active work to completed milestones and reduce it to one
+   short entry with the dated selection reason, acceptance result and
+   links to fixture or report evidence. Link the shared checkpoint and
+   dated deferrals where relevant. If the plan completes a milestone,
+   report it and follow the tag rules in `.agents/rules/git.md`.
 6. `AGENTS.md` "Current state": one milestone-level sentence, under ~15
    lines. Its `**Next:**` line names
    `/plan <slug>` while the slug has no file under `docs/plans/`, and
@@ -92,7 +96,9 @@ review or waiting on verification.
    During the pilot, when this retirement yields the first batch with
    consumer-visible bullets, mark the release opportunity in the open
    cycle's roadmap (ADR-0121).
-8. Deferred work: one line each in `docs/BACKLOG.md`.
+8. Deferred work gets one action in the matching `docs/BACKLOG.md` area or
+   an update to its existing finding. Link longer evidence and shared run
+   details from that record.
 9. Once acceptance is green and HEAD is verified, `git rm docs/plans/<slug>.md`; commit all as `docs: retire plan <slug>`,
    the body listing the docs updated. `git grep -n <slug> -- ':!docs/plans'`
    comes back empty first: the docs-refs test refuses a file citing it. An

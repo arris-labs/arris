@@ -19,16 +19,21 @@ and the human can read in two minutes: under ~150 lines and ~10 steps.
    active work in an existing slot. To add a separate plan, retire one
    first (ADR-0094, ADR-0121). Outside the pilot, when both slots are full, report
    which plans occupy them and ask which to retire first.
-2. **Gather.** Read `docs/ROADMAP.md` for the milestone's in/out/accept
-   lists, the design docs the work touches, the relevant ADRs,
+2. **Gather.** Use the `docs/ROADMAP.md` links to read the relevant
+   cycle or side milestone and its in/out/accept criteria. Use the
+   `docs/BACKLOG.md` marker and matching findings, or the area index in
+   §Raw ideas. Follow evidence links for the selected cases. Read the
+   design docs the work touches, the relevant ADRs,
    `.agents/rules/kernel.md`, `GLOSSARY.md`, and `docs/ideas/<slug>.md` if
    the plan comes from an idea.
    During the continuous flow pilot, compare current consumer reports,
    the refusal histogram, the script corpus
    and findings using closure before breadth and ADR-0020's consumer
-   ranking. Keep room for findings or structural work. Record what
-   evidence determined the plan, what it aims to prove and which measured
-   consumer problems were deferred in the open cycle's roadmap section.
+   ranking. Keep room for findings or structural work. Record the plan,
+   deciding evidence, intended acceptance and measured consumer deferrals
+   in one dated roadmap entry, in the cycle section or §Active work for
+   a side plan. Link shared checkpoint baselines, Nightly coverage and
+   detailed evidence from the entry.
 3. **Size it.** Work that will not fit ~10 steps is split into milestone
    plans, each with an acceptance of its own, riskiest first. Write only
    the first now, and list the others in its *Non-goals* as one line each.

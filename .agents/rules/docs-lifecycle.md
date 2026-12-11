@@ -18,9 +18,12 @@ Full rules in `docs/README.md` ("Document lifecycle"). The short version:
 - During the continuous flow pilot (ADR-0094, ADR-0121), `/plan` selects
   bounded work as a slot opens, from current consumer reports, the
   refusal histogram, the script corpus and Nightly findings. Record new evidence
-  in `docs/BACKLOG.md` §Findings even with both slots full. Record the
-  reason for the selection and measured consumer deferrals in the
-  open cycle's roadmap section. At the first retirement with
+  in `docs/BACKLOG.md` §Findings even with both slots full. Follow its current
+  marker and matching headings. Keep shared run details in the linked
+  evidence record. Record the selected plan, deciding evidence, intended
+  acceptance and dated measured consumer deferrals in a brief entry in
+  the cycle's roadmap section or §Active work for a side plan. Link
+  fixtures, reports and findings for replay details. At the first retirement with
   consumer-visible bullets, start release preparation on the pinned
   source. Record the start, eligibility time or pending gate, and the
   maintainer's publication decision and reason in the roadmap (ADR-0121).
@@ -41,7 +44,9 @@ Full rules in `docs/README.md` ("Document lifecycle"). The short version:
 - Skills: `/idea`, `/plan`, `/work`, `/retire` (which reviews the
   plan's diff against it and `.agents/review.md`) walk this pipeline;
   `/close-cycle` closes a roadmap cycle once its last plan is retired,
-  reviews drift and compresses the finished section. At the pilot
+  reviews drift and compresses the finished section. A retired side plan
+  leaves one milestone entry with its selection reason, result and evidence.
+  Link shared deferrals to their dated record. At the pilot
   checkpoint it checks the open cycle's shared acceptance and reviews
   the pilot (ADR-0094, ADR-0121). The next section opens by separate
   decision. Keep one roadmap file.
