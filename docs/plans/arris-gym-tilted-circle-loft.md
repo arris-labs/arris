@@ -80,7 +80,7 @@ from measuring them. The default loft serves as the interpolation control.
   the fixture evidence, with the derived centroid and integration error
   estimates. If estimates overlap a residual, report the unresolved
   interval and the limiting measurement. Preserve the frozen Gym verdict.
-- [ ] Step 4 **[2]** — Run final acceptance from one wheel. Record the
+- [x] Step 4 **[2]** — Run final acceptance from one wheel. Record the
   hashes, per-entity boxes and work, worker margins, measure attribution
   and continuity comparisons in the fixture README.
 

@@ -111,28 +111,54 @@ magnitude. Its centroid distance over the oracle box diagonal is
 `9.91782e-6`. The default control gives `0.00455966`, `0.00201794` and
 `0.000783508` respectively.
 
-## Certified bounds
+## Final acceptance
 
-The candidate treats the side as a closed biquadratic skin and certifies
-it within 96 meter steps per face. The explicit body's padded box is
+The wheel built with `maturin build --release --locked` from Arris
+`ceabd621327675df30a7f87d427a539bf543e0a1` has SHA-256
+`8c381868a04aede30dbee01128701023c24c6bfbe885479d2b37242872a42b70`.
+The same wheel ran the prefixes, the Python query tests and both
+consumer replays under Python 3.12.3. All three native body hashes
+match the baseline table above. Each live body and its native read-back
+pass Full with one solid, one genus-zero shell, zero violations and zero
+unchecked rows. The [explicit loft dump](dump.txt) records the clamped
+side and its paired uses of the seam.
+
+The closed biquadratic skins certify within the 96-step per-face
+limit. The explicit loft retains the tight boxes and the padded cap,
+rim and seam boxes in the baseline entity table. The side and the
+body union both have the certified padded box
 `(-0.454504360010, -0.182127425843, -0.105271829686)` to
-`(-0.238574573690, 0.032100866708, 0.105271829686)`. Its maximum absolute
-gap from the pinned AddOptimal box is `1.00334e-7` live and after native
-read-back. Each cap, rim and seam retains its baseline box. The candidate
-reproduces all three native hashes and complete Full reports. The
-[explicit loft dump](dump.txt) matches the baseline and shows the
-clamped side and its paired uses of the seam.
+`(-0.238574573690, 0.032100866708, 0.105271829686)`. The six signed
+differences from the pinned AddOptimal box in min XYZ, max XYZ order
+are `(-1.00333e-7, -6.06616e-9, -1.43397e-8, +1.00174e-7, +1.00000e-7, +1.43397e-8)`.
+For every loft, the release-wheel tests verify edge and face enclosure
+with tolerance padding and equality of the body and padded face union.
+All per-entity boxes and work counts agree live and after native
+read-back and are recorded in `native-geometry.json`.
 
-| Loft | Tight steps, side / body | Candidate body bounds median, padded / tight | Max padded gap | 5 s worker margin |
-| --- | ---: | ---: | ---: | ---: |
-| Two circles | 12 / 19 | 0.265 / 0.007 ms | `1.00001e-7` | 4.871 s |
-| Three circles, default | 71 / 78 | 1.164 / 0.904 ms | `3.07222e-4` | 4.855 s |
-| Three circles, explicit | 73 / 80 | 1.243 / 0.983 ms | `1.00334e-7` | 4.862 s |
+| Entity | Two-circle tight steps | Default tight steps | Explicit tight steps |
+| --- | ---: | ---: | ---: |
+| First rim e0 | 5 | 5 | 5 |
+| Last rim e1 | 5 | 5 | 5 |
+| Seam e2 | 3 | 3 | 3 |
+| First cap f0 | 9 | 9 | 9 |
+| Last cap f1 | 6 | 6 | 6 |
+| Side f2 | 12 | 71 | 73 |
+| Body union | 19 | 78 | 80 |
 
-Times are medians over 25 queries in the installed release wheel. The
-default control's residual extents follow its different section
-placement. The unmodified frozen prediction still ends at
-`unsupported_api` with `Solid.makeLoft`.
+| Loft | Body bounds median, padded / tight | Max padded gap | 5 s worker margin |
+| --- | ---: | ---: | ---: |
+| Two circles | 0.267 / 0.007 ms | `1.00000e-7` | 4.863 s |
+| Three circles, default | 1.150 / 0.919 ms | `3.07221e-4` | 4.837 s |
+| Three circles, explicit | 1.173 / 0.932 ms | `1.00333e-7` | 4.866 s |
+
+Times are medians over 25 live queries per box. The default control's
+residual extents follow its different section placement. A fresh worker
+replays the unmodified frozen prediction as `unsupported_api` with
+`Solid.makeLoft` and 4.994 s of deadline margin. Both normalized oracle
+STEP bodies and all eight entries in `SHA256SUMS` match their pins.
+The [measure attribution](#measure-error-budget) reproduces byte for
+byte, including the unresolved Z moment and the frozen Gym gaps.
 
 ## Measure error budget
 
@@ -211,6 +237,35 @@ Its Arris native measures agree with its own integral within the
 estimated error. The report retains the default GProp values for Gym,
 including the explicit volume, area and centroid gaps above `1e-9`.
 
+## Consumer continuity
+
+The [pinned replay recipes][continuity] use Gym
+`fe5a8446823e3e9d144b012dd5b1fc7a4d59708e` with BenchCAD
+`5919f578ab09ec283603a082fab07c7639ab56eb`, and Gym
+`90051d8c7f3f08ebb36f6a6a1c92ac60a042d84e` with the cached CAD-Recode
+validation snapshot `17d554bbc50a23de6cf6a742a3e0ed867f000153`.
+The CAD-Recode programs match the frozen oracle rows by stem and
+SHA-256 before scoring. Stems 99 and 146 share one source hash.
+
+BenchCAD matches all 42 verdicts and native body hashes by stem and
+source SHA-256 against the [same-domain retirement baseline][baseline].
+There are 33 agreements and nine unclassified builds. All 42 pass
+Full after native read-back with zero violations and zero unchecked
+rows. The independent sprocket calculation passes. CAD-Recode matches
+all 968 verdicts by stem and source SHA-256, with 940 builds
+(918 agreements and 22 unclassified) and 28 `OpDegenerateError`
+refusals. There are zero checker failures, internal errors or timeouts.
+Both oracle archives, both fidelity archives and the BenchCAD native
+Full report match the same-domain retirement byte for byte.
+
+| Replay output | SHA-256 |
+| --- | --- |
+| BenchCAD oracle archive | `20d861f8d4b34de5565564dc31840242e4ebd6421022b3f1bc932e7bdaf7dcbb` |
+| BenchCAD fidelity archive | `c926c9892c5da830204ebeee29ebfa0e8db4f0063e7ac8ad71af14b53d27fc93` |
+| BenchCAD native Full report | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+| CAD-Recode oracle archive | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| CAD-Recode fidelity archive | `cd3a749553af54ec73db87d3033e898ef41679d1b88df5d290adf820076b133b` |
+
 ## Reproduce
 
 From the Arris root, set `fixture` to this directory's absolute path and
@@ -263,16 +318,32 @@ The reports are `workers.json`, `native-geometry.json`, `oracle.json` and
 under `$capture/continuity/` with the names in `SHA256SUMS`, then run
 `(cd "$capture" && sha256sum --check --strict "$fixture/SHA256SUMS")`.
 
-From the Arris root, the Python tests check both oracle boxes, per-entity
-padding and the body union. They also exercise the budget and cancellation
-through `Model.tight_bounds`. The Rust binding test checks a whole-turn
-shift of the trim chart and the conservative box when the budget is spent.
+From the Arris root, run the focused loft corpus and Python query suite.
+The Python tests check both oracle boxes, per-entity padding and the
+body union, and exercise the budget and cancellation through
+`Model.tight_bounds`. The Rust binding test checks a whole-turn shift
+of the trim chart and the conservative box when the budget is spent.
 
 ```sh
-tools/py-test.sh tests/test_queries.py -k venturi
+ARRIS_ORACLE_CACHE=off cargo test -p arris --test corpus loft_
+cargo test -p arris --test corpus_lint
+tools/py-test.sh tests/test_queries.py
 ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast -p arris-py -E 'test(/^geometry::bounds/)'
 ```
+
+To test the same installed release wheel, use Python 3.12.3 from a
+separate environment and the Arris checkout's test sources.
+
+```sh
+uv venv --python 3.12.3 "$capture/wheel-tests"
+uv pip install --python "$capture/wheel-tests/bin/python" "arris[test] @ file://$wheel"
+(cd crates/arris-py && PYTHONHASHSEED=0 "$capture/wheel-tests/bin/python" -m pytest tests/test_queries.py)
+```
+
+Use the [consumer replay recipes][continuity] with this wheel and
+compare their captures against the [same-domain retirement hashes][baseline].
 
 [gym]: https://github.com/arris-labs/arris-gym/blob/dd7df8d1463d7de1773d2d70abee8090736f9c51/docs/reports/arris-0.14.0.md#three-section-luna-prefix
 [prediction]: https://github.com/arris-labs/arris-gym/blob/bdf739e772642c2f61211516a9930103efc15127/tests/fixtures/benchcad-vision2code/matched/gpt-6-luna/predictions.jsonl
 [continuity]: ../../blend/split-side-chamfer-full/README.md#consumer-replay
+[baseline]: ../../boolean/gym-split-cylinder/README.md#consumer-continuity
