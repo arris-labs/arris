@@ -245,7 +245,7 @@ reproduces it.
 
 ## Findings
 
-**Last contiguous Nightly run reviewed:** `48328746495` (2026-12-09).
+**Last contiguous Nightly run reviewed:** `48597705697` (2026-12-10).
 
 C13 selection reviewed the available artifacts from four completed
 Nightlies. The 2026-11-23 differential job
@@ -615,6 +615,16 @@ is still running, so the contiguous marker stays at Dec 9.
 [Dec 10 Nightly](https://github.com/arris-labs/arris/actions/runs/48597705697) ·
 [Body-read fuzz job](https://github.com/arris-labs/arris/actions/runs/48597705697/job/149334874293)
 
+Tilted-circle loft selection reviewed all 13 JUnit reports from the
+completed Dec 10 run. The final `blend-named+corpus` job passed triage
+with one known oblique-chain S5? result. The final totals are ten known
+property failures, the three property triage keys below and the binary-cut
+differential disagreement. The completed jobs retain the real-part, bench
+and fuzz results above. The binary-cut replay accounts for the differential
+on the local tip. The contiguous marker advances to Dec 10.
+[Final blend job](https://github.com/arris-labs/arris/actions/runs/48597705697/job/149334935567) ·
+[Binary-cut replay](#dec-10-binary-cut-probe)
+
 Replay the property draws with `ARRIS_PROPTEST_CASES=5000`,
 the indicated `ARRIS_PROPTEST_CHUNK` and Dec 10 seed
 `5aa6a647a19bb7850d14659588adcaed41ccab02772c51d4c6d1936c0117cd52`.
@@ -622,6 +632,7 @@ The JUnit reports retain the exact tests and shrunk inputs.
 
 | Finding | Dec 10 draws |
 |---|---|
+| [Undecided blend pairs](#blend-properties-leave-s5-undecided) | `run_over_edge::oblique_chains_meet_on_the_rulings_offset::shard_1`, chunk 46, plane/NURBS f43/f53 |
 | [Turned-end edge](#turned-end-fillet-edge-self-intersects) | `turned::ends_fillet_as_their_sections::shard_1`, chunk 88, E8 on e55 near parameter 1.27625817 |
 | [Extrema](#extrema-surfaces-and-neighbours-fail-on-nurbs-grids) | `nurbs_feet` n0/24 and n2/39; `nurbs_heights` h0/169 (new triage key), minimum at UV `[1.8268229166667507, 1.4462890625]` missing from three reported points |
 | [Section turning points](#nurbs-trace-and-section-properties) | `random_horn_and_spindle_sections_keep_their_band`, chunk 365 |

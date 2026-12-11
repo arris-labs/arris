@@ -3,7 +3,7 @@ import math
 
 import arris
 import pytest
-from arris.build import Solid, Workplane
+from arris.build import Sketch, Solid, Workplane
 from conftest import CORPUS, matches_oracle
 
 
@@ -611,6 +611,83 @@ def test_tight_bounds_checks_handle_ownership_and_accepts_controls():
     token.set()
     with pytest.raises(arris.Interrupted):
         model.tight_bounds(body, cancel=token)
+
+
+VENTURI = CORPUS / "regression/gym-tilted-circle-loft"
+VENTURI_BOUNDS_LIMIT = 1e-6  # Gym's six-side agreement limit.
+
+
+@pytest.fixture(params=["built", "native"])
+def venturi_loft(request):
+    def build(mode):
+        recipe = json.loads((VENTURI / "sections.json").read_text())
+        sections = recipe["sections"][:2] if mode == "two-circle" else recipe["sections"]
+        profiles = [
+            Workplane.of(origin, normal, x_axis=(-normal[1], normal[0], 0)).circle(radius)
+            for origin, normal, radius in sections
+        ]
+        parameters = recipe["section_parameters"] if mode == "three-explicit" else None
+        model = arris.Model()
+        solid = Sketch.loft(profiles, kind="smooth", model=model, section_parameters=parameters)
+        if request.param == "native":
+            data = model.write_body(solid.body, solid.provenance)
+            model = arris.Model()
+            imported = model.read_body(data)
+            return model, imported.body, imported.translated()
+        return model, solid.body, solid.provenance
+
+    return build
+
+
+def venturi_oracle_box(mode):
+    oracle = json.loads((VENTURI / "expected.json").read_text())
+    return tuple(value for corner in oracle[mode]["measures"]["bounds"] for value in corner)
+
+
+@pytest.mark.parametrize("mode", ["two-circle", "three-default", "three-explicit"])
+def test_tight_bounds_of_the_venturi_loft(venturi_loft, mode):
+    model, body, provenance = venturi_loft(mode)
+    report = model.check(body, "full")
+    assert report.ok and not report.unchecked, str(report)
+    euler = report.euler
+    topology = (euler.vertices, euler.edges, euler.faces, euler.loops, euler.shells, euler.genus)
+    assert topology == (2, 3, 3, 3, 1, 0)
+    assert model.body_kind(body) == "solid"
+    assert provenance.generated_from(arris.Role("loft", "Body", 0)) == [body]
+
+    lo, hi = model.tight_bounds(body)
+    goal = venturi_oracle_box("two-circle" if mode == "two-circle" else "three-circle")
+    if mode == "three-default":
+        # The default chord placement gives a different skin. The tight
+        # box still agrees on the coordinates fixed by the end circles.
+        assert lo[1] < goal[1] - VENTURI_BOUNDS_LIMIT
+        assert hi[2] < goal[5] - VENTURI_BOUNDS_LIMIT
+        assert (lo[0], *hi[:2]) == pytest.approx(
+            (goal[0], *goal[3:5]), abs=2 * model.tolerance, rel=0
+        )
+    else:
+        assert (*lo, *hi) == pytest.approx(goal, abs=VENTURI_BOUNDS_LIMIT, rel=0)
+
+
+def test_padded_bounds_of_the_two_circle_venturi_loft(venturi_loft):
+    model, body, _ = venturi_loft("two-circle")
+    lo, hi = model.bounds(body)
+    assert (*lo, *hi) == pytest.approx(
+        venturi_oracle_box("two-circle"), abs=VENTURI_BOUNDS_LIMIT, rel=0
+    )
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="the non-ruled side's control hull exceeds the oracle at min Y and both Z sides",
+)
+def test_padded_bounds_of_the_explicit_venturi_loft(venturi_loft):
+    model, body, _ = venturi_loft("three-explicit")
+    lo, hi = model.bounds(body)
+    assert (*lo, *hi) == pytest.approx(
+        venturi_oracle_box("three-circle"), abs=VENTURI_BOUNDS_LIMIT, rel=0
+    )
 
 
 def rounded_rim_fixture(slug):

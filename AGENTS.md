@@ -74,7 +74,7 @@ cargo install cargo-fuzz --locked
 **Thin-box checker done.** Gym's minimum-width box passes Full live and after native read-back, with all 42 BenchCAD verdicts and 940 CAD-Recode builds preserved.
 **Same-domain body unification done.** Gym's split cylinder cleans to four faces. Both downstream chamfers pass Full after native read-back, and all 42 BenchCAD native digests and 940 CAD-Recode builds hold.
 **Differential binary-cut probe done.** The saved point classifies `Outside` live and after native read-back, with the exact Open CASCADE disagreement recorded in the Dec 10 replay.
-**Next:** `/plan arris-gym-tilted-circle-loft` to isolate the 0.456% volume gap in the pinned three-circle Venturi reduction.
+**Next:** `/work arris-gym-tilted-circle-loft` to certify the padded bounds and diagnose the remaining measure gaps in the pinned three-circle Venturi loft.
 
 ## Rules that are not derivable from the code
 

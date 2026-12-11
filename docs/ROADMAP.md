@@ -2319,7 +2319,7 @@ faces versus four after oracle cleanup, the three-circle Venturi loft
 with a 0.456% volume gap, 93 guarded helical deadlines and 198
 unclassified cross-hole measure outcomes.
 [Same-domain cleanup](#same-domain-body-unification) ·
-[Tilted loft](ideas/arris-gym-tilted-circle-loft.md) ·
+[Tilted loft](#tilted-circle-venturi-loft) ·
 [Helical replay](#benchcad-helical-gear-loft-fidelity) ·
 [Cross-hole replay](#benchcad-cross-hole-bounds-rescore)
 
@@ -2352,7 +2352,7 @@ gap, 93 guarded helical deadlines and 198 unclassified cross-hole
 measure outcomes remain deferred. The named breadth-and-speed cycle
 still holds general same-domain merging.
 [Unfiltered blend](https://github.com/arris-labs/arris-gym/tree/31d3eefd02a87e1dfeed4af522d5e6aacbc499ea/tests/fixtures/regression/cq-solid-clean-unfiltered-blend) ·
-[Tilted loft](ideas/arris-gym-tilted-circle-loft.md) ·
+[Tilted loft](#tilted-circle-venturi-loft) ·
 [Helical replay](#benchcad-helical-gear-loft-fidelity) ·
 [Cross-hole replay](#benchcad-cross-hole-bounds-rescore)
 
@@ -2379,7 +2379,42 @@ loft's 0.456% volume gap, 93 guarded helical deadlines and 198
 unclassified cross-hole measure outcomes remain open.
 [C16 acceptance](#c16--tangent-contact-face-arrangements) ·
 [Multi-tool probe](BACKLOG.md#differential-multi-tool-probe-classifies-out-instead-of-in) ·
-[Tilted loft](ideas/arris-gym-tilted-circle-loft.md) ·
+[Tilted loft](#tilted-circle-venturi-loft) ·
+[Helical replay](#benchcad-helical-gear-loft-fidelity) ·
+[Cross-hole replay](#benchcad-cross-hole-bounds-rescore)
+
+### Tilted-circle Venturi loft
+
+**Selected 2026-12-11.** Gym defers the frozen Luna Venturi's
+`Solid.makeLoft` call. Its three-circle prefix has a 0.456% default
+volume gap on both published pins. In 0.14.0 the recovered middle
+parameter reduces that gap to 2.37 × 10⁻⁷ and the tight box discrepancy
+to about 1 × 10⁻⁷. The padded box still misses by 0.0195904. The
+plan targets certified padded bounds for this kernel-built body and
+measures the remaining volume, area and centroid differences on the
+stored surfaces. The reduction and existing tight query give a focused
+case for improving the binding's query on its own output.
+[Plan](plans/arris-gym-tilted-circle-loft.md) ·
+[Gym 0.14.0 replay](https://github.com/arris-labs/arris-gym/blob/dd7df8d1463d7de1773d2d70abee8090736f9c51/docs/reports/arris-0.14.0.md#three-section-luna-prefix)
+
+The 38-part C16 histogram and 70 of 71 built script stages remain the
+shared baseline. The completed Dec 10 Nightly has zero kernel-row
+blockers across 153 battery stages, the CTC-02 drill-count disagreement
+and seven named waits. The binary-cut replay accounts for its new
+differential disagreement. The recurring blend Full and extrema
+findings remain open, with one plan slot free.
+[C16 acceptance](#c16--tangent-contact-face-arrangements) ·
+[Nightly review](BACKLOG.md#findings)
+
+The eight-section outer loft's 0.151% volume gap, 93 guarded helical
+deadlines, two filleted collars with outward gaps of 3.73 × 10⁻⁴ and
+1.01 × 10⁻³, and 11 loose-box propeller verdicts remain deferred. Gym's
+0.14.0 replay classifies 126 clevis pins and 74 shaft collars as
+`occt_wrong` against independent integrals, updating the earlier
+cross-hole rescore evidence. The three-circle prefix has a locked
+oracle and a certified tight box before the cut and addresses the
+specific factory blocker Gym referred to Arris.
+[Gym BenchCAD rescore](https://github.com/arris-labs/arris-gym/blob/dd7df8d1463d7de1773d2d70abee8090736f9c51/docs/reports/arris-0.14.0.md#benchcad) ·
 [Helical replay](#benchcad-helical-gear-loft-fidelity) ·
 [Cross-hole replay](#benchcad-cross-hole-bounds-rescore)
 
