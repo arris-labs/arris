@@ -2478,6 +2478,17 @@ volume gap, the two filleted collars' outward bounds gaps of
 [C16 acceptance](#c16--tangent-contact-face-arrangements) ·
 [Consumer evidence](#tilted-circle-venturi-loft)
 
+### Agent reading paths
+
+Selected 2026-12-12 beside C16. BACKLOG and ROADMAP account for 86%
+of growth across the four design and selection files since C16 close
+(including the pending selection). Use the side slot for
+[shorter selection reads](plans/selection-docs.md). Split-side Full
+failures retain priority for kernel work. Dec 11 reports zero kernel
+blockers in 153 stages, alongside the 38-part histogram and 70/71
+script baseline. Defer the 93 gear timeouts and 0.151% Venturi volume
+gap with the [other measured deferrals](#tilted-circle-venturi-loft).
+
 **The refactor sequence** (the `refactor-after-c10` review, option B).
 `small-seams` landed 2026-10-23: the union-find, golden-section minimiser,
 `next_down`, interval samples, isoline pcurves, io's number formatter and

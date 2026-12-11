@@ -1,6 +1,6 @@
 # Idea — smaller reads for kernel work
 
-- Status: Open
+- Status: Accepted (B). Selection and retirement absorbed by plans/selection-docs
 - Raised: 2026-12-12
 - Prompt (verbatim from the human): "ARCHITECTURE.md, BACKLOG.md, DATA-MODEL.md and ROADMAP.md became too bloated. Your task is to figure out why and how to shrink/trim/decompose them so that they were usable by agents like you without spoiling context"
 
@@ -24,40 +24,6 @@ the pending split-side selection. These measure input size, not tokens.
 | DATA-MODEL | 168,819 | 188,408 | 194,880 | Geometry 107,943 |
 | BACKLOG | 95,934 | 225,964 | 276,750 | Findings 169,839 |
 | ROADMAP | 57,714 | 93,274 | 156,647 | Beside the cycles 69,915 |
-
-### Milestone A — make selection and retirement replace stale text
-
-**Read and measured.** BACKLOG and ROADMAP account for 114,159 of
-133,089 bytes added since C16 close. Closing numbered cycles compresses
-them. Work beside a cycle has no equivalent trigger.
-
-- [Findings](../BACKLOG.md#findings) has 30,778 bytes before the example
-  heading. An old missing November artifact gets repeated updates ahead
-  of the replay instructions. A single split-side block mixes October
-  runs, fixed cases, independent open failures and current witnesses.
-  Keep the contiguous marker, unresolved gaps and a short format guide
-  first. Give each existing slug a current state, wrong result, next
-  action and replay link. Put full Seen, Reproduce and Evidence records
-  in `docs/findings/<slug>.md` where no fixture owns them. Keep one
-  shared Nightly run record per run, linked by ID. Preserve commit,
-  seed, cases, shard, chunk and artifact provenance. Record recurring
-  signatures compactly and promote changed outcomes to the summary.
-- The raw list has 226 bullets. One line can hold 2,061 characters.
-  Group by area, keep one actionable sentence and a link per item,
-  and preserve unique measurements with their evidence. Keep rejection
-  reasons. A new idea file still requires actual deliberation.
-- [Beside the cycles](../ROADMAP.md#beside-the-cycles) repeats corpus
-  baselines and deferred work across selections. Keep **one roadmap**.
-  Lead with active work, the current evidence and release decision.
-  Give each selection a stable heading, reason, dated baseline reference,
-  measured changes and deferrals. Share unchanged values through immutable
-  dated entries. At retirement replace the narrative with outcome, limits
-  and evidence links. Keep goal, status, in/out and acceptance per closed
-  cycle. Separate the older tooling milestones with a real heading.
-- Change the writing instructions in docs/README.md, the lifecycle rule,
-  /plan, /retire and /close-cycle together. Have /next read the current
-  marker and finding summaries. Check that the prior selection's rationale
-  and numbers remain recoverable after the next retirement.
 
 ### Milestone B — give each design question one home
 
@@ -118,28 +84,8 @@ bytes per source after each. Also test /next for the current marker,
 open gaps and plan without reading past runs. Warn on growth of these
 reads so a directory split alone cannot pass for improvement.
 
-## Options
-
-- **A** — Do both before more kernel work. Two plans delay current work.
-- **B** — Interleave A then B in the side slot, about five and six steps.
-  Selection gets smaller first. Coordinate edits with active plan owners.
-- **C** — Add headings only as touched. Cheap, but old evidence still
-  obscures current state and every worker pays until its topic is edited.
-- **Do nothing** — Keep relying on searches and manual extraction.
-
-## Recommendation
-
-Choose B. Start with the two fastest-growing files. Trial the new
-reading path on blends before splitting other families. If headings
-alone meet the budget and keep ownership clear, stop splitting there.
-
-## Decision for the human
-
-1. Choose B and start with selection and retirement?
-2. Keep the four existing entry points and allow linked evidence and
-   design pages under the ownership rules above?
-
-No new ADR proposed while the existing evidence and checkpoint obligations
-hold. Record the layout and writing rules in the docs lifecycle.
-
 ## Decision
+
+The maintainer accepted option B and linked pages on 2026-12-12.
+Complete the selection milestone first, then decompose the design
+documents. Trial blends first. Preserve the four entry points.
