@@ -22,8 +22,10 @@ and the human can read in two minutes: under ~150 lines and ~10 steps.
 2. **Gather.** Use the `docs/ROADMAP.md` links to read the relevant
    cycle or side milestone and its in/out/accept criteria. Use the
    `docs/BACKLOG.md` marker and matching findings, or the area index in
-   §Raw ideas. Follow evidence links for the selected cases. Read the
-   design docs the work touches, the relevant ADRs,
+   §Raw ideas. Follow evidence links for the selected cases. Use
+   `docs/ARCHITECTURE.md` and `docs/DATA-MODEL.md` to locate the operation,
+   invariant and representation, then read the relevant headings or rows.
+   Read the relevant ADRs,
    `.agents/rules/kernel.md`, `GLOSSARY.md`, and `docs/ideas/<slug>.md` if
    the plan comes from an idea.
    During the continuous flow pilot, compare current consumer reports,

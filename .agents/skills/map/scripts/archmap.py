@@ -34,7 +34,15 @@ EDGE_BUDGET = 40
 SMALL_CYCLE = 4
 STD = {"std", "core", "alloc", "f64", "f32", "usize", "isize", "u8", "u16", "u32", "u64", "i8", "i16", "i32",
        "i64", "Vec", "Option", "Result", "Box", "String", "nalgebra", "serde", "rayon", "pyo3", "robust", "image"}
-DOCS = ("docs/ARCHITECTURE.md", "docs/DATA-MODEL.md")
+DOC_ROOTS = ("docs/ARCHITECTURE.md", "docs/DATA-MODEL.md")
+DOC_TREES = ("docs/architecture", "docs/data-model")
+
+
+def design_docs(root: Path) -> list[Path]:
+    """The root indexes and every Markdown page in their topic trees."""
+    roots = [root / name for name in DOC_ROOTS]
+    topics = [page for tree in DOC_TREES for page in (root / tree).rglob("*.md")]
+    return [page for page in roots + sorted(topics) if page.is_file()]
 
 # ---------------------------------------------------------------- source text
 
@@ -527,11 +535,9 @@ def documented(ws: Workspace) -> set[tuple[str, tuple]]:
 
 def doc_paths(ws: Workspace):
     """(doc:line, `span`, (crate, module) or None) for each `a::b` span in the design docs."""
-    for rel in DOCS:
-        f = ws.root / rel
-        if not f.exists():
-            continue
-        for ln, line in enumerate(f.read_text().splitlines(), 1):
+    for page in design_docs(ws.root):
+        rel = page.relative_to(ws.root).as_posix()
+        for ln, line in enumerate(page.read_text(encoding="utf-8").splitlines(), 1):
             for m in re.finditer(r"`((?:[a-z_][a-z0-9_]*::)+[A-Za-z_][A-Za-z0-9_]*)(?:\([^`]*\))?`", line):
                 segs = m.group(1).split("::")
                 yield f"{rel}:{ln}", m.group(1), resolve_doc(ws, segs)
@@ -826,7 +832,7 @@ def view_drift(ws: Workspace, docs: set) -> tuple[dict, list[str]]:
 
 def drift_md(d: dict) -> str:
     lines = ["## Design docs against the module tree", "",
-             f"{d['ok']} `a::b` paths in {', '.join(DOCS)} resolve; {len(d['bad'])} do not.", ""]
+             f"{d['ok']} `a::b` paths in the architecture and data-model pages resolve; {len(d['bad'])} do not.", ""]
     lines += [f"- {w}: `{s}`" for w, s in d["bad"]] or ["- none"]
     lines += ["", "Top-level modules no design doc names by a path:", ""]
     lines += [f"- {c}: {', '.join(m)}" for c, m, _ in d["undoc"] if m] or ["- none"]
@@ -1034,7 +1040,7 @@ def drift_card(d: dict) -> str:
     und = "".join(f"<tr><td>{html.escape(c)}</td><td>{len(m)} of {n}</td><td class=mods>{html.escape(', '.join(m))}</td></tr>"
                   for c, m, n in d["undoc"])
     return (f'<section class="card"><h2>Design docs against the code</h2>'
-            f'<p class="sub">{d["ok"]} <code>a::b</code> paths in {", ".join(DOCS)} resolve to a module or item; '
+            f'<p class="sub">{d["ok"]} <code>a::b</code> paths in the architecture and data-model pages resolve to a module or item; '
             f'{len(d["bad"])} do not.</p>{bad}'
             f'<details><summary>Top-level modules no design doc names by a path</summary>'
             f"<table><tr><th>Crate</th><th>Unnamed</th><th>Modules</th></tr>{und}</table></details></section>")

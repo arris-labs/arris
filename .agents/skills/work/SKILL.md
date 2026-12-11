@@ -20,7 +20,9 @@ miss); reporting after one step and waiting for another `/work` is a bug.
 
 1. Open `docs/plans/<slug>.md`; target the first unchecked step or the given
    range. No slug: one active plan is it; two means ask which, naming each
-   one's next step. Re-read its *Design deltas* and any `⚠ OPEN:` naming it. A
+   one's next step. Re-read its *Design deltas* and any `⚠ OPEN:` naming it.
+   Follow the architecture and data-model indexes to the named headings
+   or rows. Read the relevant material and follow its references as needed. A
    **[CI]** step is worked on `plan/<slug>`, and the push its test needs is
    asked for before writing it, not after.
 2. Before the step's first build, follow **Build space** in
@@ -104,7 +106,8 @@ or waiting on subagents.
    the tier it names (`**[1, tier 3]**`). A **[CI]** step stops the
    conductor before it starts: its push is the human's.
 2. For each step in order, include a short reading list in the handoff:
-   applicable repository rules, relevant ADRs and design sections, and
+   applicable repository rules, relevant ADRs, design page headings or
+   invariant codes, and
    source entry points. The step agent follows references as needed.
    Pass on the command and capture path from any earlier replay it uses.
    Start one fresh subagent on the step's tier

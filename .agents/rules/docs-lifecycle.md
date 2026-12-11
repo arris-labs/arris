@@ -7,7 +7,7 @@ Full rules in `docs/README.md` ("Document lifecycle"). The short version:
 | Backlog line | `docs/BACKLOG.md` | one sentence | until picked up or rejected |
 | Idea | `docs/ideas/<slug>.md` | a **brainstorm**: problem, options, trade-offs, recommendation, decision for the human. No checkboxes. | until decided: accepted → absorbed by a plan and deleted; rejected → one line under "Rejected" in the backlog with the reason, file deleted; parked → kept with `Status: Parked` |
 | Plan | `docs/plans/<slug>.md` | a **todo**: commit-sized steps with checkboxes, acceptance test, docs-to-update list | until retired: durable parts moved to design docs / ADRs, then deleted |
-| Design doc | `docs/ARCHITECTURE.md`, `docs/DATA-MODEL.md`, `docs/ROADMAP.md` | the system as it is now, present tense | living |
+| Design doc | `docs/ARCHITECTURE.md`, `docs/DATA-MODEL.md`, their topic trees and `docs/ROADMAP.md` | the system as it is now, present tense | living |
 | ADR | `docs/adr/` | a decision and its reasons | append-only |
 
 - Not every backlog line becomes an idea, and not every idea becomes a plan.
@@ -31,6 +31,10 @@ Full rules in `docs/README.md` ("Document lifecycle"). The short version:
   step a few lines (its detail lives in *Design deltas* or an ADR). Larger
   work is split into milestone plans, each with its own acceptance,
   planned one after the other.
+- Keep shared contracts in the design indexes and write algorithm detail
+  under `docs/architecture/` and representation detail under
+  `docs/data-model/`. Cite the page and heading or invariant code in a plan.
+  Update the owning page when behaviour changes.
 - **An idea one plan covers only in part** is cut down when that plan
   absorbs its part: the file keeps only what is still unplanned, with
   `Status: Accepted (<option>); <part> absorbed by plans/<slug>`, and the

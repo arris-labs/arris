@@ -26,7 +26,7 @@ paths. Keep rationale and measurements with their existing owners.
 
 [1] routine, [2] careful, [3] unproven.
 
-- [ ] Step 1 **[2]** — Extend /map discovery to both nested trees,
+- [x] Step 1 **[2]** — Extend /map discovery to both nested trees,
   exercise it and update drift review, /plan and /work reading guidance.
   Trial the split with blends, then extract the other algorithm families
   from ARCHITECTURE, including exchange and checker. Keep shared contracts,

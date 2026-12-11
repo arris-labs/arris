@@ -1,16 +1,16 @@
 # Arris docs
 
-`ARCHITECTURE.md`, `DATA-MODEL.md` and `ROADMAP.md` are the living design;
-ADRs record decisions and their reasons at the moment they were taken and are
-never edited after acceptance
+`ARCHITECTURE.md`, `DATA-MODEL.md`, their topic trees and `ROADMAP.md`
+are the living design. ADRs record decisions and their reasons at the
+moment they were taken and are never edited after acceptance
 (supersede with a new one). `SEED.md` at the repo root is the charter:
 problem, competition, differentiators, chosen stack, the decisions taken at
 kickoff.
 
 | Doc | What it holds |
 |---|---|
-| [architecture](ARCHITECTURE.md) | Crate layout, layer rule, arena and handles, operation signature and error model, the checker, threading, how a consumer's kernel facade maps on |
-| [data-model](DATA-MODEL.md) | Geometry enums and parametrisations, topology entities, pcurves, tolerances, the invariant list, provenance, native format |
+| [architecture](ARCHITECTURE.md) | Crate layout, arena and handles, operation and error contracts, checker levels, threading and facade mapping. Links to algorithms under `architecture/`. |
+| [data-model](DATA-MODEL.md) | Geometry enums and parametrisations, topology entities, pcurves, tolerances, the invariant list, provenance and native format. Representation detail belongs under `data-model/`. |
 | [roadmap](ROADMAP.md) | Cycles and milestones with acceptance corpora; the work that stands beside them, and the named cycles not yet opened |
 | [backlog](BACKLOG.md) | Current Nightly marker and review gap, finding signatures and replay links, raw ideas by area |
 | [adr/](adr/README.md) | Architecture decision records |
@@ -28,7 +28,7 @@ how long it should stay true.
 | Tier | Files | Lifetime | Rule |
 |---|---|---|---|
 | Charter + decisions | `SEED.md`, `adr/` | Append-only | `SEED.md` is frozen at kickoff. A change of mind is a new ADR that supersedes an old one; the old one is never edited. |
-| Design | `ARCHITECTURE.md`, `DATA-MODEL.md`, `ROADMAP.md` | Living | Update the doc when behaviour changes. The roadmap keeps compact milestone status, selection, dated deferrals and acceptance with links to detailed evidence (ADR-0094, ADR-0121). |
+| Design | `ARCHITECTURE.md`, `DATA-MODEL.md`, `architecture/`, `data-model/`, `ROADMAP.md` | Living | Update the owning page when behaviour changes. The roadmap keeps compact milestone status, selection, dated deferrals and acceptance with links to detailed evidence (ADR-0094, ADR-0121). |
 | Ideas | `ideas/<slug>.md` | Until decided | A **brainstorm**, not a todo: problem, options with trade-offs, cost, conflicts, recommendation, the decision for the human. From `ideas/TEMPLATE.md`. Accepted → absorbed by its plan and deleted (a plan covering only part of it cuts the file down to the rest); rejected → one line under "Rejected" in `BACKLOG.md` with the reason, file deleted; parked → kept with `Status: Parked`. |
 | Finding | `BACKLOG.md` §Findings | Until fixed | Record a measured defect under its signature with what, where, seen, reproduce, evidence and state. Follow the links for shared Nightly run records and longer replays. A reduction under `regression/` updates the finding's state. Reconcile at `/close-cycle` and at plan selection during the pilot (ADR-0094, ADR-0121). |
 | Changelog | `../CHANGELOG.md` | Append-only per release | What a consumer can now do, the refusals they will hit, and each break with its fix. The commit that makes a change a consumer would notice writes its bullet under `Unreleased` (a plan's, at `/retire`); `/release` alone turns `Unreleased` into a version (ADR-0027). |
@@ -44,6 +44,11 @@ runs at selection, capture findings even with both slots full and advance
 the marker only through the last contiguous reviewed run. Add a dated
 roadmap entry for the selected plan, its deciding evidence and acceptance,
 and measured deferrals. Link shared run records and unchanged baselines.
+
+For a plan step, use the architecture and data-model indexes to find the
+operation, representation and invariant. Read the relevant heading through
+the next heading, or the keyed row or bullet. Follow references for
+the specific design decisions and evidence the step uses.
 
 The pipeline is walked by the shared skills `/idea`,
 `/plan`, `/work`, `/retire` and, at a cycle boundary, `/close-cycle`
@@ -66,10 +71,11 @@ what to run, `/handoff` writes a note a fresh session continues from,
 `AGENTS.md`'s "Current state" is capped at ~15 lines and speaks at milestone
 granularity only. Current steps live in the active plan.
 
-**Drift review** at `/retire` covers the design docs the plan
-touches. Step 3 of `/close-cycle` checks the whole project's design docs
-and glossary against the code. During the pilot the shared
-checkpoint uses that review alongside the cycle's corpus acceptance and
+**Drift review** at `/retire` covers the design pages the plan
+touches. Step 3 of `/close-cycle` checks both indexes, every page in their
+topic trees, the roadmap and the glossary against the code. `/map`
+checks code paths in both indexes and both topic trees. During the pilot
+the shared checkpoint uses that review alongside the cycle's corpus acceptance and
 Nightly reconciliation since the last recorded run (ADR-0094, ADR-0121).
 
 A finished cycle **compresses in place**. `ROADMAP.md` keeps one section per

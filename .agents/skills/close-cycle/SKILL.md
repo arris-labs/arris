@@ -23,7 +23,8 @@ editing only its own files and never committing:
 | Subagent | Tier | Files it edits |
 |---|---|---|
 | findings (2) | 2 | `docs/BACKLOG.md` |
-| drift (3), one per doc | 2 | `ARCHITECTURE.md`; `DATA-MODEL.md` with `GLOSSARY.md` |
+| architecture drift (3) | 2 | `docs/ARCHITECTURE.md` and every page under `docs/architecture/` |
+| data-model drift (3) | 2 | `docs/DATA-MODEL.md`, every page under `docs/data-model/` and `GLOSSARY.md` |
 | public docs (4), outside the continuous flow pilot | 2 | `README.md`, `docs/COMPARISON.md` |
 
 Each hands back its fixes with the code that proves each one, and anything
@@ -71,10 +72,11 @@ The continuous flow pilot uses C16 as its shared checkpoint
    At the shared checkpoint, an accounted-for finding can stay open
    subject to the cycle's acceptance criteria.
 3. **Whole-project drift review** (`docs/README.md`). Read
-   `ARCHITECTURE.md`, `DATA-MODEL.md`, `ROADMAP.md` and `GLOSSARY.md`
-   against the code and fix every sentence no longer true; a term the docs
-   now use and the glossary lacks gets its entry. List the fixes in the reply, or say
-   why nothing drifted.
+   the architecture and data-model indexes and every page in their topic
+   trees, plus `ROADMAP.md` and `GLOSSARY.md`, against the code. Fix drift
+   where the text lives and add a glossary entry for any missing term.
+   Run `/map` for unresolved code paths across both trees. List the fixes
+   in the reply, or say why nothing drifted.
 4. **Public docs.** At the shared checkpoint skip this step. During the
    pilot, `/release` reviews public docs against its candidate.
    For other cycles, use the Public docs review in the `release` skill.

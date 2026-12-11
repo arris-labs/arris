@@ -100,8 +100,9 @@ no design doc names the module by a path.
   have refused it, so a finding here means the table and the hook disagree;
 - a declared dependency no source path names — remove it, or say why it
   is there;
-- a design-doc path (`` `a::b` `` in `docs/ARCHITECTURE.md` or
-  `DATA-MODEL.md`) that resolves to no module or item — the doc names
+- a design-doc path (`` `a::b` `` in `docs/ARCHITECTURE.md`,
+  `docs/DATA-MODEL.md` or any Markdown page under `docs/architecture/`
+  or `docs/data-model/`) that resolves to no module or item — the doc names
   something that was renamed or never existed. Fix it as `docs(sync): …`
   in its own commit, or in the step's commit when a plan is moving it;
 - a flow box bound to nothing.
