@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `fillet` reports `BlendTooLarge` with the rim edge and split cap
+  when the rolling-ball contact on the cap crosses into a neighboring bore.
 - `fillet` reports `BlendTooLarge` when the rolling-ball contact of an
   oblique split rim crosses the far trim of its cylindrical wall. The
   error names the overreaching rim edge and the wall.

@@ -922,10 +922,6 @@ corpus_tests! {
     #[ignore = "Dec 1 pinned chamfer: returns a body with E8 and L5 instead of BlendTooLarge"]
     regression_split_bore_chamfer_fold => custom "regression/split-bore-chamfer-fold",
         split_side_blend_residual::run;
-    /// The split-plane contact of the 0.05 fillet crosses the second bore.
-    #[ignore = "Dec 8 pinned fillet: returns a body with L5 and S5 instead of BlendTooLarge"]
-    regression_split_bore_fillet_crossing => custom "regression/split-bore-fillet-crossing",
-        split_side_blend_residual::run;
     /// A cube split by a plane that touches it along one vertical edge
     /// only: refused as no crossing, as a plane that misses is.
     #[ignore = "kernel bug: Fault::Split Dangling on the half-space's near face, the edge contact leaves a section edge nothing else reaches; the planar section faults with it (docs/BACKLOG.md, a plane touching a body along an edge)"]
@@ -1789,6 +1785,9 @@ corpus_tests! {
     /// The rolling-ball contact clears the far cap only within the axial reach.
     blend_split_side_fillet_full => custom "blend/split-side-fillet-full",
         split_side_fillet::run;
+    /// The split-plane contact of the 0.05 fillet crosses the second bore.
+    blend_split_side_bore_fillet_crossing => custom "blend/split-side-bore-fillet-crossing",
+        split_side_blend_residual::run;
     /// Both walked stripes meet only along the seam arc of the posed split cap.
     blend_split_cap_fillet_seam => custom "blend/split-cap-fillet-seam",
         split_side_fillet::run_seam;

@@ -444,11 +444,12 @@ contact curves and `u = 0`, `u = 1` are the contacts. `Section::Walked` has no
 `centres` for it, and its junction with the next stripe of a chain is the
 chord from `q` to `p`, as the table's chamfers.
 
-An open walked fillet checks its cylindrical contacts against the
-support's loop polygons after end trimming. An open walked chamfer
-checks each contact this way. A loop can carry the contact's end on one
-coedge and cross its interior on another. Crossings of the sampled
-polylines locate intervals in the contact's parameter range. At each
+An open walked fillet checks its cylindrical contacts and the planar
+contacts paired with them against their support faces' loop polygons
+after end trimming. An open walked chamfer checks each contact this way.
+A loop can carry the contact's end on one coedge and cross its interior
+on another. Crossings of the sampled polylines locate intervals in the
+contact's parameter range. At each
 interval midpoint, the face's domain classifies a point evaluated on
 the fitted contact pcurve, using its periodic translates and entity
 tolerances. An exterior point beyond those tolerances gives

@@ -471,6 +471,22 @@ with its Python class, `GeomOffsetFoldsError`.
   records both oracle verdicts and the exact clearance on either side
   of the limiting radius.
 
+- **Planar contacts on open plane–cylinder fillets (2026-12-12).**
+  Use the same trim-loop check on the planar contact. When a split
+  cap's rim turns from one bore onto another, the loop carrying the
+  contact's ends can also carry the second bore's boundary. The
+  rolling-ball contact crosses that boundary in the reduced Dec 8
+  draw, between consecutive fixed samples. For radius `0.05`,
+  its minimum radial clearance to the second bore is
+  `−0.003621534969`. The fitted stripe crosses the second bore's wall.
+  NX admits the radius by dividing the retained cap trim into two
+  faces, which requires a rebuild with additional subdivision. An open
+  walked fillet returns `BlendTooLarge` with the rim and split cap
+  before loop rewrite. The planar contact uses the cylindrical
+  contact's existing checkpoint, chart and tolerance rules. The
+  [three-bore fixture](../../tests/fixtures/blend/split-side-bore-fillet-crossing/README.md)
+  records independent measures and both sides of the reach limit.
+
 ## Alternatives considered
 
 - **Marching the ball's centre by Newton on the two distance constraints**

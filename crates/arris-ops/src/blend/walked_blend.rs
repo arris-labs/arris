@@ -630,13 +630,20 @@ pub(super) fn walked_contacts(
             }
             None => on_face,
         };
-        let fits = match env.kind {
-            Kind::Fillet { .. } if !matches!(surface, Surface::Cylinder { .. }) => {
-                on_side_of_face(m, face, &on_face, range, Side::Inside, samples)
+        // On a plane against a cylinder, the cap contact can leave
+        // through a bore whose rim shares the same trim loop as its ends.
+        let scan_end_loops = match (env.kind, surface) {
+            (Kind::Chamfer { .. }, _) | (Kind::Fillet { .. }, Surface::Cylinder { .. }) => true,
+            (Kind::Fillet { .. }, Surface::Plane { .. }) => {
+                let mate = m.face(s.faces[1 - k])?;
+                matches!(m.surface(mate.surface())?, Surface::Cylinder { .. })
             }
-            Kind::Fillet { .. } | Kind::Chamfer { .. } => {
-                walked_contact_fits(m, face, &on_face, range, samples, meter)
-            }
+            (Kind::Fillet { .. }, _) => false,
+        };
+        let fits = if scan_end_loops {
+            walked_contact_fits(m, face, &on_face, range, samples, meter)
+        } else {
+            on_side_of_face(m, face, &on_face, range, Side::Inside, samples)
         }?;
         if !fits {
             return Err(too_large());

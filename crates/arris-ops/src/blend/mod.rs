@@ -283,9 +283,9 @@ struct Blend {
 /// width together, whose contacts swap order — naming both edges and the
 /// face, checked before anything is built, or where a contact line or an end arc leaves
 /// its face through an edge that is not the corner's own (including a
-/// walked cylindrical contact that leaves through a trim loop carrying its ends,
-/// naming the stripe's edge and the face), a trim point misses its corner
-/// edge or leaves no length of it, a fan's crossing lies past
+/// walked cylindrical contact or its planar mate leaving through a trim
+/// loop carrying its ends, naming the stripe's edge and the face), a trim
+/// point misses its corner edge or leaves no length of it, a fan's crossing lies past
 /// its edge, a trim past the corner's vertex is no such lengthening or its
 /// stretch leaves its face, or a closed edge's torus stripe leaves the torus's
 /// regular band (ADR-0080) or its centre circle is on the axis, a contact reaches the axis or a cone's apex, or its seam is

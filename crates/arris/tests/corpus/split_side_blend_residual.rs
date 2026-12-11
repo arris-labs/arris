@@ -1,11 +1,14 @@
 //! Public blend calls on the reducers of the Dec 1 and Dec 8 split draws.
 
 use arris_check::{Classification, Level, check, classify_point};
-use arris_debug::{corpus, fixtures};
+use arris_debug::{corpus, dump_text, fixtures};
 use arris_io::{body, native};
 use arris_math::Point3;
 use arris_ops::{BlendReason, Control, OpError, Reason, chamfer, fillet, measure::mass_properties};
+use arris_topo::provenance::audit;
 use arris_topo::{Body, Edge, EntityId, Face, Model, Provenance, Shape};
+
+use super::split_side_fillet::assert_interruptions;
 
 pub(super) fn run(name: &str) {
     let dir = fixtures::corpus_root().join(name);
@@ -84,20 +87,53 @@ pub(super) fn run(name: &str) {
         }
 
         let before = native::to_bytes(&chain.model).unwrap();
-        match blend(&mut chain.model, side, &[edge], 0.05, &Control::NONE) {
-            Err(OpError::Degenerate {
-                reason: Reason::Blend(BlendReason::TooLarge),
-                entities,
-            }) => {
-                assert!(entities.contains(&edge.shape()), "{variant}: {entities:?}");
-                assert!(entities.contains(&face.shape()), "{variant}: {entities:?}");
-                assert_eq!(native::to_bytes(&chain.model).unwrap(), before);
+        let refused_radii: &[f64] = match support {
+            Support::Bore => &[0.05],
+            Support::Cap => &[0.05, 0.045],
+        };
+        for &radius in refused_radii {
+            match blend(&mut chain.model, side, &[edge], radius, &Control::NONE) {
+                Err(OpError::Degenerate {
+                    reason: Reason::Blend(BlendReason::TooLarge),
+                    entities,
+                }) => {
+                    if matches!(support, Support::Cap) {
+                        assert_eq!(
+                            entities,
+                            [edge.shape(), face.shape()],
+                            "{variant} at {radius}"
+                        );
+                    } else {
+                        assert!(entities.contains(&edge.shape()), "{variant}: {entities:?}");
+                        assert!(entities.contains(&face.shape()), "{variant}: {entities:?}");
+                    }
+                    assert_eq!(native::to_bytes(&chain.model).unwrap(), before);
+                }
+                Err(other) => panic!("{variant} at {radius}: expected BlendTooLarge, got {other}"),
+                Ok((body, _)) => panic!(
+                    "{variant} at {radius}: expected BlendTooLarge, got a body\n{}",
+                    check(&chain.model, body, Level::Full)
+                ),
             }
-            Err(other) => panic!("{variant}: expected BlendTooLarge, got {other}"),
-            Ok((body, _)) => panic!(
-                "{variant}: expected BlendTooLarge, got a body\n{}",
-                check(&chain.model, body, Level::Full)
-            ),
+        }
+        if matches!(support, Support::Cap) {
+            let dump = dump_text(&chain.model, admitted.body).unwrap();
+            let path = corpus::dump_path(&dir, &variant);
+            if corpus::blessing() {
+                std::fs::write(&path, dump).unwrap();
+            } else {
+                assert_eq!(std::fs::read_to_string(&path).unwrap(), dump);
+            }
+
+            // The plane contact reaches the bore at radius 0.044339419545.
+            let (body, record) =
+                fillet(&mut chain.model, side, &[edge], 0.044, &Control::NONE).unwrap();
+            full_and_native(&chain.model, body, &record, &variant);
+            audit(&chain.model, &[side], body, &record).unwrap();
+            if variant == "default" {
+                let inputs = corpus::inputs(&dir, &variant).unwrap();
+                assert_interruptions(&inputs.model, side, edge, 0.04);
+            }
         }
     }
 }

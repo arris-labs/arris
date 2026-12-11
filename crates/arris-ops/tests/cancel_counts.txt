@@ -349,7 +349,7 @@ blend/box-four-vertical-chamfers: 24
 blend/box-four-verticals: 24
 blend/box-oblique-end: 298
 blend/box-posed-edge-fillet: 6
-blend/bspline-rim-fillet: 75695
+blend/bspline-rim-fillet: 75824
 blend/chain-through-torus-fillet: 92290
 blend/chamfer-into-a-step: 6
 blend/chamfer-into-a-turned-step: 298
@@ -438,8 +438,8 @@ blend/nist-ctc-05-ap203-nurbs-torus-fillet: 4530899
 blend/nist-ctc-05-ap242-battery-edge-fillet: 5765324
 blend/nist-ctc-05-ap242-nurbs-torus-fillet: 4997152
 blend/nist-ftc-10-cylinder-pair-bspline-fillet: 156168
-blend/nist-ftc-11-ap242-bspline-circle-fillet: 34304
-blend/nist-ftc-11-ap242-slot-chain-fillet: 65923
+blend/nist-ftc-11-ap242-bspline-circle-fillet: 34364
+blend/nist-ftc-11-ap242-slot-chain-fillet: 66061
 blend/nurbs-box-edge-fillet-unsupported: refused
 blend/nurbs-cap-cylinder-rim-chamfer: 136767
 blend/nurbs-cap-cylinder-rim-fillet: 20090732
@@ -475,7 +475,7 @@ blend/rounded-pocket-oblique-floor-fillet: 717606
 blend/rounded-slab-tilted-split-cap-rim-fillet: 127466
 blend/s-bend-oblique-top-fillet: 190574
 blend/second-fillet: 6
-blend/slot-chain-posed-pcurve-end: 65923
+blend/slot-chain-posed-pcurve-end: 66061
 blend/sphere-cylinder-fillet: 2924992
 blend/sphere-cylinder-oblique-seam-chamfer: 96868
 blend/sphere-cylinder-oblique-seam-fillet: 258051
@@ -484,7 +484,7 @@ blend/sphere-cylinder-shallow-seam-fillet: refused
 blend/spindle-blend-cylinder-fuse: 14079
 blend/split-boss-base-chamfer: 8
 blend/split-boss-base-fillet: 8
-blend/split-cap-fillet-seam: 281788
+blend/split-cap-fillet-seam: 282906
 blend/split-cone-hole-rim-chamfer: 8
 blend/split-cone-hole-rim-fillet: 8
 blend/split-cylinder-rim-chamfer-past-a-hole: refused
@@ -495,8 +495,9 @@ blend/split-rim-disc-chamfer: 8
 blend/split-rim-disc-fillet: 8
 blend/split-rim-two-edge-vertex-chamfer: 8
 blend/split-rim-two-edge-vertex-fillet: 8
+blend/split-side-bore-fillet-crossing: 120521
 blend/split-side-chamfer-full: 113900
-blend/split-side-fillet-full: 236857
+blend/split-side-fillet-full: 238175
 blend/split-torus-collar-fillet: 8
 blend/split-torus-ring-fillet: 8
 blend/stadium-outline-chamfer: 18

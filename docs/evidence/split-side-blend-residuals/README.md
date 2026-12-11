@@ -14,13 +14,13 @@ with the same violation kinds.
 | Nightly draw | Start-revision replay | Direct public call at 0.05 |
 | --- | --- | --- |
 | Dec 1 shard 0 / chunk 102 | Fails in 54.85 s, E8 `e159`, L5 `f88` | [Reduced box](../../../tests/fixtures/regression/split-bore-chamfer-fold/fixture.json) returns E8 and L5 |
-| Dec 8 shard 1 / chunk 13 | Fails in 428.67 s, L5 `f87`, S5 `f44/f88` | [Three-bores reduction](../../../tests/fixtures/regression/split-bore-fillet-crossing/fixture.json) returns L5 and S5 |
+| Dec 8 shard 1 / chunk 13 | Fails in 428.67 s, L5 `f87`, S5 `f44/f88` | [Three-bores reduction](../../../tests/fixtures/blend/split-side-bore-fillet-crossing/fixture.json) returns L5 and S5 |
 | Dec 9 shard 3 / chunk 59 | Passes in 11.43 s | [Drilled-cylinder reduction](split-cylinder-far-cap-fillet/fixture.json) refuses with `BlendTooLarge` |
 
 The reductions remove the probe boolean and unrelated operations in
 the property and use points on the selected rims to retain its choice.
 The original cap chart and the chart turned by a half turn give the
-same Full outcomes on both residuals and all three controls.
+same baseline Full outcomes on both residuals and all three controls.
 
 ## Dec 8 positive fillet
 
@@ -49,9 +49,10 @@ residual of `4.4e-16`. Both trimmed domains classify the point inside.
 The stripe and bore 2 have no shared edge. The original cylinder caps
 are at world `z = ±4.189571169032`, clear of this witness. The same
 outer loop of the split cap contains both the contact's end incidences and
-the two retained arcs of bore 2. In [walked_contacts](../../../crates/arris-ops/src/blend/walked_blend.rs#L597),
-the planar fillet branch samples 23 interior points and skips crossing
-the loop that holds an end. The out-of-face interval between stripe
+the two retained arcs of bore 2. At the start revision,
+[`walked_contacts`](../../../crates/arris-ops/src/blend/walked_blend.rs#L597)
+sampled 23 interior points on the plane and skipped crossing the loop
+that held an end. The out-of-face interval between stripe
 parameters `v ≈ 7.891714` and `7.964172` lies between successive
 samples. The fit is already out of bounds before rebuild.
 
@@ -64,6 +65,12 @@ trim into pieces with areas `35.89148` and `44.66462`. The current
 single-stripe rebuild would need that additional subdivision to admit
 this size. [Open CASCADE](occt-dec08.json) · [NX at 0.05](nx/dec08-0p05.json) ·
 [NX local residuals](nx/dec08-0p05-contact.json)
+
+An open walked plane–cylinder fillet now uses the trim-loop query for
+both contacts. The operation reports `BlendTooLarge` with the selected
+rim and split cap at `0.05` and
+`0.045`. The admitted `0.044` case passes Full in both charts, and
+the `0.04` control meets the independent measurements below.
 
 ## Dec 9 negative fillet
 
@@ -99,6 +106,11 @@ has three, and NX uses one. The corresponding body counts are
 `0.00069`, the maximum support residual is `1.79e-7` for
 Open CASCADE and `2.19e-15` for NX. [Open CASCADE](occt-dec09.json) ·
 [NX at 0.05](nx/dec09-0p05.json) · [NX local residuals](nx/dec09-0p00069-contact.json)
+
+With the Dec 8 planar contact check, the reduced Dec 9 call still
+refuses `0.05` on the tangent mate `e40` and cylindrical wall `f22`
+in both cap charts. Its `0.00069` control and both split bodies pass
+Full live and after native read-back.
 
 ## Dec 1 positive chamfer
 
@@ -174,16 +186,21 @@ using the NX changes for the fillet controls under ADR-0073. The
 ## Replay
 
 Run from the Arris checkout root with the locked oracle Python.
-The ignored tests run the desired public call. They go red on the
-start revision with the E8/L5 and L5/S5 reports above.
+The Dec 1 test runs the desired public call and goes red with the E8/L5
+report above. The Dec 8 test now requires its typed refusal and admitted
+controls. To replay the historical L5/S5 report and both original
+ignored tests, run the first command below at step 1 (`47a5ec8d`) with
+the filter `test(/^regression_split_bore_/)`.
 
 ```sh
 ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
-  --run-ignored ignored-only --no-fail-fast -E 'test(/^regression_split_bore_/)'
+  --run-ignored ignored-only -E 'test(=regression_split_bore_chamfer_fold)'
+ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
+  -E 'test(=blend_split_side_bore_fillet_crossing)'
 
 evidence=docs/evidence/split-side-blend-residuals
 chamfer=tests/fixtures/regression/split-bore-chamfer-fold
-bore=tests/fixtures/regression/split-bore-fillet-crossing
+bore=tests/fixtures/blend/split-side-bore-fillet-crossing
 far_cap="$evidence/split-cylinder-far-cap-fillet"
 oracle=tools/oracle/.venv/bin/python
 "$oracle" "$evidence/occt_diagnostics.py" "$chamfer" 0.05 0.025

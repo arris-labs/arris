@@ -59,7 +59,7 @@ with robustness or a bound to establish. The grade selects the tier.
   Keep live failures as ignored regression fixtures with the desired
   result. If a draw already passes, require the same direct geometry
   and oracle checks before recording it as covered.
-- [ ] Step 2 **[3]** — Resolve the Dec 8 positive-side fillet. Use
+- [x] Step 2 **[3]** — Resolve the Dec 8 positive-side fillet. Use
   the measured witness to determine whether the far-cap rule applies.
   Land the passing fixture and control with the applicable ADR.
   Replay the draw and check the Dec 9 reduction for the same effect.

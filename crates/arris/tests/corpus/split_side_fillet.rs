@@ -165,7 +165,7 @@ fn audit_fillet(
     ([selected, mate], wall)
 }
 
-fn assert_interruptions(model: &Model, side: Body, rim: Edge, radius: f64) {
+pub(super) fn assert_interruptions(model: &Model, side: Body, rim: Edge, radius: f64) {
     let before = native::to_bytes(model).unwrap();
     let mut baseline = model.clone();
     let calls = AtomicU64::new(0);
