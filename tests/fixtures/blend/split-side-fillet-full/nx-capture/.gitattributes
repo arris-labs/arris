@@ -1,0 +1,3 @@
+# The replay checks the original LF-terminated input bytes.
+job.json text eol=lf
+operand.step text eol=lf

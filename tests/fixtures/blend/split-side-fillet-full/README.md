@@ -139,18 +139,28 @@ seam.
 | Dec 10, 0.0348, built | −0.004153131987 | −0.238857825066 | 2.09e-15 | 2.46e-15 |
 | Dec 7, 0.05, built | −0.011282519646 | −0.452325204855 | 8.95e-15 | 1.14e-14 |
 
-Run the saved jobs from the Arris checkout root with Bash, Python 3.10
-or later, the sibling `nx-distill` checkout at `62c6209` and its saved NX
-SSH configuration. The jobs use scale 100 and native mass-property
-accuracy 1.0. The first command checks the six input hashes. The second
-measures the rolling-ball residuals in memory before STEP export.
+The [capture](nx-capture) holds the two scale-100 STEP operands, the
+three jobs and the original native NX reports. To regenerate the
+committed record from those reports, run from the Arris checkout root
+with Python 3.10 or later.
 
 ```sh
-capture=target/split-side-fillet-full-replay
 fixture=tests/fixtures/blend/split-side-fillet-full
-bash "$capture/run-nx.sh" ../nx-distill
-bash "$capture/run-nx-residuals.sh" ../nx-distill "$fixture/nx_diagnostics.py"
-python3 "$fixture/nx_record.py" "$capture" > "$capture/nx-diagnostics.regenerated.json"
+(cd "$fixture/nx-capture" && sha256sum --check nx-inputs.sha256)
+python3 "$fixture/nx_record.py" "$fixture/nx-capture" | diff -u "$fixture/nx-diagnostics.json" -
+```
+
+For a fresh run, use Bash, the sibling `nx-distill` checkout at `62c6209`
+and the NX SSH alias in its local `docs/notes/machine.md`. The script
+checks the six input hashes, runs the three native jobs and measures
+rolling-ball residuals for the two built cases before export. It writes
+the reports and regenerated record to the new output directory. NX's
+mass properties can vary by a few last-place bits between runs.
+
+```sh
+fixture=tests/fixtures/blend/split-side-fillet-full
+mkdir -p target
+bash "$fixture/replay-nx.sh" ../nx-distill target/split-side-fillet-nx
 ```
 
 ## Candidate acceptance

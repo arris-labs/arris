@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "source": {
+    "part": "Arris regression/split-side-fillet-full, scaled x100",
+    "arris": "b4502c69"
+  },
+  "op": "fillet",
+  "radius": 5.0,
+  "probe": 0.01,
+  "edges": [
+    [
+      -654.1620373125178,
+      -265.15761795777695,
+      260.59813659981666
+    ]
+  ],
+  "together": true,
+  "chain": "tangent",
+  "accuracy": 1.0,
+  "export_tolerance": 0.0001
+}
