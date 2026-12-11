@@ -262,7 +262,7 @@ a torus before the rest) and swapped back:
 | plane–NURBS | the critical heights of the patches (above) |
 | cone–cone | coaxial: in each meridian plane the rulings are lines, parallel only when the angles are equal, then a family at `|Δζ| sin α`; off a common axis `Unsupported` |
 | elliptic cylinder–elliptic cylinder | parallel axes: the section ellipses' pairs, each a family along the axis; otherwise `Unsupported` |
-| cone–elliptic cylinder, NURBS–NURBS, NURBS–any but a plane or a sphere | `Unsupported` (the extrema; the intersector's NURBS–NURBS arm marches, below) |
+| cone–elliptic cylinder, NURBS–NURBS, NURBS–any but a plane or a sphere | `Unsupported` for extrema. The intersector [marches NURBS–NURBS intersections](../architecture/intersections.md#nurbs-surface-pairs) (ADR-0068). |
 
 Where the base meets the other surface (`d = 0`) the offset has no
 direction `n̂`: if the base lies along the surface (a line in a plane, a
