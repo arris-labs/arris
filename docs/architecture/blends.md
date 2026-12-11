@@ -366,6 +366,8 @@ S5 catches it in the corpus. Provenance is rooted at the edge with no new
 
 ## Split wing-root fillets
 
+[Split wing-root provenance](../data-model/blend-provenance.md#split-wing-root-fillets)
+
 At a convex straight wing root split by a circular cap rim tangent to the
 edge, two selected edges can share one inclined plane and have separate
 coplanar slivers on the cap. The fillet keeps one cylinder and takes both

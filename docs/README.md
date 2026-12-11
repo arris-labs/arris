@@ -10,7 +10,7 @@ kickoff.
 | Doc | What it holds |
 |---|---|
 | [architecture](ARCHITECTURE.md) | Crate layout, arena and handles, operation and error contracts, checker levels, threading and facade mapping. Links to algorithms under `architecture/`. |
-| [data-model](DATA-MODEL.md) | Geometry enums and parametrisations, topology entities, pcurves, tolerances, the invariant list, provenance and native format. Representation detail belongs under `data-model/`. |
+| [data-model](DATA-MODEL.md) | Representation and operation provenance routes, shared [invariant codes](DATA-MODEL.md#invariants) and tolerance contracts. |
 | [roadmap](ROADMAP.md) | Cycles and milestones with acceptance corpora; the work that stands beside them, and the named cycles not yet opened |
 | [backlog](BACKLOG.md) | Current Nightly marker and review gap, finding signatures and replay links, raw ideas by area |
 | [adr/](adr/README.md) | Architecture decision records |
@@ -49,6 +49,16 @@ For a plan step, use the architecture and data-model indexes to find the
 operation, representation and invariant. Read the relevant heading through
 the next heading, or the keyed row or bullet. Follow references for
 the specific design decisions and evidence the step uses.
+
+Keep the split-side regression reading route within 16 KiB. Count UTF-8
+bytes from the working tree for the roadmap's complete **Split-side blend
+residuals** section, the backlog's complete **split-side-of-a-body-is-not-an-operand-clean-at-full**
+finding, **Walked stripe construction** in the blend architecture, and
+the E8, L5 and S5 rows in the data model. Include the documentation index
+rows for those four routes, the roadmap's Active work link and preamble,
+the backlog's Findings link, the Operation index's walked-stripe bullet
+and the Invariants heading and preamble. Recheck the route if any of these
+entries grows or moves.
 
 The pipeline is walked by the shared skills `/idea`,
 `/plan`, `/work`, `/retire` and, at a cycle boundary, `/close-cycle`

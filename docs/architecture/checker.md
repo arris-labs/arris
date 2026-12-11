@@ -23,6 +23,15 @@ tangent line (ADR-0096).
 
 ## S5 face pairs
 
+S5 applies the [shell intersection invariant](../DATA-MODEL.md#invariants)
+to each pair of faces.
+
+### Bounds and separation
+
+The checker can decide a pair apart when their boxes are disjoint. Each
+face box encloses its edges' curve boxes and its surface over its loops,
+grown by the tolerances.
+
 S5 also tests a pair's hierarchical bounds when both faces have
 bounded boxes and both surfaces are nonperiodic, unit-weight NURBS
 of degree one or two in each direction with a single clamped unit
@@ -35,11 +44,59 @@ larger face tolerance. The ordinary face-pair test handles any
 remaining pair. B1 and the boolean's inherited contact search
 continue to use their usual pair predicates (ADR-0105).
 
-The NURBS pair marcher constrains each singular-point descent to its
-open parameter intervals and follows wrapped directions through their
-seams (ADR-0068). Two walked stripes that meet at a seam supply an exact
+### Analytic pairs
+
+Analytic pairs are tested over their exact conics, over the curves a ruled
+pair's tracer fits in the overlap of the two faces' boxes (ADR-0018) — two
+blend cylinders on skew axes, a corner's sphere against a blend cylinder
+off its centre, two cylinders a boolean left meeting in a loop — or over
+the section a torus's tracer walks in its own parameter plane and fits
+whole, that overlap ignored (ADR-0019): a pin through the tube of a ring, a
+bend of pipe tangent to the straight one it runs into along a tube circle,
+a torus and a torus interlocked. For a plane through a spindle torus's
+axis, the checker samples the two circular arcs clipped at the poles and
+adds midpoints between their trim crossings. Analytic pairs the checker
+cannot resolve remain unchecked.
+
+### NURBS and mixed pairs
+
+A `Nurbs` face against an analytic one is decided over the section traced
+in the `Nurbs` surface's (u, v), whole (ADR-0061): a line of it the other
+surface runs along — a walked blend against the face it is tangent to along
+a contact, or against the table stripe it shares its end arc with — is
+divided out and returned exact, a crossing on an edge of its domain is
+traced from a cell cut at the edge, and a touch of an edge it does not
+cross is a point, or that edge's line over the stretch rounding cannot sign
+(a walked blend's contact against the table stripe's cylinder at a concave
+junction, where they agree to fourth order). At a convex junction the
+cylinder carried on enters the blend beside that corner, a branch the
+tracer refuses, and the pair is unchecked.
+
+Two `Nurbs` faces are decided over their marched section (ADR-0068), with
+singular-point descent restricted to the surfaces' open parameter intervals
+and wrapped across closed directions; a pair with a `Nurbs` face in it is
+held to the rule at the traced branches' own points, isolines and singular
+points, never the fits of them. A pair the intersector refuses is still
+decided apart when the same quartering of the two patches separates them
+(see [B1](../DATA-MODEL.md#invariants)).
+
+Two walked stripes that meet at a seam supply an exact
 isocurve to the section. S5 tests that isocurve against both trims using
 the shared-edge tolerance.
+
+### Unchecked pairs and coincident supports
+
+What neither decides — the tracers' and the marcher's refusals, poses of
+measure zero (`SectionFault`), among them the neighbours of a shared edge
+flush over an area or crowded with singular points — is **unchecked**:
+listed by `Report::unchecked`, never passed and never a violation.
+
+For coincident analytic supports, the S5 and B1 interior overlap witness
+samples a deterministic grid over each face's polygon bounds in its
+chart, with `max(2, check_samples)` samples per direction. A sample
+inside one face witnesses overlap when its surface point projects within
+the linear tolerance and into the interior of the other face. Uniform
+body scale uses the same witness for its face clearance check (ADR-0119).
 
 ## Face domains
 

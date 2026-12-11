@@ -32,7 +32,7 @@ paths. Keep rationale and measurements with their existing owners.
   from ARCHITECTURE, including exchange and checker. Keep shared contracts,
   layers, levels and a compact symbol index. Compare the 187 baseline
   paths, links, headings and moved text.
-- [ ] Step 2 **[2]** — Decompose DATA-MODEL by topic, give operation
+- [x] Step 2 **[2]** — Decompose DATA-MODEL by topic, give operation
   provenance its own routes and link the two ADR-0132 accounts. Separate
   checker implementation from S5 while preserving its exact semantics.
   Keep ordered codes between Invariants and Provenance. Check doc_drift,
