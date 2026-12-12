@@ -22,6 +22,10 @@ def dot(a, b):
     return sum(x * y for x, y in zip(a, b))
 
 
+def cross(a, b):
+    return tuple(a[j] * b[k] - a[k] * b[j] for j, k in ((1, 2), (2, 0), (0, 1)))
+
+
 def subtract(a, b):
     return add(a, scale(-1, b))
 
@@ -36,7 +40,7 @@ def knot_insert(knots, poles, degree, knot):
     return net + poles[last:]
 
 
-def bezier_spans(poles, knots, degree):
+def bezier_spans(poles, knots, degree, extent=None):
     """Split each clamped B-spline at its exact, stored breakpoints."""
     breaks = sorted(set(knots))
     assert knots.count(breaks[0]) == knots.count(breaks[-1]) == degree + 1
@@ -46,15 +50,27 @@ def bezier_spans(poles, knots, degree):
             poles = knot_insert(knots, poles, degree, knot)
             bisect.insort_right(knots, knot)
     assert len(poles) == degree * (len(breaks) - 1) + 1
-    return [(lo, hi, poles[i * degree:i * degree + degree + 1])
-            for i, (lo, hi) in enumerate(zip(breaks, breaks[1:]))]
+    spans = [(lo, hi, poles[i * degree:i * degree + degree + 1])
+             for i, (lo, hi) in enumerate(zip(breaks, breaks[1:]))]
+    if extent is not None:
+        start, end = extent
+        lo, hi, net = spans[0]
+        if start < lo:
+            _, net = cut_curve(net, (start - lo) / (hi - lo))
+            spans[0] = start, hi, net
+        lo, hi, net = spans[-1]
+        if end > hi:
+            net, _ = cut_curve(net, (end - lo) / (hi - lo))
+            spans[-1] = lo, end, net
+    return spans
 
 
-def half_curve(poles):
+def cut_curve(poles, t):
+    """Split at t, also allowing extrapolation of an open end span."""
     levels = [poles]
     for _ in range(len(poles) - 1):
         levels.append([
-            scale(Fraction(1, 2), add(a, b))
+            add(scale(1 - t, a), scale(t, b))
             for a, b in zip(levels[-1], levels[-1][1:])
         ])
     return [l[0] for l in levels], [l[-1] for l in reversed(levels)]
@@ -63,17 +79,19 @@ def half_curve(poles):
 def half_patch(poles, axis):
     """Split the tensor patch at the midpoint in one chart direction."""
     curves = poles if axis == 1 else list(zip(*poles))
-    halves = list(zip(*(half_curve(row) for row in curves)))
+    halves = list(zip(*(cut_curve(row, Fraction(1, 2)) for row in curves)))
     return halves if axis == 1 else [list(zip(*half)) for half in halves]
 
 
 def range_of(column):
-    return min(column), max(column)
+    values = tuple(column)
+    return min(values), max(values)
 
 
 def bounds(poles):
     # With all weights positive, rational Bézier evaluation is a convex
     # combination of the dehomogenized coefficients in each column.
+    assert all(pole[-1] > 0 for row in poles for pole in row)
     rational = [[x / pole[-1] for x in pole[:-1]] for row in poles for pole in row]
     return list(map(range_of, zip(*rational)))
 
@@ -88,14 +106,18 @@ def signed_side(uv, start, direction, orientation):
     return orientation * (v * direction[0] - u * direction[1])
 
 
+def line(edge):
+    matched = re.fullmatch(
+        r"Line \{ origin: (\[.*\]), direction: \[(\[.*\])\] \}", edge["pcurve"]
+    )
+    return tuple(json.loads(value, parse_float=stored_float) for value in matched.groups())
+
+
 def plane_trim(edges, pad):
     """Restrict the proof to one convex loop with oriented line pcurves."""
     sides, segments = [], []
     for edge in edges:
-        matched = re.fullmatch(
-            r"Line \{ origin: (\[.*\]), direction: \[(\[.*\])\] \}", edge["pcurve"]
-        )
-        start, direction = (json.loads(value, parse_float=stored_float) for value in matched.groups())
+        start, direction = line(edge)
         orientation = -1 if "Reversed" in edge["use"] else 1
         sides.append((start, direction, orientation))
         segment = [add(start, scale(t, direction)) for t in edge["range"]]
@@ -105,6 +127,41 @@ def plane_trim(edges, pad):
     for side in sides:
         assert all(signed_side(point, *side) >= -pad for segment in segments for point in segment)
     return sides
+
+
+def stripe_trim(stripe, edges):
+    """Enclose the line endpoints and all positive-weight trim poles."""
+    points = []
+    for edge in edges:
+        lo, hi = edge["range"]
+        if edge["pcurve"].startswith("Line "):
+            start, direction = line(edge)
+            points.extend([add(start, scale(t, direction)) for t in (lo, hi)])
+            continue
+        matched = re.fullmatch(
+            r"Nurbs\(NurbsCurve2 \{ spline: Spline \{ degree: (\d+), "
+            r"knots: (\[.*?\]), points: (\[.*?\]), weights: (\[.*?\]), period: None \} \}\)",
+            edge["pcurve"],
+        )
+        degree, knots, poles, weights = (
+            json.loads(value, parse_float=stored_float) for value in matched.groups()
+        )
+        assert knots[degree] <= lo <= hi <= knots[len(poles)]
+        assert len(poles) == len(weights) and min(weights) > 0
+        points.extend(poles)
+        if edge["id"] == "e151":
+            # A rational evaluation of a real trim point beyond the end
+            # knot distinguishes the overhang from the loose pole hull.
+            parameter = Fraction(1, 2)
+            bezier = bezier_spans([scale(w, (*p, 1)) for p, w in zip(poles, weights)],
+                                  knots, degree)
+            a, b, net = next(span for span in bezier if span[0] <= parameter <= span[1])
+            left, _ = cut_curve(net, (parameter - a) / (b - a))
+            _, wv, w = left[-1]
+            e151_overhang = wv / w - stripe["knots"][1][-1]
+            assert e151_overhang > 0
+    extent = [range_of(axis) for axis in zip(*points)]
+    return extent, e151_overhang
 
 
 def prove(record, pad, depth_limit):
@@ -123,12 +180,16 @@ def prove(record, pad, depth_limit):
     radius = vertex['tolerance']
     tip = vertex['point']
     plane_sides = plane_trim(plane_edges, pad)
+    extent, e151_overhang = stripe_trim(stripe, stripe_edges)
+    normal = cross(plane['x'], plane['y'])
+    dual = cross(plane['y'], normal), cross(normal, plane['x'])
+    chart_scale = dot(normal, normal)
 
     def coefficients(pole, weight):
         delta = subtract(pole, plane['origin'])
-        uv = dot(delta, plane['x']), dot(delta, plane['y'])
+        uv = tuple(dot(delta, axis) / chart_scale for axis in dual)
         sides = [signed_side(uv, *side) for side in plane_sides]
-        return scale(weight, (dot(delta, plane['normal']), *sides, *subtract(pole, tip), 1))
+        return scale(weight, (dot(delta, normal), *sides, *subtract(pole, tip), 1))
 
     ku, kv = stripe['knots']
     du, dv = stripe['degrees']
@@ -137,18 +198,25 @@ def prove(record, pad, depth_limit):
     assert weights[0] > 0
     net = [coefficients(p, w) for p, w in zip(stripe['poles'], stripe['weights'], strict=True)]
     rows = len(net) // nv
-    by_v = [bezier_spans(net[i * nv:(i + 1) * nv], kv, dv) for i in range(rows)]
+    by_v = [bezier_spans(net[i * nv:(i + 1) * nv], kv, dv, extent[1]) for i in range(rows)]
     patches = []
     for band in zip(*by_v):
         v0, v1, _ = band[0]
         # Pack each row as one point in a vector space for u knot insertion.
         packed = [tuple(value for pole in points for value in pole) for _, _, points in band]
-        for u0, u1, points in bezier_spans(packed, ku, du):
+        for u0, u1, points in bezier_spans(packed, ku, du, extent[0]):
             count = len(net[0])
             patch = [tuple(row[i:i + count] for i in range(0, len(row), count)) for row in points]
             patches.append((patch, (u0, u1), (v0, v1), 0))
     tally = Counter(spans=len(patches))
-    worst = {"weights": weights}
+    worst = {
+        "u_trim_bounds": extent[0],
+        "v_trim_bounds": extent[1],
+        "e151_v_overhang_at_half": e151_overhang,
+        "v_end_extension": extent[1][1] - kv[-1],
+        "stored_weights": weights,
+        "span_weights": range_of(pole[-1] for patch, *_ in patches for row in patch for pole in row),
+    }
     domain = []
     excluding_edges = Counter()
     while patches:

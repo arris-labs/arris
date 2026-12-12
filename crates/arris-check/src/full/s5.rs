@@ -359,6 +359,75 @@ mod tests {
             .unwrap()
     }
 
+    /// x=u, y=v, z=u*(turn-u)+v. The trim can reach a second
+    /// branch through the open end span past u=1.
+    #[test]
+    fn s5_plane_contact_covers_the_spline_trim_past_the_end_knot() {
+        let step = 1.0 / f64::from(1u32 << 26);
+        let turn = 1.0 + step;
+        let stripe = |end: f64| {
+            let heights = [0.0, end * turn / 2.0, end * (turn - end)];
+            let poles = heights
+                .into_iter()
+                .enumerate()
+                .flat_map(|(i, z)| [0.0, 1.0].map(|v| Point3::new(i as f64 * end / 2.0, v, z + v)))
+                .collect();
+            let knots = [vec![0.0, 0.0, 0.0, end, end, end], vec![0.0, 0.0, 1.0, 1.0]];
+            Surface::Nurbs(NurbsSurface::new([2, 1], knots, poles, vec![1.0; 6]).unwrap())
+        };
+        for (end, admitted) in [
+            (1.0, true),
+            (1.0 + step / 2.0, true),
+            (1.0 + 3.0 * step, false),
+        ] {
+            let mut model = Model::default();
+            let a = sample_face(
+                &mut model,
+                Surface::Plane {
+                    frame: Frame::world(),
+                },
+                [Interval::new(0.0, 2.0).unwrap(), Interval::UNIT],
+            );
+            let trim = Interval::new(0.0, end).unwrap();
+            // Build exact boundary curves on the extended chart, then
+            // store the very same polynomial using its shorter knots.
+            let b = sample_face(&mut model, stripe(end), [trim, Interval::UNIT]);
+            let surface = model.add_surface(stripe(1.0));
+            let supplied = model.face(b).unwrap();
+            let face = Face::new(surface, supplied.loops().to_vec(), supplied.tolerance());
+            let b = model.raw().add_face(face);
+            let shared = origin_vertex(&model, a);
+            let old = origin_vertex(&model, b);
+            let b = attach(&mut model, b, None, &[(old, shared)]);
+            let body = shell_of(&mut model, [a, b]);
+            // These two test sheets share only a vertex. The end-span
+            // overhang itself is within F1's parameter band.
+            let fast = crate::check(&model, body, crate::Level::Fast);
+            assert!(
+                matches!(
+                    fast.violations(),
+                    [crate::Violation::ShellDisconnected { components: 2, .. }]
+                ),
+                "{fast}"
+            );
+            let mut checker = Checker::new(&model, body).unwrap();
+            checker.discretise_faces();
+            let pair = [a, b].map(|f| (f, checker.domains[&f].surface()));
+            assert_eq!(checker.shared_vertices(a, b), [shared]);
+            let u = 1.0 + 2.0 * step;
+            let witness = Point3::new(u, u * (u - turn), 0.0);
+            let evaluated = pair[1].1.point(witness.x, witness.y);
+            assert!((evaluated - witness).norm() <= f64::EPSILON);
+            assert!(witness.x > model.vertex(shared).unwrap().tolerance());
+            assert_eq!(trim.contains(witness.x), !admitted);
+            assert_eq!(
+                plane_contact::prove(&checker, pair, &mut Default::default()).is_some(),
+                admitted,
+                "trim end {end}"
+            );
+        }
+    }
+
     /// The branch has v=u*(end-u) for 0 <= u <= end. Its largest
     /// distance to the shared origin is end, attained at (end, 0).
     #[test]

@@ -1,10 +1,15 @@
 Counter({'off_plane': 83, 'spans': 64, 'depth': 40, 'outside_plane_trim': 20, 'inside_shared_vertex': 1})
-weights [0.9205183302166986, 1.0000000000000027]
-full_signed_range [-0.8897455067966071, 4.912376353410142e-05]
-plane_separation_margin 2.291327018554579e-09
-plane_exterior_margin -2.9014921201003562e-08
-shared_vertex_distance_sq 8.917896848181136e-15
-shared_vertex_chart_cell [0.0, 4.76837158203125e-07, 5.388687080505473, 5.388687102881358]
-shared_vertex_distance 9.443461678950752e-08
+u_trim_bounds [0.0, 1.0]
+v_trim_bounds [4.638826600304208, 5.388687102915982]
+e151_v_overhang_at_half 2.2509503321310863e-11
+v_end_extension 3.462474751358968e-11
+stored_weights [0.9205183302166986, 1.0000000000000027]
+span_weights [0.9205183302166986, 1.0000000000000013]
+full_signed_range [-0.8897455067966071, 4.912376426011711e-05]
+plane_separation_margin 2.2913263468056814e-09
+plane_exterior_margin -2.901558046291044e-08
+shared_vertex_distance_sq 8.895320077012243e-15
+shared_vertex_chart_cell [0.0, 4.76837158203125e-07, 5.388687080540098, 5.388687102915982]
+shared_vertex_distance 9.431500451684367e-08
 excluding plane trim edges {'e157': 9, 'e163': 11}
-initial candidate spans [[[0.0, 0.5], [5.36522428801897, 5.388687102881358]]]
+initial candidate spans [[[0.0, 0.5], [5.36522428801897, 5.388687102915982]]]

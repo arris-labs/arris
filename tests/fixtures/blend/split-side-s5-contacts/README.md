@@ -88,6 +88,13 @@ share only a vertex. The radius control calls the enclosure directly
 because [ADR-0142](../../../../docs/adr/0142-enclose-a-refused-plane-section-at-a-shared-vertex.md)
 dispatches only on a refused trace.
 
+The end-span control has a spline with `z = u(1 + d − u) + v` and
+`d = 2⁻²⁶`. Its stored `u` knots end at 1. The proof accepts trims
+ending at 1 and `1 + d/2`. A trim ending at `1 + 3d` reaches the second
+branch at `u = 1 + 2d` and `v = ud`, an interior point of both faces
+more than one unit from the shared origin. The overhang passes F1's
+parameter band, and the proof leaves the crossing undecided.
+
 The numerical controls exercise the initial-span limit before
 extraction, the 64-halving depth limit, the 4096-cell limit, a lost
 positive weight bound, reciprocal overflow and exhaustion of a
@@ -106,9 +113,9 @@ The saved [geometry](pair.json) records the exact stored plane frame,
 stripe knots and weighted poles, pcurves, edge ranges, endpoint
 positions and tolerances. The signed plane distance over all 64
 rational Bézier spans lies between `-0.889746` and `4.913e-5`.
-The weights lie between `0.9205183302166986` and
-`1.0000000000000027`, so the rational hull encloses every span. Only
-`u = [0, 0.5], v = [5.36522428801897, 5.388687102881358]` survives
+The extracted weights lie between `0.9205183302166986` and
+`1.0000000000000013`, so the rational hull encloses every span. Only
+`u = [0, 0.5], v = [5.36522428801897, 5.388687102915982]` survives
 the initial plane test in the stripe chart.
 
 The plane trim is one convex loop with four straight pcurves. Its
@@ -116,15 +123,17 @@ consecutive ends differ by up to `7.381e-10` in chart coordinates.
 The proof verifies that the ends lie inside all four oriented
 halfspaces expanded by `1e-9`. Their connecting segments and the
 interior stay in those halfspaces by convexity. In the stripe chart,
-the proof covers the entire bounded surface, including every point of
-its four-edge trim and any area cut away by its end pcurves. The two
+the end pcurve `e151` exceeds the upper `v` knot by `2.251e-11`
+at its parameter `1/2`. Its pole hull reaches `3.463e-11` above
+that knot, so the proof extends the last span to cover it. The two
 faces share no edge and their only common vertex is `v93`, with
 tolerance `1e-7`.
 
 [The calculation](contact_bounds.py) converts round-trippable decimals
 back to their stored binary values and uses exact rational knot
-insertion and subdivision. The `1e-9` guard also expands the signed
-plane distance and each coordinate in the vertex distance box. The
+insertion and de Casteljau reparameterization of the widened end span.
+The `1e-9` guard also expands the signed plane distance and each
+coordinate in the vertex distance box. The
 [result](contact-bounds.txt) accounts for every leaf:
 
 - 83 exclude the plane, with at least `2.291e-9` signed separation
@@ -133,13 +142,14 @@ plane distance and each coordinate in the vertex distance box. The
   beyond `e163`, with at least `2.901e-8` halfspace clearance before
   the guard.
 - The remaining cell reaches `u ≤ 4.769e-7` and
-  `v ≥ 5.388687080505473`. Every point in it is within
-  `9.444e-8` of `v93` after the guard. The maximum halving depth is 40.
+  `v ≥ 5.388687080540098`. Every point in it is within
+  `9.432e-8` of `v93` after the guard. The maximum halving depth is 40.
 
 The runtime proof uses outward binary intervals and the plane normal
-from its two stored chart axes. It covers the full stripe support
-with no trim samples. The exact-rational calculation above provides
-independent bounds for the saved geometry.
+from its two stored chart axes. It covers the full stripe support with
+end spans widened by line endpoints, pcurve pole hulls and checker
+polygon points. The exact-rational calculation above bounds the saved
+geometry independently of the runtime span extraction.
 
 ## Oracle results
 

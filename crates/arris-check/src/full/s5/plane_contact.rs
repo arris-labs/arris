@@ -1,7 +1,7 @@
 //! An outward enclosure of a refused plane–NURBS section at a shared vertex.
 
 use arris_geom::{Curve2, NurbsSurface, Surface};
-use arris_math::{Frame, Meter, Point2, Point3, real};
+use arris_math::{Frame, Interval, Meter, Point2, Point3, real};
 use arris_topo::{FaceId, Model};
 
 use super::super::Checker;
@@ -24,6 +24,13 @@ impl Bound {
 
     const fn of(x: f64) -> Self {
         Self { lo: x, hi: x }
+    }
+
+    fn from_interval(range: Interval) -> Self {
+        Self {
+            lo: range.lo(),
+            hi: range.hi(),
+        }
     }
 
     fn rounded(lo: f64, hi: f64) -> Self {
@@ -90,6 +97,15 @@ fn point(p: Point3) -> Vector {
     [p.x, p.y, p.z].map(Bound::of)
 }
 
+fn uv(p: Point2) -> [Bound; 2] {
+    [p.x, p.y].map(Bound::of)
+}
+
+fn line_ends(origin: [Bound; 2], dir: [Bound; 2], range: Interval) -> [[Bound; 2]; 2] {
+    [range.lo(), range.hi()]
+        .map(|t| std::array::from_fn(|i| origin[i].add(dir[i].mul(Bound::of(t)))))
+}
+
 fn difference(a: Vector, b: Vector) -> Vector {
     std::array::from_fn(|i| a[i].sub(b[i]))
 }
@@ -135,26 +151,20 @@ impl PlaneTrim {
         let [polygon] = checker.domains.get(&face)?.polygons() else {
             return None;
         };
-        let corners = |p: Point2| [p.x, p.y].map(Bound::of);
-        let mut endpoints = polygon
-            .points()
-            .iter()
-            .copied()
-            .map(corners)
-            .collect::<Vec<_>>();
+        let mut endpoints = polygon.points().iter().copied().map(uv).collect::<Vec<_>>();
         let mut lines = Vec::new();
         for coedge in boundary.coedges() {
             let Curve2::Line { origin, direction } = model.curve2(coedge.pcurve()).ok()? else {
                 return None;
             };
             let (_, range) = model.edge(coedge.edge()).ok()?.curve()?;
-            let origin = corners(*origin);
+            let origin = uv(*origin);
             let dir = [direction.x, direction.y].map(Bound::of);
-            for t in [range.lo(), range.hi()] {
-                endpoints.push(std::array::from_fn(|i| {
-                    origin[i].add(dir[i].mul(Bound::of(t)))
-                }));
+            let ends = line_ends(origin, dir, range);
+            if !ends.iter().flatten().all(|b| b.finite()) {
+                return None;
             }
+            endpoints.extend(ends);
             lines.push(Line {
                 origin,
                 direction: [
@@ -175,6 +185,57 @@ impl PlaneTrim {
             .all(|m| m.is_finite())
             .then_some(Self { lines, minimum })
     }
+}
+
+/// Include the entire knot domain, extending its ends to cover the trim.
+/// A rectangle containing each boundary and the checker polygons also
+/// contains their interiors and any straight gaps between pcurve ends.
+fn spline_extent(checker: &Checker<'_>, face: FaceId, spline: &NurbsSurface) -> Option<[Bound; 2]> {
+    let loops = checker.model.face(face).ok()?.loops();
+    let polygons = checker.domains.get(&face)?.polygons();
+    if loops.is_empty() || polygons.len() != loops.len() {
+        return None;
+    }
+    let mut extent = spline.domain().map(Bound::from_interval);
+    let mut include = |p: [Bound; 2]| {
+        if !p.iter().all(|b| b.finite()) {
+            return None;
+        }
+        extent = std::array::from_fn(|i| extent[i].hull(p[i]));
+        Some(())
+    };
+    for polygon in polygons {
+        for &p in polygon.points() {
+            include(uv(p))?;
+        }
+    }
+    for coedge in loops.iter().flat_map(|l| l.coedges()) {
+        let (_, range) = checker.model.edge(coedge.edge()).ok()?.curve()?;
+        if !range.is_bounded() || range.length() <= 0.0 {
+            return None;
+        }
+        match checker.model.curve2(coedge.pcurve()).ok()? {
+            Curve2::Line { origin, direction } => {
+                let dir = [direction.x, direction.y].map(Bound::of);
+                for p in line_ends(uv(*origin), dir, range) {
+                    include(p)?;
+                }
+            }
+            Curve2::Nurbs(curve) => {
+                let domain = curve.domain();
+                if !domain.contains(range.lo()) || !domain.contains(range.hi()) {
+                    return None;
+                }
+                // In the knot domain the rational basis is nonnegative,
+                // so the positive-weight poles enclose the entire pcurve.
+                for &p in curve.control_points() {
+                    include(uv(p))?;
+                }
+            }
+            Curve2::Circle { .. } | Curve2::Ellipse { .. } => return None,
+        }
+    }
+    Some(extent)
 }
 
 /// Height above the plane, the four trim inequalities, the three
@@ -226,18 +287,24 @@ fn blend(a: Coeff, b: Coeff, t: Bound) -> Coeff {
 
 type Net = Vec<Vec<Coeff>>;
 
+#[derive(Clone, Copy)]
+struct Span {
+    index: usize,
+    ends: [f64; 2],
+}
+
 /// Bernstein coefficients on a single nonzero B-spline span. Replace
 /// the de Boor parameter at successive levels by the blossom arguments:
-/// p-j copies of the left knot followed by j copies of the right.
-fn bernstein(poles: &[Coeff], knots: &[f64], span: usize, degree: usize) -> Option<Vec<Coeff>> {
-    let &lo = knots.get(span)?;
-    let &hi = knots.get(span + 1)?;
+/// p-j copies of the left end followed by j copies of the right. The
+/// arguments may extrapolate the first or last span of an open surface.
+fn bernstein(poles: &[Coeff], knots: &[f64], span: Span, degree: usize) -> Option<Vec<Coeff>> {
+    let [lo, hi] = span.ends;
+    let k = span.index.checked_sub(degree)?;
     (0..=degree)
         .map(|j| {
             let mut work = poles.to_vec();
             for level in 1..=degree {
                 let t = if level <= degree - j { lo } else { hi };
-                let k = span.checked_sub(degree)?;
                 for i in (level..=degree).rev() {
                     let &a = knots.get(k + i)?;
                     let &b = knots.get(k + i + degree - level + 1)?;
@@ -259,7 +326,7 @@ fn bernstein(poles: &[Coeff], knots: &[f64], span: usize, degree: usize) -> Opti
         .collect()
 }
 
-fn splits(knots: &[f64], degree: usize) -> Option<Vec<usize>> {
+fn spans(knots: &[f64], degree: usize, extent: Bound) -> Option<Vec<Span>> {
     let lo = knots.get(degree)?;
     let high = knots.len().checked_sub(degree + 1)?;
     let hi = knots.get(high)?;
@@ -273,7 +340,18 @@ fn splits(knots: &[f64], degree: usize) -> Option<Vec<usize>> {
             .enumerate()
             .skip(degree)
             .take(high - degree)
-            .filter_map(|(i, pair)| (pair[0] < pair[1]).then_some(i))
+            .filter(|(_, pair)| pair[0] < pair[1])
+            .map(|(index, pair)| Span {
+                index,
+                ends: [
+                    if index == degree { extent.lo } else { pair[0] },
+                    if index + 1 == high {
+                        extent.hi
+                    } else {
+                        pair[1]
+                    },
+                ],
+            })
             .collect(),
     )
 }
@@ -284,11 +362,11 @@ fn transpose(net: &Net) -> Option<Net> {
         .collect()
 }
 
-fn patch(poles: &Net, knots: [&[f64]; 2], [u, v]: [usize; 2], [p, q]: [usize; 2]) -> Option<Net> {
+fn patch(poles: &Net, knots: [&[f64]; 2], [u, v]: [Span; 2], [p, q]: [usize; 2]) -> Option<Net> {
     let by_v = poles
-        .get(u.checked_sub(p)?..=u)?
+        .get(u.index.checked_sub(p)?..=u.index)?
         .iter()
-        .map(|row| bernstein(row.get(v.checked_sub(q)?..=v)?, knots[1], v, q))
+        .map(|row| bernstein(row.get(v.index.checked_sub(q)?..=v.index)?, knots[1], v, q))
         .collect::<Option<Net>>()?;
     // Rows of the resulting patch follow v, columns follow u.
     transpose(&by_v)?
@@ -352,9 +430,9 @@ pub(in crate::full) fn prove(
     meter: &mut Meter<'_>,
 ) -> Option<()> {
     let [(a, sa), (b, sb)] = pair;
-    let (plane, frame, spline) = match (sa, sb) {
-        (Surface::Plane { frame }, Surface::Nurbs(spline)) => (a, frame, spline),
-        (Surface::Nurbs(spline), Surface::Plane { frame }) => (b, frame, spline),
+    let (plane, frame, stripe, spline) = match (sa, sb) {
+        (Surface::Plane { frame }, Surface::Nurbs(spline)) => (a, frame, b, spline),
+        (Surface::Nurbs(spline), Surface::Plane { frame }) => (b, frame, a, spline),
         _ => return None,
     };
     if !checker.shared_edges(a, b).is_empty() {
@@ -373,6 +451,7 @@ pub(in crate::full) fn prove(
     let chart = PlaneChart::new(frame)?;
     enclose(
         spline,
+        spline_extent(checker, stripe, spline)?,
         |pole, weight| chart.coeff(&trim, point(vertex.point()), pole, weight),
         squared,
         meter,
@@ -381,6 +460,7 @@ pub(in crate::full) fn prove(
 
 fn enclose(
     spline: &NurbsSurface,
+    [u_extent, v_extent]: [Bound; 2],
     coeff: impl Fn(Point3, f64) -> Coeff,
     tolerance_squared: Bound,
     meter: &mut Meter<'_>,
@@ -390,8 +470,8 @@ fn enclose(
         return None;
     }
     let knots = spline.knots();
-    let u = splits(knots[0], degree[0])?;
-    let v = splits(knots[1], degree[1])?;
+    let u = spans(knots[0], degree[0], u_extent)?;
+    let v = spans(knots[1], degree[1], v_extent)?;
     if u.is_empty() || v.is_empty() || u.len().checked_mul(v.len())? > MAX_SPANS {
         return None;
     }
@@ -447,9 +527,11 @@ mod tests {
 
     #[test]
     fn depth_limit_leaves_a_contact_unresolved() {
+        let spline = flat_patch();
         let mut meter = Meter::default();
         let result = enclose(
-            &flat_patch(),
+            &spline,
+            spline.domain().map(Bound::from_interval),
             |point, weight| {
                 // All cells are on the plane and inside the trim.
                 // The shared vertex's ball cannot cover the full patch.
@@ -470,6 +552,7 @@ mod tests {
     #[test]
     fn cell_limit_leaves_a_long_contact_unresolved() {
         let spline = flat_patch();
+        let extent = spline.domain().map(Bound::from_interval);
         let coeff = |point: Point3, weight| {
             let mut coeff = [Bound::ZERO; 9];
             let height = Bound::of(point.x - 0.25);
@@ -483,10 +566,28 @@ mod tests {
         // The entire zero set lies on x=1/4. The enclosure can prove
         // that with working room in the radius, but a radius within
         // 2^-30 of the line exhausts the cell budget along its length.
-        assert!(enclose(&spline, coeff, Bound::of(0.25), &mut Meter::default()).is_some());
+        assert!(
+            enclose(
+                &spline,
+                extent,
+                coeff,
+                Bound::of(0.25),
+                &mut Meter::default()
+            )
+            .is_some()
+        );
         let radius = 0.25 + 1.0 / f64::from(1u32 << 30);
         let mut meter = Meter::default();
-        assert!(enclose(&spline, coeff, Bound::of(radius * radius), &mut meter).is_none());
+        assert!(
+            enclose(
+                &spline,
+                extent,
+                coeff,
+                Bound::of(radius * radius),
+                &mut meter
+            )
+            .is_none()
+        );
         assert_eq!(meter.steps(), MAX_CELLS as u64);
         assert!(meter.stopped().is_none());
     }
@@ -510,6 +611,7 @@ mod tests {
         let mut meter = Meter::default();
         let result = enclose(
             &spline,
+            spline.domain().map(Bound::from_interval),
             |_, _| panic!("the span limit precedes extraction"),
             Bound::ONE,
             &mut meter,
@@ -521,10 +623,12 @@ mod tests {
     #[test]
     fn invalid_weight_bound_and_work_stop_preserve_uncertainty() {
         let spline = flat_patch();
+        let extent = spline.domain().map(Bound::from_interval);
         for weight in [Bound::ZERO, Bound::of(f64::MIN_POSITIVE / 8.0)] {
             let mut meter = Meter::default();
             let result = enclose(
                 &spline,
+                extent,
                 |_, _| {
                     let mut coeff = [Bound::ONE; 9];
                     coeff[8] = weight;
@@ -539,11 +643,21 @@ mod tests {
 
         let budget = Control::budget(0);
         let mut meter = Meter::new(&budget);
-        assert!(enclose(&spline, |_, _| [Bound::ONE; 9], Bound::ONE, &mut meter).is_none());
+        assert!(
+            enclose(
+                &spline,
+                extent,
+                |_, _| [Bound::ONE; 9],
+                Bound::ONE,
+                &mut meter
+            )
+            .is_none()
+        );
         assert_eq!(meter.stopped().unwrap().by, Stop::Budget);
         assert!(
             enclose(
                 &spline,
+                extent,
                 |_, _| [Bound::ONE; 9],
                 Bound::ONE,
                 &mut Meter::default()

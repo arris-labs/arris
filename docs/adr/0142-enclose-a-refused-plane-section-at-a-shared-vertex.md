@@ -77,3 +77,24 @@ trims, shared edges, or candidate cells beyond its work limits.
   settle the checker question with the stored geometry.
 - Admit the pair from a nearby vertex and a sampled trace fragment.
   Neither excludes an additional component or an interior crossing.
+
+## Amendment (2026-12-12, retirement review)
+
+The bounded spline support must include the stripe trim where it
+overhangs the active knot domain. An open surface evaluates its end
+spans there. The saved end pcurve `e151` goes above the final knot,
+even though both its ends are within `3.3e-13` of that knot.
+
+Grow the knot rectangle to enclose all trim loops, including holes.
+Use outward bounds of the line pcurve endpoints, the positive-weight
+pole hulls of NURBS pcurves whose edge ranges lie in their knot domains,
+and every checker polygon vertex. The rectangle contains the loop
+interiors and the straight gaps between ends. Unsupported pcurves,
+unbounded ranges or missing polygons leave the enclosure undecided.
+
+For each widened end span, evaluate the same blossom over the widened
+interval using its new end arguments. The knot denominators and active
+poles stay those of the original span. Allow the de Boor ratios to
+leave `[0, 1]` in this extraction and require a positive interval
+weight bound on each resulting Bernstein coefficient before using
+its rational hull.
