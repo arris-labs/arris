@@ -2,8 +2,8 @@
 
 ## Pinned baseline
 
-All seven input hashes in the [plan](../../plans/split-side-blend-residuals.md)
-checked with `sha256sum --check --strict`. The three property commands
+All seven [input hashes](#input-hashes) checked with
+`sha256sum --check --strict`. The three property commands
 ran on a detached worktree at the planned start `17dd56a17bf4`.
 The intervening commits through `7149ed15` leave the workspace crates
 and fixtures identical. Each direct case checks both halves live
@@ -206,31 +206,128 @@ using the NX changes for the fillet controls under ADR-0073. The
 [Dec 8 native report](nx/dec08-0p04.json) and
 [local residuals](nx/dec08-0p04-contact.json) retain the two runs.
 
-## Replay
+## Candidate acceptance
 
-Run from the Arris checkout root with the locked oracle Python.
-The three blend tests check the typed refusals and admitted controls.
-To replay the historical Dec 1 E8/L5 and Dec 8 L5/S5 reports, run the
-first command at step 1 (`47a5ec8d`). Use
-`--run-ignored ignored-only -E 'test(/^regression_split_bore_/)'` there.
+The candidate is `f3a17035afdabb91bd7e5c30beb06d30013c91da`. All seven
+input hashes passed `sha256sum --check --strict`. Regenerating the
+three exact Open CASCADE diagnostics and fixture expectations from
+the index reproduced the checked-in records byte for byte. The two
+fillet fixtures use their measured NX rolling-ball residuals and
+native result-minus-operand changes for the in-memory comparison.
+
+All three target Nightly chunks and the four prior split chunks
+passed. The six corpus cases ran with the oracle cache off. The
+three direct continuity tests and the checker test for a genuine
+crossing beside a shared isocurve also passed.
+
+| Nightly draw | Chunk verdict | Public call or checker outcome |
+| --- | --- | --- |
+| Dec 8 shard 1 / chunk 13 | Pass | Reduced positive fillet refuses with `BlendTooLarge` on the selected rim and split cap |
+| Dec 9 shard 3 / chunk 59 | Pass | Reduced negative fillet refuses with `BlendTooLarge` on the tangent mate and outer cylindrical wall |
+| Dec 1 shard 0 / chunk 102 | Pass | Reduced positive chamfer refuses with `BlendTooLarge` on the selected rim and drilled wall |
+| Dec 7 shard 3 / chunk 33 | Pass | Exact chamfer still refuses by name and the seam fillet passes Full |
+| Dec 10 shards 0 / 91, 1 / 117 and 3 / 5 | Pass | Both seam fillets pass Full and the far-cap overrun still refuses by name |
+| Dec 9 shard 1 / chunk 58 | Pass | The archived negative fillet builds and passes Full live and after native read-back |
+| Dec 9 shard 2 / chunk 10 | Fails as archived | The positive fillet returns a body with plane `f82` against NURBS `f85` still undecided at S5 |
+
+Both split halves and the admitted controls pass Full live and
+after native read-back with zero violations and zero unchecked
+rows. The open Dec 9 shard 2 draw and other independent draws
+remain covered by the existing Nightly triage keys.
+
+Both consumers used the locked Python 3.12.3 wheel built from the same
+candidate, SHA-256
+`8d50c2f3986a05fdd873938f9f219d508ece3ae454b48b0a444c24fc18420485`.
+The [pinned recipes](../../../tests/fixtures/blend/split-side-chamfer-full/README.md#consumer-replay)
+matched the [reviewed split-fillet baseline](../../../tests/fixtures/blend/split-side-fillet-full/README.md#consumer-replay)
+by stem and source SHA-256. BenchCAD matched all 42 verdicts and native
+body digests, with 33 agreements and nine unclassified builds. All 42
+bodies passed Full after native read-back with zero violations and zero
+unchecked rows. The independent sprocket comparison passed its volume,
+area, centroid and bounds limits. CAD-Recode matched all 968 verdicts,
+with 940 builds, 28 typed refusals and zero checker failures, internal
+errors or timeouts. Its builds comprise 918 agreements and 22
+unclassified outcomes. Both oracle archives, both fidelity archives and
+the BenchCAD native Full report match the reviewed baseline byte for byte.
+
+| Output | SHA-256 |
+| --- | --- |
+| BenchCAD oracle archive | `20d861f8d4b34de5565564dc31840242e4ebd6421022b3f1bc932e7bdaf7dcbb` |
+| BenchCAD fidelity archive | `c926c9892c5da830204ebeee29ebfa0e8db4f0063e7ac8ad71af14b53d27fc93` |
+| BenchCAD native Full report | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+| CAD-Recode oracle archive | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| CAD-Recode fidelity archive | `cd3a749553af54ec73db87d3033e898ef41679d1b88df5d290adf820076b133b` |
+
+### Input hashes
+
+Check the three extracted Nightly JUnits and four frozen consumer inputs
+from their common directory.
 
 ```sh
-ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
-  -E 'test(=blend_split_side_bore_chamfer_fold) | test(=blend_split_side_bore_fillet_crossing) | test(=blend_split_side_far_cap_fillet)'
-ARRIS_PROPTEST_SEED=50282632e318d12a748762e16b408ef6de64b4e3c2f987ac1e247a27c9314de7 \
-  ARRIS_PROPTEST_CASES=5000 ARRIS_PROPTEST_CHUNK=102 \
-  cargo nextest run -p arris-ops --test split_prop \
-  -E 'test(=a_side_is_an_operand_of_every_operation::shard_0)'
-ARRIS_PROPTEST_SEED=772ec56887c924a0c593d07bcd7c9d20fc8a2278eb8ee3aa860c285145720df5 \
-  ARRIS_PROPTEST_CASES=5000 ARRIS_PROPTEST_CHUNK=59 \
-  cargo nextest run -p arris-ops --test split_prop \
-  -E 'test(=a_side_is_an_operand_of_every_operation::shard_3)'
+sha256sum --check --strict <<'SHA256SUMS'
+53ebf9b4b2ca935c05cdf398e950e4c7e913377bf6e3f53f48d6727a652f57c5  dec01/junit.xml
+a8d123a93e31ae5b5511edfe97893809a657a263450e733824163e589ff59304  dec08/junit.xml
+93a8b274ea5cf6985f08d032b28861ebf7279cabae0bc69b721baa6d0a6fa90e  dec09/junit.xml
+05ef942843acdc1a147d6266d0ebaad05089fc4cd94f53da007268bed9745c5c  benchcad-slice.txt
+dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d  benchcad-oracle.jsonl.gz
+1ecd08b9e7134af41ee5ec0e62b4dbfa22c81867f494f372810de3ccdefc6620  benchcad-baseline-fidelity.json.gz
+023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3  cadrecode-oracle.jsonl.gz
+SHA256SUMS
+```
 
+## Replay
+
+Run from the Arris checkout root with the pinned oracle environment in
+`tools/oracle/.venv`. The corpus checks the public calls in both cap
+charts, including the refusal reason and its entities, unchanged model
+bytes, Full live and native read-back, provenance, and admission on the
+other side of each reach limit. Budget and poll interruption checks
+require rollback and a byte-identical retry. The checker control still
+reports a genuine interior crossing beside a shared isocurve.
+
+```sh
+dec01=50282632e318d12a748762e16b408ef6de64b4e3c2f987ac1e247a27c9314de7
+dec07=b90a0e1b6b84f3d973436d87e3c61bf96bc1e26f0580b07a028a91a1a1325a3d
+dec08=83c79fdf587a2227a38a1156b9493155ace8c65f62d1294ae99dff196b8d8bc6
+dec09=772ec56887c924a0c593d07bcd7c9d20fc8a2278eb8ee3aa860c285145720df5
+dec10=5aa6a647a19bb7850d14659588adcaed41ccab02772c51d4c6d1936c0117cd52
+replay_split() {
+  ARRIS_PROPTEST_SEED="$1" ARRIS_PROPTEST_CASES=5000 ARRIS_PROPTEST_CHUNK="$3" \
+    cargo nextest run -p arris-ops --test split_prop \
+    -E "test(=a_side_is_an_operand_of_every_operation::shard_$2)"
+}
+replay_split "$dec08" 1 13
+replay_split "$dec09" 3 59
+replay_split "$dec01" 0 102
+replay_split "$dec07" 3 33
+replay_split "$dec10" 0 91
+replay_split "$dec10" 1 117
+replay_split "$dec10" 3 5
+replay_split "$dec09" 1 58
+
+cargo nextest run -p arris-check \
+  -E 'test(=full::s5::tests::s5_reports_an_interior_crossing_beside_a_shared_nurbs_isocurve)'
+ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
+  -E 'test(/blend_split_side_|blend_split_cap_fillet_seam/)'
+cargo nextest run -p arris-ops --test split_prop \
+  -E 'test(/split_side_(chamfer_full_nightly_case|fillet_full_dec10_)/)'
+```
+
+Run `replay_split "$dec09" 2 10` with the same shell function to
+reproduce the open plane/NURBS pair at S5.
+
+To reproduce the historical Dec 1 E8/L5 and Dec 8 L5/S5 reports,
+check out step 1 (`47a5ec8d`) and run the ignored corpus cases with
+`--run-ignored ignored-only -E 'test(/^regression_split_bore_/)'`.
+Regenerate the candidate's oracle records with the locked oracle Python.
+
+```sh
 evidence=docs/evidence/split-side-blend-residuals
 chamfer=tests/fixtures/blend/split-side-bore-chamfer-fold
 bore=tests/fixtures/blend/split-side-bore-fillet-crossing
 far_cap=tests/fixtures/blend/split-side-far-cap-fillet
 oracle=tools/oracle/.venv/bin/python
+export PYTHONPATH="$PWD/tools/oracle"
 "$oracle" "$evidence/occt_diagnostics.py" "$chamfer" 0.05 0.025 0.034 0.035
 "$oracle" "$evidence/occt_diagnostics.py" "$bore" 0.05 0.04 0.045
 "$oracle" "$evidence/occt_diagnostics.py" "$far_cap" 0.05 0.00069

@@ -71,7 +71,7 @@ with robustness or a bound to establish. The grade selects the tier.
   and replay the draw. Land its oracle-backed fixture, admitted control
   and the applicable ADR. Keep the Dec 7 chamfer overrun and control as
   scope checks.
-- [ ] Step 5 **[2]** — Run focused corpus and continuity acceptance on
+- [x] Step 5 **[2]** — Run focused corpus and continuity acceptance on
   one candidate. Replay the two Dec 9 undecided draws and log their
   verdicts explicitly. Keep Nightly keys that still cover open draws.
 
