@@ -88,8 +88,21 @@ as well as the completed measurements.
 
 Run in Bash from the repository root. Check the five pinned inputs
 against the [input hashes](inputs.sha256)
-with `sha256sum --check --strict`. Then run `replay_dec11 3 72`,
-`replay_dec11 0 96` and `replay_dec11 2 12` using the plan's function.
+with `sha256sum --check --strict`. Define `replay_dec11` in the same
+Bash session before running any of the property replays below.
+
+```sh
+replay_dec11() {
+  ARRIS_PROPTEST_SEED=8cf7e84e772af381bbdb0fbfa849bc4a11aa576b02ba494abe2a71c4cfafad12 \
+  ARRIS_PROPTEST_CASES=5000 ARRIS_PROPTEST_CHUNK="$2" \
+  cargo nextest run -p arris-ops --test split_prop \
+    -E "test(=a_side_is_an_operand_of_every_operation::shard_$1)"
+}
+replay_dec11 3 72
+replay_dec11 0 96
+replay_dec11 2 12
+```
+
 The three historical tests fail their desired Full assertions.
 At step 1 (`651e22d5`), including both ignored nominal tests gives two
 expected failures and three passing controls and replays. The 3/72 and
@@ -275,7 +288,7 @@ covers all knot spans and extends the end spans over the pcurve pole
 hulls and line endpoints. In particular, both seam pcurves extend a
 little past their respective final or initial `v` knot. Each extracted
 weight stays positive. The normal of the circle plane separates the
-two supports outside bands of width `5e-9` in their seam `v)
+two supports outside bands of width `5e-9` in their seam `v`
 coordinates, except for the far side of `f67` beginning at `v = 7`.
 The two normal gaps are `1.6902e-8` and `1.7374e-8`. The far side
 separates in world Z by `2.7548`. These bounds leave only pairs of
@@ -342,6 +355,7 @@ tools/replay-in-worktree.sh "$old/historical-tree" \
 
 cargo nextest run -p arris-check \
   -E 'test(=full::s5::tests::s5_reports_an_interior_crossing_beside_a_shared_nurbs_isocurve)'
+# Define replay_dec11 from "Reproduce the exact reports" before running it.
 replay_dec11 2 12
 ```
 
