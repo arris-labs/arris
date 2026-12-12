@@ -65,8 +65,9 @@ Use the [Nightly records](nightly-runs.md) for shared run IDs, seeds and case co
 - Dec 8 and Dec 9: the fillet path repeats L5 and S5 after successful
   construction on drilled cylinders. Dec 8 shard 1 chunk 13 reports
   L5 f87 and S5 f44/f88 on the positive side. Dec 9 shard 3 chunk 59
-  reports L5 f86 and S5 f3/f89 on the negative side. Dec 9 shards 1 and
-  2 (chunks 58 and 10) leave one S5 pair undecided each. Use the
+  reports L5 f86 and S5 f3/f89 on the negative side. The Dec 9 archived
+  undecided pairs are NURBS `f119/f120` in shard 1/chunk 58 and plane
+  `f82` against NURBS `f85` in shard 2/chunk 10. Use the
   respective run seeds and exact `a_side_is_an_operand_of_every_operation`
   shards with 5,000 cases.
   [Dec 8 split JUnit](https://github.com/arris-labs/arris/actions/runs/48067503678/artifacts/16195104167) ·
@@ -75,9 +76,8 @@ Use the [Nightly records](nightly-runs.md) for shared run IDs, seeds and case co
   the out-of-range distance. The Dec 5 and Nov 30 same-cause replays pass.
   The admitted control passes Full live and after native read-back.
   [Chamfer evidence](../../../tests/fixtures/blend/split-side-chamfer-full/README.md)
-- The independent fillet and chamfer draws listed below stay open.
-  Reduce the L5, S5 and E8 cases separately and preserve the matching
-  triage keys in `tools/nightly-known.txt` while they cover other draws.
+- Keep the matching triage keys in `tools/nightly-known.txt` while they
+  cover independent draws.
 - The Dec 7 chunk continues past the chamfer and reports the positive-side
   fillet's undecided NURBS pair `f52/f53` in `s12`. The
   [posed cylinder reduction](../../../tests/fixtures/blend/split-cap-fillet-seam/README.md)
@@ -95,11 +95,13 @@ Use the [Nightly records](nightly-runs.md) for shared run IDs, seeds and case co
   latest Nightly on main and the contiguous marker remains there.
   [Dec 10 split JUnit](https://github.com/arris-labs/arris/actions/runs/48597705697/artifacts/16454895587)
 - Split-side fillet acceptance covers the Dec 10 far-cap overrun and
-  the Dec 7 and Dec 10 seam pairs. Keep the four fillet Nightly keys
-  for L and S on both sides. The Dec 8 and Dec 9 drilled-cylinder
-  draws and the Dec 4 and Dec 5 undecided seam draws still require
-  independent replays. The chamfer L and E keys also stay in place.
-  [Fillet acceptance](../../../tests/fixtures/blend/split-side-fillet-full/README.md#candidate-acceptance)
+  the Dec 7 and Dec 10 seam pairs. The Dec 1 chamfer and the Dec 8 and
+  Dec 9 crossings return named size refusals. The archived Dec 9
+  shard 1/chunk 58 builds with Full after native read-back. Shard
+  2/chunk 10 retains an undecided plane/NURBS pair, and the Dec 4 and
+  Dec 5 undecided seam draws still require independent replays.
+  [Fillet acceptance](../../../tests/fixtures/blend/split-side-fillet-full/README.md#candidate-acceptance) ·
+  [Reviewed contact replay](../split-side-blend-residuals/README.md#retirement-acceptance)
 
 ## blend-properties-leave-s5-undecided
 

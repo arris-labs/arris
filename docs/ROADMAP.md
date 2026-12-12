@@ -198,19 +198,7 @@ with 28 typed refusals.
 Read the active plans for current scope and steps, and the
 [Findings marker and open Nightly gap](BACKLOG.md#findings) for coverage.
 
-### Split-side blend residuals
-
-Selected 2026-12-11 beside C16. The Dec 8 positive-side and Dec 9
-negative-side fillets returned bodies with L5 and S5 violations. The
-Dec 1 positive-side chamfer returned E8 and L5 witnesses. These saved
-draws test whether a split's own output remains usable as a blend
-operand, and whether a refusal names a demonstrated geometric limit.
-Previous fixes cover the pinned far-cap overruns and three fillet seam
-reductions. The independent undecided pairs stay in the findings, with
-the two Dec 9 pairs scheduled for candidate replay. One plan slot stays
-free.
-[Selection and acceptance](plans/split-side-blend-residuals.md) ·
-[Nightly findings](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+#### Measured deferrals on 2026-12-11
 
 The Dec 11 Nightly real-part report retains zero kernel-row blockers
 across 153 battery stages, the CTC-02 drill-count disagreement and
@@ -465,12 +453,26 @@ chunks pass and independent signatures retain their Nightly keys.
 [Wall, seam and continuity evidence](../tests/fixtures/blend/split-side-fillet-full/README.md#candidate-acceptance) ·
 [Open split-side findings](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
 
+### Split-side blend residuals
+
+Selected 2026-12-11 for three blends on split sides that returned
+E8, L5 or S5 violations. The folded chamfer, cap-crossing fillet and
+far-cap overrun return `BlendTooLarge` with the implicated edges and
+faces. The admitted controls pass Full live and after native read-back
+with zero unchecked rows. Seven target and continuity chunks pass.
+BenchCAD preserves 42 verdicts and native digests. CAD-Recode preserves
+940 builds and 28 typed refusals. Dec 9 shard 2/chunk 10 remains open.
+[Reviewed acceptance](evidence/split-side-blend-residuals/README.md#retirement-acceptance) ·
+[C16 checkpoint](#c16--tangent-contact-face-arrangements) ·
+[Measured deferrals](#measured-deferrals-on-2026-12-11) ·
+[Open split-side findings](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+
 ### Agent reading paths
 
 Selected 2026-12-12 because BACKLOG and ROADMAP account for 86% of growth
-across the four entry points since C16 close. Split-side Full failures
-retain kernel priority. The split-side selection takes 1,954 bytes and
-its residuals bullet 558. All 57 finding headings, 226 raw ideas and the
+across the four entry points since C16 close. The open split-side S5 cases
+retain kernel priority. The recorded split-side selection measures 1,954
+bytes and its residuals bullet 558. All 57 finding headings, 226 raw ideas and the
 committed histogram survive. All 13 docs tests pass.
 [Findings and replay links](BACKLOG.md#findings) ·
 [Measured deferrals](#tilted-circle-venturi-loft)
@@ -478,10 +480,11 @@ committed histogram survive. All 13 docs tests pass.
 ### Focused design references
 
 Selected 2026-12-12 because the Operations introduction alone took
-120,614 bytes to read by heading. The [split-side reading route](README.md#document-lifecycle)
-now takes 12,260 bytes, down from 156,068. All 187 code paths resolve
+120,614 bytes to read by heading. The recorded comparison for the
+[split-side reading route](README.md#document-lifecycle) measures 12,260
+bytes against the earlier 156,068. All 187 code paths resolve
 across the [architecture](ARCHITECTURE.md) and [data model](DATA-MODEL.md)
-pages. Split-side Full failures retain priority over the
+pages. The open split-side S5 cases retain priority over the
 [measured deferrals](#tilted-circle-venturi-loft).
 
 ## Earlier tooling

@@ -460,9 +460,9 @@ contacts paired with them against their support faces' loop polygons
 after end trimming. An open walked chamfer checks each contact this way.
 A loop can carry the contact's end on one coedge and cross its interior
 on another. Crossings of the sampled polylines locate intervals in the
-contact's parameter range. At each
-interval midpoint, the face's domain classifies a point evaluated on
-the fitted contact pcurve, using its periodic translates and entity
+contact's parameter range. At each interval midpoint, the face's domain
+classifies a point evaluated on the fitted contact pcurve, using its
+periodic translates and entity
 tolerances. An exterior point beyond those tolerances gives
 `BlendTooLarge` with the stripe's edge and the support face
 ([ADR-0062](../adr/0062-a-blend-with-no-closed-form-is-a-walked-stripe.md)).

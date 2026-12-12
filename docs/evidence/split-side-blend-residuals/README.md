@@ -125,6 +125,8 @@ pinned Dec 9 shard also passes in 11.37 s on `af01bc89`.
 Replacing the rounded block with a box drops four corner faces while
 preserving the drilled wall, the split ellipse interval
 `[2.1388210378920274, 4.261070576757857]`, and the E8 parameter pair.
+The archived E8 witness on `e159` uses parameters
+`3.0422980451935624` and `3.2408874992173033`.
 The historical first coedge is now the same geometric ellipse selected
 at `(-3.531054770217, -0.326358673134, -0.289906373261)`. Removing the
 drill removes that rim and the failure. The chamfer follows one edge.
@@ -289,6 +291,31 @@ the BenchCAD native Full report match the reviewed baseline byte for byte.
 | BenchCAD native Full report | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
 | CAD-Recode oracle archive | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
 | CAD-Recode fidelity archive | `cd3a749553af54ec73db87d3033e898ef41679d1b88df5d290adf820076b133b` |
+
+### Retirement acceptance
+
+Reviewed source `0adab7b0d3335b19ec5346a327f998b07a7ec07c` passes
+verification and the full workspace gate, with 3,449 nextest passes and
+147 skips. The seven target and continuity chunks, shared-isocurve checker
+control, six uncached corpus cases and named direct tests pass. Both
+charts of all three reductions pass staged STEP read-back. On the
+default chart of each reduction, a work budget and a poll stop the blend
+at the middle and final checkpoints. Each interrupted model preserves
+its bytes, and retry reproduces the admitted result byte for byte.
+The three Open CASCADE diagnostics, fixture expectations, Dec 1 chord
+report and Dec 8 NX import regenerate byte for byte. The seven
+acceptance inputs and twelve archived NX inputs match their hashes.
+
+The Dec 9 shard 1/chunk 58 direct replay asserts Full live and
+after native read-back. Shard 2/chunk 10 still reports an undecided
+plane `f82` and NURBS `f85` pair in shell `s12`.
+
+The locked Python 3.12.3 wheel has SHA-256 `4f1dadb037fb67fb29044bd0220bc717aa00cc3b96322032121556a6984a71e0`.
+BenchCAD reproduces all 42 baseline verdicts, native body digests and
+Full read-back rows, including the independent sprocket comparison.
+CAD-Recode reproduces 940 builds and 28 typed refusals. Both consumer
+oracle and fidelity archives and the BenchCAD native report match the
+baseline bytes listed above.
 
 ### Input hashes
 

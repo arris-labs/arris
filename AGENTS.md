@@ -73,8 +73,8 @@ cargo install cargo-fuzz --locked
 **Thin-box checker done.** Gym's minimum-width box passes Full live and after native read-back, with all 42 BenchCAD verdicts and 940 CAD-Recode builds preserved.
 **Same-domain cleanup and the differential binary-cut probe done.** The split cylinder cleans to four faces and both chamfers pass Full after native read-back. The saved probe classifies `Outside` live and after native read-back.
 **Tilted Venturi loft done.** The explicit three-circle prefix meets Gym's padded bounds limit on all six sides and passes Full live and after native read-back. The fixture attributes the remaining measure gaps.
-**Split-side blend Full validation done.** Overreaching chamfers and fillets return typed refusals, both admitted controls and three fillet seam reductions pass Full after native read-back, and both consumer replays match.
-**Next:** `/work split-side-blend-residuals` to resolve the pinned Full crossing failures on split operands.
+**Split-side blend Full validation done.** The pinned crossings return named `BlendTooLarge` refusals, three near-limit controls and the seam reductions pass Full after native read-back, and all 42 BenchCAD verdicts and 940 CAD-Recode builds hold.
+**Next:** `/plan split-side-s5-contacts` to reduce the open split-side Full plane–NURBS pair.
 
 ## Rules that are not derivable from the code
 

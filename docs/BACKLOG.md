@@ -95,30 +95,23 @@ regression still takes minutes and reports the recorded centroid gap.
 
 ### split-side-of-a-body-is-not-an-operand-clean-at-full
 
-- `split_prop::a_side_is_an_operand_of_every_operation` returns bodies
-  that fail Full after chamfer or fillet. The Dec 1 positive chamfer
-  (0/102) gives E8 on e159. Dec 8 positive fillet (1/13) gives L5 f87
-  and S5 f44/f88. Dec 9 negative fillet (3/59) gives L5 f86 and S5
-  f3/f89. Both Dec 9 undecided pairs (1/58 and 2/10) remain open.
-- Replay the exact `::shard_N` of that test in `arris-ops` with
-  `ARRIS_PROPTEST_CASES=5000`, the run's seed and the chunk listed
-  after the slash. [Run seeds and chunks](evidence/backlog/nightly-runs.md)
-- The pinned Dec 7 chamfer and Dec 10 fillet far-cap overruns now return
-  typed refusals. Both admitted controls and the three fillet seam
-  reductions pass Full after native read-back. Keep the triage keys
-  and reduce independent L5, S5 and E8 draws.
-  [Chamfer](../tests/fixtures/blend/split-side-chamfer-full/README.md) ·
-  [Fillet](../tests/fixtures/blend/split-side-fillet-full/README.md#candidate-acceptance)
-- Seen and reproduce: [Recorded draws and replay](evidence/backlog/blend-replays.md#split-side-of-a-body-is-not-an-operand-clean-at-full).
-- Residuals selection rechecked the archived Dec 1, Dec 8 and Dec 9
-  split JUnits. The Dec 1 chamfer also reports L5 on `f88`; the
-  first E8 witness on `e159` lies at parameters `3.0422980451935624`
-  and `3.2408874992173033`. Dec 9 shard 1/chunk 58 pairs NURBS
-  `f119/f120` on the negative side; shard 2/chunk 10 pairs plane
-  `f82` and NURBS `f85` on the positive side. The plan pins the
-  three returned-body crossing draws and records the two undecided
-  cases in candidate replay.
-  [Plan and hashes](plans/split-side-blend-residuals.md#acceptance)
+- `split_prop::a_side_is_an_operand_of_every_operation` still reports an
+  undecided Full pair in the Dec 9 positive fillet (shard 2/chunk 10),
+  plane `f82` against NURBS `f85` in shell `s12`. The archived negative
+  fillet from shard 1/chunk 58 builds and passes Full live and after
+  native read-back on the reviewed candidate.
+- The Dec 1 chamfer and the Dec 8 and Dec 9 returned-body crossings now
+  return named size refusals and their controls pass Full. The Dec 7
+  chamfer and Dec 10 far-cap fillet return the recorded refusals. The
+  seam controls pass Full.
+  [Reviewed outcomes](evidence/split-side-blend-residuals/README.md#retirement-acceptance)
+- Reduce the open positive-side plane–NURBS pair and establish whether
+  its intersection reaches both trims. Replay the exact
+  `::shard_N` of the property in `arris-ops` with
+  `ARRIS_PROPTEST_CASES=5000`, the run's seed and the saved chunk.
+  Retain the matching Nightly keys for independent draws.
+  [Run seeds and chunks](evidence/backlog/nightly-runs.md) ·
+  [Historical witnesses](evidence/backlog/blend-replays.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
 
 ### cut-many-differs-from-the-chain-of-cuts
 
