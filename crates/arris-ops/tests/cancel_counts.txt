@@ -495,6 +495,7 @@ blend/split-rim-disc-chamfer: 8
 blend/split-rim-disc-fillet: 8
 blend/split-rim-two-edge-vertex-chamfer: 8
 blend/split-rim-two-edge-vertex-fillet: 8
+blend/split-side-bore-chamfer-fold: 85396
 blend/split-side-bore-fillet-crossing: 120521
 blend/split-side-chamfer-full: 113900
 blend/split-side-far-cap-fillet: 362111

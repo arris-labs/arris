@@ -13,7 +13,7 @@ with the same violation kinds.
 
 | Nightly draw | Start-revision replay | Direct public call at 0.05 |
 | --- | --- | --- |
-| Dec 1 shard 0 / chunk 102 | Fails in 54.85 s, E8 `e159`, L5 `f88` | [Reduced box](../../../tests/fixtures/regression/split-bore-chamfer-fold/fixture.json) returns E8 and L5 |
+| Dec 1 shard 0 / chunk 102 | Fails in 54.85 s, E8 `e159`, L5 `f88` | [Reduced box](../../../tests/fixtures/blend/split-side-bore-chamfer-fold/fixture.json) returns E8 and L5 |
 | Dec 8 shard 1 / chunk 13 | Fails in 428.67 s, L5 `f87`, S5 `f44/f88` | [Three-bores reduction](../../../tests/fixtures/blend/split-side-bore-fillet-crossing/fixture.json) returns L5 and S5 |
 | Dec 9 shard 3 / chunk 59 | Passes in 11.43 s | [Drilled-cylinder reduction](../../../tests/fixtures/blend/split-side-far-cap-fillet/fixture.json) refuses with `BlendTooLarge` |
 
@@ -164,6 +164,22 @@ control give the reference values for the box reduction.
 [NX at 0.05](nx/dec01-0p05.json) ·
 [Dec 7 NX chord comparison](../../../tests/fixtures/blend/split-side-chamfer-full/README.md#independent-nx-comparison)
 
+At the ellipse's axial extremum the wall chord runs along the bore
+axis. With `tilt = acos(|n · b|)` the contact's angular speed there is
+`1 − d tan(tilt) / R` times the rim's, giving a fold limit of
+`0.034502000358`. At `0.035` the exact contact meets itself at rim
+parameters `3.125456677390` and `3.157728629789`, with a midpoint
+`3.594047e-6` from the crossing. Open CASCADE accepts `0.034` and
+rejects `0.035` at exact BRepCheck. The 3D guard checks the retained
+contact against the ellipse's major-axis meridian. The reduced
+`0.035` and `0.05` calls now return `BlendTooLarge` with the selected
+rim and wall. Both admitted controls and the split halves pass Full,
+including native read-back, in both cap charts. The pinned Dec 1
+chunk passes in 9.78 s with the guard. The Dec 7 exact-draw chamfer
+and its separate far-cap fixture also pass their scope checks. The
+[pinned Dec 7 chunk](../../../tests/fixtures/blend/split-side-chamfer-full/README.md#replay)
+passes in 38.87 s.
+
 ## Controls and independent measures
 
 Each entry is a result-minus-operand change from that kernel's own
@@ -193,28 +209,29 @@ using the NX changes for the fillet controls under ADR-0073. The
 ## Replay
 
 Run from the Arris checkout root with the locked oracle Python.
-The Dec 1 test runs the desired public call and goes red with the E8/L5
-report above. The Dec 8 and Dec 9 tests require the typed refusals and
-admitted controls. To replay the historical Dec 8 L5/S5 report and both
-original ignored tests, run the first command below at step 1
-(`47a5ec8d`) with the filter `test(/^regression_split_bore_/)`.
+The three blend tests check the typed refusals and admitted controls.
+To replay the historical Dec 1 E8/L5 and Dec 8 L5/S5 reports, run the
+first command at step 1 (`47a5ec8d`). Use
+`--run-ignored ignored-only -E 'test(/^regression_split_bore_/)'` there.
 
 ```sh
 ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
-  --run-ignored ignored-only -E 'test(=regression_split_bore_chamfer_fold)'
-ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
-  -E 'test(=blend_split_side_bore_fillet_crossing) | test(=blend_split_side_far_cap_fillet)'
+  -E 'test(=blend_split_side_bore_chamfer_fold) | test(=blend_split_side_bore_fillet_crossing) | test(=blend_split_side_far_cap_fillet)'
+ARRIS_PROPTEST_SEED=50282632e318d12a748762e16b408ef6de64b4e3c2f987ac1e247a27c9314de7 \
+  ARRIS_PROPTEST_CASES=5000 ARRIS_PROPTEST_CHUNK=102 \
+  cargo nextest run -p arris-ops --test split_prop \
+  -E 'test(=a_side_is_an_operand_of_every_operation::shard_0)'
 ARRIS_PROPTEST_SEED=772ec56887c924a0c593d07bcd7c9d20fc8a2278eb8ee3aa860c285145720df5 \
   ARRIS_PROPTEST_CASES=5000 ARRIS_PROPTEST_CHUNK=59 \
   cargo nextest run -p arris-ops --test split_prop \
   -E 'test(=a_side_is_an_operand_of_every_operation::shard_3)'
 
 evidence=docs/evidence/split-side-blend-residuals
-chamfer=tests/fixtures/regression/split-bore-chamfer-fold
+chamfer=tests/fixtures/blend/split-side-bore-chamfer-fold
 bore=tests/fixtures/blend/split-side-bore-fillet-crossing
 far_cap=tests/fixtures/blend/split-side-far-cap-fillet
 oracle=tools/oracle/.venv/bin/python
-"$oracle" "$evidence/occt_diagnostics.py" "$chamfer" 0.05 0.025
+"$oracle" "$evidence/occt_diagnostics.py" "$chamfer" 0.05 0.025 0.034 0.035
 "$oracle" "$evidence/occt_diagnostics.py" "$bore" 0.05 0.04 0.045
 "$oracle" "$evidence/occt_diagnostics.py" "$far_cap" 0.05 0.00069
 "$oracle" tools/oracle/expected.py "$chamfer" "$bore" "$far_cap"

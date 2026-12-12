@@ -593,7 +593,7 @@ pub(super) fn walked_pole(s: &Stripe, at_lo: bool) -> Result<Pole, OpError> {
 /// or `u = 1`.
 ///
 /// Errors: `BlendReason::TooLarge` where a contact is no longer than the
-/// tolerance between its ends or leaves its face.
+/// tolerance between its ends, folds back on itself, or leaves its face.
 pub(super) fn walked_contacts(
     env: &Env<'_>,
     meter: &mut Meter<'_>,
@@ -619,6 +619,11 @@ pub(super) fn walked_contacts(
         let range = Interval::new(lo, hi).map_err(|_| too_large())?;
         let surface = m.surface(m.face(face)?.surface())?;
         let line_tol = Tolerance::new(s.tolerance, tol.angular);
+        if let Some((Path::Chord(chord), _)) = &s.path
+            && chord.wall_contact_folds(k, line, range, line_tol, meter)?
+        {
+            return Err(too_large());
+        }
         let on_face = pcurve_on(line, range, surface, line_tol, meter).map_err(fault_of)?;
         // On a periodic face, in the translate of the face's own loop: by
         // whole turns to the `u` of the blended edge's pcurve at its middle,

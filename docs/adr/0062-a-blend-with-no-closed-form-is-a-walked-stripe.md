@@ -157,6 +157,7 @@ surface's own isocurve. No offset is involved.
 | A B-spline face across a walked stripe's end | `Unsupported` naming the stripe's edge and the face across |
 | A walked stripe meeting another blend at a sharp vertex (a miter, a corner) | `VertexBlend`, as today |
 | The radius reaching a principal radius of a face on the ball's side | `BlendTooLarge`, from the offset's `GeomError::OffsetFolds` |
+| The retained cylindrical contact of an open elliptical chamfer folding back on itself | `BlendTooLarge` naming the rim and wall |
 | A pole of a face inside the band the ball sweeps | `Unsupported` naming the face and its partner, from the offset's `Degenerate` |
 | The offset or the surface fit diverging | `OpError::Internal`, a kernel finding with its fixture, never a fallback |
 
@@ -486,6 +487,26 @@ with its Python class, `GeomOffsetFoldsError`.
   contact's existing checkpoint, chart and tolerance rules. The
   [three-bore fixture](../../tests/fixtures/blend/split-side-bore-fillet-crossing/README.md)
   records independent measures and both sides of the reach limit.
+
+- **An equal-chord chamfer can fold on its cylindrical support
+  (2026-12-12).** On an elliptical plane–cylinder rim the tangent at
+  an axial extremum is circumferential and the inward chord there runs
+  along the cylinder axis. Differentiate the normal-plane equation.
+  The contact's angular speed divided by the rim's, at the end where
+  the inward chord goes toward the centre of curvature, is
+  `1 − d tan(tilt) / R`. Here `R` is the cylinder radius and `tilt` is
+  the acute angle between the rim plane normal and cylinder axis. At
+  `d = R / tan(tilt)` the angular order can reverse. To witness the
+  fold, intersect the fitted 3D contact with the meridian through the
+  ellipse's major axis. Require two transversal hits strictly inside
+  its final range within one contact tolerance of each other, and an
+  intervening point farther from both hits than that tolerance.
+  The size bound locates the search. The 3D return establishes the
+  refusal before pcurve fitting or loop rewrite. As for the existing
+  trim check, the intersection and the witness scan spend the blend's
+  meter. This covers the measured fold at the axial extremum of an
+  open plane–cylinder rim. The [box reduction](../../tests/fixtures/blend/split-side-bore-chamfer-fold/README.md)
+  records the exact chord and Open CASCADE on both sides of the limit.
 
 ## Alternatives considered
 

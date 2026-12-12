@@ -8,7 +8,7 @@ use arris_debug::{corpus, dump_text, fixtures};
 use arris_io::{body, native};
 use arris_ops::{BlendReason, Control, OpError, Reason, Stop, fillet, measure::mass_properties};
 use arris_topo::provenance::{PlaneSide, Role, SplitPart};
-use arris_topo::{Body, Edge, EntityId, Face, Model};
+use arris_topo::{Body, Edge, EntityId, Face, Model, Provenance};
 
 const ADMITTED: f64 = 0.0348;
 
@@ -44,7 +44,7 @@ pub(super) fn run(name: &str) {
         }
         if variant == "default" {
             let inputs = corpus::inputs(&dir, &variant).unwrap();
-            assert_interruptions(&inputs.model, side, selected, ADMITTED);
+            assert_interruptions(fillet, &inputs.model, side, selected, ADMITTED);
         }
     }
 }
@@ -80,7 +80,7 @@ pub(super) fn run_seam(name: &str) {
         }
         if variant == "default" {
             let inputs = corpus::inputs(&dir, &variant).unwrap();
-            assert_interruptions(&inputs.model, side, selected, RADIUS);
+            assert_interruptions(fillet, &inputs.model, side, selected, RADIUS);
         }
     }
 }
@@ -165,7 +165,10 @@ fn audit_fillet(
     ([selected, mate], wall)
 }
 
-pub(super) fn assert_interruptions(model: &Model, side: Body, rim: Edge, radius: f64) {
+pub(super) type Blend =
+    fn(&mut Model, Body, &[Edge], f64, &Control<'_>) -> Result<(Body, Provenance), OpError>;
+
+pub(super) fn assert_interruptions(blend: Blend, model: &Model, side: Body, rim: Edge, size: f64) {
     let before = native::to_bytes(model).unwrap();
     let mut baseline = model.clone();
     let calls = AtomicU64::new(0);
@@ -173,7 +176,7 @@ pub(super) fn assert_interruptions(model: &Model, side: Body, rim: Edge, radius:
         calls.fetch_add(1, Ordering::Relaxed);
         false
     };
-    let expected = fillet(&mut baseline, side, &[rim], radius, &Control::poll(&count)).unwrap();
+    let expected = blend(&mut baseline, side, &[rim], size, &Control::poll(&count)).unwrap();
     let total = calls.load(Ordering::Relaxed);
     let mut retry = model.clone();
     for step in [total / 2, total - 1] {
@@ -183,7 +186,7 @@ pub(super) fn assert_interruptions(model: &Model, side: Body, rim: Edge, radius:
             (Control::budget(step), Stop::Budget),
             (Control::poll(&stop), Stop::Poll),
         ] {
-            let error = fillet(&mut retry, side, &[rim], radius, &control).unwrap_err();
+            let error = blend(&mut retry, side, &[rim], size, &control).unwrap_err();
             let OpError::Interrupted(interrupted) = error else {
                 panic!("expected interruption at step {step}, got {error}");
             };
@@ -191,7 +194,7 @@ pub(super) fn assert_interruptions(model: &Model, side: Body, rim: Edge, radius:
             assert_eq!(native::to_bytes(&retry).unwrap(), before);
         }
     }
-    let repeated = fillet(&mut retry, side, &[rim], radius, &Control::NONE).unwrap();
+    let repeated = blend(&mut retry, side, &[rim], size, &Control::NONE).unwrap();
     assert_eq!(repeated, expected);
     assert_eq!(
         native::to_bytes(&retry).unwrap(),

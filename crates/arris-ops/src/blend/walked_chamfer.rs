@@ -10,14 +10,18 @@
 //! degree one, so its isocurves `u = 0` and `u = 1` are the contact curves
 //! and every isocurve across is a chord.
 
-use arris_geom::{Curve, NurbsCurve, NurbsSurface, SECTION_FIT_FRACTION, Surface, fit_skin};
+use arris_geom::{
+    Curve, CurveSurfaceIntersection, NurbsCurve, NurbsSurface, SECTION_FIT_FRACTION, Surface,
+    fit_skin, intersect_curve_surface,
+};
 use arris_math::nalgebra::{Matrix2, Vector2};
-use arris_math::{Interval, Meter, Point2, Point3, Tolerance, Vec3, is_negligible};
+use arris_math::{Frame, Interval, Meter, Point2, Point3, Tolerance, Vec3, is_negligible};
 
 use super::walked::{
     EDGE_SAMPLES, NEWTON_STEPS, REACH_RADII, Refusal, STEP_ROUNDING, SURFACE_DEGREE, Skin, Walked,
     foot_on,
 };
+use crate::error::{OpError, fault_of};
 
 /// The edge and the two faces a chamfer's contacts are found on.
 pub(super) struct Chording<'a> {
@@ -108,6 +112,61 @@ impl Chord {
     /// The edge's point at `t`.
     pub(super) fn edge_point(&self, t: f64) -> Point3 {
         self.edge.point(t)
+    }
+
+    /// A plane–cylinder ellipse's equal-chord contact can fold around an
+    /// axial extremum of the rim. Look for its return to the same point in
+    /// the meridian plane through the rim's major axis, on the kept contact.
+    pub(super) fn wall_contact_folds(
+        &self,
+        k: usize,
+        line: &Curve,
+        range: Interval,
+        tol: Tolerance,
+        meter: &mut Meter<'_>,
+    ) -> Result<bool, OpError> {
+        let Curve::Ellipse { frame: rim, .. } = &self.edge else {
+            return Ok(false);
+        };
+        let (Surface::Cylinder { frame, radius }, Surface::Plane { .. }) =
+            (&self.surfaces[k], &self.surfaces[1 - k])
+        else {
+            return Ok(false);
+        };
+        // At the rim's axial extremum the chord is axial. Differentiating
+        // the normal-plane equation there gives the angular speed on the
+        // inward-curving side, relative to the rim's, as 1 − d tan(tilt) / R.
+        let cosine = rim.z().dot(&frame.z()).abs();
+        let sine = rim.z().cross(&frame.z()).norm();
+        if self.distance * sine < radius * cosine {
+            return Ok(false);
+        }
+        let meridian = Surface::Plane {
+            frame: Frame::from_z(rim.origin(), rim.y().into_inner())?,
+        };
+        let section_tol = Tolerance::new(SECTION_FIT_FRACTION * tol.linear, tol.angular);
+        let CurveSurfaceIntersection::Points(hits) =
+            intersect_curve_surface(line, &meridian, section_tol, meter).map_err(fault_of)?
+        else {
+            return Ok(false);
+        };
+        let kept = |t| range.lo() < t && t < range.hi();
+        for (i, a) in hits.iter().enumerate() {
+            if a.tangent || !kept(a.t) {
+                continue;
+            }
+            meter.tick()?;
+            for b in &hits[i + 1..] {
+                if b.tangent || !kept(b.t) || (a.point - b.point).norm() > tol.linear {
+                    continue;
+                }
+                let between = line.point(a.t.midpoint(b.t));
+                if (between - a.point).norm().min((between - b.point).norm()) > tol.linear {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
     }
 
     /// The chamfer's two contacts at `t` and their `(u, v)` on the faces,

@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- `chamfer` reports `BlendTooLarge` with the rim edge and cylindrical wall
+  when the equal-chord contact of an oblique rim folds back on itself.
 - `fillet` reports `BlendTooLarge` with the rim edge and split cap
   when the rolling-ball contact on the cap crosses into a neighboring bore.
 - `fillet` reports `BlendTooLarge` when the rolling-ball contact of an

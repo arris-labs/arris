@@ -1,5 +1,5 @@
 {
-  "description": "A split oblique bore in a box. A 0.05 equal-chord chamfer returns a folded wall contact. A 0.025 control clears the fold.",
+  "description": "A split oblique bore in a box. A 0.05 equal-chord chamfer folds on the cylindrical wall and returns BlendTooLarge. At the admitted distance 0.025, normal sections measure a maximum chord error of 4.11e-9 in Arris and 5.54e-6 in Open CASCADE.",
   "params": {"chart": 1},
   "variants": {"turned_chart": {"chart": -1}},
   "steps": [
@@ -10,6 +10,7 @@
     {"name": "result", "op": "chamfer", "of": "side", "edges": [[-3.5310547702165125, -0.3263586731344795, -0.28990637326126256]], "distance": 0.025}
   ],
   "result": "result",
+  "tolerances": {"volume_rel": 2e-9, "inertia_rel": 1e-8},
   "probes": [
     {"label": "retained", "point": [0, -1, 0], "expect": "in"},
     {"label": "remote", "point": [20, 0, 0], "expect": "out"},

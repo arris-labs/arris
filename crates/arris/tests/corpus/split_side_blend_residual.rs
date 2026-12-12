@@ -8,7 +8,7 @@ use arris_ops::{BlendReason, Control, OpError, Reason, chamfer, fillet, measure:
 use arris_topo::provenance::audit;
 use arris_topo::{Body, Edge, EntityId, Face, Model, Provenance, Shape};
 
-use super::split_side_fillet::assert_interruptions;
+use super::split_side_fillet::{Blend, assert_interruptions};
 
 #[derive(Clone, Copy)]
 pub(super) enum Case {
@@ -21,9 +21,11 @@ pub(super) fn run(name: &str, case: Case) {
     let dir = fixtures::corpus_root().join(name);
     let fixture = fixtures::load(&dir).unwrap();
     let step = fixture.recipe.steps.last().unwrap();
-    let (selector, blend) = match step {
-        fixtures::Step::Chamfer { edges, .. } => (&edges[0], chamfer as Blend),
-        fixtures::Step::Fillet { edges, .. } => (&edges[0], fillet as Blend),
+    let (selector, size, blend) = match step {
+        fixtures::Step::Chamfer {
+            edges, distance, ..
+        } => (&edges[0], distance, chamfer as Blend),
+        fixtures::Step::Fillet { edges, radius, .. } => (&edges[0], radius, fillet as Blend),
         _ => panic!("expected a blend result"),
     };
     let delta = match case {
@@ -112,36 +114,34 @@ pub(super) fn run(name: &str, case: Case) {
         }
 
         let before = native::to_bytes(&chain.model).unwrap();
-        let refused_radii: &[f64] = match case {
-            Case::BoreChamfer | Case::FarCapFillet => &[0.05],
+        let refused_sizes: &[f64] = match case {
+            Case::BoreChamfer => &[0.05, 0.035],
+            Case::FarCapFillet => &[0.05],
             Case::SplitCapFillet => &[0.05, 0.045],
         };
-        for &radius in refused_radii {
-            match blend(&mut chain.model, side, &[edge], radius, &Control::NONE) {
+        for &size in refused_sizes {
+            match blend(&mut chain.model, side, &[edge], size, &Control::NONE) {
                 Err(OpError::Degenerate {
                     reason: Reason::Blend(BlendReason::TooLarge),
                     entities,
                 }) => {
-                    if matches!(case, Case::BoreChamfer) {
-                        assert!(entities.contains(&edge.shape()), "{variant}: {entities:?}");
-                        assert!(entities.contains(&face.shape()), "{variant}: {entities:?}");
-                    } else {
-                        assert_eq!(
-                            entities,
-                            [witness.shape(), face.shape()],
-                            "{variant} at {radius}"
-                        );
-                    }
+                    assert_eq!(
+                        entities,
+                        [witness.shape(), face.shape()],
+                        "{variant} at {size}"
+                    );
                     assert_eq!(native::to_bytes(&chain.model).unwrap(), before);
                 }
-                Err(other) => panic!("{variant} at {radius}: expected BlendTooLarge, got {other}"),
+                Err(other) => panic!("{variant} at {size}: expected BlendTooLarge, got {other}"),
                 Ok((body, _)) => panic!(
-                    "{variant} at {radius}: expected BlendTooLarge, got a body\n{}",
+                    "{variant} at {size}: expected BlendTooLarge, got a body\n{}",
                     check(&chain.model, body, Level::Full)
                 ),
             }
         }
-        if let fixtures::Step::Fillet { radius, .. } = step {
+        if matches!(case, Case::BoreChamfer) {
+            corpus::run(&dir, &variant).unwrap();
+        } else {
             let dump = dump_text(&chain.model, admitted.body).unwrap();
             let path = corpus::dump_path(&dir, &variant);
             if corpus::blessing() {
@@ -149,24 +149,33 @@ pub(super) fn run(name: &str, case: Case) {
             } else {
                 assert_eq!(std::fs::read_to_string(&path).unwrap(), dump);
             }
+        }
 
-            if matches!(case, Case::SplitCapFillet) {
-                // The plane contact reaches the bore at radius 0.044339419545.
-                let (body, record) =
-                    fillet(&mut chain.model, side, &[edge], 0.044, &Control::NONE).unwrap();
-                full_and_native(&chain.model, body, &record, &variant);
-                audit(&chain.model, &[side], body, &record).unwrap();
-            }
-            if variant == "default" {
-                let inputs = corpus::inputs(&dir, &variant).unwrap();
-                assert_interruptions(&inputs.model, side, edge, radius.eval(&params).unwrap());
-            }
+        let near_limit = match case {
+            // The equal-chord contact folds at distance 0.034502000358.
+            Case::BoreChamfer => Some(0.034),
+            // The plane contact reaches the bore at radius 0.044339419545.
+            Case::SplitCapFillet => Some(0.044),
+            Case::FarCapFillet => None,
+        };
+        if let Some(size) = near_limit {
+            let (body, record) =
+                blend(&mut chain.model, side, &[edge], size, &Control::NONE).unwrap();
+            full_and_native(&chain.model, body, &record, &variant);
+            audit(&chain.model, &[side], body, &record).unwrap();
+        }
+        if variant == "default" {
+            let inputs = corpus::inputs(&dir, &variant).unwrap();
+            assert_interruptions(
+                blend,
+                &inputs.model,
+                side,
+                edge,
+                size.eval(&params).unwrap(),
+            );
         }
     }
 }
-
-type Blend =
-    fn(&mut Model, Body, &[Edge], f64, &Control<'_>) -> Result<(Body, Provenance), OpError>;
 
 fn tangent_mate(model: &Model, selected: Edge, wall: Face) -> Edge {
     let curve = model.edge(selected.id).unwrap().curve().unwrap().0;
