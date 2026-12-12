@@ -1,11 +1,11 @@
 {
-  "description": "Dec 11 Nightly shard 3, chunk 72. First positive split cap rim of the posed drilled cylinder.",
+  "description": "Two walked stripes on the first positive split rim of the Dec 11 3/72 drilled cylinder. NX stays on the rolling-ball law at rounding while the Open CASCADE contacts miss by several units of the model tolerance.",
   "params": {
-    "size": 0.05
+    "size": 0.025
   },
   "variants": {
-    "control": {
-      "size": 0.025
+    "near_limit": {
+      "size": 0.0409
     }
   },
   "steps": [
@@ -129,5 +129,8 @@
         0.9883582934974373
       ]
     }
-  ]
+  ],
+  "analytic": {
+    "measure_differs": "Native NX measures the same operand and the rolling-ball fillet before export. Open CASCADE's walking and trimming miss the rolling-ball law and disagree on the in-memory volume and area changes."
+  }
 }

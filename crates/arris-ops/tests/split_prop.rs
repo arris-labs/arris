@@ -1388,9 +1388,30 @@ fn dec11_case_3_72() -> Case {
 }
 
 #[test]
-#[ignore = "confirm the cap-adjacent wall obstruction before accepting BlendTooLarge"]
 fn split_side_dec11_fillet_3_72() {
-    assert_split_side_dec11(&dec11_case_3_72(), "3-72", Dec11Blend::Fillet, 0.05);
+    assert_split_side_dec11(
+        &dec11_case_3_72(),
+        "3-72",
+        Dec11Blend::FilletRefuses(FaceId::new(27, 0)),
+        0.05,
+    );
+}
+
+#[test]
+fn split_side_dec11_fillet_3_72_cap_limit() {
+    let case = dec11_case_3_72();
+    assert_split_side_dec11(
+        &case,
+        "3-72-below-cap-limit",
+        Dec11Blend::StockRimFillet("near_limit"),
+        0.0409,
+    );
+    assert_split_side_dec11(
+        &case,
+        "3-72-above-cap-limit",
+        Dec11Blend::FilletRefuses(FaceId::new(32, 0)),
+        0.041,
+    );
 }
 
 #[test]
@@ -1398,7 +1419,7 @@ fn split_side_dec11_fillet_3_72_control() {
     assert_split_side_dec11(
         &dec11_case_3_72(),
         "3-72-control",
-        Dec11Blend::Fillet,
+        Dec11Blend::StockRimFillet("default"),
         0.025,
     );
 }
@@ -1522,6 +1543,8 @@ fn split_side_dec11_fillet_2_12() {
 #[derive(Clone, Copy)]
 enum Dec11Blend {
     Fillet,
+    StockRimFillet(&'static str),
+    FilletRefuses(FaceId),
     Chamfer,
 }
 
@@ -1552,7 +1575,9 @@ fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f6
     }
     let before = native::to_bytes(&model).unwrap();
     let made = match blend {
-        Dec11Blend::Fillet => arris_ops::fillet(&mut model, side, &[rim], size, &Control::NONE),
+        Dec11Blend::Fillet | Dec11Blend::StockRimFillet(_) | Dec11Blend::FilletRefuses(_) => {
+            arris_ops::fillet(&mut model, side, &[rim], size, &Control::NONE)
+        }
         Dec11Blend::Chamfer => arris_ops::chamfer(&mut model, side, &[rim], size, &Control::NONE),
     };
     if made.is_err() {
@@ -1569,29 +1594,95 @@ fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f6
         );
     }
 
-    fn assert_read_back(model: &Model, body_id: Body, provenance: &Provenance, label: &str) {
+    fn assert_live_and_read_back(
+        model: &Model,
+        body_id: Body,
+        provenance: &Provenance,
+        label: &str,
+    ) {
+        assert_clean(model, label, body_id).unwrap();
         let bytes = body::write(model, body_id, provenance).unwrap();
         let mut read_back = Model::default();
         let read = body::read(&mut read_back, &bytes, &Control::NONE).unwrap();
-        assert_clean(&read_back, label, read.body).unwrap();
+        assert_clean(&read_back, &format!("{label} native read-back"), read.body).unwrap();
     }
 
-    assert_read_back(
-        &model,
-        halves.positive,
-        &halves.provenance,
-        "positive read-back",
-    );
-    assert_read_back(
-        &model,
-        halves.negative,
-        &halves.provenance,
-        "negative read-back",
-    );
+    assert_live_and_read_back(&model, halves.positive, &halves.provenance, "positive half");
+    assert_live_and_read_back(&model, halves.negative, &halves.provenance, "negative half");
+    if let Dec11Blend::FilletRefuses(face) = blend {
+        assert_eq!(rim.id.index(), 46);
+        assert!(
+            matches!(
+                made,
+                Err(OpError::Degenerate {
+                    reason: Reason::Blend(BlendReason::TooLarge),
+                    ref entities,
+                }) if entities == &[rim.shape(), Face::forward(face).shape()]
+            ),
+            "radius {size}: {made:?}"
+        );
+        return;
+    }
     let (built, provenance) = made.unwrap();
     audit(&model, &[side], built, &provenance).unwrap();
-    assert_clean(&model, "live blend", built).unwrap();
-    assert_read_back(&model, built, &provenance, "blend read-back");
+    if let Dec11Blend::StockRimFillet(variant) = blend {
+        assert_dec11_stock_rim(&model, side, built, &provenance, variant);
+    }
+    assert_live_and_read_back(&model, built, &provenance, "blend");
+}
+
+fn assert_dec11_stock_rim(
+    model: &Model,
+    side: Body,
+    built: Body,
+    record: &Provenance,
+    variant: &str,
+) {
+    use arris_debug::fixtures;
+    use arris_topo::EdgeId;
+
+    for (rim, stripe) in [(45, 77), (46, 78)] {
+        let edge = Edge::forward(EdgeId::new(rim, 0)).shape();
+        let faces = record
+            .generated_from(edge)
+            .iter()
+            .copied()
+            .filter(|shape| matches!(shape.id, EntityId::Face(_)))
+            .collect::<Vec<_>>();
+        assert_eq!(faces, [Face::forward(FaceId::new(stripe, 0)).shape()]);
+        assert!(record.is_deleted(edge));
+    }
+    for (old, new) in [(27, 73), (30, 74), (31, 75), (32, 76)] {
+        assert_eq!(
+            record.modified_from(Face::forward(FaceId::new(old, 0)).shape()),
+            [Face::forward(FaceId::new(new, 0)).shape()]
+        );
+    }
+    let fixture = fixtures::corpus_root().join("blend/split-side-dec11-fillet-3-72");
+    let oracle = fixtures::load(&fixture).unwrap().second_oracle.unwrap();
+    let expected = &oracle.results[variant];
+    let operand = expected.operand.as_ref().unwrap();
+    let before = mass_properties(model, side).unwrap();
+    let after = mass_properties(model, built).unwrap();
+    let tolerance = model.precision().default_tolerance;
+    for (name, change, expected) in [
+        (
+            "volume",
+            after.volume - before.volume,
+            expected.volume - operand.volume,
+        ),
+        (
+            "area",
+            after.area - before.area,
+            expected.area - operand.area,
+        ),
+    ] {
+        assert!(
+            (change - expected).abs() <= tolerance,
+            "{variant}: {name} change {change} vs NX {expected}"
+        );
+    }
+    assert!((after.centroid - Point3::from(expected.centroid)).norm() <= tolerance);
 }
 
 fn capture_split_side_dec11(

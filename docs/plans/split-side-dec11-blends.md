@@ -63,11 +63,13 @@ and include an Unreleased bullet for changed behaviour.
   weights, poles, trims, tolerances and adjacency. Put unresolved cases
   under `tests/fixtures/regression/` with ignored desired assertions.
   [Reports and commands](../evidence/split-side-dec11-blends/README.md).
-- [ ] Step 2 **[3]** — Resolve fillet 3/72. Locate both L5 crossings
+- [x] Step 2 **[3]** — Resolve fillet 3/72. Locate both L5 crossings
   on f73 and f76 and independently test f29/f78 inside both trims.
   Account for all three witnesses. Correct construction or enforce the
   measured size limit. For a checker artefact prove the legal contact
   and retain a genuine crossing just beyond it.
+  [The overrun and controls](../evidence/split-side-dec11-blends/README.md#fillet-372-witnesses)
+  establish the existing refusal.
 - [ ] Step 3 **[3]** — Resolve chamfer 0/96. Check e114 around
   `6.216049984987714` and `6.350320593193365` and the remaining E8
   pairs against the retained range. Explain L5 f68 and S5 f68/f70.

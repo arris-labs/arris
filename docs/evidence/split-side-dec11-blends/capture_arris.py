@@ -36,5 +36,6 @@ if __name__ == "__main__":
                 "size": size,
                 **report(args.capture / "current" / f"{chunk}-control"),
             }
-        path = args.fixtures / f"split-side-dec11-{operation}-{chunk}" / "arris.json"
+        slug = f"split-side-dec11-{operation}-{chunk}"
+        path, = args.fixtures.glob(f"*/{slug}/arris.json")
         path.write_text(json.dumps(evidence, indent=2) + "\n")

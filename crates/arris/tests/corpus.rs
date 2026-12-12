@@ -1787,6 +1787,8 @@ corpus_tests! {
     /// The split-plane contact of the 0.05 fillet crosses the second bore.
     blend_split_side_bore_fillet_crossing => custom "blend/split-side-bore-fillet-crossing",
         |name| split_side_blend_residual::run(name, split_side_blend_residual::Case::SplitCapFillet);
+    /// Two walked stripes clear the first bore below the cap contact limit.
+    blend_split_side_dec11_fillet_3_72 => run "blend/split-side-dec11-fillet-3-72";
     /// The tangent mate's rolling-ball contact overruns the cylinder's far cap.
     blend_split_side_far_cap_fillet => custom "blend/split-side-far-cap-fillet",
         |name| split_side_blend_residual::run(name, split_side_blend_residual::Case::FarCapFillet);
@@ -2851,8 +2853,6 @@ corpus_tests! {
     regression_band_tilted_edge_boxes_fuse_overlap => run "regression/band-tilted-edge-boxes-fuse-overlap";
 
     // Dec 11 Nightly minima. The exact posed replays live in split_prop.rs.
-    #[ignore = "the nominal fillet refuses; its retained wall and cap crossings need a geometric witness"]
-    regression_split_side_dec11_fillet_3_72 => run "regression/split-side-dec11-fillet-3-72";
     #[ignore = "the nominal chamfer refuses; the retained bore contact fold needs a geometric witness"]
     regression_split_side_dec11_chamfer_0_96 => run "regression/split-side-dec11-chamfer-0-96";
     #[ignore = "the exact fillet passes Full; the split stripe seam and oracle topology need accounting"]

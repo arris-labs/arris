@@ -15,16 +15,9 @@ following outcomes.
 
 | Draw | Archived revision `af8a24ec` | Start revision `983fbe84` | Admitted control |
 | --- | --- | --- | --- |
-| [Fillet 3/72][fillet] | L5 on wall `f73` and cap `f76`. S5 on bore `f29` and stripe `f78`. | `BlendTooLarge(e46, f27)`. Model bytes unchanged. | Radius `0.025`, Full live and after native read-back. |
+| [Fillet 3/72][fillet] | L5 on wall `f73` and cap `f76`. S5 on bore `f29` and stripe `f78`. | `BlendTooLarge(e46, f27)`. Model bytes unchanged. | Radii `0.025` and `0.0409`, Full live and after native read-back. |
 | [Chamfer 0/96][chamfer] | E8 on `e114`, L5 on bore wall `f68` and S5 on `f68/f70`. | `BlendTooLarge(e47, f32)`. Model bytes unchanged. | Distance `0.022`, Full live and after native read-back. |
 | [Fillet 2/12][seam] | S5? on NURBS stripes `f66/f67`. | Full live and after native read-back. | Radius `0.05` itself passes. |
-
-The historical `f29/f78` pair shares no edge. Its S5 row is distinct from
-the wall and cap loop rows. Native read-back refuses the historical 3/72
-result with the same three rows renumbered. Open CASCADE builds this
-nominal result and fails exact BRepCheck. NX refuses it because the blend
-rolls across a sharp edge and cannot be trimmed. The two L5 witnesses
-and the S5 location on both trims still need a geometric account.
 
 The historical chamfer retains `e114` on
 `[5.639603906040283, 6.8965907385672]` at tolerance `1e-7`. All 22 E8
@@ -51,7 +44,7 @@ The section branch and both trims still need the independent seam check.
 
 ## Oracle results
 
-The three [regression recipes][fillet] each carry an Open CASCADE
+The three [recipes][fillet] each carry an Open CASCADE
 `expected.json` and an `occt.json` with exact BRepCheck, counts, probes,
 centroid, in-memory changes and local residuals. The nominal 3/72 and
 0/96 measurements describe rejected shapes. The 2/12 direct test passes,
@@ -84,7 +77,7 @@ NX exports give sampled maximum ball residuals `2.893e-6` and
 STEP transfer. The raw NX records preserve the failed sampling attempts
 as well as the completed measurements.
 
-[fillet]: ../../../tests/fixtures/regression/split-side-dec11-fillet-3-72
+[fillet]: ../../../tests/fixtures/blend/split-side-dec11-fillet-3-72
 [chamfer]: ../../../tests/fixtures/regression/split-side-dec11-chamfer-0-96
 [seam]: ../../../tests/fixtures/regression/split-side-dec11-fillet-2-12
 
@@ -94,10 +87,10 @@ Run in Bash from the repository root. Check the five pinned inputs
 against the [plan hashes](../../plans/split-side-dec11-blends.md#acceptance)
 with `sha256sum --check --strict`. Then run `replay_dec11 3 72`,
 `replay_dec11 0 96` and `replay_dec11 2 12` using the plan's function.
-The three historical tests fail their desired Full assertions. At
-`983fbe84` the two nominal refusal tests are ignored pending the
-geometric checks. Including them explicitly gives two expected failures
-and three passing controls and replays.
+The three historical tests fail their desired Full assertions.
+At step 1 (`651e22d5`), including both ignored nominal tests gives two
+expected failures and three passing controls and replays. The 3/72
+nominal refusal and its limit controls now pass as direct tests.
 
 ```sh
 capture="$PWD/target/split-side-dec11-blends-step1"
@@ -109,7 +102,8 @@ ARRIS_SPLIT_DEC11_CAPTURE="$capture/current" \
   -E 'test(/split_side_dec11_/)' --run-ignored all --no-fail-fast
 
 git worktree add --detach "$capture/historical-tree" af8a24ec0ad475fdce94872a9ffc5d90c9468fbb
-sed -n '/^\/\/\/ Dec 11 Nightly JUnit minimum/,$p' "$testfile" >> "$capture/historical-tree/$testfile"
+git show "651e22d5:$testfile" \
+  | sed -n '/^\/\/\/ Dec 11 Nightly JUnit minimum/,$p' >> "$capture/historical-tree/$testfile"
 ARRIS_SPLIT_DEC11_CAPTURE="$capture/historical" \
   tools/replay-in-worktree.sh "$capture/historical-tree" \
   cargo nextest run -p arris-ops --test split_prop \
@@ -121,7 +115,7 @@ ARRIS_SPLIT_DEC11_CAPTURE="$capture" \
   cargo test -p arris-ops --test split_prop dec11_inspect_witnesses -- --nocapture \
   | awk '/^e114 range /,/^trace /' | diff -u "$evidence/historical-witnesses.txt" -
 
-python3 "$evidence/capture_arris.py" "$capture" tests/fixtures/regression
+python3 "$evidence/capture_arris.py" "$capture" tests/fixtures
 ```
 
 The optional capture retains full-precision arenas as `model.arris`,
@@ -134,6 +128,8 @@ bodies that fail the checked native body import.
 ## Reproduce the oracle records
 
 Run in Bash with the locked oracle Python from the repository root.
+The [3/72 fixture][fillet] has its own instructions for the promoted
+controls and their native contact samples.
 Each NX capture includes the scaled operand, original job and record,
 and the result STEP where available.
 
@@ -160,3 +156,63 @@ through `../nx-distill/tools/nx_run.sh` at revision `62c6209` with
 reruns, copy the failed cases into directories suffixed
 `-measure` and remove `ball_residual` from their `job.json` before
 running the same tool. The STEP header has the export timestamp.
+
+## Fillet 3/72 witnesses
+
+The historical wall contact `e143` crosses `e20` on `f73` at two
+interior parameters. The cap contact `e144` crosses `e48` on `f76`
+at two interior parameters. Each pair crosses transversely on its
+stored pcurves away from every loop vertex. The largest gap on
+the 3D edges is `3.819e-8`, within their `1e-7` tolerance.
+Between the crossings, points on the original wall `f27` and cap
+`f32` are outside their trims. Their radial clearances to the first
+bore are `−0.013044471` and `−0.015188631`.
+
+The historical bore `f29` and stripe `f78` share no edge or vertex.
+At stripe `u = 0.9`, the first bore's cylinder equation changes sign
+twice within the stripe trim. Both roots project inside the bore
+trim and lie away from the boundary entities. The smaller of the two
+UV trim gaps on the bore is `0.001223`. The two stripe UV gaps
+are `0.100000`. The first point is
+`(2.402496078, −1.792675530, −2.541390141)`. The test finds the roots
+by evaluating the stored stripe directly against the bore equation.
+Native read-back reports the same three violations with its own ids.
+
+The exact rolling-ball centre `C` lies on the stock cylinder of
+radius `R − r` and the plane displaced inward by `r`. For angular
+direction `n(θ)` on the cylinder and inward plane normal `N`,
+the wall and cap contacts are `C + r·n(θ)` and `C − r·N`.
+Each contact is affine in the sine and cosine of `θ`. The
+half-angle substitution makes the derivative of squared distance
+to the first bore axis a quartic. Evaluating its stationary points
+and bisecting the gap in radius gives the first bore limits
+`0.040956484414` on the cap and `0.042129796174` on the wall.
+The second bore has over `0.94` clearance around these witnesses.
+The overrun lies within the retained range after end trimming.
+
+The existing walked contact guard catches the nominal wall overrun
+before assembly, giving `BlendTooLarge(e46, f27)`. At `0.041`, the
+wall still clears the bore while the cap contact overruns it by
+`7.3006122e-5`, giving `BlendTooLarge(e46, f32)`. At `0.0409`,
+the cap still clears the bore by `9.4762725e-5`. The
+[promoted fixture][fillet] records both passing controls and the
+native NX measures. [Walked stripe construction](../../architecture/blends.md#walked-stripe-construction)
+
+Run in Bash from the repository root after capturing the historical
+3/72 model. Append the diagnostic once to the historical test file.
+
+```sh
+capture="$PWD/target/split-side-dec11-blends-step1"
+evidence=docs/evidence/split-side-dec11-blends
+fixture=tests/fixtures/blend/split-side-dec11-fillet-3-72
+cat "$evidence/fillet-3-72.rs" >> "$capture/historical-tree/crates/arris-ops/tests/split_prop.rs"
+ARRIS_SPLIT_DEC11_CAPTURE="$capture" \
+  tools/replay-in-worktree.sh "$capture/historical-tree" \
+  cargo test -p arris-ops --test split_prop dec11_inspect_fillet_3_72 -- --nocapture \
+  | awk '/^f73:/ { show=1 } /^test dec11_inspect_fillet_3_72/ { show=0 } show' \
+  | diff -u "$evidence/fillet-3-72-witnesses.txt" -
+tools/oracle/.venv/bin/python "$evidence/fillet_clearance.py" "$fixture" \
+  | diff -u "$evidence/fillet-3-72-clearance.txt" -
+ARRIS_SPLIT_DEC11_CAPTURE="$PWD/target/split-side-dec11-blends-step2/current" \
+  cargo nextest run -p arris-ops --test split_prop -E 'test(/split_side_dec11_fillet_3_72/)'
+```

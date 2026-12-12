@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "source": {
+    "part": "Dec 11 split-side-dec11-fillet-3-72-near_limit positive-side Open CASCADE recipe, scaled x100"
+  },
+  "op": "fillet",
+  "radius": 4.09,
+  "probe": 0.0001,
+  "edges": [
+    [
+      -47.642111267932634,
+      -302.8053180953832,
+      98.83582934974373
+    ]
+  ],
+  "together": true,
+  "chain": "tangent",
+  "accuracy": 1.0,
+  "export_tolerance": 0.0001,
+  "ball_residual": 16,
+  "split_rim_supports": {
+    "split_plane_normal": [
+      0.7517406486222463,
+      0.10787340770279816,
+      0.6505761485941443
+    ],
+    "wall_radius": 3.065303107898341
+  }
+}

@@ -224,6 +224,46 @@ fn a_budget_interrupts_the_exposed_cylinder_bridge() {
 }
 
 #[test]
+fn split_side_dec11_fillet_interrupts_and_retries() {
+    let dir = fixtures::corpus_root().join("blend/split-side-dec11-fillet-3-72");
+    for variant in ["default", "near_limit"] {
+        let inputs = corpus::inputs(&dir, variant).unwrap();
+        let before = native::to_bytes(&inputs.model).unwrap();
+        let mut baseline = inputs.model.clone();
+        let (expected, total) = steps_of(|control| inputs.run_result(&mut baseline, control));
+        let expected = expected.unwrap();
+        assert!(total > 2);
+        println!("{variant}: {total} steps");
+
+        let mut model = inputs.model.clone();
+        for step in [total / 2, total - 1] {
+            let asked = AtomicU64::new(0);
+            let poll = || asked.fetch_add(1, Ordering::Relaxed) == step;
+            for (control, cause) in [
+                (Control::budget(step), Stop::Budget),
+                (Control::poll(&poll), Stop::Poll),
+            ] {
+                let Err(corpus::CorpusError::Op { source, .. }) =
+                    inputs.run_result(&mut model, &control)
+                else {
+                    panic!("{variant}: expected {cause:?} interruption at {step} of {total}");
+                };
+                let stop = stopped(source);
+                assert_eq!((stop.by, stop.steps), (cause, step), "{variant}");
+                assert_eq!(native::to_bytes(&model).unwrap(), before);
+            }
+        }
+        let repeated = inputs.run_result(&mut model, &Control::NONE).unwrap();
+        assert_eq!(repeated.body, expected.body);
+        assert_eq!(repeated.provenance, expected.provenance);
+        assert_eq!(
+            native::to_bytes(&model).unwrap(),
+            native::to_bytes(&baseline).unwrap()
+        );
+    }
+}
+
+#[test]
 fn sketch_contact_317_fuse_interrupts_and_retries() {
     let dir = fixtures::corpus_root().join("regression/cad-recode-sketch-contact-317");
     for variant in ["default", "clearance", "overlap"] {

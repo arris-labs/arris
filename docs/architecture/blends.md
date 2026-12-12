@@ -466,3 +466,8 @@ periodic translates and entity
 tolerances. An exterior point beyond those tolerances gives
 `BlendTooLarge` with the stripe's edge and the support face
 ([ADR-0062](../adr/0062-a-blend-with-no-closed-form-is-a-walked-stripe.md)).
+The same bore can bound both supports. The
+[split rim replay](../evidence/split-side-dec11-blends/README.md#fillet-372-witnesses)
+measures the planar contact reaching the bore before the cylindrical
+contact, with a retained interval outside each support at the nominal
+radius.

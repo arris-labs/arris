@@ -170,14 +170,20 @@ def replay_nx(fixture, case):
         "area": (record["result"]["area"] - record["import"]["area"]) / SCALE ** 2,
     }
     if native := record.get("ball_residual"):
-        output["native_ball_residuals"] = [
-            {
+        residuals = []
+        for face in native["faces"]:
+            if "split_plane_max" in face:
+                # The support-specific sampler reports in fixture units.
+                plane, wall = face["split_plane_max"], face["wall_max"]
+            else:
+                plane = face["plane"]["max"] / SCALE
+                wall = face["other"]["max"] / SCALE
+            residuals.append({
                 "samples": face["samples"],
-                "split_plane_max": face["plane"]["max"] / SCALE,
-                "other_support_max": face["other"]["max"] / SCALE,
-            }
-            for face in native["faces"]
-        ]
+                "split_plane_max": plane,
+                "other_support_max": wall,
+            })
+        output["native_ball_residuals"] = residuals
     result_file = case / "result.step"
     if not result_file.exists():
         return output

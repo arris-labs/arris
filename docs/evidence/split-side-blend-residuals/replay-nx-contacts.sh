@@ -8,6 +8,7 @@ nx_checkout="$(cd "${1:?pass the nx-distill checkout}" && pwd)"
 case_dir="$(cd "${2:?pass a completed native NX case directory}" && pwd)"
 fixture="$(cd "${3:?pass its Arris fixture directory}" && pwd)"
 output="${4:?pass a new output directory}"
+wall_step="${5:-}"
 : "${NX_HOST:?set the NX SSH alias from nx-distill/docs/notes/machine.md}"
 
 if [[ "$(git -C "$nx_checkout" rev-parse --short HEAD)" != 62c6209 ]] ||
@@ -18,18 +19,18 @@ fi
 
 mkdir -- "$output"
 output="$(cd "$output" && pwd)"
-python3 - "$case_dir" "$fixture" "$output" <<'PY'
+python3 - "$case_dir" "$fixture" "$output" "$wall_step" <<'PY'
 import json
 import sys
 from pathlib import Path
 
-case_dir, fixture, output = map(Path, sys.argv[1:])
+case_dir, fixture, output = map(Path, sys.argv[1:4])
 report = json.loads((case_dir / "nx.json").read_text())
 assert report["verdict"] in ("builds", "export-failed"), report["why"]
 recipe = json.loads((fixture / "fixture.json").read_text())
 steps = {step["name"]: step for step in recipe["steps"]}
 split = steps["side"]
-wall = steps["bore1" if split["side"] > 0 else "target"]
+wall = steps[sys.argv[4] or ("bore1" if split["side"] > 0 else "target")]
 job = json.loads((case_dir / "job.json").read_text())
 job["ball_residual"] = 16
 job["split_rim_supports"] = {
