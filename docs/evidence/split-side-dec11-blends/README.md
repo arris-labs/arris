@@ -191,6 +191,15 @@ the cap still clears the bore by `9.4762725e-5`. The
 [promoted fixture][fillet] records both passing controls and the
 native NX measures. [Walked stripe construction](../../architecture/blends.md#walked-stripe-construction)
 
+To check end trimming at `0.041`, repeat the historical 3/72 capture
+in a separate directory with that radius. The live result fails L5 on
+`f76` and S5 on `f29/f78`. In [the diagnostic](fillet-3-72.rs), keep
+only the `(76, 32, 144, 48)` case, require clearance below
+`−100 × tolerance` and stop after the loop. The stored cap contact
+crosses `e48` at retained parameters `5.531429146194` and
+`5.537717104702`. At their midpoint the original cap classifies the
+point outside, with bore clearance `−0.000073006`.
+
 Run in Bash from the repository root after capturing the historical
 3/72 model. Append the diagnostic once to the historical test file.
 
@@ -307,6 +316,17 @@ allowance for floating evaluation and construction of the circle
 coefficients. The exact trace and the enclosure give the same seam
 verdict. [Witness output](fillet-2-12-witnesses.txt)
 
+The arc construction fits inside that allowance. With the saved
+binary extent and frame, evaluate sine and cosine at each of the five
+quarter-step angles by rational Taylor polynomials through degree 40
+about zero. All angles are below two radians, so the remainder is at
+most `2^41 / 41! < 7e-38`. The middle weights exceed `0.88`. Comparing
+the resulting poles and weights to `ideal_arc` gives a maximum L1 pole
+gap below `8e-15` and weight gap below `4e-17`, including that
+remainder. With L1 diameter below `0.13`, the same normalized weight
+bound adds less than `1e-17`. The rational span comparison itself
+uses no floating operations on the extracted coefficients.
+
 The checker control uses `z = 0` and `z = y(y − 1/4 − x/2)` on the
 same supports throughout. The shared isocurve is `y = 0`, and the
 second branch ranges from `y = 1/4` to `y = 3/4`. Shortening either
@@ -360,6 +380,16 @@ replay_dec11 2 12
 ```
 
 ## Acceptance replay
+
+Retirement on `5d4683a9993491dfd98a808841ffa61809ff8f6e` passes the full
+gate (3,477 tests, 147 skipped) and the parallel arris-ops suite
+(1,124 tests, 22 skipped). The focused runs pass all 12 Dec 11 checks,
+16 split-side tests, 14 Full checker tests, three rollback tests and
+ten uncached corpus cases. Regenerated Open CASCADE records and
+imported native NX records match the saved evidence. The two Gym
+runs share a locked wheel with SHA-256
+`a7698ec903ed2f50444101630132533efbe11df89cabf7b7db6cfe087e371b06`
+and reproduce all five baseline hashes.
 
 All twelve seeded property chunks pass with Full checks on both halves
 and every admitted blend, live and after native read-back. The
@@ -422,9 +452,9 @@ fixture][chamfer] records that result and the invalid nominal Open
 CASCADE shape. The [fillet fixtures][fillet] retain the failed native
 sampling attempts and nominal trim refusal.
 
-One locked CPython 3.12.3 wheel built from
-`93666d984aac462b035265569dd05ba6c7e49957` was installed in both fresh
-Gym environments. The wheel used by the repeatable recipe below has
+The first comparison used one locked CPython 3.12.3 wheel built from
+`93666d984aac462b035265569dd05ba6c7e49957` in both fresh Gym
+environments. That wheel has
 SHA-256 `9b2a8fc4bff0af04a8951c6406be7a03c85c69a13e0e388f66ca14c3c4f61d69`.
 Against the [Dec 9 snapshot](../../../tests/fixtures/blend/split-side-s5-contacts/README.md#continuity-replay),
 the 42 BenchCAD verdicts match by stem and source hash, with 33

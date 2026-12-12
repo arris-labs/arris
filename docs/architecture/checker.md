@@ -96,7 +96,9 @@ isocurve to the section. S5 tests that isocurve against both trims using
 the shared-edge tolerance. The [posed bore rim replay](../../tests/fixtures/blend/split-side-dec11-fillet-2-12/README.md)
 retains two stripes and one shared arc. A synthetic pair of supports
 has both a shared isocurve and a second branch. S5 reports the branch
-when both trims include it.
+when both trims include it. Shortening either trim to exclude the
+branch leaves only the shared isocurve and passes Full. The covered
+and unpruned tests agree in all three cases.
 
 ### Unchecked pairs and coincident supports
 

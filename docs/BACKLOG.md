@@ -105,10 +105,13 @@ regression still takes minutes and reports the recorded centroid gap.
   chamfer and Dec 10 far-cap fillet return the recorded refusals. The
   seam controls pass Full.
   [Reviewed outcomes](evidence/split-side-blend-residuals/README.md#retirement-acceptance)
-- Replay the [Dec 11 positive-side draws](evidence/backlog/nightly-runs.md#december-11)
-  on the current checker, starting with the returned fillet's L5 and
-  S5 violations in shard 3/chunk 72. Check the independent Dec 4 and 5
-  seam draws separately. Keep the matching Nightly keys.
+- At size `0.05` the Dec 11 fillet 3/72 overruns the bore and chamfer
+  0/96 folds on the wall. Both return `BlendTooLarge` with the rim and
+  obstructing face. Fillet 2/12 meets at its shared arc and passes Full
+  live and after native read-back. [Witnesses and controls](evidence/split-side-dec11-blends/README.md)
+- Replay the four independent S5 fillet pairs from Dec 4 (1/3, 3/100)
+  and Dec 5 (0/135, 2/131) on the current checker. Keep the matching
+  Nightly keys.
   [Run seeds and chunks](evidence/backlog/nightly-runs.md) ·
   [Historical witnesses](evidence/backlog/blend-replays.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
 

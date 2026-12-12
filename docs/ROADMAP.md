@@ -191,7 +191,7 @@ Its 38-part refusal histogram and 70/71 built script stages remain the
 shared baseline. The latest side-plan continuity holds 42 BenchCAD native
 digests and Full read-back results and 940 of 968 CAD-Recode builds
 with 28 typed refusals.
-[Continuity replay](../tests/fixtures/blend/split-side-s5-contacts/README.md#continuity-replay)
+[Continuity replay](evidence/split-side-dec11-blends/README.md#acceptance-replay)
 
 ### Active work
 
@@ -496,6 +496,17 @@ The enclosure puts every possible contact outside the plane trim or
 within the sole shared vertex tolerance. All nine chunks pass and the
 42 BenchCAD verdicts and 940 CAD-Recode builds hold.
 [Decision and replay](../tests/fixtures/blend/split-side-s5-contacts/README.md) ·
+[C16 checkpoint](#c16--tangent-contact-face-arrangements) ·
+[Measured deferrals](#measured-deferrals-on-2026-12-11)
+
+### Split-side Dec 11 blends
+
+Selected 2026-12-12 because a split-side fillet returned two loop
+crossings and a face intersection on Nightly. The rim fillet overruns
+the bore and the chamfer folds on its wall. Both return named size
+refusals. The bore fillet passes Full live and after native read-back.
+All twelve chunks, 42 BenchCAD verdicts and 940 CAD-Recode builds hold.
+[Witnesses and replay](evidence/split-side-dec11-blends/README.md) ·
 [C16 checkpoint](#c16--tangent-contact-face-arrangements) ·
 [Measured deferrals](#measured-deferrals-on-2026-12-11)
 

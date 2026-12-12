@@ -451,9 +451,10 @@ angular direction at `d = R / tan(tilt)`, where `tilt` is the acute angle
 between the rim-plane normal and cylinder axis. At or above that limit
 the meridian through the ellipse's major axis can cross the contact twice
 at the same point. Two transverse hits strictly inside the retained range,
-within the contact tolerance of each other and with an intervening point
-farther than that tolerance from both, give `BlendTooLarge` with the rim
-edge and wall. A return cut away by an end trim is outside this test.
+within the contact tolerance of each other, trigger a midpoint test.
+If the curve point at the mean parameter lies farther than that
+tolerance from both hits, the call returns `BlendTooLarge` with the
+rim edge and wall. A return cut away by an end trim is outside this test.
 The [Dec 11 bore chamfer replay](../evidence/split-side-dec11-blends/README.md#chamfer-096-witnesses)
 measures a retained return and a separate interior crossing with the
 wall.
@@ -462,10 +463,11 @@ An open walked fillet checks its cylindrical contacts and the planar
 contacts paired with them against their support faces' loop polygons
 after end trimming. An open walked chamfer checks each contact this way.
 A loop can carry the contact's end on one coedge and cross its interior
-on another. Crossings of the sampled polylines locate intervals in the
-contact's parameter range. At each interval midpoint, the face's domain
-classifies a point evaluated on the fitted contact pcurve, using its
-periodic translates and entity
+on another. A crossing of a loop away from both ends rules out the
+contact. For a loop that holds an end, crossings of the sampled
+polylines locate intervals in the contact's parameter range. At each
+interval midpoint, the face's domain classifies a point evaluated on
+the fitted contact pcurve, using periodic translates and entity
 tolerances. An exterior point beyond those tolerances gives
 `BlendTooLarge` with the stripe's edge and the support face
 ([ADR-0062](../adr/0062-a-blend-with-no-closed-form-is-a-walked-stripe.md)).

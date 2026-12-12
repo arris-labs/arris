@@ -44,6 +44,10 @@ Choosing its radius and the split plane's normal resolves the
 ambiguity without changing the construction. The raw records retain
 both attempts. The NX STEP exports include transfer fitting error.
 
+The [continuity replay](../../../../docs/evidence/split-side-dec11-blends/README.md#acceptance-replay)
+covers the seeded poses, periodic charts, all twelve property chunks
+and both consumer baselines.
+
 ## Replay
 
 Run in Bash from the repository root using the locked oracle Python.

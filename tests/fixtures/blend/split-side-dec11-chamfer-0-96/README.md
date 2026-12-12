@@ -42,6 +42,10 @@ use Open CASCADE and the closed-form return equation. The original
 Open CASCADE run at `0.05` built a solid that failed exact BRepCheck.
 [Initial Open CASCADE record](occt-initial.json) · [NX records](nx)
 
+The [continuity replay](../../../../docs/evidence/split-side-dec11-blends/README.md#acceptance-replay)
+covers the seeded poses, periodic charts, all twelve property chunks
+and both consumer baselines.
+
 ## Replay
 
 Run in Bash from the Arris checkout root with the locked oracle Python.

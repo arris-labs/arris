@@ -45,6 +45,10 @@ measurements and local residuals. The [initial record](occt-initial.json)
 also keeps Open CASCADE's invalid result at `0.05`. NX's nominal record
 reports that the blend rolls across a sharp edge and cannot be trimmed.
 
+The [continuity replay](../../../../docs/evidence/split-side-dec11-blends/README.md#acceptance-replay)
+covers the seeded poses, periodic charts, all twelve property chunks
+and both consumer baselines.
+
 ## Replay
 
 Run in Bash from the Arris checkout root with the locked oracle Python.

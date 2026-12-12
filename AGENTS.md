@@ -72,7 +72,8 @@ cargo install cargo-fuzz --locked
 **Tilted Venturi loft done.** The explicit three-circle prefix meets Gym's padded bounds limit on all six sides and passes Full live and after native read-back. The fixture attributes the remaining measure gaps.
 **Split-side blend Full validation done.** The pinned crossings return named `BlendTooLarge` refusals, three near-limit controls and the seam reductions pass Full after native read-back, and all 42 BenchCAD verdicts and 940 CAD-Recode builds hold.
 **Split-side S5 contacts done.** The Dec 9 fillet passes Full live and after native read-back in six placements, with all nine chunks and both consumer baselines preserved.
-**Next:** `/plan split-side-dec11-blends` to replay the Dec 11 split-side failures, starting with the fillet that returned loop and face intersections.
+**Dec 11 split-side blends done.** Two named size refusals and one Full-clean bore fillet account for all three draws, with all twelve chunks, 42 BenchCAD verdicts and 940 CAD-Recode builds preserved.
+**Next:** `/plan split-side-dec4-5-seams` to replay the four independent fillet pairs that Nightly left undecided at S5.
 
 ## Rules that are not derivable from the code
 
