@@ -216,12 +216,14 @@ cp "$fixture/nx-capture/"{job.json,operand.step} "$nx_case/"
 ../nx-distill/tools/nx_run.sh "$nx_case"
 ```
 
-
 ## Continuity replay
 
-The Dec 9 target chunk and all eight companion chunks pass. The
-[companion replay](../../../../docs/evidence/split-side-blend-residuals/README.md#replay)
-includes Dec 9 shard 1/chunk 58 and both direct Dec 10 controls. The
+Reviewed source `475cb3de` passes the full workspace gate with 3,459
+nextest passes and 147 skips. The Dec 9 target chunk, all eight
+[companion chunks](../../../../docs/evidence/split-side-blend-residuals/README.md#replay)
+and both direct Dec 10 controls pass. The negative fillet in Dec 9
+shard 1/chunk 58 also passes a direct Full check live and after native
+read-back, with audited provenance. The
 Dec 9 seed preserves the four oblique-chain shards and four direct
 oblique-fillet checks. The seven uncached split-side and seam corpus
 tests pass. The signed-distance, trim and vertex report, Open CASCADE
@@ -230,9 +232,9 @@ regenerate byte for byte from the hashed fixture inputs.
 
 The [two Gym recipes](../split-side-chamfer-full/README.md#consumer-replay)
 use one locked Python 3.12.3 wheel built from Arris
-`761bffa8524f996f2d6d53f1703cd32abe252ed4`, the runtime source for these
-controls. Its SHA-256 is
-`b131f79c735742cac132c9ba75360fba0f9926e8afd03840e711e995933d0cec`.
+`475cb3de1902ec9345ff226612f1fd646b0802a1`, including the extended
+end spans. Its SHA-256 is
+`0328d7a7a57b4442ef6276fec44759c463062d3eb84796bf1952c048128e48f4`.
 The extracted Dec 9 JUnit, BenchCAD slice and archives, and CAD-Recode
 oracle archive all pass the strict input hash check. BenchCAD matches
 all 42 baseline verdicts by stem and source hash, with 33 agreements

@@ -191,28 +191,12 @@ Its 38-part refusal histogram and 70/71 built script stages remain the
 shared baseline. The latest side-plan continuity holds 42 BenchCAD native
 digests and Full read-back results and 940 of 968 CAD-Recode builds
 with 28 typed refusals.
-[Continuity replay](../tests/fixtures/blend/split-side-fillet-full/README.md#candidate-acceptance)
+[Continuity replay](../tests/fixtures/blend/split-side-s5-contacts/README.md#continuity-replay)
 
 ### Active work
 
-Read the active plans for current scope and steps, and the
-[Findings marker and open Nightly gap](BACKLOG.md#findings) for coverage.
-
-#### Split-side S5 contacts
-
-Selected 2026-12-12. The [plan](plans/split-side-s5-contacts.md) takes
-one slot because the [Dec 9 positive fillet](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
-returned an undecided plane–NURBS pair on a kernel-built operand.
-The [reviewed replay](evidence/split-side-blend-residuals/README.md#retirement-acceptance)
-cleared the negative control. The [Dec 9 reduction](../tests/fixtures/blend/split-side-s5-contacts/README.md)
-passes Full live and after native read-back. The enclosure bounds the
-residual contact outside the plane trim or within the only shared vertex
-tolerance. The plan retains the pose controls and consumer replays.
-Preserve the [C16 and consumer baselines](#beside-the-cycles).
-The [Dec 11 review](BACKLOG.md#findings) remains current. With zero
-kernel-row blockers across 153 stages, the 38-part histogram and 70/71
-script baseline unchanged, closure takes priority over the 93 gear
-timeouts and [other measured deferrals](#measured-deferrals-on-2026-12-11).
+Both slots are free. The next selection starts with the
+[Findings marker and Nightly evidence](BACKLOG.md#findings).
 
 #### Measured deferrals on 2026-12-11
 
@@ -477,7 +461,7 @@ far-cap overrun return `BlendTooLarge` with the implicated edges and
 faces. The admitted controls pass Full live and after native read-back
 with zero unchecked rows. Seven target and continuity chunks pass.
 BenchCAD preserves 42 verdicts and native digests. CAD-Recode preserves
-940 builds and 28 typed refusals. Dec 9 shard 2/chunk 10 remains open.
+940 builds and 28 typed refusals.
 [Reviewed acceptance](evidence/split-side-blend-residuals/README.md#retirement-acceptance) ·
 [C16 checkpoint](#c16--tangent-contact-face-arrangements) ·
 [Measured deferrals](#measured-deferrals-on-2026-12-11) ·
@@ -502,6 +486,18 @@ bytes against the earlier 156,068. All 187 code paths resolve
 across the [architecture](ARCHITECTURE.md) and [data model](DATA-MODEL.md)
 pages. The open split-side S5 cases retain priority over the
 [measured deferrals](#tilted-circle-venturi-loft).
+
+### Split-side S5 contacts
+
+Selected 2026-12-12 because the Dec 9 positive fillet returned an
+undecided plane–NURBS pair on a split operand. The fillet at radius `0.05`
+passes Full live and after native read-back in all six placements.
+The enclosure puts every possible contact outside the plane trim or
+within the sole shared vertex tolerance. All nine chunks pass and the
+42 BenchCAD verdicts and 940 CAD-Recode builds hold.
+[Decision and replay](../tests/fixtures/blend/split-side-s5-contacts/README.md) ·
+[C16 checkpoint](#c16--tangent-contact-face-arrangements) ·
+[Measured deferrals](#measured-deferrals-on-2026-12-11)
 
 ## Earlier tooling
 

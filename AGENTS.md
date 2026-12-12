@@ -62,10 +62,7 @@ cargo install cargo-fuzz --locked
 
 **C1–C16 done.** Releases through C15 are published. The C16 release is prepared for tagging. C16 preserves all 42 BenchCAD verdicts and 938 CAD-Recode builds.
 **Shell offsets, smooth lofts, phone-stand fuses and wing fillets done.** The roadmap records the pinned geometry, Full native read-back and consumer evidence.
-**Cylinder bridge fuse done.** The three-lobe reduction and Gym prefix pass Full after native read-back with C16 continuity.
-**Through-bore coverage done.** The filleted I-beam Gym reduction and both pinned programs pass Full after native read-back. The transverse-bore reduction and all 56 pinned pistons also meet the padded bounds limit.
-**BenchCAD rim chamfer and sprocket replays verified.** All ten chamfers reproduce the pinned refusal. All 120 sprockets complete with at least 2.275 s of deadline margin.
-**Rounded-rim bounds done.** Two Gym reductions and both pinned BenchCAD programs meet the padded bounds limit and pass Full after native read-back.
+**Cylinder bridge fuse, through-bores and rounded rims done.** The pinned reductions pass Full after native read-back. All 120 sprockets complete and all ten rim chamfers reproduce the pinned refusal.
 **BenchCAD tangent keyways done.** The chamfer-rim and cylindrical bore-wall cuts and their controls match the oracle and pass Full after native read-back, with all 42 C16 BenchCAD verdicts and 938 CAD-Recode builds preserved.
 **CAD-Recode sketch contacts done.** Cuts 366 and 394 agree with Open CASCADE and pass Full. The exact cut 71 and union 317 preserve typed same-lump refusals. CAD-Recode holds at 940 builds and all 42 C16 BenchCAD verdicts hold.
 **BenchCAD cross-hole bounds rescore done.** All 198 pinned bodies pass Full after native read-back and both boxes meet the six-side limit. Residual measure differences leave 198 Gym outcomes unclassified. All 42 C16 verdicts and native digests hold.
@@ -74,7 +71,8 @@ cargo install cargo-fuzz --locked
 **Same-domain cleanup and the differential binary-cut probe done.** The split cylinder cleans to four faces and both chamfers pass Full after native read-back. The saved probe classifies `Outside` live and after native read-back.
 **Tilted Venturi loft done.** The explicit three-circle prefix meets Gym's padded bounds limit on all six sides and passes Full live and after native read-back. The fixture attributes the remaining measure gaps.
 **Split-side blend Full validation done.** The pinned crossings return named `BlendTooLarge` refusals, three near-limit controls and the seam reductions pass Full after native read-back, and all 42 BenchCAD verdicts and 940 CAD-Recode builds hold.
-**Next:** `/plan split-side-s5-contacts` to reduce the open split-side Full plane–NURBS pair.
+**Split-side S5 contacts done.** The Dec 9 fillet passes Full live and after native read-back in six placements, with all nine chunks and both consumer baselines preserved.
+**Next:** `/plan split-side-dec11-blends` to replay the Dec 11 split-side failures, starting with the fillet that returned loop and face intersections.
 
 ## Rules that are not derivable from the code
 

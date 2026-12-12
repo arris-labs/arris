@@ -95,23 +95,35 @@ regression still takes minutes and reports the recorded centroid gap.
 
 ### split-side-of-a-body-is-not-an-operand-clean-at-full
 
-- `split_prop::a_side_is_an_operand_of_every_operation` still reports an
-  undecided Full pair in the Dec 9 positive fillet (shard 2/chunk 10),
-  plane `f82` against NURBS `f85` in shell `s12`. The archived negative
-  fillet from shard 1/chunk 58 builds and passes Full live and after
-  native read-back on the reviewed candidate.
+- Both Dec 9 fillets in `split_prop::a_side_is_an_operand_of_every_operation`
+  pass Full live and after native read-back. The positive fillet
+  (shard 2/chunk 10) meets the plane trim only within the tolerance
+  of the shared vertex. The negative control is shard 1/chunk 58.
+  [Plane–NURBS bounds and replay](../tests/fixtures/blend/split-side-s5-contacts/README.md)
 - The Dec 1 chamfer and the Dec 8 and Dec 9 returned-body crossings now
   return named size refusals and their controls pass Full. The Dec 7
   chamfer and Dec 10 far-cap fillet return the recorded refusals. The
   seam controls pass Full.
   [Reviewed outcomes](evidence/split-side-blend-residuals/README.md#retirement-acceptance)
-- Reduce the open positive-side plane–NURBS pair and establish whether
-  its intersection reaches both trims. Replay the exact
-  `::shard_N` of the property in `arris-ops` with
-  `ARRIS_PROPTEST_CASES=5000`, the run's seed and the saved chunk.
-  Retain the matching Nightly keys for independent draws.
+- Replay the [Dec 11 positive-side draws](evidence/backlog/nightly-runs.md#december-11)
+  on the current checker, starting with the returned fillet's L5 and
+  S5 violations in shard 3/chunk 72. Check the independent Dec 4 and 5
+  seam draws separately. Keep the matching Nightly keys.
   [Run seeds and chunks](evidence/backlog/nightly-runs.md) ·
   [Historical witnesses](evidence/backlog/blend-replays.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+
+### Traced S5 branches at a shared vertex
+
+- On `a2941c75`, the ordinary successful plane–NURBS trace reports
+  `FacesIntersect` at both shared radii in
+  `full::s5::tests::s5_plane_contact_uses_the_shared_vertex_tolerance`.
+  The branch lies inside the larger radius. Its faces share a vertex
+  but no edge, so the shared-edge check misses it.
+- Run `cargo nextest run -p arris-check -E 'test(/s5_plane_contact_uses_the_shared_vertex_tolerance/)'`.
+  The test checks the enclosure at both radii and asserts the outside
+  violation. Apply S5's shared-vertex rule to traced branches and assert
+  admission at the larger radius while preserving the outside witness.
+  [Exact branch and thresholds](../tests/fixtures/blend/split-side-s5-contacts/README.md#chart-pose-and-tolerance-controls)
 
 ### cut-many-differs-from-the-chain-of-cuts
 

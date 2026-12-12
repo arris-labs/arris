@@ -373,7 +373,9 @@ cargo nextest run -p arris-ops --test split_prop \
 ```
 
 Run `replay_split "$dec09" 2 10` with the same shell function to
-reproduce the open plane/NURBS pair at S5.
+reproduce the unchecked plane–NURBS pair at `0adab7b0`. The
+[Dec 9 reduction](../../../tests/fixtures/blend/split-side-s5-contacts/README.md)
+now passes Full.
 
 To reproduce the historical Dec 1 E8/L5 and Dec 8 L5/S5 reports,
 check out step 1 (`47a5ec8d`) and run the ignored corpus cases with

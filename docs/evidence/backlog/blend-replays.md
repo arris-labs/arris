@@ -97,9 +97,10 @@ Use the [Nightly records](nightly-runs.md) for shared run IDs, seeds and case co
 - Split-side fillet acceptance covers the Dec 10 far-cap overrun and
   the Dec 7 and Dec 10 seam pairs. The Dec 1 chamfer and the Dec 8 and
   Dec 9 crossings return named size refusals. The archived Dec 9
-  shard 1/chunk 58 builds with Full after native read-back. Shard
-  2/chunk 10 retains an undecided plane/NURBS pair, and the Dec 4 and
-  Dec 5 undecided seam draws still require independent replays.
+  shard 1/chunk 58 builds with Full after native read-back. The
+  [positive fillet in shard 2/chunk 10](../../../tests/fixtures/blend/split-side-s5-contacts/README.md)
+  also passes Full. The Dec 4 and Dec 5 undecided seam draws still
+  require independent replays.
   [Fillet acceptance](../../../tests/fixtures/blend/split-side-fillet-full/README.md#candidate-acceptance) ·
   [Reviewed contact replay](../split-side-blend-residuals/README.md#retirement-acceptance)
 
