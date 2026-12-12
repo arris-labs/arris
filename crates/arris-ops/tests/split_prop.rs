@@ -212,10 +212,17 @@ impl Case {
 /// record of both audited; `None` where building the body or the split is
 /// refused by name.
 fn split_of(m: &mut Model, case: &Case) -> Result<Option<(Body, Frame, Split)>, TestCaseError> {
+    split_in_chart(m, case, case.plane())
+}
+
+fn split_in_chart(
+    m: &mut Model,
+    case: &Case,
+    plane: Frame,
+) -> Result<Option<(Body, Frame, Split)>, TestCaseError> {
     let Some(body) = case.body(m)? else {
         return Ok(None);
     };
-    let plane = case.plane();
     let halves = match split(m, body, &plane) {
         Ok(halves) => halves,
         Err(e) if is_refusal(&e) => return Ok(None),
@@ -1088,7 +1095,6 @@ fn dec09_s5_case() -> Case {
 /// and after native read-back.
 #[test]
 fn split_side_s5_contacts_dec09() {
-    use arris_debug::fixtures;
     use arris_io::{body, native};
     use arris_ops::{Control, Stop};
     use std::sync::atomic::{AtomicU64, Ordering};
@@ -1131,76 +1137,20 @@ fn split_side_s5_contacts_dec09() {
     };
     let (built, provenance) =
         arris_ops::fillet(&mut model, side, &[rim], 0.05, &Control::poll(&count)).unwrap();
-    audit(&model, &[side], built, &provenance).unwrap();
+    let rims = assert_dec09_provenance(&model, side, cap, rim, built, &provenance);
     assert_eq!(rim.id.index(), 82);
-    let operand = model.closure(side).unwrap();
-    let rims =
-        [82, 83, 85].map(|index| *operand.edges.iter().find(|e| e.index() == index).unwrap());
-    for (id, stripe_index) in rims.into_iter().zip([85, 86, 87]) {
-        let edge = Edge::forward(id);
-        let stripes = provenance
-            .generated_from(edge.shape())
-            .iter()
-            .filter_map(|s| match s.id {
-                EntityId::Face(id) => Some(id.index()),
-                _ => None,
+    assert_eq!(
+        rims.iter().map(|edge| edge.id.index()).collect::<Vec<_>>(),
+        [82, 83, 85]
+    );
+    for (edge, stripe_index) in rims.into_iter().zip([85, 86, 87]) {
+        assert!(
+            provenance.generated_from(edge.shape()).iter().any(|shape| {
+                matches!(shape.id, EntityId::Face(id) if id.index() == stripe_index)
             })
-            .collect::<Vec<_>>();
-        assert_eq!(stripes, [stripe_index], "one stripe from {edge:?}");
-        assert!(provenance.is_deleted(edge.shape()), "rim {edge:?} removed");
-    }
-    let incident_supports = operand
-        .faces
-        .iter()
-        .copied()
-        .filter(|&id| {
-            model
-                .face(id)
-                .unwrap()
-                .loops()
-                .iter()
-                .flat_map(|l| l.coedges())
-                .any(|c| rims.contains(&c.edge()))
-        })
-        .collect::<Vec<_>>();
-    assert_eq!(incident_supports.len(), 4);
-    assert!(incident_supports.contains(&cap.id));
-    for id in incident_supports {
-        let support = Face::forward(id);
-        assert_eq!(provenance.modified_from(support.shape()).len(), 1);
-    }
-    assert_eq!(counts(&model, built).unwrap(), [1, 15, 37, 24]);
-    for (point, classification) in [
-        (
-            Point3::new(-30.882676833454447, -4.08314735719145, -8.119965826290828),
-            Classification::Inside,
-        ),
-        (
-            Point3::new(-26.329508404841746, -4.325867950125983, -8.283401162882498),
-            Classification::Outside,
-        ),
-        (
-            Point3::new(-28.628032938537004, 1.0120620644549212, -4.362876910339903),
-            Classification::Outside,
-        ),
-    ] {
-        assert_eq!(
-            classify_point(&model, built, point).unwrap(),
-            classification
         );
     }
-    let dir = fixtures::corpus_root().join("blend/split-side-s5-contacts");
-    let fixture = fixtures::load(&dir).unwrap();
-    let second = fixture.second_oracle.as_ref().unwrap();
-    let result = &second.results["default"];
-    let operand = result.operand.as_ref().unwrap();
-    let side_mass = mass_properties(&model, side).unwrap();
-    let fillet_mass = mass_properties(&model, built).unwrap();
-    let volume_delta = fillet_mass.volume - side_mass.volume;
-    let area_delta = fillet_mass.area - side_mass.area;
-    assert!((volume_delta - (result.volume - operand.volume)).abs() <= 1e-7);
-    assert!((area_delta - (result.area - operand.area)).abs() <= 1e-7);
-    assert!((fillet_mass.centroid - Point3::from(result.centroid)).norm() <= 1e-7);
+    assert_dec09_oracle(&model, side, built, &Isometry::identity());
 
     let bytes = body::write(&model, built, &provenance).unwrap();
     let mut read_back = Model::default();
@@ -1233,4 +1183,159 @@ fn split_side_s5_contacts_dec09() {
         native::to_bytes(&retry).unwrap(),
         native::to_bytes(&model).unwrap()
     );
+}
+
+fn assert_dec09_provenance(
+    model: &Model,
+    side: Body,
+    cap: Face,
+    rim: Edge,
+    built: Body,
+    provenance: &Provenance,
+) -> Vec<Edge> {
+    audit(model, &[side], built, provenance).unwrap();
+    let operand = model.closure(side).unwrap();
+    let mut rims = Vec::new();
+    for &id in &operand.edges {
+        let edge = Edge::forward(id);
+        let stripes = provenance
+            .generated_from(edge.shape())
+            .iter()
+            .filter(|shape| matches!(shape.id, EntityId::Face(_)))
+            .count();
+        if stripes != 0 {
+            assert_eq!(stripes, 1, "one stripe from {edge:?}");
+            assert!(provenance.is_deleted(edge.shape()), "rim {edge:?} removed");
+            rims.push(edge);
+        }
+    }
+    assert_eq!(rims.len(), 3);
+    assert!(rims.iter().any(|edge| edge.id == rim.id));
+
+    let incident_supports = operand
+        .faces
+        .iter()
+        .copied()
+        .filter(|&id| {
+            model
+                .face(id)
+                .unwrap()
+                .loops()
+                .iter()
+                .flat_map(|l| l.coedges())
+                .any(|c| rims.iter().any(|edge| edge.id == c.edge()))
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(incident_supports.len(), 4);
+    assert!(incident_supports.contains(&cap.id));
+    for id in incident_supports {
+        let support = Face::forward(id);
+        assert_eq!(provenance.modified_from(support.shape()).len(), 1);
+    }
+    rims
+}
+
+const DEC09_RIM_POINT: Point3 =
+    Point3::new(-28.628032938537004, 1.0120620644549212, -4.362876910339903);
+
+fn assert_dec09_oracle(model: &Model, side: Body, built: Body, motion: &Isometry) {
+    use arris_debug::fixtures;
+
+    assert_eq!(counts(model, built).unwrap(), [1, 15, 37, 24]);
+    for (point, classification) in [
+        (
+            Point3::new(-30.882676833454447, -4.08314735719145, -8.119965826290828),
+            Classification::Inside,
+        ),
+        (
+            Point3::new(-26.329508404841746, -4.325867950125983, -8.283401162882498),
+            Classification::Outside,
+        ),
+        (DEC09_RIM_POINT, Classification::Outside),
+    ] {
+        assert_eq!(
+            classify_point(model, built, motion.apply(point)).unwrap(),
+            classification
+        );
+    }
+    let dir = fixtures::corpus_root().join("blend/split-side-s5-contacts");
+    let fixture = fixtures::load(&dir).unwrap();
+    let second = fixture.second_oracle.as_ref().unwrap();
+    let result = &second.results["default"];
+    let operand = result.operand.as_ref().unwrap();
+    let side_mass = mass_properties(model, side).unwrap();
+    let fillet_mass = mass_properties(model, built).unwrap();
+    let volume_delta = fillet_mass.volume - side_mass.volume;
+    let area_delta = fillet_mass.area - side_mass.area;
+    assert!((volume_delta - (result.volume - operand.volume)).abs() <= 1e-7);
+    assert!((area_delta - (result.area - operand.area)).abs() <= 1e-7);
+    assert!((fillet_mass.centroid - motion.apply(Point3::from(result.centroid))).norm() <= 1e-7);
+    let centroid_delta = fillet_mass.centroid - side_mass.centroid;
+    let oracle_delta = Point3::from(result.centroid) - Point3::from(operand.centroid);
+    assert!((centroid_delta - motion.apply_vec(oracle_delta)).norm() <= 1e-7);
+}
+
+/// Rebuild the same fillet when the split chart moves in its plane and the
+/// complete case moves rigidly. Select the same geometric rim in each chart.
+#[test]
+fn split_side_s5_contacts_charts_and_poses() {
+    use arris_io::body;
+    use arris_ops::Control;
+    use proptest::strategy::ValueTree;
+
+    let mut runner = prop::runner_with_seed(&[9; 32]);
+    let poses = prop::pose_in(10.0);
+    let [first, second] = std::array::from_fn(|_| poses.new_tree(&mut runner).unwrap().current());
+    for (pose, motion) in [Isometry::identity(), first, second]
+        .into_iter()
+        .enumerate()
+    {
+        let mut case = dec09_s5_case();
+        case.cut.pose = case.cut.pose.then(&motion);
+        let plane = case.plane();
+        let other_chart = Frame::new(
+            plane.origin() + 2.0 * plane.x().as_ref() - plane.y().as_ref(),
+            *plane.z(),
+            -*plane.x(),
+        )
+        .unwrap();
+        for (chart, plane) in [plane, other_chart].into_iter().enumerate() {
+            let name = format!("Dec 9 pose {pose}, chart {chart}");
+            let mut model = Model::default();
+            let (_, _, halves) = split_in_chart(&mut model, &case, plane).unwrap().unwrap();
+            let side = halves.positive;
+            let cap = split_cap(&halves, PlaneSide::Positive).unwrap();
+            let Classification::On(shape) =
+                classify_point(&model, side, motion.apply(DEC09_RIM_POINT)).unwrap()
+            else {
+                panic!("{name}: expected the original rim point on the positive side");
+            };
+            let EntityId::Edge(rim) = shape.id else {
+                panic!("{name}: expected a rim edge at the probe, got {shape:?}");
+            };
+            let cap_rims = model.face(cap.id).unwrap().loops()[0].coedges();
+            assert!(cap_rims.iter().any(|c| c.edge() == rim), "{name}");
+            let (built, provenance) = fillet(&mut model, side, &[Edge::forward(rim)], 0.05)
+                .unwrap_or_else(|error| panic!("{name}: {error}"));
+            assert_clean(&model, &name, built).unwrap();
+            assert_dec09_provenance(&model, side, cap, Edge::forward(rim), built, &provenance);
+            assert_dec09_oracle(&model, side, built, &motion);
+
+            for (output, provenance) in [
+                (side, &halves.provenance),
+                (halves.negative, &halves.provenance),
+                (built, &provenance),
+            ] {
+                let bytes = body::write(&model, output, provenance).unwrap();
+                let mut read_back = Model::default();
+                let read = body::read(&mut read_back, &bytes, &Control::NONE).unwrap();
+                assert_clean(
+                    &read_back,
+                    &format!("{name} after native read-back"),
+                    read.body,
+                )
+                .unwrap();
+            }
+        }
+    }
 }

@@ -430,3 +430,125 @@ fn enclose(
     }
     Some(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use arris_math::{Control, Stop};
+
+    fn flat_patch() -> NurbsSurface {
+        let knots = [vec![0.0, 0.0, 1.0, 1.0], vec![0.0, 0.0, 1.0, 1.0]];
+        let poles = [0.0, 1.0]
+            .into_iter()
+            .flat_map(|x| [0.0, 1.0].map(|y| Point3::new(x, y, 0.0)))
+            .collect();
+        NurbsSurface::new([1, 1], knots, poles, vec![1.0; 4]).unwrap()
+    }
+
+    #[test]
+    fn depth_limit_leaves_a_contact_unresolved() {
+        let mut meter = Meter::default();
+        let result = enclose(
+            &flat_patch(),
+            |point, weight| {
+                // All cells are on the plane and inside the trim.
+                // The shared vertex's ball cannot cover the full patch.
+                let mut coeff = [Bound::ZERO; 9];
+                coeff[5] = Bound::of(point.x);
+                coeff[6] = Bound::of(point.y);
+                coeff[8] = Bound::of(weight);
+                coeff
+            },
+            Bound::of(0.25),
+            &mut meter,
+        );
+        assert!(result.is_none());
+        assert_eq!(meter.steps(), MAX_DEPTH as u64 + 1);
+        assert!(meter.stopped().is_none());
+    }
+
+    #[test]
+    fn cell_limit_leaves_a_long_contact_unresolved() {
+        let spline = flat_patch();
+        let coeff = |point: Point3, weight| {
+            let mut coeff = [Bound::ZERO; 9];
+            let height = Bound::of(point.x - 0.25);
+            coeff[0] = height;
+            coeff[5] = Bound::of(point.x);
+            coeff[6] = Bound::of(point.y / f64::from(1u32 << 20));
+            coeff[7] = height;
+            coeff[8] = Bound::of(weight);
+            coeff
+        };
+        // The entire zero set lies on x=1/4. The enclosure can prove
+        // that with working room in the radius, but a radius within
+        // 2^-30 of the line exhausts the cell budget along its length.
+        assert!(enclose(&spline, coeff, Bound::of(0.25), &mut Meter::default()).is_some());
+        let radius = 0.25 + 1.0 / f64::from(1u32 << 30);
+        let mut meter = Meter::default();
+        assert!(enclose(&spline, coeff, Bound::of(radius * radius), &mut meter).is_none());
+        assert_eq!(meter.steps(), MAX_CELLS as u64);
+        assert!(meter.stopped().is_none());
+    }
+
+    #[test]
+    fn span_limit_stops_before_visiting_any_cells() {
+        let n = MAX_SPANS + 1;
+        let mut knots: Vec<_> = (0..=n).map(|k| k as f64).collect();
+        knots.insert(0, 0.0);
+        knots.push(n as f64);
+        let poles = (0..=n)
+            .flat_map(|x| [0.0, 1.0].map(|y| Point3::new(x as f64, y, 1.0)))
+            .collect();
+        let spline = NurbsSurface::new(
+            [1, 1],
+            [knots, vec![0.0, 0.0, 1.0, 1.0]],
+            poles,
+            vec![1.0; (n + 1) * 2],
+        )
+        .unwrap();
+        let mut meter = Meter::default();
+        let result = enclose(
+            &spline,
+            |_, _| panic!("the span limit precedes extraction"),
+            Bound::ONE,
+            &mut meter,
+        );
+        assert!(result.is_none());
+        assert_eq!(meter.steps(), 0);
+    }
+
+    #[test]
+    fn invalid_weight_bound_and_work_stop_preserve_uncertainty() {
+        let spline = flat_patch();
+        for weight in [Bound::ZERO, Bound::of(f64::MIN_POSITIVE / 8.0)] {
+            let mut meter = Meter::default();
+            let result = enclose(
+                &spline,
+                |_, _| {
+                    let mut coeff = [Bound::ONE; 9];
+                    coeff[8] = weight;
+                    coeff
+                },
+                Bound::ONE,
+                &mut meter,
+            );
+            assert!(result.is_none());
+            assert_eq!(meter.steps(), 1);
+        }
+
+        let budget = Control::budget(0);
+        let mut meter = Meter::new(&budget);
+        assert!(enclose(&spline, |_, _| [Bound::ONE; 9], Bound::ONE, &mut meter).is_none());
+        assert_eq!(meter.stopped().unwrap().by, Stop::Budget);
+        assert!(
+            enclose(
+                &spline,
+                |_, _| [Bound::ONE; 9],
+                Bound::ONE,
+                &mut Meter::default()
+            )
+            .is_some()
+        );
+    }
+}

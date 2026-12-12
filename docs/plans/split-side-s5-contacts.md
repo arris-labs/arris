@@ -71,7 +71,7 @@ with mechanical checks, **[2]** careful geometry within a known design,
   beside a legal contact and a valid trimmed-away branch on the same
   supports. Promote the passing fixture to `blend/` with its blessed
   dump and add the Unreleased bullet in this commit.
-- [ ] Step 3 **[2]** — Extend the direct replay across equivalent chart
+- [x] Step 3 **[2]** — Extend the direct replay across equivalent chart
   placements and seeded rigid poses. Exercise loose unequal tolerances,
   contacts just inside and outside shared tolerance and numerical stops.
   Check public interruption and retry below. Commit the oracle,

@@ -308,19 +308,7 @@ mod tests {
                 .collect();
             let surface = bezier([2, 1], poles, vec![2.0; 6]);
             let b = sample_face(&mut model, surface, [Interval::UNIT; 2]);
-            let at_origin = |face| {
-                model.face(face).unwrap().loops()[0]
-                    .coedges()
-                    .iter()
-                    .find_map(|c| {
-                        let edge = model.edge(c.edge()).unwrap();
-                        [edge.start(), edge.end()]
-                            .into_iter()
-                            .find(|&v| model.vertex(v).unwrap().point() == Point3::origin())
-                    })
-                    .unwrap()
-            };
-            let shared = [(at_origin(b), at_origin(a))];
+            let shared = [(origin_vertex(&model, b), origin_vertex(&model, a))];
             let b = attach(&mut model, b, None, &shared);
             let body = shell_of(&mut model, [a, b]);
             let mut checker = Checker::new(&model, body).unwrap();
@@ -354,6 +342,94 @@ mod tests {
                     report.violations(),
                     [crate::Violation::FacesIntersect { .. }]
                 ));
+            }
+        }
+    }
+
+    fn origin_vertex(model: &Model, face: FaceId) -> VertexId {
+        model.face(face).unwrap().loops()[0]
+            .coedges()
+            .iter()
+            .find_map(|c| {
+                let edge = model.edge(c.edge()).unwrap();
+                [edge.start(), edge.end()]
+                    .into_iter()
+                    .find(|&v| model.vertex(v).unwrap().point() == Point3::origin())
+            })
+            .unwrap()
+    }
+
+    /// The branch has v=u*(end-u) for 0 <= u <= end. Its largest
+    /// distance to the shared origin is end, attained at (end, 0).
+    #[test]
+    fn s5_plane_contact_uses_the_shared_vertex_tolerance() {
+        let end = 0.125;
+        for (tolerance, admitted) in [
+            (end * (1.0 + 1.0 / 128.0), true),
+            (end * (1.0 - 1.0 / 128.0), false),
+        ] {
+            let mut model = Model::default();
+            let plane = Surface::Plane {
+                frame: Frame::new(Point3::origin(), Vec3::z(), Vec3::x()).unwrap(),
+            };
+            let a = sample_face(&mut model, plane, [Interval::UNIT; 2]);
+            let poles = [0.0, -end / 2.0, 1.0 - end]
+                .into_iter()
+                .enumerate()
+                .flat_map(|(i, z)| [0.0, 1.0].map(|v| Point3::new(i as f64 / 2.0, v, z + v)))
+                .collect();
+            let b = sample_face(
+                &mut model,
+                bezier([2, 1], poles, vec![2.0; 6]),
+                [Interval::UNIT; 2],
+            );
+            let shared = model
+                .raw()
+                .add_vertex(arris_topo::entity::Vertex::new(Point3::origin(), tolerance));
+            let original_a = origin_vertex(&model, a);
+            let original_b = origin_vertex(&model, b);
+            let a = attach(&mut model, a, None, &[(original_a, shared)]);
+            let b = attach(&mut model, b, None, &[(original_b, shared)]);
+
+            // Exercise the S5 pair predicates on this sheet. Give the
+            // faces unequal, loose tolerances and keep the shared vertex
+            // tolerance independent of both.
+            let [a, b] = [(a, 64.0), (b, 16.0)].map(|(id, factor)| {
+                let face = model.face(id).unwrap();
+                let copy = Face::new(
+                    face.surface(),
+                    face.loops().to_vec(),
+                    factor * face.tolerance(),
+                );
+                model.raw().add_face(copy)
+            });
+            let body = shell_of(&mut model, [a, b]);
+            let mut checker = Checker::new(&model, body).unwrap();
+            checker.discretise_faces();
+            let pair = [a, b].map(|f| (f, checker.domains[&f].surface()));
+            assert_eq!(checker.shared_vertices(a, b), [shared]);
+            assert_eq!(
+                plane_contact::prove(&checker, pair, &mut Default::default()).is_some(),
+                admitted,
+                "shared tolerance {tolerance}, branch endpoint {end}"
+            );
+            let u = end * (1.0 - 1.0 / 256.0);
+            let v = u * (end - u);
+            assert!(u > 0.0 && v > 0.0);
+            assert_eq!(u * u + v * v <= tolerance * tolerance, admitted);
+
+            // The ordinary trace succeeds here. Its branch test checks
+            // common edges and their ends, and these faces share no edge.
+            let report = compared_reports(checker, &model, body);
+            assert!(report.unchecked().is_empty(), "{report}");
+            if !admitted {
+                assert!(
+                    matches!(
+                        report.violations(),
+                        [crate::Violation::FacesIntersect { .. }]
+                    ),
+                    "{report}"
+                );
             }
         }
     }

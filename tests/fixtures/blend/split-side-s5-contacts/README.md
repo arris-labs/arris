@@ -56,6 +56,43 @@ draws before and after the proof. The Dec 9 seed also preserves the
 four oblique-chain shards and four direct oblique controls. The bounds
 below use the exact direct replay.
 
+## Chart, pose and tolerance controls
+
+The direct chart and pose test rebuilds the split and radius-`0.05`
+fillet in six placements. It uses the original pose and two additional
+rigid motions from the ChaCha seed `[9; 32]`. Each pose uses the
+original split chart and a chart turned by half a revolution and
+shifted by `2x − y` in the same plane. It locates the same cap rim by
+its transformed point. Both split halves and each fillet pass Full live
+and after native read-back. The six fillets reproduce the three stripe
+sources, removed rims, four modified supports, topology counts and three
+probe classifications. Their in-memory volume, area and centroid
+changes stay within the same `1e-7` absolute bound against NX.
+
+```sh
+cargo nextest run -p arris-ops --test split_prop -E 'test(/split_side_s5_contacts/)'
+cargo nextest run -p arris-check -E 'test(/full::s5::/)'
+```
+
+The checker control uses a rational patch whose plane section is
+`v = u(1/8 − u)`, with `0 ≤ u ≤ 1/8`. The branch reaches
+`1/8` from the common vertex. With unequal face tolerances set to 64
+and 16 times the sample tolerances, the enclosure proves that the
+branch lies within a shared radius of `(1 + 1/128)/8`. A radius of
+`(1 − 1/128)/8` leaves an interior witness outside the vertex ball at
+`u = (1 − 1/256)/8`, so the enclosure returns no decision. The
+ordinary trace on this synthetic sheet succeeds and reports
+`FacesIntersect` at both radii, with or without the spline cover.
+Its branch test checks shared edges and their endpoints. These faces
+share only a vertex. The radius control calls the enclosure directly
+because [ADR-0142](../../../../docs/adr/0142-enclose-a-refused-plane-section-at-a-shared-vertex.md)
+dispatches only on a refused trace.
+
+The numerical controls exercise the initial-span limit before
+extraction, the 64-halving depth limit, the 4096-cell limit, a lost
+positive weight bound, reciprocal overflow and exhaustion of a
+metered work budget. Each leaves the enclosure undecided.
+
 ## Contact bounds
 
 `trace_section` still returns `DegenerateSection { fault: UnresolvedTurning }`.
@@ -168,3 +205,39 @@ mkdir -p "$nx_case"
 cp "$fixture/nx-capture/"{job.json,operand.step} "$nx_case/"
 ../nx-distill/tools/nx_run.sh "$nx_case"
 ```
+
+
+## Continuity replay
+
+The Dec 9 target chunk and all eight companion chunks pass. The
+[companion replay](../../../../docs/evidence/split-side-blend-residuals/README.md#replay)
+includes Dec 9 shard 1/chunk 58 and both direct Dec 10 controls. The
+Dec 9 seed preserves the four oblique-chain shards and four direct
+oblique-fillet checks. The seven uncached split-side and seam corpus
+tests pass. The signed-distance, trim and vertex report, Open CASCADE
+diagnostics and expectations, and the imported native NX measurements
+regenerate byte for byte from the hashed fixture inputs.
+
+The [two Gym recipes](../split-side-chamfer-full/README.md#consumer-replay)
+use one locked Python 3.12.3 wheel built from Arris
+`761bffa8524f996f2d6d53f1703cd32abe252ed4`, the runtime source for these
+controls. Its SHA-256 is
+`b131f79c735742cac132c9ba75360fba0f9926e8afd03840e711e995933d0cec`.
+The extracted Dec 9 JUnit, BenchCAD slice and archives, and CAD-Recode
+oracle archive all pass the strict input hash check. BenchCAD matches
+all 42 baseline verdicts by stem and source hash, with 33 agreements
+and nine unclassified outcomes. The 42 native digests and Full read-back
+rows match. The independent analytic sprocket comparison also accepts.
+CAD-Recode matches all 968 baseline verdicts by stem and source hash,
+including 940 builds and 28 typed refusals, with no checker failures,
+internal errors or timeouts. The following outputs match the
+[reviewed baseline](../../../../docs/evidence/split-side-blend-residuals/README.md#retirement-acceptance)
+byte for byte.
+
+| Replay output | SHA-256 |
+| --- | --- |
+| BenchCAD oracle archive | `20d861f8d4b34de5565564dc31840242e4ebd6421022b3f1bc932e7bdaf7dcbb` |
+| BenchCAD fidelity archive | `c926c9892c5da830204ebeee29ebfa0e8db4f0063e7ac8ad71af14b53d27fc93` |
+| BenchCAD native Full report | `3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c` |
+| CAD-Recode oracle archive | `023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3` |
+| CAD-Recode fidelity archive | `cd3a749553af54ec73db87d3033e898ef41679d1b88df5d290adf820076b133b` |
