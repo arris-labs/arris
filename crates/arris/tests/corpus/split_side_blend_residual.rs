@@ -28,16 +28,6 @@ pub(super) fn run(name: &str, case: Case) {
         fixtures::Step::Fillet { edges, radius, .. } => (&edges[0], radius, fillet as Blend),
         _ => panic!("expected a blend result"),
     };
-    let delta = match case {
-        // Exact BRepCheck accepts the OCCT control. Its absolute differences
-        // from the reduced Arris control are below 1e-7 for both changes.
-        Case::BoreChamfer => [-0.000744757526263129, -0.013097411021988137],
-        // NX stays on the rolling-ball law to 5e-15 and measures the
-        // control closer than OCCT, whose fitted wall residual is 5e-6.
-        Case::SplitCapFillet => [-0.007572075212538242, -0.38184208908644507],
-        // NX stays on the rolling-ball law to 2.19e-15 on this control.
-        Case::FarCapFillet => [-0.000012172849535942078, -0.03540111255403608],
-    };
     for variant in fixture.recipe.variant_names() {
         let params = fixture.recipe.params_of(&variant).unwrap();
         let point = Point3::from(selector.clone().map(|n| n.eval(&params).unwrap()));
@@ -100,6 +90,21 @@ pub(super) fn run(name: &str, case: Case) {
             mate
         } else {
             edge
+        };
+        let delta = match case {
+            // Exact BRepCheck accepts the OCCT control. Its absolute differences
+            // from the reduced Arris control are below 1e-7 for both changes.
+            Case::BoreChamfer => [-0.000744757526263129, -0.013097411021988137],
+            // NX meets the rolling-ball law to 2.84e-15. The record carries
+            // measurements of both exact bodies in this variant.
+            Case::SplitCapFillet => {
+                let record = fixture.second_oracle.as_ref().expect("Dec 8 NX record");
+                let result = &record.results[&variant];
+                let operand = result.operand.as_ref().expect("Dec 8 NX operand measures");
+                [result.volume - operand.volume, result.area - operand.area]
+            }
+            // NX stays on the rolling-ball law to 2.19e-15 on this control.
+            Case::FarCapFillet => [-0.000012172849535942078, -0.03540111255403608],
         };
         let before = mass_properties(&chain.model, side, &Control::NONE).unwrap();
         let after = mass_properties(&chain.model, admitted.body, &Control::NONE).unwrap();

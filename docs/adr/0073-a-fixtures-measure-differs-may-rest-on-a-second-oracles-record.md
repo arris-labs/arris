@@ -177,13 +177,17 @@ rather than a run of a second kernel on the recipe (the mutual trim of Open
 CASCADE's single-edge fillets, ADR-0084), where that construction has itself
 been held to a second kernel's runs.
 
-**Disagreement at fixture tolerance (2026-12-12).** For volume and
-area, §3 uses the tighter of `ANALYTIC_REL` and the fixture's
-relative comparison tolerance. The split three-bore cylinder's
-whole result areas differ by about `1.0e-7` relative. The local wall
-contact misses the rolling-ball law by `5.19e-6` in Open CASCADE and
-`2.84e-15` in NX. Its record of changes compares each blend with the
-operand measured by its own kernel.
+**Disagreement at fixture tolerance (2026-12-12).** For records with
+`operand`, §3 compares the whole result's volume and area to Open
+CASCADE using the tighter of `ANALYTIC_REL` and each fixture comparison
+tolerance. Absolute records use `ANALYTIC_REL` for both. The split
+three-bore cylinder's whole result areas differ by about `9.99e-8`
+relative. The local wall contact misses the rolling-ball law by
+`5.19e-6` in Open CASCADE and `2.84e-15` in NX. The fixture's Rust
+corpus compares each live volume and area change to the imported NX
+change within `1e-6` in fixture units, with each kernel measuring its
+own operand. The staged STEP round trip compares the volume and area
+of the written and read bodies at the existing read-back tolerances.
 
 ## Alternatives considered
 

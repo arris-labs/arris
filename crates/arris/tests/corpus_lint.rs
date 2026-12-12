@@ -262,37 +262,42 @@ fn a_second_oracle_record_stands_in_for_the_closed_forms() {
         off(r);
     });
     assert!(problems.is_empty(), "{problems:?}");
-    // A record of changes, the operand's measures beside the result's,
-    // is read and held to the same claim.
-    let problems = edit("second-change", &|a, r| {
-        claim(a);
-        off(r);
-        let m = r["results"]["default"].clone();
-        r["results"]["default"]["operand"] = serde_json::json!({
-            "volume": m["volume"], "area": m["area"],
-            "centroid": m["centroid"], "inertia": m["inertia"],
-        });
-    });
-    assert!(problems.is_empty(), "{problems:?}");
-    only(
-        edit("second-agrees", &|a, _| claim(a)),
-        "[default] analytic.measure_differs is set but the second oracle's record is the oracle's measurement",
-    );
+    let agrees = "[default] analytic.measure_differs is set but the second oracle's record is the oracle's measurement";
+    only(edit("second-agrees", &|a, _| claim(a)), agrees);
+    // The recipe's relative tolerances are 1e-9. A record with operand
+    // measures uses them, while an absolute record uses ANALYTIC_REL (1e-6).
     for field in ["volume", "area"] {
-        let offset = |relative| {
-            move |a: &mut serde_json::Value, r: &mut serde_json::Value| {
-                claim(a);
-                let measure = &mut r["results"]["default"][field];
-                let value = measure.as_f64().unwrap();
-                *measure = serde_json::json!(value * (1.0 + relative));
-            }
-        };
-        let problems = edit(&format!("second-{field}-outside-gate"), &offset(1e-8));
-        assert!(problems.is_empty(), "{problems:?}");
-        only(
-            edit(&format!("second-{field}-inside-gate"), &offset(1e-10)),
-            "[default] analytic.measure_differs is set but the second oracle's record is the oracle's measurement",
-        );
+        for (kind, with_operand, outside, inside) in [
+            ("absolute", false, 1e-5, 1e-8),
+            ("change", true, 1e-8, 1e-10),
+        ] {
+            let offset = |relative| {
+                move |a: &mut serde_json::Value, r: &mut serde_json::Value| {
+                    claim(a);
+                    let result = &mut r["results"]["default"];
+                    if with_operand {
+                        result["operand"] = serde_json::json!({
+                            "volume": result["volume"], "area": result["area"],
+                            "centroid": result["centroid"], "inertia": result["inertia"],
+                        });
+                    }
+                    let value = result[field].as_f64().unwrap();
+                    result[field] = serde_json::json!(value * (1.0 + relative));
+                }
+            };
+            let problems = edit(
+                &format!("second-{kind}-{field}-outside-gate"),
+                &offset(outside),
+            );
+            assert!(problems.is_empty(), "{problems:?}");
+            only(
+                edit(
+                    &format!("second-{kind}-{field}-inside-gate"),
+                    &offset(inside),
+                ),
+                agrees,
+            );
+        }
     }
     only(
         edit("second-unclaimed", &|_, r| off(r)),

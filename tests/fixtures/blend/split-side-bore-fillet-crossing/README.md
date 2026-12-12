@@ -16,11 +16,15 @@ the rolling-ball law to `2.84e-15` and the Open CASCADE wall residual is
 `5.19e-6`. The control also checks interruption rollback and a
 byte-identical retry.
 
-`second_oracle.json` imports the same NX run as a record of changes for
-the STEP read-back gate. Both variants describe the same geometry under
-a half-turn of the cap chart and use the same NX record. To regenerate
-the record from the checkout root, convert the preserved native measures
-to the importer's neutral schema and use the locked oracle Python.
+`second_oracle.json` holds the independent NX result and operand
+measurements. The Rust corpus reads them for each variant and compares
+the live changes at the stated `1e-6` absolute tolerance. The staged
+STEP round trip compares the volume and area of the written and read
+bodies at the existing read-back tolerances. Both variants describe the
+same geometry under a half-turn of the cap chart and use the same NX
+run. To regenerate the record from the checkout root, convert the
+preserved native measures to the importer's neutral schema and use the
+locked oracle Python.
 
 ```sh
 fixture=tests/fixtures/blend/split-side-bore-fillet-crossing

@@ -2279,10 +2279,16 @@ fn lint_second_oracle(r: &Recipe, m: &Measured, second: Option<&SecondMeasured>)
     let mut differs = Vec::new();
     // A record no claim holds is a problem already, its numbers none.
     if let Some(s) = second.filter(|_| a.measure_differs.is_some()) {
-        // The fixture can distinguish measurements that still agree at
-        // the coarser analytic cross-check.
-        let volume_tol = ANALYTIC_REL.min(r.tolerances.volume_rel);
-        let area_tol = ANALYTIC_REL.min(r.tolerances.area_rel);
+        // A record of changes can justify its claim with a disagreement
+        // between whole results at the fixture's comparison tolerance.
+        let (volume_tol, area_tol) = if s.operand.is_some() {
+            (
+                ANALYTIC_REL.min(r.tolerances.volume_rel),
+                ANALYTIC_REL.min(r.tolerances.area_rel),
+            )
+        } else {
+            (ANALYTIC_REL, ANALYTIC_REL)
+        };
         if let Some(ov) = m.volume.filter(|&ov| !rel(s.volume, ov, volume_tol)) {
             differs.push(format!("second oracle volume {} vs oracle {ov}", s.volume));
         }
