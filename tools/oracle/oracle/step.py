@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-from OCP.BRepBuilderAPI import BRepBuilderAPI_NurbsConvert
+from OCP.BRepBuilderAPI import BRepBuilderAPI_NurbsConvert, BRepBuilderAPI_Transform
 from OCP.IFSelect import IFSelect_RetDone
 from OCP.Interface import Interface_Static
 from OCP.Message import Message, Message_Gravity
@@ -14,6 +14,7 @@ from OCP.TopLoc import TopLoc_Location
 from OCP.TCollection import TCollection_AsciiString
 from OCP.TopoDS import TopoDS_Shape
 from OCP.collections import DataMap_TCollection_AsciiString_TCollection_AsciiString
+from OCP.gp import gp_Pnt, gp_Trsf
 
 from . import OracleError
 
@@ -35,17 +36,29 @@ def write(shape: TopoDS_Shape, path: Path) -> None:
         raise OracleError(f"STEP write failed for {path}")
 
 
-def read(path: Path) -> TopoDS_Shape:
+def read(path: Path, *, system_length_unit_mm: float = 1.0) -> TopoDS_Shape:
+    """Read STEP and return the shape in millimetres. A smaller transfer
+    unit can preserve edges near Open CASCADE's geometric resolution."""
     if not path.exists():
         raise OracleError(f"no such STEP file: {path}")
     quiet()
     r = STEPControl_Reader()
     if r.ReadFile(str(path)) != IFSelect_RetDone:
         raise OracleError(f"STEP read failed for {path}")
+    if system_length_unit_mm != 1.0:
+        r.SetSystemLengthUnit(system_length_unit_mm)
     r.TransferRoots()
     if r.NbShapes() == 0:
         raise OracleError(f"STEP file has no shapes: {path}")
-    return r.OneShape()
+    shape = r.OneShape()
+    if system_length_unit_mm == 1.0:
+        return shape
+    trsf = gp_Trsf()
+    trsf.SetScale(gp_Pnt(0, 0, 0), system_length_unit_mm)
+    restored = BRepBuilderAPI_Transform(shape, trsf, True)
+    if not restored.IsDone():
+        raise OracleError(f"STEP unit conversion failed for {path}")
+    return restored.Shape()
 
 
 def nurbs(shape: TopoDS_Shape) -> TopoDS_Shape:

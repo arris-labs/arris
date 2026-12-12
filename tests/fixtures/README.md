@@ -436,6 +436,13 @@ of the step that made the fixture pass, and a later change to it is a
   (`CorpusError::Mesh`). An edge's discretisation is a function of the
   edge, so a face an operation keeps keeps its mesh (ADR-0010; the
   per-face tessellation plan).
+- **`occt_step_self_read_unit_mm`** is an optional positive finite length
+  for the Open CASCADE self-test's STEP transfer, in millimetres
+  (default 1). A smaller unit lets the reader transfer edges near its
+  geometric resolution at larger coordinate values. The self-test
+  writes its usual STEP and converts the transferred shape back to
+  millimetres before applying the same comparisons. The option is
+  outside the recipe hash and only `tools/oracle/selftest.py` reads it.
 - **`precision`** is the `arris_math::Precision` the model is created
   with: every field the recipe names, the rest `Precision::DEFAULT`
   (`{"precision": {"default_tolerance": 1e-6}}`). Arris carries no unit,

@@ -803,6 +803,9 @@ def run_smokes(tmp: Path) -> bool:
 
 def round_trip(name: str, fixture: dict, expected: dict, tmp: Path) -> bool:
     tol = {**DEFAULT_TOLERANCES, **fixture.get("tolerances", {})}
+    unit_mm = fixture.get("occt_step_self_read_unit_mm", 1.0)
+    if type(unit_mm) not in (int, float) or not 0 < unit_mm < math.inf:
+        raise OracleError("occt_step_self_read_unit_mm needs a positive finite length")
     # A result the recipe marks `analytic.expect_error` is recorded only as
     # what Open CASCADE builds for a case Arris refuses by design: the
     # corpus runner stops at the typed refusal and never reads that result
@@ -850,7 +853,7 @@ def round_trip(name: str, fixture: dict, expected: dict, tmp: Path) -> bool:
             target = {**target, "counts": target["nurbs_counts"]}
         path = tmp / f"{name.replace('/', '_')}-{variant}.step"
         step.write(shape, path)
-        back = step.read(path)
+        back = step.read(path, system_length_unit_mm=unit_mm)
         try:
             actual = measure(
                 back, probes(fixture, variant), tol["probe"], manifold=not analytic.get("occt_odd_euler")

@@ -8,6 +8,7 @@
   "probes": [
     {"label": "outside", "point": [1, 1.5, 2], "expect": "out"}
   ],
+  "occt_step_self_read_unit_mm": 0.125,
   "analytic": {
     "volume": "12*h",
     "area": "24+14*h",

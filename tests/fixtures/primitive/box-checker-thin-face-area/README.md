@@ -21,6 +21,18 @@ tools/oracle/.venv/bin/python tools/oracle/expected.py \
   tests/fixtures/primitive/box-checker-thin-face-area
 ```
 
+## Open CASCADE STEP self-test
+
+Open CASCADE 8.0.1.0.0 writes eight vertices and twelve edges in its
+STEP file. At the default 1 mm system length unit its own transfer
+returns four vertices and eight edges, with volume `8e-7`. The
+fixture sets `occt_step_self_read_unit_mm` to `0.125` mm, which
+transfers the same file at eight times the coordinate scale. The
+self-test converts the result back to millimetres. The transferred
+solid has eight vertices and twelve edges, volume `1.2e-6` and area
+`24.000001400000002`, and all 21 comparison rows pass at the
+fixture's default tolerances.
+
 ## Baseline
 
 The release-candidate wheel is Arris 0.14.0 at
