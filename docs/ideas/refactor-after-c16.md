@@ -1,6 +1,6 @@
 # Idea: refactor-after-c16
 
-- Status: Open
+- Status: Accepted (B) on 2026-12-12. All six milestones await planning.
 - Raised: 2026-12-12
 - Prompt (verbatim from the human): "$refactor"
 
@@ -199,3 +199,10 @@ sweep ordering first if the replay touches the same code?
 No new ADR for these private changes. No later questions pending.
 
 ## Decision
+
+Round 1, 2026-12-12 — “yes” to both recommendations.
+
+- **Q1 — B.** Interleave the six milestones one at a time in the side
+  slot. Keep the Dec 11 split-side replay in the main slot.
+- **Q2 — Yes.** Start with boolean result assembly. If the replay touches
+  that code, take sweep shell ordering first.
