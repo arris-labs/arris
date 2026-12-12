@@ -1,0 +1,10 @@
+Counter({'off_plane': 83, 'spans': 64, 'depth': 40, 'outside_plane_trim': 20, 'inside_shared_vertex': 1})
+weights [0.9205183302166986, 1.0000000000000027]
+full_signed_range [-0.8897455067966071, 4.912376353410142e-05]
+plane_separation_margin 2.291327018554579e-09
+plane_exterior_margin -2.9014921201003562e-08
+shared_vertex_distance_sq 8.917896848181136e-15
+shared_vertex_chart_cell [0.0, 4.76837158203125e-07, 5.388687080505473, 5.388687102881358]
+shared_vertex_distance 9.443461678950752e-08
+excluding plane trim edges {'e157': 9, 'e163': 11}
+initial candidate spans [[[0.0, 0.5], [5.36522428801897, 5.388687102881358]]]

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "source": {
+    "part": "Split-side S5 Dec 9 positive operand built in Open CASCADE, scaled x100"
+  },
+  "op": "fillet",
+  "radius": 5.0,
+  "probe": 0.0001,
+  "edges": [
+    [
+      -2862.8032938537003,
+      101.20620644549211,
+      -436.2876910339903
+    ]
+  ],
+  "together": true,
+  "chain": "tangent",
+  "accuracy": 1.0,
+  "export_tolerance": 0.0001,
+  "ball_residual": 16
+}

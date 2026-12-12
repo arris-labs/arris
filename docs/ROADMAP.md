@@ -198,6 +198,22 @@ with 28 typed refusals.
 Read the active plans for current scope and steps, and the
 [Findings marker and open Nightly gap](BACKLOG.md#findings) for coverage.
 
+#### Split-side S5 contacts
+
+Selected 2026-12-12. The [plan](plans/split-side-s5-contacts.md) takes
+one slot because the [Dec 9 positive fillet](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+still returns an undecided plane–NURBS pair on a kernel-built operand.
+The [reviewed replay](evidence/split-side-blend-residuals/README.md#retirement-acceptance)
+cleared the negative control. The [Dec 9 reduction](../tests/fixtures/regression/split-side-s5-contacts/README.md)
+bounds the residual contact outside the plane trim or within the only
+shared vertex tolerance. Make S5 decide the valid fillet live and
+after native read-back.
+Preserve the [C16 and consumer baselines](#beside-the-cycles).
+The [Dec 11 review](BACKLOG.md#findings) remains current. With zero
+kernel-row blockers across 153 stages, the 38-part histogram and 70/71
+script baseline unchanged, closure takes priority over the 93 gear
+timeouts and [other measured deferrals](#measured-deferrals-on-2026-12-11).
+
 #### Measured deferrals on 2026-12-11
 
 The Dec 11 Nightly real-part report retains zero kernel-row blockers

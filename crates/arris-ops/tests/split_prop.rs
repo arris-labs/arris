@@ -1047,3 +1047,99 @@ fn assert_split_side_fillet_full(case: &Case, plane_side: PlaneSide) {
         native::to_bytes(&model).unwrap()
     );
 }
+
+/// The exact shrunk Dec 9 Nightly draw, shard 2 chunk 10.
+fn dec09_s5_case() -> Case {
+    use arris_math::nalgebra::{Quaternion, Unit};
+
+    Case {
+        cut: MultiCut {
+            target: MultiTarget::Rounded {
+                extent: Vec3::new(11.129261389442489, 11.197598063793768, 3.576711132651723),
+                corner: 3.227668118394479,
+            },
+            tools: vec![unused_split_tool(); 2],
+            pose: Isometry::new(
+                Unit::new_unchecked(Quaternion::new(
+                    0.26219703017000107,
+                    -0.8702846954517449,
+                    -0.41696194818291904,
+                    0.0,
+                )),
+                Vec3::new(-29.843071233478327, -4.138566718808974, -8.157282322223796),
+            ),
+        },
+        kind: Kind::Plain,
+        at: [
+            0.21902518612629002,
+            0.13723440668660541,
+            -0.022069909001024544,
+        ],
+        turn: Unit::new_unchecked(Quaternion::new(
+            -0.9259825471131096,
+            -0.13382405262437974,
+            0.1998770247021171,
+            -0.2910268378987315,
+        )),
+    }
+}
+
+/// The first positive cap rim builds at radius 0.05 and passes Full live
+/// and after native read-back.
+#[test]
+#[ignore = "the stored positive-side fillet has an undecided plane–NURBS S5 pair"]
+fn split_side_s5_contacts_dec09() {
+    use arris_io::body;
+    use arris_ops::Control;
+
+    let case = dec09_s5_case();
+    let mut model = Model::default();
+    let (_, _, halves) = split_of(&mut model, &case).unwrap().unwrap();
+    let side = halves.positive;
+    // Retain the preceding operand calls so the replay preserves the ids
+    // in the archived S5 report as well as the geometry.
+    let (probe, _) = primitive_box(
+        &mut model,
+        Point3::new(-3.0, -3.0, -3.0),
+        Point3::new(3.0, 3.0, 3.0),
+    )
+    .unwrap();
+    let probe = transform(&mut model, probe, &case.cut.pose).unwrap().0;
+    let made = cut(&mut model, side, probe);
+    settle(&model, "cut of the positive side", &[side, probe], made).unwrap();
+    let made = fuse(&mut model, side, probe);
+    settle(&model, "fuse with the positive side", &[side, probe], made).unwrap();
+
+    let cap = split_cap(&halves, PlaneSide::Positive).unwrap();
+    let rim = cap_rim(&model, cap).unwrap().unwrap();
+    let (built, provenance) =
+        arris_ops::fillet(&mut model, side, &[rim], 0.05, &Control::NONE).unwrap();
+    audit(&model, &[side], built, &provenance).unwrap();
+    assert_eq!(counts(&model, built).unwrap(), [1, 15, 37, 24]);
+    for (point, classification) in [
+        (
+            Point3::new(-30.882676833454447, -4.08314735719145, -8.119965826290828),
+            Classification::Inside,
+        ),
+        (
+            Point3::new(-26.329508404841746, -4.325867950125983, -8.283401162882498),
+            Classification::Outside,
+        ),
+        (
+            Point3::new(-28.628032938537004, 1.0120620644549212, -4.362876910339903),
+            Classification::Outside,
+        ),
+    ] {
+        assert_eq!(
+            classify_point(&model, built, point).unwrap(),
+            classification
+        );
+    }
+    let bytes = body::write(&model, built, &provenance).unwrap();
+    let mut read_back = Model::default();
+    let read = body::read(&mut read_back, &bytes, &Control::NONE).unwrap();
+
+    let live = assert_clean(&model, "live fillet", built);
+    let native = assert_clean(&read_back, "fillet after native read-back", read.body);
+    assert!(live.is_ok() && native.is_ok(), "{live:?}\n{native:?}");
+}

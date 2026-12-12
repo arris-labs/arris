@@ -2642,6 +2642,9 @@ corpus_tests! {
     /// for.
     #[ignore = "reader: unsupported entity, a face of one loop wrapping a period with no singular point on its side, the converted sphere cap's pole (docs/BACKLOG.md, a converted sphere cap)"]
     regression_dome_cap_nurbs_read_back => run "regression/dome-cap-nurbs-read-back";
+    /// The Dec 9 rounded box's positive split-side fillet must pass Full.
+    #[ignore = "the positive-side fillet has an undecided plane–NURBS S5 pair"]
+    regression_split_side_s5_contacts => run "regression/split-side-s5-contacts";
     /// A cylinder whose circles are placed on the axis `(-1, -6.1e-17, 0)`
     /// with no reference direction, as NIST's CTC-04 and FTC-08 write them:
     /// ISO 10303-42's reference direction is world `Y` for an axis along `X`

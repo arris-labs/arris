@@ -1,0 +1,354 @@
+{
+  "schema": 1,
+  "nx": {
+    "version": "NX v2506",
+    "build": "9120",
+    "parasolid": null,
+    "journal": "62c6209"
+  },
+  "verdict": "builds",
+  "why": null,
+  "edges_found": [
+    1
+  ],
+  "import": {
+    "bodies": 1,
+    "solid": true,
+    "units": "mm",
+    "settings": {
+      "CHOOSE_DIRECTION": "STEP to UG",
+      "APPLICATION_PROTOCOL": "AP242",
+      "LOG_FILE": "step242ug.log",
+      "MESSAGES": "Error",
+      "MODULES_MASK": "Solids,Wireframe,Surfaces,PMI",
+      "AUTOMATIC_SURF_SEW": "Off",
+      "DO_IMPORT_BSPLINE_SIMPLIFICATION_BEFORE_OR_AFTER_FAULT_FIXUP": "Off",
+      "DO_IMPORT_MERGING_REDUNDANT_TOPOLOGY": "Off",
+      "SMOOTH_BSURFS": "Off",
+      "ASSEMBLY_MAP": "Off",
+      "BASE_PART_MICRON": "step242null_micron.prt",
+      "BASE_PART_MM": "step242null_mm.prt",
+      "BASE_PART_METER": "step242null_meter.prt",
+      "BASE_PART_IN": "step242null_in.prt",
+      "AppendFileExtension": "on"
+    },
+    "accuracy": 1.0,
+    "faces": 12,
+    "edges": 30,
+    "volume": 319278417.58251375,
+    "area": 3338758.9728884073,
+    "centroid": [
+      -3088.2676835217144,
+      -408.3147357965907,
+      -811.9965825872195
+    ],
+    "inertia": [
+      [
+        36951299569582.02,
+        -3113924510172.2314,
+        5320359971151.341
+      ],
+      [
+        -3113924510172.2314,
+        30772990985643.492,
+        -11176714133393.992
+      ],
+      [
+        5320359971151.341,
+        -11176714133393.992,
+        45536143661284.67
+      ]
+    ]
+  },
+  "result": {
+    "accuracy": 1.0,
+    "bodies": 1,
+    "solid": true,
+    "faces": 15,
+    "edges": 37,
+    "volume": 319275747.02014816,
+    "area": 3337672.51558186,
+    "centroid": [
+      -3088.2709251789897,
+      -408.31835947025206,
+      -811.998017528649
+    ],
+    "inertia": [
+      [
+        36950594592016.5,
+        -3113507083982.3564,
+        5320446464704.4795
+      ],
+      [
+        -3113507083982.3564,
+        30772325240775.69,
+        -11176477334539.02
+      ],
+      [
+        5320446464704.4795,
+        -11176477334539.02,
+        45535152694936.445
+      ]
+    ]
+  },
+  "export": {
+    "format": "AP242_ED2",
+    "tolerance": 0.0001,
+    "settings": {
+      "CHOOSE_DIRECTION": "UG to STEP",
+      "LOG_FILE": "ugstep242.log",
+      "MODULES_MASK": "Solids,Wireframe,Surfaces,Facet Bodies,PMI",
+      "APPLICATION_PROTOCOL": "AP242_ED2",
+      "UGI_LAYERE_MASK": "",
+      "UGI_LAYERD_MASK": "",
+      "MESSAGES": "Error",
+      "EXPORT_VALIDATION_PROP": "",
+      "EXPORT_USER_DEFINED_ATTRIBUTES": "Off",
+      "EXPORT_SYSTEM_ATTRIBUTES": "Off",
+      "EXPORT_MATERIAL": "Off",
+      "Author": "",
+      "Company": "",
+      "Authorization": "",
+      "Description": "",
+      "EXPORT_EXTERNAL_REFERENCES": "Off",
+      "EXPORT_SOLIDS_AND_SURFACES_AS": "PRECISE",
+      "EXPORT_CONVERGENT_BODY_AS": "PRECISE_AND_TESSELLATION",
+      "EXPORT_PMI_AS": "TESSELLATION",
+      "KINEMATICS_APPLICATION": "ANIMATION_DESIGNER",
+      "PROCESS_HIDDEN_OBJECTS": "No",
+      "PA_EDGE_FACE_BSPLINE_APPROX_TOL": "0.00010000000",
+      "REFERENCE_CSYS_FOR_EXPORT": "ABS",
+      "USER_DEFINED_CSYS_FOR_EXPORT": "0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0"
+    }
+  },
+  "warnings": [],
+  "chain": "tangent",
+  "chain_angle": 0.5,
+  "edges_chained": 3,
+  "ball_residual": {
+    "radius": 5.0,
+    "grid": 16,
+    "supports": [
+      {
+        "role": "other",
+        "type": "plane",
+        "point": [
+          -2667.530205223347,
+          47.97848529346171,
+          -748.6964047421966
+        ],
+        "normal": [
+          0.652285467534839,
+          0.7257512041788208,
+          0.218652369014946
+        ]
+      },
+      {
+        "role": "plane",
+        "type": "plane",
+        "point": [
+          -2786.0548278026117,
+          -444.91978755620926,
+          -824.979461539225
+        ],
+        "normal": [
+          0.6482967742967237,
+          -0.37891871886883854,
+          0.6604028292847186
+        ]
+      },
+      {
+        "role": "other",
+        "type": "cylinder",
+        "point": [
+          -2695.227885633313,
+          -292.33916464521667,
+          -1012.6499737685464
+        ],
+        "axis": [
+          0.21865236901497834,
+          -0.45637212509995484,
+          0.8625054347399146
+        ],
+        "radius": 322.76681183944
+      },
+      {
+        "role": "other",
+        "type": "plane",
+        "point": [
+          -3032.2591911600116,
+          -333.168484339047,
+          -968.222209059856
+        ],
+        "normal": [
+          -0.21865236901497834,
+          0.45637212509995484,
+          -0.8625054347399146
+        ]
+      },
+      {
+        "role": "other",
+        "type": "plane",
+        "point": [
+          -3259.90560418078,
+          -517.6722551724858,
+          -593.4487296518896
+        ],
+        "normal": [
+          0.21865236901497834,
+          -0.45637212509995484,
+          0.8625054347399146
+        ]
+      },
+      {
+        "role": "other",
+        "type": "cylinder",
+        "point": [
+          -3005.6989196537706,
+          -118.54892650323484,
+          -663.2951082342723
+        ],
+        "axis": [
+          0.21865236901497834,
+          -0.45637212509995484,
+          0.8625054347399146
+        ],
+        "radius": 322.76681183944
+      }
+    ],
+    "faces": [
+      {
+        "type": "2",
+        "surface": 16,
+        "centroid": [
+          -2628.7280508772374,
+          3.8857796240342894,
+          -723.7986623424295
+        ],
+        "area": 3267.466284749218,
+        "grid_area": 3267.466284916183,
+        "supports": [
+          0,
+          1
+        ],
+        "samples": 256,
+        "plane": {
+          "max": 6.608047442568932e-13,
+          "median": 2.7000623958883807e-13
+        },
+        "other": {
+          "max": 4.583000645652646e-13,
+          "median": 1.5631940186722204e-13
+        }
+      },
+      {
+        "type": "7",
+        "surface": 23,
+        "centroid": [
+          -2439.121238784114,
+          -106.69180002582354,
+          -973.1304317255792
+        ],
+        "area": 937.4007418927584,
+        "grid_area": 937.7165747139908,
+        "supports": [
+          2,
+          1,
+          3
+        ],
+        "samples": 240,
+        "plane": {
+          "max": 6.821210263296962e-13,
+          "median": 1.8474111129762605e-13
+        },
+        "other": {
+          "max": 6.252776074688882e-13,
+          "median": 1.7053025658242404e-13
+        }
+      },
+      {
+        "type": "7",
+        "surface": 23,
+        "centroid": [
+          -2871.1372849468303,
+          93.96725831979808,
+          -434.69635279368435
+        ],
+        "area": 1873.0086971682615,
+        "grid_area": 1867.2740407265621,
+        "supports": [
+          1,
+          4,
+          5
+        ],
+        "samples": 248,
+        "plane": {
+          "max": 6.31494856406789e-13,
+          "median": 2.2515322939398175e-13
+        },
+        "other": {
+          "max": 5.115907697472721e-13,
+          "median": 1.7053025658242404e-13
+        }
+      }
+    ],
+    "junctions": [
+      {
+        "type": "2",
+        "ends": [
+          [
+            -2779.9779075461097,
+            84.00546636870877,
+            -532.8223330492569
+          ],
+          [
+            -2779.997851012495,
+            78.48211675320395,
+            -530.6135807480043
+          ]
+        ],
+        "arc": {
+          "centre": [
+            -2783.239334883983,
+            80.37671034755019,
+            -533.9155948944227
+          ],
+          "radius": 5.0,
+          "axis": [
+            0.5878061300377369,
+            -0.30221576922521526,
+            -0.7504329299288983
+          ]
+        }
+      },
+      {
+        "type": "2",
+        "ends": [
+          [
+            -2478.5110096564435,
+            -70.99130175867876,
+            -917.6952969372393
+          ],
+          [
+            -2478.5309531226844,
+            -76.5146513739778,
+            -915.4865446359067
+          ]
+        ],
+        "arc": {
+          "centre": [
+            -2481.7724369941648,
+            -74.62005777963525,
+            -918.788558782335
+          ],
+          "radius": 5.0,
+          "axis": [
+            0.5878061300396948,
+            -0.3022157692257036,
+            -0.750432929927168
+          ]
+        }
+      }
+    ]
+  }
+}

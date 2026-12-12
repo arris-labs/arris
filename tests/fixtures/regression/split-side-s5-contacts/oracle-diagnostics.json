@@ -1,0 +1,217 @@
+{
+  "occt": {
+    "version": "8.0.1.0.0",
+    "positive_exact_check": true,
+    "negative_exact_check": true,
+    "result_exact_check": true,
+    "operand": {
+      "degenerate": false,
+      "counts": {
+        "vertices": 20,
+        "edges": 30,
+        "faces": 12,
+        "loops": 12,
+        "shells": 1,
+        "solids": 1
+      },
+      "volume": 319.2784176307925,
+      "area": 333.87589733273853,
+      "centroid": [
+        -30.882676833592534,
+        -4.083147357266288,
+        -8.119965826253711
+      ],
+      "inertia": [
+        [
+          3695.129961896135,
+          -311.3924506237672,
+          532.035996934399
+        ],
+        [
+          -311.3924506237672,
+          3077.2990999839967,
+          -1117.671416117908
+        ],
+        [
+          532.035996934399,
+          -1117.671416117908,
+          4553.614369832387
+        ]
+      ],
+      "euler_characteristic": 2,
+      "genus": 0,
+      "probes": []
+    },
+    "result": {
+      "degenerate": false,
+      "counts": {
+        "vertices": 24,
+        "edges": 37,
+        "faces": 15,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1
+      },
+      "volume": 319.2757443545925,
+      "area": 333.7672975108091,
+      "centroid": [
+        -30.882709257697524,
+        -4.0831835682926245,
+        -8.119980147968082
+      ],
+      "inertia": [
+        [
+          3695.0594380053153,
+          -311.35073548755463,
+          532.044634394173
+        ],
+        [
+          -311.35073548755463,
+          3077.232519784244,
+          -1117.6477169916252
+        ],
+        [
+          532.044634394173,
+          -1117.6477169916252,
+          4553.515290301759
+        ]
+      ],
+      "euler_characteristic": 2,
+      "genus": 0,
+      "probes": [
+        {
+          "label": "positive_interior",
+          "point": [
+            -30.882676833454447,
+            -4.08314735719145,
+            -8.119965826290828
+          ],
+          "class": "in"
+        },
+        {
+          "label": "negative_interior",
+          "point": [
+            -26.329508404841746,
+            -4.325867950125983,
+            -8.283401162882498
+          ],
+          "class": "out"
+        },
+        {
+          "label": "removed_rim",
+          "point": [
+            -28.628032938537004,
+            1.0120620644549212,
+            -4.362876910339903
+          ],
+          "class": "out"
+        }
+      ]
+    },
+    "delta": {
+      "volume": -0.002673276199971042,
+      "area": -0.10859982192943107,
+      "centroid": [
+        -3.24241049902696e-05,
+        -3.6211026336552266e-05,
+        -1.432171437087959e-05
+      ]
+    },
+    "stripes": [
+      {
+        "surface": "GeomAbs_BSplineSurface",
+        "supports": [
+          "GeomAbs_Cylinder",
+          "GeomAbs_Plane"
+        ],
+        "samples": 251,
+        "max_residuals": [
+          3.888210964489436e-06,
+          4.90444405727708e-06
+        ]
+      },
+      {
+        "surface": "GeomAbs_Cylinder",
+        "supports": [
+          "GeomAbs_Plane",
+          "GeomAbs_Plane"
+        ],
+        "samples": 256,
+        "max_residuals": [
+          3.733124920302089e-15,
+          4.954370247389761e-15
+        ]
+      },
+      {
+        "surface": "GeomAbs_BSplineSurface",
+        "supports": [
+          "GeomAbs_Plane",
+          "GeomAbs_Cylinder"
+        ],
+        "samples": 243,
+        "max_residuals": [
+          0.00015328381898079002,
+          0.00038300906592088346
+        ]
+      }
+    ]
+  },
+  "nx": {
+    "version": "NX v2506",
+    "build": "9120",
+    "parasolid": null,
+    "journal": "62c6209",
+    "edges_chained": 3,
+    "operand": {
+      "faces": 12,
+      "edges": 30,
+      "volume": 319.2784175825137,
+      "area": 333.87589728884075,
+      "centroid": [
+        -30.882676835217143,
+        -4.083147357965907,
+        -8.119965825872194
+      ]
+    },
+    "result": {
+      "faces": 15,
+      "edges": 37,
+      "volume": 319.2757470201482,
+      "area": 333.76725155818605,
+      "centroid": [
+        -30.882709251789898,
+        -4.083183594702521,
+        -8.119980175286491
+      ]
+    },
+    "delta": {
+      "volume": -0.002670562365591526,
+      "area": -0.10864573065470905,
+      "centroid": [
+        -3.2416572753390935e-05,
+        -3.623673661365956e-05,
+        -1.4349414295793394e-05
+      ]
+    },
+    "stripes": [
+      {
+        "surface": 16,
+        "samples": 256,
+        "split_plane_max": 6.608047442568932e-15,
+        "other_support_max": 4.583000645652646e-15
+      },
+      {
+        "surface": 23,
+        "samples": 240,
+        "split_plane_max": 6.8212102632969615e-15,
+        "other_support_max": 6.252776074688882e-15
+      },
+      {
+        "surface": 23,
+        "samples": 248,
+        "split_plane_max": 6.314948564067891e-15,
+        "other_support_max": 5.115907697472721e-15
+      }
+    ]
+  }
+}
