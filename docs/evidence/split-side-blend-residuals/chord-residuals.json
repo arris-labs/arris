@@ -1,0 +1,59 @@
+{
+  "Arris STEP": {
+    "chords": {
+      "cap": {
+        "samples": 200,
+        "max": 4.095302822554325e-09
+      },
+      "wall": {
+        "samples": 200,
+        "max": 4.1083013206655306e-09
+      }
+    }
+  },
+  "Open CASCADE": {
+    "exact_brep_check": true,
+    "chords": {
+      "cap": {
+        "samples": 200,
+        "max": 4.9408931083530505e-06
+      },
+      "wall": {
+        "samples": 200,
+        "max": 5.5337813814927694e-06
+      }
+    },
+    "relative_volume_gap_vs_arris_step": 1.1717581828394964e-09,
+    "tensor_normalized_inertia_gap_vs_arris_step": 2.1492079821858363e-09
+  },
+  "Open CASCADE refined": {
+    "exact_brep_check": true,
+    "chords": {
+      "cap": {
+        "samples": 200,
+        "max": 3.341083069523937e-06
+      },
+      "wall": {
+        "samples": 200,
+        "max": 3.344541353020314e-06
+      }
+    },
+    "relative_volume_gap_vs_arris_step": 1.7393154229420923e-11,
+    "tensor_normalized_inertia_gap_vs_arris_step": 2.1966459564369862e-11
+  },
+  "Open CASCADE scaled x100": {
+    "exact_brep_check": true,
+    "chords": {
+      "cap": {
+        "samples": 200,
+        "max": 3.341083068469225e-06
+      },
+      "wall": {
+        "samples": 200,
+        "max": 3.3445413516672295e-06
+      }
+    },
+    "relative_volume_gap_vs_arris_step": 1.4708580818416406e-11,
+    "tensor_normalized_inertia_gap_vs_arris_step": 2.729236986502706e-11
+  }
+}

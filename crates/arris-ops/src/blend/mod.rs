@@ -392,7 +392,11 @@ pub fn fillet(
 /// (ADR-0062): each contact lies on its face in the edge's normal plane at
 /// distance `distance` from the edge's point, and the chamfer is the ruled
 /// NURBS surface between the two contact curves, within the faces'
-/// tolerance. The refusals are the fillet's.
+/// tolerance. If the wall contact folds around an open elliptical rim
+/// between a plane and a cylinder, the chamfer returns [`OpError::Degenerate`]
+/// with [`BlendReason::TooLarge`] (`BlendTooLarge`), naming the rim edge and
+/// cylindrical wall.
+/// The other refusals are the fillet's.
 ///
 /// A cusp of two chamfered edges — two circular arcs of one sense under a
 /// plane, or an arc and a straight edge — builds as a [`fillet`]'s does:

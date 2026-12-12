@@ -145,8 +145,8 @@ dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d  benchcad-oracl
   rebuild's scope. The Dec 9 stripe exceeds the far-cap clearance and
   the start revision already refuses it by name. The Dec 1 exact equal
   chord forms a folded wall contact before pcurve fitting.
-- Settled for the Dec 1 fixture. The `0.025` control uses the Open
-  CASCADE record and the measured comparison tolerances in its
-  [README](../../tests/fixtures/blend/split-side-bore-chamfer-fold/README.md).
-  The local chord errors support ADR-0062's allowance for the walked
-  oracle. The in-memory changes remain held to `1e-6` in fixture units.
+- Settled for the Dec 1 fixture. The `0.025` control uses a refined Open
+  CASCADE fit for the whole-body comparison at corpus defaults. Its
+  [README](../../tests/fixtures/blend/split-side-bore-chamfer-fold/README.md)
+  records the default and refined fit evidence. The direct in-memory
+  changes use the Step 1 oracle values and the `1e-6` absolute tolerance.

@@ -180,6 +180,38 @@ and its separate far-cap fixture also pass their scope checks. The
 [pinned Dec 7 chunk](../../../tests/fixtures/blend/split-side-chamfer-full/README.md#replay)
 passes in 38.87 s.
 
+### Whole-body STEP comparison
+
+At `0.025`, Open CASCADE's default stripe fit differs from its reading
+of Arris's STEP by `1.17e-9` in relative volume and `2.15e-9` in
+inertia, normalized by the tensor's largest absolute entry. The fixture
+requests a finer `1e-7` approximation from Open CASCADE's chamfer builder.
+The refined fit passes exact BRepCheck and brings both gaps below `3e-11`.
+The same chamfer built by the default builder at 100 times the scale and
+mapped back confirms the refined measures and chord residuals. The
+corpus compares both cap charts at the default `1e-9` relative volume
+and inertia tolerances. The direct in-memory change checks use the
+original oracle values in the table below.
+
+The [chord diagnostic](chord_residuals.py) takes 200 normal sections in
+the middle 95% of the original rim. At each section it uses the nearest
+intersection of each contact to measure the chord from the rim.
+Run the named corpus case first to generate Arris's STEP in `target/inspect`.
+Then replay the [recorded result](chord-residuals.json) from the checkout
+root with the locked oracle Python.
+
+```sh
+fixture=tests/fixtures/blend/split-side-bore-chamfer-fold
+evidence=docs/evidence/split-side-blend-residuals
+ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
+  -E 'test(=blend_split_side_bore_chamfer_fold)'
+tools/oracle/.venv/bin/python "$evidence/chord_residuals.py" "$fixture" \
+  target/inspect/blend-split-side-bore-chamfer-fold-default.step \
+  > target/inspect/split-side-bore-chamfer-fold-chord-residuals.json
+diff -u "$evidence/chord-residuals.json" \
+  target/inspect/split-side-bore-chamfer-fold-chord-residuals.json
+```
+
 ## Controls and independent measures
 
 Each entry is a result-minus-operand change from that kernel's own

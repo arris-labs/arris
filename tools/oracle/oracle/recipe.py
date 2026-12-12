@@ -107,9 +107,11 @@ Operations, by `op`:
                Open CASCADE leaves out without a word, because it reads
                its faces as tangent, is recorded as `dropped_edges` in
                `expected.json`, ADR-0070)
-    chamfer    of <name>, edges [[x,y,z], ...], distance
+    chamfer    of <name>, edges [[x,y,z], ...], distance,
+               oracle_approximation (optional, in fixture units)
                (edges named as a fillet's; one distance, measured on both
-               faces from the edge)
+               faces from the edge; `oracle_approximation` asks Open CASCADE
+               for a finer 3D and 2D stripe fit)
     offset     of <name>, faces [[x,y,z], ...], distance
                (the faces moved along their outward normals by the signed
                distance, positive adding material, each named by a point
@@ -192,6 +194,7 @@ from OCP.BRepPrimAPI import (
     BRepPrimAPI_MakePrism,
     BRepPrimAPI_MakeRevol,
 )
+from OCP.ChFi3d import ChFi3d_ChBuilder
 from OCP.GeomAbs import GeomAbs_Intersection
 from OCP.GC import GC_MakeArcOfCircle, GC_MakeArcOfEllipse
 from OCP.GProp import GProp_GProps
@@ -770,7 +773,7 @@ def _split(shape: TopoDS_Shape, spec: dict, params: dict[str, float]) -> dict[st
     }
 
 
-def _note_dropped(builder, edges, points, params: dict[str, float], dropped: list[list[float]] | None) -> None:
+def _note_dropped(contour_of, edges, points, params: dict[str, float], dropped: list[list[float]] | None) -> None:
     """Appends to `dropped` the point of each asked edge that no contour of
     the built fillet or chamfer took. `Add` leaves out, without a word, an
     edge whose faces it reads as tangent (ADR-0070); the result is the
@@ -778,7 +781,7 @@ def _note_dropped(builder, edges, points, params: dict[str, float], dropped: lis
     if dropped is None:
         return
     for edge, point in zip(edges, points):
-        if builder.Contour(edge) == 0:
+        if contour_of(edge) == 0:
             dropped.append(vector(point, params))
 
 
@@ -1115,7 +1118,7 @@ def _build_step(
         for edge in edges:
             mf.Add(radius, edge)
         result = _checked(mf, "fillet")
-        _note_dropped(mf, edges, points, params, dropped)
+        _note_dropped(mf.Contour, edges, points, params, dropped)
         return result
     if op == "chamfer":
         shape = ref(step["of"])
@@ -1125,12 +1128,26 @@ def _build_step(
         points = step["edges"]
         if not isinstance(points, list) or not points:
             raise OracleError("chamfer needs a list of edge points")
-        mc = BRepFilletAPI_MakeChamfer(shape)
         edges = [_edge_at(shape, vector(p, params), probe) for p in points]
+        if "oracle_approximation" in step:
+            approximation = number(step["oracle_approximation"], params)
+            if not 0.0 < approximation <= 1e-5:
+                raise OracleError("chamfer oracle_approximation must be positive and at most 1e-5")
+            mc = ChFi3d_ChBuilder(shape)
+            # Keep ChFi3d's default angular, spine marching and deflection
+            # settings. Tighten only the 3D and 2D approximations.
+            mc.SetParams(0.01, 1e-4, 1e-5, approximation, approximation, 1e-3)
+            for edge in edges:
+                mc.Add(distance, edge)
+            mc.Compute()
+            result = _checked(mc, "chamfer")
+            _note_dropped(mc.Contains, edges, points, params, dropped)
+            return result
+        mc = BRepFilletAPI_MakeChamfer(shape)
         for edge in edges:
             mc.Add(distance, edge)
         result = _checked(mc, "chamfer")
-        _note_dropped(mc, edges, points, params, dropped)
+        _note_dropped(mc.Contour, edges, points, params, dropped)
         return result
     if op == "offset":
         shape = ref(step["of"])

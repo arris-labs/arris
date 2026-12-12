@@ -447,12 +447,13 @@ chord from `q` to `p`, as the table's chamfers.
 An open walked chamfer of an elliptical plane–cylinder rim checks the
 retained 3D wall contact for a fold before fitting its pcurve. At the
 rim's axial extremum, the equal chord starts to reverse the contact's
-angular direction at `d = R / tan(tilt)`, where `tilt` is the angle
-between the split normal and cylinder axis, taken acute. Above that
-limit the meridian through the ellipse's major axis can cross the
-contact twice at the same point. Two hits inside the retained range,
+angular direction at `d = R / tan(tilt)`, where `tilt` is the acute angle
+between the rim-plane normal and cylinder axis. At or above that limit
+the meridian through the ellipse's major axis can cross the contact twice
+at the same point. Two transverse hits strictly inside the retained range,
 within the contact tolerance of each other and with an intervening point
-outside it, give `BlendTooLarge` with the rim edge and wall.
+farther than that tolerance from both, give `BlendTooLarge` with the rim
+edge and wall.
 
 An open walked fillet checks its cylindrical contacts and the planar
 contacts paired with them against their support faces' loop polygons

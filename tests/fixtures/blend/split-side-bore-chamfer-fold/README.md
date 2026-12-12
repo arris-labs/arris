@@ -12,15 +12,15 @@ admitted `0.034` and `0.025` chamfers pass Full live and after native
 read-back in both cap charts.
 
 Exact Open CASCADE BRepCheck accepts the `0.034` and `0.025` controls
-and rejects the results at `0.035` and `0.05`. The fixture's expected
-record is for `0.025`. In 200 normal sections along the middle 95% of
-the rim, the maximum cap and wall chord errors are `4.10e-9` and
-`4.11e-9` for Arris's STEP and `4.94e-6` and `5.53e-6` for in-memory
-Open CASCADE. Under ADR-0062 the STEP comparison permits `2e-9` relative
-volume error and `1e-8` relative inertia error, covering measured
-differences of `1.19e-9` and `9.83e-9`. The in-memory changes in volume
-and area agree to `1e-6` in fixture units. The fixture also checks
-provenance, interruption rollback and a byte-identical retry.
+and rejects the results at `0.035` and `0.05`. In 200 normal sections
+along the middle 95% of the `0.025` rim, the maximum cap and wall chord
+errors are `4.10e-9` and `4.11e-9` for Arris's STEP, `4.94e-6` and
+`5.53e-6` for Open CASCADE's default fit, and `3.34e-6` and `3.34e-6`
+for its refined fit. The whole-body `0.025` oracle uses the refined fit
+and both charts pass the default STEP tolerances. The original Open
+CASCADE volume and area changes agree within `1e-6` in fixture units
+in each chart. The fixture also checks provenance, interruption rollback
+and a byte-identical retry.
 
 Run from the Arris checkout root with the locked oracle Python:
 
@@ -29,6 +29,9 @@ fixture=tests/fixtures/blend/split-side-bore-chamfer-fold
 tools/oracle/.venv/bin/python tools/oracle/expected.py "$fixture"
 ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
   -E 'test(=blend_split_side_bore_chamfer_fold)'
+ARRIS_READ_BACK=split-side-bore-chamfer-fold ARRIS_ORACLE_CACHE=off \
+  cargo nextest run -p arris-io --test step_read \
+  -E 'test(=the_staged_fixtures_read_back)'
 ARRIS_PROPTEST_SEED=50282632e318d12a748762e16b408ef6de64b4e3c2f987ac1e247a27c9314de7 \
   ARRIS_PROPTEST_CASES=5000 ARRIS_PROPTEST_CHUNK=102 \
   cargo nextest run -p arris-ops --test split_prop \

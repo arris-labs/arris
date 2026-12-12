@@ -72,7 +72,9 @@ cache; `ci.yml` sets it, so CI always runs the oracle.
   `Contour` took, one Open CASCADE leaves out without a word because it
   reads its faces as tangent, has its point recorded as `dropped_edges`
   beside the result, in `expected.json` and in a battery case's answer, only
-  where there is one (ADR-0070); `offset` is
+  where there is one (ADR-0070). A chamfer step may request a finer Open
+  CASCADE stripe fit in fixture units with `oracle_approximation`.
+  `offset` is
   `BRepOffset_MakeOffset` with offset 0 and the intersection join, each
   moved face given its distance by `SetOffsetOnFace` and named by a point
   the same way, the named faces first closed over tangent edges as Arris
