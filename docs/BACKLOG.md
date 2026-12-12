@@ -4,7 +4,10 @@
 
 ## Findings
 
-**Last contiguous Nightly run reviewed:** `48844036096` (2026-12-11).
+**Last contiguous Nightly run reviewed:** `49000255494` (2026-12-12).
+
+[Dec 12 review](evidence/backlog/nightly-runs.md#december-12) covers
+all jobs including eight property failures in green jobs.
 
 Split-side blend residuals selection reviewed the available reports from
 the [Dec 11 Nightly](https://github.com/arris-labs/arris/actions/runs/48844036096)
@@ -109,11 +112,44 @@ regression still takes minutes and reports the recorded centroid gap.
   0/96 folds on the wall. Both return `BlendTooLarge` with the rim and
   obstructing face. Fillet 2/12 meets at its shared arc and passes Full
   live and after native read-back. [Witnesses and controls](evidence/split-side-dec11-blends/README.md)
-- Replay the four independent S5 fillet pairs from Dec 4 (1/3, 3/100)
-  and Dec 5 (0/135, 2/131) on the current checker. Keep the matching
-  Nightly keys.
-  [Run seeds and chunks](evidence/backlog/nightly-runs.md) ·
-  [Historical witnesses](evidence/backlog/blend-replays.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+- [Dec 12](evidence/backlog/nightly-runs.md#december-12) adds two positive
+  fillets on the older revision. Replay 1/17 (L5 and S5) and 0/149
+  (S5? NURBS pair) separately before counting current failures.
+
+#### Dec 4–5 seam probe
+
+On 2026-12-13 at `96bf0fb924d247822f8b907132cd4ab1aed81aa6`, check
+whether the [historical S5? rows](evidence/backlog/blend-replays.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+still need geometry work. Stop after four JUnit minima and the Dec 11
+2/12 control. Require a built radius 0.05 fillet, clean Full live and
+after native read-back, and audited provenance. All five built and
+passed audit with zero violations. Each S5? below is one unchecked row.
+
+| Draw | Side and rim | Historical pair | Live Full | Native Full |
+|---|---|---|---|---|
+| Dec 4 1/3 | negative +e79 | NURBS f118/f119 | clean | clean |
+| Dec 4 3/100 | negative +e38 | NURBS f83/f84 | clean | clean |
+| Dec 5 0/135 | positive +e82 | cylinder/NURBS f69/f70 | S5? s13 f69/f70 | S5? s0 f10/f11 |
+| Dec 5 2/131 | negative +e46 | NURBS f69/f70 | S5? s17 f69/f70 | S5? s0 f4/f5 |
+| Dec 11 2/12 | positive −e45 | NURBS f66/f67 | clean | clean |
+
+For the exact replay use the `minimal failing input` from each fillet's
+`system-err` in the [Dec 4](https://github.com/arris-labs/arris/actions/runs/47257112183/artifacts/15817143710)
+and [Dec 5](https://github.com/arris-labs/arris/actions/runs/47510597776/artifacts/15936145594)
+JUnit. A scratch copy of [split_prop](../crates/arris-ops/tests/split_prop.rs)
+used the printed units without normalization (quaternions xyzw), preserved
+the property order through both blends on the named side and inspected
+the fillet before the internal-error exemption. Run the same chunk with
+`ARRIS_SPLIT_NATIVE_REPLAY=1 ARRIS_PROPTEST_CASES=5000 ARRIS_PROPTEST_SEED=$seed ARRIS_PROPTEST_CHUNK=$chunk cargo nextest run -p arris-ops --test split_prop -E "test(=a_side_is_an_operand_of_every_operation::shard_$shard)"`
+using the [run seeds](evidence/backlog/nightly-runs.md). A green chunk
+alone cannot establish the exact verdict.
+
+Keep the Nightly keys. Prioritize Dec 5 0/135 for the distinct mixed
+pair, then 2/131 against `split_side_dec11_fillet_2_12`. Determine
+whether any section crosses both trims away from shared topology.
+Neither unchecked result proves a crossing. Batch the two passing Dec 4
+draws for missing direct tests and oracle fixtures. No oracle comparison
+or consumer replay in this probe.
 
 ### Traced S5 branches at a shared vertex
 
@@ -427,6 +463,9 @@ regression still takes minutes and reports the recorded centroid gap.
 
 ### blend-properties-leave-s5-undecided
 
+- [Dec 12](evidence/backlog/nightly-runs.md#december-12) adds a distinct
+  cylinder/torus pair at the four-edge vertex (0/41) and repeats the
+  oblique plane/NURBS pair (2/35).
 - Full leaves plane/NURBS, torus/torus and fitted-skin pairs undecided.
   Dec 8 four-edge fillet shard 1/chunk 61 leaves torus f35/f36. Dec 10
   oblique-chain shard 1/chunk 46 leaves plane/NURBS f43/f53. Reduce

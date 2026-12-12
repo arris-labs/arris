@@ -450,3 +450,37 @@ reports 146 agreements and seven mutual refusals across 153 stages.
 The CTC-02 AP242 drill count and seven named waits remain.
 [Bench](https://github.com/arris-labs/arris/actions/runs/48844036096/artifacts/16559077765)
 has no shared case past 3×.
+
+## December 12
+
+[Run 49000255494](https://github.com/arris-labs/arris/actions/runs/49000255494)
+on `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb` has nine failures in
+13 JUnits including differential. For the eight reported chunks use
+`ARRIS_PROPTEST_CASES=5000`, the shard and `ARRIS_PROPTEST_CHUNK` below
+and `ARRIS_PROPTEST_SEED=1fa2d30b1dd63a63093727a8d4f09d784e74fc1e15f91ced26ba47af438f20d8`.
+
+- [Blend S5](../../BACKLOG.md#blend-properties-leave-s5-undecided).
+  [blend-rest](https://github.com/arris-labs/arris/actions/runs/49000255494/artifacts/16638407063)
+  failed on the unlisted four-edge vertex fillet 0/41, S5? s3 cylinder
+  f28 / torus f35. The green blend-named job
+  recorded oblique chains 2/35 with S5? s5 plane f43 / NURBS f53.
+- [Split Full](../../BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full).
+  Both [positive fillets](https://github.com/arris-labs/arris/actions/runs/49000255494/artifacts/16636592819)
+  predate the Dec 11 fixes. 1/17 reports L5 f84 and S5 s13 f54/f86.
+  0/149 leaves S5? s15 f82/f83 (both NURBS). Replay before assigning
+  either draw to a current fault.
+- [Extrema](../../BACKLOG.md#extrema-surfaces-and-neighbours-fail-on-nurbs-grids).
+  `nurbs_feet` misses grid minima in n1/10, n2/38 and n0/105 (3, 0
+  and 3 points). `random_pairs` s3/126 misses a local minimum at
+  [4.949576498653727, 81.59830729166902].
+- [Timeout](../../BACKLOG.md#nightly-tests-time-out-at-four-hours).
+  `intersect_surfaces::every_other_pair_is_unsupported` reached 7200 s
+  without a chunk. Eight failures were in green jobs.
+
+Differential and four fuzz jobs passed.
+[body_read](https://github.com/arris-labs/arris/actions/runs/49000255494/job/150715020845)
+was cancelled after four hours. [Real parts](https://github.com/arris-labs/arris/actions/runs/49000255494/artifacts/16628054508)
+failed with the CTC-02 AP242 drill-count disagreement and seven named
+waits. The 153 survey stages give 146 agreements and seven mutual refusals.
+[Bench](https://github.com/arris-labs/arris/actions/runs/49000255494/artifacts/16629043937)
+reports zero shared cases past 3×.
