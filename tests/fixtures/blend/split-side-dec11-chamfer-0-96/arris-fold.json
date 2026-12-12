@@ -1,0 +1,406 @@
+{
+  "0-96": {
+    "size": 0.05,
+    "blend": {
+      "entities": [
+        "e47",
+        "f32"
+      ],
+      "error": "BlendTooLarge",
+      "model_unchanged": true
+    },
+    "negative": {
+      "area": 423.68470101082244,
+      "centroid": [
+        0.6499637965491591,
+        -0.13737330796409636,
+        0.1681290539370997
+      ],
+      "probes": {
+        "negative_center": "in",
+        "positive_center": "out",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        5,
+        15,
+        10
+      ],
+      "volume": 496.7842090769424
+    },
+    "plane": {
+      "normal": [
+        -0.9616370332766006,
+        0.26126343976338745,
+        -0.08363989044697064
+      ],
+      "origin": [
+        -1.3066926059179627,
+        2.1274166860629893,
+        -3.7871350792648446
+      ],
+      "x": [
+        0.06891960772793586,
+        0.5252065599043811,
+        0.8481793189556283
+      ]
+    },
+    "positive": {
+      "area": 201.34743966208384,
+      "centroid": [
+        -2.7303082526610196,
+        0.7406102073353834,
+        -0.8993998702788829
+      ],
+      "probes": {
+        "negative_center": "out",
+        "positive_center": "in",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        6,
+        12,
+        8
+      ],
+      "volume": 107.6744996833088
+    },
+    "rim": "e47",
+    "selector": [
+      -2.2918102486142757,
+      0.7120555152698564,
+      3.1179849092428533
+    ],
+    "full": {
+      "negative": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "positive": [
+        "live Full",
+        "native read-back Full"
+      ]
+    }
+  },
+  "0-96-above-fold-limit": {
+    "size": 0.0231,
+    "blend": {
+      "entities": [
+        "e47",
+        "f32"
+      ],
+      "error": "BlendTooLarge",
+      "model_unchanged": true
+    },
+    "negative": {
+      "area": 423.68470101082244,
+      "centroid": [
+        0.6499637965491591,
+        -0.13737330796409636,
+        0.1681290539370997
+      ],
+      "probes": {
+        "negative_center": "in",
+        "positive_center": "out",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        5,
+        15,
+        10
+      ],
+      "volume": 496.7842090769424
+    },
+    "plane": {
+      "normal": [
+        -0.9616370332766006,
+        0.26126343976338745,
+        -0.08363989044697064
+      ],
+      "origin": [
+        -1.3066926059179627,
+        2.1274166860629893,
+        -3.7871350792648446
+      ],
+      "x": [
+        0.06891960772793586,
+        0.5252065599043811,
+        0.8481793189556283
+      ]
+    },
+    "positive": {
+      "area": 201.34743966208384,
+      "centroid": [
+        -2.7303082526610196,
+        0.7406102073353834,
+        -0.8993998702788829
+      ],
+      "probes": {
+        "negative_center": "out",
+        "positive_center": "in",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        6,
+        12,
+        8
+      ],
+      "volume": 107.6744996833088
+    },
+    "rim": "e47",
+    "selector": [
+      -2.2918102486142757,
+      0.7120555152698564,
+      3.1179849092428533
+    ],
+    "full": {
+      "negative": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "positive": [
+        "live Full",
+        "native read-back Full"
+      ]
+    }
+  },
+  "0-96-below-fold-limit": {
+    "size": 0.0228,
+    "blend": {
+      "audit": "Ok(())",
+      "body": "b14",
+      "built": {
+        "area": 201.3395179184834,
+        "centroid": [
+          -2.7303118671968263,
+          0.7406036823471236,
+          -0.8994403511185339
+        ],
+        "probes": {
+          "negative_center": "out",
+          "positive_center": "in",
+          "selected_rim": "out"
+        },
+        "shells_faces_edges_vertices": [
+          1,
+          7,
+          15,
+          10
+        ],
+        "volume": 107.67377085585966
+      },
+      "change": {
+        "area": -0.007921743600434183,
+        "volume": -0.0007288274491372704
+      }
+    },
+    "negative": {
+      "area": 423.68470101082244,
+      "centroid": [
+        0.6499637965491591,
+        -0.13737330796409636,
+        0.1681290539370997
+      ],
+      "probes": {
+        "negative_center": "in",
+        "positive_center": "out",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        5,
+        15,
+        10
+      ],
+      "volume": 496.7842090769424
+    },
+    "plane": {
+      "normal": [
+        -0.9616370332766006,
+        0.26126343976338745,
+        -0.08363989044697064
+      ],
+      "origin": [
+        -1.3066926059179627,
+        2.1274166860629893,
+        -3.7871350792648446
+      ],
+      "x": [
+        0.06891960772793586,
+        0.5252065599043811,
+        0.8481793189556283
+      ]
+    },
+    "positive": {
+      "area": 201.34743966208384,
+      "centroid": [
+        -2.7303082526610196,
+        0.7406102073353834,
+        -0.8993998702788829
+      ],
+      "probes": {
+        "negative_center": "out",
+        "positive_center": "in",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        6,
+        12,
+        8
+      ],
+      "volume": 107.6744996833088
+    },
+    "rim": "e47",
+    "selector": [
+      -2.2918102486142757,
+      0.7120555152698564,
+      3.1179849092428533
+    ],
+    "full": {
+      "negative": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "positive": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "result": [
+        "live Full",
+        "native read-back Full"
+      ]
+    },
+    "step_contact_residuals": {
+      "cap": {
+        "samples": 200,
+        "max": 7.443527322292809e-09
+      },
+      "wall": {
+        "samples": 200,
+        "max": 7.433015279667554e-09
+      }
+    }
+  },
+  "0-96-control": {
+    "size": 0.022,
+    "blend": {
+      "audit": "Ok(())",
+      "body": "b14",
+      "built": {
+        "area": 201.33978674968793,
+        "centroid": [
+          -2.730311624902704,
+          0.7406041230280569,
+          -0.8994376286464654
+        ],
+        "probes": {
+          "negative_center": "out",
+          "positive_center": "in",
+          "selected_rim": "out"
+        },
+        "shells_faces_edges_vertices": [
+          1,
+          7,
+          15,
+          10
+        ],
+        "volume": 107.67381979436423
+      },
+      "change": {
+        "area": -0.007652912395911926,
+        "volume": -0.0006798889445605028
+      }
+    },
+    "negative": {
+      "area": 423.68470101082244,
+      "centroid": [
+        0.6499637965491591,
+        -0.13737330796409636,
+        0.1681290539370997
+      ],
+      "probes": {
+        "negative_center": "in",
+        "positive_center": "out",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        5,
+        15,
+        10
+      ],
+      "volume": 496.7842090769424
+    },
+    "plane": {
+      "normal": [
+        -0.9616370332766006,
+        0.26126343976338745,
+        -0.08363989044697064
+      ],
+      "origin": [
+        -1.3066926059179627,
+        2.1274166860629893,
+        -3.7871350792648446
+      ],
+      "x": [
+        0.06891960772793586,
+        0.5252065599043811,
+        0.8481793189556283
+      ]
+    },
+    "positive": {
+      "area": 201.34743966208384,
+      "centroid": [
+        -2.7303082526610196,
+        0.7406102073353834,
+        -0.8993998702788829
+      ],
+      "probes": {
+        "negative_center": "out",
+        "positive_center": "in",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        6,
+        12,
+        8
+      ],
+      "volume": 107.6744996833088
+    },
+    "rim": "e47",
+    "selector": [
+      -2.2918102486142757,
+      0.7120555152698564,
+      3.1179849092428533
+    ],
+    "full": {
+      "negative": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "positive": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "result": [
+        "live Full",
+        "native read-back Full"
+      ]
+    },
+    "step_contact_residuals": {
+      "cap": {
+        "samples": 200,
+        "max": 7.1645130834963044e-09
+      },
+      "wall": {
+        "samples": 200,
+        "max": 7.154275935561394e-09
+      }
+    }
+  }
+}

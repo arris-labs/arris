@@ -318,3 +318,80 @@ impl Chord {
         )
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::blend::walked::contacts;
+
+    #[test]
+    fn split_side_dec11_chamfer_fold_uses_only_retained_hits() {
+        // A rigid placement of the 0/96 supports with the same radius and
+        // tilt. Only the kept range changes between the fold checks.
+        let radius = 0.662135892691856;
+        let cosine = radius / 19.15132357088;
+        let sine = (1.0_f64 - cosine * cosine).sqrt();
+        let frame = Frame::from_orthonormal(
+            Point3::origin(),
+            Vec3::new(cosine, 0.0, sine),
+            Vec3::y(),
+            Vec3::new(-sine, 0.0, cosine),
+        )
+        .unwrap();
+        let ellipse = Curve::Ellipse {
+            frame,
+            major_radius: radius / cosine,
+            minor_radius: radius,
+        };
+        let wall = Surface::Cylinder {
+            frame: Frame::world(),
+            radius,
+        };
+        let cap = Surface::Plane { frame };
+        let kept = Interval::new(-0.5, 0.5).unwrap();
+        let mut meter = Meter::default();
+        let chord = Chord::new(
+            &Chording {
+                surfaces: [&wall, &cap],
+                inward: [-1.0, 1.0],
+                distance: 0.05,
+                edge: &ellipse,
+                range: kept,
+                closed: false,
+            },
+            &mut meter,
+        )
+        .unwrap();
+        let fit_tol = arris_math::Precision::DEFAULT.tolerance();
+        let skin = chord.skin(fit_tol, &mut meter).unwrap();
+        let [line, _] = contacts(&skin.surface).unwrap();
+        let line = Curve::Nurbs(line);
+        // Retain one return and the intervening meridian crossing. Check
+        // both sides so the guard cannot accidentally use an untrimmed hit.
+        for tol in [
+            fit_tol,
+            Tolerance::new(4.0 * fit_tol.linear, fit_tol.angular),
+        ] {
+            assert!(
+                chord
+                    .wall_contact_folds(0, &line, kept, tol, &mut meter)
+                    .unwrap()
+            );
+            for range in [
+                Interval::new(-0.5, 0.02).unwrap(),
+                Interval::new(-0.02, 0.5).unwrap(),
+            ] {
+                assert!(
+                    !chord
+                        .wall_contact_folds(0, &line, range, tol, &mut meter)
+                        .unwrap()
+                );
+            }
+        }
+        let mut stopped = Meter::new(&arris_math::Control::budget(0));
+        assert!(matches!(
+            chord.wall_contact_folds(0, &line, kept, fit_tol, &mut stopped),
+            Err(OpError::Interrupted(_))
+        ));
+    }
+}

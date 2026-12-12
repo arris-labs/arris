@@ -453,7 +453,10 @@ the meridian through the ellipse's major axis can cross the contact twice
 at the same point. Two transverse hits strictly inside the retained range,
 within the contact tolerance of each other and with an intervening point
 farther than that tolerance from both, give `BlendTooLarge` with the rim
-edge and wall.
+edge and wall. A return cut away by an end trim is outside this test.
+The [Dec 11 bore chamfer replay](../evidence/split-side-dec11-blends/README.md#chamfer-096-witnesses)
+measures a retained return and a separate interior crossing with the
+wall.
 
 An open walked fillet checks its cylindrical contacts and the planar
 contacts paired with them against their support faces' loop polygons

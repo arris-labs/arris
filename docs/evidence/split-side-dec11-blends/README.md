@@ -16,7 +16,7 @@ following outcomes.
 | Draw | Archived revision `af8a24ec` | Start revision `983fbe84` | Admitted control |
 | --- | --- | --- | --- |
 | [Fillet 3/72][fillet] | L5 on wall `f73` and cap `f76`. S5 on bore `f29` and stripe `f78`. | `BlendTooLarge(e46, f27)`. Model bytes unchanged. | Radii `0.025` and `0.0409`, Full live and after native read-back. |
-| [Chamfer 0/96][chamfer] | E8 on `e114`, L5 on bore wall `f68` and S5 on `f68/f70`. | `BlendTooLarge(e47, f32)`. Model bytes unchanged. | Distance `0.022`, Full live and after native read-back. |
+| [Chamfer 0/96][chamfer] | E8 on `e114`, L5 on bore wall `f68` and S5 on `f68/f70`. | `BlendTooLarge(e47, f32)`. Model bytes unchanged. | Distances `0.022` and `0.0228`, Full live and after native read-back. |
 | [Fillet 2/12][seam] | S5? on NURBS stripes `f66/f67`. | Full live and after native read-back. | Radius `0.05` itself passes. |
 
 The historical chamfer retains `e114` on
@@ -27,8 +27,9 @@ of `0.0160232` from the nearer hit. Across the other 21 pairs the largest
 gap is `9.74498e-8` and the smallest midpoint excursion is
 `1.84914e-7`. Bore `f68` and stripe `f70` share `e114`.
 The original bore radius and tilt give an angular reversal at
-`R / tan(tilt) = 0.02290631297138`. The retained meridian hits and the
-two face rows still need to be accounted for. The [witness replay](witnesses.rs)
+`R / tan(tilt) = 0.02290631297138`. The [chamfer witnesses](#chamfer-096-witnesses)
+give the meridian roots, the wall's loop crossing and the stripe's
+separate intersection with the bore. The [witness replay](witnesses.rs)
 evaluates the stored edge at the reported parameters.
 [Output](historical-witnesses.txt)
 
@@ -78,7 +79,7 @@ STEP transfer. The raw NX records preserve the failed sampling attempts
 as well as the completed measurements.
 
 [fillet]: ../../../tests/fixtures/blend/split-side-dec11-fillet-3-72
-[chamfer]: ../../../tests/fixtures/regression/split-side-dec11-chamfer-0-96
+[chamfer]: ../../../tests/fixtures/blend/split-side-dec11-chamfer-0-96
 [seam]: ../../../tests/fixtures/regression/split-side-dec11-fillet-2-12
 
 ## Reproduce the exact reports
@@ -89,8 +90,8 @@ with `sha256sum --check --strict`. Then run `replay_dec11 3 72`,
 `replay_dec11 0 96` and `replay_dec11 2 12` using the plan's function.
 The three historical tests fail their desired Full assertions.
 At step 1 (`651e22d5`), including both ignored nominal tests gives two
-expected failures and three passing controls and replays. The 3/72
-nominal refusal and its limit controls now pass as direct tests.
+expected failures and three passing controls and replays. The 3/72 and
+0/96 nominal refusals and their limit controls now pass as direct tests.
 
 ```sh
 capture="$PWD/target/split-side-dec11-blends-step1"
@@ -216,3 +217,60 @@ tools/oracle/.venv/bin/python "$evidence/fillet_clearance.py" "$fixture" \
 ARRIS_SPLIT_DEC11_CAPTURE="$PWD/target/split-side-dec11-blends-step2/current" \
   cargo nextest run -p arris-ops --test split_prop -E 'test(/split_side_dec11_fillet_3_72/)'
 ```
+
+## Chamfer 0/96 witnesses
+
+The recorded E8 pairs lie inside the retained `e114` range. The first
+pair locates the return near the ellipse's major axis. The other 21
+pairs lie in two clusters, around `6.254–6.255` and `6.311–6.313`.
+Each pair is within the edge's tolerance with an excursion beyond it,
+including the smallest excursion of `1.84914e-7`. The major-axis return
+alone proves the fold used by the guard. [Stored E8 pairs](historical-witnesses.txt)
+
+In bore coordinates measured from the ellipse centre, the rim is
+`(R cos θ, R sin θ, H cos θ)` with `H = R tan(tilt)` and the returning
+meridian at `(R, 0, z)`. For a point on that generator to lie in the
+rim's normal plane away from the axial extremum, its axial chord
+component must equal `−R²/H`. The squared chord length is then
+`2R²(1 − cos θ) + (R²/H)²`. At distance `0.05` the two returns lie at
+`2π ± 2 asin(sqrt(d² − (R²/H)²) / (2R))`. Evaluating the stored contact
+against that meridian finds both returns at `6.216049992490` and
+`6.350320616353`, within `4.552e-9` of each other and with an
+excursion of `0.01602326` between them. The third hit at `2π` is
+the intervening crossing. The fitted hits satisfy the chord length
+and normal plane within `1e-7`.
+
+On `f68`, the stored `e114` pcurve crosses itself transversely at
+`6.216049988007` and `6.350320626427`, with a 3D gap of `7.702e-9`
+and `3.444` clearance from the nearest incident vertex. This accounts
+for L5. S5 has a different witness. At stripe `v = 6.226361431380`
+the signed bore equation changes sign across stripe `u = 0.146628686`.
+The root `(-2.292445733, 0.729893274, 3.161140560)` is inside both
+trims, with UV clearances of `3.292e-4` on the wall and `0.1466` on
+the stripe. Both faces classify it away from `e114` and the other trim
+entities. [Pcurve and interior witnesses](chamfer-0-96-witnesses.txt)
+
+At distance `0.0231` the exact midpoint excursion from the returning
+pair is `(d − R²/H)² / (2R²/H) = 8.189e-7`. At `0.0228` the
+major-axis return equation has no two roots. The exact public replays
+confirm the named refusal and admitted control at these sizes. The
+fitted-contact unit test holds the same radius and tilt and changes
+just the trimmed range. The fold guard refuses when both returns
+are interior and clears the fold test when either one is trimmed
+away, including with a looser section tolerance.
+
+Run in Bash from the repository root after capturing the historical
+0/96 model. Append the diagnostic once to the historical test file.
+
+```sh
+capture="$PWD/target/split-side-dec11-blends-step1"
+evidence=docs/evidence/split-side-dec11-blends
+cat "$evidence/chamfer-0-96.rs" >> "$capture/historical-tree/crates/arris-ops/tests/split_prop.rs"
+ARRIS_SPLIT_DEC11_CAPTURE="$capture" \
+  tools/replay-in-worktree.sh "$capture/historical-tree" \
+  cargo test -p arris-ops --test split_prop dec11_inspect_chamfer_0_96 -- --nocapture \
+  | rg '^(meridian|near-limit|f68)' | diff -u "$evidence/chamfer-0-96-witnesses.txt" -
+```
+
+The [promoted fixture][chamfer] regenerates the exact Arris reports,
+the contact residuals and both oracle control comparisons.

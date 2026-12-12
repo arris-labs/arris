@@ -1,12 +1,10 @@
 {
   "description": "Dec 11 Nightly shard 0, chunk 96. First positive split cap rim of the posed drilled cylinder.",
   "params": {
-    "size": 0.05
+    "size": 0.022
   },
   "variants": {
-    "control": {
-      "size": 0.022
-    }
+    "near_limit": {"size": 0.0228}
   },
   "steps": [
     {

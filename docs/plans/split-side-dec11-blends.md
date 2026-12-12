@@ -70,11 +70,13 @@ and include an Unreleased bullet for changed behaviour.
   and retain a genuine crossing just beyond it.
   [The overrun and controls](../evidence/split-side-dec11-blends/README.md#fillet-372-witnesses)
   establish the existing refusal.
-- [ ] Step 3 **[3]** — Resolve chamfer 0/96. Check e114 around
+- [x] Step 3 **[3]** — Resolve chamfer 0/96. Check e114 around
   `6.216049984987714` and `6.350320593193365` and the remaining E8
   pairs against the retained range. Explain L5 f68 and S5 f68/f70.
   Test the existing fold guard with both hits retained and one trimmed
   away. Fix only the demonstrated gap.
+  [The retained fold, face crossings and controls](../evidence/split-side-dec11-blends/README.md#chamfer-096-witnesses)
+  establish the existing refusal.
 - [ ] Step 4 **[3]** — Decide fillet 2/12 on f66/f67. Distinguish an
   interior intersection from a shared seam or separation. Repair the
   construction for a true crossing or restore the missing section or

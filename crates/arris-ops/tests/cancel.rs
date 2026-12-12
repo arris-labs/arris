@@ -225,7 +225,16 @@ fn a_budget_interrupts_the_exposed_cylinder_bridge() {
 
 #[test]
 fn split_side_dec11_fillet_interrupts_and_retries() {
-    let dir = fixtures::corpus_root().join("blend/split-side-dec11-fillet-3-72");
+    assert_split_side_dec11_interrupts_and_retries("blend/split-side-dec11-fillet-3-72");
+}
+
+#[test]
+fn split_side_dec11_chamfer_interrupts_and_retries() {
+    assert_split_side_dec11_interrupts_and_retries("blend/split-side-dec11-chamfer-0-96");
+}
+
+fn assert_split_side_dec11_interrupts_and_retries(fixture: &str) {
+    let dir = fixtures::corpus_root().join(fixture);
     for variant in ["default", "near_limit"] {
         let inputs = corpus::inputs(&dir, variant).unwrap();
         let before = native::to_bytes(&inputs.model).unwrap();

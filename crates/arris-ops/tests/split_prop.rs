@@ -1468,9 +1468,20 @@ fn dec11_case_0_96() -> Case {
 }
 
 #[test]
-#[ignore = "confirm the retained bore contact fold before accepting BlendTooLarge"]
 fn split_side_dec11_chamfer_0_96() {
-    assert_split_side_dec11(&dec11_case_0_96(), "0-96", Dec11Blend::Chamfer, 0.05);
+    assert_split_side_dec11(&dec11_case_0_96(), "0-96", Dec11Blend::ChamferRefuses, 0.05);
+}
+
+#[test]
+fn split_side_dec11_chamfer_0_96_fold_limit() {
+    let case = dec11_case_0_96();
+    assert_split_side_dec11(&case, "0-96-below-fold-limit", Dec11Blend::Chamfer, 0.0228);
+    assert_split_side_dec11(
+        &case,
+        "0-96-above-fold-limit",
+        Dec11Blend::ChamferRefuses,
+        0.0231,
+    );
 }
 
 #[test]
@@ -1546,6 +1557,7 @@ enum Dec11Blend {
     StockRimFillet(&'static str),
     FilletRefuses(FaceId),
     Chamfer,
+    ChamferRefuses,
 }
 
 fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f64) {
@@ -1570,7 +1582,7 @@ fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f6
     settle(&model, "fuse with the positive side", &[side, probe], made).unwrap();
     let cap = split_cap(&halves, PlaneSide::Positive).unwrap();
     let rim = cap_rim(&model, cap).unwrap().unwrap();
-    if matches!(blend, Dec11Blend::Chamfer) {
+    if matches!(blend, Dec11Blend::Chamfer | Dec11Blend::ChamferRefuses) {
         let _earlier = arris_ops::fillet(&mut model, side, &[rim], 0.05, &Control::NONE);
     }
     let before = native::to_bytes(&model).unwrap();
@@ -1578,7 +1590,9 @@ fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f6
         Dec11Blend::Fillet | Dec11Blend::StockRimFillet(_) | Dec11Blend::FilletRefuses(_) => {
             arris_ops::fillet(&mut model, side, &[rim], size, &Control::NONE)
         }
-        Dec11Blend::Chamfer => arris_ops::chamfer(&mut model, side, &[rim], size, &Control::NONE),
+        Dec11Blend::Chamfer | Dec11Blend::ChamferRefuses => {
+            arris_ops::chamfer(&mut model, side, &[rim], size, &Control::NONE)
+        }
     };
     if made.is_err() {
         assert_eq!(native::to_bytes(&model).unwrap(), before);
@@ -1609,17 +1623,23 @@ fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f6
 
     assert_live_and_read_back(&model, halves.positive, &halves.provenance, "positive half");
     assert_live_and_read_back(&model, halves.negative, &halves.provenance, "negative half");
-    if let Dec11Blend::FilletRefuses(face) = blend {
-        assert_eq!(rim.id.index(), 46);
+    let rim_shape = Edge::forward(rim.id).shape();
+    let refusal = match blend {
+        Dec11Blend::FilletRefuses(face) => Some((46, face)),
+        Dec11Blend::ChamferRefuses => Some((47, FaceId::new(32, 0))),
+        Dec11Blend::Fillet | Dec11Blend::StockRimFillet(_) | Dec11Blend::Chamfer => None,
+    };
+    if let Some((expected_rim, face)) = refusal {
+        assert_eq!(rim.id.index(), expected_rim);
         assert!(
             matches!(
                 made,
                 Err(OpError::Degenerate {
                     reason: Reason::Blend(BlendReason::TooLarge),
                     ref entities,
-                }) if entities == &[rim.shape(), Face::forward(face).shape()]
+                }) if entities == &[rim_shape, Face::forward(face).shape()]
             ),
-            "radius {size}: {made:?}"
+            "size {size}: {made:?}"
         );
         return;
     }
@@ -1627,6 +1647,19 @@ fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f6
     audit(&model, &[side], built, &provenance).unwrap();
     if let Dec11Blend::StockRimFillet(variant) = blend {
         assert_dec11_stock_rim(&model, side, built, &provenance, variant);
+    }
+    if matches!(blend, Dec11Blend::Chamfer) {
+        assert_eq!(rim.id.index(), 47);
+        assert!(provenance.is_deleted(rim_shape));
+        let generated = provenance.generated_from(rim_shape);
+        assert_eq!(generated.len(), 9);
+        assert!(generated.contains(&Face::forward(FaceId::new(70, 0)).shape()));
+        for (old, new) in [(28, 67), (32, 68), (33, 69)] {
+            assert_eq!(
+                provenance.modified_from(Face::forward(FaceId::new(old, 0)).shape()),
+                [Face::forward(FaceId::new(new, 0)).shape()]
+            );
+        }
     }
     assert_live_and_read_back(&model, built, &provenance, "blend");
 }

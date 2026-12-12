@@ -1781,6 +1781,8 @@ corpus_tests! {
     /// The equal-chord contact of an oblique rim folds on its cylindrical wall.
     blend_split_side_bore_chamfer_fold => custom "blend/split-side-bore-chamfer-fold",
         |name| split_side_blend_residual::run(name, split_side_blend_residual::Case::BoreChamfer);
+    /// The bore contact clears its fold limit at the admitted Dec 11 size.
+    blend_split_side_dec11_chamfer_0_96 => run "blend/split-side-dec11-chamfer-0-96";
     /// The rolling-ball contact clears the far cap only within the axial reach.
     blend_split_side_fillet_full => custom "blend/split-side-fillet-full",
         split_side_fillet::run;
@@ -2853,8 +2855,6 @@ corpus_tests! {
     regression_band_tilted_edge_boxes_fuse_overlap => run "regression/band-tilted-edge-boxes-fuse-overlap";
 
     // Dec 11 Nightly minima. The exact posed replays live in split_prop.rs.
-    #[ignore = "the nominal chamfer refuses; the retained bore contact fold needs a geometric witness"]
-    regression_split_side_dec11_chamfer_0_96 => run "regression/split-side-dec11-chamfer-0-96";
     #[ignore = "the exact fillet passes Full; the split stripe seam and oracle topology need accounting"]
     regression_split_side_dec11_fillet_2_12 => run "regression/split-side-dec11-fillet-2-12";
 }

@@ -13,22 +13,27 @@ fn dec11_inspect_witnesses() {
         arris_io::native::from_bytes(&bytes).unwrap()
     };
     let m = old_model("historical", "0-96");
-    let e = m.edge(EdgeId::new(114, 0)).unwrap();
+    let id = EdgeId::new(114, 0);
+    let e = m.edge(id).unwrap();
     let (curve, range) = e.curve().unwrap();
     let c = m.curve(curve).unwrap();
     let report = check(&m, Body::forward(BodyId::new(14, 0)), Level::Full);
     println!("e114 range {range:?}, tolerance {:?}", e.tolerance());
+    let mut count = 0;
     for v in report.violations() {
-        let Violation::EdgeSelfIntersects { t0, t1, .. } = *v else {
+        let Violation::EdgeSelfIntersects { edge, t0, t1 } = *v else {
             continue;
         };
+        assert_eq!(edge, id);
+        assert!(range.lo() < t0 && t0 < t1 && t1 < range.hi());
         let (p0, p1, between) = (c.point(t0), c.point(t1), c.point(t0.midpoint(t1)));
-        println!(
-            "{t0:.15} {t1:.15} gap {:.12e} excursion {:.12e}",
-            (p0 - p1).norm(),
-            (between - p0).norm().min((between - p1).norm())
-        );
+        let gap = (p0 - p1).norm();
+        let excursion = (between - p0).norm().min((between - p1).norm());
+        assert!(gap < e.tolerance() && excursion > e.tolerance());
+        println!("{t0:.15} {t1:.15} gap {gap:.12e} excursion {excursion:.12e}");
+        count += 1;
     }
+    assert_eq!(count, 22);
     let m = old_model("historical", "2-12");
     let a = m.face(FaceId::new(66, 0)).unwrap();
     let b = m.face(FaceId::new(67, 0)).unwrap();
