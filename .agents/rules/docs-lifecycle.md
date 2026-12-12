@@ -10,23 +10,16 @@ Full rules in `docs/README.md` ("Document lifecycle"). The short version:
 | Design doc | `docs/ARCHITECTURE.md`, `docs/DATA-MODEL.md`, their topic trees and `docs/ROADMAP.md` | the system as it is now, present tense | living |
 | ADR | `docs/adr/` | a decision and its reasons | append-only |
 
-- Not every backlog line becomes an idea, and not every idea becomes a plan.
-  A small, obvious task skips the idea and goes straight to a plan; a large
-  or contested one gets an idea first.
-- At most **two active plans**. `docs/plans/` holding a third means retire
-  one first.
-- During the continuous flow pilot (ADR-0094, ADR-0121), `/plan` selects
-  bounded work as a slot opens, from current consumer reports, the
-  refusal histogram, the script corpus and Nightly findings. Record new evidence
-  in `docs/BACKLOG.md` §Findings even with both slots full. Follow its current
-  marker and matching headings. Keep shared run details in the linked
-  evidence record. Record the selected plan, deciding evidence, intended
-  acceptance and dated measured consumer deferrals in a brief entry in
-  the cycle's roadmap section or §Active work for a side plan. Link
-  fixtures, reports and findings for replay details. At the first retirement with
-  consumer-visible bullets, start release preparation on the pinned
-  source. Record the start, eligibility time or pending gate, and the
-  maintainer's publication decision and reason in the roadmap (ADR-0121).
+- Apply [ADR-0143](../../docs/adr/0143-prioritize-work-by-impact-and-effort.md)
+  before committing effort. Small probes and evidence updates stay with
+  their finding. A bounded fix can skip the idea. New fixtures and code
+  require a plan. At most **two active plans** excluding the template.
+- Reconcile Nightly through the contiguous marker in `docs/BACKLOG.md`
+  at selection even when full. Share run details in the evidence record.
+  In the roadmap record the selection date, comparison, expected outcome
+  and measured deferrals. Link the baseline. At retirement record the
+  actual gain separately from continuity. Keep release preparation and
+  publication decisions under ADR-0121.
 - **A plan is read in two minutes**: under ~150 lines and ~10 steps, each
   step a few lines (its detail lives in *Design deltas* or an ADR). Larger
   work is split into milestone plans, each with its own acceptance,

@@ -1,6 +1,7 @@
 # Plan: <slug>
 
 - Started: YYYY-MM-DD
+- Size: Medium or Large, with the reason (ADR-0143)
 - Milestone: M? (cycle C?, docs/ROADMAP.md)
 - Idea: docs/ideas/<slug>.md (absorbed, or its <part> absorbed), or verbatim from the human: "…"
 
@@ -8,6 +9,10 @@ Under ~150 lines and ~10 steps; larger work is milestone plans.
 
 ## Goal
 One paragraph: what is true when this plan is done.
+
+Baseline and expected gain, with a link to the current replay or selection
+evidence. Name the first cheap check and the result that stops or redirects
+work. Separate new outcomes from continuity checks.
 
 ## Non-goals
 What this plan deliberately does not touch, so scope cannot creep silently.
@@ -17,7 +22,7 @@ Which design docs / types / crate boundaries change, and how. If a decision
 here is non-obvious, it becomes an ADR (list it).
 
 ## Steps
-Complexity grades; a step's grade is its tier, the model that executes it
+Complexity grades; a delegated step uses its grade as the tier
 (`.agents/tiers.md`), and `**[1, tier 3]**` overrides the tier: **[1]**
 routine — the design says exactly what to write and the tests are
 mechanical; **[2]** careful — a geometric or numeric case to get right

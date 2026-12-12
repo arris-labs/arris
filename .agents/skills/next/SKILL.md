@@ -38,12 +38,16 @@ Tree     clean | 4 files staged by another session
 Git      9 unpushed; last release v0.9.0, 41 commits since; CI green
 Release  patch candidate (Unreleased has 5 bullets, no break)
 
-→ /work sweep step 4-5   both [2]; Sonnet fits
-  or: /release   (one line on why it waits or wins)
+→ /plan probe <finding>   Check the reported wrong result before allocating a slot.
 ```
 
-The `→` line is one command with its arguments and a reason, and the
-model its grade suggests ([1]/[2] Sonnet, [3] Opus). A step that waits on
+Use [ADR-0143](../../../docs/adr/0143-prioritize-work-by-impact-and-effort.md)
+to choose one actionable command. Give the expected gain and why it wins
+over the strongest alternative for the effort. Distinguish current failures
+from historical reports and safe refusals. Prefer a bounded probe for an
+unverified claim. Never run it in this read-only skill. Group duplicates,
+reconsider each refactor and allow idle capacity. Report plan size and
+delegated tier where applicable. A step that waits on
 an `⚠ OPEN:` is named as blocked, with what unblocks it. Use
 `.agents/rules/git.md` §The version to report the candidate bump or that
 `Unreleased` is empty. During the pilot through the C16 checkpoint
@@ -55,7 +59,9 @@ the maintainer's publication decision and reason when given.
 Staged or modified files you did not make are another session's: say so,
 and recommend nothing that would commit them.
 
-During the pilot, report the evidence for the next eligible plan and how
+When the ADR-0143 trial window has closed and no review is recorded,
+surface `/retro pareto` for the next workflow review.
+Report the evidence for the next eligible plan and how
 many slots are occupied. If a slot is open, the next `/plan` reconciles
 new Nightly runs using the marker before it selects work. With both slots
 occupied, report any visible new signature as input for the next

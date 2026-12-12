@@ -2,7 +2,7 @@
 name: retro
 description: Read a plan's (or this) session's transcripts and propose improvements to the agent's environment, most severe first.
 disable-model-invocation: true
-argument-hint: <plan slug, session id, or nothing for this session>
+argument-hint: <pareto, plan slug, session id, or nothing for this session>
 ---
 
 # /retro — improve the environment, not the code
@@ -11,6 +11,27 @@ The question is what in this repository's environment (steering files,
 checks, tools, docs) made the work slower, wronger or more dependent on the
 human than it had to be, and the smallest change that fixes it for every
 later session.
+
+## /retro pareto
+
+For this argument use [ADR-0143](../../../docs/adr/0143-prioritize-work-by-impact-and-effort.md)
+and stop after the comparison. Before the window ends label results
+provisional and use equal elapsed periods. Group roadmap outcomes by
+mechanism and check the linked before/after evidence. Include small probes
+and stopped work in effort. Report how many planned defect families
+reproduced at selection, with unknowns separate.
+
+Use git commit dates in UTC and sum the Nextest Summary seconds in
+`.git/arris-verify/<sha>.log` once per run ID. Report how many logs were
+available. Show full gates separately where logs exist. These durations
+measure test elapsed time, excluding compilation. Use session-digest
+below, deduplicate sessions across slugs and exclude unrelated matches.
+Count top-level elapsed time once, excluding overlapping child durations.
+Show cached, uncached and output tokens separately. State gaps and
+recommend keeping, adjusting or ending the experiment. Return the comparison in chat. Once the maintainer decides, record the
+decision and comparison in the roadmap. Until then leave files alone.
+
+## Session review
 
 1. **Read the sessions.** Run `.agents/skills/retro/session-digest --slug
    <slug>` for a plan or pass `--session <id>` for a named session. With no

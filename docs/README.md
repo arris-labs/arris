@@ -64,12 +64,17 @@ selection and 1,723 for the finding). Count all other entries from
 the current tree. Include trailing blank lines for complete sections.
 Stop the Invariants preamble at the end of its first paragraph.
 
+[ADR-0143](adr/0143-prioritize-work-by-impact-and-effort.md) governs
+selection and work size. A small investigation can end with evidence in
+the finding. Creating fixtures or changing code requires a plan.
+
 The pipeline is walked by the shared skills `/idea`,
 `/plan`, `/work`, `/retire` and, at a cycle boundary, `/close-cycle`
 (`.agents/skills/`, symlinked into `.claude/skills/`), under the rules in
-`.agents/rules/`. `/work <slug>` with no step **conducts** the plan: each
-remaining step runs in a fresh subagent on its tier (`.agents/tiers.md`), and
-a fresh coordinator retires the plan. `/work <slug> step N` does one step
+`.agents/rules/`. `/work <slug>` completes the plan and retires it.
+Medium plans keep implementation and coordination in one session with
+independent review. Large plans use fresh agents per step and a fresh
+retirement coordinator (`.agents/tiers.md`). `/work <slug> step N` does one step
 in the current session. `/contribute` guides a contributor from a fork
 through a checked topic branch to a pull request. `/review-pr` guides the
 maintainer through review and a verified landing (ADR-0091).
@@ -77,8 +82,8 @@ maintainer through review and a verified landing (ADR-0091).
 changing without a GUI; `map` is how it sees the architecture — the crates,
 then each module down to the deepest, an operation's stages — drawn from the
 code and checked against the design docs. `/refactor` measures
-structural debt and records it as one idea whose milestone plans run
-in the side slot. For the human, `/next` says where things stand and
+structural debt and records it as one idea whose milestones compete
+for a slot individually. For the human, `/next` says where things stand and
 what to run, `/handoff` writes a note a fresh session continues from,
 `/retro` mines a plan's sessions for improvements to this environment.
 

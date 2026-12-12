@@ -1,6 +1,6 @@
 ---
 name: refactor
-description: Review the whole workspace for structural debt — duplicated code, oversized files and functions, seams later features will hit, what earlier refactor reviews left open — and write the result as one idea under docs/ideas/ whose milestone plans the side slot works through. Use when the human says "refactor", "review the codebase", "we added features without refactoring", or after /close-cycle hands over. Analysis only; never edits code.
+description: Review the whole workspace for structural debt — duplicated code, oversized files and functions, seams later features will hit, what earlier refactor reviews left open — and write the result as one idea under docs/ideas/ whose milestones compete for a slot. Use when the human says "refactor", "review the codebase", "we added features without refactoring", or after /close-cycle hands over. Analysis only; never edits code.
 argument-hint: [focus, e.g. a crate or "before <cycle>"]
 ---
 
@@ -34,6 +34,10 @@ deletes it. One file per review, never one per finding.
    **read** (compared in the source) or **measured** (a count or a hash).
    A drift between copies that could be a wrong answer is a regression
    fixture first (`inspect`), named in the idea, never fixed here.
+   Rank each proposed milestone under [ADR-0143](../../../docs/adr/0143-prioritize-work-by-impact-and-effort.md).
+   Show recent rework, defects or a concrete change it enables. Park
+   size-only findings until the file is touched. Reassess the next item
+   against current consumer work after each retirement.
 5. **Write the idea** from `docs/ideas/TEMPLATE.md`, with a
    `## Findings` section after *Problem*:
    - findings grouped by the milestone plan that would take them, each

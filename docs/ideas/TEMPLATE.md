@@ -7,6 +7,10 @@
 ## Problem
 What hurts, for whom, how often. If nothing hurts yet, say what would.
 
+## Evidence
+Pin the affected workflow and baseline. Distinguish independent cases from
+variants. What cheap probe would change the recommendation? When to stop?
+
 ## Constraints it runs into
 SEED.md non-goals, ADRs, layer rules, milestone scope — by name and number.
 

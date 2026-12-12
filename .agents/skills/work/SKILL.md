@@ -1,20 +1,36 @@
 ---
 name: work
-description: Execute an active plan, a commit per step — given steps in this session, or with none the whole plan via subagents, then its retirement.
+description: Execute selected steps or complete and retire a plan with coordination sized to its risk.
 disable-model-invocation: true
 argument-hint: <plan slug> [step number or range]
 ---
 
 # /work — one step, one commit
 
-`/work <slug> step N` (or `N-M`) works those steps in this session, by
-*Do*. `/work` with no step, slug or not (no slug: the one active plan, or
-ask which if two), **conducts** the whole rest of the plan by *Conduct*,
-then retires it: each step a fresh subagent that follows *Do* for that one
-step. The conductor's turn does not end between steps: a checked hand-back
-is followed at once by the next step's subagent. It stops early only for
-what *Conduct* names (a **[CI]** step, a human-only question, a second
-miss); reporting after one step and waiting for another `/work` is a bug.
+`/work <slug> step N` (or `N-M`) works those steps in this session
+using *Do*. With no step, finish and retire the whole plan. With no slug, use the
+sole active plan or ask which of two. Read [ADR-0143](../../../docs/adr/0143-prioritize-work-by-impact-and-effort.md).
+
+Before starting an unverified historical family, including in an older
+plan, run the bounded current-main check from `/plan` or reuse its pinned
+result. Check each direct verdict. If all pass, identify missing coverage
+and propose the smallest remaining work. If this changes agreed acceptance,
+stop for that decision before expensive captures. Never silently drop
+fixtures, tick unrun checks or retire an incomplete plan.
+
+- **Medium** — follow *Do* in this session for each remaining step,
+  carrying forward replay paths and results. After the last step verify
+  HEAD with `tools/verify.sh --status HEAD`, fix any red under the affected
+  step and follow `/retire` here with independent review. Give one combined
+  report. Skip the between-step handoffs and step 7 prompts. If a new
+  proof, contract change or wider risk emerges, record why and switch to
+  *Conduct* for remaining work.
+- **Large** — follow *Conduct* through retirement. Use this route for
+  older plans without a size unless clearly Medium under ADR-0143.
+
+Both routes honor *Keep to*, requested ranges and **[CI]** boundaries.
+An explicit range ends before retirement. For a whole plan continue
+between steps without waiting for another invocation.
 
 ## Do
 
@@ -35,8 +51,8 @@ miss); reporting after one step and waiting for another `/work` is a bug.
    `cargo fmt --all`. The hook runs
    fmt and clippy at the commit; the doctests and the `fast` slice run after
    it, verified on the commit's own tree (ADR-0078, `tools/verify.sh
-   --status`). `/retire` the full gate — a step needing it sooner says
-   why in its commit. A step that makes a
+   --status`). Leave gate selection to `/retire` (ADR-0138). A step
+   needing a full gate sooner says why in its commit. A step that makes a
    property's cases dearer names its slowest shard's time at 16 cases in
    the commit body; the full gate pays sixteen times that, and `fast`
    stops a test at 8 min. A run expected past a minute goes with
@@ -94,7 +110,7 @@ miss); reporting after one step and waiting for another `/work` is a bug.
   *Settled* with its reason, and go on through the requested range. Only a
   push, publish, branch, a change to the plan's acceptance or a product
   question (what the kernel offers its callers) waits for the human.
-- The last ticked box of a step or range leaves the plan open for
+- The last ticked box of an explicit step or range leaves the plan open for
   `/retire`.
 
 ## Conduct

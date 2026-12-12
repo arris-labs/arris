@@ -1,13 +1,15 @@
 ---
 name: retire
-description: Close a completed plan: verify, review its commits against the plan, update the docs, delete the plan, sweep the build cache.
+description: Close a completed plan with independent review, verification, documentation updates and build cache cleanup.
 disable-model-invocation: true
 argument-hint: <plan slug>
 ---
 
 # /retire — move the durable parts, delete the rest
 
-Run by the human or a fresh coordinator after `/work`'s last step.
+Run directly or after `/work` by the current coordinator for Medium
+and a fresh coordinator for Large. Both use the same independent review
+and checks ([ADR-0143](../../../docs/adr/0143-prioritize-work-by-impact-and-effort.md)).
 The handoff carries the plan slug, verified SHA, acceptance commands,
 required replay inputs and the docs checklist. Deletion is the done signal.
 
@@ -39,7 +41,11 @@ review or waiting on verification.
    slice on the reviewed SHA before the full gate. Where the public
    operation accepts a work budget, use one on representative fixtures
    and report the fixture and variant on exhaustion.
-   Run the plan's acceptance via
+   Start each acceptance command once. Recover a recorded pass only for
+   the same reviewed SHA, command, inputs, environment and required cache
+   mode with a successful exit record. Rerun on uncertainty. Use the
+   existing gate tools for gate reuse. Never substitute a probe for
+   acceptance. Run outstanding acceptance via
    `tools/at-commit.sh <sha> sh -c '<runs>'` using the harness-specific
    wait rule. In Codex without a completion notification, run
    `tools/launch-at-commit.sh <sha> <new-job-directory> sh -c '<runs>'`.
@@ -81,8 +87,10 @@ review or waiting on verification.
    (ADR-0094, ADR-0121).
 5. `docs/ROADMAP.md`: update the status line. For a side plan, move its
    entry from active work to completed milestones and reduce it to one
-   short entry with the dated selection reason, acceptance result and
-   links to fixture or report evidence. Link the shared checkpoint and
+   short entry with the dated reason, before/after result and evidence.
+   Separate new workflows, risks eliminated or coverage gained from
+   preserved baselines. Link available timings or session IDs for
+   `/retro pareto`. Avoid a new replay just to populate metrics. Link the shared checkpoint and
    dated deferrals where relevant. If the plan completes a milestone,
    report it and follow the tag rules in `.agents/rules/git.md`.
 6. `AGENTS.md` "Current state": one milestone-level sentence, under ~15
@@ -137,7 +145,7 @@ review or waiting on verification.
     sentence on why it beats the alternatives. If the retirement records
     the first release opportunity while checkpoint work remains, surface
     `/release` for the existing gate and eligibility checks. Otherwise
-    use current evidence for the recommendation and leave Nightly
+    apply ADR-0143 to the recommendation and leave Nightly
     reconciliation and selection to the next `/plan`. When the open
     cycle can run its shared acceptance, recommend `/close-cycle` with
     that cycle (ADR-0094, ADR-0121). Suggest `/retro <slug>`

@@ -9,6 +9,12 @@ argument-hint: <idea in one sentence, or a backlog line>
 An idea is where thinking happens so a plan doesn't have to. Not every idea
 becomes a plan; a clear "no, because…" is a successful outcome.
 
+Apply [ADR-0143](../../../docs/adr/0143-prioritize-work-by-impact-and-effort.md).
+Group related reports by mechanism. Link current evidence and estimate
+independent reach, confidence, cost and the cheapest decisive probe.
+When only a replay is needed, recommend `/plan probe <finding>`.
+Keep a requested brainstorm. Skip a separate idea for routine triage.
+
 1. Pick a slug (`kebab-case`, noun phrase). If `docs/ideas/<slug>.md` exists,
    extend it rather than duplicating.
 2. Read what constrains the idea before forming an opinion: `SEED.md`
@@ -39,7 +45,8 @@ becomes a plan; a clear "no, because…" is a successful outcome.
    ➡️ <preferred answer, one line on why>
    ```
 
-5. If the idea came from `docs/BACKLOG.md`, remove that line.
+5. If the idea came from `docs/BACKLOG.md`, remove the absorbed raw
+   idea line. Keep Findings, signatures and replay evidence intact.
 6. Reply with the recommendation and the round; the human answers "yes",
    or per question (`Q2: B`). Write the answers into the file's *Decision*
    section, add the agreed glossary entries to `GLOSSARY.md`, and ask the

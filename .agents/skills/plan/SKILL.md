@@ -1,7 +1,7 @@
 ---
 name: plan
-description: Write an executable plan under docs/plans/ from the template — commit-sized checkbox steps, acceptance corpus, design deltas including public-API changes, docs-to-update list — for a feature, refactor, or milestone. Use when the human says "plan", "let's do", "implement", names a milestone ("plan M0"), or accepts an idea's recommendation. Reads the idea file if one exists and absorbs it. Never starts executing.
-argument-hint: <slug | milestone | accepted idea slug>
+description: Triage current evidence or write an executable plan under docs/plans/ from the template — commit-sized checkbox steps, acceptance corpus, design deltas including public-API changes, docs-to-update list — for a feature, refactor, or milestone. Use when the human says "plan", "let's do", "implement", names a milestone ("plan M0"), or accepts an idea's recommendation. A probe can end with evidence alone. Never implements a plan.
+argument-hint: <slug | milestone | accepted idea slug | probe finding>
 ---
 
 # /plan — from decision to todo
@@ -9,16 +9,32 @@ argument-hint: <slug | milestone | accepted idea slug>
 A plan is a todo the agent can execute step by step with a commit per step,
 and the human can read in two minutes: under ~150 lines and ~10 steps.
 
-1. **Check the limit.** Count active plans under `docs/plans/`, excluding
-   `TEMPLATE.md`. During the continuous flow pilot, reconcile new Nightly
-   runs, record new findings and replay evidence, and advance the
-   contiguous reviewed marker per `docs/BACKLOG.md` §Findings even when
-   both slots are full. If both slots are full, wait for a slot to select
-   the next plan. A confirmed panic or successful
-   operation yielding a checker-refused body can justify interrupting
-   active work in an existing slot. To add a separate plan, retire one
-   first (ADR-0094, ADR-0121). Outside the pilot, when both slots are full, report
-   which plans occupy them and ask which to retire first.
+1. **Triage first.** Read [ADR-0143](../../../docs/adr/0143-prioritize-work-by-impact-and-effort.md).
+   Count active plans excluding the template. At selection, reconcile
+   Nightly from the contiguous marker in `docs/BACKLOG.md` even with
+   both slots full. Advance it only through contiguous reviewed runs.
+   Record new findings under their mechanism. For a named investigation
+   (`/plan probe <finding>`), run only the bounded diagnostic below and
+   report the result. A probe occupies no slot and never implements a fix.
+
+   For a defect or performance claim, reuse matching evidence or run the
+   cheapest discriminating check on current main before drafting steps.
+   Pin SHA, inputs, budget, expected verdict and stop condition. Use
+   existing commands or scratch diagnostics. Check exact calls where a
+   property permits other outcomes. Record observed versus expected,
+   controls, replay command and remaining uncertainty in the finding.
+   Avoid full gates and consumer sweeps during triage.
+   - Already covered → link the test and evidence, then stop.
+   - Passing with missing coverage → group missing oracle fixtures into
+     one bounded plan when a slot is available. Keep the obligation open.
+   - Unknown → record the blocker and next probe. Stop unless a bounded
+     investigation itself needs a plan. Never claim a fix from a timeout.
+   - Reproduced → rank the residual family. Escalate urgent faults under
+     ADR-0143 without silently dropping either commitment.
+
+   A probe-only request ends here for every outcome. For any kind of
+   work, if two plans are active, report both and stop before drafting
+   another. A free slot is optional.
 2. **Gather.** Use the `docs/ROADMAP.md` links to read the relevant
    cycle or side milestone and its in/out/accept criteria. Use the
    `docs/BACKLOG.md` marker and matching findings, or the area index in
@@ -28,15 +44,17 @@ and the human can read in two minutes: under ~150 lines and ~10 steps.
    Read the relevant ADRs,
    `.agents/rules/kernel.md`, `GLOSSARY.md`, and `docs/ideas/<slug>.md` if
    the plan comes from an idea.
-   During the continuous flow pilot, compare current consumer reports,
-   the refusal histogram, the script corpus
-   and findings using closure before breadth and ADR-0020's consumer
-   ranking. Keep room for findings or structural work. Record the plan,
-   deciding evidence, intended acceptance and measured consumer deferrals
-   in one dated roadmap entry, in the cycle section or §Active work for
-   a side plan. Link shared checkpoint baselines, Nightly coverage and
-   detailed evidence from the entry.
-3. **Size it.** Work that will not fit ~10 steps is split into milestone
+   Compare current consumer reports, histogram, script corpus and findings.
+   In one dated roadmap entry explain why this beats the strongest
+   alternative given severity, reach, generality, confidence and cost.
+   Link the baseline, intended gain, acceptance and measured deferrals.
+   Respect an explicit choice and flag contrary evidence. Leave a slot
+   free when no candidate warrants implementation.
+3. **Size it.** Choose Medium or Large under ADR-0143. Combine related
+   witnesses into a single testable step. Give the first probe a stop
+   condition. Use the affected consumer replay for acceptance and list
+   broader continuity runs only where required by risk or existing gates.
+   Work that will not fit ~10 steps is split into milestone
    plans, each with an acceptance of its own, riskiest first. Write only
    the first now, and list the others in its *Non-goals* as one line each.
 4. **Absorb the idea.** Its decision becomes the plan's *Goal* and *Design
@@ -62,9 +80,9 @@ and the human can read in two minutes: under ~150 lines and ~10 steps.
      an oracle value. Run the pinned consumer reproduction in the step
      that changes its behavior, or show that a local reduction preserves
      the stored geometry that selects the affected path and run that
-     reduction. Keep the full consumer replay in final acceptance.
-     Every step carries a complexity grade, which is also
-     its tier, the model that executes it (`.agents/tiers.md`); a step
+     reduction. Keep the affected consumer replay in final acceptance.
+     Every step carries a complexity grade, which sets the tier
+     for delegated work (`.agents/tiers.md`); a step
      that needs another tier names it, `**[1, tier 3]**`, never a model.
      State the scale once, above the list: **[1]**
      routine, the design says exactly what to write and the tests are

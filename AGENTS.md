@@ -60,20 +60,11 @@ cargo install cargo-fuzz --locked
 
 ## Current state
 
-**C1–C16 done.** Releases through C15 are published. The C16 release is prepared for tagging. C16 preserves all 42 BenchCAD verdicts and 938 CAD-Recode builds.
-**Shell offsets, smooth lofts, phone-stand fuses and wing fillets done.** The roadmap records the pinned geometry, Full native read-back and consumer evidence.
-**Cylinder bridge fuse, through-bores and rounded rims done.** The pinned reductions pass Full after native read-back. All 120 sprockets complete and all ten rim chamfers reproduce the pinned refusal.
-**BenchCAD tangent keyways done.** The chamfer-rim and cylindrical bore-wall cuts and their controls match the oracle and pass Full after native read-back, with all 42 C16 BenchCAD verdicts and 938 CAD-Recode builds preserved.
-**CAD-Recode sketch contacts done.** Cuts 366 and 394 agree with Open CASCADE and pass Full. The exact cut 71 and union 317 preserve typed same-lump refusals. CAD-Recode holds at 940 builds and all 42 C16 BenchCAD verdicts hold.
-**BenchCAD cross-hole bounds rescore done.** All 198 pinned bodies pass Full after native read-back and both boxes meet the six-side limit. Residual measure differences leave 198 Gym outcomes unclassified. All 42 C16 verdicts and native digests hold.
-**BenchCAD helical gear prefixes done.** Both pass the adaptive geometry gate and Full after native read-back. All 93 guarded three-section programs time out.
-**Thin-box checker done.** Gym's minimum-width box passes Full live and after native read-back, with all 42 BenchCAD verdicts and 940 CAD-Recode builds preserved.
-**Same-domain cleanup and the differential binary-cut probe done.** The split cylinder cleans to four faces and both chamfers pass Full after native read-back. The saved probe classifies `Outside` live and after native read-back.
-**Tilted Venturi loft done.** The explicit three-circle prefix meets Gym's padded bounds limit on all six sides and passes Full live and after native read-back. The fixture attributes the remaining measure gaps.
-**Split-side blend Full validation done.** The pinned crossings return named `BlendTooLarge` refusals, three near-limit controls and the seam reductions pass Full after native read-back, and all 42 BenchCAD verdicts and 940 CAD-Recode builds hold.
-**Split-side S5 contacts done.** The Dec 9 fillet passes Full live and after native read-back in six placements, with all nine chunks and both consumer baselines preserved.
-**Dec 11 split-side blends done.** Two named size refusals and one Full-clean bore fillet account for all three draws, with all twelve chunks, 42 BenchCAD verdicts and 940 CAD-Recode builds preserved.
-**Next:** `/plan split-side-dec4-5-seams` to replay the four independent fillet pairs that Nightly left undecided at S5.
+**C1–C16 done.** The current side-plan baseline preserves 42 BenchCAD
+verdicts and 940 of 968 CAD-Recode builds. See [active work](docs/ROADMAP.md#active-work)
+and [findings](docs/BACKLOG.md#findings) for current evidence.
+**Next:** `/plan probe split-side-dec4-5-seams` checks the four historical
+calls against current main before further geometry work (ADR-0143).
 
 ## Rules that are not derivable from the code
 
@@ -93,15 +84,12 @@ cargo install cargo-fuzz --locked
   number. It takes its number when opened. The cycle after the reader's
   is picked from its refusal histogram and the first consumer's
   regressions, not from a list (ADR-0020).
-- During the continuous flow pilot, extended through the C16 checkpoint
-  and its release decision (ADR-0094, ADR-0121), select each plan from
-  current evidence under the two-plan cap. Reconcile Nightly in
-  `docs/BACKLOG.md` §Findings at selection and record the reason and
-  measured consumer deferrals in `docs/ROADMAP.md`. `/close-cycle` checks
-  C16's shared acceptance and reviews the pilot. Start release preparation
-  at the first retirement with consumer-visible bullets and bring the
-  eligible batch to the maintainer. Opening the next cycle takes a
-  separate decision.
+- [ADR-0143](docs/adr/0143-prioritize-work-by-impact-and-effort.md) governs
+  selection. Reconcile Nightly, group failures by mechanism and replay on
+  current main before planning. Compare consumer impact and correctness
+  risk with effort. Keep at most two active plans. Record decisions and
+  measured deferrals in the roadmap. Keep release and cycle decisions
+  separate (ADR-0094, ADR-0121).
 - Update this file's "Current state" when a milestone lands; keep it under
   ~15 lines — the roadmap holds the detail.
 - Backlog line → `/idea` (brainstorm, `docs/ideas/`) → `/plan` (todo,
@@ -110,10 +98,10 @@ cargo install cargo-fuzz --locked
   `/close-cycle` at a roadmap boundary. Follow the version rule in
   `.agents/rules/git.md` for `/release`. Not every idea becomes a plan. Details:
   `.agents/rules/docs-lifecycle.md`.
-- `/work <slug>` with no step **conducts** the plan: each step a fresh
-  subagent on its tier (`.agents/tiers.md` maps tiers to models), then a
-  fresh coordinator follows `retire`'s SKILL.md. Use the harness
-  completion waits in `.agents/rules/git.md`.
+- Small evidence work needs no plan. For plans, `/work <slug>` completes
+  and retires the plan. Medium stays in session with independent review.
+  Large uses a fresh subagent per step and a fresh retirement coordinator.
+  Follow `.agents/tiers.md` and the waits in `.agents/rules/git.md`.
 - Trunk-based git, `main` always green (a pushed tip is a verified commit,
   ADR-0078), commit per plan step, never push or publish unasked: `.agents/rules/git.md`. `main` carries the next
   version with `-dev`; a `v*` tag the human pushes is what publishes the
