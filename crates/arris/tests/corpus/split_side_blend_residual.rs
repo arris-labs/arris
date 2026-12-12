@@ -1,4 +1,4 @@
-//! Public blend calls on the reducers of the Dec 1 and Dec 8 split draws.
+//! Public blend calls on the reducers of the Dec 1, Dec 8 and Dec 9 split draws.
 
 use arris_check::{Classification, Level, check, classify_point};
 use arris_debug::{corpus, dump_text, fixtures};
@@ -10,28 +10,31 @@ use arris_topo::{Body, Edge, EntityId, Face, Model, Provenance, Shape};
 
 use super::split_side_fillet::assert_interruptions;
 
-pub(super) fn run(name: &str) {
+#[derive(Clone, Copy)]
+pub(super) enum Case {
+    BoreChamfer,
+    SplitCapFillet,
+    FarCapFillet,
+}
+
+pub(super) fn run(name: &str, case: Case) {
     let dir = fixtures::corpus_root().join(name);
     let fixture = fixtures::load(&dir).unwrap();
     let step = fixture.recipe.steps.last().unwrap();
-    let (selector, blend, support, delta) = match step {
+    let (selector, blend) = match step {
+        fixtures::Step::Chamfer { edges, .. } => (&edges[0], chamfer as Blend),
+        fixtures::Step::Fillet { edges, .. } => (&edges[0], fillet as Blend),
+        _ => panic!("expected a blend result"),
+    };
+    let delta = match case {
         // Exact BRepCheck accepts the OCCT control. Its absolute differences
         // from the reduced Arris control are below 1e-7 for both changes.
-        fixtures::Step::Chamfer { edges, .. } => (
-            &edges[0],
-            chamfer as Blend,
-            Support::Bore,
-            [-0.000744757526263129, -0.013097411021988137],
-        ),
+        Case::BoreChamfer => [-0.000744757526263129, -0.013097411021988137],
         // NX stays on the rolling-ball law to 5e-15 and measures the
         // control closer than OCCT, whose fitted wall residual is 5e-6.
-        fixtures::Step::Fillet { edges, .. } => (
-            &edges[0],
-            fillet as Blend,
-            Support::Cap,
-            [-0.007572075212538242, -0.38184208908644507],
-        ),
-        _ => panic!("expected a blend result"),
+        Case::SplitCapFillet => [-0.007572075212538242, -0.38184208908644507],
+        // NX stays on the rolling-ball law to 2.19e-15 on this control.
+        Case::FarCapFillet => [-0.000012172849535942078, -0.03540111255403608],
     };
     for variant in fixture.recipe.variant_names() {
         let params = fixture.recipe.params_of(&variant).unwrap();
@@ -58,9 +61,12 @@ pub(super) fn run(name: &str) {
             .find_map(|incidence| {
                 let face = chain.model.face(incidence.face).unwrap();
                 let surface = chain.model.surface(face.surface()).unwrap();
-                match (&support, surface) {
-                    (Support::Bore, arris_geom::Surface::Cylinder { .. })
-                    | (Support::Cap, arris_geom::Surface::Plane { .. }) => {
+                match (case, surface) {
+                    (
+                        Case::BoreChamfer | Case::FarCapFillet,
+                        arris_geom::Surface::Cylinder { .. },
+                    )
+                    | (Case::SplitCapFillet, arris_geom::Surface::Plane { .. }) => {
                         Some(Face::forward(incidence.face))
                     }
                     _ => None,
@@ -74,6 +80,25 @@ pub(super) fn run(name: &str) {
         corpus::counts_stage(&fixture, &chain, &report, expected).unwrap();
         corpus::probe_stage(&fixture, &chain, expected).unwrap();
         corpus::provenance_stage(&fixture, &chain).unwrap();
+        let witness = if matches!(case, Case::FarCapFillet) {
+            let mate = tangent_mate(&chain.model, edge, face);
+            for rim in [edge, mate] {
+                assert_eq!(
+                    admitted
+                        .provenance
+                        .generated_from(rim.shape())
+                        .iter()
+                        .filter(|shape| matches!(shape.id, EntityId::Face(_)))
+                        .count(),
+                    1,
+                    "{variant}: one stripe on {rim:?}"
+                );
+                assert!(admitted.provenance.is_deleted(rim.shape()));
+            }
+            mate
+        } else {
+            edge
+        };
         let before = mass_properties(&chain.model, side, &Control::NONE).unwrap();
         let after = mass_properties(&chain.model, admitted.body, &Control::NONE).unwrap();
         for (change, expected) in [after.volume - before.volume, after.area - before.area]
@@ -87,9 +112,9 @@ pub(super) fn run(name: &str) {
         }
 
         let before = native::to_bytes(&chain.model).unwrap();
-        let refused_radii: &[f64] = match support {
-            Support::Bore => &[0.05],
-            Support::Cap => &[0.05, 0.045],
+        let refused_radii: &[f64] = match case {
+            Case::BoreChamfer | Case::FarCapFillet => &[0.05],
+            Case::SplitCapFillet => &[0.05, 0.045],
         };
         for &radius in refused_radii {
             match blend(&mut chain.model, side, &[edge], radius, &Control::NONE) {
@@ -97,15 +122,15 @@ pub(super) fn run(name: &str) {
                     reason: Reason::Blend(BlendReason::TooLarge),
                     entities,
                 }) => {
-                    if matches!(support, Support::Cap) {
-                        assert_eq!(
-                            entities,
-                            [edge.shape(), face.shape()],
-                            "{variant} at {radius}"
-                        );
-                    } else {
+                    if matches!(case, Case::BoreChamfer) {
                         assert!(entities.contains(&edge.shape()), "{variant}: {entities:?}");
                         assert!(entities.contains(&face.shape()), "{variant}: {entities:?}");
+                    } else {
+                        assert_eq!(
+                            entities,
+                            [witness.shape(), face.shape()],
+                            "{variant} at {radius}"
+                        );
                     }
                     assert_eq!(native::to_bytes(&chain.model).unwrap(), before);
                 }
@@ -116,7 +141,7 @@ pub(super) fn run(name: &str) {
                 ),
             }
         }
-        if matches!(support, Support::Cap) {
+        if let fixtures::Step::Fillet { radius, .. } = step {
             let dump = dump_text(&chain.model, admitted.body).unwrap();
             let path = corpus::dump_path(&dir, &variant);
             if corpus::blessing() {
@@ -125,14 +150,16 @@ pub(super) fn run(name: &str) {
                 assert_eq!(std::fs::read_to_string(&path).unwrap(), dump);
             }
 
-            // The plane contact reaches the bore at radius 0.044339419545.
-            let (body, record) =
-                fillet(&mut chain.model, side, &[edge], 0.044, &Control::NONE).unwrap();
-            full_and_native(&chain.model, body, &record, &variant);
-            audit(&chain.model, &[side], body, &record).unwrap();
+            if matches!(case, Case::SplitCapFillet) {
+                // The plane contact reaches the bore at radius 0.044339419545.
+                let (body, record) =
+                    fillet(&mut chain.model, side, &[edge], 0.044, &Control::NONE).unwrap();
+                full_and_native(&chain.model, body, &record, &variant);
+                audit(&chain.model, &[side], body, &record).unwrap();
+            }
             if variant == "default" {
                 let inputs = corpus::inputs(&dir, &variant).unwrap();
-                assert_interruptions(&inputs.model, side, edge, 0.04);
+                assert_interruptions(&inputs.model, side, edge, radius.eval(&params).unwrap());
             }
         }
     }
@@ -141,9 +168,21 @@ pub(super) fn run(name: &str) {
 type Blend =
     fn(&mut Model, Body, &[Edge], f64, &Control<'_>) -> Result<(Body, Provenance), OpError>;
 
-enum Support {
-    Bore,
-    Cap,
+fn tangent_mate(model: &Model, selected: Edge, wall: Face) -> Edge {
+    let curve = model.edge(selected.id).unwrap().curve().unwrap().0;
+    let mut mates = model
+        .face(wall.id)
+        .unwrap()
+        .loops()
+        .iter()
+        .flat_map(|loop_| loop_.coedges())
+        .map(|coedge| coedge.edge_use().id)
+        .filter(|&id| {
+            id != selected.id && model.edge(id).unwrap().curve().map(|(id, _)| id) == Some(curve)
+        });
+    let mate = mates.next().unwrap();
+    assert!(mates.next().is_none());
+    Edge::forward(mate)
 }
 
 fn full_and_native(

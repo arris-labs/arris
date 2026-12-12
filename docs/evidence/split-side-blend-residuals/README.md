@@ -15,7 +15,7 @@ with the same violation kinds.
 | --- | --- | --- |
 | Dec 1 shard 0 / chunk 102 | Fails in 54.85 s, E8 `e159`, L5 `f88` | [Reduced box](../../../tests/fixtures/regression/split-bore-chamfer-fold/fixture.json) returns E8 and L5 |
 | Dec 8 shard 1 / chunk 13 | Fails in 428.67 s, L5 `f87`, S5 `f44/f88` | [Three-bores reduction](../../../tests/fixtures/blend/split-side-bore-fillet-crossing/fixture.json) returns L5 and S5 |
-| Dec 9 shard 3 / chunk 59 | Passes in 11.43 s | [Drilled-cylinder reduction](split-cylinder-far-cap-fillet/fixture.json) refuses with `BlendTooLarge` |
+| Dec 9 shard 3 / chunk 59 | Passes in 11.43 s | [Drilled-cylinder reduction](../../../tests/fixtures/blend/split-side-far-cap-fillet/fixture.json) refuses with `BlendTooLarge` |
 
 The reductions remove the probe boolean and unrelated operations in
 the property and use points on the selected rims to retain its choice.
@@ -89,11 +89,14 @@ Use world `z` toward the far cap and set `n` to the negated split
 normal, `d = n · o`, `h = hypot(n.x, n.y)` and `R` to the outer
 radius. The inside of the cylindrical wall puts the ball centre at radial
 distance `R − r`. The maximum wall contact height is
-`(d + r + h * (R − r)) / n.z`. The far cap is at
+`(d + r + h * (R − r)) / n.z`. It lies on the tangent mate, whose
+rim interval `[4.648140495083, 10.211607925197]` contains the direction
+of maximum height at `3π`. At `0.05` the exact wall contact there is
+`(-3.377777928506, -3.387464416085, 10.010523835312)`. The far cap is at
 `z = 9.998286146607`. The unblended rim clears it by
 `0.000173270532`. The contact reaches it at `r = 0.000698054553`,
 crosses by `0.012237688705` at `0.05`, and clears it by
-`0.000001999264` at `0.00069`. This is the same far-cap geometry that
+`0.00000199929` at `0.00069`. This is the same far-cap geometry that
 the existing cylindrical contact fit checks for the
 [Dec 10 fillet](../../../tests/fixtures/blend/split-side-fillet-full/README.md#rolling-ball-clearance).
 
@@ -107,10 +110,15 @@ has three, and NX uses one. The corresponding body counts are
 Open CASCADE and `2.19e-15` for NX. [Open CASCADE](occt-dec09.json) ·
 [NX at 0.05](nx/dec09-0p05.json) · [NX local residuals](nx/dec09-0p00069-contact.json)
 
-With the Dec 8 planar contact check, the reduced Dec 9 call still
-refuses `0.05` on the tangent mate `e40` and cylindrical wall `f22`
-in both cap charts. Its `0.00069` control and both split bodies pass
-Full live and after native read-back.
+Both Dec 8 and Dec 9 overrun an existing support trim. Dec 8 overruns
+the split-plane trim at the second bore. Dec 9 overruns the cylindrical
+trim at the far cap, so the existing cylindrical branch of
+[`walked_contacts`](../../../crates/arris-ops/src/blend/walked_blend.rs#L597)
+already catches it before rebuild. With the new planar contact check,
+the reduced Dec 9 call still refuses `0.05` on the tangent mate `e40`
+and cylindrical wall `f22` in both cap charts. Its `0.00069` control
+and both split bodies pass Full live and after native read-back. The
+pinned Dec 9 shard also passes in 11.37 s on `af01bc89`.
 
 ## Dec 1 positive chamfer
 
@@ -160,11 +168,10 @@ control give the reference values for the box reduction.
 
 Each entry is a result-minus-operand change from that kernel's own
 in-memory shapes in fixture units. The admitted fixture comparisons
-use an absolute tolerance of `1e-6` on each change. The two live
-regressions have desired assertions for `BlendTooLarge` and unchanged
-native model bytes. Their controls check counts and probes against
-Open CASCADE, along with provenance and native read-back. The Dec 9
-fixture is staged as evidence for the next acceptance step.
+use an absolute tolerance of `1e-6` on each change. The corpus checks
+for `BlendTooLarge` and unchanged native model bytes. The controls
+check probes against Open CASCADE, reconcile stripe counts where the
+kernels differ and check provenance and native read-back.
 
 | Control and source | Volume change | Area change |
 | --- | ---: | ---: |
@@ -187,21 +194,25 @@ using the NX changes for the fillet controls under ADR-0073. The
 
 Run from the Arris checkout root with the locked oracle Python.
 The Dec 1 test runs the desired public call and goes red with the E8/L5
-report above. The Dec 8 test now requires its typed refusal and admitted
-controls. To replay the historical L5/S5 report and both original
-ignored tests, run the first command below at step 1 (`47a5ec8d`) with
-the filter `test(/^regression_split_bore_/)`.
+report above. The Dec 8 and Dec 9 tests require the typed refusals and
+admitted controls. To replay the historical Dec 8 L5/S5 report and both
+original ignored tests, run the first command below at step 1
+(`47a5ec8d`) with the filter `test(/^regression_split_bore_/)`.
 
 ```sh
 ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
   --run-ignored ignored-only -E 'test(=regression_split_bore_chamfer_fold)'
 ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
-  -E 'test(=blend_split_side_bore_fillet_crossing)'
+  -E 'test(=blend_split_side_bore_fillet_crossing) | test(=blend_split_side_far_cap_fillet)'
+ARRIS_PROPTEST_SEED=772ec56887c924a0c593d07bcd7c9d20fc8a2278eb8ee3aa860c285145720df5 \
+  ARRIS_PROPTEST_CASES=5000 ARRIS_PROPTEST_CHUNK=59 \
+  cargo nextest run -p arris-ops --test split_prop \
+  -E 'test(=a_side_is_an_operand_of_every_operation::shard_3)'
 
 evidence=docs/evidence/split-side-blend-residuals
 chamfer=tests/fixtures/regression/split-bore-chamfer-fold
 bore=tests/fixtures/blend/split-side-bore-fillet-crossing
-far_cap="$evidence/split-cylinder-far-cap-fillet"
+far_cap=tests/fixtures/blend/split-side-far-cap-fillet
 oracle=tools/oracle/.venv/bin/python
 "$oracle" "$evidence/occt_diagnostics.py" "$chamfer" 0.05 0.025
 "$oracle" "$evidence/occt_diagnostics.py" "$bore" 0.05 0.04 0.045
@@ -213,7 +224,9 @@ The original NX inputs in the step's capture tree have
 [SHA-256 hashes](nx-inputs.sha256) relative to its root. To generate
 fresh native inputs, pass `--nx-cases "$replay/nx" --label dec08`
 or `--label dec09` to the corresponding diagnostic command.
-Use the [original rounded recipe](dec01-rounded-fixture.json) as
+At step 1 and step 2, the Dec 9 recipe is at
+`"$evidence/split-cylinder-far-cap-fillet"`. Use the
+[original rounded recipe](dec01-rounded-fixture.json) as
 `fixture.json` in a temporary directory to stage the two chamfer
 comparisons with `--label dec01`. Use a new absolute `replay`
 directory. The script builds the independently checked Open CASCADE

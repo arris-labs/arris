@@ -63,7 +63,7 @@ with robustness or a bound to establish. The grade selects the tier.
   the measured witness to determine whether the far-cap rule applies.
   Land the passing fixture and control with the applicable ADR.
   Replay the draw and check the Dec 9 reduction for the same effect.
-- [ ] Step 3 **[3]** — Resolve the Dec 9 negative-side fillet and replay
+- [x] Step 3 **[3]** — Resolve the Dec 9 negative-side fillet and replay
   its draw. If the preceding change already covers it, land the passing
   fixture and control with the evidence of the shared cause. Otherwise
   land the independent correction with its measured scope.

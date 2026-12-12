@@ -921,7 +921,7 @@ corpus_tests! {
     /// The original cylindrical contact of the 0.05 chamfer folds.
     #[ignore = "Dec 1 pinned chamfer: returns a body with E8 and L5 instead of BlendTooLarge"]
     regression_split_bore_chamfer_fold => custom "regression/split-bore-chamfer-fold",
-        split_side_blend_residual::run;
+        |name| split_side_blend_residual::run(name, split_side_blend_residual::Case::BoreChamfer);
     /// A cube split by a plane that touches it along one vertical edge
     /// only: refused as no crossing, as a plane that misses is.
     #[ignore = "kernel bug: Fault::Split Dangling on the half-space's near face, the edge contact leaves a section edge nothing else reaches; the planar section faults with it (docs/BACKLOG.md, a plane touching a body along an edge)"]
@@ -1787,7 +1787,10 @@ corpus_tests! {
         split_side_fillet::run;
     /// The split-plane contact of the 0.05 fillet crosses the second bore.
     blend_split_side_bore_fillet_crossing => custom "blend/split-side-bore-fillet-crossing",
-        split_side_blend_residual::run;
+        |name| split_side_blend_residual::run(name, split_side_blend_residual::Case::SplitCapFillet);
+    /// The tangent mate's rolling-ball contact overruns the cylinder's far cap.
+    blend_split_side_far_cap_fillet => custom "blend/split-side-far-cap-fillet",
+        |name| split_side_blend_residual::run(name, split_side_blend_residual::Case::FarCapFillet);
     /// Both walked stripes meet only along the seam arc of the posed split cap.
     blend_split_cap_fillet_seam => custom "blend/split-cap-fillet-seam",
         split_side_fillet::run_seam;
