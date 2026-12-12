@@ -41,18 +41,20 @@ have zero violations and zero unchecked rows. The historical and current
 models, native body files, dumps and provenance compare byte for byte.
 The result-body SHA-256 is
 `6040b6d8769959d35b504f507933f2234e281edaf592884369988a3bbabdcea6`.
-The section branch and both trims still need the independent seam check.
+The [2/12 witnesses](#fillet-212-witnesses) bound the meeting to the
+retained arc and isolate the effect of the domain-constrained descent.
 
 ## Oracle results
 
-The three [recipes][fillet] each carry an Open CASCADE
+The three recipes each carry an Open CASCADE
 `expected.json` and an `occt.json` with exact BRepCheck, counts, probes,
 centroid, in-memory changes and local residuals. The nominal 3/72 and
-0/96 measurements describe rejected shapes. The 2/12 direct test passes,
-while its corpus recipe first fails the area comparison
-(`4.78650e-9` relative against `1e-9`). Open CASCADE and NX each store
-one stripe on 2/12 with six faces and 18 edges overall. Arris stores two
-stripes with seven faces and 20 edges. All admitted Arris results pass
+0/96 measurements describe rejected shapes. The 2/12 measures below
+use the original world-axis recipe for Open CASCADE and NX, which each
+store one stripe with six faces and 18 edges overall. The exact Arris
+call stores two stripes with seven faces and 20 edges. The
+[promoted fixture][seam] preserves the bore chart in the corpus recipe
+and supplies a fresh native record. All admitted Arris results pass
 the provenance audit.
 
 | Draw and size | Arris Δ volume, Δ area | Open CASCADE Δ volume, Δ area | NX Δ volume, Δ area |
@@ -80,7 +82,7 @@ as well as the completed measurements.
 
 [fillet]: ../../../tests/fixtures/blend/split-side-dec11-fillet-3-72
 [chamfer]: ../../../tests/fixtures/blend/split-side-dec11-chamfer-0-96
-[seam]: ../../../tests/fixtures/regression/split-side-dec11-fillet-2-12
+[seam]: ../../../tests/fixtures/blend/split-side-dec11-fillet-2-12
 
 ## Reproduce the exact reports
 
@@ -91,7 +93,8 @@ with `sha256sum --check --strict`. Then run `replay_dec11 3 72`,
 The three historical tests fail their desired Full assertions.
 At step 1 (`651e22d5`), including both ignored nominal tests gives two
 expected failures and three passing controls and replays. The 3/72 and
-0/96 nominal refusals and their limit controls now pass as direct tests.
+0/96 nominal refusals, their limit controls and the 2/12 seam
+assertions now pass as direct tests.
 
 ```sh
 capture="$PWD/target/split-side-dec11-blends-step1"
@@ -128,35 +131,11 @@ bodies that fail the checked native body import.
 
 ## Reproduce the oracle records
 
-Run in Bash with the locked oracle Python from the repository root.
-The [3/72 fixture][fillet] has its own instructions for the promoted
-controls and their native contact samples.
-Each NX capture includes the scaled operand, original job and record,
-and the result STEP where available.
-
-```sh
-capture="$PWD/target/split-side-dec11-blends-step1"
-evidence=docs/evidence/split-side-dec11-blends
-export PYTHONPATH=tools/oracle
-oracle=tools/oracle/.venv/bin/python
-for fixture in tests/fixtures/regression/split-side-dec11-*; do
-  (cd "$fixture" && sha256sum --check --strict nx-inputs.sha256)
-  "$oracle" tools/oracle/expected.py "$fixture"
-  "$oracle" "$evidence/replay_oracles.py" "$fixture" --nx-directory "$capture/nx" \
-    | diff -u "$fixture/occt.json" -
-  for record in "$fixture"/nx/*/; do
-    "$oracle" "$evidence/replay_oracles.py" "$fixture" --nx-case "$record" \
-      | diff -u "$record/summary.json" -
-  done
-done
-```
-
-To acquire a fresh run, send the cases generated in `$capture/nx`
-through `../nx-distill/tools/nx_run.sh` at revision `62c6209` with
-`NX_HOST` set to the machine's SSH alias. For the two measurement-only
-reruns, copy the failed cases into directories suffixed
-`-measure` and remove `ball_residual` from their `job.json` before
-running the same tool. The STEP header has the export timestamp.
+The [3/72 fixture][fillet], [0/96 fixture][chamfer] and [2/12 fixture][seam]
+give the commands for the original records and promoted controls.
+Each NX capture includes the scaled operand, original job and record
+and the result STEP where available. Fresh exports carry their own
+translator counter and timestamp.
 
 ## Fillet 3/72 witnesses
 
@@ -274,3 +253,94 @@ ARRIS_SPLIT_DEC11_CAPTURE="$capture" \
 
 The [promoted fixture][chamfer] regenerates the exact Arris reports,
 the contact residuals and both oracle control comparisons.
+
+## Fillet 2/12 witnesses
+
+The exact radius-`0.05` call selects the positive cap's bore rim `e45` at
+`(-9.335251449, -73.599446951, 58.225956177)`. It also blends the tangent
+mate `e44`. The two stripes share only circle arc `e118` between `v72`
+and `v73`, over `[0, 1.94096560275]` at tolerance `1e-7`. Their
+coedges traverse it in opposite directions. The original trace refuses
+with `CrowdedSingularity`. Applying just the
+[domain-constrained descent change](https://github.com/arris-labs/arris/commit/767f6cce)
+to the archived marcher returns one isocurve, zero branches and zero
+points on the same saved model. The current direct test also checks the
+isocurve against the retained arc in both directions. Its budget stop
+interrupts the section, and the uninterrupted replay produces the
+same geometry and provenance as the original capture.
+
+The [independent enclosure](seam_bounds.py) uses the binary values of
+the saved knot vectors, poles and weights. Rational de Boor extraction
+covers all knot spans and extends the end spans over the pcurve pole
+hulls and line endpoints. In particular, both seam pcurves extend a
+little past their respective final or initial `v` knot. Each extracted
+weight stays positive. The normal of the circle plane separates the
+two supports outside bands of width `5e-9` in their seam `v)
+coordinates, except for the far side of `f67` beginning at `v = 7`.
+The two normal gaps are `1.6902e-8` and `1.7374e-8`. The far side
+separates in world Z by `2.7548`. These bounds leave only pairs of
+points within the two seam bands.
+
+In each band, compare the rational quadratic at each extracted
+`v` coefficient to the rational quadratic representation of the
+retained circle arc, using its two equal-angle halves. The maximum
+control-point gap bounds the contribution from differences in poles.
+The reference pole diameter times the maximum relative weight error
+divided by the minimum weight ratio bounds the contribution from
+changes in the normalized weights. The positive `v` weights make
+the final value at fixed `u` a convex combination of those curves.
+The resulting distance bound is `3.1248e-8` including a `1e-10`
+allowance for floating evaluation and construction of the circle
+coefficients. The exact trace and the enclosure give the same seam
+verdict. [Witness output](fillet-2-12-witnesses.txt)
+
+The checker control uses `z = 0` and `z = y(y − 1/4 − x/2)` on the
+same supports throughout. The shared isocurve is `y = 0`, and the
+second branch ranges from `y = 1/4` to `y = 3/4`. Shortening either
+trim to `y ≤ 1/8` leaves the shared isocurve and excludes the branch.
+With both original trims the checker reports exactly one S5 violation.
+The covered and unpruned S5 predicates give the same verdicts and
+both admitted controls have zero unchecked rows.
+
+Run in Bash from the repository root after capturing the step 1
+historical model. Append the diagnostic once.
+
+```sh
+old="$PWD/target/split-side-dec11-blends-step1"
+capture="$PWD/target/split-side-dec11-blends-step4"
+evidence=docs/evidence/split-side-dec11-blends
+testfile=crates/arris-ops/tests/split_prop.rs
+mkdir -p "$capture"
+
+ARRIS_SPLIT_DEC11_CAPTURE="$capture/current" \
+  cargo nextest run -p arris-ops --lib --test split_prop \
+  -E 'test(/split_side_dec11_/)' --run-ignored all --no-fail-fast
+for product in model.arris result.arris result.dump provenance.txt; do
+  cmp "$old/historical/2-12/$product" "$capture/current/2-12/$product"
+done
+
+cat "$evidence/fillet-2-12.rs" >> "$old/historical-tree/$testfile"
+export ARRIS_SPLIT_DEC11_CAPTURE="$old"
+export ARRIS_SPLIT_DEC11_SEAM_GEOMETRY="$capture/seam-geometry.json"
+tools/replay-in-worktree.sh "$old/historical-tree" \
+  cargo test -p arris-ops --test split_prop dec11_export_seam_geometry -- --nocapture
+{
+  python3 "$evidence/seam_bounds.py" "$capture/seam-geometry.json"
+  python3 "$evidence/capture_arris.py" "$capture" tests/fixtures --seam
+} | diff -u "$evidence/fillet-2-12-witnesses.txt" -
+
+(
+  git show --format= 767f6cce -- crates/arris-geom/src/march/walk.rs > "$capture/domain-fix.patch"
+  git -C "$old/historical-tree" apply "$capture/domain-fix.patch"
+  trap 'git -C "$old/historical-tree" apply -R "$capture/domain-fix.patch"' EXIT
+  ARRIS_SPLIT_DEC11_SEAM_GEOMETRY="$capture/seam-geometry-domain-fix.json" \
+    tools/replay-in-worktree.sh "$old/historical-tree" \
+    cargo test -p arris-ops --test split_prop dec11_export_seam_geometry -- --nocapture
+  jq -er '.historical_trace | select(. == "branches 0 isocurves 1 points 0")' \
+    "$capture/seam-geometry-domain-fix.json"
+)
+
+cargo nextest run -p arris-check \
+  -E 'test(=full::s5::tests::s5_reports_an_interior_crossing_beside_a_shared_nurbs_isocurve)'
+replay_dec11 2 12
+```

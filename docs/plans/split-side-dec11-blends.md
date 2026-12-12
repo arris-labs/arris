@@ -77,11 +77,13 @@ and include an Unreleased bullet for changed behaviour.
   away. Fix only the demonstrated gap.
   [The retained fold, face crossings and controls](../evidence/split-side-dec11-blends/README.md#chamfer-096-witnesses)
   establish the existing refusal.
-- [ ] Step 4 **[3]** — Decide fillet 2/12 on f66/f67. Distinguish an
+- [x] Step 4 **[3]** — Decide fillet 2/12 on f66/f67. Distinguish an
   interior intersection from a shared seam or separation. Repair the
   construction for a true crossing or restore the missing section or
   local proof for a valid result. Exercise a trimmed-away branch and
   an interior crossing beside a shared isocurve on the same supports.
+  [The seam bounds and controls](../evidence/split-side-dec11-blends/README.md#fillet-212-witnesses)
+  confirm the existing section result.
 - [ ] Step 5 **[2]** — Repeat under seeded rigid poses and equivalent
   periodic charts. Run the full acceptance below and commit a replay
   table with the evidence, oracle residuals and consumer comparisons.
@@ -146,8 +148,9 @@ dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d  benchcad-oracl
   fixture READMEs with limits, decisions and replay evidence.
 - Update Roadmap §Active work, Backlog §Findings and AGENTS.md Current state.
 
-## Open questions
+## Settled
 
-- ⚠ OPEN: The agent classifies each witness in step 1 and records the
-  evidence for construction repair, size refusal or checker correction
-  by its corresponding step. Keep any unproved case open.
+- 3/72 crosses the first bore's wall and cap trims. 0/96 folds on the
+  bore wall and intersects the stripe. The existing size refusals apply.
+- 2/12 meets at the shared arc. The existing domain-constrained
+  singular descent restores the exact isocurve on the archived supports.

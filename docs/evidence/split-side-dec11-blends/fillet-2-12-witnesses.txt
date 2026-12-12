@@ -1,0 +1,8 @@
+historical trace: DegenerateSection { a: Surface(Nurbs), b: Surface(Nurbs), fault: CrowdedSingularity }
+f66 beyond seam band separation: 1.690154455e-08
+f67 middle separation: 1.737373872e-08
+f67 far end z separation: 2.754852803e+00
+shared arc band distance bound with allowance: 3.124775143e-08
+in-memory volume change gap to NX 2.517636843e-08
+in-memory area change gap to NX 3.656983649e-08
+result centroid gap to NX 7.093726307e-09

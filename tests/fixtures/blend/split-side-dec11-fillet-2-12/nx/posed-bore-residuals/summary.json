@@ -1,0 +1,53 @@
+{
+  "source": {
+    "version": "NX v2506",
+    "build": "9120",
+    "parasolid": null,
+    "journal": "62c6209+b16aa5dc4c53"
+  },
+  "size": 0.05,
+  "scale": 100,
+  "verdict": "builds",
+  "why": null,
+  "edges_found": [
+    1
+  ],
+  "edges_chained": 2,
+  "operand": {
+    "solid": true,
+    "accuracy": 1.0,
+    "faces": 5,
+    "edges": 15,
+    "volume": 699.5176037486148,
+    "area": 598.3427013096382,
+    "centroid": [
+      -8.482826586537627,
+      -76.51403421133125,
+      63.70573623667889
+    ]
+  },
+  "result": {
+    "solid": true,
+    "accuracy": 1.0,
+    "faces": 6,
+    "edges": 18,
+    "volume": 699.4978649182626,
+    "area": 597.5590634954872,
+    "centroid": [
+      -8.482776623806268,
+      -76.51412198276341,
+      63.70586373263678
+    ]
+  },
+  "change": {
+    "volume": -0.019738830352187157,
+    "area": -0.7836378141510301
+  },
+  "native_ball_residuals": [
+    {
+      "samples": 256,
+      "split_plane_max": 1.0089706847793422e-14,
+      "other_support_max": 1.4210854715202004e-14
+    }
+  ]
+}

@@ -93,7 +93,10 @@ gives the input limits and outward arithmetic.
 
 Two walked stripes that meet at a seam supply an exact
 isocurve to the section. S5 tests that isocurve against both trims using
-the shared-edge tolerance.
+the shared-edge tolerance. The [posed bore rim replay](../../tests/fixtures/blend/split-side-dec11-fillet-2-12/README.md)
+retains two stripes and one shared arc. A synthetic pair of supports
+has both a shared isocurve and a second branch. S5 reports the branch
+when both trims include it.
 
 ### Unchecked pairs and coincident supports
 

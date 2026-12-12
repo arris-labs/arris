@@ -66,16 +66,43 @@ def chamfer_fold(capture, fixture):
     return evidence
 
 
+def check_seam(capture, fixture):
+    replay = report(capture / "current" / "2-12")
+    saved = json.loads((fixture / "arris.json").read_text())["initial_983fbe84"]
+    assert replay == saved
+    measured = json.loads((fixture / "nx/initial-bore-residuals/summary.json").read_text())
+    transferred = json.loads((fixture / "nx/default-measure/summary.json").read_text())
+    step = transferred["step_read_back"]
+    assert step["exact_check"]
+    assert {p["label"]: p["class"] for p in step["measures"]["probes"]} == (
+        replay["blend"]["built"]["probes"]
+    )
+    tolerance = 1e-7
+    for key in ("volume", "area"):
+        gap = abs(replay["blend"]["change"][key] - measured["change"][key])
+        assert gap < tolerance, (key, gap)
+        print(f"in-memory {key} change gap to NX {gap:.9e}")
+    gap = math.dist(replay["blend"]["built"]["centroid"], measured["result"]["centroid"])
+    assert gap < tolerance
+    print(f"result centroid gap to NX {gap:.9e}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture", type=Path)
     parser.add_argument("fixtures", type=Path)
-    parser.add_argument("--chamfer-fold", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--chamfer-fold", action="store_true")
+    group.add_argument("--seam", action="store_true")
     args = parser.parse_args()
     if args.chamfer_fold:
         fixture = args.fixtures / "blend" / "split-side-dec11-chamfer-0-96"
         evidence = chamfer_fold(args.capture, fixture)
         (fixture / "arris-fold.json").write_text(json.dumps(evidence, indent=2) + "\n")
+        raise SystemExit(0)
+    if args.seam:
+        fixture = args.fixtures / "blend" / "split-side-dec11-fillet-2-12"
+        check_seam(args.capture, fixture)
         raise SystemExit(0)
     for chunk, operation, size in CASES:
         evidence = {

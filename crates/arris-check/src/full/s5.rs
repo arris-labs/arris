@@ -688,8 +688,7 @@ mod tests {
 
     #[test]
     fn s5_reports_an_interior_crossing_beside_a_shared_nurbs_isocurve() {
-        let mut model = Model::default();
-        let make_face = |model: &mut Model, heights: [[f64; 3]; 2]| {
+        let surface = |heights: [[f64; 3]; 2]| {
             let points = [0.0, 1.0]
                 .into_iter()
                 .zip(heights)
@@ -700,46 +699,89 @@ mod tests {
                         .map(move |(y, z)| Point3::new(x, y, z))
                 })
                 .collect();
-            sample_face(
-                model,
-                bezier([1, 2], points, vec![1.0; 6]),
-                [Interval::UNIT; 2],
-            )
+            bezier([1, 2], points, vec![1.0; 6])
         };
         // The graph z = y(y - 1/4 - x/2) meets the flat patch at the
         // shared boundary y = 0 and crosses it at y = 1/4 + x/2.
-        let a = make_face(&mut model, [[0.0; 3]; 2]);
-        let b = make_face(&mut model, [[0.0, -0.125, 0.75], [0.0, -0.375, 0.25]]);
-        let first = |model: &Model, f| model.face(f).unwrap().loops()[0].coedges()[0].edge();
-        let id = first(&model, a);
-        let ea = *model.edge(id).unwrap();
-        let eb = *model.edge(first(&model, b)).unwrap();
-        let b = attach(
-            &mut model,
-            b,
-            Some(id),
-            &[(eb.start(), ea.start()), (eb.end(), ea.end())],
-        );
-        let shell = model.raw().add_shell(Shell::new(vec![
-            arris_topo::Face::forward(a),
-            arris_topo::Face::forward(b).reversed(),
-        ]));
-        let body = Body::forward(model.raw().add_body(BodyEntity::new(
-            BodyKind::Sheet,
-            vec![ShellUse::forward(shell)],
-            Vec::new(),
-            Vec::new(),
-        )));
-        let report = crate::check(&model, body, crate::Level::Full);
-        assert!(report.unchecked().is_empty(), "{report}");
-        assert!(
-            matches!(
-                report.violations(),
-                [crate::Violation::FacesIntersect { face_a, face_b, .. }]
-                    if (*face_a, *face_b) == (a, b)
-            ),
-            "{report}"
-        );
+        let flat = surface([[0.0; 3]; 2]);
+        let folded = surface([[0.0, -0.125, 0.75], [0.0, -0.375, 0.25]]);
+        let branch = Point3::new(0.5, 0.5, 0.0);
+        assert_eq!(flat.point(branch.x, branch.y), branch);
+        assert_eq!(folded.point(branch.x, branch.y), branch);
+        let tolerance = Model::default().precision().tolerance();
+        let section = arris_geom::trace_section(
+            &flat,
+            &folded,
+            &Aabb {
+                min: [0.0, 0.0, -1.0],
+                max: [1.0, 1.0, 1.0],
+            },
+            tolerance,
+            &mut Default::default(),
+        )
+        .unwrap();
+        assert_eq!(section.circles().len(), 1);
+        assert_eq!(section.branches().len(), 1);
+        let short = Interval::new(0.0, 0.125).unwrap();
+        for (v_a, v_b, crossing) in [
+            (Interval::UNIT, short, false),
+            (short, Interval::UNIT, false),
+            (Interval::UNIT, Interval::UNIT, true),
+        ] {
+            let mut model = Model::default();
+            let [a, b] = [(&flat, v_a), (&folded, v_b)].map(|(surface, v)| {
+                let Surface::Nurbs(spline) = surface else {
+                    unreachable!()
+                };
+                let uv = [Interval::UNIT, v];
+                let trim = Surface::Nurbs(spline.clipped(uv).unwrap());
+                let face = sample_face(&mut model, trim, uv);
+                let support = model.add_surface(surface.clone());
+                let face = model.face(face).unwrap();
+                let trimmed = Face::new(support, face.loops().to_vec(), face.tolerance());
+                model.raw().add_face(trimmed)
+            });
+            let first = |f| model.face(f).unwrap().loops()[0].coedges()[0].edge();
+            let id = first(a);
+            let ea = *model.edge(id).unwrap();
+            let eb = *model.edge(first(b)).unwrap();
+            let b = attach(
+                &mut model,
+                b,
+                Some(id),
+                &[(eb.start(), ea.start()), (eb.end(), ea.end())],
+            );
+            let shell = model.raw().add_shell(Shell::new(vec![
+                arris_topo::Face::forward(a),
+                arris_topo::Face::forward(b).reversed(),
+            ]));
+            let body = Body::forward(model.raw().add_body(BodyEntity::new(
+                BodyKind::Sheet,
+                vec![ShellUse::forward(shell)],
+                Vec::new(),
+                Vec::new(),
+            )));
+            let full = crate::check(&model, body, crate::Level::Full);
+            assert!(full.unchecked().is_empty(), "{full}");
+            if crossing {
+                assert!(
+                    matches!(
+                        full.violations(),
+                        [crate::Violation::FacesIntersect { face_a, face_b, .. }]
+                            if (*face_a, *face_b) == (a, b)
+                    ),
+                    "{full}"
+                );
+            } else {
+                assert!(full.violations().is_empty(), "{full}");
+            }
+            let mut unpruned = Checker::new(&model, body).unwrap();
+            unpruned.discretise_faces();
+            assert_eq!(unpruned.shared_edges(a, b), [id]);
+            let pair = compared_reports(unpruned, &model, body);
+            assert_eq!(pair.violations(), full.violations());
+            assert_eq!(pair.unchecked(), full.unchecked());
+        }
     }
 
     #[test]

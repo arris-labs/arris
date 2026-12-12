@@ -233,10 +233,15 @@ fn split_side_dec11_chamfer_interrupts_and_retries() {
     assert_split_side_dec11_interrupts_and_retries("blend/split-side-dec11-chamfer-0-96");
 }
 
+#[test]
+fn split_side_dec11_seam_fillet_interrupts_and_retries() {
+    assert_split_side_dec11_interrupts_and_retries("blend/split-side-dec11-fillet-2-12");
+}
+
 fn assert_split_side_dec11_interrupts_and_retries(fixture: &str) {
     let dir = fixtures::corpus_root().join(fixture);
-    for variant in ["default", "near_limit"] {
-        let inputs = corpus::inputs(&dir, variant).unwrap();
+    for variant in fixtures::load(&dir).unwrap().recipe.variant_names() {
+        let inputs = corpus::inputs(&dir, &variant).unwrap();
         let before = native::to_bytes(&inputs.model).unwrap();
         let mut baseline = inputs.model.clone();
         let (expected, total) = steps_of(|control| inputs.run_result(&mut baseline, control));

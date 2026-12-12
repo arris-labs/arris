@@ -1548,12 +1548,12 @@ fn dec11_case_2_12() -> Case {
 
 #[test]
 fn split_side_dec11_fillet_2_12() {
-    assert_split_side_dec11(&dec11_case_2_12(), "2-12", Dec11Blend::Fillet, 0.05);
+    assert_split_side_dec11(&dec11_case_2_12(), "2-12", Dec11Blend::SeamFillet, 0.05);
 }
 
 #[derive(Clone, Copy)]
 enum Dec11Blend {
-    Fillet,
+    SeamFillet,
     StockRimFillet(&'static str),
     FilletRefuses(FaceId),
     Chamfer,
@@ -1587,7 +1587,7 @@ fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f6
     }
     let before = native::to_bytes(&model).unwrap();
     let made = match blend {
-        Dec11Blend::Fillet | Dec11Blend::StockRimFillet(_) | Dec11Blend::FilletRefuses(_) => {
+        Dec11Blend::SeamFillet | Dec11Blend::StockRimFillet(_) | Dec11Blend::FilletRefuses(_) => {
             arris_ops::fillet(&mut model, side, &[rim], size, &Control::NONE)
         }
         Dec11Blend::Chamfer | Dec11Blend::ChamferRefuses => {
@@ -1627,7 +1627,7 @@ fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f6
     let refusal = match blend {
         Dec11Blend::FilletRefuses(face) => Some((46, face)),
         Dec11Blend::ChamferRefuses => Some((47, FaceId::new(32, 0))),
-        Dec11Blend::Fillet | Dec11Blend::StockRimFillet(_) | Dec11Blend::Chamfer => None,
+        Dec11Blend::SeamFillet | Dec11Blend::StockRimFillet(_) | Dec11Blend::Chamfer => None,
     };
     if let Some((expected_rim, face)) = refusal {
         assert_eq!(rim.id.index(), expected_rim);
@@ -1648,6 +1648,15 @@ fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f6
     if let Dec11Blend::StockRimFillet(variant) = blend {
         assert_dec11_stock_rim(&model, side, built, &provenance, variant);
     }
+    if matches!(blend, Dec11Blend::SeamFillet) {
+        assert_eq!(rim.id.index(), 45);
+        assert_dec11_fillet_provenance(
+            &provenance,
+            [(44, 66), (45, 67)],
+            &[(28, 63), (30, 64), (31, 65)],
+        );
+        assert_dec11_seam(&model);
+    }
     if matches!(blend, Dec11Blend::Chamfer) {
         assert_eq!(rim.id.index(), 47);
         assert!(provenance.is_deleted(rim_shape));
@@ -1664,17 +1673,14 @@ fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f6
     assert_live_and_read_back(&model, built, &provenance, "blend");
 }
 
-fn assert_dec11_stock_rim(
-    model: &Model,
-    side: Body,
-    built: Body,
+fn assert_dec11_fillet_provenance(
     record: &Provenance,
-    variant: &str,
+    stripes: [(u32, u32); 2],
+    supports: &[(u32, u32)],
 ) {
-    use arris_debug::fixtures;
     use arris_topo::EdgeId;
 
-    for (rim, stripe) in [(45, 77), (46, 78)] {
+    for (rim, stripe) in stripes {
         let edge = Edge::forward(EdgeId::new(rim, 0)).shape();
         let faces = record
             .generated_from(edge)
@@ -1685,12 +1691,28 @@ fn assert_dec11_stock_rim(
         assert_eq!(faces, [Face::forward(FaceId::new(stripe, 0)).shape()]);
         assert!(record.is_deleted(edge));
     }
-    for (old, new) in [(27, 73), (30, 74), (31, 75), (32, 76)] {
+    for &(old, new) in supports {
         assert_eq!(
             record.modified_from(Face::forward(FaceId::new(old, 0)).shape()),
             [Face::forward(FaceId::new(new, 0)).shape()]
         );
     }
+}
+
+fn assert_dec11_stock_rim(
+    model: &Model,
+    side: Body,
+    built: Body,
+    record: &Provenance,
+    variant: &str,
+) {
+    use arris_debug::fixtures;
+
+    assert_dec11_fillet_provenance(
+        record,
+        [(45, 77), (46, 78)],
+        &[(27, 73), (30, 74), (31, 75), (32, 76)],
+    );
     let fixture = fixtures::corpus_root().join("blend/split-side-dec11-fillet-3-72");
     let oracle = fixtures::load(&fixture).unwrap().second_oracle.unwrap();
     let expected = &oracle.results[variant];
@@ -1716,6 +1738,63 @@ fn assert_dec11_stock_rim(
         );
     }
     assert!((after.centroid - Point3::from(expected.centroid)).norm() <= tolerance);
+}
+
+fn assert_dec11_seam(model: &Model) {
+    use arris_geom::{GeomError, trace_section};
+    use arris_math::{Control, Meter, Stop};
+    use arris_topo::EdgeId;
+
+    let seam = EdgeId::new(118, 0);
+    let edge = model.edge(seam).unwrap();
+    let [a, b] = [66, 67].map(|index| model.face(FaceId::new(index, 0)).unwrap());
+    let a_uses = a.loops()[0].coedges();
+    let b_uses = b.loops()[0].coedges();
+    let shared = a_uses
+        .iter()
+        .filter_map(|left| {
+            b_uses
+                .iter()
+                .find(|right| right.edge() == left.edge())
+                .map(|right| (left.edge(), left.orientation(), right.orientation()))
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        shared,
+        [(seam, Orientation::Forward, Orientation::Reversed)]
+    );
+    let (arc, extent) = edge.curve().unwrap();
+    let arc = model.curve(arc).unwrap();
+    let [a, b] = [a, b].map(|face| model.surface(face.surface()).unwrap());
+    let within = arc.bounds(extent).unwrap();
+    let tolerance = model.precision().tolerance();
+    let trace = |meter: &mut Meter<'_>| trace_section(a, b, &within, tolerance, meter);
+    let mut meter = Meter::default();
+    let section = trace(&mut meter).unwrap();
+    assert!(matches!(
+        trace(&mut Meter::new(&Control::budget(meter.steps() / 2))),
+        Err(GeomError::Interrupted(stop)) if stop.by == Stop::Budget
+    ));
+    assert!(section.branches().is_empty());
+    assert!(section.points().is_empty());
+    let [isocurve] = section.circles() else {
+        panic!(
+            "one section isocurve expected, got {}",
+            section.circles().len()
+        );
+    };
+    for t in isocurve.circle.domain().samples(64) {
+        let point = isocurve.circle.point(t);
+        let parameter = arc.project(point).unwrap().t;
+        // A projected start can wrap to the end of the periodic circle.
+        let distance = [parameter, parameter - core::f64::consts::TAU]
+            .map(|t| (arc.point(t.clamp(extent.lo(), extent.hi())) - point).norm());
+        assert!(distance[0].min(distance[1]) <= edge.tolerance());
+    }
+    for t in extent.samples(64) {
+        let point = arc.point(t);
+        assert!(isocurve.circle.project(point).unwrap().distance <= edge.tolerance());
+    }
 }
 
 fn capture_split_side_dec11(

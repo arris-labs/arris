@@ -1,41 +1,77 @@
 {
-  "description": "Dec 11 Nightly shard 2, chunk 12. First positive split cap rim of the posed drilled cylinder.",
+  "description": "Dec 11 Nightly shard 2, chunk 12. Two stripes on the first positive split cap rim of a posed drilled cylinder. NX stays on the rolling-ball law at rounding while the Open CASCADE stripes miss the original plane and bore offsets by up to 1.262e-5.",
   "params": {
     "size": 0.05
   },
   "variants": {},
   "steps": [
     {
-      "name": "target",
+      "name": "stock_local",
       "op": "cylinder",
       "base": [
-        -13.548558598045997,
-        -70.19329509423793,
-        59.90872759159468
+        0.0,
+        0.0,
+        -7.247124648421127
       ],
       "axis": [
-        0.5727122056827204,
-        -0.748055074079845,
-        0.3352824713662067
+        0.0,
+        0.0,
+        1.0
       ],
       "radius": 5.1076997428661,
       "height": 14.494249296842254
     },
     {
-      "name": "bore1",
+      "name": "bore_local",
       "op": "cylinder",
       "base": [
-        -38.40920027184082,
-        -58.107423283764234,
-        51.38802886401528
+        -2.551418213682048,
+        12.12995911582615,
+        -33.38285623576104
       ],
       "axis": [
-        0.865324122009903,
-        -0.4223740961764013,
-        0.269841225069408
+        0.06359347925414152,
+        -0.4269976167153777,
+        0.9020138051691562
       ],
       "radius": 2.5797523187294247,
       "height": 61.39322701949189
+    },
+    {
+      "name": "target",
+      "op": "transform",
+      "of": "stock_local",
+      "rotate": {
+        "axis": [
+          0.6051618389330305,
+          -0.21724936869270026,
+          0.7658863234852911
+        ],
+        "angle_deg": 127.43475960885223
+      },
+      "translate": [
+        -9.398041855791123,
+        -75.61454345997846,
+        62.33856145401627
+      ]
+    },
+    {
+      "name": "bore1",
+      "op": "transform",
+      "of": "bore_local",
+      "rotate": {
+        "axis": [
+          0.6051618389330305,
+          -0.21724936869270026,
+          0.7658863234852911
+        ],
+        "angle_deg": 127.43475960885223
+      },
+      "translate": [
+        -9.398041855791123,
+        -75.61454345997846,
+        62.33856145401627
+      ]
     },
     {
       "name": "drilled",
@@ -108,5 +144,8 @@
         58.2259561773598
       ]
     }
-  ]
+  ],
+  "analytic": {
+    "measure_differs": "NX satisfies both rolling-ball offsets to 1.43e-14 in native samples. The Open CASCADE stripes miss the plane and bore offsets by up to 1.262e-5 and 8.806e-6. Compare native result-minus-operand measures."
+  }
 }
