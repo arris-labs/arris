@@ -17,8 +17,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use arris_geom::region2::Side;
 use arris_geom::{
-    Curve, CurveIntersection, MeetKind, Surface, SurfaceIntersection, SurfaceKind,
-    intersect_curves, intersect_surfaces, trace_section,
+    Curve, CurveIntersection, GeomError, MeetKind, SectionFault, Surface, SurfaceIntersection,
+    SurfaceKind, intersect_curves, intersect_surfaces, trace_section,
 };
 use arris_math::{
     Aabb, Frame, Interrupted, Interval, Meter, Point2, Point3, Precision, Tolerance, Vec3, real,
@@ -673,7 +673,19 @@ impl<'m> Checker<'m> {
     ) -> Result<bool, (SurfaceKind, SurfaceKind)> {
         let tolerance = query.linear;
         let kinds = (sa.kind(), sb.kind());
-        let trace = trace_section(sa, sb, within, query, meter).map_err(|_| kinds)?;
+        let trace = match trace_section(sa, sb, within, query, meter) {
+            Ok(trace) => trace,
+            Err(GeomError::DegenerateSection {
+                fault: SectionFault::UnresolvedTurning,
+                ..
+            }) if meeting == Meeting::Any
+                && meter.stopped().is_none()
+                && s5::plane_contact::prove(self, [(a, sa), (b, sb)], meter).is_some() =>
+            {
+                return Ok(false);
+            }
+            Err(_) => return Err(kinds),
+        };
         let interior = |range: Interval, at: &dyn Fn(f64) -> Point3| {
             let samples = range.samples(self.precision.check_samples.max(2));
             self.section_is_interior_to_both(a, sa, b, sb, samples, at, tolerance, meeting)

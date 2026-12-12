@@ -202,12 +202,12 @@ Read the active plans for current scope and steps, and the
 
 Selected 2026-12-12. The [plan](plans/split-side-s5-contacts.md) takes
 one slot because the [Dec 9 positive fillet](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
-still returns an undecided plane–NURBS pair on a kernel-built operand.
+returned an undecided plane–NURBS pair on a kernel-built operand.
 The [reviewed replay](evidence/split-side-blend-residuals/README.md#retirement-acceptance)
-cleared the negative control. The [Dec 9 reduction](../tests/fixtures/regression/split-side-s5-contacts/README.md)
-bounds the residual contact outside the plane trim or within the only
-shared vertex tolerance. Make S5 decide the valid fillet live and
-after native read-back.
+cleared the negative control. The [Dec 9 reduction](../tests/fixtures/blend/split-side-s5-contacts/README.md)
+passes Full live and after native read-back. The enclosure bounds the
+residual contact outside the plane trim or within the only shared vertex
+tolerance. The plan retains the pose controls and consumer replays.
 Preserve the [C16 and consumer baselines](#beside-the-cycles).
 The [Dec 11 review](BACKLOG.md#findings) remains current. With zero
 kernel-row blockers across 153 stages, the 38-part histogram and 70/71

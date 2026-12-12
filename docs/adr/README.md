@@ -152,3 +152,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0139](0139-pair-parallel-polygon-loft-sections-before-interpolation.md) | Pair parallel polygon loft sections before interpolation | accepted |
 | [0140](0140-use-the-shorter-side-of-an-exact-planar-chart-rectangle.md) | Use the shorter side of an exact planar chart rectangle in L4 | accepted |
 | [0141](0141-unify-same-domain-circular-cylinder-trims.md) | Explicitly unify certified circular cylinder trims and consecutive cap arcs | accepted |
+| [0142](0142-enclose-a-refused-plane-section-at-a-shared-vertex.md) | Enclose a refused plane section at a shared vertex | accepted |

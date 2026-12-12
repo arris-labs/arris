@@ -1790,6 +1790,8 @@ corpus_tests! {
     /// The tangent mate's rolling-ball contact overruns the cylinder's far cap.
     blend_split_side_far_cap_fillet => custom "blend/split-side-far-cap-fillet",
         |name| split_side_blend_residual::run(name, split_side_blend_residual::Case::FarCapFillet);
+    /// The rounded box's walked stripe and planar side share just a vertex.
+    blend_split_side_s5_contacts => run "blend/split-side-s5-contacts";
     /// Both walked stripes meet only along the seam arc of the posed split cap.
     blend_split_cap_fillet_seam => custom "blend/split-cap-fillet-seam",
         split_side_fillet::run_seam;
@@ -2642,9 +2644,6 @@ corpus_tests! {
     /// for.
     #[ignore = "reader: unsupported entity, a face of one loop wrapping a period with no singular point on its side, the converted sphere cap's pole (docs/BACKLOG.md, a converted sphere cap)"]
     regression_dome_cap_nurbs_read_back => run "regression/dome-cap-nurbs-read-back";
-    /// The Dec 9 rounded box's positive split-side fillet must pass Full.
-    #[ignore = "the positive-side fillet has an undecided plane–NURBS S5 pair"]
-    regression_split_side_s5_contacts => run "regression/split-side-s5-contacts";
     /// A cylinder whose circles are placed on the axis `(-1, -6.1e-17, 0)`
     /// with no reference direction, as NIST's CTC-04 and FTC-08 write them:
     /// ISO 10303-42's reference direction is world `Y` for an axis along `X`

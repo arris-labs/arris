@@ -1087,15 +1087,25 @@ fn dec09_s5_case() -> Case {
 /// The first positive cap rim builds at radius 0.05 and passes Full live
 /// and after native read-back.
 #[test]
-#[ignore = "the stored positive-side fillet has an undecided plane–NURBS S5 pair"]
 fn split_side_s5_contacts_dec09() {
-    use arris_io::body;
-    use arris_ops::Control;
+    use arris_debug::fixtures;
+    use arris_io::{body, native};
+    use arris_ops::{Control, Stop};
+    use std::sync::atomic::{AtomicU64, Ordering};
 
     let case = dec09_s5_case();
     let mut model = Model::default();
     let (_, _, halves) = split_of(&mut model, &case).unwrap().unwrap();
     let side = halves.positive;
+    for (name, half) in [
+        ("positive half", halves.positive),
+        ("negative half", halves.negative),
+    ] {
+        let bytes = body::write(&model, half, &halves.provenance).unwrap();
+        let mut read_back = Model::default();
+        let read = body::read(&mut read_back, &bytes, &Control::NONE).unwrap();
+        assert_clean(&read_back, name, read.body).unwrap();
+    }
     // Retain the preceding operand calls so the replay preserves the ids
     // in the archived S5 report as well as the geometry.
     let (probe, _) = primitive_box(
@@ -1112,9 +1122,53 @@ fn split_side_s5_contacts_dec09() {
 
     let cap = split_cap(&halves, PlaneSide::Positive).unwrap();
     let rim = cap_rim(&model, cap).unwrap().unwrap();
+    let mut retry = model.clone();
+    let before = native::to_bytes(&model).unwrap();
+    let calls = AtomicU64::new(0);
+    let count = || {
+        calls.fetch_add(1, Ordering::Relaxed);
+        false
+    };
     let (built, provenance) =
-        arris_ops::fillet(&mut model, side, &[rim], 0.05, &Control::NONE).unwrap();
+        arris_ops::fillet(&mut model, side, &[rim], 0.05, &Control::poll(&count)).unwrap();
     audit(&model, &[side], built, &provenance).unwrap();
+    assert_eq!(rim.id.index(), 82);
+    let operand = model.closure(side).unwrap();
+    let rims =
+        [82, 83, 85].map(|index| *operand.edges.iter().find(|e| e.index() == index).unwrap());
+    for (id, stripe_index) in rims.into_iter().zip([85, 86, 87]) {
+        let edge = Edge::forward(id);
+        let stripes = provenance
+            .generated_from(edge.shape())
+            .iter()
+            .filter_map(|s| match s.id {
+                EntityId::Face(id) => Some(id.index()),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(stripes, [stripe_index], "one stripe from {edge:?}");
+        assert!(provenance.is_deleted(edge.shape()), "rim {edge:?} removed");
+    }
+    let incident_supports = operand
+        .faces
+        .iter()
+        .copied()
+        .filter(|&id| {
+            model
+                .face(id)
+                .unwrap()
+                .loops()
+                .iter()
+                .flat_map(|l| l.coedges())
+                .any(|c| rims.contains(&c.edge()))
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(incident_supports.len(), 4);
+    assert!(incident_supports.contains(&cap.id));
+    for id in incident_supports {
+        let support = Face::forward(id);
+        assert_eq!(provenance.modified_from(support.shape()).len(), 1);
+    }
     assert_eq!(counts(&model, built).unwrap(), [1, 15, 37, 24]);
     for (point, classification) in [
         (
@@ -1135,11 +1189,48 @@ fn split_side_s5_contacts_dec09() {
             classification
         );
     }
+    let dir = fixtures::corpus_root().join("blend/split-side-s5-contacts");
+    let fixture = fixtures::load(&dir).unwrap();
+    let second = fixture.second_oracle.as_ref().unwrap();
+    let result = &second.results["default"];
+    let operand = result.operand.as_ref().unwrap();
+    let side_mass = mass_properties(&model, side).unwrap();
+    let fillet_mass = mass_properties(&model, built).unwrap();
+    let volume_delta = fillet_mass.volume - side_mass.volume;
+    let area_delta = fillet_mass.area - side_mass.area;
+    assert!((volume_delta - (result.volume - operand.volume)).abs() <= 1e-7);
+    assert!((area_delta - (result.area - operand.area)).abs() <= 1e-7);
+    assert!((fillet_mass.centroid - Point3::from(result.centroid)).norm() <= 1e-7);
+
     let bytes = body::write(&model, built, &provenance).unwrap();
     let mut read_back = Model::default();
     let read = body::read(&mut read_back, &bytes, &Control::NONE).unwrap();
 
-    let live = assert_clean(&model, "live fillet", built);
-    let native = assert_clean(&read_back, "fillet after native read-back", read.body);
-    assert!(live.is_ok() && native.is_ok(), "{live:?}\n{native:?}");
+    assert_clean(&model, "live fillet", built).unwrap();
+    assert_clean(&read_back, "fillet after native read-back", read.body).unwrap();
+
+    let steps = calls.load(Ordering::Relaxed);
+    assert!(steps > 2);
+    for step in [steps / 2, steps - 1] {
+        let asked = AtomicU64::new(0);
+        let stop = || asked.fetch_add(1, Ordering::Relaxed) == step;
+        for (control, cause) in [
+            (Control::budget(step), Stop::Budget),
+            (Control::poll(&stop), Stop::Poll),
+        ] {
+            let error = arris_ops::fillet(&mut retry, side, &[rim], 0.05, &control).unwrap_err();
+            let OpError::Interrupted(interrupted) = error else {
+                panic!("expected {cause:?} interruption at step {step}, got {error}");
+            };
+            assert_eq!((interrupted.by, interrupted.steps), (cause, step));
+            assert_eq!(native::to_bytes(&retry).unwrap(), before);
+        }
+    }
+    let repeated = arris_ops::fillet(&mut retry, side, &[rim], 0.05, &Control::NONE).unwrap();
+    assert_eq!(repeated.0, built);
+    assert_eq!(repeated.1, provenance);
+    assert_eq!(
+        native::to_bytes(&retry).unwrap(),
+        native::to_bytes(&model).unwrap()
+    );
 }

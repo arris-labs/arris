@@ -64,7 +64,7 @@ with mechanical checks, **[2]** careful geometry within a known design,
   the oracle values below before choosing a law. Locate an interior
   witness or bound every possible contact. Leave the decision open if
   the evidence cannot distinguish them.
-- [ ] Step 2 **[3]** — Record the chosen proof and limits in an ADR
+- [x] Step 2 **[3]** — Record the chosen proof and limits in an ADR
   and implement the applicable path above. Run the target and controls
   below before and after. Require the exact public outcome independently
   of the shard, which tolerates internal blend errors. Add a crossing
@@ -141,10 +141,12 @@ dbe87e0dc897e0d2eaf505a34a26f5503a4f2b1c24a4d5abefff78fc58961a8d  benchcad-oracl
 
 ## Open questions
 
-- Settled in step 1. The [exact replay and rational enclosure](../../tests/fixtures/regression/split-side-s5-contacts/README.md#contact-bounds)
+- Settled in step 1. The [exact replay and rational enclosure](../../tests/fixtures/blend/split-side-s5-contacts/README.md#contact-bounds)
   exclude an unshared interior contact. The residual section is outside
   the plane trim or within the sole shared vertex tolerance. A local S5
   proof can decide the failed trace and preserve the fillet. Native NX
   supports the in-memory change oracle under ADR-0073.
-- ⚠ OPEN: The agent fixes the supported domain and stopping rules in
-  step 2 from the measured controls and records them in the ADR.
+- Settled in step 2. [ADR-0142](../adr/0142-enclose-a-refused-plane-section-at-a-shared-vertex.md)
+  bounds the refused section when a four-line planar trim and an open,
+  clamped NURBS face share one vertex. An unresolved cell leaves the
+  trace refusal to the checker's ordinary fallback.

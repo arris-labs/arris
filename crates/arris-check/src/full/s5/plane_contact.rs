@@ -1,0 +1,432 @@
+//! An outward enclosure of a refused plane–NURBS section at a shared vertex.
+
+use arris_geom::{Curve2, NurbsSurface, Surface};
+use arris_math::{Frame, Meter, Point2, Point3, real};
+use arris_topo::{FaceId, Model};
+
+use super::super::Checker;
+
+/// Bound the work on a refused pair, including its initial span extraction.
+const MAX_SPANS: usize = 256;
+const MAX_CELLS: usize = 4096;
+const MAX_DEPTH: usize = 64;
+
+/// Closed interval with outward arithmetic on the stored binary input.
+#[derive(Clone, Copy)]
+struct Bound {
+    lo: f64,
+    hi: f64,
+}
+
+impl Bound {
+    const ZERO: Self = Self::of(0.0);
+    const ONE: Self = Self::of(1.0);
+
+    const fn of(x: f64) -> Self {
+        Self { lo: x, hi: x }
+    }
+
+    fn rounded(lo: f64, hi: f64) -> Self {
+        if lo.is_finite() && hi.is_finite() {
+            Self {
+                lo: real::next_down(lo),
+                hi: -real::next_down(-hi),
+            }
+        } else {
+            Self {
+                lo: f64::NEG_INFINITY,
+                hi: f64::INFINITY,
+            }
+        }
+    }
+
+    fn finite(self) -> bool {
+        self.lo.is_finite() && self.hi.is_finite() && self.lo <= self.hi
+    }
+
+    fn add(self, b: Self) -> Self {
+        Self::rounded(self.lo + b.lo, self.hi + b.hi)
+    }
+
+    fn sub(self, b: Self) -> Self {
+        Self::rounded(self.lo - b.hi, self.hi - b.lo)
+    }
+
+    fn mul(self, b: Self) -> Self {
+        let products = [
+            self.lo * b.lo,
+            self.lo * b.hi,
+            self.hi * b.lo,
+            self.hi * b.hi,
+        ];
+        if products.iter().any(|x| !x.is_finite()) {
+            return Self::rounded(f64::NAN, f64::NAN);
+        }
+        Self::rounded(
+            products.into_iter().fold(f64::INFINITY, f64::min),
+            products.into_iter().fold(f64::NEG_INFINITY, f64::max),
+        )
+    }
+
+    fn div(self, positive: Self) -> Option<Self> {
+        if !(positive.finite() && positive.lo > 0.0) {
+            return None;
+        }
+        let bound = self.mul(Self::rounded(1.0 / positive.hi, 1.0 / positive.lo));
+        bound.finite().then_some(bound)
+    }
+
+    fn hull(self, b: Self) -> Self {
+        Self {
+            lo: self.lo.min(b.lo),
+            hi: self.hi.max(b.hi),
+        }
+    }
+}
+
+type Vector = [Bound; 3];
+
+fn point(p: Point3) -> Vector {
+    [p.x, p.y, p.z].map(Bound::of)
+}
+
+fn difference(a: Vector, b: Vector) -> Vector {
+    std::array::from_fn(|i| a[i].sub(b[i]))
+}
+
+fn dot(a: Vector, b: Vector) -> Bound {
+    a.into_iter()
+        .zip(b)
+        .fold(Bound::ZERO, |sum, (x, y)| sum.add(x.mul(y)))
+}
+
+fn cross(a: Vector, b: Vector) -> Vector {
+    std::array::from_fn(|i| {
+        let (j, k) = ((i + 1) % 3, (i + 2) % 3);
+        a[j].mul(b[k]).sub(a[k].mul(b[j]))
+    })
+}
+
+struct Line {
+    origin: [Bound; 2],
+    direction: [Bound; 2],
+}
+
+impl Line {
+    fn side(&self, uv: [Bound; 2], scale: Bound) -> Bound {
+        self.direction[0]
+            .mul(uv[1].sub(self.origin[1].mul(scale)))
+            .sub(self.direction[1].mul(uv[0].sub(self.origin[0].mul(scale))))
+    }
+}
+
+/// A halfspace of each line enclosing all the planar boundary, with
+/// rounding and the actual gaps between consecutive pcurve ends included.
+struct PlaneTrim {
+    lines: [Line; 4],
+    minimum: [f64; 4],
+}
+
+impl PlaneTrim {
+    fn new(model: &Model, checker: &Checker<'_>, face: FaceId) -> Option<Self> {
+        let [boundary] = model.face(face).ok()?.loops() else {
+            return None;
+        };
+        let [polygon] = checker.domains.get(&face)?.polygons() else {
+            return None;
+        };
+        let corners = |p: Point2| [p.x, p.y].map(Bound::of);
+        let mut endpoints = polygon
+            .points()
+            .iter()
+            .copied()
+            .map(corners)
+            .collect::<Vec<_>>();
+        let mut lines = Vec::new();
+        for coedge in boundary.coedges() {
+            let Curve2::Line { origin, direction } = model.curve2(coedge.pcurve()).ok()? else {
+                return None;
+            };
+            let (_, range) = model.edge(coedge.edge()).ok()?.curve()?;
+            let origin = corners(*origin);
+            let dir = [direction.x, direction.y].map(Bound::of);
+            for t in [range.lo(), range.hi()] {
+                endpoints.push(std::array::from_fn(|i| {
+                    origin[i].add(dir[i].mul(Bound::of(t)))
+                }));
+            }
+            lines.push(Line {
+                origin,
+                direction: [
+                    coedge.orientation().sign() * direction.x,
+                    coedge.orientation().sign() * direction.y,
+                ]
+                .map(Bound::of),
+            });
+        }
+        let lines: [Line; 4] = lines.try_into().ok()?;
+        let minimum = std::array::from_fn(|i| {
+            endpoints.iter().fold(0.0_f64, |low, &uv| {
+                low.min(lines[i].side(uv, Bound::ONE).lo)
+            })
+        });
+        minimum
+            .iter()
+            .all(|m| m.is_finite())
+            .then_some(Self { lines, minimum })
+    }
+}
+
+/// Height above the plane, the four trim inequalities, the three
+/// coordinates relative to the shared vertex and the positive weight.
+type Coeff = [Bound; 9];
+
+struct PlaneChart {
+    origin: Vector,
+    normal: Vector,
+    dual: [Vector; 2],
+    scale: Bound,
+}
+
+impl PlaneChart {
+    fn new(frame: &Frame) -> Option<Self> {
+        let x = [frame.x().x, frame.x().y, frame.x().z].map(Bound::of);
+        let y = [frame.y().x, frame.y().y, frame.y().z].map(Bound::of);
+        // Use the chart's exact spanning axes. Its stored z and the
+        // rounded dot products of the frame need not be exactly dual.
+        let normal = cross(x, y);
+        let scale = dot(normal, normal);
+        (scale.finite() && scale.lo > 0.0).then_some(Self {
+            origin: point(frame.origin()),
+            normal,
+            dual: [cross(y, normal), cross(normal, x)],
+            scale,
+        })
+    }
+
+    fn coeff(&self, trim: &PlaneTrim, vertex: Vector, pole: Point3, weight: f64) -> Coeff {
+        let pole = point(pole);
+        let d = difference(pole, self.origin);
+        let uv = self.dual.map(|axis| dot(d, axis));
+        let [a, b, c, d_trim] = std::array::from_fn(|i| {
+            trim.lines[i]
+                .side(uv, self.scale)
+                .sub(self.scale.mul(Bound::of(trim.minimum[i])))
+        });
+        let [x, y, z] = difference(pole, vertex);
+        let w = Bound::of(weight);
+        [dot(d, self.normal), a, b, c, d_trim, x, y, z, Bound::ONE].map(|x| x.mul(w))
+    }
+}
+
+fn blend(a: Coeff, b: Coeff, t: Bound) -> Coeff {
+    let complement = Bound::ONE.sub(t);
+    std::array::from_fn(|i| a[i].mul(complement).add(b[i].mul(t)))
+}
+
+type Net = Vec<Vec<Coeff>>;
+
+/// Bernstein coefficients on a single nonzero B-spline span. Replace
+/// the de Boor parameter at successive levels by the blossom arguments:
+/// p-j copies of the left knot followed by j copies of the right.
+fn bernstein(poles: &[Coeff], knots: &[f64], span: usize, degree: usize) -> Option<Vec<Coeff>> {
+    let &lo = knots.get(span)?;
+    let &hi = knots.get(span + 1)?;
+    (0..=degree)
+        .map(|j| {
+            let mut work = poles.to_vec();
+            for level in 1..=degree {
+                let t = if level <= degree - j { lo } else { hi };
+                let k = span.checked_sub(degree)?;
+                for i in (level..=degree).rev() {
+                    let &a = knots.get(k + i)?;
+                    let &b = knots.get(k + i + degree - level + 1)?;
+                    let next = if t == a {
+                        *work.get(i - 1)?
+                    } else if t == b {
+                        *work.get(i)?
+                    } else {
+                        let ratio = Bound::of(t)
+                            .sub(Bound::of(a))
+                            .div(Bound::of(b).sub(Bound::of(a)))?;
+                        blend(*work.get(i - 1)?, *work.get(i)?, ratio)
+                    };
+                    *work.get_mut(i)? = next;
+                }
+            }
+            work.pop()
+        })
+        .collect()
+}
+
+fn splits(knots: &[f64], degree: usize) -> Option<Vec<usize>> {
+    let lo = knots.get(degree)?;
+    let high = knots.len().checked_sub(degree + 1)?;
+    let hi = knots.get(high)?;
+    if !knots.get(..degree)?.iter().all(|k| k == lo) || !knots.get(high..)?.iter().all(|k| k == hi)
+    {
+        return None;
+    }
+    Some(
+        knots
+            .windows(2)
+            .enumerate()
+            .skip(degree)
+            .take(high - degree)
+            .filter_map(|(i, pair)| (pair[0] < pair[1]).then_some(i))
+            .collect(),
+    )
+}
+
+fn transpose(net: &Net) -> Option<Net> {
+    (0..net.first()?.len())
+        .map(|i| net.iter().map(|row| row.get(i).copied()).collect())
+        .collect()
+}
+
+fn patch(poles: &Net, knots: [&[f64]; 2], [u, v]: [usize; 2], [p, q]: [usize; 2]) -> Option<Net> {
+    let by_v = poles
+        .get(u.checked_sub(p)?..=u)?
+        .iter()
+        .map(|row| bernstein(row.get(v.checked_sub(q)?..=v)?, knots[1], v, q))
+        .collect::<Option<Net>>()?;
+    // Rows of the resulting patch follow v, columns follow u.
+    transpose(&by_v)?
+        .iter()
+        .map(|col| bernstein(col, knots[0], u, p))
+        .collect()
+}
+
+fn half(row: Vec<Coeff>) -> Option<[Vec<Coeff>; 2]> {
+    let mut work = row;
+    let (mut left, mut right) = (Vec::new(), Vec::new());
+    for _ in 0..work.len() {
+        left.push(*work.first()?);
+        right.push(*work.last()?);
+        work = work
+            .windows(2)
+            .map(|p| std::array::from_fn(|i| p[0][i].add(p[1][i]).mul(Bound::of(0.5))))
+            .collect();
+    }
+    right.reverse();
+    Some([left, right])
+}
+
+fn children(net: Net) -> Option<[Net; 2]> {
+    let (mut left, mut right) = (Vec::new(), Vec::new());
+    for row in net {
+        let [a, b] = half(row)?;
+        left.push(a);
+        right.push(b);
+    }
+    // Alternate axes without carrying the chart coordinates. Every
+    // subpatch in the full parameter rectangle is retained until proved.
+    Some([transpose(&left)?, transpose(&right)?])
+}
+
+fn excludes_unshared_contact(net: &Net, tolerance_squared: Bound) -> Option<bool> {
+    let mut hull = None;
+    for coeff in net.iter().flatten() {
+        let mut rational = [Bound::ZERO; 8];
+        for (out, x) in rational.iter_mut().zip(coeff) {
+            *out = x.div(coeff[8])?;
+        }
+        hull = Some(hull.map_or(rational, |h: [Bound; 8]| {
+            std::array::from_fn(|i| h[i].hull(rational[i]))
+        }));
+    }
+    let [height, a, b, c, d, x, y, z] = hull?;
+    if height.lo > 0.0 || height.hi < 0.0 || [a, b, c, d].iter().any(|h| h.hi < 0.0) {
+        return Some(true);
+    }
+    let distance_squared = [x, y, z].iter().fold(Bound::ZERO, |sum, axis| {
+        let far = Bound::of(axis.lo.abs().max(axis.hi.abs()));
+        sum.add(far.mul(far))
+    });
+    Some(distance_squared.finite() && distance_squared.hi <= tolerance_squared.lo)
+}
+
+pub(in crate::full) fn prove(
+    checker: &Checker<'_>,
+    pair: [(FaceId, &Surface); 2],
+    meter: &mut Meter<'_>,
+) -> Option<()> {
+    let [(a, sa), (b, sb)] = pair;
+    let (plane, frame, spline) = match (sa, sb) {
+        (Surface::Plane { frame }, Surface::Nurbs(spline)) => (a, frame, spline),
+        (Surface::Nurbs(spline), Surface::Plane { frame }) => (b, frame, spline),
+        _ => return None,
+    };
+    if !checker.shared_edges(a, b).is_empty() {
+        return None;
+    }
+    let [shared] = checker.shared_vertices(a, b)[..] else {
+        return None;
+    };
+    let vertex = checker.model.vertex(shared).ok()?;
+    let tolerance = Bound::of(vertex.tolerance());
+    let squared = tolerance.mul(tolerance);
+    if tolerance.lo <= 0.0 || !squared.finite() || squared.lo <= 0.0 {
+        return None;
+    }
+    let trim = PlaneTrim::new(checker.model, checker, plane)?;
+    let chart = PlaneChart::new(frame)?;
+    enclose(
+        spline,
+        |pole, weight| chart.coeff(&trim, point(vertex.point()), pole, weight),
+        squared,
+        meter,
+    )
+}
+
+fn enclose(
+    spline: &NurbsSurface,
+    coeff: impl Fn(Point3, f64) -> Coeff,
+    tolerance_squared: Bound,
+    meter: &mut Meter<'_>,
+) -> Option<()> {
+    let degree = spline.degree();
+    if degree.iter().any(|&p| p > 3) || spline.closure() != [None; 2] {
+        return None;
+    }
+    let knots = spline.knots();
+    let u = splits(knots[0], degree[0])?;
+    let v = splits(knots[1], degree[1])?;
+    if u.is_empty() || v.is_empty() || u.len().checked_mul(v.len())? > MAX_SPANS {
+        return None;
+    }
+    let [_, columns] = spline.counts();
+    let poles = spline
+        .control_points()
+        .chunks_exact(columns)
+        .zip(spline.weights().chunks_exact(columns))
+        .map(|(row, weights)| {
+            row.iter()
+                .copied()
+                .zip(weights.iter().copied())
+                .map(|(p, w)| coeff(p, w))
+                .collect()
+        })
+        .collect();
+    let mut visited = 0;
+    for &i in &u {
+        for &j in &v {
+            let mut pending = vec![(patch(&poles, knots, [i, j], degree)?, 0)];
+            while let Some((net, depth)) = pending.pop() {
+                if visited == MAX_CELLS {
+                    return None;
+                }
+                visited += 1;
+                meter.tick().ok()?;
+                if excludes_unshared_contact(&net, tolerance_squared)? {
+                    continue;
+                }
+                if depth == MAX_DEPTH {
+                    return None;
+                }
+                pending.extend(children(net)?.map(|child| (child, depth + 1)));
+            }
+        }
+    }
+    Some(())
+}

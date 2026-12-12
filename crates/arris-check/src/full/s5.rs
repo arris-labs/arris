@@ -6,6 +6,8 @@ use arris_math::{Aabb, Interval, RELATIVE_ROUNDING, real};
 
 use crate::domain::FaceDomain;
 
+pub(super) mod plane_contact;
+
 /// Depth of a cover, split first along v and then along u. For a loft v
 /// follows the rails, so it is the direction in which a narrow side can
 /// travel far from its trim's box at another station.
@@ -273,6 +275,87 @@ mod tests {
         let original = report(original);
         assert_eq!(original, report(optimized));
         original
+    }
+
+    /// The same supports carry a branch beside their shared corner.
+    /// Moving the plane trim across u=0 removes that branch from the pair.
+    #[test]
+    fn s5_bounds_a_shared_vertex_but_does_not_excuse_an_interior_branch() {
+        for (crossing, plane_scale) in [(false, 1.0), (true, 1.0), (false, 4.0), (true, 4.0)] {
+            let mut model = Model::default();
+            let plane = Surface::Plane {
+                frame: Frame::new(Point3::origin(), Vec3::z(), Vec3::x()).unwrap(),
+            };
+            let u = if crossing {
+                Interval::UNIT
+            } else {
+                Interval::new(-1.0, 0.0).unwrap()
+            };
+            let a = sample_face(&mut model, plane, [u, Interval::UNIT]);
+            let supplied = model.face(a).unwrap();
+            let plane = Face::new(
+                supplied.surface(),
+                supplied.loops().to_vec(),
+                plane_scale * supplied.tolerance(),
+            );
+            let a = model.raw().add_face(plane);
+            // z = u*(u - 0.5) + v. The supports meet at the origin
+            // and along v = u*(0.5-u) until u=0.5.
+            let poles = [0.0, -0.25, 0.5]
+                .into_iter()
+                .enumerate()
+                .flat_map(|(i, z)| [0.0, 1.0].map(|v| Point3::new(i as f64 / 2.0, v, z + v)))
+                .collect();
+            let surface = bezier([2, 1], poles, vec![2.0; 6]);
+            let b = sample_face(&mut model, surface, [Interval::UNIT; 2]);
+            let at_origin = |face| {
+                model.face(face).unwrap().loops()[0]
+                    .coedges()
+                    .iter()
+                    .find_map(|c| {
+                        let edge = model.edge(c.edge()).unwrap();
+                        [edge.start(), edge.end()]
+                            .into_iter()
+                            .find(|&v| model.vertex(v).unwrap().point() == Point3::origin())
+                    })
+                    .unwrap()
+            };
+            let shared = [(at_origin(b), at_origin(a))];
+            let b = attach(&mut model, b, None, &shared);
+            let body = shell_of(&mut model, [a, b]);
+            let mut checker = Checker::new(&model, body).unwrap();
+            checker.discretise_faces();
+            let pair = [a, b].map(|f| (f, checker.domains[&f].surface()));
+            assert_eq!(checker.shared_vertices(a, b), [shared[0].1]);
+            assert_eq!(
+                plane_contact::prove(&checker, pair, &mut Default::default()).is_some(),
+                !crossing
+            );
+            assert_eq!(
+                plane_contact::prove(&checker, [pair[1], pair[0]], &mut Default::default())
+                    .is_some(),
+                !crossing
+            );
+            assert_eq!(
+                checker.faces_meet(
+                    a,
+                    b,
+                    &checker.face_boxes(),
+                    super::super::Meeting::Any,
+                    &mut Default::default(),
+                ),
+                Ok(crossing)
+            );
+            let report = compared_reports(checker, &model, body);
+            assert!(report.unchecked().is_empty(), "{report}");
+            assert_eq!(report.violations().len(), usize::from(crossing), "{report}");
+            if crossing {
+                assert!(matches!(
+                    report.violations(),
+                    [crate::Violation::FacesIntersect { .. }]
+                ));
+            }
+        }
     }
 
     #[test]

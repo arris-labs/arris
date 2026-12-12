@@ -80,6 +80,14 @@ points, never the fits of them. A pair the intersector refuses is still
 decided apart when the same quartering of the two patches separates them
 (see [B1](../DATA-MODEL.md#invariants)).
 
+On an unresolved turn in a plane–NURBS trace, S5 can bound the
+residual section when the faces share one vertex and the plane has
+one four-line trim. It encloses every rational span and tests each
+candidate against the plane equation, the trim halfspaces and the
+shared vertex's own tolerance. Only a complete enclosure can decide
+the pair. [ADR-0142](../adr/0142-enclose-a-refused-plane-section-at-a-shared-vertex.md)
+gives the input limits and outward arithmetic.
+
 Two walked stripes that meet at a seam supply an exact
 isocurve to the section. S5 tests that isocurve against both trims using
 the shared-edge tolerance.

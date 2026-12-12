@@ -1,5 +1,5 @@
 {
-  "description": "First positive split-cap rim fillet of the Dec 9 Nightly rounded box, shard 2 chunk 10. The direct Rust replay retains the printed quaternions and preceding operations. The recipe gives Open CASCADE the same supports and edge selector. The desired result is a clean body at Full live and after native read-back.",
+  "description": "First positive split-cap rim fillet of the Dec 9 Nightly rounded box, shard 2 chunk 10. The direct Rust replay retains the printed quaternions and preceding operations. The recipe gives Open CASCADE the same supports and edge selector. The walked stripe and planar side only meet within the shared vertex tolerance.",
   "params": {},
   "variants": {},
   "steps": [
@@ -196,5 +196,8 @@
       ],
       "expect": "out"
     }
-  ]
+  ],
+  "analytic": {
+    "measure_differs": "Use NX's in-memory result-minus-operand measures. The sampled rolling-ball contact residual is at most 6.822e-15 in NX and 3.831e-4 on the fitted Open CASCADE stripes."
+  }
 }

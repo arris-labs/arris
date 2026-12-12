@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Oblique split-side fillets on rounded boxes pass Full validation
+  when their walked stripe meets a planar side only within a shared
+  vertex's tolerance, including after native read-back.
 - `chamfer` reports `BlendTooLarge` with the rim edge and cylindrical wall
   when the equal-chord contact of an oblique rim folds back on itself.
 - `fillet` reports `BlendTooLarge` with the rim edge and split cap
