@@ -177,6 +177,14 @@ rather than a run of a second kernel on the recipe (the mutual trim of Open
 CASCADE's single-edge fillets, ADR-0084), where that construction has itself
 been held to a second kernel's runs.
 
+**Disagreement at fixture tolerance (2026-12-12).** For volume and
+area, §3 uses the tighter of `ANALYTIC_REL` and the fixture's
+relative comparison tolerance. The split three-bore cylinder's
+whole result areas differ by about `1.0e-7` relative. The local wall
+contact misses the rolling-ball law by `5.19e-6` in Open CASCADE and
+`2.84e-15` in NX. Its record of changes compares each blend with the
+operand measured by its own kernel.
+
 ## Alternatives considered
 
 - **Closed forms for the corner.** There are none: the blend of a

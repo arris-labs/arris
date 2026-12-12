@@ -1,5 +1,5 @@
 {
-  "description": "A split three-bore cylinder. The 0.05 rolling ball on the first bore reaches through the second bore at the split cap. A 0.04 control clears it.",
+  "description": "A split three-bore cylinder. The 0.05 rolling ball on the first bore reaches through the second bore at the split cap. A 0.04 control clears it. NX holds the control to the rolling-ball law within 2.84e-15, while Open CASCADE's fitted wall contact misses it by 5.19e-6.",
   "params": {"chart": 1},
   "variants": {"turned_chart": {"chart": -1}},
   "steps": [
@@ -17,5 +17,6 @@
     {"label": "retained", "point": [0, 5, 0], "expect": "in"},
     {"label": "remote", "point": [20, 0, 0], "expect": "out"},
     {"label": "rim_removed", "point": [0.47585490075719994, 1.5470048261391882, 0.28750667938019436], "expect": "out"}
-  ]
+  ],
+  "analytic": {"measure_differs": "Use NX's in-memory result-minus-operand measures. Its rolling-ball support residual is 2.84e-15 against Open CASCADE's 5.19e-6 on the wall."}
 }

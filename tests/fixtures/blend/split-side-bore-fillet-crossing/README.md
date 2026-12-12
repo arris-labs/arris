@@ -16,6 +16,25 @@ the rolling-ball law to `2.84e-15` and the Open CASCADE wall residual is
 `5.19e-6`. The control also checks interruption rollback and a
 byte-identical retry.
 
+`second_oracle.json` imports the same NX run as a record of changes for
+the STEP read-back gate. Both variants describe the same geometry under
+a half-turn of the cap chart and use the same NX record. To regenerate
+the record from the checkout root, convert the preserved native measures
+to the importer's neutral schema and use the locked oracle Python.
+
+```sh
+fixture=tests/fixtures/blend/split-side-bore-fillet-crossing
+native=docs/evidence/split-side-blend-residuals/nx/dec08-0p04.json
+record=$(mktemp)
+jq 'def measures: {volume, area, centroid, inertia};
+    {source: (.nx.version + " build " + .nx.build), run: .nx.journal,
+     scale: 100, accuracy: .result.accuracy, operand: (.import | measures)}
+    + (.result | measures)' "$native" > "$record"
+tools/oracle/.venv/bin/python tools/oracle/second_oracle.py "$record" "$fixture"
+tools/oracle/.venv/bin/python tools/oracle/second_oracle.py "$record" "$fixture" --variant turned_chart
+rm "$record"
+```
+
 The pinned Dec 8 shard passed in 22.30 s with the planar contact check.
 From the Arris checkout root:
 

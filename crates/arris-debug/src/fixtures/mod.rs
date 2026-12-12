@@ -2212,7 +2212,7 @@ fn lint_closed_forms(
     // does (ADR-0015).
     if let Some(v) = &a.volume {
         match (v.eval(params), m.volume) {
-            (Ok(av), Some(ov)) if !rel(av, ov) => {
+            (Ok(av), Some(ov)) if !rel(av, ov, ANALYTIC_REL) => {
                 differs.push(format!("analytic volume {av} vs oracle {ov}"))
             }
             (Err(e), _) => problems.push(format!("[{variant}] analytic volume: {e}")),
@@ -2221,7 +2221,7 @@ fn lint_closed_forms(
     }
     if let Some(v) = &a.area {
         match (v.eval(params), m.area) {
-            (Ok(av), Some(ov)) if !rel(av, ov) => {
+            (Ok(av), Some(ov)) if !rel(av, ov, ANALYTIC_REL) => {
                 differs.push(format!("analytic area {av} vs oracle {ov}"))
             }
             (Err(e), _) => problems.push(format!("[{variant}] analytic area: {e}")),
@@ -2279,10 +2279,14 @@ fn lint_second_oracle(r: &Recipe, m: &Measured, second: Option<&SecondMeasured>)
     let mut differs = Vec::new();
     // A record no claim holds is a problem already, its numbers none.
     if let Some(s) = second.filter(|_| a.measure_differs.is_some()) {
-        if let Some(ov) = m.volume.filter(|&ov| !rel(s.volume, ov)) {
+        // The fixture can distinguish measurements that still agree at
+        // the coarser analytic cross-check.
+        let volume_tol = ANALYTIC_REL.min(r.tolerances.volume_rel);
+        let area_tol = ANALYTIC_REL.min(r.tolerances.area_rel);
+        if let Some(ov) = m.volume.filter(|&ov| !rel(s.volume, ov, volume_tol)) {
             differs.push(format!("second oracle volume {} vs oracle {ov}", s.volume));
         }
-        if let Some(ov) = m.area.filter(|&ov| !rel(s.area, ov)) {
+        if let Some(ov) = m.area.filter(|&ov| !rel(s.area, ov, area_tol)) {
             differs.push(format!("second oracle area {} vs oracle {ov}", s.area));
         }
         if let Some(oc) = m.centroid {
@@ -2382,8 +2386,8 @@ fn lint_probes(r: &Recipe, variant: &str, m: &Measured) -> Vec<String> {
     problems
 }
 
-fn rel(a: f64, b: f64) -> bool {
-    (a - b).abs() <= ANALYTIC_REL * a.abs().max(b.abs()).max(1e-300)
+fn rel(a: f64, b: f64, tolerance: f64) -> bool {
+    (a - b).abs() <= tolerance * a.abs().max(b.abs()).max(1e-300)
 }
 
 #[cfg(test)]

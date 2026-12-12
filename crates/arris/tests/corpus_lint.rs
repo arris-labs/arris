@@ -278,6 +278,22 @@ fn a_second_oracle_record_stands_in_for_the_closed_forms() {
         edit("second-agrees", &|a, _| claim(a)),
         "[default] analytic.measure_differs is set but the second oracle's record is the oracle's measurement",
     );
+    for field in ["volume", "area"] {
+        let offset = |relative| {
+            move |a: &mut serde_json::Value, r: &mut serde_json::Value| {
+                claim(a);
+                let measure = &mut r["results"]["default"][field];
+                let value = measure.as_f64().unwrap();
+                *measure = serde_json::json!(value * (1.0 + relative));
+            }
+        };
+        let problems = edit(&format!("second-{field}-outside-gate"), &offset(1e-8));
+        assert!(problems.is_empty(), "{problems:?}");
+        only(
+            edit(&format!("second-{field}-inside-gate"), &offset(1e-10)),
+            "[default] analytic.measure_differs is set but the second oracle's record is the oracle's measurement",
+        );
+    }
     only(
         edit("second-unclaimed", &|_, r| off(r)),
         "second_oracle.json holds nothing without analytic.measure_differs",
