@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "source": {
+    "part": "Dec 11 split-side-dec11-chamfer-0-96-default positive-side Open CASCADE recipe, scaled x100"
+  },
+  "op": "chamfer",
+  "distance": 5.0,
+  "probe": 0.0001,
+  "edges": [
+    [
+      -229.18102486142757,
+      71.20555152698564,
+      311.7984909242853
+    ]
+  ],
+  "together": true,
+  "chain": "tangent",
+  "accuracy": 1.0,
+  "export_tolerance": 0.0001
+}

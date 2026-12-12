@@ -1,0 +1,30 @@
+{
+  "source": {
+    "version": "NX v2506",
+    "build": "9120",
+    "parasolid": null,
+    "journal": "62c6209"
+  },
+  "size": 0.05,
+  "scale": 100,
+  "verdict": "refuses",
+  "why": "The blend rolls across a sharp edge and cannot be trimmed.\nBlend the sharp edge first and then blend across the first blend.",
+  "edges_found": [
+    1
+  ],
+  "edges_chained": 2,
+  "operand": {
+    "solid": true,
+    "accuracy": 1.0,
+    "faces": 7,
+    "edges": 15,
+    "volume": 148.94342487956007,
+    "area": 171.6321261283164,
+    "centroid": [
+      0.42605397593081773,
+      0.02918772987867901,
+      2.5798393551505434
+    ]
+  },
+  "result": null
+}

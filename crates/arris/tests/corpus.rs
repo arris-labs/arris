@@ -2849,6 +2849,14 @@ corpus_tests! {
     /// Two boxes tilted by two tolerances across their contact edge should fuse.
     #[ignore = "checker: the two result shells cross at B1"]
     regression_band_tilted_edge_boxes_fuse_overlap => run "regression/band-tilted-edge-boxes-fuse-overlap";
+
+    // Dec 11 Nightly minima. The exact posed replays live in split_prop.rs.
+    #[ignore = "the nominal fillet refuses; its retained wall and cap crossings need a geometric witness"]
+    regression_split_side_dec11_fillet_3_72 => run "regression/split-side-dec11-fillet-3-72";
+    #[ignore = "the nominal chamfer refuses; the retained bore contact fold needs a geometric witness"]
+    regression_split_side_dec11_chamfer_0_96 => run "regression/split-side-dec11-chamfer-0-96";
+    #[ignore = "the exact fillet passes Full; the split stripe seam and oracle topology need accounting"]
+    regression_split_side_dec11_fillet_2_12 => run "regression/split-side-dec11-fillet-2-12";
 }
 
 /// A variant the recipe does not have fails naming it.

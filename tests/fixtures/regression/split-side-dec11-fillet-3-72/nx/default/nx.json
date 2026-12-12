@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "nx": {
+    "version": "NX v2506",
+    "build": "9120",
+    "parasolid": null,
+    "journal": "62c6209"
+  },
+  "verdict": "refuses",
+  "why": "The blend rolls across a sharp edge and cannot be trimmed.\nBlend the sharp edge first and then blend across the first blend.",
+  "edges_found": [
+    1
+  ],
+  "import": {
+    "bodies": 1,
+    "solid": true,
+    "units": "mm",
+    "settings": {
+      "CHOOSE_DIRECTION": "STEP to UG",
+      "APPLICATION_PROTOCOL": "AP242",
+      "LOG_FILE": "step242ug.log",
+      "MESSAGES": "Error",
+      "MODULES_MASK": "Solids,Wireframe,Surfaces,PMI",
+      "AUTOMATIC_SURF_SEW": "Off",
+      "DO_IMPORT_BSPLINE_SIMPLIFICATION_BEFORE_OR_AFTER_FAULT_FIXUP": "Off",
+      "DO_IMPORT_MERGING_REDUNDANT_TOPOLOGY": "Off",
+      "SMOOTH_BSURFS": "Off",
+      "ASSEMBLY_MAP": "Off",
+      "BASE_PART_MICRON": "step242null_micron.prt",
+      "BASE_PART_MM": "step242null_mm.prt",
+      "BASE_PART_METER": "step242null_meter.prt",
+      "BASE_PART_IN": "step242null_in.prt",
+      "AppendFileExtension": "on"
+    },
+    "accuracy": 1.0,
+    "faces": 7,
+    "edges": 15,
+    "volume": 148943424.87956008,
+    "area": 1716321.261283164,
+    "centroid": [
+      42.605397593081776,
+      2.918772987867901,
+      257.9839355150543
+    ],
+    "inertia": [
+      [
+        8129898638310.546,
+        86936816254.31795,
+        1353258740952.2043
+      ],
+      [
+        86936816254.31795,
+        7650209504440.075,
+        46398799833.155495
+      ],
+      [
+        1353258740952.2043,
+        46398799833.155495,
+        6650667845649.959
+      ]
+    ]
+  },
+  "result": null,
+  "export": null,
+  "warnings": [],
+  "chain": "tangent",
+  "chain_angle": 0.5,
+  "edges_chained": 2
+}

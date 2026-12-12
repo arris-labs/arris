@@ -1,0 +1,28 @@
+{
+  "source": {
+    "version": "NX v2506",
+    "build": "9120",
+    "parasolid": null,
+    "journal": "62c6209"
+  },
+  "size": 0.05,
+  "scale": 100,
+  "verdict": "error",
+  "why": "RuntimeError: ball_residual: 3 faces border every blend face, want 1",
+  "edges_found": [],
+  "edges_chained": null,
+  "operand": {
+    "solid": true,
+    "accuracy": 1.0,
+    "faces": 5,
+    "edges": 15,
+    "volume": 699.5176032456507,
+    "area": 598.3427015522011,
+    "centroid": [
+      -8.482826593893757,
+      -76.51403421516765,
+      63.70573624080936
+    ]
+  },
+  "result": null
+}

@@ -1339,3 +1339,382 @@ fn split_side_s5_contacts_charts_and_poses() {
         }
     }
 }
+
+/// Dec 11 Nightly JUnit minimum, shard 3, chunk 72.
+fn dec11_case_3_72() -> Case {
+    use arris_debug::prop::body::MultiTool;
+    use arris_math::nalgebra::{Quaternion, Unit};
+
+    Case {
+        cut: MultiCut {
+            target: MultiTarget::Cylinder {
+                radius: 3.065303107898341,
+                height: 10.620759952303533,
+            },
+            tools: vec![
+                MultiTool {
+                    through: (0.5465193771896648, 0.24591251139069567, 0.750043184391207),
+                    direction: Unit::new_unchecked(Vec3::new(
+                        -0.9742181915062622,
+                        -0.06645846028535839,
+                        -0.2155972829020983,
+                    )),
+                    radius: 0.19801676850031097,
+                },
+                MultiTool {
+                    through: (0.49297071094036565, 0.8515888428141172, 0.6315068275937878),
+                    direction: Unit::new_unchecked(Vec3::new(
+                        0.8084796722077786,
+                        0.24235658908959892,
+                        -0.5363057927634739,
+                    )),
+                    radius: 0.3610223042889362,
+                },
+            ],
+            pose: Isometry::new(
+                Unit::new_unchecked(Quaternion::new(0.0, 0.0, 1.0, 0.0)),
+                Vec3::new(0.0, 0.0, 0.0),
+            ),
+        },
+        kind: Kind::Drilled(2),
+        at: [0.17842431178646312, 0.15948372033619854, -0.097694389386777],
+        turn: Unit::new_unchecked(Quaternion::new(
+            -0.30575943008118617,
+            -0.5187403841853825,
+            0.7457858191949444,
+            0.28499666071614954,
+        )),
+    }
+}
+
+#[test]
+#[ignore = "confirm the cap-adjacent wall obstruction before accepting BlendTooLarge"]
+fn split_side_dec11_fillet_3_72() {
+    assert_split_side_dec11(&dec11_case_3_72(), "3-72", Dec11Blend::Fillet, 0.05);
+}
+
+#[test]
+fn split_side_dec11_fillet_3_72_control() {
+    assert_split_side_dec11(
+        &dec11_case_3_72(),
+        "3-72-control",
+        Dec11Blend::Fillet,
+        0.025,
+    );
+}
+
+/// Dec 11 Nightly JUnit minimum, shard 0, chunk 96.
+fn dec11_case_0_96() -> Case {
+    use arris_debug::prop::body::MultiTool;
+    use arris_math::nalgebra::{Quaternion, Unit};
+
+    Case {
+        cut: MultiCut {
+            target: MultiTarget::Cylinder {
+                radius: 3.9336342352424993,
+                height: 12.789969955527662,
+            },
+            tools: vec![
+                MultiTool {
+                    through: (0.8271356567244668, 0.8017115615137876, 0.1),
+                    direction: Unit::new_unchecked(Vec3::new(
+                        0.009181794087815167,
+                        -0.4517256726685088,
+                        0.8921096408567235,
+                    )),
+                    radius: 0.1322499900967127,
+                },
+                MultiTool {
+                    through: (0.1, 0.1, 0.1),
+                    direction: Unit::new_unchecked(Vec3::new(1.0, 0.0, 0.0)),
+                    radius: 0.1,
+                },
+            ],
+            pose: Isometry::new(
+                Unit::new_unchecked(Quaternion::new(0.0, 0.0, 1.0, 0.0)),
+                Vec3::new(0.0, 0.0, 0.0),
+            ),
+        },
+        kind: Kind::Drilled(1),
+        at: [0.16609228613719956, 0.2704136377249929, 0.29610195273586964],
+        turn: Unit::new_unchecked(Quaternion::new(
+            -0.6753881288278022,
+            -0.09690754137069073,
+            -0.6699171465203757,
+            -0.2926957817631907,
+        )),
+    }
+}
+
+#[test]
+#[ignore = "confirm the retained bore contact fold before accepting BlendTooLarge"]
+fn split_side_dec11_chamfer_0_96() {
+    assert_split_side_dec11(&dec11_case_0_96(), "0-96", Dec11Blend::Chamfer, 0.05);
+}
+
+#[test]
+fn split_side_dec11_chamfer_0_96_control() {
+    assert_split_side_dec11(
+        &dec11_case_0_96(),
+        "0-96-control",
+        Dec11Blend::Chamfer,
+        0.022,
+    );
+}
+
+/// Dec 11 Nightly JUnit minimum, shard 2, chunk 12.
+fn dec11_case_2_12() -> Case {
+    use arris_debug::prop::body::MultiTool;
+    use arris_math::nalgebra::{Quaternion, Unit};
+
+    Case {
+        cut: MultiCut {
+            target: MultiTarget::Cylinder {
+                radius: 5.1076997428661,
+                height: 14.494249296842254,
+            },
+            tools: vec![
+                MultiTool {
+                    through: (0.4078126391792669, 0.3496514972496078, 0.10714853446955007),
+                    direction: Unit::new_unchecked(Vec3::new(
+                        0.06359347925414152,
+                        -0.4269976167153777,
+                        0.9020138051691562,
+                    )),
+                    radius: 0.3968214547943778,
+                },
+                MultiTool {
+                    through: (0.1, 0.71828358649231, 0.6655799613410929),
+                    direction: Unit::new_unchecked(Vec3::new(1.0, 0.0, 0.0)),
+                    radius: 0.1,
+                },
+            ],
+            pose: Isometry::new(
+                Unit::new_unchecked(Quaternion::new(
+                    -0.44279923490285983,
+                    -0.5426006849239591,
+                    0.19479030016134555,
+                    -0.6867095989226782,
+                )),
+                Vec3::new(-9.398041855791123, -75.61454345997846, 62.33856145401627),
+            ),
+        },
+        kind: Kind::Drilled(1),
+        at: [
+            0.00370386000867684,
+            0.1282013243296329,
+            -0.21329068187356992,
+        ],
+        turn: Unit::new_unchecked(Quaternion::new(
+            -0.19242852946505543,
+            0.3170008889891117,
+            -0.4387478931827641,
+            0.818524271879408,
+        )),
+    }
+}
+
+#[test]
+fn split_side_dec11_fillet_2_12() {
+    assert_split_side_dec11(&dec11_case_2_12(), "2-12", Dec11Blend::Fillet, 0.05);
+}
+
+#[derive(Clone, Copy)]
+enum Dec11Blend {
+    Fillet,
+    Chamfer,
+}
+
+fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f64) {
+    use arris_io::{body, native};
+    use arris_ops::Control;
+
+    let mut model = Model::default();
+    let (_, plane, halves) = split_of(&mut model, case).unwrap().unwrap();
+    let side = halves.positive;
+
+    // Replay the property up to the named operation to preserve arena ids.
+    let (probe, _) = primitive_box(
+        &mut model,
+        Point3::new(-3.0, -3.0, -3.0),
+        Point3::new(3.0, 3.0, 3.0),
+    )
+    .unwrap();
+    let probe = transform(&mut model, probe, &case.cut.pose).unwrap().0;
+    let made = cut(&mut model, side, probe);
+    settle(&model, "cut of the positive side", &[side, probe], made).unwrap();
+    let made = fuse(&mut model, side, probe);
+    settle(&model, "fuse with the positive side", &[side, probe], made).unwrap();
+    let cap = split_cap(&halves, PlaneSide::Positive).unwrap();
+    let rim = cap_rim(&model, cap).unwrap().unwrap();
+    if matches!(blend, Dec11Blend::Chamfer) {
+        let _earlier = arris_ops::fillet(&mut model, side, &[rim], 0.05, &Control::NONE);
+    }
+    let before = native::to_bytes(&model).unwrap();
+    let made = match blend {
+        Dec11Blend::Fillet => arris_ops::fillet(&mut model, side, &[rim], size, &Control::NONE),
+        Dec11Blend::Chamfer => arris_ops::chamfer(&mut model, side, &[rim], size, &Control::NONE),
+    };
+    if made.is_err() {
+        assert_eq!(native::to_bytes(&model).unwrap(), before);
+    }
+    if let Some(directory) = std::env::var_os("ARRIS_SPLIT_DEC11_CAPTURE") {
+        capture_split_side_dec11(
+            &std::path::Path::new(&directory).join(chunk),
+            &model,
+            &halves,
+            &plane,
+            rim,
+            &made,
+        );
+    }
+
+    fn assert_read_back(model: &Model, body_id: Body, provenance: &Provenance, label: &str) {
+        let bytes = body::write(model, body_id, provenance).unwrap();
+        let mut read_back = Model::default();
+        let read = body::read(&mut read_back, &bytes, &Control::NONE).unwrap();
+        assert_clean(&read_back, label, read.body).unwrap();
+    }
+
+    assert_read_back(
+        &model,
+        halves.positive,
+        &halves.provenance,
+        "positive read-back",
+    );
+    assert_read_back(
+        &model,
+        halves.negative,
+        &halves.provenance,
+        "negative read-back",
+    );
+    let (built, provenance) = made.unwrap();
+    audit(&model, &[side], built, &provenance).unwrap();
+    assert_clean(&model, "live blend", built).unwrap();
+    assert_read_back(&model, built, &provenance, "blend read-back");
+}
+
+fn capture_split_side_dec11(
+    directory: &std::path::Path,
+    model: &Model,
+    halves: &Split,
+    plane: &Frame,
+    rim: Edge,
+    made: &Made,
+) {
+    use arris_io::{body, native, step};
+    use arris_ops::Control;
+    use serde_json::json;
+    use std::fs;
+
+    fs::create_dir_all(directory).unwrap();
+    let edge = model.edge(rim.id).unwrap();
+    let (curve, range) = edge.curve().unwrap();
+    let selector = model.curve(curve).unwrap().eval(range.midpoint()).point;
+    fs::write(
+        directory.join("model.arris"),
+        native::to_bytes(model).unwrap(),
+    )
+    .unwrap();
+    let above = mass_properties(model, halves.positive).unwrap();
+    let below = mass_properties(model, halves.negative).unwrap();
+    let report = |name: &str, shape: Body, provenance: &Provenance| {
+        let report = check(model, shape, Level::Full);
+        let mut summary = format!("live Full\n{report}");
+        match body::write(model, shape, provenance) {
+            Ok(bytes) => {
+                fs::write(directory.join(format!("{name}.arris")), &bytes).unwrap();
+                let mut read_back = Model::default();
+                match body::read(&mut read_back, &bytes, &Control::NONE) {
+                    Ok(read) => {
+                        let report = check(&read_back, read.body, Level::Full);
+                        summary.push_str(&format!("native read-back Full\n{report}"));
+                    }
+                    Err(error) => summary.push_str(&format!("native read-back: {error}\n")),
+                }
+            }
+            Err(error) => summary.push_str(&format!("native write: {error}\n")),
+        }
+        fs::write(directory.join(format!("{name}.txt")), summary).unwrap();
+        fs::write(
+            directory.join(format!("{name}.dump")),
+            dump_text(model, shape).unwrap(),
+        )
+        .unwrap();
+        if let Ok(data) = step::write(model, &[shape]) {
+            fs::write(directory.join(format!("{name}.step")), data).unwrap();
+        }
+        let measures = mass_properties(model, shape).unwrap();
+        let probes = [
+            ("positive_center", above.centroid),
+            ("negative_center", below.centroid),
+            ("selected_rim", selector),
+        ]
+        .map(|(label, point)| {
+            let state = match classify_point(model, shape, point) {
+                Ok(Classification::Inside) => "in",
+                Ok(Classification::Outside) => "out",
+                Ok(Classification::On(_)) => "on",
+                Err(_) => "error",
+            };
+            (label, state)
+        });
+        json!({
+            "shells_faces_edges_vertices": counts(model, shape).unwrap(),
+            "probes": serde_json::Value::Object(
+                probes.into_iter().map(|(label, value)| (label.into(), json!(value))).collect()
+            ),
+            "centroid": measures.centroid.coords.as_slice(),
+            "volume": measures.volume,
+            "area": measures.area,
+        })
+    };
+    let positive = report("positive", halves.positive, &halves.provenance);
+    let negative = report("negative", halves.negative, &halves.provenance);
+    let blend = match made {
+        Ok((built, provenance)) => {
+            let result = report("result", *built, provenance);
+            let audit = audit(model, &[halves.positive], *built, provenance);
+            fs::write(
+                directory.join("provenance.txt"),
+                format!("{audit:?}\n{provenance:#?}\n"),
+            )
+            .unwrap();
+            json!({
+                "built": result,
+                "body": built.id.to_string(),
+                "audit": format!("{audit:?}"),
+                "change": {
+                    "area": result["area"].as_f64().unwrap() - above.area,
+                    "volume": result["volume"].as_f64().unwrap() - above.volume,
+                },
+            })
+        }
+        Err(OpError::Degenerate {
+            reason: Reason::Blend(BlendReason::TooLarge),
+            entities,
+        }) => json!({
+            "error": "BlendTooLarge",
+            "entities": entities.iter().map(|entity| entity.id.to_string()).collect::<Vec<_>>(),
+            "model_unchanged": true,
+        }),
+        Err(error) => json!({"error": format!("{error:?}"), "model_unchanged": true}),
+    };
+    let data = json!({
+        "plane": {
+            "origin": plane.origin().coords.as_slice(),
+            "normal": plane.z().as_slice(),
+            "x": plane.x().as_slice(),
+        },
+        "rim": rim.id.to_string(),
+        "selector": selector.coords.as_slice(),
+        "positive": positive,
+        "negative": negative,
+        "blend": blend,
+    });
+    fs::write(
+        directory.join("arris.json"),
+        serde_json::to_string_pretty(&data).unwrap() + "\n",
+    )
+    .unwrap();
+}

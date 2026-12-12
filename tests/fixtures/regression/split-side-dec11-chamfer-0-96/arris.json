@@ -1,0 +1,349 @@
+{
+  "historical_af8a24ec": {
+    "blend": {
+      "audit": "Ok(())",
+      "body": "b14",
+      "built": {
+        "area": 201.33135482104578,
+        "centroid": [
+          -2.730324432113671,
+          0.7405804507876542,
+          -0.899582486947071
+        ],
+        "probes": {
+          "negative_center": "out",
+          "positive_center": "in",
+          "selected_rim": "out"
+        },
+        "shells_faces_edges_vertices": [
+          1,
+          7,
+          15,
+          10
+        ],
+        "volume": 107.671225402805
+      },
+      "change": {
+        "area": -0.01608484103806518,
+        "volume": -0.003274280503788418
+      }
+    },
+    "negative": {
+      "area": 423.68470101082244,
+      "centroid": [
+        0.6499637965491591,
+        -0.13737330796409636,
+        0.1681290539370997
+      ],
+      "probes": {
+        "negative_center": "in",
+        "positive_center": "out",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        5,
+        15,
+        10
+      ],
+      "volume": 496.7842090769424
+    },
+    "plane": {
+      "normal": [
+        -0.9616370332766006,
+        0.26126343976338745,
+        -0.08363989044697064
+      ],
+      "origin": [
+        -1.3066926059179627,
+        2.1274166860629893,
+        -3.7871350792648446
+      ],
+      "x": [
+        0.06891960772793586,
+        0.5252065599043811,
+        0.8481793189556283
+      ]
+    },
+    "positive": {
+      "area": 201.34743966208384,
+      "centroid": [
+        -2.7303082526610196,
+        0.7406102073353834,
+        -0.8993998702788829
+      ],
+      "probes": {
+        "negative_center": "out",
+        "positive_center": "in",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        6,
+        12,
+        8
+      ],
+      "volume": 107.6744996833088
+    },
+    "rim": "e47",
+    "selector": [
+      -2.2918102486142757,
+      0.7120555152698564,
+      3.1179849092428533
+    ],
+    "full": {
+      "negative": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "positive": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "result": [
+        "live Full",
+        "E8 e114: self-intersects at t = 6.216049984987714 and t = 6.350320593193365",
+        "E8 e114: self-intersects at t = 6.253984093681905 and t = 6.255203261619264",
+        "E8 e114: self-intersects at t = 6.254071692509573 and t = 6.255112047579456",
+        "E8 e114: self-intersects at t = 6.25409795588865 and t = 6.2550901047082945",
+        "E8 e114: self-intersects at t = 6.254184849420542 and t = 6.254998611722241",
+        "E8 e114: self-intersects at t = 6.254212065368974 and t = 6.254976947797326",
+        "E8 e114: self-intersects at t = 6.254298006331512 and t = 6.2548847681462565",
+        "E8 e114: self-intersects at t = 6.254326840172445 and t = 6.254863790886358",
+        "E8 e114: self-intersects at t = 6.254405032070886 and t = 6.254776788273116",
+        "E8 e114: self-intersects at t = 6.25441116324248 and t = 6.2547699664962675",
+        "E8 e114: self-intersects at t = 6.311208318632658 and t = 6.312347501658657",
+        "E8 e114: self-intersects at t = 6.311215932548967 and t = 6.3123382173156415",
+        "E8 e114: self-intersects at t = 6.31132130037964 and t = 6.312234344747688",
+        "E8 e114: self-intersects at t = 6.311329089459936 and t = 6.312224448167794",
+        "E8 e114: self-intersects at t = 6.311434465355331 and t = 6.31212118783672",
+        "E8 e114: self-intersects at t = 6.3114422463709055 and t = 6.312110538920079",
+        "E8 e114: self-intersects at t = 6.311547938588134 and t = 6.3120080309257505",
+        "E8 e114: self-intersects at t = 6.311555403281874 and t = 6.311996085148436",
+        "E8 e114: self-intersects at t = 6.311555403281874 and t = 6.3120080309257505",
+        "E8 e114: self-intersects at t = 6.311662183701558 and t = 6.311894874014782",
+        "E8 e114: self-intersects at t = 6.311668560192843 and t = 6.3118776615336625",
+        "E8 e114: self-intersects at t = 6.311668560192843 and t = 6.311894874014782",
+        "L5 f68: loop 0 intersects itself",
+        "S5 s14: f68 and f70 intersect away from their shared edges",
+        "native read-back: the body read is not valid:",
+        "E8 e8: self-intersects at t = 6.216049984987714 and t = 6.350320593193365",
+        "E8 e8: self-intersects at t = 6.253984093681905 and t = 6.255203261619264",
+        "E8 e8: self-intersects at t = 6.254071692509573 and t = 6.255112047579456",
+        "E8 e8: self-intersects at t = 6.25409795588865 and t = 6.2550901047082945",
+        "E8 e8: self-intersects at t = 6.254184849420542 and t = 6.254998611722241",
+        "E8 e8: self-intersects at t = 6.254212065368974 and t = 6.254976947797326",
+        "E8 e8: self-intersects at t = 6.254298006331512 and t = 6.2548847681462565",
+        "E8 e8: self-intersects at t = 6.254326840172445 and t = 6.254863790886358",
+        "E8 e8: self-intersects at t = 6.254405032070886 and t = 6.254776788273116",
+        "E8 e8: self-intersects at t = 6.25441116324248 and t = 6.2547699664962675",
+        "E8 e8: self-intersects at t = 6.311208318632658 and t = 6.312347501658657",
+        "E8 e8: self-intersects at t = 6.311215932548967 and t = 6.3123382173156415",
+        "E8 e8: self-intersects at t = 6.31132130037964 and t = 6.312234344747688",
+        "E8 e8: self-intersects at t = 6.311329089459936 and t = 6.312224448167794",
+        "E8 e8: self-intersects at t = 6.311434465355331 and t = 6.31212118783672",
+        "E8 e8: self-intersects at t = 6.3114422463709055 and t = 6.312110538920079",
+        "E8 e8: self-intersects at t = 6.311547938588134 and t = 6.3120080309257505",
+        "E8 e8: self-intersects at t = 6.311555403281874 and t = 6.311996085148436",
+        "E8 e8: self-intersects at t = 6.311555403281874 and t = 6.3120080309257505",
+        "E8 e8: self-intersects at t = 6.311662183701558 and t = 6.311894874014782",
+        "E8 e8: self-intersects at t = 6.311668560192843 and t = 6.3118776615336625",
+        "E8 e8: self-intersects at t = 6.311668560192843 and t = 6.311894874014782",
+        "L5 f4: loop 0 intersects itself",
+        "S5 s0: f4 and f6 intersect away from their shared edges",
+        ""
+      ]
+    }
+  },
+  "initial_983fbe84": {
+    "blend": {
+      "entities": [
+        "e47",
+        "f32"
+      ],
+      "error": "BlendTooLarge",
+      "model_unchanged": true
+    },
+    "negative": {
+      "area": 423.68470101082244,
+      "centroid": [
+        0.6499637965491591,
+        -0.13737330796409636,
+        0.1681290539370997
+      ],
+      "probes": {
+        "negative_center": "in",
+        "positive_center": "out",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        5,
+        15,
+        10
+      ],
+      "volume": 496.7842090769424
+    },
+    "plane": {
+      "normal": [
+        -0.9616370332766006,
+        0.26126343976338745,
+        -0.08363989044697064
+      ],
+      "origin": [
+        -1.3066926059179627,
+        2.1274166860629893,
+        -3.7871350792648446
+      ],
+      "x": [
+        0.06891960772793586,
+        0.5252065599043811,
+        0.8481793189556283
+      ]
+    },
+    "positive": {
+      "area": 201.34743966208384,
+      "centroid": [
+        -2.7303082526610196,
+        0.7406102073353834,
+        -0.8993998702788829
+      ],
+      "probes": {
+        "negative_center": "out",
+        "positive_center": "in",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        6,
+        12,
+        8
+      ],
+      "volume": 107.6744996833088
+    },
+    "rim": "e47",
+    "selector": [
+      -2.2918102486142757,
+      0.7120555152698564,
+      3.1179849092428533
+    ],
+    "full": {
+      "negative": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "positive": [
+        "live Full",
+        "native read-back Full"
+      ]
+    }
+  },
+  "initial_983fbe84_control": {
+    "size": 0.022,
+    "blend": {
+      "audit": "Ok(())",
+      "body": "b14",
+      "built": {
+        "area": 201.33978674968793,
+        "centroid": [
+          -2.730311624902704,
+          0.7406041230280569,
+          -0.8994376286464654
+        ],
+        "probes": {
+          "negative_center": "out",
+          "positive_center": "in",
+          "selected_rim": "out"
+        },
+        "shells_faces_edges_vertices": [
+          1,
+          7,
+          15,
+          10
+        ],
+        "volume": 107.67381979436423
+      },
+      "change": {
+        "area": -0.007652912395911926,
+        "volume": -0.0006798889445605028
+      }
+    },
+    "negative": {
+      "area": 423.68470101082244,
+      "centroid": [
+        0.6499637965491591,
+        -0.13737330796409636,
+        0.1681290539370997
+      ],
+      "probes": {
+        "negative_center": "in",
+        "positive_center": "out",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        5,
+        15,
+        10
+      ],
+      "volume": 496.7842090769424
+    },
+    "plane": {
+      "normal": [
+        -0.9616370332766006,
+        0.26126343976338745,
+        -0.08363989044697064
+      ],
+      "origin": [
+        -1.3066926059179627,
+        2.1274166860629893,
+        -3.7871350792648446
+      ],
+      "x": [
+        0.06891960772793586,
+        0.5252065599043811,
+        0.8481793189556283
+      ]
+    },
+    "positive": {
+      "area": 201.34743966208384,
+      "centroid": [
+        -2.7303082526610196,
+        0.7406102073353834,
+        -0.8993998702788829
+      ],
+      "probes": {
+        "negative_center": "out",
+        "positive_center": "in",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        6,
+        12,
+        8
+      ],
+      "volume": 107.6744996833088
+    },
+    "rim": "e47",
+    "selector": [
+      -2.2918102486142757,
+      0.7120555152698564,
+      3.1179849092428533
+    ],
+    "full": {
+      "negative": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "positive": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "result": [
+        "live Full",
+        "native read-back Full"
+      ]
+    }
+  }
+}
