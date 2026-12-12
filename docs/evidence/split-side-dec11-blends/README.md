@@ -87,7 +87,7 @@ as well as the completed measurements.
 ## Reproduce the exact reports
 
 Run in Bash from the repository root. Check the five pinned inputs
-against the [plan hashes](../../plans/split-side-dec11-blends.md#acceptance)
+against the [input hashes](inputs.sha256)
 with `sha256sum --check --strict`. Then run `replay_dec11 3 72`,
 `replay_dec11 0 96` and `replay_dec11 2 12` using the plan's function.
 The three historical tests fail their desired Full assertions.
@@ -343,4 +343,126 @@ tools/replay-in-worktree.sh "$old/historical-tree" \
 cargo nextest run -p arris-check \
   -E 'test(=full::s5::tests::s5_reports_an_interior_crossing_beside_a_shared_nurbs_isocurve)'
 replay_dec11 2 12
+```
+
+## Acceptance replay
+
+All twelve seeded property chunks pass with Full checks on both halves
+and every admitted blend, live and after native read-back. The
+read-back sweep keeps the original property verdicts and its existing
+exception for internal blend errors. The direct calls enforce the exact
+typed refusals, their obstructing faces and unchanged model bytes.
+
+| Seed date | Shard/chunk | Result |
+| --- | --- | --- |
+| Dec 11 | 3/72, 0/96, 2/12 | 3 passes |
+| Dec 1 | 0/102 | Pass |
+| Dec 7 | 3/33 | Pass |
+| Dec 8 | 1/13 | Pass |
+| Dec 9 | 3/59, 1/58, 2/10 | 3 passes |
+| Dec 10 | 0/91, 1/117, 3/5 | 3 passes |
+
+The direct controls audit each generated stripe, its removed rim and
+the modified supports. The chart replays identify the same rim using
+a world-space point carried by the rigid motion. They use the original
+pose and two draws of `pose_in(10.0)` from the byte seed `[11; 32]`.
+For the alternate chart, every cylindrical face of the positive
+operand has all its pcurves lifted by one full turn in `u`.
+Its 3D surfaces, edges, ranges, tolerances and adjacency are identical.
+The six pose/chart combinations cover nine sizes, for 30 builds
+and 24 typed refusals. For each admitted call the test checks
+topology, result centroid and in-memory volume and area changes
+against the original placement.
+
+The Full checker slice covers loose unequal face tolerances, work,
+depth, cell and span exhaustion, the trimmed-away branch, and the
+interior crossing beside a shared isocurve. It compares the covered
+and unpruned predicates on the same supports. Public budget and poll
+stops midway and at the final checkpoint preserve model bytes. Retry
+matches the uninterrupted body and provenance.
+
+The oracle replay regenerates the exact Open CASCADE validity, topology,
+probes, centroids, measures and local residuals from the accepted
+recipes and the original recipes. It also checks the strict hashes on
+the archived NX inputs, replays the imported changes and compares the
+regenerated records with the committed ones. Every admitted control
+has valid Open CASCADE geometry and agrees on probes. All admitted
+controls classify the positive centre inside and the negative centre
+and old rim outside. Each row gives the absolute differences in
+result-minus-operand measures. The fixture comparison tolerance is
+`1e-7`.
+
+| Exact draw and size | Arris faces / edges / vertices | Compared oracle | Δ volume gap | Δ area gap | Centroid gap |
+| --- | --- | --- | --- | --- | --- |
+| 3/72, `0.025` | 9 / 20 / 13 | Native NX | `1.755e-9` | `2.011e-8` | `2.432e-8` |
+| 3/72, `0.0409` | 9 / 20 / 13 | Native NX | `6.077e-8` | `4.311e-8` | `2.248e-8` |
+| 0/96, `0.022` | 7 / 15 / 10 | Open CASCADE | `4.364e-8` | `5.728e-8` | `2.403e-9` |
+| 0/96, `0.0228` | 7 / 15 / 10 | Open CASCADE | `4.555e-8` | `5.519e-8` | `2.506e-9` |
+| 2/12, `0.05` | 7 / 20 / 13 | Native NX, original recipe | `2.518e-8` | `3.657e-8` | `7.094e-9` |
+
+For the ball law the native NX samples stay below `1.54e-14` on all
+admitted fillets. The two Arris chamfers have STEP chord residuals
+at most `7.444e-9` in 200 normal sections. NX's symmetric-offset
+chamfer measures describe a different geometry. The [chamfer
+fixture][chamfer] records that result and the invalid nominal Open
+CASCADE shape. The [fillet fixtures][fillet] retain the failed native
+sampling attempts and nominal trim refusal.
+
+One locked CPython 3.12.3 wheel built from
+`93666d984aac462b035265569dd05ba6c7e49957` was installed in both fresh
+Gym environments. The wheel used by the repeatable recipe below has
+SHA-256 `9b2a8fc4bff0af04a8951c6406be7a03c85c69a13e0e388f66ca14c3c4f61d69`.
+Against the [Dec 9 snapshot](../../../tests/fixtures/blend/split-side-s5-contacts/README.md#continuity-replay),
+the 42 BenchCAD verdicts match by stem and source hash, with 33
+agreements and nine unclassified outcomes. All 42 native digests
+and Full read-back rows match, and the independent sprocket comparison
+accepts. All 968 CAD-Recode verdicts match by stem and source hash,
+with 940 builds, 28 typed refusals and zero faults or timeouts.
+The five output hashes in [the Gym replay](replay-gym.sh) match the
+reviewed baseline.
+
+### Run the acceptance
+
+Run in Bash from the repository root. Set `inputs` to the directory
+containing the pinned extracted JUnit and four consumer inputs, and
+`gym_source` to the local Gym reference checkout. The Gym script uses
+Python 3.12.3, `maturin` and the cached frozen corpus sources. Set
+`ARRIS_REPLAY_MATURIN` to the absolute path to the locked maturin
+executable when it is outside `PATH`.
+
+```sh
+evidence="$PWD/docs/evidence/split-side-dec11-blends"
+replay="$PWD/target/split-side-dec11-blends-step5"
+mkdir -p "$replay"
+(cd "$inputs" && sha256sum --check --strict "$evidence/inputs.sha256")
+bash "$evidence/replay-chunks.sh" "$replay/chunks"
+
+ARRIS_SPLIT_DEC11_CAPTURE="$replay/current" \
+  cargo nextest run -p arris-ops --lib --test split_prop \
+  -E 'test(/split_side_dec11_/)' --run-ignored all --no-fail-fast
+cargo nextest run -p arris-ops --test split_prop -E 'test(/split_side_/)'
+cargo nextest run -p arris-check -E 'test(/full::/)'
+cargo nextest run -p arris-ops --test cancel -E 'test(/split_side_/)'
+ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
+  -E 'test(/blend_split_side_|blend_split_cap_fillet_seam/)'
+
+bash "$evidence/replay-gym.sh" "$inputs" "$gym_source" "$replay/gym"
+```
+
+The [exact replay](#reproduce-the-exact-reports) and the witness
+replays for [fillet 3/72](#fillet-372-witnesses),
+[chamfer 0/96](#chamfer-096-witnesses) and
+[fillet 2/12](#fillet-212-witnesses) reproduce the historical solids
+and independent geometric checks. With the new direct capture in
+`"$replay/current"`, use the locked oracle Python.
+
+```sh
+export PYTHONPATH="$PWD/tools/oracle"
+oracle=tools/oracle/.venv/bin/python
+"$oracle" "$evidence/capture_arris.py" "$replay" tests/fixtures --seam
+"$oracle" "$evidence/capture_arris.py" "$replay" tests/fixtures --chamfer-fold
+old="$PWD/target/split-side-dec11-blends-step1/historical"
+for product in model.arris result.arris result.dump provenance.txt; do
+  cmp "$old/2-12/$product" "$replay/current/2-12/$product"
+done
 ```

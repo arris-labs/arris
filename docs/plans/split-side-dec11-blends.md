@@ -84,9 +84,10 @@ and include an Unreleased bullet for changed behaviour.
   an interior crossing beside a shared isocurve on the same supports.
   [The seam bounds and controls](../evidence/split-side-dec11-blends/README.md#fillet-212-witnesses)
   confirm the existing section result.
-- [ ] Step 5 **[2]** — Repeat under seeded rigid poses and equivalent
+- [x] Step 5 **[2]** — Repeat under seeded rigid poses and equivalent
   periodic charts. Run the full acceptance below and commit a replay
   table with the evidence, oracle residuals and consumer comparisons.
+  [Acceptance replay](../evidence/split-side-dec11-blends/README.md#acceptance-replay).
 
 ## Acceptance
 

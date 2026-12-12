@@ -119,6 +119,19 @@ fn assert_clean(m: &Model, name: &str, body: Body) -> Result<(), TestCaseError> 
     Ok(())
 }
 
+fn assert_native_read_back(
+    model: &Model,
+    name: &str,
+    body_id: Body,
+    provenance: &Provenance,
+) -> Result<(), TestCaseError> {
+    let bytes = arris_io::body::write(model, body_id, provenance).map_err(fail)?;
+    let mut read_back = Model::default();
+    let read = arris_io::body::read(&mut read_back, &bytes, &arris_ops::Control::NONE)
+        .map_err(|error| fail(format!("{name} native read-back: {error}")))?;
+    assert_clean(&read_back, &format!("{name} native read-back"), read.body)
+}
+
 /// `result`'s body, clean at `Full` and its record audited against
 /// `inputs`; `None` for a named refusal.
 fn settle(
@@ -487,6 +500,7 @@ prop_shards! {
             let Some((_, _, halves)) = split_of(&mut m, &case)? else {
                 return Ok(());
             };
+            let native_replay = std::env::var_os("ARRIS_SPLIT_NATIVE_REPLAY").is_some();
             let (probe, _) = primitive_box(
                 &mut m,
                 Point3::new(-3.0, -3.0, -3.0),
@@ -495,6 +509,9 @@ prop_shards! {
             .map_err(fail)?;
             let probe = transform(&mut m, probe, &case.cut.pose).map_err(fail)?.0;
             for (name, side) in [("positive", halves.positive), ("negative", halves.negative)] {
+                if native_replay {
+                    assert_native_read_back(&m, name, side, &halves.provenance)?;
+                }
                 let made = cut(&mut m, side, probe);
                 settle(&m, &format!("cut of the {name} side"), &[side, probe], made)?;
                 let made = fuse(&mut m, side, probe);
@@ -518,11 +535,16 @@ prop_shards! {
                         ("chamfer", chamfer(&mut m, side, &[rim], 0.05)),
                     ];
                     for (what, made) in blends {
+                        let label = format!("{what} of the {name} side");
+                        if let Ok((built, provenance)) = &made
+                            && native_replay
+                        {
+                            assert_native_read_back(&m, &label, *built, provenance)?;
+                        }
                         match made {
                             Err(OpError::Internal(_)) => {}
                             made => {
-                                let name = format!("{what} of the {name} side");
-                                settle(&m, &name, &[side], made)?;
+                                settle(&m, &label, &[side], made)?;
                             }
                         }
                     }
@@ -1560,40 +1582,263 @@ enum Dec11Blend {
     ChamferRefuses,
 }
 
+const DEC11_STOCK_RIM_POINT: Point3 =
+    Point3::new(-0.476421112679326, -3.028053180953832, 0.988358293497437);
+
+#[test]
+fn split_side_dec11_fillet_3_72_charts_and_poses() {
+    assert_dec11_charts_and_poses(
+        dec11_case_3_72(),
+        DEC11_STOCK_RIM_POINT,
+        &[
+            (0.05, Dec11Blend::FilletRefuses(FaceId::new(27, 0))),
+            (0.025, Dec11Blend::StockRimFillet("default")),
+        ],
+    );
+}
+
+#[test]
+fn split_side_dec11_fillet_3_72_cap_limit_charts_and_poses() {
+    assert_dec11_charts_and_poses(
+        dec11_case_3_72(),
+        DEC11_STOCK_RIM_POINT,
+        &[
+            (0.041, Dec11Blend::FilletRefuses(FaceId::new(32, 0))),
+            (0.0409, Dec11Blend::StockRimFillet("near_limit")),
+        ],
+    );
+}
+
+#[test]
+fn split_side_dec11_chamfer_0_96_charts_and_poses() {
+    assert_dec11_charts_and_poses(
+        dec11_case_0_96(),
+        Point3::new(-2.291810248614276, 0.712055515269856, 3.117984909242853),
+        &[
+            (0.05, Dec11Blend::ChamferRefuses),
+            (0.0231, Dec11Blend::ChamferRefuses),
+            (0.0228, Dec11Blend::Chamfer),
+            (0.022, Dec11Blend::Chamfer),
+        ],
+    );
+}
+
+#[test]
+fn split_side_dec11_fillet_2_12_charts_and_poses() {
+    assert_dec11_charts_and_poses(
+        dec11_case_2_12(),
+        Point3::new(-9.335251449179447, -73.59944695136677, 58.2259561773598),
+        &[(0.05, Dec11Blend::SeamFillet)],
+    );
+}
+
+/// Keep the same physical rim through two seeded rigid motions and
+/// equivalent periodic lifts of the cylinder trims.
+fn assert_dec11_charts_and_poses(case: Case, selector: Point3, variants: &[(f64, Dec11Blend)]) {
+    use arris_io::native;
+    use arris_ops::Control;
+    use proptest::strategy::ValueTree;
+
+    let mut runner = prop::runner_with_seed(&[11; 32]);
+    let poses = prop::pose_in(10.0);
+    let [first, second] = std::array::from_fn(|_| poses.new_tree(&mut runner).unwrap().current());
+    let mut baseline = vec![None; variants.len()];
+    for (pose, motion) in [Isometry::identity(), first, second]
+        .into_iter()
+        .enumerate()
+    {
+        let mut case = case.clone();
+        case.cut.pose = case.cut.pose.then(&motion);
+        let mut model = Model::default();
+        let (_, _, halves) = split_of(&mut model, &case).unwrap().unwrap();
+        let positive = halves.positive;
+        let cap = split_cap(&halves, PlaneSide::Positive).unwrap();
+        let Classification::On(shape) =
+            classify_point(&model, positive, motion.apply(selector)).unwrap()
+        else {
+            panic!("Dec 11 pose {pose}: rim probe left the boundary");
+        };
+        let rim = model.face(cap.id).unwrap().loops()[0]
+            .coedges()
+            .iter()
+            .map(|coedge| coedge.edge_use())
+            .find(|edge| edge.shape().id == shape.id)
+            .expect("rim probe selects an edge of the positive cap");
+        assert_live_and_read_back(&model, halves.negative, &halves.provenance, "negative half");
+        dec11_blend_prefix(&mut model, &case, positive, rim, variants[0].1);
+        for chart in 0..2 {
+            let mut operand = model.clone();
+            let (side, faces) = if chart == 0 {
+                (positive, Vec::new())
+            } else {
+                lift_dec11_cylinder_trims(&mut operand, positive)
+            };
+            assert_live_and_read_back(&operand, side, &halves.provenance, "positive half");
+            let before = mass_properties(&operand, side).unwrap();
+            for (variant, &(size, blend)) in variants.iter().enumerate() {
+                let name = format!("Dec 11 pose {pose}, chart {chart}, size {size}");
+                let mut trial = operand.clone();
+                let made = dec11_blend(&mut trial, side, rim, blend, size, &Control::NONE);
+                let obstructing_face = match blend {
+                    Dec11Blend::FilletRefuses(face) => Some(face),
+                    Dec11Blend::ChamferRefuses => Some(FaceId::new(32, 0)),
+                    _ => None,
+                };
+                if let Some(face) = obstructing_face {
+                    let obstruction = faces
+                        .iter()
+                        .find(|&&(old, _)| old == face)
+                        .map_or(face, |&(_, lifted)| lifted);
+                    assert_eq!(
+                        made.unwrap_err(),
+                        OpError::Degenerate {
+                            reason: Reason::Blend(BlendReason::TooLarge),
+                            entities: vec![
+                                Edge::forward(rim.id).shape(),
+                                Face::forward(obstruction).shape()
+                            ],
+                        },
+                        "{name}"
+                    );
+                    assert_eq!(
+                        native::to_bytes(&trial).unwrap(),
+                        native::to_bytes(&operand).unwrap(),
+                        "{name}"
+                    );
+                    continue;
+                }
+                let (built, provenance) = made.unwrap_or_else(|error| panic!("{name}: {error}"));
+                assert_live_and_read_back(&trial, built, &provenance, &name);
+                audit_dec11_chart_result(&trial, side, rim, built, &provenance, blend);
+                let after = mass_properties(&trial, built).unwrap();
+                let change = Vec3::new(after.volume - before.volume, after.area - before.area, 0.0);
+                let topology = counts(&trial, built).unwrap();
+                let (expected, centroid, expected_topology) =
+                    *baseline[variant].get_or_insert((change, after.centroid, topology));
+                let tolerance = trial.precision().default_tolerance;
+                assert!(
+                    (change - expected).norm() <= tolerance,
+                    "{name}: measure change {change:?} vs {expected:?}"
+                );
+                assert!(
+                    (after.centroid - motion.apply(centroid)).norm() <= tolerance,
+                    "{name}: centroid {}",
+                    after.centroid
+                );
+                assert_eq!(topology, expected_topology, "{name}");
+            }
+        }
+    }
+}
+
+fn lift_dec11_cylinder_trims(model: &mut Model, body: Body) -> (Body, Vec<(FaceId, FaceId)>) {
+    use arris_math::Vec2;
+    use arris_topo::{Shell, entity};
+    use std::f64::consts::TAU;
+
+    let mut lifted = Vec::new();
+    let shells = model.body(body.id).unwrap().shells().to_vec();
+    let shells = shells
+        .into_iter()
+        .map(|shell| {
+            let mut faces = model.shell(shell.id).unwrap().faces().to_vec();
+            for face in &mut faces {
+                let original = model.face(face.id).unwrap().clone();
+                if !matches!(
+                    model.surface(original.surface()).unwrap(),
+                    Surface::Cylinder { .. }
+                ) {
+                    continue;
+                }
+                let loops = original
+                    .loops()
+                    .iter()
+                    .map(|ring| {
+                        entity::Loop::new(
+                            ring.coedges()
+                                .iter()
+                                .map(|coedge| {
+                                    let translated = model
+                                        .curve2(coedge.pcurve())
+                                        .unwrap()
+                                        .translated(Vec2::new(TAU, 0.0));
+                                    let pcurve = model.add_curve2(translated);
+                                    entity::Coedge::new(coedge.edge(), coedge.orientation(), pcurve)
+                                })
+                                .collect(),
+                        )
+                    })
+                    .collect();
+                let id = model.raw().add_face(entity::Face::new(
+                    original.surface(),
+                    loops,
+                    original.tolerance(),
+                ));
+                lifted.push((face.id, id));
+                *face = Face::new(id, face.orientation);
+            }
+            Shell::new(
+                model.raw().add_shell(entity::Shell::new(faces)),
+                shell.orientation,
+            )
+        })
+        .collect();
+    assert!(!lifted.is_empty());
+    let id = model.raw().add_body(entity::Body::solid(shells));
+    (Body::new(id, body.orientation), lifted)
+}
+
+fn audit_dec11_chart_result(
+    model: &Model,
+    side: Body,
+    rim: Edge,
+    built: Body,
+    record: &Provenance,
+    blend: Dec11Blend,
+) {
+    audit(model, &[side], built, record).unwrap();
+    let closure = model.closure(side).unwrap();
+    let mut stripe_count = 0;
+    let mut modified_supports = std::collections::BTreeSet::new();
+    for &edge in &closure.edges {
+        let edge = Edge::forward(edge);
+        let stripes = record
+            .generated_from(edge.shape())
+            .iter()
+            .filter(|shape| matches!(shape.id, EntityId::Face(_)))
+            .count();
+        if stripes == 0 {
+            continue;
+        }
+        assert_eq!(stripes, 1, "{edge:?} generated one stripe");
+        assert!(record.is_deleted(edge.shape()), "{edge:?} removed");
+        stripe_count += 1;
+        for usage in model.edge_uses(edge.id).unwrap() {
+            if closure.faces.contains(&usage.face) {
+                modified_supports.insert(usage.face);
+            }
+        }
+    }
+    assert!(record.is_deleted(Edge::forward(rim.id).shape()));
+    assert_eq!(stripe_count, if dec11_is_chamfer(blend) { 1 } else { 2 });
+    for face in modified_supports {
+        assert_eq!(record.modified_from(Face::forward(face).shape()).len(), 1);
+    }
+}
+
 fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f64) {
-    use arris_io::{body, native};
+    use arris_io::native;
     use arris_ops::Control;
 
     let mut model = Model::default();
     let (_, plane, halves) = split_of(&mut model, case).unwrap().unwrap();
     let side = halves.positive;
 
-    // Replay the property up to the named operation to preserve arena ids.
-    let (probe, _) = primitive_box(
-        &mut model,
-        Point3::new(-3.0, -3.0, -3.0),
-        Point3::new(3.0, 3.0, 3.0),
-    )
-    .unwrap();
-    let probe = transform(&mut model, probe, &case.cut.pose).unwrap().0;
-    let made = cut(&mut model, side, probe);
-    settle(&model, "cut of the positive side", &[side, probe], made).unwrap();
-    let made = fuse(&mut model, side, probe);
-    settle(&model, "fuse with the positive side", &[side, probe], made).unwrap();
     let cap = split_cap(&halves, PlaneSide::Positive).unwrap();
     let rim = cap_rim(&model, cap).unwrap().unwrap();
-    if matches!(blend, Dec11Blend::Chamfer | Dec11Blend::ChamferRefuses) {
-        let _earlier = arris_ops::fillet(&mut model, side, &[rim], 0.05, &Control::NONE);
-    }
+    dec11_blend_prefix(&mut model, case, side, rim, blend);
     let before = native::to_bytes(&model).unwrap();
-    let made = match blend {
-        Dec11Blend::SeamFillet | Dec11Blend::StockRimFillet(_) | Dec11Blend::FilletRefuses(_) => {
-            arris_ops::fillet(&mut model, side, &[rim], size, &Control::NONE)
-        }
-        Dec11Blend::Chamfer | Dec11Blend::ChamferRefuses => {
-            arris_ops::chamfer(&mut model, side, &[rim], size, &Control::NONE)
-        }
-    };
+    let made = dec11_blend(&mut model, side, rim, blend, size, &Control::NONE);
     if made.is_err() {
         assert_eq!(native::to_bytes(&model).unwrap(), before);
     }
@@ -1606,19 +1851,6 @@ fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f6
             rim,
             &made,
         );
-    }
-
-    fn assert_live_and_read_back(
-        model: &Model,
-        body_id: Body,
-        provenance: &Provenance,
-        label: &str,
-    ) {
-        assert_clean(model, label, body_id).unwrap();
-        let bytes = body::write(model, body_id, provenance).unwrap();
-        let mut read_back = Model::default();
-        let read = body::read(&mut read_back, &bytes, &Control::NONE).unwrap();
-        assert_clean(&read_back, &format!("{label} native read-back"), read.body).unwrap();
     }
 
     assert_live_and_read_back(&model, halves.positive, &halves.provenance, "positive half");
@@ -1671,6 +1903,48 @@ fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f6
         }
     }
     assert_live_and_read_back(&model, built, &provenance, "blend");
+}
+
+fn assert_live_and_read_back(model: &Model, body_id: Body, provenance: &Provenance, label: &str) {
+    assert_clean(model, label, body_id).unwrap();
+    assert_native_read_back(model, label, body_id, provenance).unwrap();
+}
+
+fn dec11_is_chamfer(blend: Dec11Blend) -> bool {
+    matches!(blend, Dec11Blend::Chamfer | Dec11Blend::ChamferRefuses)
+}
+
+fn dec11_blend_prefix(model: &mut Model, case: &Case, side: Body, rim: Edge, blend: Dec11Blend) {
+    // Replay the property up to the named operation to preserve arena ids.
+    let (probe, _) = primitive_box(
+        model,
+        Point3::new(-3.0, -3.0, -3.0),
+        Point3::new(3.0, 3.0, 3.0),
+    )
+    .unwrap();
+    let probe = transform(model, probe, &case.cut.pose).unwrap().0;
+    let made = cut(model, side, probe);
+    settle(model, "cut of the positive side", &[side, probe], made).unwrap();
+    let made = fuse(model, side, probe);
+    settle(model, "fuse with the positive side", &[side, probe], made).unwrap();
+    if dec11_is_chamfer(blend) {
+        let _earlier = fillet(model, side, &[rim], 0.05);
+    }
+}
+
+fn dec11_blend(
+    model: &mut Model,
+    side: Body,
+    rim: Edge,
+    blend: Dec11Blend,
+    size: f64,
+    control: &arris_ops::Control<'_>,
+) -> Made {
+    if dec11_is_chamfer(blend) {
+        arris_ops::chamfer(model, side, &[rim], size, control)
+    } else {
+        arris_ops::fillet(model, side, &[rim], size, control)
+    }
 }
 
 fn assert_dec11_fillet_provenance(
