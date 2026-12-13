@@ -508,9 +508,15 @@ An image of a tool's edge piece that is a common block of another tool's
 piece imaged on the same face is held once, as that piece. An image is
 placed on a face once, whichever pair of faces meets it (two coplanar faces
 of one operand share an edge inside one face of the other), and a section
-block along an edge already imaged there, of any operand, is that edge. A contact
-between two tools is read against every other operand along its length,
-so two tools touching inside a cut's target are `TangentContact`. The
+block along an edge already imaged there, of any operand, is that edge.
+A NURBS edge imaged onto a coincident cylinder can lie beyond the fitter's
+half-tolerance margin because the receiving support differs within the
+coincidence tolerance. When the fit diverges and a radial distance
+witness exceeds that margin, the operation returns `Unsupported`
+naming the edge and receiving face.
+
+A contact between two tools is read against every other operand along
+its length, so two tools touching inside a cut's target are `TangentContact`. The
 boolean subdivides a face in its own (u, v). The pieces of its loops
 between consecutive paves and the section edges on it make a
 planar arrangement — half-edges ordered around each node by their
@@ -529,9 +535,9 @@ rounding. Two fitted polynomial pcurves between the same paves can
 reverse their order at interior chart coordinates. If both are graphs
 over one chart coordinate and both orders are witnessed outside the
 trim and face tolerance, continuity proves an unpaved crossing. When
-that crossing blocks the clockwise walk on a NURBS face, the operation
-returns `Unsupported` naming the face and its trim. The tangent and
-the curvature at a node are the edge's 3D
+that crossing blocks the clockwise walk or lies between the two edges
+of a closed cycle on a NURBS face, the operation returns `Unsupported`
+naming the face and its trim. The tangent and curvature at a node are the edge's 3D
 curve's, carried into (u, v) through the surface's first and second
 derivatives there, and the pcurve's own where the surface is singular or
 the 3D curve is fitted. The rational spline for a cone–plane parabola or

@@ -4,8 +4,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use arris_geom::region2::Side;
-use arris_geom::{Curve, Curve2, MeetKind, Surface, SurfaceIntersection};
-use arris_math::{Frame, Point3, RELATIVE_ROUNDING, Vec3, is_negligible, real, shift_into_range};
+use arris_geom::{
+    Curve, Curve2, FitError, GeomError, GeomKind, MeetKind, PCURVE_SAMPLES, Surface,
+    SurfaceIntersection,
+};
+use arris_math::{
+    Frame, Interval, Point3, RELATIVE_ROUNDING, Vec3, is_negligible, real, shift_into_range,
+};
 use arris_topo::{EdgeId, FaceId};
 
 use super::seam::{pcurve_is_ruling, written_ruling};
@@ -44,6 +49,29 @@ fn shares_trim(blocks: &[CommonBlock], piece: (EdgeId, usize), face: &FaceInfo<'
     blocks.iter().any(|b| {
         (b.a == piece && face.edges().contains(&b.b.0))
             || (b.b == piece && face.edges().contains(&b.a.0))
+    })
+}
+
+/// A fitted image keeps the edge's spatial curve. On a cylinder the radial
+/// distance is a lower bound on any pcurve's residual at that parameter.
+/// A witness above the fitter's half-tolerance margin (ADR-0018) rules out
+/// refining the fit alone. A curve on the source face can be this far from
+/// the receiver when both faces are coincident within their tolerances.
+fn cylindrical_image_exceeds_fit_margin(
+    curve: &Curve,
+    range: Interval,
+    surface: &Surface,
+    fit: f64,
+) -> bool {
+    let (Curve::Nurbs(_), Surface::Cylinder { frame, radius }) = (curve, surface) else {
+        return false;
+    };
+    (0..=PCURVE_SAMPLES).any(|i| {
+        let point = curve.point(range.lerp(i as f64 / PCURVE_SAMPLES as f64));
+        let local = frame.to_local(point);
+        let distance = (real::hypot(local.x, local.y) - radius).abs();
+        let roundoff = RELATIVE_ROUNDING * (point.coords.norm() + frame.origin().coords.norm());
+        distance > 0.5 * fit + roundoff
     })
 }
 
@@ -245,8 +273,25 @@ impl<'m, 'c> Build<'m, 'c> {
             return Ok(None);
         }
         let fit = e.tolerance + f.tolerance.max(other.tolerance);
-        let (pcurve, residual) =
-            self.pcurve_of(other, f, e.curve, block.range, uv_mid, fit, &[])?;
+        let (pcurve, residual) = self
+            .pcurve_of(other, f, e.curve, block.range, uv_mid, fit, &[])
+            .map_err(|error| {
+                if matches!(
+                    error,
+                    OpError::Internal(Fault::Geometry(GeomError::Fit(FitError::Diverged { .. })))
+                ) && cylindrical_image_exceeds_fit_margin(
+                    e.curve,
+                    block.range,
+                    other.surface,
+                    fit,
+                ) {
+                    return OpError::Unsupported {
+                        a: (GeomKind::Curve(e.curve.kind()), e.shape()),
+                        b: (GeomKind::Surface(other.surface.kind()), other.shape()),
+                    };
+                }
+                error
+            })?;
         let tolerance = e.tolerance.max(other.tolerance).max(residual);
         if tolerance > self.precision.max_tolerance {
             return Err(OpError::Tolerance {
@@ -1411,4 +1456,78 @@ fn plane_distance(
 
 fn signed_angle(normal: Vec3, into: Vec3) -> f64 {
     real::atan2(normal.dot(&into), normal.cross(&into).norm())
+}
+
+#[cfg(test)]
+mod tests {
+    use arris_geom::{NurbsCurve, pcurve_on};
+    use arris_math::{Meter, Precision, Tolerance};
+    use serde_json::{Value, from_str, from_value};
+
+    use super::*;
+
+    #[test]
+    fn cylindrical_image_witness_exceeds_the_fit_margin() {
+        let captured: Value = from_str(include_str!(
+            "../../../../../tests/fixtures/regression/torsion-spring-interference/cylindrical-image.json"
+        ))
+        .unwrap();
+        let oracle: Value = from_str(include_str!(
+            "../../../../../tests/fixtures/regression/torsion-spring-interference/cylindrical-image-oracle.json"
+        ))
+        .unwrap();
+        let degree = from_value(captured["curve_degree"].clone()).unwrap();
+        let knots = from_value(captured["curve_knots"].clone()).unwrap();
+        let controls: Vec<[f64; 3]> = from_value(captured["curve_control_points"].clone()).unwrap();
+        let weights = from_value(captured["curve_weights"].clone()).unwrap();
+        let curve = Curve::Nurbs(
+            NurbsCurve::new(
+                degree,
+                knots,
+                controls.into_iter().map(Point3::from).collect(),
+                weights,
+            )
+            .unwrap(),
+        );
+        let axis = |key| Vec3::from(from_value::<[f64; 3]>(captured[key].clone()).unwrap());
+        let origin =
+            Point3::from(from_value::<[f64; 3]>(captured["cylinder_origin"].clone()).unwrap());
+        let frame = Frame::from_orthonormal(
+            origin,
+            axis("cylinder_x"),
+            axis("cylinder_y"),
+            axis("cylinder_z"),
+        )
+        .unwrap();
+        let cylinder = Surface::Cylinder {
+            frame,
+            radius: captured["cylinder_radius"].as_f64().unwrap(),
+        };
+        let [lo, hi]: [f64; 2] = from_value(captured["range"].clone()).unwrap();
+        let range = Interval::new(lo, hi).unwrap();
+        let fit = captured["fit_tolerance_mm"].as_f64().unwrap();
+        let point = curve.point(oracle["parameter"].as_f64().unwrap());
+        let distance = cylinder.project(point).unwrap().distance;
+        let expected = oracle["nearest_distance_mm"].as_f64().unwrap();
+        assert!(
+            (distance - expected).abs() <= RELATIVE_ROUNDING * point.coords.norm(),
+            "distance {distance} differs from OCCT {expected}"
+        );
+        assert!(distance < fit);
+        assert!(cylindrical_image_exceeds_fit_margin(
+            &curve, range, &cylinder, fit
+        ));
+        assert!(!cylindrical_image_exceeds_fit_margin(
+            &curve,
+            range,
+            &cylinder,
+            2.0 * fit
+        ));
+        let tolerance = Tolerance::new(fit, Precision::DEFAULT.angular_tolerance);
+        let mut meter = Meter::default();
+        assert!(matches!(
+            pcurve_on(&curve, range, &cylinder, tolerance, &mut meter),
+            Err(GeomError::Fit(FitError::Diverged { .. }))
+        ));
+    }
 }

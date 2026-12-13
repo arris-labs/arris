@@ -1293,7 +1293,12 @@ impl<'m> Arrangement<'m> {
         else {
             return Ok(None);
         };
-        if section.from != trim.from || section.to != trim.to || section.from == section.to {
+        if section.twin.is_none() || trim.twin.is_some() {
+            return Ok(None);
+        }
+        let same_ends = (section.from == trim.from && section.to == trim.to)
+            || (section.from == trim.to && section.to == trim.from);
+        if !same_ends || section.from == section.to {
             return Ok(None);
         }
         let (Curve2::Nurbs(path), Curve2::Nurbs(boundary)) =
@@ -1487,6 +1492,20 @@ impl<'m> Arrangement<'m> {
         let mut outer: Vec<(usize, BTreeSet<usize>)> = Vec::new();
         let mut holes: Vec<usize> = Vec::new();
         for (k, cycle) in cycles.iter().enumerate() {
+            // A section and its trim can close a two-edge cycle even
+            // when they cross between paves. Such a walk can turn once
+            // without bounding a region that can be selected.
+            if let &[a, b] = cycle.as_slice() {
+                let (a, b) = (&self.halves[a], &self.halves[b]);
+                let (section, trim) = if matches!(a.edge, ERef::Section(_)) {
+                    (a, b)
+                } else {
+                    (b, a)
+                };
+                if let Some(error) = self.unpaved_trim_crossing(section, trim)? {
+                    return Err(error);
+                }
+            }
             let walks = self.walks(cycle)?;
             polygons.push(discretise(&walks, self.chord));
             match self.turns(cycle, &walks)? {
@@ -1781,6 +1800,29 @@ mod tests {
             tolerance,
             samples,
         ));
+    }
+
+    #[test]
+    fn torsion_spring_015606_section_and_trim_cross_inside_the_closed_cycle() {
+        let fixture = fixtures::corpus_root()
+            .join("regression/torsion-spring-interference/overlap/arrangement.json");
+        let fixture: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(fixture).unwrap()).unwrap();
+        let section: NurbsCurve2 = serde_json::from_value(fixture["section"].clone()).unwrap();
+        let trim: NurbsCurve2 = serde_json::from_value(fixture["trim"].clone()).unwrap();
+        let surface = Surface::Nurbs(serde_json::from_value(fixture["surface"].clone()).unwrap());
+        let range = |name| {
+            let [lo, hi]: [f64; 2] = serde_json::from_value(fixture[name].clone()).unwrap();
+            Interval::new(lo, hi).unwrap()
+        };
+        let proof = fitted_trim_crossing(
+            (&section, range("section_range")),
+            (&trim, range("trim_range")),
+            &surface,
+            fixture["linear_tolerance"].as_f64().unwrap(),
+            Precision::default().check_samples,
+        );
+        assert!(proof);
     }
 
     #[test]

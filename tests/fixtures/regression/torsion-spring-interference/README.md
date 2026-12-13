@@ -92,3 +92,54 @@ uv run --project tools/oracle \
 env -u ARRIS_BLESS ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast \
   -p arris-ops -E 'test(torsion_spring_011508_section_crosses_trim_between_its_paves)'
 ```
+
+## Public interference
+
+The [000709 edge-image fixture](cylindrical-image.md) and
+[015606 closed trim cycle](overlap/README.md) pin two further mechanisms
+reached once the solver stays within the worker limit.
+
+The direct public check exercises an unlimited call per export under the
+same 512 MiB address-space cap. It verifies the ordered typed entity
+fields on each spring and the apart verdict on Gridfinity. For 011508 it
+also checks that two calls with a budget of 16 return the same typed stop
+and preserve both input bodies' native bytes.
+
+Run from the Arris checkout with a Python environment containing the
+tested release build. Set `GYM` to the pinned Gym checkout and `PYTHON`
+to its scratch interpreter.
+
+```sh
+fixture=tests/fixtures/regression/torsion-spring-interference
+exports="$GYM/tests/fixtures/benchcad-compound-targets/exports"
+for stem in torsion_spring_011508_s20260505 torsion_spring_000709_s20260505 \
+            torsion_spring_015606_s20260505 gridfinity_bin_003403_s20260505
+do
+  OPENBLAS_NUM_THREADS=1 "$PYTHON" "$fixture/public_interference.py" "$exports" "$stem" || exit
+done
+```
+
+Add `--budget-only` for 011508 to compare the interruption against the
+starting release. The unlimited call on the starting release exceeds
+the worker limit.
+
+## Constrained replay
+
+The x86-64 replay with Gym `c9476b1` verified all four exports. Each
+worker used the 512 MiB address-space cap and the same release extension.
+Times are Gym's target elapsed seconds. Peaks are the largest sampled
+worker `VmPeak` values during each target.
+
+| Target | Starting worker | Final worker | Final peak (KiB) |
+| --- | --- | --- | ---: |
+| Gridfinity 003403 | OK, 0.169 s | OK, 0.167 s | 143,976 |
+| Spring 000709 | SIGSEGV after a failed 75,392-byte allocation, 15.348 s | `OpUnsupportedError`, NURBS edge `e5` against cylindrical face `f6`, 19.758 s | 312,812 |
+| Spring 011508 | SIGSEGV after a failed 56,544-byte allocation, 45.548 s | `OpUnsupportedError`, NURBS face `f0` against NURBS trim `e5`, 59.748 s | 290,144 |
+| Spring 015606 | SIGSEGV after a failed 59,584-byte allocation, 13.207 s | `OpUnsupportedError`, NURBS face `f3` against NURBS trim `e7`, 23.579 s | 278,216 |
+
+The direct calls verify the same typed entities before Gym policy.
+The three spring compounds remain refused. Gridfinity's complete
+target record, including the native body SHA-256
+`926a76c7cb747ac208b1fef3f16f1e35630b6cc31f49c54033ff4b467fbe9b98`
+and all measures, equals the starting record. The replay digest is
+`01c77070f023eac990747db72710cb965322cbf15ebd37934ede30ac3c707e79`.

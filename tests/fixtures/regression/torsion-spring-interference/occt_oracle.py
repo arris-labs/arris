@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Measure the frozen 011508 STEP solids with Open CASCADE."""
+"""Measure a frozen torsion spring STEP pair with Open CASCADE."""
 
+import argparse
 import gzip
 import hashlib
 import json
-import sys
 import tempfile
 from pathlib import Path
 
@@ -34,9 +34,9 @@ def entities(shape, kind):
     return unique
 
 
-def read_solids(archive):
+def read_solids(archive, expected_sha):
     step = gzip.decompress(archive.read_bytes())
-    if hashlib.sha256(step).hexdigest() != STEP_SHA:
+    if hashlib.sha256(step).hexdigest() != expected_sha:
         raise ValueError("unexpected STEP SHA-256")
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "spring.step"
@@ -55,8 +55,8 @@ def counts(shape):
     ))
 
 
-def measure(archive):
-    a, b = read_solids(archive)
+def measure(archive, expected_sha=STEP_SHA):
+    a, b = read_solids(archive, expected_sha)
     if not all(BRepCheck_Analyzer(solid).IsValid() for solid in (a, b)):
         raise ValueError("OCCT rejected a solid")
 
@@ -76,7 +76,7 @@ def measure(archive):
 
     return {
         "ocp_version": OCP.__version__,
-        "step_sha256": STEP_SHA,
+        "step_sha256": expected_sha,
         "valid_solids": 2,
         "distance_mm": distance.Value(),
         "distance_witnesses_mm": [
@@ -91,4 +91,8 @@ def measure(archive):
 
 
 if __name__ == "__main__":
-    print(json.dumps(measure(Path(sys.argv[1])), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    parser.add_argument("--step-sha256", default=STEP_SHA)
+    args = parser.parse_args()
+    print(json.dumps(measure(args.archive, args.step_sha256), indent=2))

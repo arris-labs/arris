@@ -84,11 +84,13 @@ known design, **[3]** unproven algorithm or bound.
   as below and add the consumer changelog bullet. Diagnose and fix the
   downstream face-arrangement failure exposed by the retention change.
   Pin its geometry and oracle before fixing it.
-- [ ] Step 3 **[2]** — Pin public interference and interruption regressions.
+- [x] Step 3 **[2]** — Pin public interference and interruption regressions.
   Run all four targets below and compare current and starting results,
   using the existing crash record for 011508. Record each worker message,
   peak address space, elapsed time, verdict and any remaining refusal.
   Investigate any different crash mechanism separately before claiming coverage.
+  Pin and resolve the 000709 section pcurve divergence and the 015606
+  invalid overlap under the existing acceptance criteria.
 
 ## Acceptance
 
@@ -155,9 +157,21 @@ specific `Unsupported` for witnessed crossings that the arrangement
 lacks paves to represent. The original 512 MiB Gym worker returns
 `OpUnsupportedError` naming `f0` and `e5` in 61.12 s.
 
-⚠ OPEN: Preliminary retained-solver replays, before the 011508
-arrangement change, found two other downstream mechanisms.
-000709 reached an internal fit divergence. 015606 returned 0.1091720873
-mm³ of overlap while Open CASCADE measured zero common volume. Neither
-meets acceptance. Step 3 replays on the final solver and investigates
-those discrepancies separately.
+Step 3 replayed all four verified exports with Gym `c9476b1` and Arris
+`36dceaf9` under the original limits. Gridfinity's complete target record
+matches baseline. 011508 returned the named refusal in 57.447 s. A
+16-tick budget interrupts that call at the same tick on both builds and
+leaves the native body hashes unchanged.
+
+Settled in step 3: 000709's pcurve fit is for NURBS edge `e5` imaged
+onto cylindrical face `f6`. The OCCT radial witness exceeds the
+existing fit margin, so the operation returns `Unsupported` naming
+both entities. On 015606, the reported 0.10917208730352168 mm³ common
+fails Full checks and lies outside one operand according to OCCT.
+The chart fixture establishes an unpaved crossing inside a closed
+two-edge cycle. The arrangement refuses face `f3` and trim `e7`
+before the cycle can be selected. The
+[final replay](../../tests/fixtures/regression/torsion-spring-interference/README.md#constrained-replay)
+verifies all four exports on one release build and records the worker
+verdicts, timings and sampled peaks. Gridfinity's target record and the
+public 011508 interruption at 16 ticks match the starting results.
