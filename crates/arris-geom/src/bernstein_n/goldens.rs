@@ -432,3 +432,67 @@ fn bernstein_n_goldens_of_the_3d_and_4d_isolations_hold() {
     found.extend(goldens_n::<4>(4));
     check(&found, GOLDENS_N);
 }
+
+/// Holds the ordered continuum front and the tick at which the original
+/// solver returned it on the 011508 spring's distance-critical system.
+#[test]
+fn torsion_spring_011508_critical_front() {
+    use arris_math::{Control, Stop};
+
+    const INPUT: &[u8] = include_bytes!(
+        "../../../../tests/fixtures/regression/torsion-spring-interference/critical-system.f64le"
+    );
+    let mut values = INPUT
+        .chunks_exact(8)
+        .map(|bytes| f64::from_le_bytes(bytes.try_into().unwrap()));
+    let floors = core::array::from_fn(|_| values.next().unwrap());
+    let gate_floor = values.next().unwrap();
+    let mut poly = |degree: [usize; 3]| {
+        let count = degree.iter().map(|d| d + 1).product::<usize>();
+        PolyN::new(degree, values.by_ref().take(count).collect())
+    };
+    let system = [poly([11, 6, 10]), poly([6, 17, 30]), poly([6, 18, 29])];
+    let tube = poly([12, 12, 20]);
+    assert!(values.next().is_none());
+    let gates = [Gate {
+        poly: &tube,
+        floor: gate_floor,
+        one_sided: true,
+    }];
+
+    let mut meter = Meter::default();
+    let result = common_zeros(
+        system.each_ref(),
+        floors,
+        &gates,
+        Halving::LookAhead,
+        &mut meter,
+    );
+    assert_eq!(meter.steps(), 4939);
+    let Err(Halt::Fault(continuum)) = &result else {
+        panic!("expected the original solver's continuum outcome");
+    };
+    assert_eq!(continuum.depth, 42);
+    assert!(continuum.found.is_empty());
+    assert_eq!(continuum.front.len(), 1166);
+    let mut digest = Digest::new();
+    digest.isolation(&result);
+    assert_eq!(digest.0, 0xcd5c_b989_8f20_95ad);
+
+    let budget = 4938;
+    let mut meter = Meter::new(&Control::budget(budget));
+    let stopped = common_zeros(
+        system.each_ref(),
+        floors,
+        &gates,
+        Halving::LookAhead,
+        &mut meter,
+    );
+    let Err(Halt::Stopped(stop)) = stopped else {
+        panic!("expected interruption before the final box");
+    };
+    assert_eq!(
+        (stop.by, stop.steps, meter.steps()),
+        (Stop::Budget, budget, budget)
+    );
+}
