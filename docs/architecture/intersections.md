@@ -511,6 +511,18 @@ tube at 16 points of every span. Against the exact twins of every
 analytic pair it agrees with the analytic arms, and against Open
 CASCADE's `GeomAPI_IntCS` on fitted pairs.
 
+The Bernstein isolator visits cells breadth first and retains a single
+parent coefficient set for each pending sibling pair. It splits the
+parent on visit and releases a child's coefficients when that visit
+finishes. With a 1,024-cell frontier limit, at most 768 parent
+coefficient sets coexist across generations, plus the active siblings,
+original partials and local polynomial buffers. Gate polynomials count
+toward each set. Once the next frontier exceeds the limit, the
+isolator retains only its ordered boxes and finishes the current
+generation's visits. The continuum report, rounding and work counts
+follow the same traversal order.
+[Pinned intersection](../../tests/fixtures/regression/torsion-spring-interference/README.md)
+
 ## Curve–curve intersection cases
 
 `intersect_curves(a, b, tol)` returns `CurveIntersection::{

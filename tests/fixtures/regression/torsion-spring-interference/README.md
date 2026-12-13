@@ -125,17 +125,19 @@ the worker limit.
 
 ## Constrained replay
 
-The x86-64 replay with Gym `c9476b1` verified all four exports. Each
-worker used the 512 MiB address-space cap and the same release extension.
+The x86-64 replay with Gym `c9476b1` and Arris `860598e1` verified all
+four exports. Each worker used the 512 MiB address-space cap and the
+same release extension. The trim crossing witness cap preserves every
+target record from `559a0545`.
 Times are Gym's target elapsed seconds. Peaks are the largest sampled
 worker `VmPeak` values during each target.
 
 | Target | Starting worker | Final worker | Final peak (KiB) |
 | --- | --- | --- | ---: |
-| Gridfinity 003403 | OK, 0.169 s | OK, 0.167 s | 143,976 |
-| Spring 000709 | SIGSEGV after a failed 75,392-byte allocation, 15.348 s | `OpUnsupportedError`, NURBS edge `e5` against cylindrical face `f6`, 19.758 s | 312,812 |
-| Spring 011508 | SIGSEGV after a failed 56,544-byte allocation, 45.548 s | `OpUnsupportedError`, NURBS face `f0` against NURBS trim `e5`, 59.748 s | 290,144 |
-| Spring 015606 | SIGSEGV after a failed 59,584-byte allocation, 13.207 s | `OpUnsupportedError`, NURBS face `f3` against NURBS trim `e7`, 23.579 s | 278,216 |
+| Gridfinity 003403 | OK, 0.169 s | OK, 0.163 s | 140,832 |
+| Spring 000709 | SIGSEGV after a failed 75,392-byte allocation, 15.348 s | `OpUnsupportedError`, NURBS edge `e5` against cylindrical face `f6`, 19.778 s | 312,716 |
+| Spring 011508 | SIGSEGV after a failed 56,544-byte allocation, 45.548 s | `OpUnsupportedError`, NURBS face `f0` against NURBS trim `e5`, 63.900 s | 290,164 |
+| Spring 015606 | SIGSEGV after a failed 59,584-byte allocation, 13.207 s | `OpUnsupportedError`, NURBS face `f3` against NURBS trim `e7`, 25.370 s | 278,180 |
 
 The direct calls verify the same typed entities before Gym policy.
 The three spring compounds remain refused. Gridfinity's complete
@@ -143,3 +145,31 @@ target record, including the native body SHA-256
 `926a76c7cb747ac208b1fef3f16f1e35630b6cc31f49c54033ff4b467fbe9b98`
 and all measures, equals the starting record. The replay digest is
 `01c77070f023eac990747db72710cb965322cbf15ebd37934ede30ac3c707e79`.
+
+The starting tree and reviewed tree each pass 817 corpus tests with
+115 ignored and blessing disabled. The reviewed replay uses the oracle
+cache off. The named Bernstein, spline intersection, interference and
+cancellation tests also pass on both trees. The reviewed full gate
+passes 3,483 tests with 147 skipped.
+
+Run from the pinned Gym checkout with its locked dependencies and
+`PYTHON` set to the scratch interpreter containing the tested Arris
+release build. Check the loaded extension path and the four frozen
+archives before starting the workers.
+
+```sh
+unset ARRIS_BLESS PYTHONPATH
+"$PYTHON" -c 'from importlib.metadata import version; import arris._arris; print(arris._arris.__file__, version("arris"))'
+bundle=tests/fixtures/benchcad-compound-targets
+(cd "$bundle/exports" && sha256sum --check --strict <<'HASHES'
+d1834f1926cbdf092640ce403f6c66419a710c36def826c714b7b8dea9abda46  torsion_spring_011508_s20260505.step.gz
+c06a050a8853f44b78534ab0cff341459bc8ea17761c31602c85dc4a2fdf2947  torsion_spring_000709_s20260505.step.gz
+f56c039e7035dd0b3871fd545c6677a4961b2bf12b73604ceae303348a4012dd  torsion_spring_015606_s20260505.step.gz
+d92edb7b60b97e92e40fcd426889408de346896e9359613a9dfc113642016c20  gridfinity_bin_003403_s20260505.step.gz
+HASHES
+) || exit 1
+"$PYTHON" tools/benchcad/compound_targets.py replay --bundle "$bundle" \
+  --out "$(mktemp -d)/replay" --target-timeout 600 \
+  --stem torsion_spring_011508_s20260505 --stem torsion_spring_000709_s20260505 \
+  --stem torsion_spring_015606_s20260505 --stem gridfinity_bin_003403_s20260505
+```

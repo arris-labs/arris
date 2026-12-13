@@ -218,7 +218,30 @@ area and centroid agreement thresholds even with the tighter box.
 [Gym 0.14.0 report](https://github.com/arris-labs/arris-gym/blob/dd7df8d1463d7de1773d2d70abee8090736f9c51/docs/reports/arris-0.14.0.md#fidelity-replay) ·
 [Venturi and other fidelity evidence](#tilted-circle-venturi-loft)
 
+#### Measured deferrals on 2026-12-13
+
+Boolean result assembly remains deferred under ADR-0143. Its four
+structural steps would protect ordered shell and lump assignments but
+have no current wrong result or consumer blocker. The split-side seam
+work has four Nightly fillets with undecided S5 pairs. Keep a slot open
+while the next selection compares these with a bounded replay
+of the compound section and measure failures. Reconsider assembly when
+a plan needs the same code or no higher-impact replay remains.
+[Assembly evidence](ideas/refactor-after-c16.md#decision)
+
 ### Completed milestones
+
+#### Torsion spring interference
+
+Selected 2026-12-13 after [Gym](https://github.com/arris-labs/arris-gym/blob/c9476b1/docs/reports/benchcad-compound-step-targets.md#deadline-calibration)
+recorded 51 spring allocation crashes among 827 compound targets on
+0.14.0. Three frozen exports crashed on the starting tree. They return
+named refusals under 512 MiB on the reviewed release, with a largest
+sampled worker peak of 312,716 KiB. Gym still refuses all three
+compounds. The Gridfinity target record and the 16-tick interruption
+match the starting results. The remaining 48 spring variants await a
+current-main replay.
+[Fixture and replay](../tests/fixtures/regression/torsion-spring-interference/README.md#constrained-replay)
 
 **Pull-handle cylinder tangency.** Selected 2026-12-03 to restore closure
 for two kernel-built cylinders. All 176 pull handles pass Full after
