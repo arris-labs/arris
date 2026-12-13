@@ -8,6 +8,10 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Interference checks release coefficient storage as Bernstein cells
+  are visited. A fitted section that crosses a NURBS trim between
+  shared paves can return `Unsupported` naming the face and trim
+  when the crossings lack paves for the subdivision.
 - Full validation can decide an oblique split-side fillet on a rounded
   box when the plane–stripe trace stops at an unresolved turn and the
   remaining trimmed contact fits within a shared vertex's tolerance.

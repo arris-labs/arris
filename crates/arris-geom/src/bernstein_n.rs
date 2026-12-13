@@ -791,14 +791,19 @@ impl<const N: usize> Cell<N> {
         order.into_iter().find(|&k| self.halved[k] < MAX_DEPTH)
     }
 
-    fn halves(&self, along: usize) -> [Cell<N>; 2] {
-        let parts = self.system.each_ref().map(|p| p.split(along, 0.5));
+    fn half_boxes(&self, along: usize) -> [([f64; N], [f64; N]); 2] {
         let mut width = self.width;
         width[along] *= 0.5;
-        let mut halved = self.halved;
-        halved[along] += 1;
         let mut upper = self.lo;
         upper[along] += width[along];
+        [(self.lo, width), (upper, width)]
+    }
+
+    fn halves(&self, along: usize) -> [Cell<N>; 2] {
+        let [(lower, width), (upper, _)] = self.half_boxes(along);
+        let mut halved = self.halved;
+        halved[along] += 1;
+        let parts = self.system.each_ref().map(|p| p.split(along, 0.5));
         let (lower_system, upper_system) =
             (parts.each_ref().map(|p| p.0.clone()), parts.map(|p| p.1));
         let (lower_gates, upper_gates) = self.gates.iter().map(|g| g.split(along, 0.5)).unzip();
@@ -806,7 +811,7 @@ impl<const N: usize> Cell<N> {
             Cell {
                 system: lower_system,
                 gates: lower_gates,
-                lo: self.lo,
+                lo: lower,
                 width,
                 halved,
                 look_ahead: self.look_ahead,
@@ -821,6 +826,15 @@ impl<const N: usize> Cell<N> {
             },
         ]
     }
+}
+
+#[cfg(test)]
+std::thread_local! {
+    /// Peak coefficient payload of the live frontier cells, including
+    /// the current cell until it has produced its children.
+    static PEAK_FRONT_COEFFICIENT_BYTES: core::cell::Cell<usize> = const {
+        core::cell::Cell::new(0)
+    };
 }
 
 /// The common zeros of `system` in `[0, 1]ᴺ`: every one is `at` a
@@ -849,7 +863,7 @@ pub(crate) fn common_zeros<const N: usize>(
     let together = N > 2;
     let mut zeros = Vec::new();
     let mut boxes = 0;
-    let mut front = vec![Cell {
+    let mut root = Some(Cell {
         system: system.map(|p| {
             if together {
                 p.elevated(degree)
@@ -862,11 +876,61 @@ pub(crate) fn common_zeros<const N: usize>(
         width: [1.0; N],
         halved: [0; N],
         look_ahead: halving == Halving::LookAhead,
-    }];
+    });
+    let mut front = Vec::<(Cell<N>, usize)>::new();
     let mut depth = 0;
     loop {
-        let mut next = Vec::new();
-        for cell in &front {
+        let mut next = Vec::<(Cell<N>, usize)>::new();
+        let mut overflow = None;
+        // A pending pair retains the parent coefficients. Splitting on
+        // visit keeps the same arithmetic and order while sharing one
+        // coefficient set between siblings until they are needed.
+        // Each generation retains at most MAX_FRONT / 2 pairs. If p
+        // pairs are consumed from a generation of m pairs, at most 2p
+        // pairs can have been enqueued in the successor. Thus at the
+        // boundary between pairs the number of live coefficient sets is
+        // m - p + min(2p, MAX_FRONT / 2), at most 3 * MAX_FRONT / 4.
+        // For a set of B coefficients including gates, the original
+        // partials take at most N*B more. Splitting produces two
+        // children and uses three scratch fibres no larger than their
+        // polynomial. Growing a system or looking ahead additionally
+        // keeps local polynomial buffers, never another generation.
+        // Together the two children and the local buffers use at most
+        // (N + 8)*B coefficients: at most N local partials, or a grown
+        // system with one split in flight, plus the children. Once
+        // overflow is certain, the next generation carries only boxes.
+        // The remaining visits run in order, including their meter
+        // ticks and found zeros.
+        #[cfg(test)]
+        let front_pairs = front.len();
+        let children = front
+            .into_iter()
+            .flat_map(|(parent, axis)| parent.halves(axis));
+        let cells = root.take().into_iter().chain(children);
+        #[cfg(test)]
+        let cells = cells.enumerate();
+        #[cfg(not(test))]
+        let cells = cells.map(|cell| ((), cell));
+        for (_visit, cell) in cells {
+            #[cfg(test)]
+            {
+                let storage = cell
+                    .system
+                    .iter()
+                    .chain(&cell.gates)
+                    .try_fold(0usize, |sum, poly| sum.checked_add(poly.c.capacity()));
+                // After a parent has been split, the next sibling is
+                // still held by the iterator when visiting the first.
+                let pending = front_pairs.saturating_sub(_visit / 2 + 1);
+                let children = if depth == 0 { 1 } else { 2 - _visit % 2 };
+                let peak = pending
+                    .checked_add(children)
+                    .and_then(|n| n.checked_add(next.len()))
+                    .and_then(|n| n.checked_mul(storage.expect("cell coefficient capacity")))
+                    .and_then(|n| n.checked_mul(size_of::<f64>()))
+                    .expect("front coefficient capacity");
+                PEAK_FRONT_COEFFICIENT_BYTES.with(|p| p.set(p.get().max(peak)));
+            }
             meter.tick()?;
             boxes += 1;
             let excluded = cell.system.iter().zip(floors).any(|(p, f)| p.keeps_sign(f))
@@ -914,26 +978,42 @@ pub(crate) fn common_zeros<const N: usize>(
                 }
                 Verdict::None => {}
                 Verdict::Unknown { within_reach } => match cell.direction(within_reach) {
-                    Some(along) => next.extend(cell.halves(along)),
+                    Some(along) => {
+                        if next.len() == MAX_FRONT / 2 {
+                            overflow = Some(
+                                next.drain(..)
+                                    .flat_map(|(parent, axis)| {
+                                        parent
+                                            .half_boxes(axis)
+                                            .map(|(lo, width)| Zero::of_box(lo, width))
+                                    })
+                                    .collect::<Vec<_>>(),
+                            );
+                        }
+                        if let Some(front) = &mut overflow {
+                            front.extend(
+                                cell.half_boxes(along)
+                                    .map(|(lo, width)| Zero::of_box(lo, width)),
+                            );
+                        } else {
+                            next.push((cell, along));
+                        }
+                    }
                     None => zeros.push(Zero::of_box(cell.lo, cell.width)),
                 },
             }
+        }
+        if let Some(front) = overflow {
+            return Err(Halt::Fault(Continuum {
+                depth: depth + 1,
+                found: zeros,
+                front,
+            }));
         }
         if next.is_empty() {
             break;
         }
         depth += 1;
-        if next.len() > MAX_FRONT {
-            let front = next
-                .iter()
-                .map(|cell| Zero::of_box(cell.lo, cell.width))
-                .collect();
-            return Err(Halt::Fault(Continuum {
-                depth,
-                found: zeros,
-                front,
-            }));
-        }
         front = next;
     }
     Ok(Isolation {

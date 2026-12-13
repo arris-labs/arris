@@ -77,11 +77,13 @@ known design, **[3]** unproven algorithm or bound.
   distance and common volume on the frozen pair, with contact dimension
   if applicable. Retain attribution. Stop if the path differs or the
   oracle is inconclusive. Keep the constrained crash outside in-process tests.
-- [ ] Step 2 **[3]** — Bound retention as above. Test peak live coefficient
+- [x] Step 2 **[3]** — Bound retention as above. Test peak live coefficient
   storage on the pinned input and equality against step 1, including
   MAX_FRONT boundary cases, mixed degrees, gates and cancellation.
   Replay 011508 under the original limits in this step. Require a verdict
-  as below and add the consumer changelog bullet.
+  as below and add the consumer changelog bullet. Diagnose and fix the
+  downstream face-arrangement failure exposed by the retention change.
+  Pin its geometry and oracle before fixing it.
 - [ ] Step 3 **[2]** — Pin public interference and interruption regressions.
   Run all four targets below and compare current and starting results,
   using the existing crash record for 011508. Record each worker message,
@@ -140,4 +142,22 @@ and remaining idea links. Revisit deferred assembly under ADR-0143.
 
 ## Open questions
 
-The agent determines in step 2 whether releasing cells alone suffices.
+Settled in step 2: releasing visited cells alone leaves a peak of
+227,133,528 coefficient bytes on the pinned solver input. Deferring
+sibling splits until visit reduces that peak to 113,665,776 bytes while
+preserving the ordered frontier and work counts.
+
+Settled in step 2: 011508 reached a downstream face-arrangement failure
+once retention was bounded. The section between two existing paves
+crosses the receiving trim between them. The clipped chart fixture and
+Open CASCADE witnesses verify the order reversals. The walk returns a
+specific `Unsupported` for witnessed crossings that the arrangement
+lacks paves to represent. The original 512 MiB Gym worker returns
+`OpUnsupportedError` naming `f0` and `e5` in 61.12 s.
+
+⚠ OPEN: Preliminary retained-solver replays, before the 011508
+arrangement change, found two other downstream mechanisms.
+000709 reached an internal fit divergence. 015606 returned 0.1091720873
+mm³ of overlap while Open CASCADE measured zero common volume. Neither
+meets acceptance. Step 3 replays on the final solver and investigates
+those discrepancies separately.

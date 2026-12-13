@@ -41,7 +41,10 @@ use core::f64::consts::{PI, TAU};
 use std::collections::{BTreeMap, BTreeSet};
 
 use arris_geom::region2::{Piece as Walk, Polygon2, Side, SideIndex, discretise, interior_point};
-use arris_geom::{Curve, Curve2, CurveEval, CurveKind, GeomKind, Surface, SurfaceKind};
+use arris_geom::{
+    Curve, Curve2, CurveEval, CurveKind, GeomKind, NurbsCurve2, Surface, SurfaceKind,
+};
+use arris_math::roots::newton_in_interval;
 use arris_math::{
     ISOLATED_TOUCH_RETRY_DIVISORS, Interval, Point2, Point3, Precision, RELATIVE_ROUNDING, Vec2,
     Vec3, is_negligible, wrap_angle,
@@ -1277,6 +1280,52 @@ impl<'m> Arrangement<'m> {
         d.min(TAU - d) <= self.angular
     }
 
+    /// Two fitted chart edges with the same paves can cross between
+    /// them. A clockwise walk cannot subdivide the face until those
+    /// crossings have paves of their own.
+    fn unpaved_trim_crossing(
+        &self,
+        section: &Half,
+        trim: &Half,
+    ) -> Result<Option<OpError>, OpError> {
+        let (ERef::Section(_), ERef::Sub { edge, .. }, Surface::Nurbs(_)) =
+            (section.edge, trim.edge, self.surface)
+        else {
+            return Ok(None);
+        };
+        if section.from != trim.from || section.to != trim.to || section.from == section.to {
+            return Ok(None);
+        }
+        let (Curve2::Nurbs(path), Curve2::Nurbs(boundary)) =
+            (self.m.curve2(section.pcurve)?, self.m.curve2(trim.pcurve)?)
+        else {
+            return Ok(None);
+        };
+        let Some(trim_curve) = self.curve_of(trim.edge)? else {
+            return Ok(None);
+        };
+        let trim_edge = self.m.edge(edge)?;
+        let tolerance = trim_edge
+            .tolerance()
+            .max(self.m.face(self.face)?.tolerance());
+        if !fitted_trim_crossing(
+            (path, section.range),
+            (boundary, trim.range),
+            self.surface,
+            tolerance,
+            self.m.precision().check_samples,
+        ) {
+            return Ok(None);
+        }
+        Ok(Some(OpError::Unsupported {
+            a: (
+                GeomKind::Surface(SurfaceKind::Nurbs),
+                Shape::new(self.face, Orientation::Forward),
+            ),
+            b: (GeomKind::Curve(trim_curve.kind()), trim.named),
+        }))
+    }
+
     /// The half-edge that continues the region on the left of `h`: the
     /// next clockwise entry at `h`'s end from the direction `h` arrives
     /// from.
@@ -1296,7 +1345,9 @@ impl<'m> Arrangement<'m> {
         }
         match list[(r + list.len() - 1) % list.len()] {
             Entry::Out(g) => Ok(g),
-            Entry::Stub(_) => Err(self.fault(SplitFault::Turn { face: self.face })),
+            Entry::Stub(g) => Err(self
+                .unpaved_trim_crossing(half, &self.halves[g])?
+                .unwrap_or_else(|| self.fault(SplitFault::Turn { face: self.face }))),
         }
     }
 
@@ -1518,6 +1569,86 @@ impl<'m> Arrangement<'m> {
     }
 }
 
+/// True for a signed order reversal in one chart. A polynomial B-spline
+/// whose controls are strictly ordered along a coordinate is a continuous
+/// graph over that coordinate. Opposite orders at two common coordinates
+/// then prove an intersection by continuity. Sample spacing only affects
+/// which witnesses we find; an inconclusive search keeps the original fault.
+fn fitted_trim_crossing(
+    (section, section_range): (&NurbsCurve2, Interval),
+    (trim, trim_range): (&NurbsCurve2, Interval),
+    surface: &Surface,
+    tolerance: f64,
+    check_samples: usize,
+) -> bool {
+    let graph = |curve: &NurbsCurve2, range: Interval, axis: usize| {
+        curve.period().is_none()
+            && curve.domain().contains(range.lo())
+            && curve.domain().contains(range.hi())
+            && curve.weights().iter().all(|&weight| weight == 1.0)
+            && (curve
+                .control_points()
+                .windows(2)
+                .all(|p| p[0][axis] < p[1][axis])
+                || curve
+                    .control_points()
+                    .windows(2)
+                    .all(|p| p[0][axis] > p[1][axis]))
+    };
+    let Some(axis) =
+        (0..2).find(|&axis| graph(section, section_range, axis) && graph(trim, trim_range, axis))
+    else {
+        return false;
+    };
+    let across = 1 - axis;
+    // The projected control differences of the polynomial trim's
+    // derivative have one sign. Its exact slope lies within their
+    // slope bounds, so an imperfect root cannot reverse a witness
+    // whose transverse margin exceeds the induced drift.
+    let trim_slope = trim
+        .control_points()
+        .windows(2)
+        .map(|pair| ((pair[1][across] - pair[0][across]) / (pair[1][axis] - pair[0][axis])).abs())
+        .fold(0.0, f64::max);
+    if !trim_slope.is_finite() {
+        return false;
+    }
+    let mut positive = false;
+    let mut negative = false;
+    let segments = check_samples.saturating_sub(1);
+    for step in 1..segments {
+        let p = section
+            .eval(section_range.lerp(step as f64 / segments as f64))
+            .point;
+        let root = newton_in_interval(
+            |t| trim.eval(t).point[axis] - p[axis],
+            |t| trim.eval(t).d1[axis],
+            trim_range,
+            0.0,
+        );
+        let Ok(t) = root else {
+            continue;
+        };
+        let q = trim.eval(t).point;
+        let [u, v] = bands(surface, q, tolerance);
+        let (longitudinal, transverse) = if axis == 0 { (u, v) } else { (v, u) };
+        let axis_residual = (p[axis] - q[axis]).abs();
+        let difference = p[across] - q[across];
+        if axis_residual > longitudinal
+            || difference.abs() <= transverse + trim_slope * axis_residual
+            || (surface.point(p.x, p.y) - surface.point(q.x, q.y)).norm() <= tolerance
+        {
+            continue;
+        }
+        positive |= difference > 0.0;
+        negative |= difference < 0.0;
+        if positive && negative {
+            return true;
+        }
+    }
+    false
+}
+
 /// A key that orders entries with equal directions deterministically.
 fn a_key(e: Entry) -> (usize, usize) {
     match e {
@@ -1622,6 +1753,35 @@ mod tests {
     use super::*;
     use crate::boolean::interferences;
     use crate::primitive_box;
+
+    #[test]
+    fn torsion_spring_011508_section_crosses_trim_between_its_paves() {
+        let fixture =
+            fixtures::corpus_root().join("regression/torsion-spring-interference/arrangement.json");
+        let fixture: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(fixture).unwrap()).unwrap();
+        let section: NurbsCurve2 = serde_json::from_value(fixture["section"].clone()).unwrap();
+        let trim: NurbsCurve2 = serde_json::from_value(fixture["trim"].clone()).unwrap();
+        let surface = Surface::Nurbs(serde_json::from_value(fixture["surface"].clone()).unwrap());
+        let [lo, hi]: [f64; 2] = serde_json::from_value(fixture["trim_range"].clone()).unwrap();
+        let trim_range = Interval::new(lo, hi).unwrap();
+        let tolerance = fixture["linear_tolerance"].as_f64().unwrap();
+        let samples = Precision::default().check_samples;
+        assert!(fitted_trim_crossing(
+            (&section, section.domain()),
+            (&trim, trim_range),
+            &surface,
+            tolerance,
+            samples,
+        ));
+        assert!(!fitted_trim_crossing(
+            (&trim, trim_range),
+            (&trim, trim_range),
+            &surface,
+            tolerance,
+            samples,
+        ));
+    }
 
     #[test]
     fn cone_plane_conic_orders_both_rays_at_the_rim() {

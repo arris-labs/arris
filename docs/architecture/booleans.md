@@ -525,7 +525,13 @@ around it. A cusp, where the walk leaves back the way it arrived within
 the angular tolerance, as a blend leaving a line tangent to it does, turns
 by ±π as the node's order decided it by curvature: `+π` round a spike when
 the leaving curve bends right of the arriving one walked back, never by
-rounding. The tangent and the curvature at a node are the edge's 3D
+rounding. Two fitted polynomial pcurves between the same paves can
+reverse their order at interior chart coordinates. If both are graphs
+over one chart coordinate and both orders are witnessed outside the
+trim and face tolerance, continuity proves an unpaved crossing. When
+that crossing blocks the clockwise walk on a NURBS face, the operation
+returns `Unsupported` naming the face and its trim. The tangent and
+the curvature at a node are the edge's 3D
 curve's, carried into (u, v) through the surface's first and second
 derivatives there, and the pcurve's own where the surface is singular or
 the 3D curve is fitted. The rational spline for a cone–plane parabola or

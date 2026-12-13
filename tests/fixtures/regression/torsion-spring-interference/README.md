@@ -63,3 +63,32 @@ uv run --project tools/oracle \
   tests/fixtures/regression/torsion-spring-interference/occt_oracle.py \
   <gym-checkout>/tests/fixtures/benchcad-compound-targets/exports/torsion_spring_011508_s20260505.step.gz
 ```
+
+## Face arrangement
+
+The retained solver reaches the subdivision of face `f0`. Section 0
+and trim `e5` have the same endpoints there, but have interior crossings
+without paves. The clockwise successor of section half-edge 7 at node
+6 is the incoming-only trim 5. The 3D section-to-trim projection gap
+reaches 1.75 nm, above the 0.1 nm face tolerance, while the written
+section pcurve lifts to its section curve to below 0.005 nm at the
+captured checks. Their existing ends cannot represent the subdivision.
+
+[arrangement.json](arrangement.json) records the written pcurves and
+the last `v` Bézier patch of `f0`. Both pcurves' control polygons are
+strictly decreasing in `u`, so their nonrational splines are graphs
+of `v` over `u`. Open CASCADE 8.0.1.0 evaluates the graphs at section
+parameters 0.05, 0.14 and 0.22. The equal-`u` differences in `v` are
++1.75526878365e-7, −2.01079501494e-7 and +4.18417755554e-7.
+The alternating signs certify at least two interior crossings of the
+written curves. The pinned Gym replay returns `OpUnsupportedError`
+naming `f0` and `e5`.
+
+```sh
+uv run --project tools/oracle \
+  tests/fixtures/regression/torsion-spring-interference/arrangement_oracle.py \
+  tests/fixtures/regression/torsion-spring-interference/arrangement.json
+
+env -u ARRIS_BLESS ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast \
+  -p arris-ops -E 'test(torsion_spring_011508_section_crosses_trim_between_its_paves)'
+```

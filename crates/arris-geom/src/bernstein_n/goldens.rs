@@ -437,6 +437,7 @@ fn bernstein_n_goldens_of_the_3d_and_4d_isolations_hold() {
 /// solver returned it on the 011508 spring's distance-critical system.
 #[test]
 fn torsion_spring_011508_critical_front() {
+    use super::PEAK_FRONT_COEFFICIENT_BYTES;
     use arris_math::{Control, Stop};
 
     const INPUT: &[u8] = include_bytes!(
@@ -460,6 +461,7 @@ fn torsion_spring_011508_critical_front() {
         one_sided: true,
     }];
 
+    PEAK_FRONT_COEFFICIENT_BYTES.with(|p| p.set(0));
     let mut meter = Meter::default();
     let result = common_zeros(
         system.each_ref(),
@@ -469,6 +471,9 @@ fn torsion_spring_011508_critical_front() {
         &mut meter,
     );
     assert_eq!(meter.steps(), 4939);
+    // The pinned frontier peaks at 574 coefficient sets. Count bytes
+    // including the gate and the as-yet unvisited sibling.
+    assert_eq!(PEAK_FRONT_COEFFICIENT_BYTES.with(|p| p.get()), 113_665_776);
     let Err(Halt::Fault(continuum)) = &result else {
         panic!("expected the original solver's continuum outcome");
     };
@@ -495,4 +500,48 @@ fn torsion_spring_011508_critical_front() {
         (stop.by, stop.steps, meter.steps()),
         (Stop::Budget, budget, budget)
     );
+}
+
+/// Both siblings sharing the root face survive along x. After x reaches
+/// its depth bound, every y subdivision survives, including the whole
+/// generation of exactly MAX_FRONT boxes.
+#[test]
+fn bernstein_n_visits_the_full_front_before_overflow() {
+    use super::{MAX_DEPTH, MAX_FRONT};
+    use arris_math::{Control, Stop};
+
+    let line = PolyN::new([1, 0], vec![-0.5, 0.5]);
+    let raised = line.elevated([2, 1]);
+    let gate = PolyN::new([0, 0], vec![-1.0]);
+    let gates = [Gate {
+        poly: &gate,
+        floor: 0.0,
+        one_sided: true,
+    }];
+    let run = |meter: &mut Meter| {
+        common_zeros([&line, &raised], [0.0; 2], &gates, Halving::Scored, meter)
+    };
+    let mut meter = Meter::default();
+    let Err(Halt::Fault(continuum)) = run(&mut meter) else {
+        panic!("the root line must overflow the front");
+    };
+    assert_eq!(continuum.depth, MAX_DEPTH + MAX_FRONT.ilog2() as usize);
+    assert_eq!(continuum.front.len(), 2 * MAX_FRONT);
+    assert!(continuum.found.is_empty());
+    let width_x = arris_math::real::powi(2.0, -(MAX_DEPTH as i32));
+    let width_y = 1.0 / MAX_FRONT as f64;
+    for (i, zero) in continuum.front.iter().enumerate() {
+        let x = if i < MAX_FRONT { 0.5 - width_x } else { 0.5 };
+        let y = (i % MAX_FRONT) as f64 * width_y;
+        assert_eq!(zero.lo, [x, y]);
+        assert_eq!(zero.hi, [x + width_x, y + width_y]);
+        assert!(!zero.certified);
+    }
+
+    let budget = 4 * MAX_DEPTH + 2 * MAX_FRONT - 6;
+    let mut meter = Meter::new(&Control::budget(budget as u64));
+    let Err(Halt::Stopped(stop)) = run(&mut meter) else {
+        panic!("the last visit must still poll after the successor overflowed");
+    };
+    assert_eq!((stop.by, stop.steps), (Stop::Budget, budget as u64));
 }
