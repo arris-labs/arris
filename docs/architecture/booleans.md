@@ -534,13 +534,16 @@ the leaving curve bends right of the arriving one walked back, never by
 rounding. Two fitted polynomial pcurves between the same paves can
 reverse their order at interior chart coordinates. If both are graphs
 over one chart coordinate and both orders are witnessed outside the
-trim and face tolerance, continuity proves an unpaved crossing. When
-that crossing blocks the clockwise walk or lies between the two edges
-of a closed cycle on a NURBS face, the operation returns `Unsupported`
-naming the face and its trim. The tangent and curvature at a node are the edge's 3D
-curve's, carried into (u, v) through the surface's first and second
-derivatives there, and the pcurve's own where the surface is singular or
-the 3D curve is fitted. The rational spline for a cone–plane parabola or
+trim and face tolerance, continuity proves an unpaved crossing. The
+witness search uses at most the 21 interior samples of the default
+checker lattice. An inconclusive search leaves the ordinary walk rules
+in effect. When a witnessed crossing blocks the clockwise walk or lies
+between the two edges of a closed cycle on a NURBS face, the operation
+returns `Unsupported` naming the face and its trim. The tangent and
+curvature at a node are the edge's 3D curve's, carried into (u, v) through
+the surface's first and second derivatives there, and the pcurve's own
+where the surface is singular or the 3D curve is fitted. The rational
+spline for a cone–plane parabola or
 hyperbola carries the derivatives of the conic selected by the
 intersector. In the owning cone chart, the spatial endpoint's projection
 supplies the chart position for those derivatives. The written pcurve

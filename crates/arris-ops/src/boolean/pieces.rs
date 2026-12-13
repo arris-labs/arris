@@ -1588,6 +1588,21 @@ impl<'m> Arrangement<'m> {
     }
 }
 
+/// The witness search uses up to the default 23-point checker lattice,
+/// including the two ends already known from the paves. Larger custom
+/// checker counts do not increase the number of bounded root solves here.
+const MAX_TRIM_CROSSING_SAMPLES: usize = 23;
+
+fn trim_crossing_parameters(
+    range: Interval,
+    check_samples: usize,
+) -> impl ExactSizeIterator<Item = f64> {
+    let segments = check_samples
+        .min(MAX_TRIM_CROSSING_SAMPLES)
+        .saturating_sub(1);
+    (1..segments).map(move |step| range.lerp(step as f64 / segments as f64))
+}
+
 /// True for a signed order reversal in one chart. A polynomial B-spline
 /// whose controls are strictly ordered along a coordinate is a continuous
 /// graph over that coordinate. Opposite orders at two common coordinates
@@ -1634,11 +1649,8 @@ fn fitted_trim_crossing(
     }
     let mut positive = false;
     let mut negative = false;
-    let segments = check_samples.saturating_sub(1);
-    for step in 1..segments {
-        let p = section
-            .eval(section_range.lerp(step as f64 / segments as f64))
-            .point;
+    for parameter in trim_crossing_parameters(section_range, check_samples) {
+        let p = section.eval(parameter).point;
         let root = newton_in_interval(
             |t| trim.eval(t).point[axis] - p[axis],
             |t| trim.eval(t).d1[axis],
@@ -1772,6 +1784,20 @@ mod tests {
     use super::*;
     use crate::boolean::interferences;
     use crate::primitive_box;
+
+    #[test]
+    fn torsion_spring_trim_crossing_caps_the_ordered_witness_lattice() {
+        let range = Interval::new(1.0, 3.0).unwrap();
+        let segments = Precision::DEFAULT.check_samples - 1;
+        let expected = (1..segments)
+            .map(|step| range.lerp(step as f64 / segments as f64))
+            .collect::<Vec<_>>();
+        assert_eq!(trim_crossing_parameters(range, usize::MAX).len(), 21);
+        assert!(trim_crossing_parameters(range, usize::MAX).eq(expected.iter().copied()));
+        assert!(trim_crossing_parameters(range, Precision::DEFAULT.check_samples).eq(expected));
+        assert!(trim_crossing_parameters(range, 5).eq([1.5, 2.0, 2.5]));
+        assert_eq!(trim_crossing_parameters(range, 1).len(), 0);
+    }
 
     #[test]
     fn torsion_spring_011508_section_crosses_trim_between_its_paves() {
