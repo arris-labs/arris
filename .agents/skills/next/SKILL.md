@@ -1,72 +1,84 @@
 ---
 name: next
-description: Where things stand (cycle, plans, findings, uncommitted and unpushed work, CI, release due) and the one command to run next.
+description: Choose the single most valuable feasible action for Arris from current evidence, explain the trade-off and report relevant project state.
 disable-model-invocation: true
 ---
 
-# /next — where we are, and what to run
+# /next — what deserves the next unit of effort?
 
-Read-only: it changes nothing, it orients the human. Gather in parallel:
+Read-only. Recommend one action. Leave execution, Nightly reconciliation,
+plan changes and commits to the owning skills. Never start a build,
+probe or gate to answer this question.
 
-- `AGENTS.md` "Current state" and the roadmap links to the open cycle
-  (its in-list against what landed), or the latest shared checkpoint if
-  the cycle is complete. Read §Active work for side-plan selection and
-  the linked measured deferrals when they bear on the next action;
-- `docs/plans/*.md` but `TEMPLATE.md`: each plan's unchecked steps with
-  their grades;
-- `docs/ideas/*.md`: each idea's `Status` and any unanswered round;
-- `docs/BACKLOG.md` §Findings: use the marker, open gap and relevant
-  headings to count open findings and identify those naming the cycle.
-  During the pilot, compare the marker to the run list for newer runs.
-  Follow replay links when a finding bears on the next action;
-- `CHANGELOG.md` `## Unreleased`: whether it has bullets, and a
-  `### Breaking`;
-- `git status --short`, `git log --oneline origin/main..main | wc -l`
-  (unpushed), `git describe --tags --match 'v*' --abbrev=0` and the
-  commits since it;
-- `gh run list --branch main --limit 3` and `gh run list --workflow
-  nightly.yml --limit 3` (skip them quietly if `gh` fails).
+## Gather current evidence
 
-Reply in one screen, in this shape:
+- Check `git status --short`, HEAD, recent commits and the last milestone.
+  Read the active roadmap entries, measured deferrals, shared checkpoint
+  and consumer reports that bear on the choice. Treat prior recommendations
+  as hypotheses. Check for a later replay, fix or decision before repeating one.
+- Scan both active plans (exclude the template), remaining steps, acceptance,
+  blockers and dependencies. Include untracked drafts in the two-slot count.
+  Scan idea statuses and open decisions, including new local reports.
+  Read the evidence behind promising candidates even if no plan names them.
+- Check `docs/BACKLOG.md` Findings, the contiguous marker and gaps against
+  `gh run list --workflow nightly.yml --branch main --limit 3`. Check
+  `gh run list --branch main --limit 3` and distinguish a remote failure
+  from a regression on local main. Report unavailable evidence as unknown.
+- Check `CHANGELOG.md` Unreleased and Breaking, release preparation and
+  the cycle boundary. Use `.agents/rules/git.md` for the default bump.
+  Read the latest tag with `git describe --tags --match 'v*' --abbrev=0`
+  and counts with `git rev-list --count <tag>..main` and
+  `git rev-list --count origin/main..main` where available.
 
-```
-Cycle    C10, the NURBS cycle: 2 of 4 in-list lines landed
-Plans    sweep: step 4 next ([2] the refusals), 6 left
-Ideas    sweep-and-loft: loft half waits for the next plan
-Findings 3 open, 1 on this cycle (the differential's case 222)
-Tree     clean | 4 files staged by another session
-Git      9 unpushed; last release v0.9.0, 41 commits since; CI green
-Release  patch candidate (Unreleased has 5 bullets, no break)
+## Choose one action
 
-→ /plan probe <finding>   Check the reported wrong result before allocating a slot.
-```
+Apply [ADR-0143](../../../docs/adr/0143-prioritize-work-by-impact-and-effort.md).
 
-Use [ADR-0143](../../../docs/adr/0143-prioritize-work-by-impact-and-effort.md)
-to choose one actionable command. Give the expected gain and why it wins
-over the strongest alternative for the effort. Distinguish current failures
-from historical reports and safe refusals. Prefer a bounded probe for an
-unverified claim. Never run it in this read-only skill. Group duplicates,
-reconsider each refactor and allow idle capacity. Report plan size and
-delegated tier where applicable. A step that waits on
-an `⚠ OPEN:` is named as blocked, with what unblocks it. Use
-`.agents/rules/git.md` §The version to report the candidate bump or that
-`Unreleased` is empty. During the pilot through the C16 checkpoint
-and its release decision, the changelog decides the bump and the
-maintainer chooses when to release (ADR-0094, ADR-0121). Report the
-first candidate's pinned source, preparation start, and eligibility or
-outstanding gate. Include
-the maintainer's publication decision and reason when given.
-Staged or modified files you did not make are another session's: say so,
-and recommend nothing that would commit them.
+1. Compare the best available active step with the strongest outside
+   opportunity. Consider consumer blockers, correctness risks, release or
+   checkpoint work, and recurring engineering costs. An existing plan,
+   a recent Nightly failure or an accepted refactor has no automatic lead.
+   Group related reports by mechanism. Distinguish variants from independent
+   workflows and preserved baselines from new gains.
+2. First contain confirmed urgent faults under ADR-0143. Distinguish
+   incorrect success from unchecked geometry, typed refusal and timeout.
+   A crash in a consumer worker warrants investigation. Establish which
+   revision and component failed before calling it a current kernel fault.
+3. For each contender ask what changes for callers, how often, how certain
+   we are, and what it costs **from here** including review, oracles and
+   verification. Compare the remaining cost to finish active work with the
+   cost of switching. Ignore sunk effort. Favor a shared fix supported by
+   independent cases over another isolated variation at similar severity.
+   Use the trial allocation as a guide when choices are close.
+4. If uncertainty could reverse the ranking, choose the cheapest probe
+   that would resolve it. Specify the input, control or expected verdict,
+   budget and what result would change the decision. Reuse a matching
+   replay. Require a concrete reason to repeat it.
+5. Check feasibility. With two slots occupied, a bounded `/plan probe`
+   can still win. Never propose a third plan. For an urgent confirmed
+   fault use an existing slot or identify the decision needed to free one.
+   Flag missing access, unresolved acceptance and other sessions' files.
+   Never recommend committing unrelated edits. If the best action is
+   blocked, choose a useful independent action or state the exact unblock.
+   A slot may stay empty.
 
-When the ADR-0143 trial window has closed and no review is recorded,
-surface `/retro pareto` for the next workflow review.
-Report the evidence for the next eligible plan and how
-many slots are occupied. If a slot is open, the next `/plan` reconciles
-new Nightly runs using the marker before it selects work. With both slots
-occupied, report any visible new signature as input for the next
-selection and recommend an action within the two-plan cap. When the open
-cycle is ready for its shared acceptance, recommend `/close-cycle` with
-that cycle. After the checkpoint, report the maintainer's pilot decision
-if pending. Opening the next cycle takes a separate decision (ADR-0094,
-ADR-0121).
+## Reply in one screen
+
+Lead with the winning command and its concrete argument, or the one
+decision needed if nothing can proceed. Use the following order.
+
+- **Next** — one executable action and the result it should produce.
+- **Why now** — cite the strongest measurement with its source and
+  revision. Explain why this beats the runner-up for the effort and
+  what evidence would reverse the choice. Give no second command.
+- **State** — compress cycle, slots, remaining steps and grades, relevant
+  ideas, findings, Nightly gap, dirty paths, unpushed count, tag, commits
+  since tag, CI and release status. Include plan size and delegated tier
+  when applicable. For a pending release give the pin, preparation start,
+  gate or eligibility and maintainer decision if known.
+
+Use `/plan probe <finding-or-idea> <case>` for one unresolved question,
+`/plan <slug>` for a justified open slot and `/work <slug>` for an
+executable plan. A ready retirement, release, shared close or due
+`/retro pareto` review competes on the same evidence. Respect required
+gates and the maintainer's release, pilot and cycle decisions.

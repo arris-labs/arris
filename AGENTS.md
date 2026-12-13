@@ -63,8 +63,8 @@ cargo install cargo-fuzz --locked
 **C1–C16 done.** The current side-plan baseline preserves 42 BenchCAD
 verdicts and 940 of 968 CAD-Recode builds. See [active work](docs/ROADMAP.md#active-work)
 and [findings](docs/BACKLOG.md#findings) for current evidence.
-**Next:** `/plan probe split-side-dec4-5-seams` checks the four historical
-calls against current main before further geometry work (ADR-0143).
+**Next:** Run `/next` to compare current consumer and correctness evidence
+with the remaining work in both slots.
 
 ## Rules that are not derivable from the code
 

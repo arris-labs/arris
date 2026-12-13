@@ -94,9 +94,8 @@ review or waiting on verification.
    dated deferrals where relevant. If the plan completes a milestone,
    report it and follow the tag rules in `.agents/rules/git.md`.
 6. `AGENTS.md` "Current state": one milestone-level sentence, under ~15
-   lines. Its `**Next:**` line names
-   `/plan <slug>` while the slug has no file under `docs/plans/`, and
-   `/work <slug>` only once it does.
+   lines. Keep `**Next:**` pointing to `/next` so later evidence can
+   change the recommendation.
 7. `CHANGELOG.md` `## Unreleased`: the plan's bullets if a consumer would
    notice (`.agents/rules/git.md` §The changelog). Every public type or
    signature the commit bodies name goes under `### Breaking` with its fix;
@@ -140,17 +139,11 @@ review or waiting on verification.
    rebuilds the rest.
 
    Report how much it freed.
-12. End with **one recommended next step** from the roadmap's open lines,
-    the other plan and the backlog: the skill and its argument, and one
-    sentence on why it beats the alternatives. If the retirement records
-    the first release opportunity while checkpoint work remains, surface
-    `/release` for the existing gate and eligibility checks. Otherwise
-    apply ADR-0143 to the recommendation and leave Nightly
-    reconciliation and selection to the next `/plan`. When the open
-    cycle can run its shared acceptance, recommend `/close-cycle` with
-    that cycle (ADR-0094, ADR-0121). Suggest `/retro <slug>`
-    first if the plan's sessions had friction worth mining (long stalls,
-    repeated corrections, the human asking where things stand).
+12. Recommend one next action using [the selection rules](../next/SKILL.md#choose-one-action)
+    against the post-retirement state. Reuse the evidence just gathered.
+    Include any due release, checkpoint or review in the comparison.
+    Give the expected gain and why it beats the strongest alternative.
+    Leave Nightly reconciliation and plan selection to `/plan`.
 
 Durable facts move to the design docs and ADRs; the plan itself is
 deleted, not summarised or kept for reference — git has it.

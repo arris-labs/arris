@@ -1,7 +1,7 @@
 ---
 name: plan
 description: Triage current evidence or write an executable plan under docs/plans/ from the template — commit-sized checkbox steps, acceptance corpus, design deltas including public-API changes, docs-to-update list — for a feature, refactor, or milestone. Use when the human says "plan", "let's do", "implement", names a milestone ("plan M0"), or accepts an idea's recommendation. A probe can end with evidence alone. Never implements a plan.
-argument-hint: <slug | milestone | accepted idea slug | probe finding>
+argument-hint: <slug | milestone | accepted idea slug | probe finding-or-idea [case]>
 ---
 
 # /plan — from decision to todo
@@ -14,8 +14,9 @@ and the human can read in two minutes: under ~150 lines and ~10 steps.
    Nightly from the contiguous marker in `docs/BACKLOG.md` even with
    both slots full. Advance it only through contiguous reviewed runs.
    Record new findings under their mechanism. For a named investigation
-   (`/plan probe <finding>`), run only the bounded diagnostic below and
-   report the result. A probe occupies no slot and never implements a fix.
+   (`/plan probe <finding-or-idea> [case]`), use the matching finding,
+   idea or plan and limit the diagnostic to the requested case if given.
+   A probe occupies no slot and never implements a fix.
 
    For a defect or performance claim, reuse matching evidence or run the
    cheapest discriminating check on current main before drafting steps.
@@ -23,6 +24,8 @@ and the human can read in two minutes: under ~150 lines and ~10 steps.
    existing commands or scratch diagnostics. Check exact calls where a
    property permits other outcomes. Record observed versus expected,
    controls, replay command and remaining uncertainty in the finding.
+   For a local draft owned by another session, leave it intact and
+   report results in chat if no tracked finding applies.
    Avoid full gates and consumer sweeps during triage.
    - Already covered → link the test and evidence, then stop.
    - Passing with missing coverage → group missing oracle fixtures into

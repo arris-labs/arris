@@ -108,8 +108,8 @@ The continuous flow pilot uses C16 as its shared checkpoint
    propose; if the rule and backlog don't make it obvious, ask.
 7. **`Spine:`** gains the new cycle by number; its name leaves "Named
    cycles, unordered"; the standing sections keep their numbers.
-8. **`AGENTS.md` "Current state"**: one sentence for the closed cycle, a new
-   `**Next:**`, still under ~15 lines. At the shared checkpoint, record the
+8. **`AGENTS.md` "Current state"**: one sentence for the closed cycle, keep
+   `**Next:**` pointing to `/next`, still under ~15 lines. At the shared checkpoint, record the
    pilot decision if made or call out that it is pending.
 9. Commit `docs: close <cycle>`, the body listing the docs updated and the
    drift fixed.
