@@ -64,6 +64,8 @@ cargo install cargo-fuzz --locked
 verdicts and 940 of 968 CAD-Recode builds. See [active work](docs/ROADMAP.md#active-work)
 and [findings](docs/BACKLOG.md#findings) for current evidence.
 Three frozen torsion spring checks now return named refusals within 512 MiB.
+Four frozen BenchCAD compounds preserve component measures through Gym
+admission and native read-back.
 **Next:** Run `/next` to compare current consumer and correctness evidence
 with the remaining work in both slots.
 

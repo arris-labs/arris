@@ -342,3 +342,58 @@ The repair's commit hook ran the test half over
 `d39e93db..cd127295` at 16 property cases. The equivalent command
 from the verified candidate checkout is
 `tools/test-half.sh d39e93db cd127295`.
+
+## Retirement verification
+
+The independent review found two bodies that passed Full with zero
+unchecked rows but crossed the cap certificate incorrectly. A square
+frustum with base width `2^-10` and top width `2^-9` measured
+`655360 mm³` at height `2^38` on the original candidate, against the
+closed form `611669⅓ mm³`. Its centroid was at `0.65 H` instead of
+`17 H / 28`. A 4 mm box with a `2^-20 mm` transverse expansion of
+the top-cap trims measured differently after a pure axial translation
+by `2^29 mm` even though the same radial integral applies to both poses.
+The reviewed certificate retains the radial flux for these two
+cases, including an oblique axis whose dyadic vertices and plane origins
+translate exactly. Its shifted radial result is within `1.3e-9 mm³`
+of the closed form, while the absolute-coordinate certificate returned
+a volume `1.68e-5 mm³` higher. [Design and controls](../adr/0144-measure-volume-and-moments-in-shell-local-frames.md)
+
+The first full gate also found a near-contact volume regression in
+`the_band_at_the_fixtures_numbers`. Two 10 mm cubes offset from an
+edge contact by ±0.5 of the model tolerance should have a combined
+volume of `2000 mm³` to rounding. Closed form and Open CASCADE agree,
+while the radial shell flux of a tolerance-welded side trim differed
+by `1.178511e-6 mm³`. The repaired query certifies the matching original
+cap trims and recovers the volume within the existing band bound.
+
+The retirement replay pins Arris `ace1727e716c82471c6bb846ab0fd45f356e16c3` and Gym
+`e9659b886354243a2042271335a1b11eaf122727`. Use the release build and
+replay commands above, including the scratch hollow-tube parameter and
+a separate baseline extension for the C1 control. The four original
+archive hashes match. All four targets admit with no unchecked rows,
+both original plates and the native round trip meet the closed form,
+and the ten isolated tests pass in 112.81 s. The C1 worker keeps
+`Status.OK`, bounds and counts, with relative differences of
+`1.77e-16` in volume, `0` in area and `7.14e-18` in centroid.
+The flat link and hollow tube combined native bodies both report
+`Interrupted` at a one-step measure budget, preserve their native bytes
+and reproduce all measures with a 10,000-step retry.
+
+The [Rust continuity nextest commands](#rust-continuity) pass with
+`ARRIS_ORACLE_CACHE=off` on the reviewed SHA. The same run checks
+the tolerance band and its reduced cases, the primitive and query
+corpus rows, and the determinism snapshot.
+
+```sh
+export ARRIS_ORACLE_CACHE=off
+cargo nextest run -p arris-ops --test tolerance_band \
+  -E 'test(=the_band_at_the_fixtures_numbers) | test(=an_edge_on_edge_fuse_keeps_the_box_measures_at_half_a_tolerance)'
+cargo nextest run -p arris --test corpus --test determinism \
+  -E 'binary(determinism) or test(/^(primitive_|query_)/)'
+tools/verify.sh --status ace1727e716c82471c6bb846ab0fd45f356e16c3
+```
+
+`cargo nextest run -p arris-ops --features parallel` passes with
+1,136 tests. The full gate uses ordinary oracle caching and
+passes 3,498 tests, doctests, clippy, formatting and rustdoc.

@@ -52,6 +52,21 @@ coplanar-solids cases with the oracle cache off. The swept-thread
 regression still takes minutes and reports the recorded centroid gap.
 [Checkpoint replays](evidence/backlog/checkpoint-replays.md)
 
+### Compound mass properties change after combining separated solids
+
+Four BenchCAD STEP exports on local main `24dc0907` fail Gym's
+component preservation check despite passing Full with zero unchecked rows.
+The original chamfered plates also miss the independent volume by
+`1.4359e-5 mm³` each. The fixed-face replay traces the drift to
+reference-dependent flux across tolerance-sized trim gaps. At `ace1727e`
+all four return `Status.OK` with preserved volume, area, centroid, bounds
+and counts in isolated Gym workers. Both plates, their combination and native
+read-back meet the dimension-derived volume at relative `1e-12`.
+The tall frustum and axially translated trim-gap controls hold the prism
+certificate to the signed radial result when axial flux cannot be certified.
+[Baseline and reviewed replay](evidence/benchcad-compound-measures/README.md#retirement-verification) ·
+[ADR-0144](adr/0144-measure-volume-and-moments-in-shell-local-frames.md)
+
 ### Cylinder bridge retains an exposed ruling in one lump
 
 - What: a bridge cylinder joins two tangent lumps while their contact ruling remains on the boundary of the resulting lump. ADR-0088 requires `TangentContact`.

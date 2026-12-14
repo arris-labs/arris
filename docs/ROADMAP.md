@@ -223,13 +223,26 @@ area and centroid agreement thresholds even with the tighter box.
 Boolean result assembly remains deferred under ADR-0143. Its four
 structural steps would protect ordered shell and lump assignments but
 have no current wrong result or consumer blocker. The split-side seam
-work has four Nightly fillets with undecided S5 pairs. Keep a slot open
-while the next selection compares these with a bounded replay
-of the compound section and measure failures. Reconsider assembly when
+work has four Nightly fillets with undecided S5 pairs. Compare this with
+a bounded replay of the remaining spring variants or the compound
+worm-screw section witnesses. Reconsider assembly when
 a plan needs the same code or no higher-impact replay remains.
 [Assembly evidence](ideas/refactor-after-c16.md#decision)
 
 ### Completed milestones
+
+#### BenchCAD compound measures
+
+Selected 2026-12-14 to fix four silent measurement errors in a shared
+query ahead of the worm-screw section refusals. The four separated
+targets go from preservation failures on `24dc0907` to isolated Gym
+`Status.OK` at `ace1727e`, with preserved component measures and zero
+unchecked rows live and after native read-back. The original plates meet
+`57022.160107 mm³` each and `114044.320214 mm³` combined at relative
+`1e-12`. The C1 single-solid control keeps its admission and measures
+within the original allowances.
+[Baseline, replay and checks](evidence/benchcad-compound-measures/README.md#retirement-verification) ·
+[Deferred section and spring work](ideas/benchcad-compound-target-kernel-failures.md)
 
 #### Torsion spring interference
 
