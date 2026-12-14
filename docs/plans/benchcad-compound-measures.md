@@ -67,7 +67,7 @@ changes, new surface-property semantics and a full 827-target campaign.
   two reference offsets beyond the existing references. Record any timeout
   or ambiguous result and stop if neither the mechanism nor an accuracy
   path is discriminated.
-- [ ] **[2]** Pin desired regressions under `tests/fixtures/regression/`.
+- [x] **[2]** Pin desired regressions under `tests/fixtures/regression/`.
   Preserve source attribution and hashes. Use original bytes or demonstrate
   that a reduction retains the oriented trimmed faces and reproduces the
   failure. Record independent OCCT per-solid properties and summed volume,
@@ -75,6 +75,8 @@ changes, new surface-property semantics and a full 827-target campaign.
   stored geometry. Use closed forms for the plates and analytic controls;
   document any OCCT disagreement under ADR-0015/0073 before choosing a law.
   Assert desired outcomes and mark reproduced failures ignored with reasons.
+  The [fixture record](../../tests/fixtures/regression/benchcad-compound-measures/README.md)
+  retains all four original archives and the two plate controls.
 - [ ] **[3]** Record the ADR and land the verified correction through
   `mass_properties`. Enable and promote the fixtures with their oracle
   records. Exercise translated and reordered components, a sealed cavity

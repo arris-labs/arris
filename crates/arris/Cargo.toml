@@ -28,6 +28,8 @@ arris-io.workspace = true
 # Dev-facing only: never reaches a consumer (docs/ARCHITECTURE.md §Formats
 # and tools), so it is a dev-dependency of the facade, not a dependency.
 [dev-dependencies]
+serde.workspace = true
+flate2 = "1"
 serde_json.workspace = true
 arris-debug.workspace = true
 proptest.workspace = true

@@ -82,8 +82,10 @@ dependencies = [
  "arris-mesh",
  "arris-ops",
  "arris-topo",
+ "flate2",
  "libm",
  "proptest",
+ "serde",
  "serde_json",
  "sha2",
 ]
