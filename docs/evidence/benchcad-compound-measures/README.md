@@ -168,3 +168,177 @@ its allowance. The plates measure `57022.16010700002 mm³` and
 `57022.16010700004 mm³` separately, and `114044.32021400006 mm³` both
 combined and after readback. The independent Rust comparisons include
 signed first moments and centroidal inertia. [Fixtures and oracles](../../../tests/fixtures/query/benchcad-compound-measures/README.md)
+
+## Candidate verification
+
+The verified Arris candidate is
+`cd12729534b1406bedcb3ced1492fb04f1baf2c4`. Its release source is the
+same as `ff81df8266557a5868199c8e4f40e97d3388c259`, the commit built
+for the linked replay and isolated checks. The intervening commit
+changes only five expected volume strings in the determinism snapshot.
+Both Gym checkouts used `e9659b886354243a2042271335a1b11eaf122727`.
+The diagnostic command above ran with
+`ARRIS_REPLAY_REQUIRE_OK=1` and verified all four compressed archives
+against [SHA256SUMS](SHA256SUMS). Each probe used one release-extension
+process, a 512 MiB address-space cap after imports, and a 600 s timeout.
+
+| Original | Combined and readback volume (mm³) | Combined and readback area (mm²) | Largest centroid coordinate difference (mm) | Solids and shells |
+|---|---:|---:|---:|---:|
+| Flat link | 35228.94014918122 | 8580.44052415001 | 2.18e-15 | 2 each |
+| Knob | 447.3523707051151 | 860.4220701490624 | 4.44e-16 | 2 each |
+| Torus link | 255847.4260402588 | 44985.497782747414 | 9.34e-18 | 7 each |
+| Hollow tube | 114044.32021400006 | 25560.110962379957 | 1.51e-15 | 2 each |
+
+All four diagnostics returned `Status.OK`. Each pair was apart,
+all Full checks reported zero unchecked rows, and the padded bounds
+were identical to the component reduction. Combined and native readback
+volumes and areas equaled the component reductions. Each original plate
+met its independent `57022.160107 mm³` volume within `4.4e-11 mm³`,
+and both combined and readback volumes met `114044.320214 mm³` within
+`5.9e-11 mm³`. The worst centroid coordinate used 0.22% of its allowance.
+
+For isolated admission, prepare a scratch checkout at the Gym pin with
+a Python 3.12 virtual environment synced from its lock. Add
+`hollow_tube_013566_s20260505` to the `stem` list of
+`test_compound_target_preserves_measures` in
+`tests/test_benchcad_compound_replay.py`. This was the only tracked-file
+edit in the Gym scratch checkout. Use the candidate's release extension
+in the scratch environment's site-packages so both isolated workers
+import it. Run the following from the candidate's Arris root after the diagnostic.
+
+```sh
+cp target/release/libarris_py.so \
+  "$gym"/.venv/lib/python3.12/site-packages/arris/_arris.abi3.so
+cd "$gym"
+OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+  uv run --locked --offline --no-sync pytest --runxfail --basetemp "$out/pytest" \
+  tests/test_benchcad_compound_replay.py tests/test_benchcad_compound_geometry.py \
+  -k 'test_compound_target_preserves_measures or test_step_combination_preserves_the_hollow_tube_plate_volume or test_combination_and_readback_preserve_closed_form_geometry or test_nonidentity_ancestor_is_already_applied_to_the_descendant_body'
+```
+
+Here `gym` is the absolute scratch Gym path and `out` is an absolute
+scratch output directory. Gym's replay kept its 512 MiB per-worker cap
+and its 1,800 s shared deadline. The hollow-tube test checks the
+dimension-derived closed form at relative `1e-12`. The replay applies
+Gym ADR-0048's relative `1e-12` to volume and area, a relative
+`1e-12` with an absolute `1e-12 mm` floor to the centroid and bounds
+coordinates, and exact material and shell counts.
+All ten selected tests passed in 100.50 s with 34 deselected. The four
+frozen isolated admissions returned `Status.OK` with solid and shell
+counts of 2, 2, 7 and 2, respectively. The separate hollow-tube
+closed-form assertion, analytic combination/readback cases and
+nonidentity ancestor placement also passed.
+
+### C1 single-solid control
+
+The plan leaves the C1 stem unspecified. The check used
+`lobed_knob_000072_s20260505`, the first frozen C1 target, with its
+committed OCCT 7.9.3.0 measures. Run [c1-control.py](c1-control.py) from the
+scratch Gym checkout in each isolated environment with the corresponding
+release extension installed. Build the baseline extension in the Arris
+checkout at `24dc09071623e80948a97bb230a9db8974dd7dc5` using
+`PYO3_PYTHON="$gym/.venv/bin/python" cargo build --locked --release -p arris-py --features extension-module`.
+Copy it to `arris/_arris.abi3.so` in a separate copy of the scratch Gym
+environment's site-packages. Run the same command with each environment's
+absolute Python path and `record` set to this Arris evidence directory.
+
+```sh
+OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+  "$python" "$record/c1-control.py"
+```
+
+Both versions returned `Status.OK` through `Sandbox.read_target` with
+a 600 s timeout and 512 MiB cap. Both had 11 faces, one solid, one shell,
+identical padded bounds and identical area. The volume changed by
+`−2.91e-11 mm³` and the centroid moved by `8.61e-16 mm`.
+
+| C1 control measure | Baseline | Candidate | Pinned OCCT |
+|---|---:|---:|---:|
+| Volume (mm³) | 164237.71144497674 | 164237.7114449767 | 164237.71144496885 |
+| Area (mm²) | 20848.81272494257 | 20848.81272494257 | 20848.812724941577 |
+| Centroid Z (mm) | 16.72530275567671 | 16.72530275567671 | 16.725302755676662 |
+
+Relative volume error was `4.80e-14` on baseline and `4.78e-14` on
+candidate. Relative area error was `4.76e-14` on both.
+Centroid error was `3.23e-15` and `3.24e-15` of the oracle box
+diagonal, with a `2.00e-7 mm` maximum padded-bound difference on both.
+The comparison uses Gym ADR-0005's `1e-9` relative volume, area and
+centroid bounds and `1e-6 mm` absolute bounds tolerance.
+
+### Rust continuity
+
+Run these checks from the candidate's Arris root.
+
+```sh
+cargo nextest run -p arris-ops --test measure
+cargo nextest run -p arris-ops --lib -E 'test(a_body_far_from_the_origin_measures_to_its_closed_form)'
+cargo nextest run -p arris-ops --test cancel -E 'test(=mass_properties_stops_at_its_budget_or_poll)'
+cargo nextest run -p arris-ops --test surface_properties
+cargo nextest run -p arris --test benchcad_compound_measures --test corpus_lint
+tools/verify.sh --status cd12729534b1406bedcb3ced1492fb04f1baf2c4
+```
+
+The explicit nextest runs passed 14 measure tests, one far-origin test,
+one interruption and work-exhaustion test, 19 surface-property tests,
+seven compound-measure regressions and 13 corpus lint tests. The default
+256-case property count applies to the randomized boxes and cylinders.
+The existing closed-form and OCCT assertions hold the measured quantities
+at their existing bounds, including mass-properties area in the solid
+surface-property fixtures and the analytic volume and moments of the
+primitives, cavity and touching boxes. The two supplemental plate
+controls and the rigid pose also passed the signed-moment and inertia
+comparisons. The tracked fixture expectations and oracle values were
+kept fixed for continuity.
+
+The original candidate's repository verification found five volume strings
+that differed from the bitwise determinism snapshot. Four moved by one
+ULP and the gear extrusion moved by ten ULPs. All area strings, native
+body and provenance hashes, surface-property hashes and mesh hashes
+matched. The digest update records the measured values at the same
+bitwise assertion. Independent volumes checked the changed fields.
+
+| Determinism recipe | Volume change (mm³) | Independent volume (mm³) | Candidate relative error | Reference |
+|---|---:|---:|---:|---|
+| Boolean cut | +1.42e-14 | 69.4097194550371886058 | 1.83e-12 | Orthogonal cylinder overlap integral |
+| Fillet | +3.55e-15 | 22.8496044152971506828 | 4.67e-16 | Rounded box closed form |
+| Gear extrusion | −4.55e-12 | 2452.23229432447916969 | 1.05e-16 | Green's theorem on the line-and-arc profile |
+| Scaled oblique cylinder | +2.84e-14 | 169.646003293848834877 | 2.54e-16 | `54π` |
+| Analytic sweep | +2.84e-14 | 129.903461112306499578 | 4.56e-16 | Circular area times the line-and-arc path length |
+
+For the cut, subtract the integral of
+`4√(4 − y²)√(0.7² − (y − 0.3)²)` from `24π`, over `−0.4 ≤ y ≤ 1`.
+For the fillet, the rounded box is the parallel body at radius `r = 0.4`
+of the inner box with dimensions `a = 3.2`, `b = 2.2`, `c = 1.2`. Its
+volume is `abc + 2r(ab + ac + bc) + πr²(a + b + c) + 4πr³/3`.
+The gear uses the oriented line integral `½∮ (x dy − y dx)` on its
+constructed profile, times the extrusion length of 8. The sweep's volume
+is `π × 1.5² × (10 + 8π/3)`.
+
+The largest relative change was `1.85e-15`, against the default
+Rust fixture volume tolerance of `1e-9`. The largest relative error from
+the independent references was `1.83e-12` on the boolean cut. The
+[scaled-cylinder fixture](../../../tests/fixtures/transform/scale-oblique-cylinder/fixture.json)
+uses the same analytic volume. The step 3 repair retains its oracle,
+all other corpus oracles, and all fixture tolerances.
+
+The refreshed determinism snapshot passed natively and under Node/WASI.
+The existing crossing-cylinder cut, all-edge fillet, scaled cylinder and
+analytic pipe-sweep fixtures passed their oracle checks. Run the focused
+checks from the Arris root.
+
+```sh
+ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast -p arris \
+  --test determinism --test corpus \
+  -E 'binary_id(arris::determinism) | test(boolean_cross_cylinders_cut) | test(blend_box_all_edges_fillet) | test(transform_scale_oblique_cylinder) | test(sweep_sweep_pipe_l_bend)'
+cargo nextest run -p arris --test corpus blend_box_all_edges_fillet
+CARGO_TARGET_DIR=target/benchcad-compound-step3/wasm \
+  CARGO_TARGET_WASM32_WASIP1_RUNNER="node $PWD/tools/wasi-run.mjs" \
+  cargo test --target wasm32-wasip1 -p arris --test determinism
+```
+
+Final repository verification passed 3,358 fast tests, with 283
+skipped, followed by workspace doctests and the documentation build.
+The repair's commit hook ran the test half over
+`d39e93db..cd127295` at 16 property cases. The equivalent command
+from the verified candidate checkout is
+`tools/test-half.sh d39e93db cd127295`.

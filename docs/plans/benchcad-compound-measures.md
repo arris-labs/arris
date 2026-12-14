@@ -86,10 +86,11 @@ changes, new surface-property semantics and a full 827-target campaign.
   signed moments and inertia, existing invalid-body behavior, and typed
   cancellation/work exhaustion through the public query. Run the pinned
   four-case replay and closed-form comparison in this commit.
-- [ ] **[1]** Record final isolated Gym admission and Rust continuity results
+- [x] **[1]** Record final isolated Gym admission and Rust continuity results
   with the verified candidate SHA, budgets, oracles and exact commands.
   Review any changed measures outside the four witnesses against fixture
   tolerances and their oracles before retirement.
+  [Candidate verification](../evidence/benchcad-compound-measures/README.md#candidate-verification)
 
 ## Acceptance
 
