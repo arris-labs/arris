@@ -965,6 +965,64 @@ fn the_band_at_the_fixtures_numbers() {
     );
 }
 
+#[test]
+fn an_edge_on_edge_fuse_keeps_the_box_measures_at_half_a_tolerance() {
+    use arris_math::{Matrix3, Point3, RELATIVE_ROUNDING, Vec3};
+    use std::f64::consts::FRAC_1_SQRT_2;
+
+    let pair = fixture_pairs()
+        .into_iter()
+        .find(|pair| pair.contact == BandContact::EdgeOnEdge && pair.motion == BandMotion::Offset)
+        .unwrap();
+    let side = 10.0;
+    let box_volume = side * side * side;
+    for step in [-0.5, 0.5] {
+        let mut m = Model::default();
+        let delta = step * m.precision().default_tolerance;
+        let inset = delta * FRAC_1_SQRT_2;
+        let (a, b) = pair.build(&mut m, delta).unwrap();
+        let (body, _) = fuse(&mut m, a, b).unwrap();
+        let report = check(&m, body, Level::Full);
+        assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+        let props = mass_properties(&m, body).unwrap();
+
+        // The union and any overlap have the same centroid by symmetry,
+        // halfway between the box centroids. The overlap is a square column.
+        let offset = (side - inset) / 2.0;
+        let d = Vec3::new(offset, offset, 0.0);
+        let centre = Point3::new(side - inset / 2.0, side - inset / 2.0, side / 2.0);
+        let overlap_width = inset.max(0.0);
+        let overlap_area = overlap_width * overlap_width;
+        let overlap_volume = side * overlap_area;
+        let overlap_diagonal = Vec3::new(
+            side * side + overlap_area,
+            side * side + overlap_area,
+            2.0 * overlap_area,
+        );
+        let identity = Matrix3::identity();
+        let inertia = 2.0
+            * box_volume
+            * ((side * side / 6.0 + d.norm_squared()) * identity - d * d.transpose())
+            - overlap_volume / 12.0 * Matrix3::from_diagonal(&overlap_diagonal);
+        let volume = 2.0 * box_volume - overlap_volume;
+        assert!(
+            (props.volume - volume).abs() <= RELATIVE_ROUNDING * volume,
+            "{step}: volume {} vs {volume}",
+            props.volume
+        );
+        assert!(
+            (props.centroid - centre).norm() <= RELATIVE_ROUNDING * centre.coords.norm(),
+            "{step}: centroid {} vs {centre}",
+            props.centroid
+        );
+        assert!(
+            (props.inertia - inertia).norm() <= RELATIVE_ROUNDING * inertia.norm(),
+            "{step}: inertia {} vs {inertia}",
+            props.inertia
+        );
+    }
+}
+
 /// A number as the recipe grammar reads it.
 fn num(x: f64) -> String {
     let x = if x == 0.0 { 0.0 } else { x };

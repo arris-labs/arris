@@ -161,3 +161,36 @@ The body and each translation pass Full with zero unchecked rows.
 ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast -p arris-ops --test measure \
   -E 'test(tall_square_frustum) | test(axial_translation)'
 ```
+
+### Edge-on-edge fuse
+
+The [tolerance band fixture](../../../../crates/arris-ops/tests/tolerance_band.rs)
+fuses two 10 mm cubes at offsets `δ = ±0.5 × 10⁻⁷ mm` along the
+diagonal normal to their shared edge. Both results have two shells and
+pass Full with zero unchecked rows. The intersection is empty at negative
+offset and has a square section of width `δ / √2` at positive offset. The
+exact fused volume is `2000 mm³` and `2000 mm³ − 1.25 × 10⁻¹⁴ mm³`,
+respectively, using the original operand geometry. The fixture's swept
+volume bound is `2.5 × 10⁻¹⁴ mm³` with its existing numerical allowance
+of approximately `10⁻⁶ mm³`.
+
+The planar supports and both original cap trims of the moving box retain
+the box's dimensions. Sewing the shared edge changes each incident side
+trim area by `±3.5355339 × 10⁻⁷ mm²`. The shell's net oriented area is
+nonzero, so fixed-trim radial flux changes by
+`±1.178511 × 10⁻⁶ mm³` about that shell's vertex-box centre. The
+body-wide vertex-box centre near the shared edge suppresses that term
+by its position. Open CASCADE independently fuses the two boxes to within
+`5 × 10⁻¹³ mm³` of the closed form, and reads both exported Arris
+solids as valid. Measuring the exported moving-box solid in isolation
+with Open CASCADE reproduces the radial bias. The original cap rims match
+through opposite edges of each side face. Axial flux yields
+`2000.0000000000002 mm³` at both offsets.
+
+The focused test also uses inclusion-exclusion and the parallel-axis
+theorem to check the centroid and inertia at both offsets.
+
+```sh
+cargo nextest run -p arris-ops --test tolerance_band \
+  -E 'test(=the_band_at_the_fixtures_numbers) | test(=an_edge_on_edge_fuse_keeps_the_box_measures_at_half_a_tolerance)'
+```

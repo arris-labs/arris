@@ -22,13 +22,15 @@ original caps when the sum of absolute projected side areas is negligible
 at the cap area scale and its projected trim boundaries match to rounding.
 The area check accounts for tall sides whose small tilt can carry substantial
 flux. The trim check weights the shell-local rounding scale by the
-components of each transverse projection. Other shells integrate the
-existing divergence fields over every face. The body's effective shell
-and face orientations sign the integrals. The query uses compensated
-summation and parallel-axis transport to carry signed first and second
-moments to the combined centroid. A cavity subtracts material and disjoint
-shells preserve their component measures. Area integrates the surface area
-element over every face use, including the cavity boundary.
+components of each transverse projection. It also admits caps whose
+original projected loops close and pair with opposite directions through
+their shared side supports despite a tolerance gap at a sewn corner.
+Other shells integrate the existing divergence fields over every face.
+The body's effective shell and face orientations sign the integrals.
+Compensated summation and parallel-axis transport carry signed first and
+second moments to the combined centroid. A cavity subtracts material and
+disjoint shells preserve their component measures. Area integrates the
+surface area element over every face use, including the cavity boundary.
 [ADR-0144](../adr/0144-measure-volume-and-moments-in-shell-local-frames.md#decision)
 
 A body with no enclosed positive volume or a body kind other than `Solid`

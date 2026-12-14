@@ -179,9 +179,9 @@ const SECOND: [Integrand; 6] = [
 /// Each shell's moments are integrated in its own local frame and carried
 /// to the combined centroid. Disjoint solids keep their component
 /// measures, and a cavity subtracts its signed volume and moments.
-/// Planar prisms with matching projected trims and negligible projected
-/// side area use axial flux through their original caps. Area counts every
-/// face use with positive weight.
+/// Planar prisms with matching projected boundary or cap rims and negligible
+/// projected side area use axial flux through their original caps. Area counts
+/// every face use with positive weight.
 ///
 /// A query: it takes `&Model`, returns no body and records no
 /// provenance. The body must be a `Solid`; a `Sheet` or a wire has no

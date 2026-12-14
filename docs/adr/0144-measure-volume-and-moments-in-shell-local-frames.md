@@ -69,6 +69,20 @@ rounding. This gives matching projected coedges and loop junctions to
 rounding under the existing solid closure rules. An axial trim gap has
 zero flux for these fields.
 
+The original trims can also certify the section directly. Each cap loop
+must close in projection to shell-local rounding. Every cap segment
+must have an opposite segment on the other cap with matching projected
+endpoints and opposite effective boundary direction. Pair the segments
+by their common side face using the cap and side coedges' shared edge
+ids. Each side must have one four-coedge loop with the cap edges
+opposite, matching the corresponding cap trims in all three coordinates
+to rounding. Its other coedges run axially to rounding. These conditions
+give the same oriented section along the side supports, including any
+inner loops, while the full image-to-vertex tolerance guard still applies
+to every coedge. This admits an original cap outline when a tolerance-sewn
+axial edge shifts the neighbouring side trims near a corner. The same
+projected side area bound applies.
+
 In cap coordinates with `z` along the axis, integrate the
 `z`-antiderivatives of `1`, `x`, `y`, `z`, `x²`, `y²`, `z²`, `xy`,
 `yz`, and `zx` against `n_z`. Retain the original cap trimming and the
@@ -106,3 +120,11 @@ Its translated radial measure agrees with the closed form to within the
 rounding of the world-coordinate surface samples. Every construction
 passes Full with zero unchecked rows.
 [Analytic constructions](../../tests/fixtures/query/benchcad-compound-measures/README.md#prism-certificate-controls)
+
+The edge-on-edge fuse at either half-tolerance offset has two valid
+shells. The second shell's two affected side trims change area by
+`±3.54e-7 mm²`, while the cap trims still enclose `100 mm²` each at
+their original positions. Shell-local radial flux reproduces the resulting
+`±1.18e-6 mm³` bias. The paired cap rims give the closed-form volume to
+rounding and preserve the independently derived centroid and inertia.
+[Two-box witness](../../tests/fixtures/query/benchcad-compound-measures/README.md#edge-on-edge-fuse)
