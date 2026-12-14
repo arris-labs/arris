@@ -4,6 +4,7 @@
 //! parallel-axis theorem against a direct integral, and the typed errors
 //! for a body that is not a solid and one that fails the checker.
 
+use arris_debug::polyhedron::polyhedron;
 use arris_debug::unmetered::{mass_properties, primitive_box, primitive_cylinder};
 use arris_math::real;
 use core::f64::consts::{PI, TAU};
@@ -11,11 +12,11 @@ use core::f64::consts::{PI, TAU};
 use arris_check::{Level, check, lumps};
 use arris_debug::testing::close_to;
 use arris_debug::{fixtures, prop, sample};
-use arris_geom::Surface;
-use arris_math::{Axis, Frame, Interval, Matrix3, Point2, Point3, Vec2, Vec3};
+use arris_geom::{Curve2, NurbsCurve2, Surface};
+use arris_math::{Axis, Frame, Interval, Isometry, Matrix3, Point2, Point3, Precision, Vec2, Vec3};
 
 use arris_ops::measure::MassProperties;
-use arris_ops::{InputReason, OpError, Reason};
+use arris_ops::{Control, InputReason, OpError, Reason, build, transform};
 use arris_topo::entity::{Body as BodyEntity, Coedge, Face, Loop, Shell};
 use arris_topo::{Body, Model, Shell as ShellHandle, ShellId};
 use proptest::prelude::*;
@@ -245,6 +246,178 @@ fn checked_compound(
     assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
     assert_eq!(lumps(m, body).unwrap().len(), solids);
     body
+}
+
+fn square_frustum(
+    m: &mut Model,
+    base: f64,
+    top: f64,
+    height: f64,
+    place: impl FnMut(Point3) -> Point3,
+) -> Body {
+    let b = base / 2.0;
+    let t = top / 2.0;
+    let points = [
+        Point3::new(-b, -b, 0.0),
+        Point3::new(b, -b, 0.0),
+        Point3::new(b, b, 0.0),
+        Point3::new(-b, b, 0.0),
+        Point3::new(-t, -t, height),
+        Point3::new(t, -t, height),
+        Point3::new(t, t, height),
+        Point3::new(-t, t, height),
+    ];
+    let faces = [
+        vec![vec![0, 3, 2, 1]],
+        vec![vec![4, 5, 6, 7]],
+        vec![vec![0, 1, 5, 4]],
+        vec![vec![1, 2, 6, 5]],
+        vec![vec![2, 3, 7, 6]],
+        vec![vec![3, 0, 4, 7]],
+    ];
+    let (builder, keys) = polyhedron(m, &points.map(place), &faces, 7).unwrap();
+    build(m, builder, &keys, &Control::NONE).unwrap().0
+}
+
+#[test]
+fn a_tall_square_frustum_retains_the_flux_from_its_slightly_drafted_sides() {
+    let width = real::powi(2.0, -10);
+    for exponent in [37, 38] {
+        let height = real::powi(2.0, exponent);
+        let mut m = Model::default();
+        let body = square_frustum(&mut m, width, 2.0 * width, height, |p| p);
+        let report = check(&m, body, Level::Full);
+        assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+
+        // A section at z = height * t is a square of width width * (1 + t).
+        let volume = 7.0 / 3.0 * width * width * height;
+        let mean = 17.0 / 28.0;
+        let z_second = width * width * real::powi(height, 3) * (31.0 / 30.0 - 17.0 / 12.0 * mean);
+        let x_second = 31.0 / 60.0 * height * real::powi(width, 4);
+        let expected = MassProperties {
+            volume,
+            area: 5.0 * width * width + 6.0 * width * real::hypot(height, width / 2.0),
+            centroid: Point3::new(0.0, 0.0, mean * height),
+            inertia: Matrix3::from_diagonal(&Vec3::new(
+                z_second + x_second,
+                z_second + x_second,
+                2.0 * x_second,
+            )),
+        };
+        let got = mass_properties(&m, body).unwrap();
+        assert_properties(
+            &got,
+            &expected,
+            1e-12,
+            &format!("frustum height 2^{exponent}"),
+        );
+        assert!(close_to(got.inertia[(2, 2)], 2.0 * x_second, 0.0, 1e-12));
+    }
+}
+
+fn expand_top_trim(m: &mut Model, cube: Body, width: f64, expansion: f64) -> Body {
+    let mut faces = m.faces(cube).unwrap();
+    let cap = m.face(faces[1].id).unwrap().clone();
+    let centre = Point2::new(width / 2.0, width / 2.0);
+    let mut trims = Vec::new();
+    for coedge in cap.loops()[0].coedges() {
+        let range = m.edge(coedge.edge()).unwrap().range();
+        let curve = m.curve2(coedge.pcurve()).unwrap();
+        let endpoints = [range.lo(), range.hi()]
+            .map(|u| centre + (1.0 + 2.0 * expansion / width) * (curve.eval(u).point - centre));
+        let spline = NurbsCurve2::new(
+            1,
+            vec![range.lo(), range.lo(), range.hi(), range.hi()],
+            endpoints.to_vec(),
+            vec![1.0; 2],
+        )
+        .unwrap();
+        let pcurve = m.add_curve2(Curve2::Nurbs(spline));
+        trims.push(Coedge::new(coedge.edge(), coedge.orientation(), pcurve));
+    }
+    faces[1].id = m.raw().add_face(Face::new(
+        cap.surface(),
+        vec![Loop::new(trims)],
+        cap.tolerance(),
+    ));
+    let shell = ShellHandle::forward(m.raw().add_shell(Shell::new(faces)));
+    checked_compound(m, vec![shell], 1, false)
+}
+
+#[test]
+fn axial_translation_preserves_the_measure_of_expanded_affine_cap_trims() {
+    let mut m = Model::new(Precision {
+        default_tolerance: 1e-5,
+        ..Precision::DEFAULT
+    })
+    .unwrap();
+    let cube = square_frustum(&mut m, 4.0, 4.0, 4.0, |p| p);
+    for expansion in [0.0, real::powi(2.0, -20)] {
+        let body = expand_top_trim(&mut m, cube, 4.0, expansion);
+
+        // Only the top trim adds area. The radial volume integrand on it
+        // is the distance from the vertex centre to the top, divided by 3.
+        let extra_area = real::powi(4.0 + 2.0 * expansion, 2) - 16.0;
+        let volume = 64.0 + 2.0 / 3.0 * extra_area;
+        // Only the extra top area contributes to the first moment about
+        // the vertex centre, with axial integrand 2² / 2.
+        let centroid_z = 2.0 + 2.0 * extra_area / volume;
+        for shift in [0.0, real::powi(2.0, 27), real::powi(2.0, 29)] {
+            let motion = Isometry::from_translation(Vec3::new(0.0, 0.0, shift));
+            let (moved, _) = transform(&mut m, body, &motion, &Control::NONE).unwrap();
+            let report = check(&m, moved, Level::Full);
+            assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+            let got = mass_properties(&m, moved).unwrap();
+            assert!(
+                close(got.volume, volume, 1e-12),
+                "cap expansion {expansion} at z={shift}: volume {} vs {volume}",
+                got.volume
+            );
+            assert!(close(got.area, 96.0 + extra_area, 1e-12));
+            // Comparing the rounded world-coordinate results preserves the
+            // small centroid change until it reaches the translation's ulp.
+            let z_floor = f64::EPSILON * shift;
+            assert!((got.centroid.z - (shift + centroid_z)).abs() <= z_floor.max(1e-12));
+        }
+    }
+}
+
+#[test]
+fn an_oblique_axial_translation_does_not_hide_a_transverse_trim_gap() {
+    let mut m = Model::new(Precision {
+        default_tolerance: 1e-5,
+        ..Precision::DEFAULT
+    })
+    .unwrap();
+    // The integer columns are orthogonal with length 30. Division by
+    // 32 gives exact vertex coordinates and a cube of side 15/4.
+    let axial = Vec3::new(22.0, 20.0, 4.0);
+    let basis = Matrix3::from_columns(&[
+        Vec3::new(-20.0, 20.0, 10.0),
+        Vec3::new(4.0, -10.0, 28.0),
+        axial,
+    ]) / 32.0;
+    let cube = square_frustum(&mut m, 4.0, 4.0, 4.0, |p| Point3::from(basis * p.coords));
+    let width = 15.0 / 4.0;
+    let expansion = width * real::powi(2.0, -22);
+    let body = expand_top_trim(&mut m, cube, width, expansion);
+    let extra_area = real::powi(width + 2.0 * expansion, 2) - width * width;
+    let volume = real::powi(width, 3) + width / 6.0 * extra_area;
+    for shift in [0.0, real::powi(2.0, 22), real::powi(2.0, 25)] {
+        let motion = Isometry::from_translation(axial * shift);
+        let (moved, _) = transform(&mut m, body, &motion, &Control::NONE).unwrap();
+        let report = check(&m, moved, Level::Full);
+        assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+        let got = mass_properties(&m, moved).unwrap();
+        // The shifted quadrature evaluates oblique surface samples at
+        // world scale. Its observed rounding remains below 2e-9 mm³.
+        let tolerance = if shift == 0.0 { 1e-12 } else { 1e-8 };
+        assert!(
+            (got.volume - volume).abs() <= tolerance,
+            "oblique axial shift {shift}: volume {} vs {volume}",
+            got.volume
+        );
+    }
 }
 
 /// Sum closed forms about their resulting centroid. The sign of a void's

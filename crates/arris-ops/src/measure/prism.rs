@@ -1,10 +1,11 @@
 //! Axial divergence fields for a shell that certifies a planar prism.
 
+use arris_check::flux::{FluxError, face_flux};
 use arris_geom::{Curve2, Surface};
-use arris_math::{Frame, Meter, Point3, RELATIVE_ROUNDING, Vec3, is_negligible};
+use arris_math::{Frame, Meter, RELATIVE_ROUNDING, Vec3, is_negligible};
 use arris_topo::{FaceId, Model};
 
-use super::Integrand;
+use super::{Integrand, Sum};
 use crate::OpError;
 
 /// A cap-aligned frame uses Z for the extrusion axis. Each field is the
@@ -34,6 +35,7 @@ impl Caps {
     pub(super) fn find(
         m: &Model,
         faces: &[(FaceId, f64)],
+        reference: Vec3,
         meter: &mut Meter<'_>,
     ) -> Result<Option<Self>, OpError> {
         let mut planes = Vec::new();
@@ -87,22 +89,13 @@ impl Caps {
             {
                 continue;
             }
-            // Confirm all supports against the actual frame used for flux.
-            // The candidate axis can be a cross product of two side normals.
-            for &((id, _), plane) in &planes {
-                meter.tick()?;
-                let residual = if id == first.0 || id == other.0 {
-                    z.cross(&plane.z()).norm()
-                } else {
-                    z.dot(&plane.z())
-                };
-                if !is_negligible(residual, 1.0) {
-                    continue 'axes;
-                }
-            }
-            if projected_boundary_agrees(m, &planes, frame, meter)? {
+            let cap_faces = [first, other];
+            if is_negligible(z.cross(&other_frame.z()).norm(), 1.0)
+                && projected_boundary_agrees(m, &planes, frame, reference, meter)?
+                && side_projection_is_negligible(m, &planes, cap_faces, frame, meter)?
+            {
                 return Ok(Some(Self {
-                    faces: [first, other],
+                    faces: cap_faces,
                     frame: *frame,
                 }));
             }
@@ -117,6 +110,45 @@ impl Caps {
     }
 }
 
+/// Bound the side flux by the sum of absolute projected side areas times
+/// the largest magnitude of each field's antiderivative on the sides.
+/// Using projected area accounts for tall, slightly drafted sides that
+/// pass the angular filter but have a projection as large as the caps.
+fn side_projection_is_negligible(
+    m: &Model,
+    planes: &[((FaceId, f64), &Frame)],
+    caps: [(FaceId, f64); 2],
+    cap: &Frame,
+    meter: &mut Meter<'_>,
+) -> Result<bool, OpError> {
+    let mut cap_area = Sum::default();
+    let mut side_area = Sum::default();
+    for &((id, _), plane) in planes {
+        meter.tick()?;
+        let is_cap = id == caps[0].0 || id == caps[1].0;
+        // Use the same plane Jacobian and axial projection as the flux.
+        let axial = cap.z().dot(&plane.x().cross(&plane.y()));
+        if !is_cap && axial == 0.0 {
+            continue;
+        }
+        let area = match face_flux(m, id, |_, _| axial) {
+            Ok(area) if area.is_finite() => area.abs(),
+            Ok(_) | Err(FluxError::Unintegrable { .. }) => return Ok(false),
+            Err(FluxError::NotFound(e)) => return Err(e.into()),
+        };
+        if is_cap {
+            if area == 0.0 {
+                return Ok(false);
+            }
+            cap_area.add(area);
+        } else {
+            side_area.add(area);
+        }
+    }
+    let scale = cap_area.value();
+    Ok(scale.is_finite() && is_negligible(side_area.value(), scale))
+}
+
 /// A line or a single linear spline span with equal weights is affine in
 /// the edge parameter. Matching each endpoint to its shared vertex in
 /// projection certifies that the projected edge and its junctions agree
@@ -125,10 +157,14 @@ fn projected_boundary_agrees(
     m: &Model,
     planes: &[((FaceId, f64), &Frame)],
     cap: &Frame,
+    reference: Vec3,
     meter: &mut Meter<'_>,
 ) -> Result<bool, OpError> {
     for &((id, _), frame) in planes {
         meter.tick()?;
+        let x = frame.x().abs();
+        let y = frame.y().abs();
+        let origin = (frame.origin().coords - reference).abs();
         for l in m.face(id)?.loops() {
             if l.coedges().is_empty() {
                 return Ok(false);
@@ -142,8 +178,9 @@ fn projected_boundary_agrees(
                 }
                 let curve = m.curve2(coedge.pcurve())?;
                 let chart_scale = match curve {
-                    Curve2::Line { origin, .. } => {
-                        origin.coords.amax() + range.lo().abs().max(range.hi().abs())
+                    Curve2::Line { origin, direction } => {
+                        origin.coords.abs()
+                            + direction.abs() * range.lo().abs().max(range.hi().abs())
                     }
                     Curve2::Nurbs(spline) => {
                         let ([a, b], [wa, wb]) = (spline.control_points(), spline.weights()) else {
@@ -157,21 +194,34 @@ fn projected_boundary_agrees(
                         {
                             return Ok(false);
                         }
-                        a.coords.amax().max(b.coords.amax())
+                        a.coords.abs().sup(&b.coords.abs())
                     }
                     Curve2::Circle { .. } | Curve2::Ellipse { .. } => return Ok(false),
                 };
                 for (u, id) in [(range.lo(), edge.start()), (range.hi(), edge.end())] {
                     let uv = curve.eval(u).point;
-                    let image = frame.to_world(Point3::new(uv.x, uv.y, 0.0));
                     let vertex = m.vertex(id)?;
-                    let delta = image - vertex.point();
+                    // Subtract the origin and vertex before adding the chart
+                    // displacement so a shared translation cancels first.
+                    let origin_minus_vertex = frame.origin() - vertex.point();
+                    let delta =
+                        origin_minus_vertex + frame.vec_to_world(Vec3::new(uv.x, uv.y, 0.0));
                     let error = cap.vec_to_local(delta);
-                    let scale =
-                        frame.origin().coords.amax() + chart_scale + vertex.point().coords.amax();
-                    if !is_negligible(error.x, scale)
-                        || !is_negligible(error.y, scale)
-                        || delta.norm() > vertex.tolerance() + RELATIVE_ROUNDING * scale
+                    // Bound the subtraction by the operands in the shell's
+                    // frame to allow input rounding at the geometry's scale.
+                    // The chart terms and projection weights are componentwise.
+                    let scale = origin
+                        + (vertex.point().coords - reference).abs()
+                        + x * chart_scale.x
+                        + y * chart_scale.y;
+                    let x_scale = cap.x().abs().dot(&scale);
+                    let y_scale = cap.y().abs().dot(&scale);
+                    let gap = (delta.abs() - RELATIVE_ROUNDING * scale).sup(&Vec3::zeros());
+                    if !(x_scale.is_finite()
+                        && y_scale.is_finite()
+                        && is_negligible(error.x, x_scale)
+                        && is_negligible(error.y, y_scale)
+                        && gap.norm() <= vertex.tolerance())
                     {
                         return Ok(false);
                     }

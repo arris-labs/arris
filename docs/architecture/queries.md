@@ -17,15 +17,19 @@ Each shell therefore integrates volume and first moments about its own
 vertex-box centre and takes second moments about its local centroid when
 it can locate one within the shell's reach.
 
-A planar prism with two parallel caps, parallel side rulings and matching
-projected trim boundaries uses axial fields through its original caps.
-For other shells the divergence fields integrate over every face. The
-body's effective shell and face orientations sign the integrals. The
-query carries the signed first and second moments to the combined
-centroid with compensated summation and parallel-axis transport, so a
-cavity subtracts material and disjoint shells preserve their component
-measures. Area integrates the surface area element over every face use,
-including the cavity boundary. [ADR-0144](../adr/0144-measure-volume-and-moments-in-shell-local-frames.md)
+A planar prism with two parallel caps uses axial fields through its
+original caps when the sum of absolute projected side areas is negligible
+at the cap area scale and its projected trim boundaries match to rounding.
+The area check accounts for tall sides whose small tilt can carry substantial
+flux. The trim check weights the shell-local rounding scale by the
+components of each transverse projection. Other shells integrate the
+existing divergence fields over every face. The body's effective shell
+and face orientations sign the integrals. The query uses compensated
+summation and parallel-axis transport to carry signed first and second
+moments to the combined centroid. A cavity subtracts material and disjoint
+shells preserve their component measures. Area integrates the surface area
+element over every face use, including the cavity boundary.
+[ADR-0144](../adr/0144-measure-volume-and-moments-in-shell-local-frames.md#decision)
 
 A body with no enclosed positive volume or a body kind other than `Solid`
 returns `OpError::Degenerate`. Invalid input under the operation guard

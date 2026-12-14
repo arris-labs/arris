@@ -179,8 +179,9 @@ const SECOND: [Integrand; 6] = [
 /// Each shell's moments are integrated in its own local frame and carried
 /// to the combined centroid. Disjoint solids keep their component
 /// measures, and a cavity subtracts its signed volume and moments.
-/// Planar prisms with matching projected trims use axial flux through
-/// their original caps. Area counts every face use with positive weight.
+/// Planar prisms with matching projected trims and negligible projected
+/// side area use axial flux through their original caps. Area counts every
+/// face use with positive weight.
 ///
 /// A query: it takes `&Model`, returns no body and records no
 /// provenance. The body must be a `Solid`; a `Sheet` or a wire has no
@@ -561,7 +562,7 @@ impl ShellMoments {
         }
         let reference = bounds.map_or_else(Vec3::zeros, |b| Vec3::from(b.center()));
         let reach = bounds.map_or(0.0, |b| b.diagonal());
-        let prism = prism::Caps::find(m, &faces, meter)?;
+        let prism = prism::Caps::find(m, &faces, reference, meter)?;
         let (volume, first) = if let Some(caps) = &prism {
             let [v, x, y, z] =
                 integrate_faces(m, body, &caps.faces, &prism::FIRST, meter, |p, n| {

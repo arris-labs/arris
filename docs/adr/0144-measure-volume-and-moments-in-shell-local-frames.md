@@ -42,17 +42,32 @@ quadrature over every face use. A single caller meter covers shell walks,
 support and trim certification, quadrature passes and moment reduction.
 
 Use the cap-aligned law for a shell of planes with exactly two distinct
-parallel cap faces whose effective normals oppose one another. Each side
-plane contains the axis direction to [`RELATIVE_ROUNDING`](../../crates/arris-math/src/lib.rs)
-of unit-vector scale. The projected trim test admits bounded line
-pcurves and nonperiodic, single-span, degree-one splines with equal
-weights. Both are affine in the edge parameter. At each parameter end,
-the face image projects to its shared vertex to coordinate roundoff,
-and the full image-to-vertex gap fits the vertex tolerance and rounding.
-Thus projected coedges and loop junctions agree to rounding. Projected
-side faces collapse to lines, leaving matching oriented sections on
-the caps under the existing solid closure rules. An axial trim gap
-has zero flux for these fields.
+parallel cap faces whose effective normals oppose one another. The
+unit-vector angle check screens candidate axes. To certify omitting the
+sides, integrate the constant axial area element over each original
+trimmed plane. The sum of absolute projected side areas must be negligible
+to [`RELATIVE_ROUNDING`](../../crates/arris-math/src/lib.rs) of the sum of
+the two projected cap areas. A side with zero axial area element needs no
+quadrature. Height and taper both enter the projected area. A tall side
+with a small axial normal can project to a large fraction of the section.
+For any axial field, the omitted flux is bounded by the projected side
+area sum times the largest absolute value of its antiderivative on the sides.
+
+The projected trim test admits bounded line pcurves and nonperiodic,
+single-span, degree-one splines with equal weights. Both are affine in
+the edge parameter. At each parameter end, subtract the shared vertex
+from the plane origin before adding the chart displacement. The test
+bounds subtraction roundoff using the operands measured from the shell's
+vertex-box centre. A common translation cancels in the residual and in
+its rounding scale. The chart and plane-map terms contribute
+componentwise. The absolute coefficients of each transverse projection
+weight these components to give its own rounding scale, with zero
+allowance from world coordinates whose projection coefficient is zero.
+The transverse residual must fit that rounding scale, and the full
+image-to-vertex gap must fit the vertex tolerance after componentwise
+rounding. This gives matching projected coedges and loop junctions to
+rounding under the existing solid closure rules. An axial trim gap has
+zero flux for these fields.
 
 In cap coordinates with `z` along the axis, integrate the
 `z`-antiderivatives of `1`, `x`, `y`, `z`, `x²`, `y²`, `z²`, `xy`,
@@ -79,3 +94,15 @@ use hierarchies, corner-touching and distant box shells, and a cylinder
 wall in a translated periodic chart. The four linked Gym targets
 preserve measures and tolerance-padded bounds with zero unchecked rows.
 [Replay and baseline](../evidence/benchcad-compound-measures/README.md)
+
+The retirement regressions hold two tall square frusta to their section
+integrals for volume, centroid and inertia on either side of the original
+unit-angle cutoff. They check a box with a tolerance-expanded affine cap
+trim against the radial integral derived from its added cap area. The
+same volume holds at the origin and on both sides of the former axial
+translation cutoff. An oblique cube with exactly preserved dyadic vertices
+and plane origins exercises cancellation in all three world coordinates.
+Its translated radial measure agrees with the closed form to within the
+rounding of the world-coordinate surface samples. Every construction
+passes Full with zero unchecked rows.
+[Analytic constructions](../../tests/fixtures/query/benchcad-compound-measures/README.md#prism-certificate-controls)

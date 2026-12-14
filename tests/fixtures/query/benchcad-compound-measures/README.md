@@ -121,3 +121,43 @@ hold the same independent volume bound.
 | Original plate and unit box | The plate exceeds its closed-form volume by 1.4359 × 10⁻⁵ mm³, and the combination differs from the component sum by 2.1840 × 10⁻⁴ mm³. |
 
 Every baseline comparison against the differential OCCT envelope passed.
+
+## Prism certificate controls
+
+[The Rust measure tests](../../../../crates/arris-ops/tests/measure.rs)
+construct these analytic cases directly so the exact binary dimensions
+and affine trim endpoints reach the public query without STEP healing.
+The body and each translation pass Full with zero unchecked rows.
+
+- The square frusta have base width `w = 2⁻¹⁰ mm`, top width `2w`, and
+  height `H` of `2³⁷ mm` or `2³⁸ mm`. A section at `z = Ht` has area
+  `w²(1 + t)²`. Integration from `t = 0` to `1` gives `V = 7w²H/3`,
+  `c_z = 17H/28`, and the central inertia checked by the test. The larger
+  frustum previously crossed the unit-angle cutoff and lost all side
+  flux, yielding `655360 mm³` in place of `611669⅓ mm³` and `c_z/H = 0.65`
+  in place of `17/28`.
+- A 4 mm box uses degree-one equal-weight spline pcurves around its top
+  cap, with exact endpoints in the control and a `d = 2⁻²⁰ mm` outward
+  offset in the witness. The added trim area is `ΔA = (4 + 2d)² − 16`.
+  The original planar supports and the other trims give the box volume
+  of `64 mm³`. The radial field adds `2ΔA/3` from the cap about the vertex
+  box centre, whose distance from the cap is 2 mm. The exact-endpoint
+  control returns `64 mm³`. For the expanded trim the radial expression
+  gives `64.00001017252846 mm³` at axial translations `0`, `2²⁷ mm` and
+  `2²⁹ mm`. The previous projected trim allowance accepted the displaced
+  trim at `2²⁹ mm` and returned `64.00003051758543 mm³`.
+- The oblique control uses a dyadic matrix with orthogonal columns of
+  length `30/32`. The cube has width `w = 15/4 mm` and axial direction
+  `(22, 20, 4)/30`. Its cap expands by `d = w 2⁻²²` per edge. Direct
+  integration gives `w³ + w ΔA/6` with `ΔA = (w + 2d)² − w²`, or
+  `52.7343833819052 mm³`. Shifting by `(22, 20, 4) × 2²⁵ mm` preserves
+  the dyadic vertices and plane origins. Scaling the projection roundoff
+  by absolute world operands gives `52.734400148932735 mm³` after the
+  shift. The shifted radial quadrature gives `52.73438338313085 mm³`,
+  about `1.2e-9 mm³` from the exact expression due to world-coordinate
+  sample rounding. The shifted assertion allows `1e-8 mm³`.
+
+```sh
+ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast -p arris-ops --test measure \
+  -E 'test(tall_square_frustum) | test(axial_translation)'
+```
