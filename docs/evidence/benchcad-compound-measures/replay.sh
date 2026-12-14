@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from Arris 24dc0907 with sibling arris-gym e9659b88 and its locked venv.
+# Run from Arris with arris-gym e9659b88 and its locked venv.
 set -eu
 record=$(cd "$(dirname "$0")" && pwd)
 d=$(mktemp -d)

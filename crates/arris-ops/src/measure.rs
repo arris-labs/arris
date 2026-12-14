@@ -11,8 +11,10 @@
 //! `P · (∂P/∂u × ∂P/∂v) / 3` for the volume itself, `x² / 2 · n_x` for
 //! `∫ x dV`, `x³ / 3 · n_x` for `∫ x² dV`, `x² y / 2 · n_x` for
 //! `∫ x y dV`. Nothing is discretised, so the numbers are the geometry's
-//! and not a mesh's: they match Open CASCADE to 1e-9 relative on the
-//! fixture corpus.
+//! and not a mesh's. Separate shell frames keep tolerance gaps from
+//! amplifying with the distance between components.
+
+mod prism;
 
 use arris_check::flux::{FluxError, face_flux, surface_loop_integral};
 use arris_check::{Level, check};
@@ -20,7 +22,7 @@ use arris_geom::integrate::surface_grid;
 use arris_math::real;
 use arris_math::{Aabb, Control, Matrix3, Meter, Point3, Vec3};
 use arris_topo::entity::{Body as BodyEntity, BodyKind};
-use arris_topo::{Body, Face, FaceId, Model, Shape};
+use arris_topo::{Body, Face, FaceId, Model, Shape, Shell};
 
 use crate::error::{InputReason, OpError, Reason};
 
@@ -171,21 +173,14 @@ const SECOND: [Integrand; 6] = [
 ];
 
 /// The mass properties of `body` at unit density: volume, area, centroid
-/// and the inertia tensor about the centroid, integrated exactly over
-/// the B-Rep — no mesh, no chord tolerance, and no sampling of the
-/// surfaces beyond a quadrature the closed forms are exact under.
+/// and the inertia tensor about the centroid, integrated by quadrature
+/// over the B-Rep's trimmed faces.
 ///
-/// The volume and the first moments are integrated about the centre of
-/// the body's vertices rather than the origin: faces whose pcurves of one
-/// section are fitted apart close only to the fit, and each gap leaks
-/// flux in proportion to its distance from the point the integral is
-/// taken about — the body's size, not its distance from the origin.
-///
-/// The second moments are integrated about the centroid itself rather
-/// than about the origin and carried there by the parallel-axis theorem:
-/// a small body far from the origin has `∫ x² dV ≈ V |c|²`, orders of
-/// magnitude above the tensor that survives the subtraction, and the
-/// theorem would spend the difference on rounding.
+/// Each shell's moments are integrated in its own local frame and carried
+/// to the combined centroid. Disjoint solids keep their component
+/// measures, and a cavity subtracts its signed volume and moments.
+/// Planar prisms with matching projected trims use axial flux through
+/// their original caps. Area counts every face use with positive weight.
 ///
 /// A query: it takes `&Model`, returns no body and records no
 /// provenance. The body must be a `Solid`; a `Sheet` or a wire has no
@@ -197,7 +192,7 @@ const SECOND: [Integrand; 6] = [
 /// operation checks its input); [`OpError::NotFound`] when the body or
 /// an entity it refers to does not resolve; [`OpError::Degenerate`] for
 /// a body that is not a solid, or whose faces enclose no positive
-/// volume.
+/// volume; [`OpError::Interrupted`] when the control stops measurement.
 ///
 /// ```
 /// use arris_ops::measure::mass_properties;
@@ -229,11 +224,22 @@ pub fn mass_properties(
             reason: Reason::Input(InputReason::NotSolid),
         });
     }
-    let faces = face_uses(m, body, entity)?;
-
-    let reference = reference_point(m, body)?;
-    let first = integrate_faces(m, body, &faces, reference, &FIRST, &mut meter)?;
-    let volume = first[0];
+    let mut shells = Vec::new();
+    let mut volume = Sum::default();
+    let mut reference = Vec3::zeros();
+    let mut largest = 0.0;
+    for &shell in entity.shells() {
+        meter.tick()?;
+        let moments =
+            ShellMoments::first(m, body, shell.oriented_by(body.orientation), &mut meter)?;
+        volume.add(moments.volume);
+        if moments.volume.abs() > largest {
+            largest = moments.volume.abs();
+            reference = moments.reference;
+        }
+        shells.push(moments);
+    }
+    let volume = volume.value();
     if !(volume.is_finite() && volume > 0.0) {
         return Err(OpError::Degenerate {
             entities: vec![Shape::new(body.id, body.orientation)],
@@ -243,26 +249,34 @@ pub fn mass_properties(
             }),
         });
     }
-    let centroid = Point3::from(reference + Vec3::new(first[1], first[2], first[3]) / volume);
-    let second = integrate_faces(m, body, &faces, centroid.coords, &SECOND, &mut meter)?;
-    // The physical tensor: the diagonal is `∫ (|r|² − x_i²) dV`, the
-    // off-diagonal the negated products, symmetric by construction.
-    let inertia = Matrix3::new(
-        second[1] + second[2],
-        -second[3],
-        -second[5],
-        -second[3],
-        second[0] + second[2],
-        -second[4],
-        -second[5],
-        -second[4],
-        second[0] + second[1],
-    );
+    let mut first = [Sum::default(); 3];
+    for shell in &shells {
+        meter.tick()?;
+        add_components(&mut first, shell.first.into());
+        add_components(
+            &mut first,
+            (shell.volume * (shell.reference - reference)).into(),
+        );
+    }
+    let centre = Vec3::from(first.map(Sum::value)) / volume;
+    let centroid = Point3::from(reference + centre);
+    let mut second = [Sum::default(); 6];
+    let mut area = Sum::default();
+    for shell in &shells {
+        shell.add_second(
+            m,
+            body,
+            shell.reference - reference - centre,
+            &mut second,
+            &mut meter,
+        )?;
+        area.add(face_area(m, &shell.faces, &mut meter)?);
+    }
     Ok(MassProperties {
         volume,
-        area: face_area(m, &faces, &mut meter)?,
+        area: area.value(),
         centroid,
-        inertia,
+        inertia: inertia_tensor(second.map(Sum::value)),
     })
 }
 
@@ -273,7 +287,7 @@ pub fn mass_properties(
 /// takes its area by, so on a solid the area is that one's. A face used
 /// by two shells counts once per use, as there. The first moments are
 /// taken about the centre of the body's vertices and the second about
-/// the centroid, for [`mass_properties`]'s reasons.
+/// the centroid, keeping the integration coordinates local to the body.
 ///
 /// A query: it takes `&Model`, returns no body and records no
 /// provenance.
@@ -327,7 +341,7 @@ pub fn surface_properties(
 /// enter, so a reversed use of the face gives the same value to the bit.
 /// The first moments are taken about the centre of the box of the face's
 /// own vertices (the origin when it has none), the second about the
-/// centroid, for [`mass_properties`]'s reasons.
+/// centroid, keeping the integration coordinates local to the face.
 ///
 /// A query: it takes `&Model`, returns no body and records no provenance.
 /// A face is not a body, so the checker is not run on it; what the query
@@ -403,7 +417,18 @@ fn properties_of(
     }
     let centroid = Point3::from(reference + Vec3::new(first[1], first[2], first[3]) / area);
     let second = integrate_surface(m, faces, centroid.coords, &SURFACE_SECOND, meter)?;
-    let inertia = Matrix3::new(
+    let inertia = inertia_tensor(second);
+    Ok(SurfaceProperties {
+        area,
+        centroid,
+        inertia,
+    })
+}
+
+/// Diagonals of the physical tensor sum the two transverse squares. Its
+/// off-diagonals are the negated cross moments.
+fn inertia_tensor(second: [f64; 6]) -> Matrix3 {
+    Matrix3::new(
         second[1] + second[2],
         -second[3],
         -second[5],
@@ -413,12 +438,7 @@ fn properties_of(
         -second[5],
         -second[4],
         second[0] + second[1],
-    );
-    Ok(SurfaceProperties {
-        area,
-        centroid,
-        inertia,
-    })
+    )
 }
 
 /// `∬ f(P − offset) |∂P/∂u × ∂P/∂v| du dv` for each of `densities` over
@@ -452,17 +472,7 @@ fn integrate_surface<const N: usize>(
     Ok(totals)
 }
 
-/// The point the first pass is taken about: the centre of the box
-/// around the body's vertices, or the origin for a body with none.
-///
-/// A flux over a closed surface does not depend on where it is taken
-/// about, but a boundary whose faces carry their own fitted pcurves of
-/// one section is closed only to its tolerance, and every gap between
-/// them leaks flux of `P / 3` and `x² / 2` in proportion to `|P|` and
-/// `|P|²`. About the origin that is the body's distance from the origin;
-/// about a point of the body it is the body's own size. A cylinder posed
-/// 100 from the origin and cut by an oblique plane measures 1e-9 off its
-/// closed form about the origin and 1e-12 about its own vertices.
+/// The centre of the body's vertex box for the surface query.
 fn reference_point(m: &Model, body: Body) -> Result<Vec3, OpError> {
     let mut points = Vec::new();
     for v in m.vertices(body)? {
@@ -489,10 +499,154 @@ fn face_uses(m: &Model, body: Body, entity: &BodyEntity) -> Result<Vec<(FaceId, 
     Ok(out)
 }
 
+/// Neumaier summation retains small signed terms when the next term is
+/// larger than the running sum, as it can be for moments of a cavity.
+#[derive(Clone, Copy, Default)]
+struct Sum {
+    total: f64,
+    residual: f64,
+}
+
+impl Sum {
+    fn add(&mut self, value: f64) {
+        let next = self.total + value;
+        self.residual += if self.total.abs() >= value.abs() {
+            (self.total - next) + value
+        } else {
+            (value - next) + self.total
+        };
+        self.total = next;
+    }
+
+    fn value(self) -> f64 {
+        self.total + self.residual
+    }
+}
+
+fn add_components<const N: usize>(totals: &mut [Sum; N], values: [f64; N]) {
+    for (total, value) in totals.iter_mut().zip(values) {
+        total.add(value);
+    }
+}
+
+/// A shell's signed volume and first moments about its own vertex box.
+/// The shell uses the same flux law when integrated alone or in a compound.
+struct ShellMoments {
+    faces: Vec<(FaceId, f64)>,
+    reference: Vec3,
+    reach: f64,
+    prism: Option<prism::Caps>,
+    volume: f64,
+    first: Vec3,
+}
+
+impl ShellMoments {
+    fn first(m: &Model, body: Body, shell: Shell, meter: &mut Meter<'_>) -> Result<Self, OpError> {
+        let mut faces = Vec::new();
+        let mut bounds: Option<Aabb> = None;
+        for face in m.shell(shell.id)?.faces() {
+            meter.tick()?;
+            faces.push((
+                face.id,
+                face.oriented_by(shell.orientation).orientation.sign(),
+            ));
+            for coedge in m.face(face.id)?.loops().iter().flat_map(|l| l.coedges()) {
+                meter.tick()?;
+                let edge = m.edge(coedge.edge())?;
+                for id in [edge.start(), edge.end()] {
+                    let point = Aabb::of_point(m.vertex(id)?.point());
+                    bounds = Some(bounds.map_or(point, |b| b.union(point)));
+                }
+            }
+        }
+        let reference = bounds.map_or_else(Vec3::zeros, |b| Vec3::from(b.center()));
+        let reach = bounds.map_or(0.0, |b| b.diagonal());
+        let prism = prism::Caps::find(m, &faces, meter)?;
+        let (volume, first) = if let Some(caps) = &prism {
+            let [v, x, y, z] =
+                integrate_faces(m, body, &caps.faces, &prism::FIRST, meter, |p, n| {
+                    caps.local_flux(p.coords - reference, n)
+                })?;
+            (v, caps.frame.vec_to_world(Vec3::new(x, y, z)))
+        } else {
+            let [v, x, y, z] = integrate_faces(m, body, &faces, &FIRST, meter, |p, n| {
+                (p.coords - reference, n)
+            })?;
+            (v, Vec3::new(x, y, z))
+        };
+        Ok(Self {
+            faces,
+            reference,
+            reach,
+            prism,
+            volume,
+            first,
+        })
+    }
+
+    /// Integrate about the shell centroid when it is local. For a shell
+    /// whose signed mass is too small to locate a local centroid, keep the
+    /// vertex-box reference and carry its first moment explicitly.
+    fn add_second(
+        &self,
+        m: &Model,
+        body: Body,
+        shell_to_body: Vec3,
+        totals: &mut [Sum; 6],
+        meter: &mut Meter<'_>,
+    ) -> Result<(), OpError> {
+        let candidate = self.first / self.volume;
+        let centre = if candidate.norm() <= self.reach {
+            candidate
+        } else {
+            Vec3::zeros()
+        };
+        let relative = |p: Point3| (p.coords - self.reference) - centre;
+        let local = if let Some(caps) = &self.prism {
+            let moments = integrate_faces(m, body, &caps.faces, &prism::SECOND, meter, |p, n| {
+                caps.local_flux(relative(p), n)
+            })?;
+            let basis = Matrix3::from_columns(&[
+                caps.frame.x().into_inner(),
+                caps.frame.y().into_inner(),
+                caps.frame.z().into_inner(),
+            ]);
+            let [xx, yy, zz, xy, yz, zx] = moments;
+            let tensor = Matrix3::new(xx, xy, zx, xy, yy, yz, zx, yz, zz);
+            moment_entries(basis * tensor * basis.transpose())
+        } else {
+            integrate_faces(m, body, &self.faces, &SECOND, meter, |p, n| {
+                (relative(p), n)
+            })?
+        };
+
+        // The parallel-axis transport in raw second moments. Form the
+        // physical tensor after reduction, so a large axial displacement
+        // never subtracts its square from its own squared length.
+        let d = shell_to_body + centre;
+        let first = self.first - self.volume * centre;
+        let mixed = d * first.transpose();
+        add_components(totals, local);
+        add_components(totals, moment_entries(mixed + mixed.transpose()));
+        add_components(totals, moment_entries(self.volume * (d * d.transpose())));
+        Ok(())
+    }
+}
+
+fn moment_entries(m: Matrix3) -> [f64; 6] {
+    [
+        m[(0, 0)],
+        m[(1, 1)],
+        m[(2, 2)],
+        m[(0, 1)],
+        m[(1, 2)],
+        m[(2, 0)],
+    ]
+}
+
 /// `∬ f du dv` for each of `integrands` over every face, summed with the
 /// face use's sign: the flux of each field out of the body through
-/// [`face_flux`], the checker's own integral, with the surface's point
-/// translated by `−offset`.
+/// [`face_flux`], with the point and normal mapped to the integration frame.
 ///
 /// Errors: [`OpError::NotFound`] naming a face whose face, surface or
 /// loop does not resolve; [`OpError::InvalidInput`] with the checker's
@@ -501,25 +655,29 @@ fn integrate_faces<const N: usize>(
     m: &Model,
     body: Body,
     faces: &[(FaceId, f64)],
-    offset: Vec3,
     integrands: &[Integrand; N],
     meter: &mut Meter<'_>,
+    frame: impl Fn(Point3, Vec3) -> (Vec3, Vec3),
 ) -> Result<[f64; N], OpError> {
-    let mut totals = [0.0; N];
+    let mut totals = [Sum::default(); N];
     for &(id, sign) in faces {
         meter.tick()?;
         for (total, f) in totals.iter_mut().zip(integrands) {
-            let flux = face_flux(m, id, |p, n| f(p.coords - offset, n)).map_err(|e| match e {
+            let flux = face_flux(m, id, |p, n| {
+                let (p, n) = frame(p, n);
+                f(p, n)
+            })
+            .map_err(|e| match e {
                 FluxError::NotFound(e) => OpError::from(e),
                 FluxError::Unintegrable { .. } => OpError::InvalidInput {
                     body,
                     report: Box::new(check(m, body, Level::Fast)),
                 },
             })?;
-            *total += sign * flux;
+            total.add(sign * flux);
         }
     }
-    Ok(totals)
+    Ok(totals.map(Sum::value))
 }
 
 /// The total area of the faces: `∬ |∂P/∂u × ∂P/∂v| du dv` over each

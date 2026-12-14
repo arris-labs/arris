@@ -10,19 +10,27 @@ name. `ops::measure::mass_properties(&Model, Body, &Control) ->
 Result<MassProperties, OpError>` is the first — volume, area, centroid
 and the inertia tensor about the centroid at unit density, in the
 physical convention, with `MassProperties::inertia_about(point)` for any
-other point. Volume and moments use the same flux integration as the
-checker's B2 row. Area integrates the surface area element over the
-trimmed faces. Both use quadrature in each face's (u, v) through
-`geom::integrate`, and the corpus holds them to the oracle's within each
-fixture's tolerance. The volume and first moments are integrated about
-the centre of the body's vertex bounding box, and the second moments
-about the centroid itself. Both choices help for a body far from the
-origin. Translation by the parallel-axis theorem would pay for its distance in
-cancellation, and faces whose pcurves of one section are fitted apart
-close only to the fit, so every gap leaks flux in proportion to its
-distance from the point the integral is taken about. A body that is not a `Solid`
-is `OpError::Degenerate` with `InputReason::NotSolid`; an invalid one
-`InvalidInput`, as an operation's input is.
+other point. Volume and moments use the same trimmed-face quadrature as
+the checker's B2 row. Faces whose pcurves close within tolerance can leak
+flux in proportion to their distance from the integration reference.
+Each shell therefore integrates volume and first moments about its own
+vertex-box centre and takes second moments about its local centroid when
+it can locate one within the shell's reach.
+
+A planar prism with two parallel caps, parallel side rulings and matching
+projected trim boundaries uses axial fields through its original caps.
+For other shells the divergence fields integrate over every face. The
+body's effective shell and face orientations sign the integrals. The
+query carries the signed first and second moments to the combined
+centroid with compensated summation and parallel-axis transport, so a
+cavity subtracts material and disjoint shells preserve their component
+measures. Area integrates the surface area element over every face use,
+including the cavity boundary. [ADR-0144](../adr/0144-measure-volume-and-moments-in-shell-local-frames.md)
+
+A body with no enclosed positive volume or a body kind other than `Solid`
+returns `OpError::Degenerate`. Invalid input under the operation guard
+returns `InvalidInput`. The caller's control meters the query and returns
+`Interrupted` on cancellation or work exhaustion.
 
 ## Surface properties
 

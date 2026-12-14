@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Mass properties of a compound preserve its components' volume and
+  volume-weighted centroid, including after native read-back. Planar
+  prisms with axial trim gaps measure volume and moments from their caps.
 - Interference checks release coefficient storage as Bernstein cells
   are visited. A fitted section that crosses a NURBS trim between
   shared paves can return `Unsupported` naming the face and trim

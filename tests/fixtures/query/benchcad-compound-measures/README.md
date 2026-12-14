@@ -18,7 +18,14 @@ reads into a fresh model. Both combined and readback must preserve the
 volume, area, volume-weighted centroid, first moments, shifted inertia,
 and exact material and shell counts. The linked Gym replay exercises
 the exact padded-bounds query and the production admission path.
+[ADR-0144](../../../../docs/adr/0144-measure-volume-and-moments-in-shell-local-frames.md)
 [Baseline and replay](../../../../docs/evidence/benchcad-compound-measures/README.md)
+
+Each `*.dump.txt.gz` holds the checked combined topology. The fixture
+test compares its decompressed dump after the oracle assertions. Use
+`gzip -dc hollow_tube_013566.dump.txt.gz` to inspect the two original
+plates and their effective face uses, including the linear spline trims
+that reach the cap planes within tolerance.
 
 ## Oracle and tolerances
 
@@ -91,19 +98,19 @@ From the repository root, use the Python 3.12 environment synced from
 `tools/oracle/uv.lock`. The script reads only the pinned fixture bytes.
 
 ```sh
-fixture=tests/fixtures/regression/benchcad-compound-measures
+fixture=tests/fixtures/query/benchcad-compound-measures
 uv run --project tools/oracle --locked --offline --no-sync \
   python docs/evidence/benchcad-compound-measures/oracle.py "$fixture" \
   > target/benchcad-compound-oracle.json
 cmp "$fixture/measures.json" target/benchcad-compound-oracle.json
 ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast -p arris \
   --test benchcad_compound_measures
-cargo nextest run --release -p arris --test benchcad_compound_measures \
-  --run-ignored only --no-fail-fast
 ```
 
-The five ignored tests reached their combined/readback comparisons
-on the local baseline under the 512 MiB and 600 s per-input bounds.
+The five regressions reached their combined/readback comparisons on the
+local baseline under the 512 MiB and 600 s per-input bounds. They now
+run as ordinary query fixtures. The coordinate-snapped and posed controls
+hold the same independent volume bound.
 
 | Input | First measure failure |
 |---|---|
@@ -113,5 +120,4 @@ on the local baseline under the 512 MiB and 600 s per-input bounds.
 | Original plates | Each plate exceeds its closed-form volume by 1.4359 × 10⁻⁵ mm³. |
 | Original plate and unit box | The plate exceeds its closed-form volume by 1.4359 × 10⁻⁵ mm³, and the combination differs from the component sum by 2.1840 × 10⁻⁴ mm³. |
 
-The coordinate-snapped test passed. Every comparison against the
-differential OCCT envelope passed.
+Every baseline comparison against the differential OCCT envelope passed.

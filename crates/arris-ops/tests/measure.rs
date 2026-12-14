@@ -6,16 +6,17 @@
 
 use arris_debug::unmetered::{mass_properties, primitive_box, primitive_cylinder};
 use arris_math::real;
-use core::f64::consts::PI;
+use core::f64::consts::{PI, TAU};
 
+use arris_check::{Level, check, lumps};
 use arris_debug::testing::close_to;
 use arris_debug::{fixtures, prop, sample};
 use arris_geom::Surface;
-use arris_math::{Axis, Frame, Interval, Matrix3, Point2, Point3, Vec3};
+use arris_math::{Axis, Frame, Interval, Matrix3, Point2, Point3, Vec2, Vec3};
 
 use arris_ops::measure::MassProperties;
 use arris_ops::{InputReason, OpError, Reason};
-use arris_topo::entity::Body as BodyEntity;
+use arris_topo::entity::{Body as BodyEntity, Coedge, Face, Loop, Shell};
 use arris_topo::{Body, Model, Shell as ShellHandle, ShellId};
 use proptest::prelude::*;
 
@@ -229,6 +230,189 @@ fn the_frame_measures_what_the_oracle_read() {
         plate.inertia - window.inertia,
         1e-12,
         "the frame's tensor",
+    );
+}
+
+fn checked_compound(
+    m: &mut Model,
+    shells: Vec<ShellHandle>,
+    solids: usize,
+    reversed: bool,
+) -> Body {
+    let body = Body::forward(m.raw().add_body(BodyEntity::solid(shells)));
+    let body = if reversed { body.reversed() } else { body };
+    let report = check(m, body, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    assert_eq!(lumps(m, body).unwrap().len(), solids);
+    body
+}
+
+/// Sum closed forms about their resulting centroid. The sign of a void's
+/// form applies to its volume and inertia while its area stays positive.
+fn combine_closed_forms(parts: &[(f64, MassProperties)]) -> MassProperties {
+    let volume: f64 = parts.iter().map(|(sign, p)| sign * p.volume).sum();
+    let centre: Vec3 = parts
+        .iter()
+        .map(|(sign, p)| sign * p.volume * p.centroid.coords)
+        .sum();
+    let centroid = Point3::from(centre / volume);
+    let inertia = parts
+        .iter()
+        .map(|(sign, p)| {
+            let d = p.centroid - centroid;
+            let tensor = Matrix3::from_fn(|i, j| {
+                if i == j {
+                    let (u, v) = (d[(i + 1) % 3], d[(i + 2) % 3]);
+                    u * u + v * v
+                } else {
+                    -d[i] * d[j]
+                }
+            });
+            *sign * (p.inertia + p.volume * tensor)
+        })
+        .sum();
+    let area = parts.iter().map(|(_, p)| p.area).sum();
+    MassProperties {
+        volume,
+        area,
+        centroid,
+        inertia,
+    }
+}
+
+#[test]
+fn the_sealed_offset_void_subtracts_signed_moments_in_either_use_orientation() {
+    let mut m = Model::default();
+    let min = Point3::new(-8.0, -6.0, -4.0);
+    let max = Point3::new(8.0, 6.0, 4.0);
+    let inner_min = Point3::new(-2.0, -1.0, -3.0);
+    let inner_max = Point3::new(7.0, 4.0, 2.0);
+    let (outer, _) = primitive_box(&mut m, min, max).unwrap();
+    let (inner, _) = primitive_box(&mut m, inner_min, inner_max).unwrap();
+    let outer = m.shells(outer).unwrap()[0];
+    let inner = m.shells(inner).unwrap()[0];
+    let expected = combine_closed_forms(&[
+        (1.0, box_properties(min, max)),
+        (-1.0, box_properties(inner_min, inner_max)),
+    ]);
+    let cavity = checked_compound(&mut m, vec![outer, inner.reversed()], 1, false);
+    let measured = mass_properties(&m, cavity).unwrap();
+    assert_properties(&measured, &expected, 1e-12, "sealed void");
+
+    let inward_faces = m
+        .shell(inner.id)
+        .unwrap()
+        .faces()
+        .iter()
+        .map(|f| f.reversed())
+        .collect();
+    let inward = ShellHandle::forward(m.raw().add_shell(Shell::new(inward_faces)));
+    let refactored = checked_compound(&mut m, vec![inward.reversed(), outer.reversed()], 1, true);
+    assert_properties(
+        &mass_properties(&m, refactored).unwrap(),
+        &expected,
+        1e-12,
+        "reversed body and shell uses",
+    );
+}
+
+#[test]
+fn a_nearly_filling_void_keeps_the_small_remaining_mass_and_moments() {
+    let mut m = Model::default();
+    let min = Point3::new(-8.0, -6.0, -4.0);
+    let max = Point3::new(8.0, 6.0, 4.0);
+    let gap = 1.0 / 256.0;
+    let inner_min = min + gap * Vec3::new(1.0, 2.0, 4.0);
+    let inner_max = max - gap * Vec3::new(4.0, 1.0, 2.0);
+    let (outer, _) = primitive_box(&mut m, min, max).unwrap();
+    let (inner, _) = primitive_box(&mut m, inner_min, inner_max).unwrap();
+    let shells = vec![
+        m.shells(inner).unwrap()[0].reversed(),
+        m.shells(outer).unwrap()[0],
+    ];
+    let body = checked_compound(&mut m, shells, 1, false);
+    let expected = combine_closed_forms(&[
+        (1.0, box_properties(min, max)),
+        (-1.0, box_properties(inner_min, inner_max)),
+    ]);
+    assert_properties(
+        &mass_properties(&m, body).unwrap(),
+        &expected,
+        1e-12,
+        "thin cavity walls",
+    );
+}
+
+#[test]
+fn apart_or_corner_touching_lumps_keep_their_properties_in_either_order() {
+    let mut m = Model::default();
+    let local_min = Point3::new(-1.0, -2.0, -3.0);
+    let local_max = Point3::new(1.0, 2.0, 3.0);
+    let (first, _) = primitive_box(&mut m, local_min, local_max).unwrap();
+    let first = m.shells(first).unwrap()[0];
+    for min in [local_max, Point3::new(1_073_741_824.0, 2.0, 3.0)] {
+        let max = min + Vec3::new(2.0, 4.0, 6.0);
+        let (second, _) = primitive_box(&mut m, min, max).unwrap();
+        let second = m.shells(second).unwrap()[0];
+        let expected = combine_closed_forms(&[
+            (1.0, box_properties(local_min, local_max)),
+            (1.0, box_properties(min, max)),
+        ]);
+        for order in [[first, second], [second, first]] {
+            let body = checked_compound(&mut m, order.to_vec(), 2, false);
+            let measured = mass_properties(&m, body).unwrap();
+            assert_properties(&measured, &expected, 1e-12, "two box lumps");
+            assert!(
+                (measured.inertia[(0, 0)] - expected.inertia[(0, 0)]).abs()
+                    <= 1e-12 * expected.inertia[(0, 0)]
+            );
+        }
+    }
+}
+
+#[test]
+fn a_cylinder_wall_integrates_its_period_shifted_chart() {
+    let mut m = Model::default();
+    let axis = Axis::z_at(Point3::new(6.0, 8.0, 12.0));
+    let (cylinder, _) = primitive_cylinder(&mut m, axis, 2.0, 5.0).unwrap();
+    let mut faces = m.faces(cylinder).unwrap();
+    for face in &mut faces {
+        let entity = m.face(face.id).unwrap().clone();
+        if !matches!(
+            m.surface(entity.surface()).unwrap(),
+            Surface::Cylinder { .. }
+        ) {
+            continue;
+        }
+        let loops = entity
+            .loops()
+            .iter()
+            .map(|l| {
+                Loop::new(
+                    l.coedges()
+                        .iter()
+                        .map(|c| {
+                            let moved = m
+                                .curve2(c.pcurve())
+                                .unwrap()
+                                .translated(Vec2::new(2.0 * TAU, 0.0));
+                            Coedge::new(c.edge(), c.orientation(), m.add_curve2(moved))
+                        })
+                        .collect(),
+                )
+            })
+            .collect();
+        face.id = m
+            .raw()
+            .add_face(Face::new(entity.surface(), loops, entity.tolerance()));
+    }
+    let shell = ShellHandle::forward(m.raw().add_shell(Shell::new(faces)));
+    let body = checked_compound(&mut m, vec![shell], 1, false);
+    assert_properties(
+        &mass_properties(&m, body).unwrap(),
+        &cylinder_properties(&axis, 2.0, 5.0),
+        1e-12,
+        "shifted wall chart",
     );
 }
 

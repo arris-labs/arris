@@ -141,3 +141,30 @@ vertex tolerance and recovered each plate's volume within
 same-parameter edge curves and trims by twice the stored edge tolerance.
 This control identifies the effect of enforcing the support planes.
 The directional flux gives a path that requires no such segment moves.
+
+## Accepted measurement law
+
+[ADR-0144](../../adr/0144-measure-volume-and-moments-in-shell-local-frames.md)
+uses signed shell-local moments for every solid and cap-aligned fields
+for planar prisms whose original trims agree in projection. The original
+plate pcurves include affine single-span splines beside analytic lines.
+Checking both representations preserves the transverse section without
+changing the stored edges or trim charts.
+
+From the Arris checkout with a locked Gym environment at the original pin,
+run the same replay with its preservation and closed-form assertions enabled.
+
+```sh
+ARRIS_REPLAY_REQUIRE_OK=1 ARRIS_GYM_CHECKOUT=/path/to/pinned/arris-gym \
+  bash docs/evidence/benchcad-compound-measures/replay.sh
+```
+
+All four cases reach `Status.OK`. Full has zero unchecked rows on the
+components, combined bodies and native readbacks. All pairs are apart and the
+padded bounds and exact counts pass. The combined volume and area agree
+with the component reductions to the displayed precision. The largest
+centroid error is `2.18124e-15 mm` on the flat link, about `0.0022` of
+its allowance. The plates measure `57022.16010700002 mm³` and
+`57022.16010700004 mm³` separately, and `114044.32021400006 mm³` both
+combined and after readback. The independent Rust comparisons include
+signed first moments and centroidal inertia. [Fixtures and oracles](../../../tests/fixtures/query/benchcad-compound-measures/README.md)

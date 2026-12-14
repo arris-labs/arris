@@ -3,22 +3,27 @@
 
 #![cfg(feature = "serde")]
 
-use std::{io::Read, path::Path};
+use std::{
+    io::{Read, Write},
+    path::Path,
+};
 
 use arris::{
     Control,
     check::{Level, check, lumps},
     io::{body, step},
-    math::{Matrix3, Point3, Vec3},
+    math::{Isometry, Matrix3, Point3, UnitVec3, Vec3, nalgebra::UnitQuaternion},
     ops::{
         fuse_many,
         measure::{MassProperties, mass_properties},
         primitive_box,
         query::interference_many,
+        transform,
     },
     topo::{Body, Model, Provenance},
 };
-use flate2::read::GzDecoder;
+use arris_debug::{corpus::BLESS_VAR, dump::dump_text};
+use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
@@ -32,6 +37,21 @@ struct Measures {
     centroid: [f64; 3],
     first: [f64; 3],
     inertia: [[f64; 3]; 3],
+}
+
+impl Measures {
+    fn posed(self, motion: &Isometry) -> Self {
+        let centroid = motion.apply(Point3::from(self.centroid)).coords;
+        let rotation = motion.rotation().to_rotation_matrix();
+        let tensor = Matrix3::from_fn(|i, j| self.inertia[i][j]);
+        let inertia = rotation.matrix() * tensor * rotation.matrix().transpose();
+        Self {
+            centroid: centroid.into(),
+            first: (self.volume * centroid).into(),
+            inertia: std::array::from_fn(|i| std::array::from_fn(|j| inertia[(i, j)])),
+            ..self
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -129,6 +149,27 @@ fn checked_mass(model: &Model, body: Body, solids: usize, shells: usize) -> Mass
     assert_eq!(lumps(model, body).unwrap().len(), solids, "material pieces");
     assert_eq!(model.shells(body).unwrap().len(), shells, "shells");
     mass_properties(model, body, &Control::NONE).expect("mass query")
+}
+
+fn check_dump(directory: &Path, variant: &str, model: &Model, body: Body) {
+    let path = directory.join(format!("{variant}.dump.txt.gz"));
+    let got = dump_text(model, body).unwrap();
+    if std::env::var(BLESS_VAR).as_deref() == Ok("1") {
+        let file = std::fs::File::create(path).unwrap();
+        let mut archive = GzEncoder::new(file, Compression::default());
+        archive.write_all(got.as_bytes()).unwrap();
+        archive.finish().unwrap();
+    } else {
+        let mut expected = String::new();
+        GzDecoder::new(std::fs::File::open(&path).unwrap())
+            .read_to_string(&mut expected)
+            .unwrap();
+        assert!(
+            got == expected,
+            "{} differs from the checked compound's dump",
+            path.display()
+        );
+    }
 }
 
 #[derive(Default)]
@@ -249,11 +290,18 @@ impl Differences {
     }
 }
 
+fn fixture_directory() -> std::path::PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tests/fixtures/query/benchcad-compound-measures")
+}
+
+fn cases(directory: &Path) -> serde_json::Value {
+    serde_json::from_slice(&std::fs::read(directory.join("measures.json")).unwrap()).unwrap()
+}
+
 fn replay(input: Input) {
-    let directory = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../tests/fixtures/regression/benchcad-compound-measures");
-    let report: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(directory.join("measures.json")).unwrap()).unwrap();
+    let directory = fixture_directory();
+    let report = cases(&directory);
     let (stem, variant) = input.names();
     let original = Case::deserialize(&report["cases"][stem]).unwrap();
     let reference = Case::deserialize(&report["cases"][variant]).unwrap();
@@ -333,34 +381,30 @@ fn replay(input: Input) {
         "{variant}\n{}",
         differences.0.join("\n")
     );
+    check_dump(&directory, variant, &model, combined);
 }
 
 #[test]
-#[ignore = "combination shifts the flat link's measured volume and centroid"]
 fn regression_flat_link_preserves_component_measures() {
     replay(Input::Original("flat_link_009653"));
 }
 
 #[test]
-#[ignore = "combination shifts the knob's measured volume and centroid"]
 fn regression_knob_preserves_component_measures() {
     replay(Input::Original("knob_008648"));
 }
 
 #[test]
-#[ignore = "combination shifts the torus link's measured centroid"]
 fn regression_torus_link_preserves_component_measures() {
     replay(Input::Original("torus_link_017596"));
 }
 
 #[test]
-#[ignore = "original plates shift volume on combination and miss the closed form individually"]
 fn regression_hollow_tube_preserves_measures_and_matches_closed_form() {
     replay(Input::Original("hollow_tube_013566"));
 }
 
 #[test]
-#[ignore = "adding an exact box shifts the original plate's measured volume"]
 fn regression_original_plate_and_box_match_closed_form() {
     replay(Input::PlateAndBox);
 }
@@ -368,4 +412,53 @@ fn regression_original_plate_and_box_match_closed_form() {
 #[test]
 fn snapped_plates_preserve_measures_and_match_closed_form() {
     replay(Input::Snapped);
+}
+
+#[test]
+fn original_plates_measure_in_a_rigid_pose_and_reversed_component_order() {
+    let directory = fixture_directory();
+    let report = cases(&directory);
+    let input = Input::Original("hollow_tube_013566");
+    let original = Case::deserialize(&report["cases"][input.names().0]).unwrap();
+    let mut model = Model::default();
+    let bodies = read(&mut model, input, &directory, &original);
+    let motion = Isometry::new(
+        UnitQuaternion::from_axis_angle(&UnitVec3::new_normalize(Vec3::new(1.0, 3.0, -2.0)), 0.63),
+        Vec3::new(260.0, -145.0, 73.0),
+    );
+    let analytic = original.analytic.unwrap();
+    let mut differences = Differences::default();
+    let mut bodies_and_parts = Vec::new();
+    for (i, body) in bodies.into_iter().enumerate() {
+        let (body, _) = transform(&mut model, body, &motion, &Control::NONE).unwrap();
+        let part = checked_mass(&model, body, 1, 1);
+        let form = analytic.solids[i];
+        differences.against(
+            &format!("posed plate {i}"),
+            part,
+            form.posed(&motion),
+            geometric_allowance(&original.solids[i..=i], form),
+            true,
+        );
+        bodies_and_parts.push((body, part));
+    }
+    bodies_and_parts.reverse();
+    let (bodies, parts): (Vec<_>, Vec<_>) = bodies_and_parts.into_iter().unzip();
+    let (compound, _) = fuse_many(&mut model, &bodies, &Control::NONE).unwrap();
+    let measured = checked_mass(&model, compound, 2, 2);
+    differences.against(
+        "posed compound preservation",
+        measured,
+        sum_components(&parts),
+        Allowance::default(),
+        true,
+    );
+    differences.against(
+        "posed compound closed form",
+        measured,
+        analytic.combined.posed(&motion),
+        geometric_allowance(&original.solids, analytic.combined),
+        true,
+    );
+    assert!(differences.0.is_empty(), "{}", differences.0.join("\n"));
 }

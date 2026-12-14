@@ -29,8 +29,9 @@ changes, new surface-property semantics and a full 827-target campaign.
 
 - [Queries §Mass properties](../architecture/queries.md#mass-properties) will
   describe the verified treatment of tolerance-closed boundaries, local
-  integration references and signed moment reduction. Current volume and first
-  moments share a vertex-box reference; second moments use the body centroid.
+  integration references and signed moment reduction. On the baseline, volume
+  and first moments share a vertex-box reference and second moments use the
+  body centroid.
   With nonzero net oriented area, changing the reference by `d` changes the
   volume flux by `−d · ∫n dA / 3` for fixed trims. Measure this relation and
   the first-moment sensitivity before choosing a correction.
@@ -75,9 +76,9 @@ changes, new surface-property semantics and a full 827-target campaign.
   stored geometry. Use closed forms for the plates and analytic controls;
   document any OCCT disagreement under ADR-0015/0073 before choosing a law.
   Assert desired outcomes and mark reproduced failures ignored with reasons.
-  The [fixture record](../../tests/fixtures/regression/benchcad-compound-measures/README.md)
+  The [fixture record](../../tests/fixtures/query/benchcad-compound-measures/README.md)
   retains all four original archives and the two plate controls.
-- [ ] **[3]** Record the ADR and land the verified correction through
+- [x] **[3]** Record the ADR and land the verified correction through
   `mass_properties`. Enable and promote the fixtures with their oracle
   records. Exercise translated and reordered components, a sealed cavity
   with an off-centre void, legal touching lumps, reversed effective use
@@ -139,7 +140,8 @@ changes, new surface-property semantics and a full 827-target campaign.
   Fixed-trim quadrature refinement leaves the plate error unchanged. Signed
   shell-local reduction addresses preservation, and cap-aligned flux of
   the original plate trims meets the independent volume bound.
-- ⚠ OPEN: Which trim reconciliation or integration law meets the independent
-  plate oracle without impairing single-body behavior? The step 3 agent records
-  the evidence and decision in the ADR. Bring an infeasible accuracy bound
-  back for an acceptance decision before changing it.
+- Settled in [ADR-0144](../adr/0144-measure-volume-and-moments-in-shell-local-frames.md).
+  Cap-aligned flux of the original planar trims meets the independent
+  plate bound when the side supports and projected line or affine-spline
+  boundaries certify the prism. Other shells use their own local
+  reference and the existing divergence fields and quadrature.

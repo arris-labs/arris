@@ -154,3 +154,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0141](0141-unify-same-domain-circular-cylinder-trims.md) | Explicitly unify certified circular cylinder trims and consecutive cap arcs | accepted |
 | [0142](0142-enclose-a-refused-plane-section-at-a-shared-vertex.md) | Enclose a refused plane section at a shared vertex | accepted |
 | [0143](0143-prioritize-work-by-impact-and-effort.md) | Prioritize work by impact and effort, replay before planning and size coordination by risk | accepted |
+| [0144](0144-measure-volume-and-moments-in-shell-local-frames.md) | Measure volume and moments in shell-local frames | accepted |

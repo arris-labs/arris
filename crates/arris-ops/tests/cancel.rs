@@ -405,17 +405,25 @@ fn a_poll_stops_an_operation_and_rolls_the_model_back() {
 }
 
 #[test]
-fn mass_properties_stops_at_its_budget() {
+fn mass_properties_stops_at_its_budget_or_poll() {
     let mut m = arris_topo::Model::default();
     let (body, _) = primitive_box(&mut m, [0.0; 3], [3.0, 2.0, 1.0], &Control::NONE).unwrap();
     let nurbs = sample::cuboid_nurbs(&mut m, Point3::origin(), Point3::new(3.0, 2.0, 1.0)).unwrap();
-    for body in [body, nurbs] {
+    let (apart, _) = primitive_box(&mut m, [10.0; 3], [11.0; 3], &Control::NONE).unwrap();
+    let (compound, _) = arris_ops::fuse_many(&mut m, &[body, apart], &Control::NONE).unwrap();
+    let before = native::to_bytes(&m).unwrap();
+    for body in [body, nurbs, compound] {
         let (whole, n) = steps_of(|c| mass_properties(&m, body, c));
         let whole = whole.unwrap();
         assert!(n >= 6, "{n} steps for the faces of a box");
         for k in below(n) {
             let stop = stopped(mass_properties(&m, body, &Control::budget(k)).unwrap_err());
             assert_eq!((stop.by, stop.steps), (Stop::Budget, k));
+            let asked = AtomicU64::new(0);
+            let poll = || asked.fetch_add(1, Ordering::Relaxed) == k;
+            let stop = stopped(mass_properties(&m, body, &Control::poll(&poll)).unwrap_err());
+            assert_eq!((stop.by, stop.steps), (Stop::Poll, k));
+            assert_eq!(native::to_bytes(&m).unwrap(), before);
         }
         let again = mass_properties(&m, body, &Control::budget(n)).unwrap();
         assert_eq!(again, whole);
