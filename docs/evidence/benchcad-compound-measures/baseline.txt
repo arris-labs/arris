@@ -1,0 +1,65 @@
+flat_link_009653_s20260505.step.gz: OK
+knob_008648_s20260505.step.gz: OK
+torus_link_017596_s20260505.step.gz: OK
+hollow_tube_013566_s20260505.step.gz: OK
+<scratch>/arris/_arris.abi3.so <gym>/src/arris_gym/sandbox/_step.py
+['VmSize:\t  146888 kB\n']
+flat_link_009653_s20260505.step.gz ca7b34664ef16e26d8fab9df329e81c95b9a592064c926d72606011cf6e0edc7
+the STEP solid #37 unchecked 0
+the STEP solid #2400 unchecked 0
+the combined STEP body unchecked 0
+native unchecked 0 same True
+expected 35228.94014918122 8580.44052415001 (8.455000000006612, -2.7540224819500256e-10, 1.1031038825209009e-10) 2 2 None
+live 35228.94014942486 8580.44052415001 (8.455000000006615, -2.7540214492632937e-10, -2.111686659146114e-11) 2 2 does not preserve component volume
+native 35228.94014942486 8580.44052415001 (8.455000000006615, -2.7540214492632937e-10, -2.111686659146114e-11) 2 2 does not preserve component volume
+delta 2.436427166685462e-07 0.0 [3.552713678800501e-15, 1.0326867318856399e-16, -1.3142725484355122e-10]
+ratios [6.9159820203255205, 0.0, 0.00042019085497311897, 0.00010326867318856399, -131.42725484355122]
+bounds same True bounds within True
+Status.RUNTIME the combined STEP body does not preserve component volume
+<scratch>/arris/_arris.abi3.so <gym>/src/arris_gym/sandbox/_step.py
+['VmSize:\t  146892 kB\n']
+knob_008648_s20260505.step.gz 15d32eb984e5ba7df17c5ea8bfc2669c51f0774e86fdfdb21052f554b648bca3
+the STEP solid #37 unchecked 0
+the STEP solid #8653 unchecked 0
+the combined STEP body unchecked 0
+native unchecked 0 same True
+expected 447.35237070511516 860.4220701490624 (-1.1298965334232208e-11, -3.739771298151766e-11, 3.887394521717929) 2 2 None
+live 447.35237078317647 860.4220701490624 (3.67139652013293e-10, -3.73977132509707e-11, 3.887394524140568) 2 2 does not preserve component volume
+native 447.35237078317647 860.4220701490624 (3.67139652013293e-10, -3.73977132509707e-11, 3.887394524140568) 2 2 does not preserve component volume
+delta 7.806130497556296e-08 0.0 [3.784386173475252e-10, -2.6945304410103454e-19, 2.422638978316627e-09]
+ratios [174.49623624191736, 0.0, 378.4386173475252, -2.6945304410103456e-07, 623.2037842498705]
+bounds same True bounds within True
+Status.RUNTIME the combined STEP body does not preserve component volume
+<scratch>/arris/_arris.abi3.so <gym>/src/arris_gym/sandbox/_step.py
+['VmSize:\t  146888 kB\n']
+torus_link_017596_s20260505.step.gz 8b366465ef6f9feafe2501eecb545fadf5bbe9e6119ff08549cf90af5d475ed7
+the STEP solid #57 unchecked 0
+the STEP solid #714 unchecked 0
+the STEP solid #1371 unchecked 0
+the STEP solid #2024 unchecked 0
+the STEP solid #2677 unchecked 0
+the STEP solid #3330 unchecked 0
+the STEP solid #3983 unchecked 0
+the combined STEP body unchecked 0
+native unchecked 0 same True
+expected 255847.42604025878 44985.497782747414 (-1.3131641403074116e-07, 4.303576659838951e-10, -1.0889951007314713e-12) 7 7 None
+live 255847.42604026696 44985.497782747414 (-1.313159508929616e-07, 4.3035766598388134e-10, -2.5007821345041822e-12) 7 7 does not preserve component centroid
+native 255847.42604026696 44985.497782747414 (-1.313159508929616e-07, 4.3035766598388134e-10, -2.5007821345041822e-12) 7 7 does not preserve component centroid
+delta 8.17817635834217e-09 0.0 [4.631377795558042e-13, -1.3751877683694085e-23, -1.411787033772711e-12]
+ratios [0.03196505231619971, 0.0, 0.46313777955580415, -1.3751877683694085e-11, -1.411787033772711]
+bounds same True bounds within True
+Status.RUNTIME the combined STEP body does not preserve component centroid
+<scratch>/arris/_arris.abi3.so <gym>/src/arris_gym/sandbox/_step.py
+['VmSize:\t  146900 kB\n']
+hollow_tube_013566_s20260505.step.gz c3646769c8a15dec57bce2e61593ad115de18259a2fd961eab798aba4dcc24a1
+the STEP solid #37 unchecked 0
+the STEP solid #696 unchecked 0
+the combined STEP body unchecked 0
+native unchecked 0 same True
+expected 114044.32024271811 25560.110962379957 (7.225010251484504e-16, 2.5519754420731024e-16, 2.041580353658482e-15) 2 2 None
+live 114044.32016395734 25560.110962379953 (7.915625727185189e-16, 0.0, 1.6587840384930985e-15) 2 2 does not preserve component volume
+native 114044.32016395734 25560.110962379953 (7.915625727185189e-16, 0.0, 1.6587840384930985e-15) 2 2 does not preserve component volume
+delta -7.876077143009752e-05 -3.637978807091713e-12 [6.90615475700685e-17, -2.5519754420731024e-16, -3.827963151653834e-16]
+ratios [-690.6154665350509, -0.00014233032135291533, 6.90615475700685e-05, -0.00025519754420731027, -0.0003827963151653834]
+bounds same True bounds within True
+Status.RUNTIME the combined STEP body does not preserve component volume
