@@ -1,7 +1,7 @@
 # ADR-0146 — Retrace open NURBS supports over their trims
 
 - Status: accepted (2026-12-15)
-- First use: `split-side-dec4-5-seams` step 3
+- First use: S5 on the Dec 5 NURBS split rim fillet (shard 2, chunk 131)
 - Follows: ADR-0068 (marched sections), ADR-0142 (trim enclosures)
 
 ## Context

@@ -79,10 +79,10 @@ with the NURBS curve arms in `spline_nurbs`; analytic pairs never route
 through it. A walked skin's corner saddle, its arc knot and its tangent
 arc are decided at `Full` (ADR-0061).
 
-The marcher's sampled patch-flush guard applies to the supplied
-supports' complete domains. S5 can trace a pair of open supports again
-over their retained chart regions after a flush refusal
-([ADR-0146](../adr/0146-retrace-open-nurbs-supports-over-their-trims.md)).
+The marcher's sampled patch-flush guard applies to the full domains of
+the supplied supports. After an `Unsupported` refusal, S5 can retry a
+pair of open NURBS supports over rectangles enclosing their trims.
+[ADR-0146](../adr/0146-retrace-open-nurbs-supports-over-their-trims.md)
 
 ## Surface intersection results and exact cases
 

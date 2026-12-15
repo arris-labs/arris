@@ -145,7 +145,10 @@ The Gym replay ran both pinned corpora from one locked wheel built at
 `8e5a440c7f11f41eee7eaafbb078dfd529562bd7218970b8498c573bc8b18575`.
 A control replay at `13e17feebaf2b94377dba957613d51afbdb1e583` before
 the seam changes used the same inputs and produced byte-identical
-copies of all five consumer output files.
+copies of all five consumer output files. The reviewed replay at
+`3a98eb3a916757ae78346193a5d4e34ecde33188` uses one locked wheel with
+SHA-256 `c9ea39b0e716d0e34df7bed3d89c4c0bccfb95fdde22d3a07455c25747285bde`
+and matches all five approved pre-seam checksums.
 [Dec 11 Gym replay](../split-side-dec11-blends/replay-gym.sh)
 
 | Comparison | BenchCAD | CAD-Recode |
@@ -179,10 +182,20 @@ out=$(mktemp -d)
 bash "$prior/replay-gym.sh" "$inputs" "$gym_source" "$out/gym" "$evidence/outputs.sha256"
 ```
 
+## Retirement verification
+
+The reviewed tip `3a98eb3a916757ae78346193a5d4e34ecde33188` passes the fast
+profile with 2,978 tests and 319 doctests. On December 15 the full
+workspace gate runs from 20:25 to 21:07 UTC. Nextest passes all 3,511
+tests with 148 skips. The layer, format, Clippy, doctest and rustdoc
+stages pass. The `arris-ops` suite with `parallel` runs from 21:07 to
+21:30 UTC and passes all 1,142 tests with 22 skips.
+
 ## Direct and oracle replay
 
-All 16 seeded property chunks passed with Full and native read-back on
-both halves and every admitted blend. The property permits internal
+On reviewed commit `3a98eb3a916757ae78346193a5d4e34ecde33188`, all 16
+seeded property chunks passed with Full and native read-back on both
+halves and every admitted blend. The property permits internal
 blend errors. The direct calls enforce their expected builds or
 typed refusals.
 
@@ -204,10 +217,13 @@ rim arcs. The Dec 11 controls cover lifted periodic charts and the
 named size refusals. Budget and poll stops preserve the model bytes,
 and retry reproduces the uninterrupted body and provenance.
 
-All 16 Full checker tests passed, including the unequal tolerance
+All 17 Full checker tests passed, including the unequal tolerance
 and exhaustion controls. The interior-crossing control reports the
 crossing when both trims include it and clears it when either trim
-clips it.
+clips it. The mixed shared-edge tolerance control keeps the geometry
+and unequal face tolerances fixed. Full clears the cylinder–NURBS pair
+above the shared-edge enclosure cutoff and reports its S5 unchecked
+row below it.
 
 All 14 uncached corpus checks passed, including the four nominal
 fillets. The separate Dec 4 1/3 reduction reproduced the open mesh
@@ -278,7 +294,7 @@ capture="$PWD/target/split-side-dec4-5-replay"
 (cd "$inputs" && sha256sum --check --strict "$evidence/junit.sha256")
 mkdir -p "$capture"
 tools/build-headroom.sh "$capture" "$inputs"
-step=$(git log -1 --format=%H --grep='(plans/split-side-dec4-5-seams step 1)$')
+step=4029c8cd5ba599edf3661cb64b71c77cc24ad5db
 source=crates/arris-ops/tests/split_prop/dec4_5.rs
 for entry in historical:f13c1f85 start:1d63e910 current:13e17fee; do
   label=${entry%:*}

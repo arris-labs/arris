@@ -191,24 +191,9 @@ Its 38-part refusal histogram and 70/71 built script stages remain the
 shared baseline. The latest side-plan continuity holds 42 BenchCAD native
 digests and Full read-back results and 940 of 968 CAD-Recode builds
 with 28 typed refusals.
-[Continuity replay](evidence/split-side-dec11-blends/README.md#acceptance-replay)
+[Continuity replay](evidence/split-side-dec4-5-seams/README.md#consumer-continuity-replay)
 
 ### Active work
-
-#### Split-side Dec 4–5 seams
-
-Selected 2026-12-12. Four [Nightly
-fillets](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
-returned bodies with undecided S5 pairs. The [Dec 11 seam](#split-side-dec-11-blends)
-exercises two NURBS stripes. One Dec 5 pair involves a cylinder.
-The [plan](plans/split-side-dec4-5-seams.md) checks both section paths,
-Full live and after native read-back, and all 16 chunks against the
-[continuity baseline](evidence/split-side-dec11-blends/README.md#acceptance-replay).
-Closure on returned bodies comes first with no kernel blockers in the
-[latest 153 stages](BACKLOG.md#findings) and the [C16 baseline](#c16--tangent-contact-face-arrangements)
-at 38 parts and 70/71 script stages built. Defer Gym 394’s one failing
-mesh chord, two loose collar boxes and eleven loose propeller boxes
-alongside the [93 gear timeouts](#measured-deferrals-on-2026-12-11).
 
 #### Measured deferrals on 2026-12-11
 
@@ -230,18 +215,39 @@ area and centroid agreement thresholds even with the tighter box.
 [Gym 0.14.0 report](https://github.com/arris-labs/arris-gym/blob/dd7df8d1463d7de1773d2d70abee8090736f9c51/docs/reports/arris-0.14.0.md#fidelity-replay) ·
 [Venturi and other fidelity evidence](#tilted-circle-venturi-loft)
 
+#### Measured deferrals on 2026-12-12
+
+One mesh chord still fails for Gym stem 394.
+[Stem 394 acceptance replay](../tests/fixtures/boolean/cad-recode-sketch-contact-394/README.md#acceptance-replay)
+
 #### Measured deferrals on 2026-12-13
 
 Boolean result assembly remains deferred under ADR-0143. Its four
 structural steps would protect ordered shell and lump assignments but
 have no current wrong result or consumer blocker. The split-side seam
-work has four Nightly fillets with undecided S5 pairs. Compare this with
-a bounded replay of the remaining spring variants or the compound
-worm-screw section witnesses. Reconsider assembly when
-a plan needs the same code or no higher-impact replay remains.
+work takes priority because it addresses four Nightly fillets with
+unchecked S5 pairs. The remaining spring variants and the compound
+worm-screw section witnesses are also candidates for bounded replays.
+Reconsider assembly when a plan needs the same code or no higher-impact
+replay remains.
 [Assembly evidence](ideas/refactor-after-c16.md#decision)
 
 ### Completed milestones
+
+#### Split-side Dec 4–5 seams
+
+Selected 2026-12-12 to decide four Nightly fillets that returned unchecked
+S5 pairs. Both Dec 4 draws pass at `13e17fee` before the fixes. Bounding
+the Dec 5 cylinder and spline sections clears the two remaining pairs. All four
+radius-0.05 fillets pass Full live and after native read-back with audited
+provenance. Sixteen property chunks pass. The separate Dec 4 1/3 open mesh
+remains in Findings. The locked consumer replay preserves all 42 BenchCAD
+verdicts and 940 CAD-Recode builds with 28 typed refusals.
+[Seam and continuity evidence](evidence/split-side-dec4-5-seams/README.md) ·
+[Retirement verification](evidence/split-side-dec4-5-seams/README.md#retirement-verification) ·
+[Open mesh](BACKLOG.md#december-4-split-rim-fillet-yields-an-open-mesh) ·
+[C16 checkpoint](#c16--tangent-contact-face-arrangements) ·
+[Measured deferrals](#measured-deferrals-on-2026-12-12)
 
 #### BenchCAD compound measures
 

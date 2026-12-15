@@ -131,46 +131,23 @@ certificate to the signed radial result when axial flux cannot be certified.
   fillets on the older revision. Replay 1/17 (L5 and S5) and 0/149
   (S5? NURBS pair) separately before counting current failures.
 
-#### Dec 4–5 seam probe
+#### Dec 4–5 seam closure
 
-On 2026-12-13 at `96bf0fb924d247822f8b907132cd4ab1aed81aa6`, check
-whether the [historical S5? rows](evidence/backlog/blend-replays.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
-still need geometry work. Stop after four JUnit minima and the Dec 11
-2/12 control. Require a built radius 0.05 fillet, clean Full live and
-after native read-back, and audited provenance. All five built and
-passed audit with zero violations. Each S5? below is one unchecked row.
-
-| Draw | Side and rim | Historical pair | Live Full | Native Full |
-|---|---|---|---|---|
-| Dec 4 1/3 | negative +e79 | NURBS f118/f119 | clean | clean |
-| Dec 4 3/100 | negative +e38 | NURBS f83/f84 | clean | clean |
-| Dec 5 0/135 | positive +e82 | cylinder/NURBS f69/f70 | S5? s13 f69/f70 | S5? s0 f10/f11 |
-| Dec 5 2/131 | negative +e46 | NURBS f69/f70 | S5? s17 f69/f70 | S5? s0 f4/f5 |
-| Dec 11 2/12 | positive −e45 | NURBS f66/f67 | clean | clean |
-
-For the exact replay use the `minimal failing input` from each fillet's
-`system-err` in the [Dec 4](https://github.com/arris-labs/arris/actions/runs/47257112183/artifacts/15817143710)
-and [Dec 5](https://github.com/arris-labs/arris/actions/runs/47510597776/artifacts/15936145594)
-JUnit. A scratch copy of [split_prop](../crates/arris-ops/tests/split_prop.rs)
-used the printed units without normalization (quaternions xyzw), preserved
-the property order through both blends on the named side and inspected
-the fillet before the internal-error exemption. Run the same chunk with
-`ARRIS_SPLIT_NATIVE_REPLAY=1 ARRIS_PROPTEST_CASES=5000 ARRIS_PROPTEST_SEED=$seed ARRIS_PROPTEST_CHUNK=$chunk cargo nextest run -p arris-ops --test split_prop -E "test(=a_side_is_an_operand_of_every_operation::shard_$shard)"`
-using the [run seeds](evidence/backlog/nightly-runs.md). A green chunk
-alone cannot establish the exact verdict.
-
-Keep the Nightly keys. Prioritize Dec 5 0/135 for the distinct mixed
-pair, then 2/131 against `split_side_dec11_fillet_2_12`. Determine
-whether any section crosses both trims away from shared topology.
-Neither unchecked result proves a crossing. Batch the two passing Dec 4
-draws for missing direct tests and oracle fixtures. No oracle comparison
-or consumer replay in this probe.
+All four nominal radius `0.05` fillets build with zero Full violations
+and zero unchecked rows live and after native read-back. The Dec 4 draws
+1/3 and 3/100 follow their shared isocurves. Dec 5 draw 0/135 confines
+cylinder–spline contact to the tolerance of shared arc `e120`. Dec 5 draw
+2/131 confines the NURBS trace to retained charts and finds shared arc
+`e98`. Both sides pass Full and the exact fillets preserve model and
+provenance bytes. The Dec 11 draw 2/12 stays clean.
+[Historical and current verdicts, oracle records and replays](evidence/split-side-dec4-5-seams/README.md)
 
 ### December 4 split rim fillet yields an open mesh
 
 The negative split side's radius `0.05` fillet from Dec 4 shard 1/chunk 3
 passes Full live and after native read-back. Its independent corpus recipe
-reaches the mesh stage and yields an open mesh at chord `0.001`.
+reaches the mesh stage and yields an open mesh at chord `0.001`. Trace the
+open boundary in this fixture before promoting its mesh check.
 [Ignored regression and oracle](../tests/fixtures/regression/split-side-dec04-1-3-mesh/README.md)
 
 ### Traced S5 branches at a shared vertex

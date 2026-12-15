@@ -1,7 +1,7 @@
 # ADR-0145 — Enclose a refused cylinder section at a shared arc
 
 - Status: accepted (2026-12-15)
-- First use: `split-side-dec4-5-seams` step 2
+- First use: S5 on the Dec 5 mixed split rim fillet (shard 0, chunk 135)
 - Follows: ADR-0061 (mixed sections), ADR-0142 (outward spline span enclosure)
 
 ## Context
