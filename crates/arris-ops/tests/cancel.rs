@@ -243,6 +243,11 @@ fn split_side_dec05_mixed_seam_fillet_interrupts_and_retries() {
     assert_split_side_interrupts_and_retries("blend/split-side-dec05-0-135");
 }
 
+#[test]
+fn split_side_dec05_nurbs_seam_fillet_interrupts_and_retries() {
+    assert_split_side_interrupts_and_retries("blend/split-side-dec05-2-131");
+}
+
 fn assert_split_side_interrupts_and_retries(fixture: &str) {
     let dir = fixtures::corpus_root().join(fixture);
     for variant in fixtures::load(&dir).unwrap().recipe.variant_names() {

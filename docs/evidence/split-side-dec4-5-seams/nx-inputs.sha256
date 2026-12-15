@@ -13,8 +13,8 @@ fe3c334f7c159d17faa5e4ade093cbff4a76441cb4a625a1fb5e1da36374c355  tests/fixtures
 317066aba613a2b78131a21c079a62d1f01a7e2ac36a54d99155add06bfdb24c  tests/fixtures/blend/split-side-dec05-0-135/nx/contacts/operand.step.gz
 5d44aec2710440ea4e4a90296c712d9c1ed08ae3e111fc2e64b28568c0f103bf  tests/fixtures/blend/split-side-dec05-0-135/nx/contacts/result.step.gz
 7543bf36e55b16febc6d9975715511d668a924969c10591ae9be757e31d55aa5  tests/fixtures/blend/split-side-dec05-0-135/nx/contacts/summary.json
-09cdcf98a2896eace9aa5ab33ea933ccb3c819d29073d9d65e16b01eecd246ed  tests/fixtures/regression/split-side-dec05-2-131/nx/contacts/job.json
-9fac0ec8207792fbdcd961ac042dbb139840868162490456d9d449bbe1818e71  tests/fixtures/regression/split-side-dec05-2-131/nx/contacts/nx.json
-dea991ec42b92d21d443f29c87d53ac19474208eb5234b12d700fc61165453cd  tests/fixtures/regression/split-side-dec05-2-131/nx/contacts/operand.step.gz
-c7d9fc6035e399447dc9383d42fbfaae898c596021333563078650bf3d0cfd17  tests/fixtures/regression/split-side-dec05-2-131/nx/contacts/result.step.gz
-d1cc014d79efd1848f268510729b00281ec04a1ce779a497b5bce857bec11c19  tests/fixtures/regression/split-side-dec05-2-131/nx/contacts/summary.json
+09cdcf98a2896eace9aa5ab33ea933ccb3c819d29073d9d65e16b01eecd246ed  tests/fixtures/blend/split-side-dec05-2-131/nx/contacts/job.json
+9fac0ec8207792fbdcd961ac042dbb139840868162490456d9d449bbe1818e71  tests/fixtures/blend/split-side-dec05-2-131/nx/contacts/nx.json
+dea991ec42b92d21d443f29c87d53ac19474208eb5234b12d700fc61165453cd  tests/fixtures/blend/split-side-dec05-2-131/nx/contacts/operand.step.gz
+c7d9fc6035e399447dc9383d42fbfaae898c596021333563078650bf3d0cfd17  tests/fixtures/blend/split-side-dec05-2-131/nx/contacts/result.step.gz
+d1cc014d79efd1848f268510729b00281ec04a1ce779a497b5bce857bec11c19  tests/fixtures/blend/split-side-dec05-2-131/nx/contacts/summary.json

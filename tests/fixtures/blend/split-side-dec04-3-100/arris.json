@@ -730,5 +730,39 @@
     "positive.arris": "99b47b3099a385d953cae8765b3fc80dd9944a7f31d7b8e4632266150a2a847c",
     "result.arris": "c8fde4f5c7dad483e3c30ef410f0d47bb2065f07de2b7e4210f2d3e7a2fa659c",
     "provenance.txt": "606e41d67547e8b598ef1cea158d121884fc9664c4dc7bfd3fa627d8e3f9d776"
+  },
+  "resolved": {
+    "full": {
+      "positive": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "negative": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "result": [
+        "live Full",
+        "native read-back Full"
+      ]
+    },
+    "section": {
+      "branches": 0,
+      "isocurves": 1,
+      "points": 0
+    },
+    "nurbs_seam": {
+      "arc": {
+        "edge_to_trace_max": 2.294517160485178e-09,
+        "id": "e150",
+        "trace_to_edge_max": 2.2944922457280943e-09
+      },
+      "discarded_flush_sample": null,
+      "section": {
+        "branches": 0,
+        "isocurves": 1,
+        "points": 0
+      }
+    }
   }
 }

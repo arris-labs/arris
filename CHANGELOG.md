@@ -8,6 +8,10 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Full validation accepts a walked split rim fillet when the spline
+  supports' overlapping extensions fall outside the trims and the
+  retained section follows the shared arc. The result also passes after
+  native read-back.
 - Full validation accepts a rounded-box split fillet when the cylinder
   and spline stripes meet within their shared arc's tolerance, including
   after native read-back.

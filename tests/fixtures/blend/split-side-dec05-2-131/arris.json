@@ -730,5 +730,63 @@
     "positive.arris": "f6dbd1a4e4012623bd67f627ea4a601d50e3d656de15f931501fbc2e96d0f7fd",
     "result.arris": "b4cf38fe15b3ed5250da473301095ba213a374dfba15241a54099d7eb741773d",
     "provenance.txt": "58f7ab3987a6c927205651f52233291a28a169168ecb008447a23606454c3e4b"
+  },
+  "resolved": {
+    "full": {
+      "positive": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "negative": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "result": [
+        "live Full",
+        "native read-back Full"
+      ]
+    },
+    "section": {
+      "error": "Unsupported { a: Surface(Nurbs), b: Surface(Nurbs) }"
+    },
+    "nurbs_seam": {
+      "arc": {
+        "edge_to_trace_max": 8.354960182598412e-10,
+        "id": "e98",
+        "trace_to_edge_max": 8.230848549074871e-10
+      },
+      "discarded_flush_sample": {
+        "left_patch": [
+          [
+            0.0,
+            0.5
+          ],
+          [
+            -0.05367517466178412,
+            -0.03664354031920576
+          ]
+        ],
+        "max_distance": 5.585976985924829e-09,
+        "right_projection_v": [
+          6.22951013164845,
+          6.246541766911161
+        ],
+        "trim_v": [
+          [
+            0.034879601738433796,
+            2.1263740211950677
+          ],
+          [
+            2.1263740203064723,
+            6.104184186578096
+          ]
+        ]
+      },
+      "section": {
+        "branches": 0,
+        "isocurves": 1,
+        "points": 0
+      }
+    }
   }
 }

@@ -1808,6 +1808,9 @@ corpus_tests! {
     /// A table stripe and a walked stripe share an arc at the rounded block's split rim junction.
     blend_split_side_dec05_0_135 => custom "blend/split-side-dec05-0-135",
         split_side_fillet::run_native_oracle;
+    /// Two walked stripes share one arc on the negative cap of a drilled cylinder.
+    blend_split_side_dec05_2_131 => custom "blend/split-side-dec05-2-131",
+        split_side_fillet::run_native_oracle;
     /// The tangent mate's rolling-ball contact overruns the cylinder's far cap.
     blend_split_side_far_cap_fillet => custom "blend/split-side-far-cap-fillet",
         |name| split_side_blend_residual::run(name, split_side_blend_residual::Case::FarCapFillet);
@@ -2870,10 +2873,6 @@ corpus_tests! {
     /// Two boxes tilted by two tolerances across their contact edge should fuse.
     #[ignore = "checker: the two result shells cross at B1"]
     regression_band_tilted_edge_boxes_fuse_overlap => run "regression/band-tilted-edge-boxes-fuse-overlap";
-    /// Both walked stripes must meet only at the drilled cylinder's shared split rim arc.
-    #[ignore = "the NURBS pair remains unchecked at Full"]
-    regression_split_side_dec05_2_131 => custom "regression/split-side-dec05-2-131",
-        split_side_fillet::run_native_oracle;
 }
 
 /// A variant the recipe does not have fails naming it.

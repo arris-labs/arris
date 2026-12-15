@@ -75,6 +75,7 @@ fn split_side_dec04_fillet_1_3() {
             side: PlaneSide::Negative,
             stripes: [(79, 119), (80, 118)],
             supports: &[(41, 114), (43, 115), (44, 116), (47, 117)],
+            nurbs_seam: Some(244),
         },
     );
 }
@@ -117,6 +118,7 @@ fn split_side_dec04_fillet_3_100() {
             side: PlaneSide::Negative,
             stripes: [(38, 83), (39, 84)],
             supports: &[(28, 80), (29, 81), (30, 82)],
+            nurbs_seam: Some(150),
         },
     );
 }
@@ -155,12 +157,12 @@ fn split_side_dec05_fillet_0_135() {
             side: PlaneSide::Positive,
             stripes: [(82, 70), (81, 69)],
             supports: &[(38, 64), (39, 65), (41, 66), (42, 67), (44, 68)],
+            nurbs_seam: None,
         },
     );
 }
 
 #[test]
-#[ignore = "the retained seam pair remains unchecked at Full"]
 fn split_side_dec05_fillet_2_131() {
     let case = Case {
         cut: MultiCut {
@@ -198,6 +200,7 @@ fn split_side_dec05_fillet_2_131() {
             side: PlaneSide::Negative,
             stripes: [(46, 69), (47, 70)],
             supports: &[(31, 66), (32, 67), (33, 68)],
+            nurbs_seam: Some(98),
         },
     );
 }
@@ -207,6 +210,7 @@ struct Draw {
     side: PlaneSide,
     stripes: [(u32, u32); 2],
     supports: &'static [(u32, u32)],
+    nurbs_seam: Option<u32>,
 }
 
 fn replay(case: &Case, draw: Draw) {
@@ -241,16 +245,10 @@ fn replay(case: &Case, draw: Draw) {
         if side_kind == draw.side {
             assert_eq!(rim.id.index(), draw.stripes[0].0);
             assert_eq!(rim.orientation, arris_topo::Orientation::Forward);
-            if let Some(directory) = std::env::var_os("ARRIS_SPLIT_DEC4_5_CAPTURE") {
-                capture(
-                    &std::path::Path::new(&directory).join(draw.label),
-                    &model,
-                    &halves,
-                    &plane,
-                    rim,
-                    &made,
-                    &draw,
-                );
+            let directory = std::env::var_os("ARRIS_SPLIT_DEC4_5_CAPTURE")
+                .map(|path| std::path::Path::new(&path).join(draw.label));
+            if let Some(directory) = &directory {
+                capture(directory, &model, &halves, &plane, rim, &made, &draw);
             }
             let (built, provenance) = made.unwrap();
             audit(&model, &[side], built, &provenance).unwrap();
@@ -278,6 +276,18 @@ fn replay(case: &Case, draw: Draw) {
                     && native.unchecked().is_empty(),
                 "fillet of the {side_kind:?} side\nlive Full\n{live}native read-back Full\n{native}"
             );
+            if let Some(seam) = draw.nurbs_seam {
+                let mut pair = draw.stripes.map(|(_, stripe)| stripe);
+                pair.sort_unstable();
+                let witness = nurbs_seam_record(&model, pair, seam, draw.label == "dec05-2-131");
+                if let Some(directory) = directory {
+                    std::fs::write(
+                        directory.join("nurbs_seam.json"),
+                        serde_json::to_string_pretty(&witness).unwrap() + "\n",
+                    )
+                    .unwrap();
+                }
+            }
             return;
         }
 
@@ -528,6 +538,155 @@ fn section_record(model: &Model, pair: [u32; 2]) -> serde_json::Value {
         })
     });
     json!({ "faces": pair, "trims": faces, "outcome": outcome })
+}
+
+fn nurbs_seam_record(
+    model: &Model,
+    pair: [u32; 2],
+    seam: u32,
+    discarded_flush: bool,
+) -> serde_json::Value {
+    use arris_check::domain::{FaceDomain, shifts};
+    use arris_geom::{Curve2, GeomError, trace_section};
+    use arris_math::{Interval, Meter, real};
+    use arris_topo::EdgeId;
+    use serde_json::json;
+
+    let seam = EdgeId::new(seam, 0);
+    let edge = model.edge(seam).unwrap();
+    let (arc, extent) = edge.curve().unwrap();
+    let arc = model.curve(arc).unwrap();
+    let faces = pair.map(|id| FaceId::new(id, 0));
+    let [a, b] = faces.map(|id| model.face(id).unwrap());
+    let [sa, sb] = [a, b].map(|face| model.surface(face.surface()).unwrap());
+    let shared = a.loops()[0]
+        .coedges()
+        .iter()
+        .filter_map(|left| {
+            b.loops()[0]
+                .coedges()
+                .iter()
+                .find(|right| left.edge() == right.edge())
+                .map(|right| (left.edge(), left.orientation() != right.orientation()))
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(shared, [(seam, true)]);
+    let within = arc.bounds(extent).unwrap();
+    let precision = model.precision();
+    let trace = |a, b| trace_section(a, b, &within, precision.tolerance(), &mut Meter::default());
+    let whole = trace(sa, sb);
+    let (section, tail) = if discarded_flush {
+        assert!(matches!(whole, Err(GeomError::Unsupported { .. })));
+        let [Surface::Nurbs(left), Surface::Nurbs(right)] = [sa, sb] else {
+            panic!("both stripes must be NURBS");
+        };
+        let [left_trim, right_trim] = faces.map(|id| {
+            let face = model.face(id).unwrap();
+            let domain = FaceDomain::of(model, id, precision.parametric_tolerance).unwrap();
+            let mut extent = [f64::INFINITY, f64::NEG_INFINITY];
+            let mut include = |v: f64| {
+                extent[0] = extent[0].min(v);
+                extent[1] = extent[1].max(v);
+            };
+            for polygon in domain.polygons() {
+                for p in polygon.points() {
+                    include(p.y);
+                }
+            }
+            for use_ in face.loops().iter().flat_map(|wire| wire.coedges()) {
+                let (_, range) = model.edge(use_.edge()).unwrap().curve().unwrap();
+                let pcurve = model.curve2(use_.pcurve()).unwrap();
+                match pcurve {
+                    Curve2::Line { .. } => {
+                        for t in [range.lo(), range.hi()] {
+                            include(pcurve.point(t).y);
+                        }
+                    }
+                    Curve2::Nurbs(curve) => {
+                        assert!(curve.domain().contains(range.lo()));
+                        assert!(curve.domain().contains(range.hi()));
+                        for p in curve.control_points() {
+                            include(p.y);
+                        }
+                    }
+                    _ => panic!("expected a line or NURBS pcurve"),
+                }
+            }
+            extent
+        });
+        let clip = |spline: &arris_geom::NurbsSurface, [lo, hi]: [f64; 2]| {
+            Surface::Nurbs(
+                spline
+                    .clipped([
+                        spline.domain()[0],
+                        Interval::new(real::next_down(lo), -real::next_down(-hi)).unwrap(),
+                    ])
+                    .unwrap(),
+            )
+        };
+        let [u, v] = left.knots().map(|knots| {
+            let [lo, hi] = *knots.windows(2).find(|span| span[0] < span[1]).unwrap() else {
+                unreachable!()
+            };
+            Interval::new(lo, hi).unwrap()
+        });
+        let mut projected_v = [f64::INFINITY, f64::NEG_INFINITY];
+        let mut max_gap = 0.0_f64;
+        for u in u.samples(9) {
+            for v in v.samples(9) {
+                let point = left.eval(u, v).point;
+                let projected = right.project(point).unwrap();
+                max_gap = max_gap.max(projected.distance);
+                projected_v[0] = projected_v[0].min(projected.uv.y);
+                projected_v[1] = projected_v[1].max(projected.uv.y);
+            }
+        }
+        assert!(max_gap <= precision.default_tolerance);
+        assert!(v.hi() < left_trim[0]);
+        assert!(projected_v[0] > right_trim[1]);
+        let retained = trace(&clip(left, left_trim), &clip(right, right_trim)).unwrap();
+        (
+            retained,
+            Some(json!({
+                "left_patch": [[u.lo(), u.hi()], [v.lo(), v.hi()]],
+                "right_projection_v": projected_v,
+                "max_distance": max_gap,
+                "trim_v": [left_trim, right_trim],
+            })),
+        )
+    } else {
+        (whole.unwrap(), None)
+    };
+    assert!(section.branches().is_empty());
+    assert!(section.points().is_empty());
+    let [isocurve] = section.circles() else {
+        panic!("one section isocurve expected");
+    };
+    let curve = &isocurve.circle;
+    let mut trace_to_edge = 0.0_f64;
+    let mut edge_to_trace = 0.0_f64;
+    for t in curve.domain().samples(64) {
+        let point = curve.point(t);
+        let t = arc.project(point).unwrap().t;
+        let gap = shifts(arc.period())
+            .map(|shift| (arc.point((t + shift).clamp(extent.lo(), extent.hi())) - point).norm())
+            .fold(f64::INFINITY, f64::min);
+        trace_to_edge = trace_to_edge.max(gap);
+    }
+    for t in extent.samples(64) {
+        edge_to_trace = edge_to_trace.max(curve.project(arc.point(t)).unwrap().distance);
+    }
+    assert!(trace_to_edge <= edge.tolerance());
+    assert!(edge_to_trace <= edge.tolerance());
+    json!({
+        "section": {"branches": 0, "isocurves": 1, "points": 0},
+        "arc": {
+            "id": seam.to_string(),
+            "trace_to_edge_max": trace_to_edge,
+            "edge_to_trace_max": edge_to_trace,
+        },
+        "discarded_flush_sample": tail,
+    })
 }
 
 fn cylinder_record(model: &Model, pair: [u32; 2]) -> serde_json::Value {

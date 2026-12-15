@@ -24,7 +24,7 @@ of `1e-7` on all four draws.
 | [Dec 4 1/3][case1] | Negative `+e79` | `e244`, `[0, 1.5195277908240643]` | `s16 f118/f119` / `s0 f8/f9` | Clean / clean |
 | [Dec 4 3/100][case2] | Negative `+e38` | `e150`, `[0, 1.3894111583086481]` | `s15 f83/f84` / `s0 f4/f5` | Clean / clean |
 | [Dec 5 0/135][case3] | Positive `+e82` | `e120`, `[0, 1.4869767770319835]` | `s13 f69/f70` / `s0 f10/f11` | Unchecked at start, clean after the shared-arc enclosure |
-| [Dec 5 2/131][case4] | Negative `+e46` | `e98`, `[0, 1.0542472151797535]` | `s17 f69/f70` / `s0 f4/f5` | Same unchecked pair live and native |
+| [Dec 5 2/131][case4] | Negative `+e46` | `e98`, `[0, 1.0542472151797535]` | `s17 f69/f70` / `s0 f4/f5` | Unchecked at start, clean after tracing the retained charts |
 
 The old Dec 4 NURBS pair sections returned `CrowdedSingularity`. Dec 5
 0/135 returns `TubeCircle` on a radius-`0.05` table cylinder against a
@@ -42,12 +42,40 @@ NURBS crossing control still reports the branch when both trims include
 it. [ADR-0145](../../adr/0145-enclose-a-refused-cylinder-section-at-a-shared-arc.md)
 states the bound.
 
-Dec 5 2/131 returns
-`Unsupported` at the NURBS marcher's sampled patch-flush guard, ahead
-of boundary seed insertion. The shared arc is present in both trims.
-The Dec 5 2/131 direct and oracle tests retain the desired clean Full
-assertions under `ignore`. The independent recipe renumbers the 0/135 pair
-to `s2g1 f25g1/f40` and the 2/131 pair to `s5g1 f18g1/f19g1`.
+## NURBS seam sections
+
+The [Dec 11 control](../split-side-dec11-blends/README.md#fillet-212-witnesses)
+finds `e118` by keeping singular descent inside both open charts. Both Dec 4
+draws also reach the constrained marcher on the complete supports. The
+three retained Dec 4 and 5 sections each have one isocurve, zero other
+branches and zero singular points. The maximum measured 3D gaps from
+64 samples in each direction use the finite shared arcs.
+
+| Draw | Section chart | Edge | Trace to edge | Edge to trace |
+| --- | --- | --- | --- | --- |
+| Dec 4 1/3 | Complete | `e244` | `1.3681e-9` | `1.3663e-9` |
+| Dec 4 3/100 | Complete | `e150` | `2.2945e-9` | `2.2945e-9` |
+| Dec 5 2/131 | Retained | `e98` | `8.2309e-10` | `8.3550e-10` |
+
+Dec 5 2/131 first returns `Unsupported` at the sampled patch-flush
+guard. The first patch of `f69`, with `u` in `[0, 0.5]` and `v` in
+`[-0.053675174662, -0.036643540319]`, projects all 81 grid samples
+onto `f70` at `v` in `[6.229510131648, 6.246541766912]`.
+The maximum distance is `5.5860e-9`. The first trim starts at
+`v = 0.034879601738` and the other ends at most at
+`v = 6.104184186579`. The sampled overlap lies outside both trims,
+across a turn of the stock wall. Using the complete charts with the
+guard disabled still returns `UnresolvedTurning`.
+
+[ADR-0146](../../adr/0146-retrace-open-nurbs-supports-over-their-trims.md)
+confines the second trace to rectangles enclosing both trims. The
+patch-flush guard and the rest of the marcher run on those supports.
+The Full checker clears the original result live and after native
+read-back on byte-identical bodies and provenance. The synthetic
+checker control retains its second branch when both trims include it.
+Clipping either trim clears the crossing, and retaining the flush
+region leaves the pair unchecked. The independent recipe renumbers
+the 0/135 pair to `s2g1 f25g1/f40` and the 2/131 pair to `s5g1 f18g1/f19g1`.
 
 ## Independent oracle records
 
@@ -100,7 +128,7 @@ assertions. Dec 4 3/100 also passes the standard corpus path.
 [case1]: ../../../tests/fixtures/blend/split-side-dec04-1-3
 [case2]: ../../../tests/fixtures/blend/split-side-dec04-3-100
 [case3]: ../../../tests/fixtures/blend/split-side-dec05-0-135
-[case4]: ../../../tests/fixtures/regression/split-side-dec05-2-131
+[case4]: ../../../tests/fixtures/blend/split-side-dec05-2-131
 [mesh]: ../../../tests/fixtures/regression/split-side-dec04-1-3-mesh/README.md
 
 ## Reproduce the exact reports
@@ -137,7 +165,7 @@ done
 bash "$evidence/replay-historical.sh" "$capture/historical-tree" "$capture/historical-chunks"
 ARRIS_SPLIT_DEC4_5_CAPTURE="$capture/resolved" ARRIS_PROPTEST_CASES=16 \
   cargo nextest run --profile fast -p arris-ops --test split_prop \
-  -E 'test(=dec4_5::split_side_dec05_fillet_0_135)'
+  -E 'test(/split_side_dec0[45]_fillet_/)'
 python3 "$evidence/capture_arris.py" "$inputs" "$capture" tests/fixtures \
   --resolved "$capture/resolved"
 ```

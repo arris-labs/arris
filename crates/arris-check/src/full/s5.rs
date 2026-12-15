@@ -1,14 +1,70 @@
-//! Reusable covers of compact polynomial NURBS faces for the S5 shell sweep.
+//! Trim-aware section tracing and polynomial NURBS covers for S5.
 
-use arris_geom::Surface;
+use arris_geom::{SectionTrace, Surface, trace_section};
 use arris_math::roots::POLYNOMIAL_ROUNDING;
-use arris_math::{Aabb, Interval, RELATIVE_ROUNDING, real};
+use arris_math::{Aabb, Interval, Meter, RELATIVE_ROUNDING, Tolerance, real};
+use arris_topo::FaceId;
 
+use super::Checker;
 use crate::domain::FaceDomain;
 
 pub(super) mod cylinder_contact;
 mod patch_contact;
 pub(super) mod plane_contact;
+
+/// Retry a patch-flush refusal over rectangles enclosing both trims. An
+/// open chart admits only in-domain projections. Intersect its trim
+/// rectangle with that chart, and retain every such projection. The
+/// caller tests the complete resulting section against the original trims.
+pub(super) fn trace_retained_nurbs(
+    checker: &Checker<'_>,
+    [(a, sa), (b, sb)]: [(FaceId, &Surface); 2],
+    within: &Aabb,
+    query: Tolerance,
+    meter: &mut Meter<'_>,
+) -> Option<SectionTrace> {
+    if checker.shared_edges(a, b).is_empty() {
+        return None;
+    }
+    let restrict = |face, surface: &Surface, meter: &mut Meter<'_>| {
+        let Surface::Nurbs(spline) = surface else {
+            return None;
+        };
+        if spline.closure() != [None; 2] {
+            return None;
+        }
+        let trim = patch_contact::trim_extent(checker, face)?;
+        let domain = spline.domain();
+        let retained = |i: usize| {
+            Interval::new(
+                trim[i].lo.max(domain[i].lo()),
+                trim[i].hi.min(domain[i].hi()),
+            )
+            .ok()
+        };
+        let uv = [retained(0)?, retained(1)?];
+        if uv == domain {
+            return Some(None);
+        }
+        meter.tick().ok()?;
+        let spline = spline.clipped(uv)?;
+        (spline.closure() == [None; 2]).then_some(Some(Surface::Nurbs(spline)))
+    };
+    let clipped_a = restrict(a, sa, meter)?;
+    let clipped_b = restrict(b, sb, meter)?;
+    if clipped_a.is_none() && clipped_b.is_none() {
+        return None;
+    }
+    let trace = trace_section(
+        clipped_a.as_ref().unwrap_or(sa),
+        clipped_b.as_ref().unwrap_or(sb),
+        within,
+        query,
+        meter,
+    )
+    .ok()?;
+    meter.stopped().is_none().then_some(trace)
+}
 
 /// Depth of a cover, split first along v and then along u. For a loft v
 /// follows the rails, so it is the direction in which a narrow side can
@@ -214,11 +270,10 @@ mod tests {
     use arris_geom::NurbsSurface;
     use arris_math::{Frame, Point3, Vec3};
     use arris_topo::entity::{Body as BodyEntity, BodyKind, Coedge, Edge, Face, Loop, Shell};
-    use arris_topo::{Body, FaceId, Model, Shell as ShellUse, VertexId};
+    use arris_topo::{Body, Model, Shell as ShellUse, VertexId};
 
     use super::*;
     use crate::Report;
-    use crate::check::Checker;
 
     fn bezier(degree: [usize; 2], points: Vec<Point3>, weights: Vec<f64>) -> Surface {
         let knots = degree.map(|d| {
@@ -725,13 +780,86 @@ mod tests {
         assert_eq!(section.circles().len(), 1);
         assert_eq!(section.branches().len(), 1);
         let short = Interval::new(0.0, 0.125).unwrap();
-        for (v_a, v_b, crossing) in [
-            (Interval::UNIT, short, false),
-            (short, Interval::UNIT, false),
-            (Interval::UNIT, Interval::UNIT, true),
-        ] {
+        assert_nurbs_trim_crossings(
+            [&flat, &folded],
+            [
+                (Interval::UNIT, short, Some(false)),
+                (short, Interval::UNIT, Some(false)),
+                (Interval::UNIT, Interval::UNIT, Some(true)),
+            ],
+        );
+    }
+
+    #[test]
+    fn s5_retraces_a_patch_flush_pair_against_both_trims() {
+        let surface = |folded| {
+            let points = [0.0, 1.0]
+                .into_iter()
+                .flat_map(|x| {
+                    // For y in [0, 1], the raised surface has
+                    // z = y(1 − y)(y − (1/4 + x/2)). Beyond y = 1
+                    // both surfaces share a whole flat patch.
+                    let r = 0.25 + 0.5 * x;
+                    let heights = if folded {
+                        [0.0, -r / 3.0, (1.0 - r) / 3.0, 0.0, 0.0, 0.0, 0.0]
+                    } else {
+                        [0.0; 7]
+                    };
+                    [0.0, 1.0 / 3.0, 2.0 / 3.0, 1.0, 4.0 / 3.0, 5.0 / 3.0, 2.0]
+                        .into_iter()
+                        .zip(heights)
+                        .map(move |(y, z)| Point3::new(x, y, z))
+                })
+                .collect();
+            Surface::Nurbs(
+                NurbsSurface::new(
+                    [1, 3],
+                    [
+                        vec![0.0, 0.0, 1.0, 1.0],
+                        vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 2.0],
+                    ],
+                    points,
+                    vec![1.0; 14],
+                )
+                .unwrap(),
+            )
+        };
+        let flat = surface(false);
+        let folded = surface(true);
+        assert!(matches!(
+            trace_section(
+                &flat,
+                &folded,
+                &Aabb {
+                    min: [0.0, 0.0, -1.0],
+                    max: [1.0, 2.0, 1.0],
+                },
+                Model::default().precision().tolerance(),
+                &mut Meter::default(),
+            ),
+            Err(arris_geom::GeomError::Unsupported { .. })
+        ));
+        let short = Interval::new(0.0, 0.125).unwrap();
+        let retained = Interval::new(0.0, 0.875).unwrap();
+        let flush = Interval::new(0.0, 1.75).unwrap();
+        assert_nurbs_trim_crossings(
+            [&flat, &folded],
+            [
+                (retained, short, Some(false)),
+                (short, retained, Some(false)),
+                (retained, retained, Some(true)),
+                (flush, flush, None),
+            ],
+        );
+    }
+
+    fn assert_nurbs_trim_crossings(
+        [flat, folded]: [&Surface; 2],
+        cases: impl IntoIterator<Item = (Interval, Interval, Option<bool>)>,
+    ) {
+        for (v_a, v_b, crossing) in cases {
             let mut model = Model::default();
-            let [a, b] = [(&flat, v_a), (&folded, v_b)].map(|(surface, v)| {
+            let [a, b] = [(flat, v_a), (folded, v_b)].map(|(surface, v)| {
                 let Surface::Nurbs(spline) = surface else {
                     unreachable!()
                 };
@@ -764,8 +892,12 @@ mod tests {
                 Vec::new(),
             )));
             let full = crate::check(&model, body, crate::Level::Full);
-            assert!(full.unchecked().is_empty(), "{full}");
-            if crossing {
+            if crossing.is_none() {
+                assert_eq!(full.unchecked().len(), 1, "{full}");
+            } else {
+                assert!(full.unchecked().is_empty(), "{full}");
+            }
+            if crossing == Some(true) {
                 assert!(
                     matches!(
                         full.violations(),

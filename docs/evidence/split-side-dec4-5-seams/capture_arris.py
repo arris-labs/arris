@@ -99,21 +99,40 @@ def collect(inputs, captures, fixtures, resolved):
             },
             "identical_capture_sha256": hashes,
         }
-        if resolved is not None and draw == "dec05-0-135":
+        if resolved is not None:
             path = resolved / draw
             after = report(path)
             assert after["full"]["result"] == CLEAN, draw
             assert after["blend"] == current["blend"], draw
             for file, digest in hashes.items():
                 assert hashlib.sha256((path / file).read_bytes()).hexdigest() == digest, (draw, file)
-            seam_use, = [use for loop in after["blend"]["section"]["trims"][0]["coedges"]
-                         for use in loop if use["edge"] == seam]
-            cylinder = json.loads((path / "cylinder.json").read_text())
             data["resolved"] = {
                 "full": after["full"],
                 "section": after["blend"]["section"]["outcome"],
-                "enclosure": enclose(cylinder, seam_use),
             }
+            if draw == "dec05-0-135":
+                seam_use, = [use for loop in after["blend"]["section"]["trims"][0]["coedges"]
+                             for use in loop if use["edge"] == seam]
+                cylinder = json.loads((path / "cylinder.json").read_text())
+                data["resolved"]["enclosure"] = enclose(cylinder, seam_use)
+            else:
+                nurbs = json.loads((path / "nurbs_seam.json").read_text())
+                assert nurbs["section"] == {"branches": 0, "isocurves": 1, "points": 0}, draw
+                assert nurbs["arc"]["id"] == seam, draw
+                seam_use, = [use for loop in after["blend"]["section"]["trims"][0]["coedges"]
+                             for use in loop if use["edge"] == seam]
+                assert max(
+                    nurbs["arc"]["trace_to_edge_max"], nurbs["arc"]["edge_to_trace_max"]
+                ) <= seam_use["tolerance"], draw
+                flush = nurbs["discarded_flush_sample"]
+                if draw == "dec05-2-131":
+                    left, right = flush["trim_v"]
+                    assert flush["left_patch"][1][1] < left[0], draw
+                    assert flush["right_projection_v"][0] > right[1], draw
+                    assert flush["max_distance"] <= seam_use["tolerance"], draw
+                else:
+                    assert flush is None, draw
+                data["resolved"]["nurbs_seam"] = nurbs
         (fixture / "arris.json").write_text(json.dumps(data, indent=2) + "\n")
 
 

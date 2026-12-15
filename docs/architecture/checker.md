@@ -109,6 +109,15 @@ when both trims include it. Shortening either trim to exclude the
 branch leaves only the shared isocurve and passes Full. The covered
 and unpruned tests agree in all three cases.
 
+Two open NURBS supports can have a flush patch outside their retained
+trims. On that refusal, S5 can retrace a pair that shares an edge over
+rectangles enclosing both trimmed chart regions. Knot insertion limits
+each support to its retained parameter interval. S5 tests the complete
+new section using the original surfaces and both trims. A retained flush
+patch or an incomplete trace keeps the retry undecided.
+[ADR-0146](../adr/0146-retrace-open-nurbs-supports-over-their-trims.md)
+gives the input limits and evidence.
+
 ### Unchecked pairs and coincident supports
 
 What neither decides — the tracers' and the marcher's refusals, poses of

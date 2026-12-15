@@ -56,7 +56,7 @@ Each grade sets the tier. **[1]** routine with mechanical tests,
   on the retained spline patches and locate contacts relative to both
   trims. Pin the exact result and a crossing control. If needed correct
   the first failing layer, promote the fixture and rerun 0/135.
-- [ ] Step 3 **[3]** — Resolve 1/3, 3/100 and 2/131 separately against
+- [x] Step 3 **[3]** — Resolve 1/3, 3/100 and 2/131 separately against
   the [Dec 11 control](../evidence/split-side-dec11-blends/README.md#fillet-212-witnesses).
   Compare constrained singular descent and the retained section on each
   stored pair. Pin shared arcs and any other branches, correct any residual
@@ -144,6 +144,13 @@ bash "$prior/replay-gym.sh" "$inputs" "$gym_source" "$out/gym"
   rows clear on byte-identical bodies and provenance. The crossing
   control leaves the pair unchecked when its second branch enters the
   cylinder trim.
+- *Settled in step 3.* The 2/131 complete supports have a patch-flush
+  region across a turn of the stock wall outside both trims.
+  [ADR-0146](../adr/0146-retrace-open-nurbs-supports-over-their-trims.md)
+  bounds the retry to open chart rectangles enclosing the retained faces.
+  The section contains only the shared arc `e98`. A separate crossing
+  survives the retry when both trims contain it, and a retained flush
+  patch still leaves the pair unchecked.
 - *Settled in step 1.* Dec 4 1/3 passes the custom native corpus
   comparison. Its [open tessellation](../../tests/fixtures/regression/split-side-dec04-1-3-mesh/README.md)
   remains an independent ignored regression.

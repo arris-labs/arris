@@ -17,8 +17,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use arris_geom::region2::Side;
 use arris_geom::{
-    Curve, CurveIntersection, GeomError, MeetKind, SectionFault, Surface, SurfaceIntersection,
-    SurfaceKind, intersect_curves, intersect_surfaces, trace_section,
+    Curve, CurveIntersection, GeomError, GeomKind, MeetKind, SectionFault, Surface,
+    SurfaceIntersection, SurfaceKind, intersect_curves, intersect_surfaces, trace_section,
 };
 use arris_math::{
     Aabb, Frame, Interrupted, Interval, Meter, Point2, Point3, Precision, Tolerance, Vec3, real,
@@ -675,6 +675,13 @@ impl<'m> Checker<'m> {
         let kinds = (sa.kind(), sb.kind());
         let trace = match trace_section(sa, sb, within, query, meter) {
             Ok(trace) => trace,
+            Err(GeomError::Unsupported {
+                a: GeomKind::Surface(SurfaceKind::Nurbs),
+                b: GeomKind::Surface(SurfaceKind::Nurbs),
+            }) if meeting == Meeting::Any && meter.stopped().is_none() => {
+                s5::trace_retained_nurbs(self, [(a, sa), (b, sb)], within, query, meter)
+                    .ok_or(kinds)?
+            }
             Err(GeomError::DegenerateSection {
                 fault: SectionFault::UnresolvedTurning,
                 ..
