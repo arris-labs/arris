@@ -918,11 +918,49 @@ mod tests {
         }
     }
 
+    fn cylinder_seam_surfaces(u: Interval, height: f64, radius: f64) -> [Surface; 2] {
+        use std::f64::consts::FRAC_1_SQRT_2;
+
+        let cylinder = Surface::Cylinder {
+            frame: Frame::world(),
+            radius,
+        };
+        // The rational quarter arc is exact at v=0 and v=1/2.
+        // Its first axial boundary stays on the cylinder throughout.
+        let poles = [(radius, 0.0), (radius, radius), (0.0, radius)]
+            .into_iter()
+            .enumerate()
+            .flat_map(|(i, (x, y))| {
+                let radii = if i == 0 { [1.0; 3] } else { [1.0, 0.75, 1.5] };
+                [0.0, 0.5, 1.0]
+                    .into_iter()
+                    .zip(radii)
+                    .map(move |(v, r)| Point3::new(r * x, r * y, height * v))
+            })
+            .collect();
+        let spline = Surface::Nurbs(
+            NurbsSurface::new(
+                [2; 2],
+                [
+                    vec![u.lo(), u.lo(), u.lo(), u.hi(), u.hi(), u.hi()],
+                    vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+                ],
+                poles,
+                [1.0, FRAC_1_SQRT_2, 1.0]
+                    .into_iter()
+                    .flat_map(|w| [w; 3])
+                    .collect(),
+            )
+            .unwrap(),
+        );
+        [cylinder, spline]
+    }
+
     #[test]
     fn s5_cylinder_seam_enclosure_keeps_the_axial_crossing_unchecked() {
         use arris_geom::{GeomError, SectionFault, trace_section};
         use arris_math::{Control, Meter, Point2, Stop};
-        use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2, TAU};
+        use std::f64::consts::{FRAC_PI_2, TAU};
 
         for (height, shift, admitted, face_scale) in [
             (-1.0, 0.0, true, [1.0, 4.0]),
@@ -930,39 +968,8 @@ mod tests {
             (1.0, 0.0, false, [1.0, 4.0]),
         ] {
             let mut model = Model::default();
-            let cylinder = Surface::Cylinder {
-                frame: Frame::world(),
-                radius: 1.0,
-            };
             let u = Interval::new(shift, shift + FRAC_PI_2).unwrap();
-            // The rational quarter arc is exact at v=0 and v=1/2.
-            // The u=0 boundary is also on the cylinder throughout.
-            let poles = [(1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
-                .into_iter()
-                .enumerate()
-                .flat_map(|(i, (x, y))| {
-                    let radii = if i == 0 { [1.0; 3] } else { [1.0, 0.75, 1.5] };
-                    [0.0, 0.5, 1.0]
-                        .into_iter()
-                        .zip(radii)
-                        .map(move |(v, r)| Point3::new(r * x, r * y, height * v))
-                })
-                .collect();
-            let spline = Surface::Nurbs(
-                NurbsSurface::new(
-                    [2; 2],
-                    [
-                        vec![u.lo(), u.lo(), u.lo(), u.hi(), u.hi(), u.hi()],
-                        vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
-                    ],
-                    poles,
-                    [1.0, FRAC_1_SQRT_2, 1.0]
-                        .into_iter()
-                        .flat_map(|w| [w; 3])
-                        .collect(),
-                )
-                .unwrap(),
-            );
+            let [cylinder, spline] = cylinder_seam_surfaces(u, height, 1.0);
             let tolerance = model.precision().tolerance();
             let mut check_section = Meter::default();
             assert!(matches!(
@@ -1044,6 +1051,133 @@ mod tests {
                 assert!(cylinder_contact::prove(&checker, pair, &mut meter).is_none());
                 assert_eq!(meter.stopped().unwrap().by, Stop::Budget);
             }
+        }
+    }
+
+    #[test]
+    fn s5_cylinder_seam_enclosure_uses_the_shared_edge_tolerance() {
+        use arris_geom::{GeomError, SectionFault, SurfaceKind, region2::Side};
+        use arris_math::{Point2, Precision, Tolerance};
+        use arris_topo::entity::Vertex;
+        use std::f64::consts::FRAC_PI_2;
+
+        // The second arc lies inside both trims, just below the top of
+        // the cylinder trim. The latter is the enclosure's axial bound.
+        let branch_height = 1.0 / 256.0;
+        let trim_height = branch_height * (1.0 + 1.0 / 256.0);
+        let low = trim_height * (1.0 - 1.0 / 128.0);
+        let high = trim_height * (1.0 + 1.0 / 128.0);
+        // E5 keeps both face tolerances below the shared edge's. Either
+        // one would be too small to enclose this branch in the passing case.
+        let boundary_tolerance = branch_height / 32.0;
+        let face_tolerances = [boundary_tolerance * 0.5, boundary_tolerance * 0.75];
+        let u = Interval::new(0.0, FRAC_PI_2).unwrap();
+        let axial = Interval::new(0.0, trim_height).unwrap();
+        let radius = 0.125;
+        let [cylinder, spline] = cylinder_seam_surfaces(u, 2.0 * branch_height, radius);
+        let witness = spline.point(u.midpoint(), 0.5);
+        let projection = cylinder.project(witness).unwrap();
+        assert!(projection.distance <= f64::EPSILON);
+        assert!(spline.point(u.midpoint(), 0.25).coords.xy().norm() < radius);
+        assert!(spline.point(u.midpoint(), 0.75).coords.xy().norm() > radius);
+        let query = Tolerance::new(face_tolerances[1], Precision::DEFAULT.angular_tolerance);
+        assert!(matches!(
+            trace_section(
+                &cylinder,
+                &spline,
+                &Aabb::of_points(&[[-1.0; 3], [1.0; 3]]).unwrap(),
+                query,
+                &mut Meter::default(),
+            ),
+            Err(GeomError::DegenerateSection {
+                fault: SectionFault::TubeCircle,
+                ..
+            })
+        ));
+
+        for (edge_tolerance, admitted) in [(high, true), (low, false)] {
+            let mut model = Model::new(Precision {
+                default_tolerance: boundary_tolerance,
+                ..Precision::DEFAULT
+            })
+            .unwrap();
+            let [a, b] = [
+                (cylinder.clone(), axial, face_tolerances[0]),
+                (spline.clone(), Interval::UNIT, face_tolerances[1]),
+            ]
+            .map(|(surface, v, tolerance)| {
+                let id = sample_face(&mut model, surface, [u, v]);
+                let face = model.face(id).unwrap();
+                let copy = Face::new(face.surface(), face.loops().to_vec(), tolerance);
+                model.raw().add_face(copy)
+            });
+            let first_edge = |f| model.face(f).unwrap().loops()[0].coedges()[0].edge();
+            let ea = *model.edge(first_edge(a)).unwrap();
+            let eb = *model.edge(first_edge(b)).unwrap();
+            let [start, end] = [ea.start(), ea.end()].map(|id| {
+                let point = model.vertex(id).unwrap().point();
+                model.raw().add_vertex(Vertex::new(point, high))
+            });
+            let shared = model
+                .raw()
+                .add_edge(Edge::new(ea.geometry(), start, end, edge_tolerance));
+            let a = attach(
+                &mut model,
+                a,
+                Some(shared),
+                &[(ea.start(), start), (ea.end(), end)],
+            );
+            let b = attach(
+                &mut model,
+                b,
+                Some(shared),
+                &[(eb.start(), start), (eb.end(), end)],
+            );
+            let shell = model.raw().add_shell(Shell::new(vec![
+                arris_topo::Face::forward(a),
+                arris_topo::Face::forward(b).reversed(),
+            ]));
+            let body = Body::forward(model.raw().add_body(BodyEntity::new(
+                BodyKind::Sheet,
+                vec![ShellUse::forward(shell)],
+                Vec::new(),
+                Vec::new(),
+            )));
+
+            let mut checker = Checker::new(&model, body).unwrap();
+            checker.discretise_faces();
+            assert_eq!(checker.shared_edges(a, b), [shared]);
+            assert_eq!(checker.domains[&a].side(projection.uv).0, Side::Inside);
+            assert_eq!(
+                checker.domains[&b].side(Point2::new(u.midpoint(), 0.5)).0,
+                Side::Inside
+            );
+            let (curve, range) = model.edge(shared).unwrap().curve().unwrap();
+            let arc_hit = model.curve(curve).unwrap().project(witness).unwrap();
+            assert!(range.contains(arc_hit.t));
+            assert_eq!(arc_hit.distance <= edge_tolerance, admitted);
+            assert!(face_tolerances.iter().all(|&tol| tol < arc_hit.distance));
+            for id in checker.shared_vertices(a, b) {
+                let vertex = model.vertex(id).unwrap();
+                assert!((witness - vertex.point()).norm() > vertex.tolerance());
+            }
+            let full = crate::check(&model, body, crate::Level::Full);
+            assert!(
+                full.violations().is_empty(),
+                "edge tolerance {edge_tolerance}: {full}"
+            );
+            let undecided = crate::Unchecked::FacePair {
+                shell,
+                face_a: a,
+                face_b: b,
+                kinds: (SurfaceKind::Cylinder, SurfaceKind::Nurbs),
+            };
+            let expected = (!admitted).then_some(undecided);
+            assert_eq!(
+                full.unchecked(),
+                expected.as_slice(),
+                "edge tolerance {edge_tolerance}: {full}"
+            );
         }
     }
 
