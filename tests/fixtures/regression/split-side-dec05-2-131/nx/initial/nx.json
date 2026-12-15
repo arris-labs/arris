@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "nx": {
+    "version": "NX v2506",
+    "build": "9120",
+    "parasolid": null,
+    "journal": "62c6209"
+  },
+  "verdict": "error",
+  "why": "RuntimeError: ball_residual: 3 faces border every blend face, want 1",
+  "edges_found": [],
+  "import": {
+    "bodies": 1,
+    "solid": true,
+    "units": "mm",
+    "settings": {
+      "CHOOSE_DIRECTION": "STEP to UG",
+      "APPLICATION_PROTOCOL": "AP242",
+      "LOG_FILE": "step242ug.log",
+      "MESSAGES": "Error",
+      "MODULES_MASK": "Solids,Wireframe,Surfaces,PMI",
+      "AUTOMATIC_SURF_SEW": "Off",
+      "DO_IMPORT_BSPLINE_SIMPLIFICATION_BEFORE_OR_AFTER_FAULT_FIXUP": "Off",
+      "DO_IMPORT_MERGING_REDUNDANT_TOPOLOGY": "Off",
+      "SMOOTH_BSURFS": "Off",
+      "ASSEMBLY_MAP": "Off",
+      "BASE_PART_MICRON": "step242null_micron.prt",
+      "BASE_PART_MM": "step242null_mm.prt",
+      "BASE_PART_METER": "step242null_meter.prt",
+      "BASE_PART_IN": "step242null_in.prt",
+      "AppendFileExtension": "on"
+    },
+    "accuracy": 1.0,
+    "faces": 4,
+    "edges": 9,
+    "volume": 52774851.52743606,
+    "area": 1155038.5514640685,
+    "centroid": [
+      3.0001396764754924,
+      -5.712164912439806,
+      151.52771287487928
+    ],
+    "inertia": [
+      [
+        8711745554443.675,
+        -1173171556.2363458,
+        106609655090.31003
+      ],
+      [
+        -1173171556.2363458,
+        8715004612902.914,
+        -195789275477.70804
+      ],
+      [
+        106609655090.31003,
+        -195789275477.70804,
+        330196655107.4988
+      ]
+    ]
+  },
+  "result": null,
+  "export": null,
+  "warnings": []
+}

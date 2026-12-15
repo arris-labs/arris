@@ -1,0 +1,177 @@
+# December 4–5 split rim fillets
+
+The four historical chunks replay at `f13c1f8513e0f177adc7463d321636e7fc304951`
+with the same S5 rows and shrunk inputs as the [December 4 JUnit][dec4]
+and [December 5 JUnit][dec5]. The exact tests preserve the printed
+quaternions and tool directions, the posed split chart and the first cap
+coedge. They replay the cut and fuse on the selected side. A negative
+draw also replays the preceding positive side's cut, fuse, fillet,
+chamfer, offset and shell. The public radius `0.05` fillet builds for all
+four minima and each provenance audit accounts for both deleted rim
+arcs, both generated stripes and the modified supports.
+
+Both halves pass Full live and after native read-back on the historical
+revision, at the plan's start `1d63e910` and at `13e17fee`. For each draw,
+the three revisions produce byte-identical complete models, native
+bodies and provenance. The two Dec 4 checker verdicts change after the
+historical revision. Each pair's section then returns one exact
+isocurve, with zero other branches and zero isolated points. The coedges
+of that shared arc have opposite orientations and a spatial tolerance
+of `1e-7` on all four draws.
+
+| Draw | Rim | Shared arc and range | Historical live / native S5? | Start and current live / native |
+| --- | --- | --- | --- | --- |
+| [Dec 4 1/3][case1] | Negative `+e79` | `e244`, `[0, 1.5195277908240643]` | `s16 f118/f119` / `s0 f8/f9` | Clean / clean |
+| [Dec 4 3/100][case2] | Negative `+e38` | `e150`, `[0, 1.3894111583086481]` | `s15 f83/f84` / `s0 f4/f5` | Clean / clean |
+| [Dec 5 0/135][case3] | Positive `+e82` | `e120`, `[0, 1.4869767770319835]` | `s13 f69/f70` / `s0 f10/f11` | Same unchecked pair live and native |
+| [Dec 5 2/131][case4] | Negative `+e46` | `e98`, `[0, 1.0542472151797535]` | `s17 f69/f70` / `s0 f4/f5` | Same unchecked pair live and native |
+
+The old Dec 4 NURBS pair sections returned `CrowdedSingularity`. Dec 5
+0/135 still returns `TubeCircle` on a radius-`0.05` table cylinder
+against a walked stripe. The retained shared edge is a circular
+isocurve of the stripe at `v = 4.628159403783683`. Dec 5 2/131 returns
+`Unsupported` at the NURBS marcher's sampled patch-flush guard, ahead
+of boundary seed insertion. The shared arc is present in both trims.
+Each unchecked row leaves the section away from the seam unresolved.
+The two Dec 5 direct and oracle tests are ignored with the desired
+clean Full assertions. The independent recipe renumbers the 0/135 pair
+to `s2g1 f25g1/f40` and the 2/131 pair to `s5g1 f18g1/f19g1`.
+
+## Independent oracle records
+
+Open CASCADE `8.0.1.0.0` and NX v2506 build 9120 each build all four
+fillets. Exact Open CASCADE BRepCheck accepts the split sides, the four
+in-memory fillets and the unscaled read-back of each NX STEP export.
+The three kernels agree on the probes. The negative and positive
+centroid probes stay in their respective halves. The selected rim
+point is outside each fillet. The recorded centroid comparisons use
+the native NX body before export. NX merges one seam on each of the
+three circular stock-wall contours, giving one fewer face and two
+fewer edges than Arris and Open CASCADE. Both stripes remain on 0/135.
+
+| Draw | Faces / edges, Arris and OCCT | Faces / edges, NX | Arris–NX native centroid gap | Maximum rolling-ball residual, OCCT / NX |
+| --- | --- | --- | --- | --- |
+| Dec 4 1/3 | 10 / 26 | 9 / 24 | `1.56e-8` | `2.74e-5` / `3.97e-12` |
+| Dec 4 3/100 | 6 / 11 | 5 / 9 | `1.84e-8` | `7.27e-6` / `7.35e-12` |
+| Dec 5 0/135 | 12 / 29 | 12 / 29 | `5.18e-10` | `3.53e-10` / `1.53e-13` |
+| Dec 5 2/131 | 6 / 14 | 5 / 12 | `5.44e-8` | `1.09e-3` / `9.99e-13` |
+
+| Draw | Arris Δ volume / Δ area | Open CASCADE Δ volume / Δ area | NX Δ volume / Δ area |
+| --- | --- | --- | --- |
+| Dec 4 1/3 | `−0.009830646645 / −0.396694772993` | `−0.009828089072 / −0.396700925451` | `−0.009830401448 / −0.396694409605` |
+| Dec 4 3/100 | `−0.017696350994 / −0.706297975994` | `−0.017699839260 / −0.706299746653` | `−0.017694735871 / −0.706296247352` |
+| Dec 5 0/135 | `−0.008226542921 / −0.329910008528` | `−0.008226543898 / −0.329910009148` | `−0.008226707206 / −0.329910024120` |
+| Dec 5 2/131 | `−0.018231946247 / −0.769358655859` | `−0.018268454582 / −0.770371759612` | `−0.018231442826 / −0.769357327280` |
+
+Each kernel measures its own operand and result before export. The
+original NX sampler could not identify a unique common support for the
+three cylinder contours. It measured both stripes on 0/135. The
+support-configured reruns keep the original contour and radius. They
+evaluate the candidate ball centres over a trimmed 16 × 16 grid of
+each native stripe against the two original supports of each contour
+edge, obtained from the independent Open CASCADE recipe. The record
+retains the maximum for each candidate pair and normal sign and the
+two residuals for the selected pair. The scale-100 job, all four initial
+records and the support-configured native records are retained. The
+two Dec 4 and the Dec 5 2/131 fixtures use the NX changes through
+[ADR-0073](../../adr/0073-a-fixtures-measure-differs-may-rest-on-a-second-oracles-record.md).
+The mixed 0/135 case continues to use the Open CASCADE expectations.
+
+The separate [Dec 4 1/3 mesh regression][mesh] reaches the mesh stage
+and produces an open mesh at chord `0.001`. Its independent B-Rep
+comparison runs through the native corpus path, with the strict Full,
+native read-back, counts, measures, probes, provenance and dump
+assertions. Dec 4 3/100 also passes the standard corpus path.
+
+[dec4]: https://github.com/arris-labs/arris/actions/runs/47257112183/artifacts/15817143710
+[dec5]: https://github.com/arris-labs/arris/actions/runs/47510597776/artifacts/15936145594
+[case1]: ../../../tests/fixtures/blend/split-side-dec04-1-3
+[case2]: ../../../tests/fixtures/blend/split-side-dec04-3-100
+[case3]: ../../../tests/fixtures/regression/split-side-dec05-0-135
+[case4]: ../../../tests/fixtures/regression/split-side-dec05-2-131
+[mesh]: ../../../tests/fixtures/regression/split-side-dec04-1-3-mesh/README.md
+
+## Reproduce the exact reports
+
+Run Bash in the Arris checkout root with Cargo, nextest and Python 3.10
+or later. Extract both archives' `junit.xml` as shown in the pinned
+hash file. Set `inputs` to that absolute input directory. The old
+chunk runs report failures and the exact tests return nextest exit
+100, with four historical failures and two on the start and current
+trees. The capture validator checks the exact rows and shrunk inputs.
+
+```sh
+evidence="$PWD/docs/evidence/split-side-dec4-5-seams"
+capture="$PWD/target/split-side-dec4-5-replay"
+(cd "$inputs" && sha256sum --check --strict "$evidence/junit.sha256")
+mkdir -p "$capture"
+tools/build-headroom.sh "$capture" "$inputs"
+step=$(git log -1 --format=%H --grep='(plans/split-side-dec4-5-seams step 1)$')
+source=crates/arris-ops/tests/split_prop/dec4_5.rs
+for entry in historical:f13c1f85 start:1d63e910 current:13e17fee; do
+  label=${entry%:*}
+  tree="$capture/$label-tree"
+  git worktree add --detach "$tree" "${entry#*:}"
+  mkdir -p "$(dirname "$tree/$source")"
+  git show "$step:$source" > "$tree/$source"
+  printf '\n#[path = "split_prop/dec4_5.rs"]\nmod dec4_5;\n' \
+    >> "$tree/crates/arris-ops/tests/split_prop.rs"
+  status=0
+  ARRIS_SPLIT_DEC4_5_CAPTURE="$capture/$label" \
+    tools/replay-in-worktree.sh "$tree" cargo nextest run -p arris-ops --test split_prop \
+    -E 'test(/split_side_dec0[45]_fillet_/)' --run-ignored all --no-fail-fast || status=$?
+  test "$status" = 100 || exit 1
+done
+bash "$evidence/replay-historical.sh" "$capture/historical-tree" "$capture/historical-chunks"
+python3 "$evidence/capture_arris.py" "$inputs" "$capture" tests/fixtures
+```
+
+The snapshots retain `model.arris` with original arena IDs, both
+single-body native halves and the fillet, per-body dumps, checker
+reports and STEP, and the full operation provenance. The archived
+`arris.json` records the hashes of the native files and provenance,
+both trimmed charts' coedge ranges and pcurve endpoints, and the
+typed section outcomes. On the original capture tree use
+`target/split-side-dec4-5-seams-step1/report-sources` in place of
+`target/split-side-dec4-5-replay`.
+
+## Reproduce the oracle records
+
+Use the locked oracle Python from the Arris root. Each fixture has an
+`expected.json` and `occt.json` under its case link above, a raw initial
+NX attempt under `nx/initial`, and the native supported rerun under
+`nx/contacts`. For the three second-oracle fixtures, convert the native
+report with the importer described below.
+
+```sh
+oracle=tools/oracle/.venv/bin/python
+export PYTHONPATH="$PWD/tools/oracle"
+evidence="$PWD/docs/evidence/split-side-dec4-5-seams"
+sha256sum --check --strict "$evidence/nx-inputs.sha256"
+for fixture in tests/fixtures/{blend,regression}/split-side-dec0*-*-*; do
+  test -f "$fixture/fixture.json" || continue
+  "$oracle" tools/oracle/expected.py "$fixture"
+  "$oracle" "$evidence/replay_oracles.py" "$fixture" | diff -u "$fixture/occt.json" -
+  "$oracle" "$evidence/replay_oracles.py" "$fixture" --nx-case "$fixture/nx/contacts" \
+    | diff -u "$fixture/nx/contacts/summary.json" -
+  if test -f "$fixture/second_oracle.json"; then
+    neutral=$(mktemp)
+    jq 'def measures: {volume, area, centroid, inertia};
+      {source: (.nx.version + " build " + .nx.build), run: .nx.journal,
+       scale: 100, accuracy: .result.accuracy, operand: (.import | measures)}
+       + (.result | measures)' "$fixture/nx/contacts/nx.json" > "$neutral"
+    "$oracle" tools/oracle/second_oracle.py "$neutral" "$fixture"
+  fi
+done
+```
+
+For a fresh run, use Bash, the `nx-distill` checkout at `62c6209`, and
+its local NX SSH alias. The script runs the archived scale-100 operands
+and support configurations in a fresh output directory. NX's native
+measures can drift by a few last-place bits.
+
+```sh
+bash "$evidence/replay-nx.sh" ../nx-distill "$PWD/target/split-side-dec4-5-nx" \
+  tests/fixtures/blend/split-side-dec04-{1-3,3-100} \
+  tests/fixtures/regression/split-side-dec05-{0-135,2-131}
+```

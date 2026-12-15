@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "nx": {
+    "version": "NX v2506",
+    "build": "9120",
+    "parasolid": null,
+    "journal": "62c6209+d89c70e925da"
+  },
+  "verdict": "builds",
+  "why": null,
+  "edges_found": [
+    1
+  ],
+  "import": {
+    "bodies": 1,
+    "solid": true,
+    "units": "mm",
+    "settings": {
+      "CHOOSE_DIRECTION": "STEP to UG",
+      "APPLICATION_PROTOCOL": "AP242",
+      "LOG_FILE": "step242ug.log",
+      "MESSAGES": "Error",
+      "MODULES_MASK": "Solids,Wireframe,Surfaces,PMI",
+      "AUTOMATIC_SURF_SEW": "Off",
+      "DO_IMPORT_BSPLINE_SIMPLIFICATION_BEFORE_OR_AFTER_FAULT_FIXUP": "Off",
+      "DO_IMPORT_MERGING_REDUNDANT_TOPOLOGY": "Off",
+      "SMOOTH_BSURFS": "Off",
+      "ASSEMBLY_MAP": "Off",
+      "BASE_PART_MICRON": "step242null_micron.prt",
+      "BASE_PART_MM": "step242null_mm.prt",
+      "BASE_PART_METER": "step242null_meter.prt",
+      "BASE_PART_IN": "step242null_in.prt",
+      "AppendFileExtension": "on"
+    },
+    "accuracy": 1.0,
+    "faces": 8,
+    "edges": 21,
+    "volume": 797350088.9046335,
+    "area": 6254078.094313577,
+    "centroid": [
+      -5751.937114747518,
+      -7974.453374455653,
+      1293.927410925859
+    ],
+    "inertia": [
+      [
+        146046789493164.72,
+        7855512904406.534,
+        14164409179148.578
+      ],
+      [
+        7855512904406.534,
+        121480466456936.72,
+        4844740118095.51
+      ],
+      [
+        14164409179148.578,
+        4844740118095.51,
+        117377327515419.11
+      ]
+    ]
+  },
+  "result": {
+    "accuracy": 1.0,
+    "bodies": 1,
+    "solid": true,
+    "faces": 9,
+    "edges": 24,
+    "volume": 797340258.503185,
+    "area": 6250111.150217523,
+    "centroid": [
+      -5751.944396713075,
+      -7974.4518793919515,
+      1293.9283999080308
+    ],
+    "inertia": [
+      [
+        146044478706255.22,
+        7854367684683.217,
+        14164042726483.283
+      ],
+      [
+        7854367684683.217,
+        121476063199375.39,
+        4844154170785.665
+      ],
+      [
+        14164042726483.283,
+        4844154170785.665,
+        117372204050988.31
+      ]
+    ]
+  },
+  "export": {
+    "format": "AP242_ED2",
+    "tolerance": 0.0001,
+    "settings": {
+      "CHOOSE_DIRECTION": "UG to STEP",
+      "LOG_FILE": "ugstep242.log",
+      "MODULES_MASK": "Solids,Wireframe,Surfaces,Facet Bodies,PMI",
+      "APPLICATION_PROTOCOL": "AP242_ED2",
+      "UGI_LAYERE_MASK": "",
+      "UGI_LAYERD_MASK": "",
+      "MESSAGES": "Error",
+      "EXPORT_VALIDATION_PROP": "",
+      "EXPORT_USER_DEFINED_ATTRIBUTES": "Off",
+      "EXPORT_SYSTEM_ATTRIBUTES": "Off",
+      "EXPORT_MATERIAL": "Off",
+      "Author": "",
+      "Company": "",
+      "Authorization": "",
+      "Description": "",
+      "EXPORT_EXTERNAL_REFERENCES": "Off",
+      "EXPORT_SOLIDS_AND_SURFACES_AS": "PRECISE",
+      "EXPORT_CONVERGENT_BODY_AS": "PRECISE_AND_TESSELLATION",
+      "EXPORT_PMI_AS": "TESSELLATION",
+      "KINEMATICS_APPLICATION": "ANIMATION_DESIGNER",
+      "PROCESS_HIDDEN_OBJECTS": "No",
+      "PA_EDGE_FACE_BSPLINE_APPROX_TOL": "0.00010000000",
+      "REFERENCE_CSYS_FOR_EXPORT": "ABS",
+      "USER_DEFINED_CSYS_FOR_EXPORT": "0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0"
+    }
+  },
+  "warnings": [],
+  "chain": "tangent",
+  "chain_angle": 0.5,
+  "edges_chained": 2,
+  "ball_residual": {
+    "grid": 16,
+    "faces": [
+      {
+        "samples": 256,
+        "support_pair": 0,
+        "max_residuals": [
+          3.9665337681071833e-10,
+          3.5868197301169857e-10
+        ],
+        "candidate_max_residuals": [
+          3.9665337681071833e-10,
+          4.975697426198963
+        ]
+      }
+    ]
+  }
+}

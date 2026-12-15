@@ -2195,3 +2195,6 @@ fn capture_split_side_dec11(
     )
     .unwrap();
 }
+
+#[path = "split_prop/dec4_5.rs"]
+mod dec4_5;

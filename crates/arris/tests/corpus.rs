@@ -94,6 +94,13 @@ fn run(name: &str) {
     }
 }
 
+/// The Dec 4 1/3 fillet must also tessellate into a closed mesh at the corpus chord.
+#[test]
+#[ignore = "the Dec 4 1/3 fillet yields an open mesh at chord 0.001"]
+fn regression_split_side_dec04_1_3_mesh() {
+    run("blend/split-side-dec04-1-3");
+}
+
 /// Read Arris's own analytic STEP for the notched prism and compare the
 /// reconstructed solid at Full against the fixture's oracle and counts.
 #[test]
@@ -1793,6 +1800,11 @@ corpus_tests! {
     blend_split_side_dec11_fillet_3_72 => run "blend/split-side-dec11-fillet-3-72";
     /// Two walked stripes round the positive cap's bore rim and share one seam arc.
     blend_split_side_dec11_fillet_2_12 => run "blend/split-side-dec11-fillet-2-12";
+    /// Two walked stripes round the negative cap rim of a cylinder with two bores.
+    blend_split_side_dec04_1_3 => custom "blend/split-side-dec04-1-3",
+        split_side_fillet::run_native_oracle;
+    /// Two walked stripes round the negative cap rim of a plain cylinder.
+    blend_split_side_dec04_3_100 => run "blend/split-side-dec04-3-100";
     /// The tangent mate's rolling-ball contact overruns the cylinder's far cap.
     blend_split_side_far_cap_fillet => custom "blend/split-side-far-cap-fillet",
         |name| split_side_blend_residual::run(name, split_side_blend_residual::Case::FarCapFillet);
@@ -2855,6 +2867,14 @@ corpus_tests! {
     /// Two boxes tilted by two tolerances across their contact edge should fuse.
     #[ignore = "checker: the two result shells cross at B1"]
     regression_band_tilted_edge_boxes_fuse_overlap => run "regression/band-tilted-edge-boxes-fuse-overlap";
+    /// A table stripe and a walked stripe must meet only at the rounded block's split rim junction.
+    #[ignore = "the mixed cylinder–NURBS seam remains unchecked at Full"]
+    regression_split_side_dec05_0_135 => custom "regression/split-side-dec05-0-135",
+        split_side_fillet::run_native_oracle;
+    /// Both walked stripes must meet only at the drilled cylinder's shared split rim arc.
+    #[ignore = "the NURBS pair remains unchecked at Full"]
+    regression_split_side_dec05_2_131 => custom "regression/split-side-dec05-2-131",
+        split_side_fillet::run_native_oracle;
 }
 
 /// A variant the recipe does not have fails naming it.

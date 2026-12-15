@@ -1,0 +1,287 @@
+{
+  "schema": 1,
+  "nx": {
+    "version": "NX v2506",
+    "build": "9120",
+    "parasolid": null,
+    "journal": "62c6209"
+  },
+  "verdict": "builds",
+  "why": null,
+  "edges_found": [
+    1
+  ],
+  "import": {
+    "bodies": 1,
+    "solid": true,
+    "units": "mm",
+    "settings": {
+      "CHOOSE_DIRECTION": "STEP to UG",
+      "APPLICATION_PROTOCOL": "AP242",
+      "LOG_FILE": "step242ug.log",
+      "MESSAGES": "Error",
+      "MODULES_MASK": "Solids,Wireframe,Surfaces,PMI",
+      "AUTOMATIC_SURF_SEW": "Off",
+      "DO_IMPORT_BSPLINE_SIMPLIFICATION_BEFORE_OR_AFTER_FAULT_FIXUP": "Off",
+      "DO_IMPORT_MERGING_REDUNDANT_TOPOLOGY": "Off",
+      "SMOOTH_BSURFS": "Off",
+      "ASSEMBLY_MAP": "Off",
+      "BASE_PART_MICRON": "step242null_micron.prt",
+      "BASE_PART_MM": "step242null_mm.prt",
+      "BASE_PART_METER": "step242null_meter.prt",
+      "BASE_PART_IN": "step242null_in.prt",
+      "AppendFileExtension": "on"
+    },
+    "accuracy": 1.0,
+    "faces": 10,
+    "edges": 24,
+    "volume": 2997452864.3797455,
+    "area": 12497900.858269235,
+    "centroid": [
+      -156.5452364010252,
+      -5.07248986217634,
+      18.680074284595683
+    ],
+    "inertia": [
+      [
+        1131011457011252.0,
+        11634723864351.287,
+        -42858459912899.91
+      ],
+      [
+        11634723864351.287,
+        1459641389896707.8,
+        -324770558615.76025
+      ],
+      [
+        -42858459912899.91,
+        -324770558615.76025,
+        863484632203331.1
+      ]
+    ]
+  },
+  "result": {
+    "accuracy": 1.0,
+    "bodies": 1,
+    "solid": true,
+    "faces": 12,
+    "edges": 29,
+    "volume": 2997444637.6725397,
+    "area": 12494601.758028034,
+    "centroid": [
+      -156.54721302982017,
+      -5.073945251656225,
+      18.680125826005398
+    ],
+    "inertia": [
+      [
+        1131006768176339.8,
+        11637865689765.832,
+        -42858335656198.42
+      ],
+      [
+        11637865689765.832,
+        1459634723949881.5,
+        -324852484174.7413
+      ],
+      [
+        -42858335656198.42,
+        -324852484174.7413,
+        863478028427995.0
+      ]
+    ]
+  },
+  "export": {
+    "format": "AP242_ED2",
+    "tolerance": 0.0001,
+    "settings": {
+      "CHOOSE_DIRECTION": "UG to STEP",
+      "LOG_FILE": "ugstep242.log",
+      "MODULES_MASK": "Solids,Wireframe,Surfaces,Facet Bodies,PMI",
+      "APPLICATION_PROTOCOL": "AP242_ED2",
+      "UGI_LAYERE_MASK": "",
+      "UGI_LAYERD_MASK": "",
+      "MESSAGES": "Error",
+      "EXPORT_VALIDATION_PROP": "",
+      "EXPORT_USER_DEFINED_ATTRIBUTES": "Off",
+      "EXPORT_SYSTEM_ATTRIBUTES": "Off",
+      "EXPORT_MATERIAL": "Off",
+      "Author": "",
+      "Company": "",
+      "Authorization": "",
+      "Description": "",
+      "EXPORT_EXTERNAL_REFERENCES": "Off",
+      "EXPORT_SOLIDS_AND_SURFACES_AS": "PRECISE",
+      "EXPORT_CONVERGENT_BODY_AS": "PRECISE_AND_TESSELLATION",
+      "EXPORT_PMI_AS": "TESSELLATION",
+      "KINEMATICS_APPLICATION": "ANIMATION_DESIGNER",
+      "PROCESS_HIDDEN_OBJECTS": "No",
+      "PA_EDGE_FACE_BSPLINE_APPROX_TOL": "0.00010000000",
+      "REFERENCE_CSYS_FOR_EXPORT": "ABS",
+      "USER_DEFINED_CSYS_FOR_EXPORT": "0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0"
+    }
+  },
+  "warnings": [],
+  "chain": "tangent",
+  "chain_angle": 0.5,
+  "edges_chained": 2,
+  "ball_residual": {
+    "radius": 5.0,
+    "grid": 16,
+    "supports": [
+      {
+        "role": "other",
+        "type": "plane",
+        "point": [
+          -199.807926252845,
+          4.496314431889914e-11,
+          -930.2659429173
+        ],
+        "normal": [
+          1.224646799147e-16,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "role": "other",
+        "type": "plane",
+        "point": [
+          3.5072389437118545e-11,
+          526.22028754999,
+          0.0
+        ],
+        "normal": [
+          -0.0,
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "role": "plane",
+        "type": "plane",
+        "point": [
+          609.2094434904486,
+          -2.242101087647346,
+          -0.05859075770274041
+        ],
+        "normal": [
+          0.9916154693419914,
+          0.08372143547569928,
+          -0.09843516751420914
+        ]
+      },
+      {
+        "role": "other",
+        "type": "cylinder",
+        "point": [
+          651.87852351337,
+          217.37372334227,
+          928.0306377344612
+        ],
+        "axis": [
+          -1.224646799147e-16,
+          -0.0,
+          1.0
+        ],
+        "radius": 308.84656420771
+      },
+      {
+        "role": "other",
+        "type": "plane",
+        "point": [
+          -108.06415922168003,
+          0.13961384222966444,
+          930.2659429173
+        ],
+        "normal": [
+          -1.224646799147e-16,
+          -0.0,
+          1.0
+        ]
+      }
+    ],
+    "faces": [
+      {
+        "type": "2",
+        "surface": 16,
+        "centroid": [
+          562.2696923425544,
+          524.5722158368958,
+          -8.109177048826975
+        ],
+        "area": 13865.13170288681,
+        "grid_area": 13950.610186627495,
+        "supports": [
+          0,
+          1,
+          2
+        ],
+        "samples": 256,
+        "plane": {
+          "max": 2.291500322826323e-13,
+          "median": 6.750155989720952e-14
+        },
+        "other": {
+          "max": 1.1368683772161603e-13,
+          "median": 0.0
+        }
+      },
+      {
+        "type": "7",
+        "surface": 23,
+        "centroid": [
+          655.2375078967572,
+          524.5248851405381,
+          927.8865300317437
+        ],
+        "area": 35.67792260028218,
+        "grid_area": 35.84710433722982,
+        "supports": [
+          2,
+          3,
+          4
+        ],
+        "samples": 246,
+        "plane": {
+          "max": 2.1316282072803006e-13,
+          "median": 4.263256414560601e-14
+        },
+        "other": {
+          "max": 2.2737367544323206e-13,
+          "median": 5.684341886080802e-14
+        }
+      }
+    ],
+    "junctions": [
+      {
+        "type": "2",
+        "ends": [
+          [
+            651.87852351337,
+            526.22028754999,
+            925.7928575516223
+          ],
+          [
+            656.8366008600809,
+            521.6388947273585,
+            925.3006817140512
+          ]
+        ],
+        "arc": {
+          "centre": [
+            651.878523513371,
+            521.22028754998,
+            925.7928575516223
+          ],
+          "radius": 5.0,
+          "axis": [
+            -0.09878197148149898,
+            0.0,
+            -0.9951091006066763
+          ]
+        }
+      }
+    ]
+  }
+}

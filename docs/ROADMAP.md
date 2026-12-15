@@ -195,8 +195,20 @@ with 28 typed refusals.
 
 ### Active work
 
-Both slots are free. The next selection starts with the
-[Findings marker and Nightly evidence](BACKLOG.md#findings).
+#### Split-side Dec 4–5 seams
+
+Selected 2026-12-12. Four [Nightly
+fillets](BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+returned bodies with undecided S5 pairs. The [Dec 11 seam](#split-side-dec-11-blends)
+exercises two NURBS stripes. One Dec 5 pair involves a cylinder.
+The [plan](plans/split-side-dec4-5-seams.md) checks both section paths,
+Full live and after native read-back, and all 16 chunks against the
+[continuity baseline](evidence/split-side-dec11-blends/README.md#acceptance-replay).
+Closure on returned bodies comes first with no kernel blockers in the
+[latest 153 stages](BACKLOG.md#findings) and the [C16 baseline](#c16--tangent-contact-face-arrangements)
+at 38 parts and 70/71 script stages built. Defer Gym 394’s one failing
+mesh chord, two loose collar boxes and eleven loose propeller boxes
+alongside the [93 gear timeouts](#measured-deferrals-on-2026-12-11).
 
 #### Measured deferrals on 2026-12-11
 

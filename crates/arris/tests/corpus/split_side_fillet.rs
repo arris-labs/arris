@@ -85,6 +85,63 @@ pub(super) fn run_seam(name: &str) {
     }
 }
 
+pub(super) fn run_native_oracle(name: &str) {
+    let dir = fixtures::corpus_root().join(name);
+    let fixture = fixtures::load(&dir).unwrap();
+    for variant in fixture.recipe.variant_names() {
+        let chain = corpus::chain(&dir, &variant).unwrap();
+        let split = &chain.steps["side"];
+        assert_eq!(split.outputs.len(), 2);
+        for &side in &split.outputs {
+            assert_full(&chain.model, side, &variant);
+            assert_native_full(&chain.model, side, &split.provenance, &variant);
+        }
+        let (built, report) = corpus::check_stage(&fixture, &chain).unwrap();
+        assert!(report.unchecked().is_empty(), "{variant}: {report}");
+        let expected = &fixture.expected.results[&variant];
+        corpus::counts_stage(&fixture, &chain, &report, expected).unwrap();
+        corpus::measure_stage(&fixture, &chain, expected).unwrap();
+        corpus::probe_stage(&fixture, &chain, expected).unwrap();
+        corpus::provenance_stage(&fixture, &chain).unwrap();
+        assert_native_full(
+            &chain.model,
+            built,
+            &chain.steps["result"].provenance,
+            &variant,
+        );
+        assert_dump(&dir, &chain.model, built, &variant);
+    }
+}
+
+fn assert_full(model: &Model, shape: Body, context: &str) {
+    let report = check(model, shape, Level::Full);
+    assert!(
+        report.is_ok() && report.unchecked().is_empty(),
+        "{context}: {report}"
+    );
+}
+
+fn assert_native_full(model: &Model, shape: Body, provenance: &Provenance, variant: &str) {
+    let bytes = body::write(model, shape, provenance).unwrap();
+    let mut read_back = Model::default();
+    let read = body::read(&mut read_back, &bytes, &Control::NONE).unwrap();
+    assert_full(
+        &read_back,
+        read.body,
+        &format!("{variant} native read-back"),
+    );
+}
+
+fn assert_dump(dir: &Path, model: &Model, built: Body, variant: &str) {
+    let dump = dump_text(model, built).unwrap();
+    let path = corpus::dump_path(dir, variant);
+    if corpus::blessing() {
+        std::fs::write(&path, &dump).unwrap();
+    } else {
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), dump);
+    }
+}
+
 fn audit_fillet(
     dir: &Path,
     fixture: &fixtures::Fixture,
@@ -146,21 +203,8 @@ fn audit_fillet(
         assert_eq!(provenance.modified_from(support.shape()).len(), 1);
     }
 
-    let dump = dump_text(&chain.model, built).unwrap();
-    let dump_path = corpus::dump_path(dir, variant);
-    if corpus::blessing() {
-        std::fs::write(&dump_path, &dump).unwrap();
-    } else {
-        assert_eq!(std::fs::read_to_string(&dump_path).unwrap(), dump);
-    }
-    let bytes = body::write(&chain.model, built, provenance).unwrap();
-    let mut read_back = Model::default();
-    let read = body::read(&mut read_back, &bytes, &Control::NONE).unwrap();
-    let report = check(&read_back, read.body, Level::Full);
-    assert!(
-        report.is_ok() && report.unchecked().is_empty(),
-        "{variant}: {report}"
-    );
+    assert_dump(dir, &chain.model, built, variant);
+    assert_native_full(&chain.model, built, provenance, variant);
 
     ([selected, mate], wall)
 }

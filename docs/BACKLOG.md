@@ -166,6 +166,13 @@ Neither unchecked result proves a crossing. Batch the two passing Dec 4
 draws for missing direct tests and oracle fixtures. No oracle comparison
 or consumer replay in this probe.
 
+### December 4 split rim fillet yields an open mesh
+
+The negative split side's radius `0.05` fillet from Dec 4 shard 1/chunk 3
+passes Full live and after native read-back. Its independent corpus recipe
+reaches the mesh stage and yields an open mesh at chord `0.001`.
+[Ignored regression and oracle](../tests/fixtures/regression/split-side-dec04-1-3-mesh/README.md)
+
 ### Traced S5 branches at a shared vertex
 
 - On `a2941c75`, the ordinary successful plane–NURBS trace reports

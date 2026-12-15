@@ -1,0 +1,98 @@
+{
+  "source": {
+    "version": "NX v2506",
+    "build": "9120",
+    "parasolid": null,
+    "journal": "62c6209+d89c70e925da"
+  },
+  "verdict": "builds",
+  "why": null,
+  "edges_found": [
+    1
+  ],
+  "edges_chained": 2,
+  "scale": 100,
+  "change": {
+    "volume": -0.017694735871493818,
+    "area": -0.7062962473516818
+  },
+  "native_ball_residuals": [
+    {
+      "samples": 256,
+      "support_pair": 0,
+      "max_residuals": [
+        7.352696229645516e-12,
+        5.536957559115763e-12
+      ]
+    }
+  ],
+  "step_read_back": {
+    "exact_check": true,
+    "measures": {
+      "degenerate": false,
+      "counts": {
+        "vertices": 6,
+        "edges": 9,
+        "faces": 5,
+        "loops": 5,
+        "shells": 1,
+        "solids": 1
+      },
+      "volume": 334.94470565161004,
+      "area": 309.13702393545606,
+      "centroid": [
+        -1.4499164226906398,
+        -30.18324827998682,
+        -96.02898945535131
+      ],
+      "inertia": [
+        [
+          2890.8239797214046,
+          -1970.4438723359108,
+          -846.439703990909
+        ],
+        [
+          -1970.4438723359108,
+          4648.551733090542,
+          -570.5570859828731
+        ],
+        [
+          -846.439703990909,
+          -570.5570859828731,
+          5868.6212203230825
+        ]
+      ],
+      "euler_characteristic": 2,
+      "genus": 0,
+      "probes": [
+        {
+          "label": "positive_center",
+          "point": [
+            3.490078726666365,
+            -27.254647827341625,
+            -92.26612606301335
+          ],
+          "class": "out"
+        },
+        {
+          "label": "negative_center",
+          "point": [
+            -1.449590727120838,
+            -30.18303933378124,
+            -96.02887474035639
+          ],
+          "class": "in"
+        },
+        {
+          "label": "selected_rim",
+          "point": [
+            2.8801547037834183,
+            -24.006488804026787,
+            -93.54067233915978
+          ],
+          "class": "out"
+        }
+      ]
+    }
+  }
+}

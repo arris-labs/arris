@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "nx": {
+    "version": "NX v2506",
+    "build": "9120",
+    "parasolid": null,
+    "journal": "62c6209+d89c70e925da"
+  },
+  "verdict": "builds",
+  "why": null,
+  "edges_found": [
+    1
+  ],
+  "import": {
+    "bodies": 1,
+    "solid": true,
+    "units": "mm",
+    "settings": {
+      "CHOOSE_DIRECTION": "STEP to UG",
+      "APPLICATION_PROTOCOL": "AP242",
+      "LOG_FILE": "step242ug.log",
+      "MESSAGES": "Error",
+      "MODULES_MASK": "Solids,Wireframe,Surfaces,PMI",
+      "AUTOMATIC_SURF_SEW": "Off",
+      "DO_IMPORT_BSPLINE_SIMPLIFICATION_BEFORE_OR_AFTER_FAULT_FIXUP": "Off",
+      "DO_IMPORT_MERGING_REDUNDANT_TOPOLOGY": "Off",
+      "SMOOTH_BSURFS": "Off",
+      "ASSEMBLY_MAP": "Off",
+      "BASE_PART_MICRON": "step242null_micron.prt",
+      "BASE_PART_MM": "step242null_mm.prt",
+      "BASE_PART_METER": "step242null_meter.prt",
+      "BASE_PART_IN": "step242null_in.prt",
+      "AppendFileExtension": "on"
+    },
+    "accuracy": 1.0,
+    "faces": 10,
+    "edges": 24,
+    "volume": 2997452864.3797455,
+    "area": 12497900.858269235,
+    "centroid": [
+      -156.5452364010252,
+      -5.072489862176355,
+      18.68007428459569
+    ],
+    "inertia": [
+      [
+        1131011457011252.0,
+        11634723864351.287,
+        -42858459912899.91
+      ],
+      [
+        11634723864351.287,
+        1459641389896707.8,
+        -324770558615.76025
+      ],
+      [
+        -42858459912899.91,
+        -324770558615.76025,
+        863484632203331.1
+      ]
+    ]
+  },
+  "result": {
+    "accuracy": 1.0,
+    "bodies": 1,
+    "solid": true,
+    "faces": 12,
+    "edges": 29,
+    "volume": 2997444637.6725397,
+    "area": 12494601.758028034,
+    "centroid": [
+      -156.54721302982017,
+      -5.073945251656225,
+      18.680125826005398
+    ],
+    "inertia": [
+      [
+        1131006768176339.8,
+        11637865689765.832,
+        -42858335656198.42
+      ],
+      [
+        11637865689765.832,
+        1459634723949881.5,
+        -324852484174.74084
+      ],
+      [
+        -42858335656198.42,
+        -324852484174.74084,
+        863478028427995.0
+      ]
+    ]
+  },
+  "export": {
+    "format": "AP242_ED2",
+    "tolerance": 0.0001,
+    "settings": {
+      "CHOOSE_DIRECTION": "UG to STEP",
+      "LOG_FILE": "ugstep242.log",
+      "MODULES_MASK": "Solids,Wireframe,Surfaces,Facet Bodies,PMI",
+      "APPLICATION_PROTOCOL": "AP242_ED2",
+      "UGI_LAYERE_MASK": "",
+      "UGI_LAYERD_MASK": "",
+      "MESSAGES": "Error",
+      "EXPORT_VALIDATION_PROP": "",
+      "EXPORT_USER_DEFINED_ATTRIBUTES": "Off",
+      "EXPORT_SYSTEM_ATTRIBUTES": "Off",
+      "EXPORT_MATERIAL": "Off",
+      "Author": "",
+      "Company": "",
+      "Authorization": "",
+      "Description": "",
+      "EXPORT_EXTERNAL_REFERENCES": "Off",
+      "EXPORT_SOLIDS_AND_SURFACES_AS": "PRECISE",
+      "EXPORT_CONVERGENT_BODY_AS": "PRECISE_AND_TESSELLATION",
+      "EXPORT_PMI_AS": "TESSELLATION",
+      "KINEMATICS_APPLICATION": "ANIMATION_DESIGNER",
+      "PROCESS_HIDDEN_OBJECTS": "No",
+      "PA_EDGE_FACE_BSPLINE_APPROX_TOL": "0.00010000000",
+      "REFERENCE_CSYS_FOR_EXPORT": "ABS",
+      "USER_DEFINED_CSYS_FOR_EXPORT": "0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0"
+    }
+  },
+  "warnings": [],
+  "chain": "tangent",
+  "chain_angle": 0.5,
+  "edges_chained": 2,
+  "ball_residual": {
+    "grid": 16,
+    "faces": [
+      {
+        "samples": 256,
+        "support_pair": 1,
+        "max_residuals": [
+          7.631228982063476e-12,
+          5.4569682106375694e-12
+        ],
+        "candidate_max_residuals": [
+          39.090191067985074,
+          47.49637968920979,
+          7.631228982063476e-12,
+          4.812075922427667
+        ]
+      },
+      {
+        "samples": 246,
+        "support_pair": 0,
+        "max_residuals": [
+          7.794653811288299e-12,
+          1.5290879673557356e-11
+        ],
+        "candidate_max_residuals": [
+          1.5290879673557356e-11,
+          4.945069254567159,
+          0.0003797458567760259,
+          4.821346302931836
+        ]
+      }
+    ]
+  }
+}

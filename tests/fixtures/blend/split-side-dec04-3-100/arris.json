@@ -1,0 +1,734 @@
+{
+  "historical_f13c1f85": {
+    "blend": {
+      "audit": "Ok(())",
+      "body": "b15",
+      "change": {
+        "area": -0.7062979872399637,
+        "volume": -0.01769636286093146
+      },
+      "result": {
+        "area": 309.13708252740525,
+        "centroid": [
+          -1.4499166661089078,
+          -30.18324815519327,
+          -96.02898969774306
+        ],
+        "classifications": {
+          "negative_center": "in",
+          "positive_center": "out",
+          "selected_rim": "out"
+        },
+        "shells_faces_edges_vertices": [
+          1,
+          6,
+          11,
+          7
+        ],
+        "volume": 334.9446686468091
+      },
+      "section": {
+        "faces": [
+          83,
+          84
+        ],
+        "outcome": {
+          "error": "DegenerateSection { a: Surface(Nurbs), b: Surface(Nurbs), fault: CrowdedSingularity }"
+        },
+        "trims": [
+          {
+            "coedges": [
+              [
+                {
+                  "edge": "e151",
+                  "orientation": "Reversed",
+                  "pcurve": "p179",
+                  "pcurve_kind": "Line",
+                  "range": [
+                    0.6830278228047065,
+                    1.7722094758478208
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      0.0,
+                      0.6830278228047065
+                    ],
+                    [
+                      0.0,
+                      1.7722094758478208
+                    ]
+                  ]
+                },
+                {
+                  "edge": "e153",
+                  "orientation": "Forward",
+                  "pcurve": "p176",
+                  "pcurve_kind": "Nurbs",
+                  "range": [
+                    0.0,
+                    6.283185307179586
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      0.0,
+                      0.6830278228047064
+                    ],
+                    [
+                      0.9999999999999662,
+                      0.6884931421840855
+                    ]
+                  ]
+                },
+                {
+                  "edge": "e152",
+                  "orientation": "Forward",
+                  "pcurve": "p178",
+                  "pcurve_kind": "Line",
+                  "range": [
+                    0.6884931421840851,
+                    1.7722094758478208
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      1.0,
+                      0.6884931421840851
+                    ],
+                    [
+                      1.0,
+                      1.7722094758478208
+                    ]
+                  ]
+                },
+                {
+                  "edge": "e150",
+                  "orientation": "Forward",
+                  "pcurve": "p177",
+                  "pcurve_kind": "Nurbs",
+                  "range": [
+                    0.0,
+                    1.3894111583086481
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      0.9999999914440281,
+                      1.7722094758480242
+                    ],
+                    [
+                      0.0,
+                      1.7722094758478215
+                    ]
+                  ]
+                }
+              ]
+            ],
+            "domains": [
+              [
+                0.0,
+                1.0
+              ],
+              [
+                0.6796467094257136,
+                1.7722094758478208
+              ]
+            ],
+            "kind": "Nurbs",
+            "surface": "S34",
+            "tolerance": 1e-07
+          },
+          {
+            "coedges": [
+              [
+                {
+                  "edge": "e155",
+                  "orientation": "Forward",
+                  "pcurve": "p182",
+                  "pcurve_kind": "Line",
+                  "range": [
+                    1.7722094757835969,
+                    5.594692165027952
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      1.0,
+                      1.7722094757835969
+                    ],
+                    [
+                      1.0,
+                      5.594692165027952
+                    ]
+                  ]
+                },
+                {
+                  "edge": "e156",
+                  "orientation": "Reversed",
+                  "pcurve": "p181",
+                  "pcurve_kind": "Nurbs",
+                  "range": [
+                    0.0,
+                    6.283185307179586
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      0.0,
+                      5.6001574839401265
+                    ],
+                    [
+                      0.9999999999999709,
+                      5.5946921650279515
+                    ]
+                  ]
+                },
+                {
+                  "edge": "e154",
+                  "orientation": "Reversed",
+                  "pcurve": "p183",
+                  "pcurve_kind": "Line",
+                  "range": [
+                    1.7722094757835969,
+                    5.600157483940126
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      0.0,
+                      1.7722094757835969
+                    ],
+                    [
+                      0.0,
+                      5.600157483940126
+                    ]
+                  ]
+                },
+                {
+                  "edge": "e150",
+                  "orientation": "Reversed",
+                  "pcurve": "p180",
+                  "pcurve_kind": "Nurbs",
+                  "range": [
+                    0.0,
+                    1.3894111583086481
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      1.0,
+                      1.7722094757833935
+                    ],
+                    [
+                      1.5638269539779862e-09,
+                      1.7722094757834939
+                    ]
+                  ]
+                }
+              ]
+            ],
+            "domains": [
+              [
+                0.0,
+                1.0
+              ],
+              [
+                1.7722094757835969,
+                5.6035385977538725
+              ]
+            ],
+            "kind": "Nurbs",
+            "surface": "S35",
+            "tolerance": 1e-07
+          }
+        ]
+      }
+    },
+    "negative": {
+      "area": 309.8433805146452,
+      "centroid": [
+        -1.4495907271208373,
+        -30.183039333781238,
+        -96.02887474035639
+      ],
+      "classifications": {
+        "negative_center": "in",
+        "positive_center": "out",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        4,
+        6,
+        4
+      ],
+      "volume": 334.96236500967
+    },
+    "plane": {
+      "normal": [
+        0.11037377858332915,
+        -0.040886540585659985,
+        0.9930488003115333
+      ],
+      "origin": [
+        2.6869958510923544,
+        -27.6382356775543,
+        -93.66873240374382
+      ],
+      "x": [
+        -0.014865854767734275,
+        0.9989737937243774,
+        0.04278277473411182
+      ]
+    },
+    "positive": {
+      "area": 184.524138141023,
+      "centroid": [
+        3.490078726666365,
+        -27.254647827341625,
+        -92.26612606301335
+      ],
+      "classifications": {
+        "negative_center": "out",
+        "positive_center": "in",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        4,
+        6,
+        4
+      ],
+      "volume": 139.12532532243597
+    },
+    "probes": [
+      {
+        "label": "positive_center",
+        "point": [
+          3.490078726666365,
+          -27.254647827341625,
+          -92.26612606301335
+        ]
+      },
+      {
+        "label": "negative_center",
+        "point": [
+          -1.4495907271208373,
+          -30.183039333781238,
+          -96.02887474035639
+        ]
+      },
+      {
+        "label": "selected_rim",
+        "point": [
+          2.8801547037834183,
+          -24.006488804026787,
+          -93.54067233915978
+        ]
+      }
+    ],
+    "rim": "Forward e38",
+    "rim_range": [
+      0.7306909717889426,
+      1.7722094758565905
+    ],
+    "rim_tolerance": 1e-07,
+    "selector": [
+      2.8801547037834183,
+      -24.006488804026787,
+      -93.54067233915978
+    ],
+    "full": {
+      "positive": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "negative": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "result": [
+        "live Full",
+        "S5? s15: f83 (NURBS) against f84 (NURBS) is not decided",
+        "native read-back Full",
+        "S5? s0: f4 (NURBS) against f5 (NURBS) is not decided"
+      ]
+    }
+  },
+  "start_1d63e910": {
+    "blend": {
+      "audit": "Ok(())",
+      "body": "b15",
+      "change": {
+        "area": -0.7062979759935502,
+        "volume": -0.017696350993617216
+      },
+      "result": {
+        "area": 309.13708253865167,
+        "centroid": [
+          -1.4499166660428473,
+          -30.183248155145584,
+          -96.02898969767857
+        ],
+        "classifications": {
+          "negative_center": "in",
+          "positive_center": "out",
+          "selected_rim": "out"
+        },
+        "shells_faces_edges_vertices": [
+          1,
+          6,
+          11,
+          7
+        ],
+        "volume": 334.9446686586764
+      },
+      "section": {
+        "faces": [
+          83,
+          84
+        ],
+        "outcome": {
+          "branches": 0,
+          "isocurves": 1,
+          "points": 0
+        },
+        "trims": [
+          {
+            "coedges": [
+              [
+                {
+                  "edge": "e151",
+                  "orientation": "Reversed",
+                  "pcurve": "p179",
+                  "pcurve_kind": "Line",
+                  "range": [
+                    0.6830278228047065,
+                    1.7722094758478208
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      0.0,
+                      0.6830278228047065
+                    ],
+                    [
+                      0.0,
+                      1.7722094758478208
+                    ]
+                  ]
+                },
+                {
+                  "edge": "e153",
+                  "orientation": "Forward",
+                  "pcurve": "p176",
+                  "pcurve_kind": "Nurbs",
+                  "range": [
+                    0.0,
+                    6.283185307179586
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      0.0,
+                      0.6830278228047064
+                    ],
+                    [
+                      0.9999999999999662,
+                      0.6884931421840855
+                    ]
+                  ]
+                },
+                {
+                  "edge": "e152",
+                  "orientation": "Forward",
+                  "pcurve": "p178",
+                  "pcurve_kind": "Line",
+                  "range": [
+                    0.6884931421840851,
+                    1.7722094758478208
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      1.0,
+                      0.6884931421840851
+                    ],
+                    [
+                      1.0,
+                      1.7722094758478208
+                    ]
+                  ]
+                },
+                {
+                  "edge": "e150",
+                  "orientation": "Forward",
+                  "pcurve": "p177",
+                  "pcurve_kind": "Nurbs",
+                  "range": [
+                    0.0,
+                    1.3894111583086481
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      0.9999999914440281,
+                      1.7722094758480242
+                    ],
+                    [
+                      0.0,
+                      1.7722094758478215
+                    ]
+                  ]
+                }
+              ]
+            ],
+            "domains": [
+              [
+                0.0,
+                1.0
+              ],
+              [
+                0.6796467094257136,
+                1.7722094758478208
+              ]
+            ],
+            "kind": "Nurbs",
+            "surface": "S34",
+            "tolerance": 1e-07
+          },
+          {
+            "coedges": [
+              [
+                {
+                  "edge": "e155",
+                  "orientation": "Forward",
+                  "pcurve": "p182",
+                  "pcurve_kind": "Line",
+                  "range": [
+                    1.7722094757835969,
+                    5.594692165027952
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      1.0,
+                      1.7722094757835969
+                    ],
+                    [
+                      1.0,
+                      5.594692165027952
+                    ]
+                  ]
+                },
+                {
+                  "edge": "e156",
+                  "orientation": "Reversed",
+                  "pcurve": "p181",
+                  "pcurve_kind": "Nurbs",
+                  "range": [
+                    0.0,
+                    6.283185307179586
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      0.0,
+                      5.6001574839401265
+                    ],
+                    [
+                      0.9999999999999709,
+                      5.5946921650279515
+                    ]
+                  ]
+                },
+                {
+                  "edge": "e154",
+                  "orientation": "Reversed",
+                  "pcurve": "p183",
+                  "pcurve_kind": "Line",
+                  "range": [
+                    1.7722094757835969,
+                    5.600157483940126
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      0.0,
+                      1.7722094757835969
+                    ],
+                    [
+                      0.0,
+                      5.600157483940126
+                    ]
+                  ]
+                },
+                {
+                  "edge": "e150",
+                  "orientation": "Reversed",
+                  "pcurve": "p180",
+                  "pcurve_kind": "Nurbs",
+                  "range": [
+                    0.0,
+                    1.3894111583086481
+                  ],
+                  "tolerance": 1e-07,
+                  "uv_ends": [
+                    [
+                      1.0,
+                      1.7722094757833935
+                    ],
+                    [
+                      1.5638269539779862e-09,
+                      1.7722094757834939
+                    ]
+                  ]
+                }
+              ]
+            ],
+            "domains": [
+              [
+                0.0,
+                1.0
+              ],
+              [
+                1.7722094757835969,
+                5.6035385977538725
+              ]
+            ],
+            "kind": "Nurbs",
+            "surface": "S35",
+            "tolerance": 1e-07
+          }
+        ]
+      }
+    },
+    "negative": {
+      "area": 309.8433805146452,
+      "centroid": [
+        -1.449590727120838,
+        -30.18303933378124,
+        -96.02887474035639
+      ],
+      "classifications": {
+        "negative_center": "in",
+        "positive_center": "out",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        4,
+        6,
+        4
+      ],
+      "volume": 334.96236500967
+    },
+    "plane": {
+      "normal": [
+        0.11037377858332915,
+        -0.040886540585659985,
+        0.9930488003115333
+      ],
+      "origin": [
+        2.6869958510923544,
+        -27.6382356775543,
+        -93.66873240374382
+      ],
+      "x": [
+        -0.014865854767734275,
+        0.9989737937243774,
+        0.04278277473411182
+      ]
+    },
+    "positive": {
+      "area": 184.524138141023,
+      "centroid": [
+        3.490078726666365,
+        -27.254647827341625,
+        -92.26612606301335
+      ],
+      "classifications": {
+        "negative_center": "out",
+        "positive_center": "in",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        4,
+        6,
+        4
+      ],
+      "volume": 139.12532532243594
+    },
+    "probes": [
+      {
+        "label": "positive_center",
+        "point": [
+          3.490078726666365,
+          -27.254647827341625,
+          -92.26612606301335
+        ]
+      },
+      {
+        "label": "negative_center",
+        "point": [
+          -1.449590727120838,
+          -30.18303933378124,
+          -96.02887474035639
+        ]
+      },
+      {
+        "label": "selected_rim",
+        "point": [
+          2.8801547037834183,
+          -24.006488804026787,
+          -93.54067233915978
+        ]
+      }
+    ],
+    "rim": "Forward e38",
+    "rim_range": [
+      0.7306909717889426,
+      1.7722094758565905
+    ],
+    "rim_tolerance": 1e-07,
+    "selector": [
+      2.8801547037834183,
+      -24.006488804026787,
+      -93.54067233915978
+    ],
+    "full": {
+      "positive": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "negative": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "result": [
+        "live Full",
+        "native read-back Full"
+      ]
+    }
+  },
+  "current_13e17fee": {
+    "change": {
+      "area": -0.7062979759935502,
+      "volume": -0.017696350993560372
+    },
+    "centroid": [
+      -1.4499166660428473,
+      -30.183248155145584,
+      -96.02898969767857
+    ]
+  },
+  "identical_capture_sha256": {
+    "model.arris": "22dfccce484e96d32a7653b2fc3c27cf8ecdcb73cb3d659dd1569355734ea447",
+    "negative.arris": "7cb089a97bf2c814bb233919138bc5665781ef1aac2d648634d76f7ec22058fa",
+    "positive.arris": "99b47b3099a385d953cae8765b3fc80dd9944a7f31d7b8e4632266150a2a847c",
+    "result.arris": "c8fde4f5c7dad483e3c30ef410f0d47bb2065f07de2b7e4210f2d3e7a2fa659c",
+    "provenance.txt": "606e41d67547e8b598ef1cea158d121884fc9664c4dc7bfd3fa627d8e3f9d776"
+  }
+}

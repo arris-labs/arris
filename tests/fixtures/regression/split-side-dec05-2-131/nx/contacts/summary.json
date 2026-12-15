@@ -1,0 +1,98 @@
+{
+  "source": {
+    "version": "NX v2506",
+    "build": "9120",
+    "parasolid": null,
+    "journal": "62c6209+d89c70e925da"
+  },
+  "verdict": "builds",
+  "why": null,
+  "edges_found": [
+    1
+  ],
+  "edges_chained": 2,
+  "scale": 100,
+  "change": {
+    "volume": -0.018231442826136948,
+    "area": -0.7693573272802401
+  },
+  "native_ball_residuals": [
+    {
+      "samples": 256,
+      "support_pair": 0,
+      "max_residuals": [
+        5.996980689815245e-14,
+        9.987743965211848e-13
+      ]
+    }
+  ],
+  "step_read_back": {
+    "exact_check": true,
+    "measures": {
+      "degenerate": false,
+      "counts": {
+        "vertices": 8,
+        "edges": 12,
+        "faces": 5,
+        "loops": 6,
+        "shells": 1,
+        "solids": 1
+      },
+      "volume": 52.7566127036037,
+      "area": 114.73446665408342,
+      "centroid": [
+        0.029883606586461307,
+        -0.05692541250632742,
+        1.5182719509778506
+      ],
+      "inertia": [
+        [
+          869.7754456840912,
+          -0.11775668393899641,
+          10.603438777987247
+        ],
+        [
+          -0.11775668393899641,
+          870.1022494625579,
+          -19.482858012194203
+        ],
+        [
+          10.603438777987247,
+          -19.482858012194203,
+          32.99926537910591
+        ]
+      ],
+      "euler_characteristic": 0,
+      "genus": 1,
+      "probes": [
+        {
+          "label": "positive_center",
+          "point": [
+            -0.15519191072251876,
+            0.24542800345704463,
+            -6.410326908088592
+          ],
+          "class": "out"
+        },
+        {
+          "label": "negative_center",
+          "point": [
+            0.030001395635436523,
+            -0.0571216421554039,
+            1.515277174100082
+          ],
+          "class": "in"
+        },
+        {
+          "label": "selected_rim",
+          "point": [
+            -0.5985441495302527,
+            -0.9467518271629316,
+            -6.576441939350191
+          ],
+          "class": "out"
+        }
+      ]
+    }
+  }
+}

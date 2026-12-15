@@ -498,6 +498,8 @@ blend/split-rim-two-edge-vertex-fillet: 8
 blend/split-side-bore-chamfer-fold: 85396
 blend/split-side-bore-fillet-crossing: 120521
 blend/split-side-chamfer-full: 113900
+blend/split-side-dec04-1-3: 215474
+blend/split-side-dec04-3-100: 380695
 blend/split-side-dec11-chamfer-0-96: 94047
 blend/split-side-dec11-fillet-2-12: 274357
 blend/split-side-dec11-fillet-3-72: 825021

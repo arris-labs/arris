@@ -1,0 +1,106 @@
+{
+  "source": {
+    "version": "NX v2506",
+    "build": "9120",
+    "parasolid": null,
+    "journal": "62c6209+d89c70e925da"
+  },
+  "verdict": "builds",
+  "why": null,
+  "edges_found": [
+    1
+  ],
+  "edges_chained": 2,
+  "scale": 100,
+  "change": {
+    "volume": -0.0082267072057724,
+    "area": -0.32991002412009984
+  },
+  "native_ball_residuals": [
+    {
+      "samples": 256,
+      "support_pair": 1,
+      "max_residuals": [
+        7.631228982063476e-14,
+        5.456968210637569e-14
+      ]
+    },
+    {
+      "samples": 246,
+      "support_pair": 0,
+      "max_residuals": [
+        7.7946538112883e-14,
+        1.5290879673557356e-13
+      ]
+    }
+  ],
+  "step_read_back": {
+    "exact_check": true,
+    "measures": {
+      "degenerate": false,
+      "counts": {
+        "vertices": 19,
+        "edges": 29,
+        "faces": 12,
+        "loops": 12,
+        "shells": 1,
+        "solids": 1
+      },
+      "volume": 2997.44463423788,
+      "area": 1249.4601742789062,
+      "centroid": [
+        -1.565472137776716,
+        -0.05073945682719394,
+        0.18680125008889137
+      ],
+      "inertia": [
+        [
+          113100.67657390106,
+          1163.7866539487777,
+          -4285.833388776703
+        ],
+        [
+          1163.7866539487777,
+          145963.47202643924,
+          -32.48521658518191
+        ],
+        [
+          -4285.833388776703,
+          -32.48521658518191,
+          86347.80266165921
+        ]
+      ],
+      "euler_characteristic": 2,
+      "genus": 0,
+      "probes": [
+        {
+          "label": "positive_center",
+          "point": [
+            -1.5654523643164062,
+            -0.05072489835061798,
+            0.18680074300678334
+          ],
+          "class": "in"
+        },
+        {
+          "label": "negative_center",
+          "point": [
+            7.659804546264174,
+            0.2481984222908761,
+            -0.9140215398082107
+          ],
+          "class": "out"
+        },
+        {
+          "label": "selected_rim",
+          "point": [
+            6.54412445217242,
+            5.2620989263549784,
+            9.047679820686563
+          ],
+          "class": "out"
+        }
+      ]
+    }
+  }
+}

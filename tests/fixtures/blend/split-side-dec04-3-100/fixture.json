@@ -1,0 +1,109 @@
+{
+  "description": "dec04-3-100 Nightly minimal input, radius 0.05 on the first negative cap coedge.",
+  "params": {
+    "size": 0.05
+  },
+  "variants": {},
+  "steps": [
+    {
+      "name": "stock",
+      "op": "cylinder",
+      "base": [
+        0,
+        0,
+        -8.140399376034296
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "radius": 3.0445040012948277,
+      "height": 16.28079875206859
+    },
+    {
+      "name": "posed_stock",
+      "op": "transform",
+      "of": "stock",
+      "rotate": {
+        "axis": [
+          0.3585960190847992,
+          0.46413735301431774,
+          0.8099292639690191
+        ],
+        "angle_deg": 146.79251973846772
+      },
+      "translate": [
+        0.0,
+        -29.32367633130588,
+        -94.92466207142941
+      ]
+    },
+    {
+      "name": "side",
+      "op": "split",
+      "of": "posed_stock",
+      "plane": {
+        "normal": [
+          0.11037377858332915,
+          -0.040886540585659985,
+          0.9930488003115333
+        ],
+        "origin": [
+          2.6869958510923544,
+          -27.6382356775543,
+          -93.66873240374382
+        ],
+        "x": [
+          -0.014865854767734275,
+          0.9989737937243774,
+          0.04278277473411182
+        ]
+      },
+      "side": -1
+    },
+    {
+      "name": "result",
+      "op": "fillet",
+      "of": "side",
+      "edges": [
+        [
+          2.8801547037834183,
+          -24.006488804026787,
+          -93.54067233915978
+        ]
+      ],
+      "radius": "size"
+    }
+  ],
+  "result": "result",
+  "probes": [
+    {
+      "label": "positive_center",
+      "point": [
+        3.490078726666365,
+        -27.254647827341625,
+        -92.26612606301335
+      ]
+    },
+    {
+      "label": "negative_center",
+      "point": [
+        -1.449590727120838,
+        -30.18303933378124,
+        -96.02887474035639
+      ]
+    },
+    {
+      "label": "selected_rim",
+      "point": [
+        2.8801547037834183,
+        -24.006488804026787,
+        -93.54067233915978
+      ]
+    }
+  ],
+  "analytic": {
+    "measure_differs": "Native NX ball centres miss both original support offsets by at most 7.4e-12 in fixture units. The Open CASCADE stripes miss those offsets by up to 7.27e-6. Compare the in-memory result-minus-operand measures."
+  }
+}
