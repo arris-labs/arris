@@ -52,7 +52,7 @@ Each grade sets the tier. **[1]** routine with mechanical tests,
   Take Open CASCADE and native NX records before choosing any new law.
   Add direct tests in `split_prop` and oracle fixtures for each draw.
   Put remaining failures in `regression/` with ignored desired assertions.
-- [ ] Step 2 **[3]** — Resolve 0/135 first. Bound the cylinder residual
+- [x] Step 2 **[3]** — Resolve 0/135 first. Bound the cylinder residual
   on the retained spline patches and locate contacts relative to both
   trims. Pin the exact result and a crossing control. If needed correct
   the first failing layer, promote the fixture and rerun 0/135.
@@ -137,6 +137,13 @@ bash "$prior/replay-gym.sh" "$inputs" "$gym_source" "$out/gym"
   Dec 5 NURBS pair returns `Unsupported` at the sampled patch-flush
   guard beside `e98`. Step 3 must determine what the guard is seeing and
   decide both trims. Native NX builds all four nominal fillets.
+- *Settled in step 2.* The 0/135 cylinder trim and the retained spline
+  patches confine all possible contact to the tolerance of `e120`.
+  [ADR-0145](../adr/0145-enclose-a-refused-cylinder-section-at-a-shared-arc.md)
+  applies that bound in S5 after `TubeCircle`. The live and native Full
+  rows clear on byte-identical bodies and provenance. The crossing
+  control leaves the pair unchecked when its second branch enters the
+  cylinder trim.
 - *Settled in step 1.* Dec 4 1/3 passes the custom native corpus
   comparison. Its [open tessellation](../../tests/fixtures/regression/split-side-dec04-1-3-mesh/README.md)
   remains an independent ignored regression.

@@ -23,18 +23,30 @@ of `1e-7` on all four draws.
 | --- | --- | --- | --- | --- |
 | [Dec 4 1/3][case1] | Negative `+e79` | `e244`, `[0, 1.5195277908240643]` | `s16 f118/f119` / `s0 f8/f9` | Clean / clean |
 | [Dec 4 3/100][case2] | Negative `+e38` | `e150`, `[0, 1.3894111583086481]` | `s15 f83/f84` / `s0 f4/f5` | Clean / clean |
-| [Dec 5 0/135][case3] | Positive `+e82` | `e120`, `[0, 1.4869767770319835]` | `s13 f69/f70` / `s0 f10/f11` | Same unchecked pair live and native |
+| [Dec 5 0/135][case3] | Positive `+e82` | `e120`, `[0, 1.4869767770319835]` | `s13 f69/f70` / `s0 f10/f11` | Unchecked at start, clean after the shared-arc enclosure |
 | [Dec 5 2/131][case4] | Negative `+e46` | `e98`, `[0, 1.0542472151797535]` | `s17 f69/f70` / `s0 f4/f5` | Same unchecked pair live and native |
 
 The old Dec 4 NURBS pair sections returned `CrowdedSingularity`. Dec 5
-0/135 still returns `TubeCircle` on a radius-`0.05` table cylinder
-against a walked stripe. The retained shared edge is a circular
-isocurve of the stripe at `v = 4.628159403783683`. Dec 5 2/131 returns
+0/135 returns `TubeCircle` on a radius-`0.05` table cylinder against a
+walked stripe. The retained shared edge is a circular isocurve of the
+stripe at `v = 4.628159403783746`. The squared cylinder residual lies
+in `[-3.586e-6, 1.297e-9]` over eight rational Bézier patches, including
+the slight extension to cover the spline trim. The cylinder trim lies
+on the opposite axial side of the arc, up to rounding. The axial
+interval left by both trims is `[-5.26e-12, 3.904e-16]` relative to the arc.
+Including the arc fit keeps contact within the `1e-7` edge tolerance.
+Full passes live and after native read-back on the same captured bytes
+and provenance. The synthetic crossing control puts the extra section
+inside the cylinder trim and leaves the pair unchecked. The prior
+NURBS crossing control still reports the branch when both trims include
+it. [ADR-0145](../../adr/0145-enclose-a-refused-cylinder-section-at-a-shared-arc.md)
+states the bound.
+
+Dec 5 2/131 returns
 `Unsupported` at the NURBS marcher's sampled patch-flush guard, ahead
 of boundary seed insertion. The shared arc is present in both trims.
-Each unchecked row leaves the section away from the seam unresolved.
-The two Dec 5 direct and oracle tests are ignored with the desired
-clean Full assertions. The independent recipe renumbers the 0/135 pair
+The Dec 5 2/131 direct and oracle tests retain the desired clean Full
+assertions under `ignore`. The independent recipe renumbers the 0/135 pair
 to `s2g1 f25g1/f40` and the 2/131 pair to `s5g1 f18g1/f19g1`.
 
 ## Independent oracle records
@@ -87,7 +99,7 @@ assertions. Dec 4 3/100 also passes the standard corpus path.
 [dec5]: https://github.com/arris-labs/arris/actions/runs/47510597776/artifacts/15936145594
 [case1]: ../../../tests/fixtures/blend/split-side-dec04-1-3
 [case2]: ../../../tests/fixtures/blend/split-side-dec04-3-100
-[case3]: ../../../tests/fixtures/regression/split-side-dec05-0-135
+[case3]: ../../../tests/fixtures/blend/split-side-dec05-0-135
 [case4]: ../../../tests/fixtures/regression/split-side-dec05-2-131
 [mesh]: ../../../tests/fixtures/regression/split-side-dec04-1-3-mesh/README.md
 
@@ -123,7 +135,11 @@ for entry in historical:f13c1f85 start:1d63e910 current:13e17fee; do
   test "$status" = 100 || exit 1
 done
 bash "$evidence/replay-historical.sh" "$capture/historical-tree" "$capture/historical-chunks"
-python3 "$evidence/capture_arris.py" "$inputs" "$capture" tests/fixtures
+ARRIS_SPLIT_DEC4_5_CAPTURE="$capture/resolved" ARRIS_PROPTEST_CASES=16 \
+  cargo nextest run --profile fast -p arris-ops --test split_prop \
+  -E 'test(=dec4_5::split_side_dec05_fillet_0_135)'
+python3 "$evidence/capture_arris.py" "$inputs" "$capture" tests/fixtures \
+  --resolved "$capture/resolved"
 ```
 
 The snapshots retain `model.arris` with original arena IDs, both

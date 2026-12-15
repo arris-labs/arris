@@ -91,6 +91,15 @@ an incomplete enclosure leave the proof undecided.
 [ADR-0142](../adr/0142-enclose-a-refused-plane-section-at-a-shared-vertex.md)
 gives the input limits and outward arithmetic.
 
+When a cylinder–NURBS trace returns `TubeCircle`, S5 can bound its
+contact against a shared circular edge. It covers the spline trim with
+outward rational Bézier spans and intersects their axial ranges with
+the cylinder's trim enclosure. Every surviving cylinder point must
+reach the finite shared arc within the edge's own tolerance. The
+bound includes the arc's angular ends and its 3D fit to the cylinder
+chart. Incomplete bounds leave the pair unchecked. See
+[ADR-0145](../adr/0145-enclose-a-refused-cylinder-section-at-a-shared-arc.md).
+
 Two walked stripes that meet at a seam supply an exact
 isocurve to the section. S5 tests that isocurve against both trims using
 the shared-edge tolerance. The [posed bore rim replay](../../tests/fixtures/blend/split-side-dec11-fillet-2-12/README.md)

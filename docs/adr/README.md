@@ -155,3 +155,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0142](0142-enclose-a-refused-plane-section-at-a-shared-vertex.md) | Enclose a refused plane section at a shared vertex | accepted |
 | [0143](0143-prioritize-work-by-impact-and-effort.md) | Prioritize work by impact and effort, replay before planning and size coordination by risk | accepted |
 | [0144](0144-measure-volume-and-moments-in-shell-local-frames.md) | Measure volume and moments in shell-local frames | accepted |
+| [0145](0145-enclose-a-refused-cylinder-section-at-a-shared-arc.md) | Enclose a refused cylinder section at a shared arc | accepted |

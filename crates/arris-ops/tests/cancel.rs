@@ -225,20 +225,25 @@ fn a_budget_interrupts_the_exposed_cylinder_bridge() {
 
 #[test]
 fn split_side_dec11_fillet_interrupts_and_retries() {
-    assert_split_side_dec11_interrupts_and_retries("blend/split-side-dec11-fillet-3-72");
+    assert_split_side_interrupts_and_retries("blend/split-side-dec11-fillet-3-72");
 }
 
 #[test]
 fn split_side_dec11_chamfer_interrupts_and_retries() {
-    assert_split_side_dec11_interrupts_and_retries("blend/split-side-dec11-chamfer-0-96");
+    assert_split_side_interrupts_and_retries("blend/split-side-dec11-chamfer-0-96");
 }
 
 #[test]
 fn split_side_dec11_seam_fillet_interrupts_and_retries() {
-    assert_split_side_dec11_interrupts_and_retries("blend/split-side-dec11-fillet-2-12");
+    assert_split_side_interrupts_and_retries("blend/split-side-dec11-fillet-2-12");
 }
 
-fn assert_split_side_dec11_interrupts_and_retries(fixture: &str) {
+#[test]
+fn split_side_dec05_mixed_seam_fillet_interrupts_and_retries() {
+    assert_split_side_interrupts_and_retries("blend/split-side-dec05-0-135");
+}
+
+fn assert_split_side_interrupts_and_retries(fixture: &str) {
     let dir = fixtures::corpus_root().join(fixture);
     for variant in fixtures::load(&dir).unwrap().recipe.variant_names() {
         let inputs = corpus::inputs(&dir, &variant).unwrap();

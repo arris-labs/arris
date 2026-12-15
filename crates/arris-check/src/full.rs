@@ -684,6 +684,15 @@ impl<'m> Checker<'m> {
             {
                 return Ok(false);
             }
+            Err(GeomError::DegenerateSection {
+                fault: SectionFault::TubeCircle,
+                ..
+            }) if meeting == Meeting::Any
+                && meter.stopped().is_none()
+                && s5::cylinder_contact::prove(self, [(a, sa), (b, sb)], meter).is_some() =>
+            {
+                return Ok(false);
+            }
             Err(_) => return Err(kinds),
         };
         let interior = |range: Interval, at: &dyn Fn(f64) -> Point3| {

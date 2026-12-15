@@ -122,7 +122,6 @@ fn split_side_dec04_fillet_3_100() {
 }
 
 #[test]
-#[ignore = "the retained seam pair remains unchecked at Full"]
 fn split_side_dec05_fillet_0_135() {
     let case = Case {
         cut: MultiCut {
@@ -426,6 +425,13 @@ fn capture(
             let mut pair = draw.stripes.map(|(_, stripe)| stripe);
             pair.sort_unstable();
             let section = section_record(model, pair);
+            if draw.label == "dec05-0-135" {
+                fs::write(
+                    directory.join("cylinder.json"),
+                    serde_json::to_string_pretty(&cylinder_record(model, pair)).unwrap() + "\n",
+                )
+                .unwrap();
+            }
             json!({
                 "result": result,
                 "body": built.id.to_string(),
@@ -522,4 +528,61 @@ fn section_record(model: &Model, pair: [u32; 2]) -> serde_json::Value {
         })
     });
     json!({ "faces": pair, "trims": faces, "outcome": outcome })
+}
+
+fn cylinder_record(model: &Model, pair: [u32; 2]) -> serde_json::Value {
+    use arris_geom::{Curve2, Surface};
+    use serde_json::json;
+
+    let faces = pair.map(|index| model.face(FaceId::new(index, 0)).unwrap());
+    let [Surface::Cylinder { frame, radius }, Surface::Nurbs(spline)] =
+        faces.map(|face| model.surface(face.surface()).unwrap())
+    else {
+        panic!("the retained supports are a cylinder and a spline");
+    };
+    let trims = faces.map(|face| {
+        face.loops()[0]
+            .coedges()
+            .iter()
+            .map(|coedge| {
+                let edge = model.edge(coedge.edge()).unwrap();
+                let (_, range) = edge.curve().unwrap();
+                match model.curve2(coedge.pcurve()).unwrap() {
+                    Curve2::Line { origin, direction } => json!({
+                        "line": [
+                            [origin.x, origin.y],
+                            [direction.x, direction.y],
+                            [range.lo(), range.hi()],
+                        ]
+                    }),
+                    Curve2::Nurbs(curve) => {
+                        let poles: Vec<[f64; 2]> = curve
+                            .control_points()
+                            .iter()
+                            .map(|p| p.coords.into())
+                            .collect();
+                        json!({"poles": poles})
+                    }
+                    other => panic!("unexpected trim kind: {:?}", other.kind()),
+                }
+            })
+            .collect::<Vec<_>>()
+    });
+    let poles: Vec<[f64; 3]> = spline
+        .control_points()
+        .iter()
+        .map(|p| p.coords.into())
+        .collect();
+    let axes = [frame.x(), frame.y(), frame.z()].map(|axis| <[f64; 3]>::from(axis.into_inner()));
+    json!({
+        "origin": frame.origin().coords.as_slice(),
+        "axes": axes,
+        "radius": radius,
+        "degree": spline.degree(),
+        "counts": spline.counts(),
+        "knots": spline.knots(),
+        "poles": poles,
+        "weights": spline.weights(),
+        "trims": trims,
+    })
 }

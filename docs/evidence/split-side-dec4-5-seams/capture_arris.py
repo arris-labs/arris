@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
+from cylinder_bounds import enclose
+
 CASES = (
     ("dec04-1-3", "15817143710", 1, 3, "negative", "s16", "f118 (NURBS)", "f119 (NURBS)",
      "f8 (NURBS)", "f9 (NURBS)", "e244", "CrowdedSingularity", None),
@@ -40,7 +42,7 @@ def normalized_minimum(text):
     return " ".join(case.split())
 
 
-def collect(inputs, captures, fixtures):
+def collect(inputs, captures, fixtures, resolved):
     for (draw, artifact, shard, chunk, side, shell, a, b, na, nb, seam, old_fault,
          new_fault) in CASES:
         property_line = (
@@ -97,6 +99,21 @@ def collect(inputs, captures, fixtures):
             },
             "identical_capture_sha256": hashes,
         }
+        if resolved is not None and draw == "dec05-0-135":
+            path = resolved / draw
+            after = report(path)
+            assert after["full"]["result"] == CLEAN, draw
+            assert after["blend"] == current["blend"], draw
+            for file, digest in hashes.items():
+                assert hashlib.sha256((path / file).read_bytes()).hexdigest() == digest, (draw, file)
+            seam_use, = [use for loop in after["blend"]["section"]["trims"][0]["coedges"]
+                         for use in loop if use["edge"] == seam]
+            cylinder = json.loads((path / "cylinder.json").read_text())
+            data["resolved"] = {
+                "full": after["full"],
+                "section": after["blend"]["section"]["outcome"],
+                "enclosure": enclose(cylinder, seam_use),
+            }
         (fixture / "arris.json").write_text(json.dumps(data, indent=2) + "\n")
 
 
@@ -105,5 +122,6 @@ if __name__ == "__main__":
     parser.add_argument("inputs", type=Path)
     parser.add_argument("captures", type=Path)
     parser.add_argument("fixtures", type=Path)
+    parser.add_argument("--resolved", type=Path)
     args = parser.parse_args()
-    collect(args.inputs, args.captures, args.fixtures)
+    collect(args.inputs, args.captures, args.fixtures, args.resolved)

@@ -712,5 +712,50 @@
     "positive.arris": "ded265805598ab26cd99354cb2535e5ee78b82b5314a8308c986606113ae5f27",
     "result.arris": "e2841a2023d80c056a6edbd43526d6a8e8d7146b677918f3cffac3b6bb01164c",
     "provenance.txt": "697a0f65e59efad2156e60d09f863e3c3d49eedfcf5935bb1d2a9fd8d7170068"
+  },
+  "resolved": {
+    "full": {
+      "positive": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "negative": [
+        "live Full",
+        "native read-back Full"
+      ],
+      "result": [
+        "live Full",
+        "native read-back Full"
+      ]
+    },
+    "section": {
+      "error": "DegenerateSection { a: Surface(Nurbs), b: Surface(Cylinder), fault: TubeCircle }"
+    },
+    "enclosure": {
+      "patches": 8,
+      "spline_trim_hull": [
+        [
+          -5e-324,
+          1.0000000000000002
+        ],
+        [
+          4.626537127962801,
+          4.628159403783855
+        ]
+      ],
+      "full_extended_spline_axial_offset": [
+        -5.2599249174118636e-12,
+        0.14946780166979487
+      ],
+      "full_extended_spline_squared_radial_residual": [
+        -3.5853954111342306e-06,
+        1.2961837070790753e-09
+      ],
+      "possible_contact_axial_offset_after_both_trims": [
+        -5.2599249174118636e-12,
+        3.9031278209478165e-16
+      ],
+      "shared_arc_tolerance": 1e-07
+    }
   }
 }

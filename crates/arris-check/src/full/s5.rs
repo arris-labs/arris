@@ -6,6 +6,8 @@ use arris_math::{Aabb, Interval, RELATIVE_ROUNDING, real};
 
 use crate::domain::FaceDomain;
 
+pub(super) mod cylinder_contact;
+mod patch_contact;
 pub(super) mod plane_contact;
 
 /// Depth of a cover, split first along v and then along u. For a loft v
@@ -781,6 +783,135 @@ mod tests {
             let pair = compared_reports(unpruned, &model, body);
             assert_eq!(pair.violations(), full.violations());
             assert_eq!(pair.unchecked(), full.unchecked());
+        }
+    }
+
+    #[test]
+    fn s5_cylinder_seam_enclosure_keeps_the_axial_crossing_unchecked() {
+        use arris_geom::{GeomError, SectionFault, trace_section};
+        use arris_math::{Control, Meter, Point2, Stop};
+        use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2, TAU};
+
+        for (height, shift, admitted, face_scale) in [
+            (-1.0, 0.0, true, [1.0, 4.0]),
+            (-1.0, TAU, true, [4.0, 1.0]),
+            (1.0, 0.0, false, [1.0, 4.0]),
+        ] {
+            let mut model = Model::default();
+            let cylinder = Surface::Cylinder {
+                frame: Frame::world(),
+                radius: 1.0,
+            };
+            let u = Interval::new(shift, shift + FRAC_PI_2).unwrap();
+            // The rational quarter arc is exact at v=0 and v=1/2.
+            // The u=0 boundary is also on the cylinder throughout.
+            let poles = [(1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+                .into_iter()
+                .enumerate()
+                .flat_map(|(i, (x, y))| {
+                    let radii = if i == 0 { [1.0; 3] } else { [1.0, 0.75, 1.5] };
+                    [0.0, 0.5, 1.0]
+                        .into_iter()
+                        .zip(radii)
+                        .map(move |(v, r)| Point3::new(r * x, r * y, height * v))
+                })
+                .collect();
+            let spline = Surface::Nurbs(
+                NurbsSurface::new(
+                    [2; 2],
+                    [
+                        vec![u.lo(), u.lo(), u.lo(), u.hi(), u.hi(), u.hi()],
+                        vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+                    ],
+                    poles,
+                    [1.0, FRAC_1_SQRT_2, 1.0]
+                        .into_iter()
+                        .flat_map(|w| [w; 3])
+                        .collect(),
+                )
+                .unwrap(),
+            );
+            let tolerance = model.precision().tolerance();
+            let mut check_section = Meter::default();
+            assert!(matches!(
+                trace_section(
+                    &cylinder,
+                    &spline,
+                    &Aabb::of_points(&[[-2.0; 3], [2.0; 3]]).unwrap(),
+                    tolerance,
+                    &mut check_section
+                ),
+                Err(GeomError::DegenerateSection {
+                    fault: SectionFault::TubeCircle,
+                    ..
+                })
+            ));
+            let point = spline.point(u.midpoint(), 0.5);
+            let projection = cylinder.project(point).unwrap();
+            assert!(projection.distance < tolerance.linear);
+            assert!(spline.point(u.midpoint(), 0.25).coords.xy().norm() < 1.0);
+            assert!(spline.point(u.midpoint(), 0.75).coords.xy().norm() > 1.0);
+            assert_eq!(Interval::UNIT.contains(projection.uv.y), !admitted);
+
+            let [a, b] = [cylinder, spline]
+                .into_iter()
+                .zip(face_scale)
+                .map(|(surface, scale)| {
+                    let id = sample_face(&mut model, surface, [u, Interval::UNIT]);
+                    let face = model.face(id).unwrap();
+                    let supplied = Face::new(
+                        face.surface(),
+                        face.loops().to_vec(),
+                        scale * face.tolerance(),
+                    );
+                    model.raw().add_face(supplied)
+                })
+                .collect::<Vec<_>>()
+                .try_into()
+                .unwrap();
+            let use_of = |f| model.face(f).unwrap().loops()[0].coedges()[0].edge();
+            let id = use_of(a);
+            let ea = *model.edge(id).unwrap();
+            let eb = *model.edge(use_of(b)).unwrap();
+            let b = attach(
+                &mut model,
+                b,
+                Some(id),
+                &[(eb.start(), ea.start()), (eb.end(), ea.end())],
+            );
+            let body = shell_of(&mut model, [a, b]);
+            let mut checker = Checker::new(&model, body).unwrap();
+            checker.discretise_faces();
+            let pair = [a, b].map(|f| (f, checker.domains[&f].surface()));
+            let inside = checker.domains[&a].side(Point2::new(u.midpoint(), projection.uv.y));
+            assert_eq!(inside.0 == arris_geom::region2::Side::Inside, !admitted);
+            assert_eq!(
+                checker.domains[&b].side(Point2::new(u.midpoint(), 0.5)).0,
+                arris_geom::region2::Side::Inside
+            );
+            assert_eq!(
+                cylinder_contact::prove(&checker, pair, &mut Meter::default()).is_some(),
+                admitted
+            );
+            assert_eq!(
+                checker
+                    .faces_meet(
+                        a,
+                        b,
+                        &checker.face_boxes(),
+                        super::super::Meeting::Any,
+                        &mut Meter::default()
+                    )
+                    .ok(),
+                admitted.then_some(false)
+            );
+
+            if admitted {
+                let budget = Control::budget(0);
+                let mut meter = Meter::new(&budget);
+                assert!(cylinder_contact::prove(&checker, pair, &mut meter).is_none());
+                assert_eq!(meter.stopped().unwrap().by, Stop::Budget);
+            }
         }
     }
 

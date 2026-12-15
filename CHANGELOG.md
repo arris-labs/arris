@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Full validation accepts a rounded-box split fillet when the cylinder
+  and spline stripes meet within their shared arc's tolerance, including
+  after native read-back.
 - Mass properties of a compound preserve its components' volume and
   volume-weighted centroid, including after native read-back. Planar
   prisms with axial trim gaps measure volume and moments from their caps.
