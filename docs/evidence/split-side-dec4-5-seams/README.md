@@ -19,12 +19,16 @@ isocurve, with zero other branches and zero isolated points. The coedges
 of that shared arc have opposite orientations and a spatial tolerance
 of `1e-7` on all four draws.
 
-| Draw | Rim | Shared arc and range | Historical live / native S5? | Start and current live / native |
-| --- | --- | --- | --- | --- |
-| [Dec 4 1/3][case1] | Negative `+e79` | `e244`, `[0, 1.5195277908240643]` | `s16 f118/f119` / `s0 f8/f9` | Clean / clean |
-| [Dec 4 3/100][case2] | Negative `+e38` | `e150`, `[0, 1.3894111583086481]` | `s15 f83/f84` / `s0 f4/f5` | Clean / clean |
-| [Dec 5 0/135][case3] | Positive `+e82` | `e120`, `[0, 1.4869767770319835]` | `s13 f69/f70` / `s0 f10/f11` | Unchecked at start, clean after the shared-arc enclosure |
-| [Dec 5 2/131][case4] | Negative `+e46` | `e98`, `[0, 1.0542472151797535]` | `s17 f69/f70` / `s0 f4/f5` | Unchecked at start, clean after tracing the retained charts |
+| Draw | Rim | Shared arc and range | Historical live / native S5? | At plan start | After step 3 |
+| --- | --- | --- | --- | --- | --- |
+| [Dec 4 1/3][case1] | Negative `+e79` | `e244`, `[0, 1.5195277908240643]` | `s16 f118/f119` / `s0 f8/f9` | Clean | Clean |
+| [Dec 4 3/100][case2] | Negative `+e38` | `e150`, `[0, 1.3894111583086481]` | `s15 f83/f84` / `s0 f4/f5` | Clean | Clean |
+| [Dec 5 0/135][case3] | Positive `+e82` | `e120`, `[0, 1.4869767770319835]` | `s13 f69/f70` / `s0 f10/f11` | Unchecked | Clean |
+| [Dec 5 2/131][case4] | Negative `+e46` | `e98`, `[0, 1.0542472151797535]` | `s17 f69/f70` / `s0 f4/f5` | Unchecked | Clean |
+
+Clean means zero violations and zero unchecked rows live and after
+native read-back. An unchecked result has the one listed S5 row in
+each check and zero violations.
 
 The old Dec 4 NURBS pair sections returned `CrowdedSingularity`. Dec 5
 0/135 returns `TubeCircle` on a radius-`0.05` table cylinder against a
@@ -117,11 +121,138 @@ two Dec 4 and the Dec 5 2/131 fixtures use the NX changes through
 [ADR-0073](../../adr/0073-a-fixtures-measure-differs-may-rest-on-a-second-oracles-record.md).
 The mixed 0/135 case continues to use the Open CASCADE expectations.
 
+| Draw | Held to | Faces / edges / vertices | Δ volume gap | Δ area gap | Centroid gap |
+| --- | --- | --- | --- | --- | --- |
+| Dec 4 1/3 | Native NX | 10 / 26 / 17 | `2.452e-7` | `3.634e-7` | `1.561e-8` |
+| Dec 4 3/100 | Native NX | 6 / 11 / 7 | `1.615e-6` | `1.729e-6` | `1.836e-8` |
+| Dec 5 0/135 | Open CASCADE | 12 / 29 / 19 | `9.763e-10` | `6.194e-10` | `3.527e-12` |
+| Dec 5 2/131 | Native NX | 6 / 14 / 9 | `5.034e-7` | `1.329e-6` | `5.438e-8` |
+
+The gaps use the exact-call Arris capture. The counts are the common
+Arris and Open CASCADE topology. The measure columns compare the
+absolute differences of the two kernels' in-memory changes.
+
 The separate [Dec 4 1/3 mesh regression][mesh] reaches the mesh stage
 and produces an open mesh at chord `0.001`. Its independent B-Rep
 comparison runs through the native corpus path, with the strict Full,
 native read-back, counts, measures, probes, provenance and dump
 assertions. Dec 4 3/100 also passes the standard corpus path.
+
+## Consumer continuity replay
+
+The Gym replay ran both pinned corpora from one locked wheel built at
+`d58a6ff9c2362182f32a2be9a801d6a061b8c98b`. The wheel's SHA-256 was
+`8e5a440c7f11f41eee7eaafbb078dfd529562bd7218970b8498c573bc8b18575`.
+A control replay at `13e17feebaf2b94377dba957613d51afbdb1e583` before
+the seam changes used the same inputs and produced byte-identical
+copies of all five consumer output files.
+[Dec 11 Gym replay](../split-side-dec11-blends/replay-gym.sh)
+
+| Comparison | BenchCAD | CAD-Recode |
+| --- | --- | --- |
+| Stems, source hashes and verdicts against Dec 11 | 42 match, with 33 agreements and 9 unclassified | 968 match, with 940 builds and 28 typed refusals |
+| Faults and timeouts | 0 / 0 | 0 / 0 |
+| Native SHA-256 and Full reports against Dec 11 | 42 match, with zero violations and zero unchecked rows | |
+| Independent sprocket comparison | Pass | |
+| Legacy oracle archive SHA-256 | Match | Match |
+| Legacy fidelity archive SHA-256 | Differs in numeric deltas across 42 rows | Differs in numeric deltas across 852 rows |
+| Legacy native report SHA-256 | Differs in numeric measures and deltas | |
+
+Compared with Dec 11, the largest change in the reported relative
+deltas is `9.74e-16` for BenchCAD and `4.10e-13` for CAD-Recode.
+The [Dec 11 checksums](../split-side-dec11-blends/outputs.sha256)
+report the same three differences on both revisions. The maintainer
+approved the [pre-seam checksums](outputs.sha256) for this replay.
+The compound measure correction landed before the seam changes.
+[Compound measure retirement evidence](../benchcad-compound-measures/README.md#retirement-verification)
+
+From the Arris root, set `inputs` to the absolute frozen input
+directory and `gym_source` to the Gym checkout. The replay uses Python
+3.12.3, the cached corpus sources and maturin. Set
+`ARRIS_REPLAY_MATURIN` to its absolute path if maturin is outside
+`PATH`.
+
+```sh
+prior="$PWD/docs/evidence/split-side-dec11-blends"
+evidence="$PWD/docs/evidence/split-side-dec4-5-seams"
+out=$(mktemp -d)
+bash "$prior/replay-gym.sh" "$inputs" "$gym_source" "$out/gym" "$evidence/outputs.sha256"
+```
+
+## Direct and oracle replay
+
+All 16 seeded property chunks passed with Full and native read-back on
+both halves and every admitted blend. The property permits internal
+blend errors. The direct calls enforce their expected builds or
+typed refusals.
+
+| Nightly seed | Shard/chunk | Passes |
+| --- | --- | --- |
+| Dec 1 | 0/102 | 1 |
+| Dec 4 | 1/3, 3/100 | 2 |
+| Dec 5 | 0/135, 2/131 | 2 |
+| Dec 7 | 3/33 | 1 |
+| Dec 8 | 1/13 | 1 |
+| Dec 9 | 3/59, 1/58, 2/10 | 3 |
+| Dec 10 | 0/91, 1/117, 3/5 | 3 |
+| Dec 11 | 3/72, 0/96, 2/12 | 3 |
+
+The split-side filter passed 20 direct tests and five rollback tests.
+The four exact Dec 4–5 calls require the nominal radius to build and
+audit both generated stripes, the modified supports and both deleted
+rim arcs. The Dec 11 controls cover lifted periodic charts and the
+named size refusals. Budget and poll stops preserve the model bytes,
+and retry reproduces the uninterrupted body and provenance.
+
+All 16 Full checker tests passed, including the unequal tolerance
+and exhaustion controls. The interior-crossing control reports the
+crossing when both trims include it and clears it when either trim
+clips it.
+
+All 14 uncached corpus checks passed, including the four nominal
+fillets. The separate Dec 4 1/3 reduction reproduced the open mesh
+at chord `0.001`.
+
+The archived JUnit inputs match their pinned hashes. The four Arris
+reports regenerated from the fresh direct captures match the tracked
+reports byte for byte. The locked oracle replay reproduces the
+Open CASCADE exact BRepCheck results, topology, probes, centroids,
+change measures and local residuals. The scale-100 NX archives match
+their pinned hashes, and the unscaled STEP checks and imported
+in-memory changes reproduce the saved summaries.
+
+Run the continuity checks from the Arris checkout root with Bash,
+Cargo and nextest. Set `inputs` to the absolute directory containing
+the two numbered JUnit files, the Dec 11 JUnit and the frozen consumer
+inputs.
+
+```sh
+set -eu
+evidence="$PWD/docs/evidence/split-side-dec4-5-seams"
+prior="$PWD/docs/evidence/split-side-dec11-blends"
+out=$(mktemp -d)
+(cd "$inputs" && sha256sum --check --strict "$prior/inputs.sha256")
+(cd "$inputs" && sha256sum --check --strict "$evidence/junit.sha256")
+
+replay_split_side() {
+  ARRIS_SPLIT_NATIVE_REPLAY=1 ARRIS_PROPTEST_SEED="$1" \
+    ARRIS_PROPTEST_CASES=5000 ARRIS_PROPTEST_CHUNK="$3" \
+    cargo nextest run -p arris-ops --test split_prop \
+    -E "test(=a_side_is_an_operand_of_every_operation::shard_$2)"
+}
+dec4=e90c73e27bd79b14730c1a372126017313caf42e60233c927616dd8474cdb5f8
+dec5=5f535dda81b1c5d00e384fc73c76a75f4ceab01ca4fe99733eeab8ff91e41496
+replay_split_side "$dec4" 1 3
+replay_split_side "$dec4" 3 100
+replay_split_side "$dec5" 0 135
+replay_split_side "$dec5" 2 131
+bash "$prior/replay-chunks.sh" "$out/chunks"
+ARRIS_SPLIT_DEC4_5_CAPTURE="$out/resolved" \
+  cargo nextest run -p arris-ops --test split_prop --test cancel -E 'test(/split_side_/)'
+cargo nextest run -p arris-check -E 'test(/full::/)'
+ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
+  -E 'test(/blend_split_side_|blend_split_cap_fillet_seam/)'
+```
 
 [dec4]: https://github.com/arris-labs/arris/actions/runs/47257112183/artifacts/15817143710
 [dec5]: https://github.com/arris-labs/arris/actions/runs/47510597776/artifacts/15936145594
@@ -135,10 +266,11 @@ assertions. Dec 4 3/100 also passes the standard corpus path.
 
 Run Bash in the Arris checkout root with Cargo, nextest and Python 3.10
 or later. Extract both archives' `junit.xml` as shown in the pinned
-hash file. Set `inputs` to that absolute input directory. The old
-chunk runs report failures and the exact tests return nextest exit
-100, with four historical failures and two on the start and current
-trees. The capture validator checks the exact rows and shrunk inputs.
+hash file. Set `inputs` to that absolute input directory. The historical
+chunk runs report failures and the exact tests return nextest exit 100,
+with four historical failures and two on each of the start and
+`13e17fee` trees. The capture validator checks the exact rows and
+shrunk inputs.
 
 ```sh
 evidence="$PWD/docs/evidence/split-side-dec4-5-seams"
@@ -217,5 +349,5 @@ measures can drift by a few last-place bits.
 ```sh
 bash "$evidence/replay-nx.sh" ../nx-distill "$PWD/target/split-side-dec4-5-nx" \
   tests/fixtures/blend/split-side-dec04-{1-3,3-100} \
-  tests/fixtures/regression/split-side-dec05-{0-135,2-131}
+  tests/fixtures/blend/split-side-dec05-{0-135,2-131}
 ```

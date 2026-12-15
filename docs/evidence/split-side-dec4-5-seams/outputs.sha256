@@ -1,0 +1,5 @@
+20d861f8d4b34de5565564dc31840242e4ebd6421022b3f1bc932e7bdaf7dcbb  bench/out/oracle.jsonl.gz
+d67c6ae95afe614d1364999aaef51ac4331a2bd3a27c5e3720ed24ccc279be55  bench/out/fidelity.json.gz
+49edef3448370b2f625374e9bf703993b1ec60db5a810277d4b17c1b607930bd  bench/benchcad-native.json
+023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3  cad/out/oracle.jsonl.gz
+7c5315b372ca31fb7b3bcfe0f1e4e4970c23610ad718a71985121c11bf85fc5f  cad/out/fidelity.json.gz

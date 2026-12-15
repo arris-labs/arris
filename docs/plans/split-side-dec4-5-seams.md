@@ -61,7 +61,7 @@ Each grade sets the tier. **[1]** routine with mechanical tests,
   Compare constrained singular descent and the retained section on each
   stored pair. Pin shared arcs and any other branches, correct any residual
   fault, promote passing fixtures and rerun all three chunks.
-- [ ] Step 4 **[2]** — Run acceptance below. Commit the per-draw evidence,
+- [x] Step 4 **[2]** — Run acceptance below. Commit the per-draw evidence,
   oracle comparisons, historical versus current verdicts and continuity table.
 
 ## Acceptance
@@ -76,6 +76,7 @@ and CAD-Recode at `90051d8c`. Set `gym_source` to the Gym checkout.
 ```sh
 set -eu
 prior="$PWD/docs/evidence/split-side-dec11-blends"
+evidence="$PWD/docs/evidence/split-side-dec4-5-seams"
 out=$(mktemp -d)
 (cd "$inputs" && sha256sum --check --strict "$prior/inputs.sha256")
 (cd "$inputs" && sha256sum --check --strict -) <<'HASHES'
@@ -99,7 +100,7 @@ cargo nextest run -p arris-ops --test split_prop --test cancel -E 'test(/split_s
 cargo nextest run -p arris-check -E 'test(/full::/)'
 ARRIS_ORACLE_CACHE=off cargo nextest run -p arris --test corpus \
   -E 'test(/blend_split_side_|blend_split_cap_fillet_seam/)'
-bash "$prior/replay-gym.sh" "$inputs" "$gym_source" "$out/gym"
+bash "$prior/replay-gym.sh" "$inputs" "$gym_source" "$out/gym" "$evidence/outputs.sha256"
 ```
 
 - Require all 16 chunks and direct calls. The property tolerates internal
@@ -116,10 +117,12 @@ bash "$prior/replay-gym.sh" "$inputs" "$gym_source" "$out/gym"
   result-minus-operand volume and area at fixture tolerance. Import NX
   native changes at scale 100 and check local rolling-ball residuals
   against both supports. Retain failed oracle attempts and measure controls.
-- One locked wheel must match the [baseline](../evidence/split-side-dec11-blends/README.md#acceptance-replay)
+- One locked wheel must match the [Dec 11 baseline](../evidence/split-side-dec11-blends/README.md#acceptance-replay)
   by stem and source hash, all 42 BenchCAD verdicts, digests, Full read-backs
   and sprocket comparison, 940 CAD-Recode builds and 28 typed refusals,
-  with zero faults or timeouts.
+  with zero faults or timeouts. Check the five output archives against
+  the [pre-seam hashes](../evidence/split-side-dec4-5-seams/outputs.sha256)
+  from `13e17fee`.
 
 ## Docs to update on completion
 
@@ -154,3 +157,7 @@ bash "$prior/replay-gym.sh" "$inputs" "$gym_source" "$out/gym"
 - *Settled in step 1.* Dec 4 1/3 passes the custom native corpus
   comparison. Its [open tessellation](../../tests/fixtures/regression/split-side-dec04-1-3-mesh/README.md)
   remains an independent ignored regression.
+- *Settled in step 4.* The maintainer approved the pre-seam output hashes
+  after the `13e17fee` replay reproduced the candidate's three checksum
+  differences from Dec 11. The older semantic comparison and checksum
+  record remain in the [continuity evidence](../evidence/split-side-dec4-5-seams/README.md#consumer-continuity-replay).

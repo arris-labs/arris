@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Run from the Arris checkout with a verified source tip and a fresh output directory.
+# Usage: replay-gym.sh INPUTS GYM_SOURCE OUTPUT [OUTPUT_CHECKSUMS]
 set -euo pipefail
 
 inputs=$(realpath "$1")
@@ -7,6 +8,7 @@ gym_source=$(realpath "$2")
 replay=$(realpath -m "$3")
 root=$(git rev-parse --show-toplevel)
 evidence="$root/docs/evidence/split-side-dec11-blends"
+output_checksums=$(realpath "${4:-$evidence/outputs.sha256}")
 fixture="$root/tests/fixtures/blend/benchcad-sprocket-point-contact"
 python=${ARRIS_REPLAY_PYTHON:-/usr/bin/python3.12}
 maturin=${ARRIS_REPLAY_MATURIN:-maturin}
@@ -103,12 +105,6 @@ wait "$cad_job" || cad_exit=$?
 printf 'BenchCAD exit %s, CAD-Recode exit %s\n' "$bench_exit" "$cad_exit"
 [[ $bench_exit == 0 && $cad_exit == 0 ]]
 
-# Dec 9's reviewed archives cover every verdict, source hash, measure and native digest.
+# The requested frozen archives cover every verdict, source hash, measure and native digest.
 cd "$replay"
-sha256sum --check --strict <<'SUMS'
-20d861f8d4b34de5565564dc31840242e4ebd6421022b3f1bc932e7bdaf7dcbb  bench/out/oracle.jsonl.gz
-c926c9892c5da830204ebeee29ebfa0e8db4f0063e7ac8ad71af14b53d27fc93  bench/out/fidelity.json.gz
-3552910ea84b961d0a46cca050368e8e8b78f4f5c51ee03de17695148978283c  bench/benchcad-native.json
-023832778e951a7901c1ba1c75d6f11ad0bf83b94266156bec4cbca6b3989bd3  cad/out/oracle.jsonl.gz
-cd3a749553af54ec73db87d3033e898ef41679d1b88df5d290adf820076b133b  cad/out/fidelity.json.gz
-SUMS
+sha256sum --check --strict "$output_checksums"
