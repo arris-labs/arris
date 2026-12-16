@@ -26,7 +26,12 @@ Unbudgeted retries recover the same curve and witness. The assembly
 screens out a distant third body and reports the contact at indices
 `[0, 2]`. Native model bytes match before and after interruption and retry.
 
-The query corpus passed 13 tests and the interference, interference
+Moving the middle plate half a linear tolerance along +Y leaves its
+plane tangent. The face centre still classifies on the tube edge but
+misses its line by more than rounding. Public common retains the
+plane/line `Unsupported` refusal in both orders, as at `c68cac05`.
+
+The query corpus passed 14 tests and the interference, interference
 property and cancellation suites passed 51 tests at 16 property cases.
 Run both suites from Arris.
 

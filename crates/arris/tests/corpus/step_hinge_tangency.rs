@@ -1,12 +1,15 @@
 //! The frozen BenchCAD plate and tubes share a bounded axial ruling.
 
 use arris::check::{Level, check};
+use arris::geom::{CurveKind, GeomKind, SurfaceKind};
 use arris::io::{native, step};
-use arris::math::{Axis, Control, Interrupted, Point3, Stop};
+use arris::math::{Axis, Control, Interrupted, Isometry, Point3, Stop, Vec3};
 use arris::ops::query::{
     Clash, Contact, Interference, Operand, distance, interference, interference_many,
 };
-use arris::ops::{BooleanReason, OpError, Reason, common, cut, primitive_box, primitive_cylinder};
+use arris::ops::{
+    BooleanReason, OpError, Reason, common, cut, primitive_box, primitive_cylinder, transform,
+};
 use arris::topo::{Body, Model, Shape};
 use arris_debug::fixtures;
 
@@ -30,6 +33,31 @@ fn step_hinge_tangency_middle() {
                 OpError::Degenerate {
                     reason: Reason::Boolean(BooleanReason::Empty),
                     ..
+                }
+            ),
+            "{err:?}"
+        );
+    }
+}
+
+#[test]
+fn step_hinge_tangency_middle_offset_sample() {
+    // Translating along the plane keeps the tangent ruling but moves the
+    // face centre off it by more than rounding and less than tolerance.
+    let (mut model, [plate, tube]) = read_pair("middle", [324, 841]);
+    let offset = 0.5 * model.precision().tolerance().linear;
+    let shift = Isometry::from_translation(Vec3::y() * offset);
+    let (moved, _) = transform(&mut model, plate, &shift, &CONTROL).unwrap();
+    let report = check(&model, moved, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    for (a, b) in [(moved, tube), (tube, moved)] {
+        let err = common(&mut model.clone(), a, b, &CONTROL).unwrap_err();
+        assert!(
+            matches!(
+                err,
+                OpError::Unsupported {
+                    a: (GeomKind::Surface(SurfaceKind::Plane), _),
+                    b: (GeomKind::Curve(CurveKind::Line), _),
                 }
             ),
             "{err:?}"
