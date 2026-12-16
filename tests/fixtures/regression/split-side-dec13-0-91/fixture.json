@@ -218,7 +218,9 @@
       ]
     }
   ],
+  "tolerances": {"area_rel": 3e-10},
   "analytic": {
-    "occt_odd_euler": "The first bore meets the tangent seam of the rounded stock. Open CASCADE reports an odd boundary count on both halves and both fillets."
+    "occt_odd_euler": "The first bore meets the tangent seam of the rounded stock. Open CASCADE reports an odd boundary count on both halves and both fillets.",
+    "measure_differs": "Native NX measures both bodies and meets the rolling-ball law at rounding. Open CASCADE misses the walked contacts by several units of the model tolerance and its control area change differs by more than twice that tolerance."
   }
 }
