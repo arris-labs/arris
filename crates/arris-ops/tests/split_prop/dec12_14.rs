@@ -59,7 +59,6 @@ fn split_side_dec12_14_12_1_17_control() {
 }
 
 #[test]
-#[ignore = "split rim fillet crosses a cylinder (L5 and S5)"]
 fn split_side_dec12_14_12_1_17() {
     replay(
         &draw_12_1_17(),
@@ -130,7 +129,6 @@ fn split_side_dec12_14_13_2_35_control() {
 }
 
 #[test]
-#[ignore = "split rim fillet crosses a cylinder (L5 and S5)"]
 fn split_side_dec12_14_13_2_35() {
     replay(
         &draw_13_2_35(),
@@ -194,7 +192,6 @@ fn split_side_dec12_14_13_0_91_control() {
 }
 
 #[test]
-#[ignore = "split rim fillet crosses a cylinder (L5 and S5)"]
 fn split_side_dec12_14_13_0_91() {
     replay(
         &draw_13_0_91(),
@@ -262,7 +259,6 @@ fn split_side_dec12_14_13_1_110_control() {
 }
 
 #[test]
-#[ignore = "split rim fillet crosses a cylinder (L5 and S5)"]
 fn split_side_dec12_14_13_1_110() {
     replay(
         &draw_13_1_110(),
@@ -403,4 +399,88 @@ fn replay(
     })
     .unwrap();
     assert!(reached);
+}
+
+#[test]
+fn split_side_dec12_14_13_2_35_limit() {
+    let limit = 0.048706370;
+    replay(
+        &draw_13_2_35(),
+        "13_2_35_below",
+        false,
+        Edge::forward(EdgeId::new(104, 0)).reversed(),
+        limit - 0.0001,
+        None,
+    );
+    replay(
+        &draw_13_2_35(),
+        "13_2_35_above",
+        false,
+        Edge::forward(EdgeId::new(104, 0)).reversed(),
+        limit + 0.0001,
+        Some([104, 108].map(|id| Edge::forward(EdgeId::new(id, 0)).shape())),
+    );
+}
+
+#[test]
+fn split_side_dec12_14_12_1_17_limit() {
+    let limit = 0.036179826;
+    replay(
+        &draw_12_1_17(),
+        "12_1_17_below",
+        true,
+        Edge::forward(EdgeId::new(98, 0)).reversed(),
+        limit - 0.0001,
+        None,
+    );
+    replay(
+        &draw_12_1_17(),
+        "12_1_17_above",
+        true,
+        Edge::forward(EdgeId::new(98, 0)).reversed(),
+        limit + 0.0001,
+        Some([98, 73].map(|id| Edge::forward(EdgeId::new(id, 0)).shape())),
+    );
+}
+
+#[test]
+fn split_side_dec12_14_13_0_91_limit() {
+    let limit = 0.046447587;
+    replay(
+        &draw_13_0_91(),
+        "13_0_91_below",
+        true,
+        Edge::forward(EdgeId::new(99, 0)),
+        limit - 0.0001,
+        None,
+    );
+    replay(
+        &draw_13_0_91(),
+        "13_0_91_above",
+        true,
+        Edge::forward(EdgeId::new(99, 0)),
+        limit + 0.0001,
+        Some([100, 75].map(|id| Edge::forward(EdgeId::new(id, 0)).shape())),
+    );
+}
+
+#[test]
+fn split_side_dec12_14_13_1_110_limit() {
+    let limit = 0.042552014;
+    replay(
+        &draw_13_1_110(),
+        "13_1_110_below",
+        false,
+        Edge::forward(EdgeId::new(97, 0)),
+        limit - 0.0001,
+        None,
+    );
+    replay(
+        &draw_13_1_110(),
+        "13_1_110_above",
+        false,
+        Edge::forward(EdgeId::new(97, 0)),
+        limit + 0.0001,
+        Some([97, 63].map(|id| Edge::forward(EdgeId::new(id, 0)).shape())),
+    );
 }

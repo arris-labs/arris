@@ -56,7 +56,7 @@ known design, **[3]** unproven algorithm or bound. One commit per step.
   choosing a rule. Keep failing desired assertions ignored with fixtures
   in `tests/fixtures/regression/`. If the witnesses differ, partition by
   cause and revise step 2 before coding. Keep all four obligations.
-- [ ] Step 2 **[3]** — Contain the demonstrated failure in stripe
+- [x] Step 2 **[3]** — Contain the demonstrated failure in stripe
   construction before publishing topology. Record any new geometric
   decision in an ADR. Test both sides of each measured limit, a crossing
   trimmed away and a legal endpoint touch. Exercise unequal tolerances,
@@ -130,5 +130,6 @@ Roadmap active work, Backlog findings and AGENTS.md Current state.
   all cross elliptical bore rims on the endpoint loop of a plane.
   No concave cap transfer or line/circle run-over applies. On 13 0/91
   the offending stripe comes from e100 after the selected e99.
-- ⚠ OPEN: Which bound distinguishes crossings from legal contacts
-  near the measured limits? Agent, step 2 before adopting the rule.
+- Settled in step 2. [ADR-0149](../adr/0149-check-planar-fillet-contacts-at-elliptical-trims.md)
+  requires an exterior midpoint clear of all trim error bands between two
+  retained transverse hits. All four tangencies are tested at ±0.0001.

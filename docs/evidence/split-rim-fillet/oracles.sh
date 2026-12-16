@@ -4,7 +4,7 @@ set -euo pipefail
 export PYTHONPATH=tools/oracle
 oracle=tools/oracle/.venv/bin/python
 replay=docs/evidence/split-side-dec11-blends/replay_oracles.py
-root=tests/fixtures/regression
+root=tests/fixtures/blend
 for draw in 13-2-35 12-1-17 13-0-91 13-1-110 14-1-52; do
     fixture="$root/split-side-dec$draw"
     "$oracle" tools/oracle/expected.py "$fixture"

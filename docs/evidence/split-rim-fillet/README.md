@@ -75,7 +75,7 @@ tolerance in both cases. This walked refusal is already covered.
 
 ## Oracles
 
-Each regression directory contains the independent recipe, raw counts,
+Each blend fixture directory contains the independent recipe, raw counts,
 classifications, centroid and measures in `expected.json`, with exact
 validity, changes and local residuals in `occt.json`. Default means
 0.025 and nominal means 0.05. Open CASCADE 8.0.1 passes exact checks
@@ -101,7 +101,7 @@ Each in-memory change agrees within 1e-7 in fixture units except
 the walked 0/91 area, where the difference is 2.42e-7.
 
 For 0/91 NX 2506 build 9120 found one edge and followed two at scale
-100. Its [native record](../../../tests/fixtures/regression/split-side-dec13-0-91/second_oracle.json)
+100. Its [native record](../../../tests/fixtures/blend/split-side-dec13-0-91/second_oracle.json)
 gives ΔV / ΔA of −0.001397200 / −0.112033278 at 0.025 and
 −0.005617369 / −0.225738729 at 0.05. The control agrees with Arris
 within 8e-9 on both changes. On 256 samples per stripe, native
@@ -110,6 +110,25 @@ control residuals on the walked plane and wall are 8.53e-16 and
 At 0.05 NX builds 13 faces and its sampled walked residuals stay below
 9e-16, against Open CASCADE's 1.57e-6 and 3.39e-6. Neither result
 justifies retaining the crossing in Arris.
+
+## Containment
+
+[ADR-0149](../../adr/0149-check-planar-fillet-contacts-at-elliptical-trims.md)
+resolves the four planar contacts before rebuilding. The direct cases
+return `BlendTooLarge` at 0.05 on +e104/+e108, +e98/+e73,
++e100/+e75 and +e97/+e63 in table order. At each tabulated
+tangency minus 0.0001 the result passes Full live and after native
+read-back. At tangency plus 0.0001 each returns the same pair as at
+0.05. All four 0.025 controls pass. Dec 14 preserves both refusals.
+
+The corpus recipes omit earlier operations and so allocate different
+ids. Their control counts match the Open CASCADE recipe counts except
+for one extra oracle loop at the tangent seam on 1/17 and 0/91.
+The test compares probe classifications, centroid and in-memory changes
+at 1e-7 or tighter. For 0/91 it takes both changes from native NX and
+sets the area comparison at 3e-10 of the whole (8.2e-8), within the
+fixture's 1e-7 absolute budget. The Dec 14 dump
+records the selected side before the refused fillet.
 
 ## Replay
 
@@ -131,12 +150,13 @@ rm crates/arris-ops/tests/witness_tmp.rs
 bash "$evidence/oracles.sh"
 ```
 
-The last command imports the retained native reports. To regenerate
+The last command imports the retained native reports. On current main run
+the oracle command with the promoted fixtures under `blend`. To regenerate
 the reports use the nx-distill checkout at `62c6209` with its configured
 NX host and the two captured jobs in a fresh directory.
 
 ```sh
 jobs=$(mktemp -d)
-cp -R tests/fixtures/regression/split-side-dec13-0-91/nx/* "$jobs/"
+cp -R tests/fixtures/blend/split-side-dec13-0-91/nx/* "$jobs/"
 NX_HOST="$NX_HOST" "$NX_CHECKOUT/tools/nx_run.sh" "$jobs"/*
 ```

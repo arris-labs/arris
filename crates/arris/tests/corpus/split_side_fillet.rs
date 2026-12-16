@@ -252,11 +252,11 @@ pub(super) fn run_rim(name: &str) {
     use arris_topo::{EdgeId, FaceId};
     let edge = |id| Edge::forward(EdgeId::new(id, 0)).shape();
     let witness = match name {
-        "regression/split-side-dec12-1-17" => [edge(68), edge(43)],
-        "regression/split-side-dec13-2-35" => [edge(84), edge(87)],
-        "regression/split-side-dec13-0-91" => [edge(70), edge(44)],
-        "regression/split-side-dec13-1-110" => [edge(64), edge(30)],
-        "regression/split-side-dec14-1-52" => [edge(33), Face::forward(FaceId::new(20, 0)).shape()],
+        "blend/split-side-dec12-1-17" => [edge(68), edge(43)],
+        "blend/split-side-dec13-2-35" => [edge(84), edge(87)],
+        "blend/split-side-dec13-0-91" => [edge(70), edge(44)],
+        "blend/split-side-dec13-1-110" => [edge(64), edge(30)],
+        "blend/split-side-dec14-1-52" => [edge(33), Face::forward(FaceId::new(20, 0)).shape()],
         _ => panic!("unknown rim recipe {name}"),
     };
     let dir = fixtures::corpus_root().join(name);
@@ -279,6 +279,7 @@ pub(super) fn run_rim(name: &str) {
                 native::to_bytes(&model).unwrap(),
                 native::to_bytes(&inputs.model).unwrap()
             );
+            assert_dump(&dir, &model, inputs.bodies["side"], &variant);
             continue;
         }
         let chain = corpus::chain(&dir, &variant).unwrap();
@@ -336,5 +337,6 @@ pub(super) fn run_rim(name: &str) {
         assert!((after.volume - before.volume - delta[0]).abs() <= tol);
         let area_tol = tol.min(fixture.recipe.tolerances.area_rel * after.area);
         assert!((after.area - before.area - delta[1]).abs() <= area_tol);
+        assert_dump(&dir, &chain.model, built, &variant);
     }
 }

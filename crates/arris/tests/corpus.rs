@@ -1803,23 +1803,19 @@ corpus_tests! {
     /// Two walked stripes round the positive cap's bore rim and share one seam arc.
     blend_split_side_dec11_fillet_2_12 => run "blend/split-side-dec11-fillet-2-12";
     /// The split rim reaches a bore on the December 13-2-35 draw.
-    #[ignore = "the retained rim contact crosses a bore between samples (L5 and S5)"]
-    regression_split_side_dec13_2_35 => custom "regression/split-side-dec13-2-35",
+    blend_split_side_dec13_2_35 => custom "blend/split-side-dec13-2-35",
         split_side_fillet::run_rim;
     /// The split rim reaches a bore on the December 12-1-17 draw.
-    #[ignore = "the retained rim contact crosses a bore between samples (L5 and S5)"]
-    regression_split_side_dec12_1_17 => custom "regression/split-side-dec12-1-17",
+    blend_split_side_dec12_1_17 => custom "blend/split-side-dec12-1-17",
         split_side_fillet::run_rim;
     /// The split rim reaches a bore on the December 13-0-91 draw.
-    #[ignore = "the retained rim contact crosses a bore between samples (L5 and S5)"]
-    regression_split_side_dec13_0_91 => custom "regression/split-side-dec13-0-91",
+    blend_split_side_dec13_0_91 => custom "blend/split-side-dec13-0-91",
         split_side_fillet::run_rim;
     /// The split rim reaches a bore on the December 13-1-110 draw.
-    #[ignore = "the retained rim contact crosses a bore between samples (L5 and S5)"]
-    regression_split_side_dec13_1_110 => custom "regression/split-side-dec13-1-110",
+    blend_split_side_dec13_1_110 => custom "blend/split-side-dec13-1-110",
         split_side_fillet::run_rim;
     /// The split rim reaches a bore on the December 14-1-52 draw.
-    regression_split_side_dec14_1_52 => custom "regression/split-side-dec14-1-52",
+    blend_split_side_dec14_1_52 => custom "blend/split-side-dec14-1-52",
         split_side_fillet::run_rim;
     /// Two walked stripes round the negative cap rim of a cylinder with two bores.
     blend_split_side_dec04_1_3 => custom "blend/split-side-dec04-1-3",

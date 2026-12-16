@@ -243,15 +243,27 @@ fn fit_on_side(
 ) -> Result<bool, OpError> {
     let tolerance = m.face(face)?.tolerance();
     let domain = FaceDomain::of(m, face, tolerance)?;
+    fit_in_domain(m, &domain, pcurve, range, side, samples, end_loop_meter)
+}
+
+fn fit_in_domain(
+    m: &Model,
+    domain: &FaceDomain<'_>,
+    pcurve: &Curve2,
+    range: Interval,
+    side: Side,
+    samples: usize,
+    end_loop_meter: Option<&mut Meter<'_>>,
+) -> Result<bool, OpError> {
     let n = samples.max(1);
     for i in 1..=n {
         let t = range.lerp(i as f64 / (n + 1) as f64);
         let uv = pcurve.point(t);
-        if domain.side(uv).0 != side && !near_wide_edge(m, &domain, uv)? {
+        if domain.side(uv).0 != side && !near_wide_edge(m, domain, uv)? {
             return Ok(false);
         }
     }
-    Ok(!crosses_a_loop(m, &domain, pcurve, range, end_loop_meter)?)
+    Ok(!crosses_a_loop(m, domain, pcurve, range, end_loop_meter)?)
 }
 
 /// A loop away from the contact ends must not meet the contact. With
@@ -1166,6 +1178,128 @@ pub(super) fn section_between(
     }
 }
 
+/// Two transverse hits on one retained ellipse locate a possible excursion.
+/// Only a point clear of the entire planar boundary proves one (ADR-0149).
+fn ellipse_obstruction(
+    m: &Model,
+    domain: &FaceDomain<'_>,
+    line: &Curve,
+    on_face: &Curve2,
+    range: Interval,
+    tol: Tolerance,
+    meter: &mut Meter<'_>,
+) -> Result<Option<EdgeId>, OpError> {
+    let mut first = None;
+    for &id in domain.edges() {
+        meter.tick()?;
+        let edge = m.edge(id)?;
+        let Some((curve, trim)) = edge.curve() else {
+            continue;
+        };
+        let curve = m.curve(curve)?;
+        if !matches!(curve, Curve::Ellipse { .. }) {
+            continue;
+        }
+        let local = Tolerance::new(tol.linear.max(edge.tolerance()), tol.angular);
+        let Some(hits) =
+            run_over::crossings(line, range, curve, trim, local, meter).map_err(fault_of)?
+        else {
+            continue;
+        };
+        let [a, b] = hits.as_slice() else { continue };
+        if a.tangent || b.tangent {
+            continue;
+        }
+        let start = a.t.min(b.t);
+        let t = a.t.midpoint(b.t);
+        if !(start < t && t < a.t.max(b.t)) {
+            continue;
+        }
+        let uv = on_face.point(t);
+        if domain.side(uv).0 != Side::Outside {
+            continue;
+        }
+        let p = line.point(t);
+        let fit = (domain.surface().point(uv.x, uv.y) - p).norm();
+        let scale = line.point(0.0).coords.norm()
+            + t.abs()
+            + on_face.point(0.0).coords.norm()
+            + p.coords.norm()
+            + uv.coords.norm();
+        let contact = tol.linear + fit + evaluation_guard(scale);
+        if clear_of_trims(m, domain, uv, contact, meter)?
+            && first.is_none_or(|(old, _)| start < old)
+        {
+            first = Some((start, id));
+        }
+    }
+    Ok(first.map(|(_, id)| id))
+}
+
+/// Allow eight rounded vector operations (projection, affine evaluation
+/// and distance), each at the scale of its inputs, before cancellation.
+fn evaluation_guard(scale: f64) -> f64 {
+    8.0 * arris_math::RELATIVE_ROUNDING * scale
+}
+
+/// In a plane UV distances are spatial distances. Reserve the contact
+/// error and the largest boundary error, including the junctions where
+/// the polygon uses the preceding piece's last point.
+fn clear_of_trims(
+    m: &Model,
+    domain: &FaceDomain<'_>,
+    uv: Point2,
+    contact: f64,
+    meter: &mut Meter<'_>,
+) -> Result<bool, OpError> {
+    let loops = m.face(domain.face())?.loops();
+    if loops.len() != domain.polygons().len() {
+        return Ok(false);
+    }
+    for (boundary, ring) in loops.iter().zip(domain.polygons()) {
+        let mut widest = domain.tolerance();
+        let mut scale = uv.coords.norm();
+        for c in boundary.coedges() {
+            meter.tick()?;
+            let e = m.edge(c.edge_use().id)?;
+            widest = widest
+                .max(e.tolerance())
+                .max(m.vertex(e.start())?.tolerance())
+                .max(m.vertex(e.end())?.tolerance());
+            let magnitude = match m.curve2(c.pcurve())? {
+                Curve2::Line { origin, .. } => {
+                    origin.coords.norm() + e.range().lo().abs().max(e.range().hi().abs())
+                }
+                Curve2::Circle { frame, radius } => frame.origin().coords.norm() + radius,
+                Curve2::Ellipse {
+                    frame,
+                    major_radius,
+                    ..
+                } => frame.origin().coords.norm() + major_radius,
+                // The polygon's second derivative estimate is sampled here.
+                Curve2::Nurbs(_) => return Ok(false),
+            };
+            scale = scale.max(magnitude);
+        }
+        let gap = ring.gaps().into_iter().fold(0.0, f64::max);
+        let budget =
+            contact + 2.0 * widest + ring.chord_deviation() + gap + evaluation_guard(scale);
+        if !budget.is_finite() {
+            return Ok(false);
+        }
+        for (i, (a, b)) in ring.segments().enumerate() {
+            if i % RUN == 0 {
+                meter.tick()?;
+            }
+            let distance = distance_to_segment(uv, a, b);
+            if !distance.is_finite() || distance <= budget {
+                return Ok(false);
+            }
+        }
+    }
+    Ok(true)
+}
+
 /// A contact that leaves its face through a rim or a convex edge.
 pub(super) enum Leaves {
     RunOver(usize, Box<RunOver>),
@@ -1212,7 +1346,8 @@ pub(super) fn contacts(
             | Surface::Torus { .. }
             | Surface::Nurbs(_) => on_face,
         };
-        if !on_side_of_face(m, face, &on_face, range, Side::Inside, samples)? {
+        let domain = FaceDomain::of(m, face, m.face(face)?.tolerance())?;
+        if !fit_in_domain(m, &domain, &on_face, range, Side::Inside, samples, None)? {
             let axis = match s.section {
                 Section::Round { axis_origin, .. } => Some(Curve::Line {
                     origin: axis_origin,
@@ -1239,6 +1374,13 @@ pub(super) fn contacts(
                     Box::new(run_over::run(env, leaving.as_ref(), too_large(), meter)?),
                 ),
             });
+        } else if s.convex
+            && matches!(s.section, Section::Round { .. })
+            && matches!(surface, Surface::Plane { .. })
+            && let Some(id) =
+                ellipse_obstruction(m, &domain, line, &on_face, range, line_tol, meter)?
+        {
+            return Err(run_over::crossed(s.edge, id));
         }
         let u = if k == 0 { 0.0 } else { s.u1 };
         let on_blend = pcurve_on(line, range, &s.surface, line_tol, meter).map_err(fault_of)?;
@@ -1263,6 +1405,54 @@ mod tests {
     use super::*;
     use arris_math::Precision;
     use proptest::prelude::*;
+
+    #[test]
+    fn retained_ellipse_excursion_respects_charts_ends_and_tolerance() {
+        use arris_geom::{Profile, ProfileLoop};
+        use arris_math::Control;
+        for (x, major) in [
+            (Vec3::x(), Vec2::new(2., 0.)),
+            (Vec3::y(), Vec2::new(0., -2.)),
+        ] {
+            let profile = Profile {
+                plane: Frame::new(Point3::origin(), Vec3::z(), x).unwrap(),
+                outer: ProfileLoop::Circle {
+                    center: Point2::origin(),
+                    radius: 5.,
+                },
+                holes: vec![ProfileLoop::Ellipse {
+                    center: Point2::origin(),
+                    major,
+                    minor_radius: 1.,
+                }],
+            };
+            let mut m = Model::default();
+            let (body, _) = crate::planar_face(&mut m, &profile, &Control::NONE).unwrap();
+            let face = m.faces(body).unwrap()[0].id;
+            let domain = FaceDomain::of(&m, face, tol().linear).unwrap();
+            let blocked = |y, lo, hi, linear| {
+                let mut meter = Meter::new(&Control::NONE);
+                let line = Curve::Line {
+                    origin: Point3::new(0., y, 0.),
+                    direction: Vec3::x_axis(),
+                };
+                let range = Interval::new(lo, hi).unwrap();
+                let tolerance = Tolerance::new(linear, tol().angular);
+                let uv = pcurve_on(&line, range, domain.surface(), tolerance, &mut meter).unwrap();
+                ellipse_obstruction(&m, &domain, &line, &uv, range, tolerance, &mut meter)
+                    .unwrap()
+                    .is_some()
+            };
+            let narrow = tol().linear;
+            assert!(blocked(0., -4., 4., narrow));
+            // The roots at ±2 are trimmed away or reached only at the end.
+            assert!(!blocked(0., -4., -3., narrow));
+            assert!(!blocked(0., -4., -2., narrow));
+            assert!(!blocked(1.0_f64.next_down(), -4., 4., narrow));
+            assert!(blocked(1. - 20. * narrow, -4., 4., narrow));
+            assert!(!blocked(1. - 20. * narrow, -4., 4., 30. * narrow));
+        }
+    }
 
     fn tol() -> Tolerance {
         Precision::DEFAULT.tolerance()

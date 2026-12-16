@@ -4,6 +4,13 @@
 
 ## Closed-form fillet stripes and rim contacts
 
+A straight contact of a convex fillet on a plane can cross an elliptical
+trim twice between samples, even on a loop holding both ends. After
+end trimming, the midpoint between retained intersections must clear
+every loop's chord, junction and tolerance bands before its outside
+classification warrants refusal. The error names the stripe edge and
+the ellipse ([ADR-0149](../adr/0149-check-planar-fillet-contacts-at-elliptical-trims.md)).
+
 `ops::fillet(m, body, edges: &[Edge], radius, control)` blends the listed edges
 with a rolling ball, one stripe per edge built in closed form from the
 edge's two faces (ADR-0007). The table: two planes blend to a cylinder

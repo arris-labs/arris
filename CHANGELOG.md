@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- A fillet whose straight contact crosses an elliptical bore rim twice
+  between samples can now return `BlendTooLarge` naming both edges.
+  Previously the result could intersect itself and fail native import.
 - Interference reports curve contact when a split cylindrical wall
   touches the interior of a planar face along a straight trim and the
   common is empty. When the planar face sample lands on the shared

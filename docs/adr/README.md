@@ -159,3 +159,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0146](0146-retrace-open-nurbs-supports-over-their-trims.md) | Retrace open NURBS supports over their trims | accepted |
 | [0147](0147-count-a-tangent-ruling-on-a-cylinder-trim.md) | Count a tangent ruling on a cylinder trim | accepted |
 | [0148](0148-classify-a-plane-at-a-split-ruling.md) | Classify a plane at a split ruling | accepted |
+| [0149](0149-check-planar-fillet-contacts-at-elliptical-trims.md) | Check planar fillet contacts at elliptical trims | accepted |
