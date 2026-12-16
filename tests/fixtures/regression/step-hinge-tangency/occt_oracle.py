@@ -78,5 +78,5 @@ if __name__ == "__main__":
     print(json.dumps({
         "ocp_version": OCP.__version__,
         "end": measure(directory.parents[1] / "query" / directory.name / "end.step"),
-        "middle": measure(directory / "middle.step"),
+        "middle": measure(directory.parents[1] / "query" / directory.name / "middle.step"),
     }, indent=2))

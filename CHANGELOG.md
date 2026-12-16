@@ -8,6 +8,10 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- When a planar face touches two outward cylinder faces along their
+  shared straight edge, common can now report an empty result and
+  interference can report curve contact even when the face sample
+  lands on the edge.
 - Interference reports curve contact when a split cylindrical wall
   touches the interior of a planar face along a straight trim and the
   common is empty.

@@ -14,7 +14,7 @@ The original solid, placement and surface IDs remain.
 | Middle | #324, #841 | `c2be52217f671b99b6769685c34f0f8f37b4fb8a611db344b95ecd1093b82cfc` | `d0f7ac538e1c0664d9082539b231987ce6a31e6f7796e9fb615fa503ebbd6b8c` |
 
 The [end pair](../../query/step-hinge-tangency/end.step) passes in the query corpus.
-The [middle pair](middle.step) still waits on selection.
+The [middle pair](../../query/step-hinge-tangency/middle.step) passes there too.
 
 ## Bounded ruling and oracle
 

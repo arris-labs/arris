@@ -369,6 +369,10 @@ used once on a cylinder face can separately prove curve dimension
 for the interference query when the planar trim contains an interior
 interval. It adds no interior contact to the selection
 ([ADR-0147](../adr/0147-count-a-tangent-ruling-on-a-cylinder-trim.md)).
+For a binary common, a planar piece sampled strictly inside the
+straight edge between two outward cylinder faces can be classified
+outside when both trims follow the same exterior tangent ruling
+([ADR-0148](../adr/0148-classify-a-plane-at-a-split-ruling.md)).
 The curvature rule
 decides a piece whose interior point lands on a seam the same way as one
 on a contact. On a closed curve the last block wraps round to the

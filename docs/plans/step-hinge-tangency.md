@@ -64,7 +64,7 @@ a known design, **[3]** unproven algorithm or bound.
   contact, a trimmed-away ruling and a gap above tolerance. Verify Full
   on new controls, run the focused suites and replay Gym for both rows.
   Include the middle row here if the same repair clears it.
-- [ ] Step 3 **[3]** — If middle still refuses, resolve the diagnosed
+- [x] Step 3 **[3]** — If middle still refuses, resolve the diagnosed
   plane/line case within its proven trim domain. Keep a negative control
   outside that domain and preserve unrelated refusals. Document any new
   proof in an ADR. Promote the middle fixture and repeat step 2 checks.
@@ -134,3 +134,8 @@ when the plate sample lands on that shared edge. See the
 retains the boundary interval for the empty common. The release wheel
 passes Gym's strict end row. Middle still refuses at selection on
 `+f0` against `+e20`, so step 3 is required.
+
+*Settled in step 3:* [ADR-0148](../adr/0148-classify-a-plane-at-a-split-ruling.md)
+classifies the plate sample outside using both written cylinder trims.
+Public and scratch common use the same classification under ADR-0055 §2.
+The selection table stays unchanged. Both strict Gym rows pass.

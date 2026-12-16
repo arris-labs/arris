@@ -4,7 +4,7 @@ use arris::check::{Level, check};
 use arris::io::{native, step};
 use arris::math::{Axis, Control, Point3};
 use arris::ops::query::{Contact, Interference, Operand, distance, interference};
-use arris::ops::{cut, primitive_box, primitive_cylinder};
+use arris::ops::{BooleanReason, OpError, Reason, common, cut, primitive_box, primitive_cylinder};
 use arris::topo::{Body, Model, Shape};
 use arris_debug::fixtures;
 
@@ -12,13 +12,27 @@ const CONTROL: Control<'static> = Control::NONE;
 
 #[test]
 fn step_hinge_tangency_end() {
-    imported("end", [45, 324]);
+    let (model, pair) = read_pair("end", [45, 324]);
+    check_round_trip(&model, pair);
 }
 
 #[test]
-#[ignore = "the middle STEP pair refuses the plate face against a tube ruling"]
-fn regression_step_hinge_tangency_middle() {
-    imported("middle", [324, 841]);
+fn step_hinge_tangency_middle() {
+    let (model, pair @ [plate, tube]) = read_pair("middle", [324, 841]);
+    check_round_trip(&model, pair);
+    for (a, b) in [(plate, tube), (tube, plate)] {
+        let err = common(&mut model.clone(), a, b, &CONTROL).unwrap_err();
+        assert!(
+            matches!(
+                err,
+                OpError::Degenerate {
+                    reason: Reason::Boolean(BooleanReason::Empty),
+                    ..
+                }
+            ),
+            "{err:?}"
+        );
+    }
 }
 
 #[test]
@@ -118,7 +132,7 @@ fn primitive() -> (Model, [Body; 2]) {
 
 fn read_pair(case: &str, ids: [u64; 2]) -> (Model, [Body; 2]) {
     let path = fixtures::corpus_root()
-        .join(if case == "end" { "query" } else { "regression" })
+        .join("query")
         .join("step-hinge-tangency")
         .join(format!("{case}.step"));
     let text = std::fs::read_to_string(path).unwrap();
@@ -127,11 +141,6 @@ fn read_pair(case: &str, ids: [u64; 2]) -> (Model, [Body; 2]) {
     let [a, b] = read.solids.try_into().expect("two STEP solids");
     assert_eq!([a.entity.id, b.entity.id], ids);
     (model, [a.result.unwrap().body, b.result.unwrap().body])
-}
-
-fn imported(case: &str, ids: [u64; 2]) {
-    let (model, pair) = read_pair(case, ids);
-    check_round_trip(&model, pair);
 }
 
 fn check_round_trip(model: &Model, [a, b]: [Body; 2]) {

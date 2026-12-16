@@ -906,6 +906,106 @@ impl<'m> Build<'m> {
             .find(|h| through(h.id) && bounds(h.id))
     }
 
+    /// ADR-0148. At an interior point of a shared straight trim, both
+    /// outward cylinder patches bend away from the plane. The plate
+    /// locally lies outside on both sides of the ruling.
+    fn exterior_at_split_ruling(
+        &self,
+        plate: FaceHandle,
+        point: Point3,
+        other: usize,
+        on: Shape,
+    ) -> Result<bool, OpError> {
+        let EntityId::Edge(id) = on.id else {
+            return Ok(false);
+        };
+        if self.op != Op::Common || self.bodies.len() != 2 {
+            return Ok(false);
+        }
+        let Surface::Plane { frame: plane } = self.surface_of(plate)? else {
+            return Ok(false);
+        };
+        let edge = self.m.edge(id)?;
+        let Some((curve, range)) = edge.curve() else {
+            return Ok(false);
+        };
+        let line = self.m.curve(curve)?;
+        if !matches!(line, Curve::Line { .. }) {
+            return Ok(false);
+        }
+        let Ok(hit) = line.project(point) else {
+            return Ok(false);
+        };
+        if hit.t <= range.lo()
+            || hit.t >= range.hi()
+            || !same_contact_point(point, line.point(hit.t), hit.t.abs())
+        {
+            return Ok(false);
+        }
+        for v in [edge.start(), edge.end()] {
+            let vertex = self.m.vertex(v)?;
+            if (point - vertex.point()).norm() <= vertex.tolerance() {
+                return Ok(false);
+            }
+        }
+        let [a, b] = self.m.edge_uses(id)? else {
+            return Ok(false);
+        };
+        if a.face == b.face {
+            return Ok(false);
+        }
+        for usage in [a, b] {
+            let Some(wall) = self.faces[other]
+                .iter()
+                .copied()
+                .find(|f| f.id == usage.face)
+            else {
+                return Ok(false);
+            };
+            let surface = self.surface_of(wall)?;
+            let Surface::Cylinder { frame, radius } = surface else {
+                return Ok(false);
+            };
+            let Some(distance) = tangent_plane_distance(plane, frame, *radius) else {
+                return Ok(false);
+            };
+            if wall.orientation.is_reversed()
+                || distance * plate.orientation.sign() <= 0.0
+                || self.contact_tangent(plate.id, wall.id, point).is_none()
+            {
+                return Ok(false);
+            }
+            let Some(coedge) = self
+                .m
+                .face(wall.id)?
+                .loops()
+                .get(usage.loop_index)
+                .and_then(|l| l.coedges().get(usage.coedge_index))
+            else {
+                return Ok(false);
+            };
+            let pc = self.m.curve2(coedge.pcurve())?;
+            if !matches!(pc, arris_geom::Curve2::Line { direction, .. } if direction.x == 0.0) {
+                return Ok(false);
+            }
+            // Both maps are affine. Check the written trim against the
+            // spatial edge and the plane's unique tangent ruling.
+            for t in [range.lo(), range.hi()] {
+                let p = line.point(t);
+                let uv = pc.point(t);
+                let axis = frame.origin() + frame.z().into_inner() * uv.y;
+                let tangent = axis - plane.z().into_inner() * distance;
+                let scale = frame.origin().coords.norm() + radius + t.abs();
+                if !same_contact_point(p, surface.point(uv.x, uv.y), scale)
+                    || !same_contact_point(p, tangent, scale)
+                {
+                    return Ok(false);
+                }
+            }
+        }
+        Ok(true)
+    }
+
     /// An unsplit circular cap can sample the end of a tangent ruling on
     /// a cylinder's ordinary rim (ADR-0124). The tangent plane lies
     /// outside the outward cylinder, so keep the cap in a binary fuse.
@@ -1551,6 +1651,15 @@ impl<'m> Build<'m> {
                             let within =
                                 match self.transversal_side(side, other, f, &piece.loops)? {
                                     Some(inside) => inside,
+                                    None if self.exterior_at_split_ruling(
+                                        f,
+                                        piece.interior,
+                                        other,
+                                        shape,
+                                    )? =>
+                                    {
+                                        false
+                                    }
                                     None if self.exterior_at_tangent_rim(
                                         f, &piece, other, shape, meter,
                                     )? =>
