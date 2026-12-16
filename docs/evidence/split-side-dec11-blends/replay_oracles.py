@@ -35,8 +35,8 @@ sys.path.insert(0, str(HERE.parent / "split-side-blend-residuals"))
 from chord_residuals import chord_errors  # noqa: E402
 
 
-def measure_body(shape, points):
-    return {"exact_check": ball.checked(shape), "measures": measure(shape, points, TOLERANCE)}
+def measure_body(shape, points, manifold=True):
+    return {"exact_check": ball.checked(shape), "measures": measure(shape, points, TOLERANCE, manifold=manifold)}
 
 
 def fillet_residuals(operand, builder, contour, size):
@@ -56,7 +56,7 @@ def fillet_residuals(operand, builder, contour, size):
     return report
 
 
-def nx_job(directory, slug, operand, op, size, selector):
+def nx_job(directory, slug, operand, op, size, selector, source):
     case = directory / slug
     case.mkdir(parents=True, exist_ok=True)
     transform = gp_Trsf()
@@ -64,7 +64,7 @@ def nx_job(directory, slug, operand, op, size, selector):
     write(BRepBuilderAPI_Transform(operand, transform, True).Shape(), case / "operand.step")
     job = {
         "schema": 1,
-        "source": {"part": f"Dec 11 {slug} positive-side Open CASCADE recipe, scaled x100"},
+        "source": {"part": f"{source} Open CASCADE recipe, scaled x100"},
         "op": op,
         ("radius" if op == "fillet" else "distance"): size * SCALE,
         "probe": 0.0001,
@@ -85,8 +85,9 @@ def replay(fixture, nx_directory):
     prefix = {**recipe, "steps": recipe["steps"][:-1], "result": split["name"]}
     side, steps = build(prefix)
     points = probes(recipe)
-    positive = measure_body(side, points)
-    negative = measure_body(steps[f"{split['name']}.negative"], points)
+    manifold = not recipe.get("analytic", {}).get("occt_odd_euler")
+    positive = measure_body(steps[f"{split['name']}.positive"], points, manifold)
+    negative = measure_body(steps[f"{split['name']}.negative"], points, manifold)
     selector, = blend["edges"]
     rim = _edge_at(side, selector, TOLERANCE)
     op = blend["op"]
@@ -95,7 +96,9 @@ def replay(fixture, nx_directory):
     for variant, params in variants.items():
         size = params["size"]
         if nx_directory:
-            nx_job(nx_directory, f"{fixture.name}-{variant}", side, op, size, selector)
+            slug = f"{fixture.name}-{variant}"
+            source = f"Dec 11 {slug} positive-side" if slug.startswith("split-side-dec11") else slug
+            nx_job(nx_directory, slug, side, op, size, selector, source)
         builder = (BRepFilletAPI_MakeFillet if op == "fillet" else BRepFilletAPI_MakeChamfer)(side)
         builder.Add(size, rim)
         contour = builder.Contour(rim)
@@ -109,9 +112,10 @@ def replay(fixture, nx_directory):
             outcome["build_failure"] = str(error)
             continue
         result = builder.Shape()
-        outcome.update(measure_body(result, points))
+        outcome.update(measure_body(result, points, manifold))
+        operand = positive if split.get("side", 1) > 0 else negative
         outcome["change"] = {
-            key: outcome["measures"][key] - positive["measures"][key]
+            key: outcome["measures"][key] - operand["measures"][key]
             for key in ("volume", "area")
         }
         try:
@@ -190,7 +194,9 @@ def replay_nx(fixture, case):
     transform = gp_Trsf()
     transform.SetScale(gp_Pnt(), 1 / SCALE)
     result = BRepBuilderAPI_Transform(read(result_file), transform, True).Shape()
-    output["step_read_back"] = measure_body(result, probes(recipe))
+    output["step_read_back"] = measure_body(
+        result, probes(recipe), not recipe.get("analytic", {}).get("occt_odd_euler")
+    )
 
     # The NX STEP is useful for local chord diagnostics and when the native
     # ball sampler cannot identify the one cap common to the whole feature.

@@ -1,0 +1,52 @@
+13_2_35_control
+retained [-7.703578642,7.526261018], minimum at 4.128177841, radial gap 0.020825237023
+endpoints [Boundary, Boundary], outside samples 0
+stripe u=1.475865873 minimum radial gap 0.021297040198
+13_2_35
+retained [-7.702509129,7.489409023], minimum at 4.132235321, radial gap -0.001136410116
+endpoints [Boundary, Boundary], outside samples 0
+stripe u=1.475865873 minimum radial gap -0.000192803765
+f123: e226(4.006803833997) e108(2.209271481528) at [-3.970385709, -3.240460428, 7.215736669], UV gap 8.882e-16, spatial gap 2.551e-15, crossing sine -0.019199
+f123: e226(4.257666807703) e108(2.168017343704) at [-4.101954545, -3.454053202, 7.215736669], UV gap 1.831e-15, spatial gap 3.768e-15, crossing sine 0.019071
+f61: retained at 4.132235320850, UV [2.040713777, 2.269706865], Outside, bore clearance -0.001136410
+f57/f124: bore UV [3.281571991, 37.923871083], stripe UV [1.475865873, 4.080387918679], point [-4.008905758, -3.303156764, 7.216733048], gap 8.882e-16, transverse signs 7.464e-8 -7.462e-8, trim gaps 0.000004 0.020000
+f57/f124: bore UV [3.264579724, 37.973252318], stripe UV [1.475865873, 4.183722564581], point [-4.063101157, -3.391139193, 7.216733048], gap 8.882e-16, transverse signs -7.462e-8 7.464e-8, trim gaps 0.000004 0.020000
+12_1_17_control
+retained [-15.697549154,-0.270491531], minimum at -15.404004764, radial gap 0.025659755229
+endpoints [Boundary, Boundary], outside samples 0
+stripe u=2.366268184 minimum radial gap 0.026117047145
+12_1_17
+retained [-15.654673350,-0.227615728], minimum at -15.365568916, radial gap -0.031719838030
+endpoints [Boundary, Boundary], outside samples 0
+stripe u=2.366268184 minimum radial gap -0.030805254197
+f84: e155(-15.632998769435) e73(2.489211156432) at [-3.756849141, -2.173684151, -6.359530313], UV gap 1.776e-15, spatial gap 2.844e-15, crossing sine -0.310919
+f84: e155(-15.098139062267) e73(1.655997807434) at [-3.455983005, -2.173684151, -5.917314896], UV gap 3.553e-15, spatial gap 2.035e-15, crossing sine 0.227685
+f49: retained at -15.365568915851, UV [8.919952407, 12.515873194], Outside, bore clearance -0.031719838
+f54/f86: bore UV [5.370907523, 23.616568453], stripe UV [2.366268184, -15.629881273017], point [-3.755922238, -2.173674152, -6.356390329], gap 1.887e-15, transverse signs 2.239e-6 -2.239e-6, trim gaps 0.000018 0.020000
+f54/f86: bore UV [6.191846781, 24.053131188], stripe UV [2.366268184, -15.102449431670], point [-3.459234381, -2.173674152, -5.920316180], gap 1.499e-15, transverse signs -2.239e-6 2.239e-6, trim gaps 0.000017 0.020000
+13_0_91_control
+retained [-10.325415185,-1.798452982], minimum at -2.311104640, radial gap 0.019690418722
+endpoints [Boundary, Boundary], outside samples 0
+stripe u=1.484670453 minimum radial gap 0.020181798734
+13_0_91
+retained [-10.313345320,-1.843815745], minimum at -2.317738740, radial gap -0.003261369542
+endpoints [Boundary, Boundary], outside samples 0
+stripe u=1.484670453 minimum radial gap -0.002278609517
+f88: e158(-2.427822226235) e75(1.439233008062) at [-3.314538251, 3.277692097, 2.207212211], UV gap 4.578e-16, spatial gap 1.473e-15, crossing sine -0.059446
+f88: e158(-2.207655253790) e75(1.230025731147) at [-3.415469125, 3.277692097, 2.402881459], UV gap 5.551e-17, spatial gap 1.404e-15, crossing sine 0.061515
+f52: retained at -2.317738740013, UV [0.217259935, 2.495850995], Outside, bore clearance -0.003261370
+f40/f91: bore UV [1.226096310, 32.335332499], stripe UV [1.484670453, -2.409522195068], point [-3.322038840, 3.277682097, 2.223934417], gap 1.554e-15, transverse signs 4.941e-7 -4.941e-7, trim gaps 0.000013 0.020000
+f40/f91: bore UV [1.051251791, 32.487118405], stripe UV [1.484670453, -2.225416864156], point [-3.406438020, 3.277682097, 2.387554560], gap 1.665e-15, transverse signs -4.941e-7 4.941e-7, trim gaps 0.000014 0.020000
+13_1_110_control
+retained [-1.439753770,-0.282905193], minimum at -0.310179309, radial gap 0.002022886179
+endpoints [Boundary, Boundary], outside samples 0
+stripe u=0.393638097 minimum radial gap 0.002293333274
+13_1_110
+retained [-1.442211926,-0.285363349], minimum at -0.308203771, radial gap -0.000858387440
+endpoints [Boundary, Boundary], outside samples 0
+stripe u=0.393638097 minimum radial gap -0.000317493251
+f118: e214(-0.327898856050) e63(6.451443737354) at [-1.808203237, -0.485248846, 1.792154470], UV gap 5.551e-17, spatial gap 0.000e0, crossing sine -0.166820
+f118: e214(-0.288508686772) e63(6.642521766825) at [-1.791488409, -0.520916758, 1.792154470], UV gap 0.000e0, spatial gap 0.000e0, crossing sine 0.148405
+f49: retained at -0.308203771411, UV [1.799845823, -0.503082802], Outside, bore clearance -0.000858387
+f35/f122: bore UV [1.776503660, 11.210742240], stripe UV [0.393638097, -0.320569436194], point [-1.804187628, -0.491461345, 1.792144471], gap 2.220e-16, transverse signs 5.295e-7 -5.291e-7, trim gaps 0.000020 0.020000
+f35/f122: bore UV [1.892683883, 11.200891832], stripe UV [0.393638097, -0.296596241794], point [-1.794014841, -0.513169142, 1.792144471], gap 5.551e-17, transverse signs -5.291e-7 5.295e-7, trim gaps 0.000020 0.011698

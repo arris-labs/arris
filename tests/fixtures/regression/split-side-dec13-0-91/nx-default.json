@@ -1,0 +1,141 @@
+{
+  "source": {
+    "version": "NX v2506",
+    "build": "9120",
+    "parasolid": null,
+    "journal": "62c6209"
+  },
+  "size": 0.025,
+  "scale": 100,
+  "verdict": "builds",
+  "why": null,
+  "edges_found": [
+    1
+  ],
+  "edges_chained": 2,
+  "operand": {
+    "solid": true,
+    "accuracy": 1.0,
+    "faces": 10,
+    "edges": 29,
+    "volume": 225.85489412690066,
+    "area": 272.58707741998825,
+    "centroid": [
+      -3.545835112907614,
+      -0.11032152762804893,
+      -1.0456892032136187
+    ]
+  },
+  "result": {
+    "solid": true,
+    "accuracy": 1.0,
+    "faces": 12,
+    "edges": 34,
+    "volume": 225.8534969269001,
+    "area": 272.4750441420256,
+    "centroid": [
+      -3.545842386244518,
+      -0.11034228926229328,
+      -1.045698584708053
+    ]
+  },
+  "change": {
+    "volume": -0.0013972000005543232,
+    "area": -0.11203327796268277
+  },
+  "native_ball_residuals": [
+    {
+      "samples": 256,
+      "split_plane_max": 8.526512829121202e-16,
+      "other_support_max": 1.1368683772161603e-15
+    },
+    {
+      "samples": 256,
+      "split_plane_max": 1.0658141036401502e-15,
+      "other_support_max": 5.684341886080802e-16
+    }
+  ],
+  "step_read_back": {
+    "exact_check": true,
+    "measures": {
+      "degenerate": false,
+      "counts": {
+        "vertices": 22,
+        "edges": 34,
+        "faces": 12,
+        "loops": 15,
+        "shells": 1,
+        "solids": 1
+      },
+      "volume": 225.8534955065507,
+      "area": 272.4749975457865,
+      "centroid": [
+        -3.5458422973907635,
+        -0.1103424402299832,
+        -1.0456988910768579
+      ],
+      "inertia": [
+        [
+          2219.6767587672434,
+          27.112090727207203,
+          389.35714922088704
+        ],
+        [
+          27.112090727207203,
+          2021.5423815002605,
+          37.42488111040286
+        ],
+        [
+          389.35714922088704,
+          37.42488111040286,
+          1233.6351660733803
+        ]
+      ],
+      "euler_characteristic": -3,
+      "genus": null,
+      "probes": [
+        {
+          "label": "positive_center",
+          "point": [
+            -3.5458351112753697,
+            -0.11032153142409858,
+            -1.0456892070579944
+          ],
+          "class": "in"
+        },
+        {
+          "label": "negative_center",
+          "point": [
+            1.7526669961280428,
+            0.036735068828856667,
+            0.5217707916335798
+          ],
+          "class": "out"
+        },
+        {
+          "label": "selected_rim",
+          "point": [
+            -4.094527926228368,
+            3.2229081352658544,
+            3.8293343311919816
+          ],
+          "class": "out"
+        }
+      ]
+    }
+  },
+  "step_local_residuals": [
+    {
+      "surface": "GeomAbs_BSplineSurface",
+      "supports": [
+        "GeomAbs_Plane",
+        "GeomAbs_Cylinder"
+      ],
+      "samples": 256,
+      "max_residuals": [
+        2.283130117116533e-05,
+        2.8161833473559772e-05
+      ]
+    }
+  ]
+}

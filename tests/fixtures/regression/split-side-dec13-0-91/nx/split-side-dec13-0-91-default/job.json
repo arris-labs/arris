@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "source": {
+    "part": "split-side-dec13-0-91-default Open CASCADE recipe, scaled x100"
+  },
+  "op": "fillet",
+  "radius": 2.5,
+  "probe": 0.0001,
+  "edges": [
+    [
+      -409.4527926228368,
+      322.29081352658545,
+      382.9334331191982
+    ]
+  ],
+  "together": true,
+  "chain": "tangent",
+  "accuracy": 1.0,
+  "export_tolerance": 0.0001,
+  "ball_residual": 16
+}

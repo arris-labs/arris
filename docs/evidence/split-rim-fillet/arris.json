@@ -1,0 +1,585 @@
+{
+  "13_2_35": {
+    "negative": {
+      "area": 933.9167305005553,
+      "centroid": [
+        4.0388251809651265,
+        0.7038989947123732,
+        -1.7201897692468044
+      ],
+      "probes": {
+        "negative_center": "in",
+        "positive_center": "out",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        12,
+        30,
+        20
+      ],
+      "volume": 1360.4076397584079
+    },
+    "plane": {
+      "normal": [
+        -0.8490429458851012,
+        0.5229933107266969,
+        0.07486035651716981
+      ],
+      "origin": [
+        -4.494667732114159,
+        -3.662018826847025,
+        4.214605750182443
+      ],
+      "x": [
+        -0.2762237440473564,
+        -0.5602118825855459,
+        0.7809373149199743
+      ]
+    },
+    "positive": {
+      "area": 718.0939294295207,
+      "centroid": [
+        -5.587347665619749,
+        2.8407539368936865,
+        0.27310194391860154
+      ],
+      "probes": {
+        "negative_center": "out",
+        "positive_center": "in",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        13,
+        33,
+        22
+      ],
+      "volume": 768.3341334612968
+    },
+    "rim": "e104",
+    "selector": [
+      -1.8288860940647522,
+      0.22949280167689087,
+      7.261993651285927
+    ],
+    "variants": {
+      "default": {
+        "audit": "Ok(())",
+        "body": "b18",
+        "built": {
+          "area": 933.7790936284044,
+          "centroid": [
+            4.038832572022713,
+            0.7038995912527969,
+            -1.7202010892410515
+          ],
+          "probes": {
+            "negative_center": "in",
+            "positive_center": "out",
+            "selected_rim": "out"
+          },
+          "shells_faces_edges_vertices": [
+            1,
+            13,
+            33,
+            22
+          ],
+          "volume": 1360.4059243014156
+        },
+        "change": {
+          "area": -0.1376368721508925,
+          "volume": -0.001715456992315012
+        },
+        "full": "live Full\nnative read-back Full"
+      },
+      "nominal": {
+        "audit": "Ok(())",
+        "body": "b18",
+        "built": {
+          "area": 933.64071292541,
+          "centroid": [
+            4.038854707071517,
+            0.7039013737688249,
+            -1.7202350144377438
+          ],
+          "probes": {
+            "negative_center": "in",
+            "positive_center": "out",
+            "selected_rim": "out"
+          },
+          "shells_faces_edges_vertices": [
+            1,
+            13,
+            33,
+            22
+          ],
+          "volume": 1360.4007793279222
+        },
+        "change": {
+          "area": -0.2760175751453744,
+          "volume": -0.006860430485630786
+        },
+        "full": "live Full\nL5 f123: loop 0 intersects itself\nS5 s18: f57 and f124 intersect away from their shared edges\nnative read-back: the body read is not valid:\nL5 f11: loop 0 intersects itself\nS5 s0: f4 and f12 intersect away from their shared edges"
+      }
+    }
+  },
+  "12_1_17": {
+    "negative": {
+      "area": 476.4817677020978,
+      "centroid": [
+        -1.415349714575009,
+        0.17883609970959796,
+        0.8817084640383788
+      ],
+      "probes": {
+        "negative_center": "in",
+        "positive_center": "out",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        12,
+        32,
+        21
+      ],
+      "volume": 526.9895071373334
+    },
+    "plane": {
+      "normal": [
+        0.5667835701880636,
+        -0.7280491494092556,
+        -0.3856174537146003
+      ],
+      "origin": [
+        3.0342587167809727,
+        -1.2638138542823634,
+        2.1283129815975768
+      ],
+      "x": [
+        -0.5949196464172002,
+        -0.685472215063965,
+        0.4197599989066788
+      ]
+    },
+    "positive": {
+      "area": 255.2187289258113,
+      "centroid": [
+        3.809462684804064,
+        -0.47825144938372754,
+        -2.3213682368193265
+      ],
+      "probes": {
+        "negative_center": "out",
+        "positive_center": "in",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        10,
+        29,
+        19
+      ],
+      "volume": 196.13236897850754
+    },
+    "rim": "e98",
+    "selector": [
+      0.4174839785650484,
+      -2.1736841513221594,
+      0.0
+    ],
+    "variants": {
+      "default": {
+        "audit": "Ok(())",
+        "body": "b13",
+        "built": {
+          "area": 254.19264765925098,
+          "centroid": [
+            3.809681828228504,
+            -0.4781415262072743,
+            -2.3215197549081963
+          ],
+          "probes": {
+            "negative_center": "out",
+            "positive_center": "in",
+            "selected_rim": "out"
+          },
+          "shells_faces_edges_vertices": [
+            1,
+            11,
+            32,
+            21
+          ],
+          "volume": 196.1195680528853
+        },
+        "change": {
+          "area": -1.0260812665603112,
+          "volume": -0.012800925622229897
+        },
+        "full": "live Full\nnative read-back Full"
+      },
+      "nominal": {
+        "audit": "Ok(())",
+        "body": "b13",
+        "built": {
+          "area": 253.16255195919751,
+          "centroid": [
+            3.8103304103823508,
+            -0.47781462897165283,
+            -2.321974427874954
+          ],
+          "probes": {
+            "negative_center": "out",
+            "positive_center": "in",
+            "selected_rim": "out"
+          },
+          "shells_faces_edges_vertices": [
+            1,
+            11,
+            32,
+            21
+          ],
+          "volume": 196.08116527601774
+        },
+        "change": {
+          "area": -2.0561769666137764,
+          "volume": -0.05120370248980066
+        },
+        "full": "live Full\nL5 f84: loop 0 intersects itself\nS5 s13: f54 and f86 intersect away from their shared edges\nnative read-back: the body read is not valid:\nL5 f8: loop 0 intersects itself\nS5 s0: f5 and f10 intersect away from their shared edges"
+      }
+    }
+  },
+  "13_0_91": {
+    "negative": {
+      "area": 373.7731756107016,
+      "centroid": [
+        1.7526669961280428,
+        0.036735068828856667,
+        0.5217707916335798
+      ],
+      "probes": {
+        "negative_center": "in",
+        "positive_center": "out",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        11,
+        29,
+        19
+      ],
+      "volume": 471.1084273203213
+    },
+    "plane": {
+      "normal": [
+        -0.8867888154088861,
+        -0.0660776940194836,
+        -0.4574268632456693
+      ],
+      "origin": [
+        -3.2849521969557633,
+        0.6634438477911443,
+        2.629581435155471
+      ],
+      "x": [
+        -0.07395300115047747,
+        0.9972614884025623,
+        -0.0006909196361422862
+      ]
+    },
+    "positive": {
+      "area": 272.58707722003805,
+      "centroid": [
+        -3.5458351112753697,
+        -0.11032153142409858,
+        -1.0456892070579944
+      ],
+      "probes": {
+        "negative_center": "out",
+        "positive_center": "in",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        10,
+        29,
+        19
+      ],
+      "volume": 225.85489399071892
+    },
+    "rim": "e99",
+    "selector": [
+      -4.094527926228368,
+      3.2229081352658544,
+      3.8293343311919816
+    ],
+    "variants": {
+      "default": {
+        "audit": "Ok(())",
+        "body": "b13",
+        "built": {
+          "area": 272.475043940603,
+          "centroid": [
+            -3.545842384406972,
+            -0.11034229292352678,
+            -1.0456985886394494
+          ],
+          "probes": {
+            "negative_center": "out",
+            "positive_center": "in",
+            "selected_rim": "out"
+          },
+          "shells_faces_edges_vertices": [
+            1,
+            12,
+            34,
+            22
+          ],
+          "volume": 225.85349679845075
+        },
+        "change": {
+          "area": -0.11203327943508157,
+          "volume": -0.0013971922681719207
+        },
+        "full": "live Full\nnative read-back Full"
+      },
+      "nominal": {
+        "audit": "Ok(())",
+        "body": "b13",
+        "built": {
+          "area": 272.3613493173978,
+          "centroid": [
+            -3.5458639764150903,
+            -0.11040483902525458,
+            -1.0457273724685825
+          ],
+          "probes": {
+            "negative_center": "out",
+            "positive_center": "in",
+            "selected_rim": "out"
+          },
+          "shells_faces_edges_vertices": [
+            1,
+            12,
+            34,
+            22
+          ],
+          "volume": 225.84927663271887
+        },
+        "change": {
+          "area": -0.22572790264024434,
+          "volume": -0.005617358000051809
+        },
+        "full": "live Full\nL5 f88: loop 0 intersects itself\nS5 s13: f40 and f91 intersect away from their shared edges\nnative read-back: the body read is not valid:\nL5 f8: loop 0 intersects itself\nS5 s0: f1 and f11 intersect away from their shared edges"
+      }
+    }
+  },
+  "13_1_110": {
+    "negative": {
+      "area": 60.61710716456666,
+      "centroid": [
+        -0.5494395596356844,
+        -0.004932155134472154,
+        -0.3500798758765622
+      ],
+      "probes": {
+        "negative_center": "in",
+        "positive_center": "out",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        12,
+        33,
+        22
+      ],
+      "volume": 20.30875063437343
+    },
+    "plane": {
+      "normal": [
+        0.36396078496061557,
+        0.17056063096861251,
+        0.9156645773286424
+      ],
+      "origin": [
+        0.6491725468555494,
+        -0.10612355559486535,
+        0.7493757930165232
+      ],
+      "x": [
+        -0.2848997498963271,
+        0.9563578832556597,
+        -0.0648978554635226
+      ]
+    },
+    "positive": {
+      "area": 26.987514293160885,
+      "centroid": [
+        1.7273730260715934,
+        0.015138500445278473,
+        1.0451884107641625
+      ],
+      "probes": {
+        "negative_center": "out",
+        "positive_center": "in",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        7,
+        15,
+        10
+      ],
+      "volume": 6.603748845893478
+    },
+    "rim": "e97",
+    "selector": [
+      -2.024016537098054,
+      1.1102230246251565e-16,
+      1.79215447025513
+    ],
+    "variants": {
+      "default": {
+        "audit": "Ok(())",
+        "body": "b18",
+        "built": {
+          "area": 60.61692948547506,
+          "centroid": [
+            -0.5494394021226008,
+            -0.004932155661285713,
+            -0.3500801046476027
+          ],
+          "probes": {
+            "negative_center": "in",
+            "positive_center": "out",
+            "selected_rim": "out"
+          },
+          "shells_faces_edges_vertices": [
+            1,
+            13,
+            36,
+            24
+          ],
+          "volume": 20.308748465154647
+        },
+        "change": {
+          "area": -0.00017767909159971396,
+          "volume": -2.169218781489235e-06
+        },
+        "full": "live Full\nnative read-back Full"
+      },
+      "nominal": {
+        "audit": "Ok(())",
+        "body": "b18",
+        "built": {
+          "area": 60.616743523205635,
+          "centroid": [
+            -0.549438929541094,
+            -0.0049321572417269696,
+            -0.3500807907795273
+          ],
+          "probes": {
+            "negative_center": "in",
+            "positive_center": "out",
+            "selected_rim": "out"
+          },
+          "shells_faces_edges_vertices": [
+            1,
+            13,
+            36,
+            24
+          ],
+          "volume": 20.30874195749829
+        },
+        "change": {
+          "area": -0.00036364136102662314,
+          "volume": -8.676875136615081e-06
+        },
+        "full": "live Full\nL5 f118: loop 0 intersects itself\nS5 s19: f35 and f122 intersect away from their shared edges\nnative read-back: the body read is not valid:\nL5 f8: loop 0 intersects itself\nS5 s0: f4 and f12 intersect away from their shared edges"
+      }
+    }
+  },
+  "14_1_52": {
+    "negative": {
+      "area": 83.04912333043058,
+      "centroid": [
+        0.003791160125946419,
+        -0.2870650569611505,
+        1.7301290696677893
+      ],
+      "probes": {
+        "negative_center": "in",
+        "positive_center": "out",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        5,
+        9,
+        6
+      ],
+      "volume": 51.19192440081996
+    },
+    "plane": {
+      "normal": [
+        -0.037607516885313184,
+        0.7082875619883192,
+        -0.7049215589030909
+      ],
+      "origin": [
+        0.6788362489276154,
+        -0.8522365017288225,
+        -0.9358897241970225
+      ],
+      "x": [
+        -0.9991704455146964,
+        -0.015623555411118532,
+        0.037607516885313184
+      ]
+    },
+    "positive": {
+      "area": 86.98239070844917,
+      "centroid": [
+        -0.012059681605677903,
+        0.3393923434774112,
+        -1.7934233580927172
+      ],
+      "probes": {
+        "negative_center": "out",
+        "positive_center": "in",
+        "selected_rim": "on"
+      },
+      "shells_faces_edges_vertices": [
+        1,
+        4,
+        9,
+        6
+      ],
+      "volume": 47.573575205442474
+    },
+    "rim": "e44",
+    "selector": [
+      -0.22656197408901857,
+      2.0735500715414763,
+      2.052170424108612
+    ],
+    "variants": {
+      "default": {
+        "entities": [
+          "e45",
+          "f32"
+        ],
+        "error": "BlendTooLarge",
+        "model_unchanged": true
+      },
+      "nominal": {
+        "entities": [
+          "e45",
+          "f32"
+        ],
+        "error": "BlendTooLarge",
+        "model_unchanged": true
+      }
+    }
+  }
+}

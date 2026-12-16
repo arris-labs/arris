@@ -496,79 +496,97 @@ prop_shards! {
     a_side_is_an_operand_of_every_operation
         [shard_0 shard_1 shard_2 shard_3]
         (case) = case() => {
-            let mut m = Model::default();
-            let Some((_, _, halves)) = split_of(&mut m, &case)? else {
+            exercise_sides(&case, |_, _, _, _, _| false)
+        }
+}
+
+fn exercise_sides(
+    case: &Case,
+    mut stop: impl FnMut(&Model, &Split, &Frame, Body, Edge) -> bool,
+) -> Result<(), TestCaseError> {
+    let mut m = Model::default();
+    let Some((_, plane, halves)) = split_of(&mut m, case)? else {
+        return Ok(());
+    };
+    let native_replay = std::env::var_os("ARRIS_SPLIT_NATIVE_REPLAY").is_some();
+    let (probe, _) = primitive_box(
+        &mut m,
+        Point3::new(-3.0, -3.0, -3.0),
+        Point3::new(3.0, 3.0, 3.0),
+    )
+    .map_err(fail)?;
+    let probe = transform(&mut m, probe, &case.cut.pose).map_err(fail)?.0;
+    for (name, side) in [("positive", halves.positive), ("negative", halves.negative)] {
+        if native_replay {
+            assert_native_read_back(&m, name, side, &halves.provenance)?;
+        }
+        let made = cut(&mut m, side, probe);
+        settle(&m, &format!("cut of the {name} side"), &[side, probe], made)?;
+        let made = fuse(&mut m, side, probe);
+        settle(
+            &m,
+            &format!("fuse with the {name} side"),
+            &[side, probe],
+            made,
+        )?;
+        // The side's own cut face: what a consumer presses, shells
+        // away or rounds the rim of next.
+        let plane_side = if side == halves.positive {
+            PlaneSide::Positive
+        } else {
+            PlaneSide::Negative
+        };
+        let Some(cap) = split_cap(&halves, plane_side) else {
+            continue;
+        };
+        if let Some(rim) = cap_rim(&m, cap)? {
+            if stop(&m, &halves, &plane, side, rim) {
                 return Ok(());
-            };
-            let native_replay = std::env::var_os("ARRIS_SPLIT_NATIVE_REPLAY").is_some();
-            let (probe, _) = primitive_box(
-                &mut m,
-                Point3::new(-3.0, -3.0, -3.0),
-                Point3::new(3.0, 3.0, 3.0),
-            )
-            .map_err(fail)?;
-            let probe = transform(&mut m, probe, &case.cut.pose).map_err(fail)?.0;
-            for (name, side) in [("positive", halves.positive), ("negative", halves.negative)] {
-                if native_replay {
-                    assert_native_read_back(&m, name, side, &halves.provenance)?;
+            }
+            // A blend of the cut face's rim is the blend cycle's
+            // residue where it faults; the side must still be
+            // accepted as an operand, and clean where it works.
+            let blends: [(&str, Made); 2] = [
+                ("fillet", fillet(&mut m, side, &[rim], 0.05)),
+                ("chamfer", chamfer(&mut m, side, &[rim], 0.05)),
+            ];
+            for (what, made) in blends {
+                let label = format!("{what} of the {name} side");
+                if let Ok((built, provenance)) = &made
+                    && native_replay
+                {
+                    assert_native_read_back(&m, &label, *built, provenance)?;
                 }
-                let made = cut(&mut m, side, probe);
-                settle(&m, &format!("cut of the {name} side"), &[side, probe], made)?;
-                let made = fuse(&mut m, side, probe);
-                settle(&m, &format!("fuse with the {name} side"), &[side, probe], made)?;
-                // The side's own cut face: what a consumer presses, shells
-                // away or rounds the rim of next.
-                let plane_side = if side == halves.positive {
-                    PlaneSide::Positive
-                } else {
-                    PlaneSide::Negative
-                };
-                let Some(cap) = split_cap(&halves, plane_side) else {
-                    continue;
-                };
-                if let Some(rim) = cap_rim(&m, cap)? {
-                    // A blend of the cut face's rim is the blend cycle's
-                    // residue where it faults; the side must still be
-                    // accepted as an operand, and clean where it works.
-                    let blends: [(&str, Made); 2] = [
-                        ("fillet", fillet(&mut m, side, &[rim], 0.05)),
-                        ("chamfer", chamfer(&mut m, side, &[rim], 0.05)),
-                    ];
-                    for (what, made) in blends {
-                        let label = format!("{what} of the {name} side");
-                        if let Ok((built, provenance)) = &made
-                            && native_replay
-                        {
-                            assert_native_read_back(&m, &label, *built, provenance)?;
-                        }
-                        match made {
-                            Err(OpError::Internal(_)) => {}
-                            made => {
-                                settle(&m, &label, &[side], made)?;
-                            }
-                        }
-                    }
-                }
-                // Offsetting or hollowing through the cut face faults on a
-                // side whose section is a traced curve and which lies far
-                // from the origin (`regression/split-cap-offset-checker-
-                // fault`); the side is still accepted as an operand, and
-                // clean wherever the operation succeeds.
-                let ops: [(&str, Made); 2] = [
-                    ("offset_faces", offset_faces(&mut m, side, &[cap], 0.05)),
-                    ("shell", shell(&mut m, side, &[cap], 0.05, ShellSide::Inward)),
-                ];
-                for (what, made) in ops {
-                    match made {
-                        Err(OpError::Internal(_)) => {}
-                        made => {
-                            settle(&m, &format!("{what} of the {name} side"), &[side], made)?;
-                        }
+                match made {
+                    Err(OpError::Internal(_)) => {}
+                    made => {
+                        settle(&m, &label, &[side], made)?;
                     }
                 }
             }
-            Ok(())
         }
+        // Offsetting or hollowing through the cut face faults on a
+        // side whose section is a traced curve and which lies far
+        // from the origin (`regression/split-cap-offset-checker-
+        // fault`); the side is still accepted as an operand, and
+        // clean wherever the operation succeeds.
+        let ops: [(&str, Made); 2] = [
+            ("offset_faces", offset_faces(&mut m, side, &[cap], 0.05)),
+            (
+                "shell",
+                shell(&mut m, side, &[cap], 0.05, ShellSide::Inward),
+            ),
+        ];
+        for (what, made) in ops {
+            match made {
+                Err(OpError::Internal(_)) => {}
+                made => {
+                    settle(&m, &format!("{what} of the {name} side"), &[side], made)?;
+                }
+            }
+        }
+    }
+    Ok(())
 }
 
 /// What `section` returns.
@@ -1843,10 +1861,11 @@ fn assert_split_side_dec11(case: &Case, chunk: &str, blend: Dec11Blend, size: f6
         assert_eq!(native::to_bytes(&model).unwrap(), before);
     }
     if let Some(directory) = std::env::var_os("ARRIS_SPLIT_DEC11_CAPTURE") {
-        capture_split_side_dec11(
+        capture_split_side_blend(
             &std::path::Path::new(&directory).join(chunk),
             &model,
             &halves,
+            side,
             &plane,
             rim,
             &made,
@@ -2071,10 +2090,11 @@ fn assert_dec11_seam(model: &Model) {
     }
 }
 
-fn capture_split_side_dec11(
+fn capture_split_side_blend(
     directory: &std::path::Path,
     model: &Model,
     halves: &Split,
+    side: Body,
     plane: &Frame,
     rim: Edge,
     made: &Made,
@@ -2151,7 +2171,12 @@ fn capture_split_side_dec11(
     let blend = match made {
         Ok((built, provenance)) => {
             let result = report("result", *built, provenance);
-            let audit = audit(model, &[halves.positive], *built, provenance);
+            let operand = if side == halves.positive {
+                above
+            } else {
+                below
+            };
+            let audit = audit(model, &[side], *built, provenance);
             fs::write(
                 directory.join("provenance.txt"),
                 format!("{audit:?}\n{provenance:#?}\n"),
@@ -2162,8 +2187,8 @@ fn capture_split_side_dec11(
                 "body": built.id.to_string(),
                 "audit": format!("{audit:?}"),
                 "change": {
-                    "area": result["area"].as_f64().unwrap() - above.area,
-                    "volume": result["volume"].as_f64().unwrap() - above.volume,
+                    "area": result["area"].as_f64().unwrap() - operand.area,
+                    "volume": result["volume"].as_f64().unwrap() - operand.volume,
                 },
             })
         }
@@ -2198,3 +2223,6 @@ fn capture_split_side_dec11(
 
 #[path = "split_prop/dec4_5.rs"]
 mod dec4_5;
+
+#[path = "split_prop/dec12_14.rs"]
+mod dec12_14;
