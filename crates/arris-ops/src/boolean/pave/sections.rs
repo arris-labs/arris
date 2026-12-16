@@ -276,7 +276,12 @@ impl<'m, 'c> Build<'m, 'c> {
         let [oa, ob] = self.pairs[pi].operands;
         let (wall, plate, side) = match a.surface {
             Surface::Cylinder { .. } => (a, b, oa),
-            _ => (b, a, ob),
+            Surface::Plane { .. } => (b, a, ob),
+            Surface::EllipticCylinder { .. }
+            | Surface::Cone { .. }
+            | Surface::Sphere { .. }
+            | Surface::Torus { .. }
+            | Surface::Nurbs(_) => return false,
         };
         let (
             Surface::Cylinder { frame, radius },
