@@ -3,6 +3,9 @@
 //! writer leaves out — rebuilt, and a volume, area and centroid within
 //! its tolerances, its provenance naming the file entity of every entity.
 
+#[path = "../../arris/tests/corpus/rim.rs"]
+mod rim;
+
 use arris_debug::unmetered::{mass_properties, step_read};
 use arris_math::{Control, Point3, real};
 
@@ -44,7 +47,23 @@ fn read_back(fixture: &Fixture, variant: &str) -> Result<Option<usize>, String> 
     if expected.degenerate || fixture.recipe.analytic.expect_error.is_some() {
         return Ok(None);
     }
-    let chain = corpus::chain(&fixture.dir, variant).map_err(|e| e.to_string())?;
+    let rim = rim::expectation(&fixture.name, variant);
+    let built = corpus::chain(&fixture.dir, variant);
+    if let Some(rim::Rim::Refusal(witness)) = rim {
+        return match built {
+            Err(corpus::CorpusError::Op {
+                source:
+                    arris_ops::OpError::Degenerate {
+                        reason: arris_ops::Reason::Blend(arris_ops::BlendReason::TooLarge),
+                        entities,
+                    },
+                ..
+            }) if entities == witness => Ok(None),
+            Err(e) => Err(e.to_string()),
+            Ok(_) => Err(format!("expected BlendTooLarge on {witness:?}")),
+        };
+    }
+    let chain = built.map_err(|e| e.to_string())?;
     let body = chain.result().ok_or("no result")?;
     let original = body;
     let degenerate = degenerate_edges(&chain.model, body)?;
@@ -129,7 +148,11 @@ fn read_back(fixture: &Fixture, variant: &str) -> Result<Option<usize>, String> 
         return Err(format!("the checker at Fast:\n{fast}"));
     }
     let (_, report) = corpus::check_stage(fixture, &read_chain).map_err(|e| e.to_string())?;
-    corpus::counts_stage(fixture, &read_chain, &report, expected).map_err(|e| e.to_string())?;
+    let mut adjusted = expected.clone();
+    if let Some(rim::Rim::Control { extra_oracle_loops }) = rim {
+        adjusted.counts.loops -= extra_oracle_loops;
+    }
+    corpus::counts_stage(fixture, &read_chain, &report, &adjusted).map_err(|e| e.to_string())?;
     // A result an operation left with tolerances raised past the model's
     // default is read back to them (ADR-0025 §4), and a round trip of it
     // is held to its own tolerance (ADR-0023); every other to the
@@ -150,7 +173,18 @@ fn read_back(fixture: &Fixture, variant: &str) -> Result<Option<usize>, String> 
     let is_change = (fixture.second_oracle.as_ref())
         .and_then(|s| s.results.get(variant))
         .is_some_and(|r| r.operand.is_some());
-    if is_change {
+    if rim.is_some() {
+        // The rim corpus checks OCCT or NX changes against the live
+        // operand. STEP carries only the result, so compare all mass
+        // properties directly with the written body (ADR-0073).
+        let was = mass_properties(&chain.model, original).map_err(|e| e.to_string())?;
+        adjusted.volume = Some(was.volume);
+        adjusted.area = Some(was.area);
+        adjusted.centroid = Some(was.centroid.coords.into());
+        adjusted.inertia = Some(was.inertia.into());
+        held.recipe.analytic.measure_differs = None;
+        corpus::measure_stage(&held, &read_chain, &adjusted).map_err(|e| e.to_string())?;
+    } else if is_change {
         // A record of changes adds the second oracle's change to the
         // build's own operand, which a file has no step for (ADR-0073 as
         // amended): the round trip holds the read body's volume and area

@@ -246,42 +246,38 @@ pub(super) fn assert_interruptions(blend: Blend, model: &Model, side: Body, rim:
     );
 }
 
+#[path = "rim.rs"]
+mod rim;
+
 /// The recipes omit the property draw's earlier operations, so ids are
 /// local to the recipe. Check the exact calls separately in split_prop.
 pub(super) fn run_rim(name: &str) {
-    use arris_topo::{EdgeId, FaceId};
-    let edge = |id| Edge::forward(EdgeId::new(id, 0)).shape();
-    let witness = match name {
-        "blend/split-side-dec12-1-17" => [edge(68), edge(43)],
-        "blend/split-side-dec13-2-35" => [edge(84), edge(87)],
-        "blend/split-side-dec13-0-91" => [edge(70), edge(44)],
-        "blend/split-side-dec13-1-110" => [edge(64), edge(30)],
-        "blend/split-side-dec14-1-52" => [edge(33), Face::forward(FaceId::new(20, 0)).shape()],
-        _ => panic!("unknown rim recipe {name}"),
-    };
     let dir = fixtures::corpus_root().join(name);
     let fixture = fixtures::load(&dir).unwrap();
     for variant in fixture.recipe.variant_names() {
-        if variant == "nominal" || name.ends_with("14-1-52") {
-            let inputs = corpus::inputs(&dir, &variant).unwrap();
-            let mut model = inputs.model.clone();
-            let result = inputs.run_result(&mut model, &Control::NONE);
-            assert!(
-                matches!(result, Err(corpus::CorpusError::Op {
-                    source: OpError::Degenerate {
-                        reason: Reason::Blend(BlendReason::TooLarge),
-                        ref entities,
-                    }, ..
-                }) if entities == &witness),
-                "{variant} {result:?}"
-            );
-            assert_eq!(
-                native::to_bytes(&model).unwrap(),
-                native::to_bytes(&inputs.model).unwrap()
-            );
-            assert_dump(&dir, &model, inputs.bodies["side"], &variant);
-            continue;
-        }
+        let seam = match rim::expectation(name, &variant).unwrap() {
+            rim::Rim::Control { extra_oracle_loops } => extra_oracle_loops,
+            rim::Rim::Refusal(witness) => {
+                let inputs = corpus::inputs(&dir, &variant).unwrap();
+                let mut model = inputs.model.clone();
+                let result = inputs.run_result(&mut model, &Control::NONE);
+                assert!(
+                    matches!(result, Err(corpus::CorpusError::Op {
+                        source: OpError::Degenerate {
+                            reason: Reason::Blend(BlendReason::TooLarge),
+                            ref entities,
+                        }, ..
+                    }) if entities == &witness),
+                    "{variant} {result:?}"
+                );
+                assert_eq!(
+                    native::to_bytes(&model).unwrap(),
+                    native::to_bytes(&inputs.model).unwrap()
+                );
+                assert_dump(&dir, &model, inputs.bodies["side"], &variant);
+                continue;
+            }
+        };
         let chain = corpus::chain(&dir, &variant).unwrap();
         let (built, report) = corpus::check_stage(&fixture, &chain).unwrap();
         assert!(report.unchecked().is_empty());
@@ -292,26 +288,9 @@ pub(super) fn run_rim(name: &str) {
             &variant,
         );
         let expected = &fixture.expected.results[&variant];
-        let counts = expected.counts;
-        let found = report.euler().unwrap();
-        // OCCT splits a loop on the tangent seam in these two recipes.
-        let seam = usize::from(name.ends_with("12-1-17") || name.ends_with("13-0-91"));
-        assert_eq!(
-            (
-                found.vertices,
-                found.edges,
-                found.faces,
-                found.loops + seam,
-                found.shells
-            ),
-            (
-                counts.vertices,
-                counts.edges,
-                counts.faces,
-                counts.loops,
-                counts.shells
-            )
-        );
+        let mut adjusted = expected.clone();
+        adjusted.counts.loops -= seam;
+        corpus::counts_stage(&fixture, &chain, &report, &adjusted).unwrap();
         corpus::probe_stage(&fixture, &chain, expected).unwrap();
         corpus::provenance_stage(&fixture, &chain).unwrap();
         let before =
