@@ -114,12 +114,9 @@ justifies retaining the crossing in Arris.
 ## Containment
 
 [ADR-0149](../../adr/0149-check-planar-fillet-contacts-at-elliptical-trims.md)
-resolves the four planar contacts before rebuilding. The direct cases
-return `BlendTooLarge` at 0.05 on +e104/+e108, +e98/+e73,
-+e100/+e75 and +e97/+e63 in table order. At each tabulated
+resolves the four planar contacts before rebuilding. At each tabulated
 tangency minus 0.0001 the result passes Full live and after native
-read-back. At tangency plus 0.0001 each returns the same pair as at
-0.05. All four 0.025 controls pass. Dec 14 preserves both refusals.
+read-back. At tangency plus 0.0001 each returns the same pair as at 0.05.
 
 The corpus recipes omit earlier operations and so allocate different
 ids. Their control counts match the Open CASCADE recipe counts except
@@ -129,6 +126,41 @@ at 1e-7 or tighter. For 0/91 it takes both changes from native NX and
 sets the area comparison at 3e-10 of the whole (8.2e-8), within the
 fixture's 1e-7 absolute budget. The Dec 14 dump
 records the selected side before the refused fillet.
+
+## Pose and cancellation replay
+
+The exact calls keep their verdicts after two seeded rigid transforms
+of each operand. The transform record identifies the corresponding
+oriented rim and both refusal entities. Each successful fillet audits
+against its operand and passes Full live and after native read-back
+with zero unchecked rows. Both original split halves pass the same
+checks at each draw.
+
+| Draw | Radius 0.025 | Radius 0.05 |
+| --- | --- | --- |
+| 12 1/17 | Builds | `BlendTooLarge(+e98,+e73)` |
+| 13 2/35 | Builds | `BlendTooLarge(+e104,+e108)` |
+| 13 0/91 | Builds | `BlendTooLarge(+e100,+e75)` |
+| 13 1/110 | Builds | `BlendTooLarge(+e97,+e63)` |
+| 14 1/52 | `BlendTooLarge(+e45,+f32)` | `BlendTooLarge(+e45,+f32)` |
+
+The [cancellation test](../../../crates/arris-ops/tests/cancel.rs)
+uses the corresponding corpus operands at both radii. It interrupts
+the public fillet midway and at the last available poll, measuring the
+poll count separately for each fixture variant. Interrupted and refused
+calls leave the native model bytes unchanged. The retry
+matches the baseline result body, provenance and model bytes on success
+and the typed error and both entities on refusal.
+
+All five seeded Nightly chunks, 40 direct tests and 23 selected corpus
+tests pass. Regenerating the Open CASCADE and retained NX reports
+reproduces the committed records byte for byte.
+
+Run the direct verdicts and cancellation test from the checkout root.
+
+```sh
+cargo nextest run -p arris-ops --test split_prop --test cancel -E 'test(/split_side_dec12_14/)'
+```
 
 ## Replay
 

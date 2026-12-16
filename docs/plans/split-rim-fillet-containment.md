@@ -64,7 +64,7 @@ known design, **[3]** unproven algorithm or bound. One commit per step.
   Meter new work. Run the exact calls and affected chunks, promote passing
   fixtures to `blend/split-side-*` with oracle records and blessed dumps,
   and add the Unreleased bullet in this commit.
-- [ ] Step 3 **[2]** — In `cancel.rs` test public fillet interruption
+- [x] Step 3 **[2]** — In `cancel.rs` test public fillet interruption
   midway and at the final available poll on success and refusal. Require
   unchanged model bytes after interruption or refusal and deterministic
   retries including provenance or error entities. Repeat the direct

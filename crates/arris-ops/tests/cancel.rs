@@ -19,7 +19,8 @@ use arris_io::{body, native};
 use arris_math::Point3;
 use arris_ops::measure::mass_properties;
 use arris_ops::{
-    Control, InputReason, Interrupted, OpError, Reason, Stop, boolean, fuse, primitive_box,
+    BlendReason, Control, InputReason, Interrupted, OpError, Reason, Stop, boolean, fuse,
+    primitive_box,
 };
 
 fn stopped(e: OpError) -> Interrupted {
@@ -225,39 +226,76 @@ fn a_budget_interrupts_the_exposed_cylinder_bridge() {
 
 #[test]
 fn split_side_dec11_fillet_interrupts_and_retries() {
-    assert_split_side_interrupts_and_retries("blend/split-side-dec11-fillet-3-72");
+    assert_split_side_interrupts_and_retries("blend/split-side-dec11-fillet-3-72", &[]);
 }
 
 #[test]
 fn split_side_dec11_chamfer_interrupts_and_retries() {
-    assert_split_side_interrupts_and_retries("blend/split-side-dec11-chamfer-0-96");
+    assert_split_side_interrupts_and_retries("blend/split-side-dec11-chamfer-0-96", &[]);
 }
 
 #[test]
 fn split_side_dec11_seam_fillet_interrupts_and_retries() {
-    assert_split_side_interrupts_and_retries("blend/split-side-dec11-fillet-2-12");
+    assert_split_side_interrupts_and_retries("blend/split-side-dec11-fillet-2-12", &[]);
 }
 
 #[test]
 fn split_side_dec05_mixed_seam_fillet_interrupts_and_retries() {
-    assert_split_side_interrupts_and_retries("blend/split-side-dec05-0-135");
+    assert_split_side_interrupts_and_retries("blend/split-side-dec05-0-135", &[]);
 }
 
 #[test]
 fn split_side_dec05_nurbs_seam_fillet_interrupts_and_retries() {
-    assert_split_side_interrupts_and_retries("blend/split-side-dec05-2-131");
+    assert_split_side_interrupts_and_retries("blend/split-side-dec05-2-131", &[]);
 }
 
-fn assert_split_side_interrupts_and_retries(fixture: &str) {
+#[test]
+fn split_side_dec12_14_fillet_interrupts_and_retries() {
+    for fixture in [
+        "blend/split-side-dec12-1-17",
+        "blend/split-side-dec13-2-35",
+        "blend/split-side-dec13-0-91",
+        "blend/split-side-dec13-1-110",
+    ] {
+        assert_split_side_interrupts_and_retries(fixture, &["nominal"]);
+    }
+    assert_split_side_interrupts_and_retries(
+        "blend/split-side-dec14-1-52",
+        &["default", "nominal"],
+    );
+}
+
+fn assert_split_side_interrupts_and_retries(fixture: &str, refused_variants: &[&str]) {
     let dir = fixtures::corpus_root().join(fixture);
-    for variant in fixtures::load(&dir).unwrap().recipe.variant_names() {
+    let variants = fixtures::load(&dir).unwrap().recipe.variant_names();
+    assert!(
+        refused_variants
+            .iter()
+            .all(|variant| variants.iter().any(|name| name == variant))
+    );
+    for variant in variants {
+        let label = format!("{fixture}/{variant}");
         let inputs = corpus::inputs(&dir, &variant).unwrap();
         let before = native::to_bytes(&inputs.model).unwrap();
         let mut baseline = inputs.model.clone();
         let (expected, total) = steps_of(|control| inputs.run_result(&mut baseline, control));
-        let expected = expected.unwrap();
-        assert!(total > 2);
-        println!("{variant}: {total} steps");
+        if refused_variants.contains(&variant.as_str()) {
+            assert!(
+                matches!(&expected,
+                    Err(corpus::CorpusError::Op {
+                        source: OpError::Degenerate {
+                            reason: Reason::Blend(BlendReason::TooLarge), entities,
+                        }, ..
+                    }) if entities.len() == 2
+                ),
+                "{label}: expected a named BlendTooLarge, got {expected:?}"
+            );
+            assert_eq!(native::to_bytes(&baseline).unwrap(), before, "{label}");
+        } else {
+            assert!(expected.is_ok(), "{label}: {expected:?}");
+        }
+        assert!(total > 2, "{label}");
+        println!("{label}: {total} steps");
 
         let mut model = inputs.model.clone();
         for step in [total / 2, total - 1] {
@@ -270,19 +308,33 @@ fn assert_split_side_interrupts_and_retries(fixture: &str) {
                 let Err(corpus::CorpusError::Op { source, .. }) =
                     inputs.run_result(&mut model, &control)
                 else {
-                    panic!("{variant}: expected {cause:?} interruption at {step} of {total}");
+                    panic!("{label}: expected {cause:?} interruption at {step} of {total}");
                 };
                 let stop = stopped(source);
-                assert_eq!((stop.by, stop.steps), (cause, step), "{variant}");
-                assert_eq!(native::to_bytes(&model).unwrap(), before);
+                assert_eq!((stop.by, stop.steps), (cause, step), "{label}");
+                assert_eq!(native::to_bytes(&model).unwrap(), before, "{label}");
             }
         }
-        let repeated = inputs.run_result(&mut model, &Control::NONE).unwrap();
-        assert_eq!(repeated.body, expected.body);
-        assert_eq!(repeated.provenance, expected.provenance);
+        let repeated = inputs.run_result(&mut model, &Control::NONE);
+        match (expected, repeated) {
+            (Ok(expected), Ok(repeated)) => {
+                assert_eq!(repeated.body, expected.body, "{label}");
+                assert_eq!(repeated.provenance, expected.provenance, "{label}");
+            }
+            (
+                Err(corpus::CorpusError::Op {
+                    source: expected, ..
+                }),
+                Err(corpus::CorpusError::Op {
+                    source: repeated, ..
+                }),
+            ) => assert_eq!(repeated, expected, "{label}"),
+            (expected, repeated) => panic!("{label}: {expected:?} retried as {repeated:?}"),
+        }
         assert_eq!(
             native::to_bytes(&model).unwrap(),
-            native::to_bytes(&baseline).unwrap()
+            native::to_bytes(&baseline).unwrap(),
+            "{label}"
         );
     }
 }

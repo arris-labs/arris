@@ -1,8 +1,14 @@
 //! First cap coedges from Dec 12–14. Preserve the printed unit vectors and rotations.
 use super::*;
 use arris_debug::prop::body::MultiTool;
+use arris_io::native;
 use arris_math::nalgebra::{Quaternion, Unit};
 use arris_topo::EdgeId;
+use proptest::strategy::ValueTree;
+
+const CONTROL_RADIUS: f64 = 0.025;
+const NOMINAL_RADIUS: f64 = 0.05;
+
 fn draw_12_1_17() -> Case {
     Case {
         cut: MultiCut {
@@ -53,7 +59,7 @@ fn split_side_dec12_14_12_1_17_control() {
         "12_1_17_control",
         true,
         Edge::forward(EdgeId::new(98, 0)).reversed(),
-        0.025,
+        CONTROL_RADIUS,
         None,
     );
 }
@@ -65,7 +71,7 @@ fn split_side_dec12_14_12_1_17() {
         "12_1_17",
         true,
         Edge::forward(EdgeId::new(98, 0)).reversed(),
-        0.05,
+        NOMINAL_RADIUS,
         Some([98, 73].map(|id| Edge::forward(EdgeId::new(id, 0)).shape())),
     );
 }
@@ -123,7 +129,7 @@ fn split_side_dec12_14_13_2_35_control() {
         "13_2_35_control",
         false,
         Edge::forward(EdgeId::new(104, 0)).reversed(),
-        0.025,
+        CONTROL_RADIUS,
         None,
     );
 }
@@ -135,7 +141,7 @@ fn split_side_dec12_14_13_2_35() {
         "13_2_35",
         false,
         Edge::forward(EdgeId::new(104, 0)).reversed(),
-        0.05,
+        NOMINAL_RADIUS,
         Some([104, 108].map(|id| Edge::forward(EdgeId::new(id, 0)).shape())),
     );
 }
@@ -186,7 +192,7 @@ fn split_side_dec12_14_13_0_91_control() {
         "13_0_91_control",
         true,
         Edge::forward(EdgeId::new(99, 0)),
-        0.025,
+        CONTROL_RADIUS,
         None,
     );
 }
@@ -198,7 +204,7 @@ fn split_side_dec12_14_13_0_91() {
         "13_0_91",
         true,
         Edge::forward(EdgeId::new(99, 0)),
-        0.05,
+        NOMINAL_RADIUS,
         Some([100, 75].map(|id| Edge::forward(EdgeId::new(id, 0)).shape())),
     );
 }
@@ -253,7 +259,7 @@ fn split_side_dec12_14_13_1_110_control() {
         "13_1_110_control",
         false,
         Edge::forward(EdgeId::new(97, 0)),
-        0.025,
+        CONTROL_RADIUS,
         None,
     );
 }
@@ -265,7 +271,7 @@ fn split_side_dec12_14_13_1_110() {
         "13_1_110",
         false,
         Edge::forward(EdgeId::new(97, 0)),
-        0.05,
+        NOMINAL_RADIUS,
         Some([97, 63].map(|id| Edge::forward(EdgeId::new(id, 0)).shape())),
     );
 }
@@ -320,7 +326,7 @@ fn split_side_dec12_14_14_1_52_control() {
         "14_1_52_control",
         false,
         Edge::forward(EdgeId::new(44, 0)),
-        0.025,
+        CONTROL_RADIUS,
         Some([
             Edge::forward(EdgeId::new(45, 0)).shape(),
             Face::forward(FaceId::new(32, 0)).shape(),
@@ -335,7 +341,7 @@ fn split_side_dec12_14_14_1_52() {
         "14_1_52",
         false,
         Edge::forward(EdgeId::new(44, 0)),
-        0.05,
+        NOMINAL_RADIUS,
         Some([
             Edge::forward(EdgeId::new(45, 0)).shape(),
             Face::forward(FaceId::new(32, 0)).shape(),
@@ -362,12 +368,6 @@ fn replay(
         assert_live_and_read_back(model, halves.negative, &halves.provenance, "negative half");
         let mut trial = model.clone();
         let made = fillet(&mut trial, side, &[rim], size);
-        if made.is_err() {
-            assert_eq!(
-                arris_io::native::to_bytes(model).unwrap(),
-                arris_io::native::to_bytes(&trial).unwrap()
-            );
-        }
         if let Some(dir) = std::env::var_os("ARRIS_SPLIT_RIM_CAPTURE") {
             capture_split_side_blend(
                 &std::path::Path::new(&dir).join(label),
@@ -379,26 +379,80 @@ fn replay(
                 &made,
             );
         }
-        if let Ok((built, provenance)) = &made {
-            audit(&trial, &[side], *built, provenance).unwrap();
-            assert_live_and_read_back(&trial, *built, provenance, label);
-        }
-        if let Some(expected) = refusal {
-            assert!(
-                matches!(made,
-                    Err(OpError::Degenerate {
-                        reason: Reason::Blend(BlendReason::TooLarge),ref entities,
-                    }) if entities == &expected
-                ),
-                "{made:?}"
-            );
-        } else {
-            made.unwrap();
+        assert_fillet_outcome(model, &trial, side, made, refusal, label);
+        if size == CONTROL_RADIUS || size == NOMINAL_RADIUS {
+            replay_under_rigid_poses(model, side, rim, size, refusal, label);
         }
         true
     })
     .unwrap();
     assert!(reached);
+}
+
+fn assert_fillet_outcome(
+    before: &Model,
+    after: &Model,
+    side: Body,
+    made: Made,
+    refusal: Option<[Shape; 2]>,
+    label: &str,
+) {
+    if let Some(entities) = refusal {
+        assert_eq!(
+            made.unwrap_err(),
+            OpError::Degenerate {
+                reason: Reason::Blend(BlendReason::TooLarge),
+                entities: entities.to_vec(),
+            },
+            "{label}"
+        );
+        assert_eq!(
+            native::to_bytes(after).unwrap(),
+            native::to_bytes(before).unwrap(),
+            "{label}"
+        );
+    } else {
+        let (built, provenance) = made.unwrap_or_else(|error| panic!("{label}: {error}"));
+        audit(after, &[side], built, &provenance).unwrap();
+        assert_live_and_read_back(after, built, &provenance, label);
+    }
+}
+
+fn replay_under_rigid_poses(
+    model: &Model,
+    side: Body,
+    rim: Edge,
+    size: f64,
+    refusal: Option<[Shape; 2]>,
+    label: &str,
+) {
+    let mut runner = prop::runner_with_seed(&[14; 32]);
+    let poses = prop::pose_in(10.0);
+    for pose in 1..=2 {
+        let motion = poses.new_tree(&mut runner).unwrap().current();
+        let label = format!("{label} pose {pose}");
+        let mut operand = model.clone();
+        let (posed_side, record) = transform(&mut operand, side, &motion).unwrap();
+        audit(&operand, &[side], posed_side, &record).unwrap();
+        assert_live_and_read_back(&operand, posed_side, &record, &label);
+        let moved = |shape: Shape| {
+            let &[copy] = record.modified_from(Shape::new(shape.id, Orientation::Forward)) else {
+                panic!("{label}: expected one transformed copy of {shape:?}");
+            };
+            copy.oriented_by(shape.orientation)
+        };
+        let posed_rim = Edge::try_from(moved(rim.shape())).unwrap();
+        let mut trial = operand.clone();
+        let made = fillet(&mut trial, posed_side, &[posed_rim], size);
+        assert_fillet_outcome(
+            &operand,
+            &trial,
+            posed_side,
+            made,
+            refusal.map(|entities| entities.map(moved)),
+            &label,
+        );
+    }
 }
 
 #[test]
