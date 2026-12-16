@@ -1,0 +1,110 @@
+//! The frozen BenchCAD plate and tubes share a bounded axial ruling.
+
+use arris::check::{Level, check};
+use arris::io::{native, step};
+use arris::math::{Axis, Control, Point3};
+use arris::ops::query::{Contact, Interference, Operand, distance, interference};
+use arris::ops::{cut, primitive_box, primitive_cylinder};
+use arris::topo::{Body, Model, Shape};
+use arris_debug::fixtures;
+
+const CONTROL: Control<'static> = Control::NONE;
+
+#[test]
+#[ignore = "the end STEP pair loses its tangent ruling and reports point"]
+fn regression_step_hinge_tangency_end() {
+    imported("end", [45, 324]);
+}
+
+#[test]
+#[ignore = "the middle STEP pair refuses the plate face against a tube ruling"]
+fn regression_step_hinge_tangency_middle() {
+    imported("middle", [324, 841]);
+}
+
+#[test]
+fn step_hinge_tangency_primitive_control() {
+    let (model, pair) = primitive();
+    check_round_trip(&model, pair);
+}
+
+fn primitive() -> (Model, [Body; 2]) {
+    let mut model = Model::default();
+    let plate = primitive_box(
+        &mut model,
+        Point3::new(-23.235, -1.45, -40.665),
+        Point3::new(23.235, 1.45, 40.665),
+        &CONTROL,
+    )
+    .unwrap()
+    .0;
+    let cylinder = |model: &mut Model, z, radius, length| {
+        primitive_cylinder(
+            model,
+            Axis::z_at(Point3::new(28.465, 0.0, z)),
+            radius,
+            length,
+            &CONTROL,
+        )
+        .unwrap()
+        .0
+    };
+    let length = 37.761 - 14.521;
+    let outer = cylinder(&mut model, 14.521, 5.23, length);
+    let bore = cylinder(&mut model, 14.521 - 1.0, 2.615, length + 2.0);
+    let (tube, _) = cut(&mut model, outer, bore, &CONTROL).unwrap();
+    (model, [tube, plate])
+}
+
+fn read_pair(case: &str, ids: [u64; 2]) -> (Model, [Body; 2]) {
+    let path = fixtures::corpus_root()
+        .join("regression/step-hinge-tangency")
+        .join(format!("{case}.step"));
+    let text = std::fs::read_to_string(path).unwrap();
+    let mut model = Model::default();
+    let read = step::read(&mut model, &text, &step::ReadOptions::default(), &CONTROL).unwrap();
+    let [a, b] = read.solids.try_into().expect("two STEP solids");
+    assert_eq!([a.entity.id, b.entity.id], ids);
+    (model, [a.result.unwrap().body, b.result.unwrap().body])
+}
+
+fn imported(case: &str, ids: [u64; 2]) {
+    let (model, pair) = read_pair(case, ids);
+    check_round_trip(&model, pair);
+}
+
+fn check_round_trip(model: &Model, [a, b]: [Body; 2]) {
+    let back = native::from_bytes(&native::to_bytes(model).unwrap()).unwrap();
+    for model in [model, &back] {
+        for body in [a, b] {
+            let report = check(model, body, Level::Full);
+            assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+        }
+    }
+    for model in [model, &back] {
+        for (first, second) in [(a, b), (b, a)] {
+            let got = interference(model, first, second, &CONTROL).unwrap();
+            let Interference::Touching {
+                contact: Contact::Curve,
+                at,
+            } = got
+            else {
+                panic!("expected curve contact, got {got:?}");
+            };
+            for body in [first, second] {
+                let separation = distance(
+                    model,
+                    Operand::Point(at),
+                    Operand::Shape(Shape::new(body.id, body.orientation)),
+                    &CONTROL,
+                )
+                .unwrap();
+                assert!(
+                    separation.distance <= model.precision().tolerance().linear
+                        && !separation.contained,
+                    "witness {at:?} on {body:?}: {separation:?}"
+                );
+            }
+        }
+    }
+}

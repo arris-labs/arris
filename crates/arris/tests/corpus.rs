@@ -59,6 +59,8 @@ mod split_side_blend_residual;
 mod split_side_chamfer;
 #[path = "corpus/split_side_fillet.rs"]
 mod split_side_fillet;
+#[path = "corpus/step_hinge_tangency.rs"]
+mod step_hinge_tangency;
 #[path = "corpus/tangent_bore_column.rs"]
 mod tangent_bore_column;
 #[path = "corpus/tangent_boss_corner.rs"]

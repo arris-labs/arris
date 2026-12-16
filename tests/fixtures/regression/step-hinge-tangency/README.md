@@ -1,0 +1,88 @@
+# STEP hinge plate and tube tangency
+
+These files preserve the decompressed bytes of the
+[Gym reductions at f5fb759](https://github.com/arris-labs/arris-gym/tree/f5fb759f4c569a38c156120e40a43469b94bbb77/tests/fixtures/regression/step-hinge-tangency).
+Gym removed the other tubes and their root representation references from
+the frozen STEP export of BenchCAD code_gen `hinge_000013_s20260506`.
+The original solid, placement and surface IDs remain.
+[BenchCAD source](https://huggingface.co/datasets/BenchCAD/BenchCAD/tree/5919f578ab09ec283603a082fab07c7639ab56eb/code_gen) ·
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+| Case | STEP solids in Gym query order | Gym gzip SHA-256 | STEP SHA-256 |
+| --- | --- | --- | --- |
+| End | #45, #324 | `fbb03cb30a7caf75442bcbac1463e79fcf3e91592749cfa8186bdd423d3ea79a` | `45b04b77763fa0ce0a8e8adf3bb0d0321b71f587b2d376b2c077e5caf473ce71` |
+| Middle | #324, #841 | `c2be52217f671b99b6769685c34f0f8f37b4fb8a611db344b95ecd1093b82cfc` | `d0f7ac538e1c0664d9082539b231987ce6a31e6f7796e9fb615fa503ebbd6b8c` |
+
+## Bounded ruling and oracle
+
+The plate face #326 has one rectangular wire #328 on the plane
+`x = 23.235` mm. Its four corners (#332, #334, #367 and #395) give
+`y ∈ [−1.45, 1.45]` and `z ∈ [−40.665, 40.665]`. The tube axis has
+`x = 28.465` mm and radius `5.23` mm, so its support reaches the plane
+at its innermost ruling, nominally `y = 0`. The written placements and
+ruling directions differ from that nominal line in `y` by less than
+`3 × 10⁻¹⁵` mm across either span.
+
+The outer cylinder trims share the line edge #115 between faces #47 and
+#162 in the end export, and edge #911 between faces #843 and #958 in the
+middle export. Each face uses that edge once. The endpoint records
+`(#117, #88)` and `(#913, #884)` bound the line to
+`z ∈ [14.521, 37.761]` and `z ∈ [−11.621, 11.619]` mm respectively.
+Both whole intervals lie inside the plate rectangle. The opposing half
+spaces in `x` preclude shared volume. The positive length of each
+bounded line establishes curve contact.
+
+[Open CASCADE 8.0.1.0](occt-pairs.json) validates all four solids,
+measures zero distance and zero volume of the boolean common for both
+pairs, and returns a section consisting of one edge of length 23.24 mm
+with two endpoints in each case.
+
+Regenerate the record from the Arris checkout with the locked oracle.
+
+```sh
+fixture=tests/fixtures/regression/step-hinge-tangency
+uv run --locked --project tools/oracle "$fixture/occt_oracle.py" > "$fixture/occt-pairs.json"
+```
+
+## Starting Arris trace
+
+At `3305d583efbf9d0b4befcada8b862fe6dd348108`, the desired corpus
+assertions reproduce the two failures after both operands pass Full
+live and after native read-back. The primitive tube against a box
+returns curve in both orders and after native read-back.
+
+- **End.** Distance is zero. `pave::Build::contact_curve` receives the
+  tangent line and both paves, spanning 23.24 mm, for `f0/f5` and
+  `f1/f5`. The midpoint projects to the interior of plate face `f5` and
+  the boundary at `u = π` on each tube face. `interior_or_seam` requires
+  two uses of a boundary edge on the same face and rejects both blocks.
+  The common is empty with zero sections, contacts, common blocks and
+  positive-length edge images. The public query returns point.
+- **Middle.** Distance is zero and `contact_curve` drops the same
+  bounded interval on the boundary of tube faces `f8` and `f9`. During
+  `boolean::result::Build::select`, the plate piece's sample at
+  `(23.235, 0, 0)` classifies as `On(+e20)`, the shared tube ruling.
+  `tangent_partner` also requires two uses of this edge on one face.
+  There is no coincident partner, transverse side or exterior tangent
+  rim proof. The selection returns `Unsupported` for `+f0` (plane
+  surface) against `+e20` (line curve).
+- **Primitive.** Distance is within tolerance. The single outer tube
+  face contains the tangent midpoint in its chart interior, as does the
+  plate face. The empty common carries one contact block and the public
+  query returns curve.
+
+Run the primitive and existing interference corpus checks from Arris.
+
+```sh
+env -u ARRIS_BLESS ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast \
+  -p arris --test corpus -E 'test(step_hinge_tangency) | test(query_interference_)'
+```
+
+At the starting revision with the fixture tests applied, forcing the
+two ignored tests reproduces the point verdict and the typed refusal.
+
+```sh
+env -u ARRIS_BLESS ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast \
+  -p arris --test corpus -E 'test(regression_step_hinge_tangency)' \
+  --run-ignored only --no-fail-fast
+```

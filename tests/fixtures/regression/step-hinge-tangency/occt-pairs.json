@@ -1,0 +1,79 @@
+{
+  "ocp_version": "8.0.1.0",
+  "end": {
+    "step_sha256": "45b04b77763fa0ce0a8e8adf3bb0d0321b71f587b2d376b2c077e5caf473ce71",
+    "valid_solids": 2,
+    "distance_mm": 0.0,
+    "distance_witnesses_mm": [
+      [
+        [
+          23.235,
+          -6.495888786604e-16,
+          37.761
+        ],
+        [
+          23.235,
+          -6.495888786604e-16,
+          37.761
+        ]
+      ],
+      [
+        [
+          23.235,
+          1.930569430568e-15,
+          14.521
+        ],
+        [
+          23.235,
+          1.930569430568e-15,
+          14.521
+        ]
+      ]
+    ],
+    "common_volume_mm3": 0.0,
+    "common_solid_count": 0,
+    "section_face_count": 0,
+    "section_vertex_count": 2,
+    "section_edge_lengths_mm": [
+      23.240000000000002
+    ]
+  },
+  "middle": {
+    "step_sha256": "d0f7ac538e1c0664d9082539b231987ce6a31e6f7796e9fb615fa503ebbd6b8c",
+    "valid_solids": 2,
+    "distance_mm": 0.0,
+    "distance_witnesses_mm": [
+      [
+        [
+          23.235,
+          -6.495888786604e-16,
+          11.619
+        ],
+        [
+          23.235,
+          -6.495888786604e-16,
+          11.619
+        ]
+      ],
+      [
+        [
+          23.235,
+          1.930569430568e-15,
+          -11.621
+        ],
+        [
+          23.235,
+          1.930569430568e-15,
+          -11.621
+        ]
+      ]
+    ],
+    "common_volume_mm3": 0.0,
+    "common_solid_count": 0,
+    "section_face_count": 0,
+    "section_vertex_count": 2,
+    "section_edge_lengths_mm": [
+      23.240000000000002
+    ]
+  }
+}
