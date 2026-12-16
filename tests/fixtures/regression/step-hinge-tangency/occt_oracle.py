@@ -77,6 +77,6 @@ if __name__ == "__main__":
     directory = Path(__file__).resolve().parent
     print(json.dumps({
         "ocp_version": OCP.__version__,
-        "end": measure(directory / "end.step"),
+        "end": measure(directory.parents[1] / "query" / directory.name / "end.step"),
         "middle": measure(directory / "middle.step"),
     }, indent=2))

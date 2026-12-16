@@ -132,6 +132,7 @@ pub fn interference(
             let i = &probe.interferences;
             let curve = !i.sections.is_empty()
                 || !i.contacts.is_empty()
+                || probe.boundary_ruling
                 || !i.blocks.is_empty()
                 || i.images.iter().any(|image| image.range.length() > 0.0);
             Ok(Interference::Touching {

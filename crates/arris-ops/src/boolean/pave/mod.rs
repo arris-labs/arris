@@ -286,7 +286,7 @@ pub(super) fn build<'c>(
     operands: &[Body],
     meter: &mut Meter<'c>,
 ) -> Result<Interferences, OpError> {
-    Ok(decompose(m, operands, meter, false)?.0)
+    Ok(decompose(m, operands, meter, false, None)?.0)
 }
 
 /// Decompose a one-tool cut including the bounded tangent ruling splits.
@@ -295,7 +295,18 @@ pub(super) fn build_cut(
     operands: &[Body],
     meter: &mut Meter<'_>,
 ) -> Result<(Interferences, CutContacts), OpError> {
-    decompose(m, operands, meter, operands.len() == 2)
+    decompose(m, operands, meter, operands.len() == 2, None)
+}
+
+/// Also retain evidence of boundary contact for the empty common only.
+pub(super) fn build_probe(
+    m: &Model,
+    operands: &[Body],
+    meter: &mut Meter<'_>,
+) -> Result<(Interferences, bool), OpError> {
+    let mut ruling = false;
+    let (i, _) = decompose(m, operands, meter, false, Some(&mut ruling))?;
+    Ok((i, ruling))
 }
 
 fn decompose<'c>(
@@ -303,6 +314,7 @@ fn decompose<'c>(
     operands: &[Body],
     meter: &mut Meter<'c>,
     split_contacts: bool,
+    ruling: Option<&mut bool>,
 ) -> Result<(Interferences, CutContacts), OpError> {
     let faces = operands
         .iter()
@@ -397,7 +409,7 @@ fn decompose<'c>(
     build.sections()?;
     build.pave_coincident_edges();
     build.pave_singular_edges()?;
-    build.contacts()?;
+    build.contacts(ruling)?;
     let cut_contacts = if split_contacts {
         build.split_cut_contacts()?
     } else {

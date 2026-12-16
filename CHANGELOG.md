@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Interference reports curve contact when a split cylindrical wall
+  touches the interior of a planar face along a straight trim and the
+  common is empty.
 - Full validation accepts a walked split rim fillet when the spline
   supports' overlapping extensions fall outside the trims and the
   retained section follows the shared arc. The result also passes after

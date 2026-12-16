@@ -364,7 +364,12 @@ from outside at a contact's end, a rim hit on the opposite wall and a
 seam hit on the opposite cap make no section vertex (ADR-0088). Each
 block between consecutive touches whose midpoint is inside both faces is a
 *contact*. The midpoint counts as inside a face when it lies on a seam of
-that face, since the face lies on both sides of it. The curvature rule
+that face, since the face lies on both sides of it. A straight ruling
+used once on a cylinder face can separately prove curve dimension
+for the interference query when the planar trim contains an interior
+interval. It adds no interior contact to the selection
+([ADR-0147](../adr/0147-count-a-tangent-ruling-on-a-cylinder-trim.md)).
+The curvature rule
 decides a piece whose interior point lands on a seam the same way as one
 on a contact. On a closed curve the last block wraps round to the
 first touch, and a closed curve no edge reaches is one block

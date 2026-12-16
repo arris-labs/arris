@@ -157,3 +157,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0144](0144-measure-volume-and-moments-in-shell-local-frames.md) | Measure volume and moments in shell-local frames | accepted |
 | [0145](0145-enclose-a-refused-cylinder-section-at-a-shared-arc.md) | Enclose a refused cylinder section at a shared arc | accepted |
 | [0146](0146-retrace-open-nurbs-supports-over-their-trims.md) | Retrace open NURBS supports over their trims | accepted |
+| [0147](0147-count-a-tangent-ruling-on-a-cylinder-trim.md) | Count a tangent ruling on a cylinder trim | accepted |

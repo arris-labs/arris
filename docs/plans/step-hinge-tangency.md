@@ -57,7 +57,7 @@ a known design, **[3]** unproven algorithm or bound.
   stage losing the end interval and the origin of the middle refusal.
   Stop at those stages. If the baseline differs, check bytes, order and
   loaded extension before changing scope. Escalate a reader defect for rescoping.
-- [ ] Step 2 **[3]** — Correct the end dimension first. Prove the retained
+- [x] Step 2 **[3]** — Correct the end dimension first. Prove the retained
   interval from the step 1 evidence, recording any new geometric rule and
   its limits in an ADR. Move passing fixtures to query and enable them.
   Exercise both operand orders, equivalent cylinder charts, endpoint-only
@@ -130,5 +130,7 @@ of each split cylinder face. Middle also refuses later in selection
 when the plate sample lands on that shared edge. See the
 [trace and oracle](../../tests/fixtures/regression/step-hinge-tangency/README.md).
 
-⚠ OPEN: Step 2 replay determines whether fixing contact recovery also
-lets the middle query finish selection or whether it needs step 3.
+*Settled in step 2:* [ADR-0147](../adr/0147-count-a-tangent-ruling-on-a-cylinder-trim.md)
+retains the boundary interval for the empty common. The release wheel
+passes Gym's strict end row. Middle still refuses at selection on
+`+f0` against `+e20`, so step 3 is required.

@@ -158,7 +158,10 @@ the `Common` selection on a scratch clone of the model (a list of chunk
 pointers, so the clone costs nothing against the common), measures the
 result and drops the clone: the model is never written. An empty common is a
 point or curve contact, a zero-thickness one a face contact; containment is
-read from the selection's piece classification. The refusals are
+read from the selection's piece classification. For an empty common,
+a bounded tangent ruling on a straight cylinder trim inside a planar
+face also counts as a curve ([ADR-0147](../adr/0147-count-a-tangent-ruling-on-a-cylinder-trim.md)).
+The refusals are
 `distance`'s and `common`'s. `interference_many(&Model, &[Body], &Control) ->
 Result<Vec<Clash>, OpError>` tests the body boxes pair by pair and returns a
 `Clash` (`operands`, `verdict`) for every pair that is not apart, in

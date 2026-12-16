@@ -1090,6 +1090,8 @@ pub fn common(
 /// What [`common_probe`] found: the pave model, and the common built from
 /// it.
 pub(crate) struct Probe {
+    /// A tangent block on a cylinder trim, outside the interior contacts.
+    pub(crate) boundary_ruling: bool,
     /// The decomposition the common was selected over.
     pub(crate) interferences: Interferences,
     /// The common and, per operand, whether it lies wholly inside the other
@@ -1118,7 +1120,8 @@ pub(crate) fn common_probe(
     // dropped with it); an error still names the caller's entities.
     let apart = shared::apart(m, &[a, b], control)?;
     let mut meter = Meter::new(control);
-    let i = pave::build(m, &apart.operands, &mut meter).map_err(|e| apart.error(e))?;
+    let (i, boundary_ruling) =
+        pave::build_probe(m, &apart.operands, &mut meter).map_err(|e| apart.error(e))?;
     let common = match result::boolean_each_witnessed(m, &i, &[result::Op::Common], &mut meter)
         .map_err(|e| apart.error(e))
     {
@@ -1134,6 +1137,7 @@ pub(crate) fn common_probe(
         Err(e) => return Err(e),
     };
     Ok(Probe {
+        boundary_ruling,
         interferences: i,
         common,
     })

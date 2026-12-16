@@ -1,5 +1,6 @@
 //! The section curves of the face pairs, cut into blocks and kept as section edges with their pcurves, or laid along an operand edge as an image.
 
+use arris_geom::region2::Side;
 use arris_geom::{
     Curve, Curve2, CurveSurfaceIntersection, MeetKind, Surface, SurfaceIntersection,
     curves_coincide, intersect_curve_surface, pcurve_ending_on, pcurve_on,
@@ -155,14 +156,14 @@ impl<'m, 'c> Build<'m, 'c> {
 
     /// The touching curves of every pair, paved by the touches and cut
     /// into blocks, the blocks interior to both faces kept as contacts.
-    pub(super) fn contacts(&mut self) -> Result<(), OpError> {
+    pub(super) fn contacts(&mut self, mut ruling: Option<&mut bool>) -> Result<(), OpError> {
         for pi in 0..self.pairs.len() {
             let curves: Vec<(usize, Curve)> =
                 meet_curves(&self.pairs[pi].intersection, MeetKind::Touch)
                     .map(|(ci, c)| (ci, c.clone()))
                     .collect();
             for (ci, curve) in &curves {
-                self.contact_curve(pi, *ci, curve)?;
+                self.contact_curve(pi, *ci, curve, ruling.as_deref_mut())?;
             }
         }
         Ok(())
@@ -182,11 +183,12 @@ impl<'m, 'c> Build<'m, 'c> {
     /// contact when it is interior to both faces. Where a third operand's
     /// boundary crosses the curve, a pave separates blocks whose pieces
     /// can have different selections.
-    pub(super) fn contact_curve(
+    fn contact_curve(
         &mut self,
         pi: usize,
         ci: usize,
         curve: &Curve,
+        mut ruling: Option<&mut bool>,
     ) -> Result<(), OpError> {
         let [oa, ob] = self.pairs[pi].operands;
         let (ia, ib) = self.pair_faces[pi];
@@ -246,6 +248,11 @@ impl<'m, 'c> Build<'m, 'c> {
                 self.interior_or_seam(oa, fa, point),
                 self.interior_or_seam(ob, fb, point),
             ) else {
+                if let Some(found) = ruling.as_deref_mut()
+                    && !*found
+                {
+                    *found = self.boundary_ruling(pi, curve, range);
+                }
                 continue;
             };
             let uv = [ua, ub];
@@ -258,6 +265,59 @@ impl<'m, 'c> Build<'m, 'c> {
             });
         }
         Ok(())
+    }
+
+    /// ADR-0147. A single use cannot support an interior boolean contact.
+    /// For dimension alone a straight trim carrying this tangent block
+    /// suffices. Strict interior on the plane gives a neighbourhood of
+    /// the midpoint even when the plate has holes.
+    fn boundary_ruling(&self, pi: usize, curve: &Curve, range: Interval) -> bool {
+        let (a, b) = self.pair_infos(pi);
+        let [oa, ob] = self.pairs[pi].operands;
+        let (wall, plate, side) = match a.surface {
+            Surface::Cylinder { .. } => (a, b, oa),
+            _ => (b, a, ob),
+        };
+        let (
+            Surface::Cylinder { frame, radius },
+            Surface::Plane { frame: plane },
+            Curve::Line { .. },
+        ) = (wall.surface, plate.surface, curve)
+        else {
+            return false;
+        };
+        if super::tangent_plane_distance(plane, frame, *radius).is_none() {
+            return false;
+        }
+        let point = curve.point(range.midpoint());
+        let Ok(p) = plate.surface.project(point) else {
+            return false;
+        };
+        if p.distance > plate.tolerance || plate.domain.side(p.uv).0 != Side::Inside {
+            return false;
+        }
+        let scale = line_source_scale(wall.surface) + line_source_scale(plate.surface);
+        let ends = [range.lo(), range.hi()];
+        wall.uses.iter().any(|&(id, pc)| {
+            let Curve2::Line { direction, .. } = pc else {
+                return false;
+            };
+            if direction.x != 0.0 || wall.uses.iter().filter(|(e, _)| *e == id).count() != 1 {
+                return false;
+            }
+            let Some(edge) = self.edge_info(side, id) else {
+                return false;
+            };
+            if !matches!(edge.curve, Curve::Line { .. }) || edge.vertex_at(point).is_some() {
+                return false;
+            }
+            let [Some(lo), Some(hi)] =
+                ends.map(|t| edge.in_range(edge.curve.project(curve.point(t)).ok()?.t))
+            else {
+                return false;
+            };
+            lo != hi && same_line_block(curve, ends, edge.curve, [lo, hi], scale, edge.tolerance)
+        })
     }
 
     /// Parameters where a third operand's faces meet the contact curve.

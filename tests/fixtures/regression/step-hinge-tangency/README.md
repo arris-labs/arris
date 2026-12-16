@@ -13,6 +13,9 @@ The original solid, placement and surface IDs remain.
 | End | #45, #324 | `fbb03cb30a7caf75442bcbac1463e79fcf3e91592749cfa8186bdd423d3ea79a` | `45b04b77763fa0ce0a8e8adf3bb0d0321b71f587b2d376b2c077e5caf473ce71` |
 | Middle | #324, #841 | `c2be52217f671b99b6769685c34f0f8f37b4fb8a611db344b95ecd1093b82cfc` | `d0f7ac538e1c0664d9082539b231987ce6a31e6f7796e9fb615fa503ebbd6b8c` |
 
+The [end pair](../../query/step-hinge-tangency/end.step) passes in the query corpus.
+The [middle pair](middle.step) still waits on selection.
+
 ## Bounded ruling and oracle
 
 The plate face #326 has one rectangular wire #328 on the plane
@@ -78,7 +81,7 @@ env -u ARRIS_BLESS ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast \
   -p arris --test corpus -E 'test(step_hinge_tangency) | test(query_interference_)'
 ```
 
-At the starting revision with the fixture tests applied, forcing the
+At the initial fixture commit `a9f471ab`, forcing the
 two ignored tests reproduces the point verdict and the typed refusal.
 
 ```sh

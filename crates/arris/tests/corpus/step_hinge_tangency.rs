@@ -11,8 +11,7 @@ use arris_debug::fixtures;
 const CONTROL: Control<'static> = Control::NONE;
 
 #[test]
-#[ignore = "the end STEP pair loses its tangent ruling and reports point"]
-fn regression_step_hinge_tangency_end() {
+fn step_hinge_tangency_end() {
     imported("end", [45, 324]);
 }
 
@@ -26,6 +25,67 @@ fn regression_step_hinge_tangency_middle() {
 fn step_hinge_tangency_primitive_control() {
     let (model, pair) = primitive();
     check_round_trip(&model, pair);
+}
+
+#[test]
+fn step_hinge_tangency_periodic_seam() {
+    // The opposite ruling is the primitive's periodic seam.
+    let (mut model, [tube, _]) = primitive();
+    let plate = primitive_box(
+        &mut model,
+        Point3::new(33.695, -1.45, -40.665),
+        Point3::new(45.0, 1.45, 40.665),
+        &CONTROL,
+    )
+    .unwrap()
+    .0;
+    check_round_trip(&model, [tube, plate]);
+}
+
+#[test]
+fn step_hinge_tangency_trim_limits() {
+    let (mut model, [tube, _]) = read_pair("end", [45, 324]);
+    let tol = model.precision().tolerance().linear;
+    for (x, y, z, point) in [
+        // Only the bottom end of the tangent ruling lies on the box.
+        (23.235, -1.45, 14.521, true),
+        // The plane is tangent, but the plate stops short of y = 0.
+        (23.235, 0.5, 40.665, false),
+        (23.235 - 2.0 * tol, -1.45, 40.665, false),
+    ] {
+        let plate = primitive_box(
+            &mut model,
+            Point3::new(-23.235, y, -40.665),
+            Point3::new(x, 1.45, z),
+            &CONTROL,
+        )
+        .unwrap()
+        .0;
+        for body in [tube, plate] {
+            let report = check(&model, body, Level::Full);
+            assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+        }
+        for (a, b) in [(tube, plate), (plate, tube)] {
+            let got = interference(&model, a, b, &CONTROL).unwrap();
+            if point {
+                assert!(
+                    matches!(
+                        got,
+                        Interference::Touching {
+                            contact: Contact::Point,
+                            ..
+                        }
+                    ),
+                    "{got:?}"
+                );
+            } else {
+                assert!(
+                    matches!(got, Interference::Apart(d) if d.distance > tol),
+                    "{got:?}"
+                );
+            }
+        }
+    }
 }
 
 fn primitive() -> (Model, [Body; 2]) {
@@ -58,7 +118,8 @@ fn primitive() -> (Model, [Body; 2]) {
 
 fn read_pair(case: &str, ids: [u64; 2]) -> (Model, [Body; 2]) {
     let path = fixtures::corpus_root()
-        .join("regression/step-hinge-tangency")
+        .join(if case == "end" { "query" } else { "regression" })
+        .join("step-hinge-tangency")
         .join(format!("{case}.step"));
     let text = std::fs::read_to_string(path).unwrap();
     let mut model = Model::default();
