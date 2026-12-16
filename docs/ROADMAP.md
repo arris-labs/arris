@@ -234,6 +234,20 @@ replay remains.
 
 ### Completed milestones
 
+#### STEP hinge tangency
+
+Selected 2026-12-16 because one BenchCAD hinge reports point contact
+along a 23.24 mm ruling at `3305d583`. Its middle tube also triggers a
+plane/line refusal. Both STEP pairs now report curve contact in either
+order, live and after native read-back. Both strict Gym checks pass
+at `eef39c0d`. The 2026-12-17 full gate passes 3,518 tests in 42 minutes.
+Gym still excludes touching pairs from compound admission. Sphere
+import and the [48 remaining spring variants](#torsion-spring-interference)
+stay separate.
+[Hinge controls and oracle](../tests/fixtures/regression/step-hinge-tangency/README.md) ·
+[C16 checkpoint](#c16--tangent-contact-face-arrangements) ·
+[Measured deferrals](#measured-deferrals-on-2026-12-13)
+
 #### Split-side Dec 4–5 seams
 
 Selected 2026-12-12 to decide four Nightly fillets that returned unchecked

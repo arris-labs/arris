@@ -8,13 +8,11 @@ into its version (ADR-0027).
 
 ## Unreleased
 
-- When a planar face touches two outward cylinder faces along their
-  shared straight edge, common can now report an empty result and
-  interference can report curve contact even when the face sample
-  lands on the edge.
 - Interference reports curve contact when a split cylindrical wall
   touches the interior of a planar face along a straight trim and the
-  common is empty.
+  common is empty. When the planar face sample lands on the shared
+  tangent edge of two outward cylinder faces, common can now report
+  an empty result where it previously refused the operation.
 - Full validation accepts a walked split rim fillet when the spline
   supports' overlapping extensions fall outside the trims and the
   retained section follows the shared arc. The result also passes after

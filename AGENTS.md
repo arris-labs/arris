@@ -67,6 +67,7 @@ Three frozen torsion spring checks now return named refusals within 512 MiB.
 Four frozen BenchCAD compounds preserve component measures through Gym
 admission and native read-back. Four Dec 4–5 split rim fillets pass Full
 live and after native read-back.
+Both frozen STEP hinge pairs report curve contact in either operand order.
 **Next:** Run `/next` to compare current consumer and correctness evidence
 with the remaining work in both slots.
 
