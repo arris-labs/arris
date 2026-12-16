@@ -13,8 +13,61 @@ The original solid, placement and surface IDs remain.
 | End | #45, #324 | `fbb03cb30a7caf75442bcbac1463e79fcf3e91592749cfa8186bdd423d3ea79a` | `45b04b77763fa0ce0a8e8adf3bb0d0321b71f587b2d376b2c077e5caf473ce71` |
 | Middle | #324, #841 | `c2be52217f671b99b6769685c34f0f8f37b4fb8a611db344b95ecd1093b82cfc` | `d0f7ac538e1c0664d9082539b231987ce6a31e6f7796e9fb615fa503ebbd6b8c` |
 
-The [end pair](../../query/step-hinge-tangency/end.step) passes in the query corpus.
-The [middle pair](../../query/step-hinge-tangency/middle.step) passes there too.
+The [end pair](../../query/step-hinge-tangency/end.step) and the
+[middle pair](../../query/step-hinge-tangency/middle.step) are active query fixtures.
+
+## Final acceptance
+
+Both pairs report curve contact in either operand order. Each witness
+lies on both bodies within model tolerance, and Full reports no failures
+or unchecked pairs live or after native read-back. With a one-step budget,
+the public pair and assembly queries report `Interrupted` at step 1.
+Unbudgeted retries recover the same curve and witness. The assembly
+screens out a distant third body and reports the contact at indices
+`[0, 2]`. Native model bytes match before and after interruption and retry.
+
+The query corpus passed 13 tests and the interference, interference
+property and cancellation suites passed 51 tests at 16 property cases.
+Run both suites from Arris.
+
+```sh
+export ARRIS_PROPTEST_CASES=16
+cargo nextest run -p arris --test corpus -E 'test(step_hinge_tangency) | test(query_interference_)'
+cargo nextest run -p arris-ops --test interference --test interference_prop --test cancel
+```
+
+Both strict Gym rows pass with the release wheel from Arris
+`83d0fb822b0f786c6c48374b0d33a1dc35d67916`. The workers report a curve
+in the original STEP solid order, and Gym excludes both touching pairs
+from compound admission. The geometry launcher and workers use the
+scratch interpreter and its installed Arris 0.15.0.dev0 extension.
+To reproduce, start in Arris, set `GYM` to an absolute path
+to the pinned Gym checkout, and sync its locked environment before
+installing the candidate wheel.
+
+```sh
+fixture=tests/fixtures
+gym_fixture="$GYM/$fixture/regression/step-hinge-tangency"
+(cd "$gym_fixture" && sha256sum --check --strict <<'HASHES'
+fbb03cb30a7caf75442bcbac1463e79fcf3e91592749cfa8186bdd423d3ea79a  end.step.gz
+c2be52217f671b99b6769685c34f0f8f37b4fb8a611db344b95ecd1093b82cfc  middle.step.gz
+HASHES
+)
+for row in end middle; do
+  gzip -cd "$gym_fixture/$row.step.gz" | cmp - "$fixture/query/step-hinge-tangency/$row.step"
+done
+
+(cd "$GYM" && uv sync --locked --python 3.12)
+PYTHON="$GYM/.venv/bin/python"
+wheel_dir=$(mktemp -d)
+(cd crates/arris-py && uvx maturin build --release --locked -i "$PYTHON" -o "$wheel_dir")
+uv pip install --python "$PYTHON" --no-deps --force-reinstall "$wheel_dir"/*.whl
+(
+  cd "$GYM"
+  "$PYTHON" -c 'import arris._arris; print(arris.__version__, arris._arris.__file__)'
+  "$PYTHON" -m pytest --runxfail -q tests/test_benchcad_compound_geometry.py -k step_hinge_tangency
+)
+```
 
 ## Bounded ruling and oracle
 
@@ -73,13 +126,6 @@ returns curve in both orders and after native read-back.
   face contains the tangent midpoint in its chart interior, as does the
   plate face. The empty common carries one contact block and the public
   query returns curve.
-
-Run the primitive and existing interference corpus checks from Arris.
-
-```sh
-env -u ARRIS_BLESS ARRIS_PROPTEST_CASES=16 cargo nextest run --profile fast \
-  -p arris --test corpus -E 'test(step_hinge_tangency) | test(query_interference_)'
-```
 
 At the initial fixture commit `a9f471ab`, forcing the
 two ignored tests reproduces the point verdict and the typed refusal.

@@ -2,8 +2,10 @@
 
 use arris::check::{Level, check};
 use arris::io::{native, step};
-use arris::math::{Axis, Control, Point3};
-use arris::ops::query::{Contact, Interference, Operand, distance, interference};
+use arris::math::{Axis, Control, Interrupted, Point3, Stop};
+use arris::ops::query::{
+    Clash, Contact, Interference, Operand, distance, interference, interference_many,
+};
 use arris::ops::{BooleanReason, OpError, Reason, common, cut, primitive_box, primitive_cylinder};
 use arris::topo::{Body, Model, Shape};
 use arris_debug::fixtures;
@@ -32,6 +34,69 @@ fn step_hinge_tangency_middle() {
             ),
             "{err:?}"
         );
+    }
+}
+
+#[test]
+fn step_hinge_tangency_budget_retry_keeps_operands() {
+    for (case, ids) in [("end", [45, 324]), ("middle", [324, 841])] {
+        let (mut model, [a, b]) = read_pair(case, ids);
+        let far = primitive_box(
+            &mut model,
+            Point3::new(100.0, 100.0, 100.0),
+            Point3::new(101.0, 101.0, 101.0),
+            &CONTROL,
+        )
+        .unwrap()
+        .0;
+        let before = native::to_bytes(&model).unwrap();
+        for (first, second) in [(a, b), (b, a)] {
+            let pair = |control| interference(&model, first, second, control);
+            let assembly = |control| interference_many(&model, &[first, far, second], control);
+            let expected = pair(&CONTROL).unwrap();
+            assert!(
+                matches!(
+                    expected,
+                    Interference::Touching {
+                        contact: Contact::Curve,
+                        ..
+                    }
+                ),
+                "{case}: {expected:?}"
+            );
+            let budget = Control::budget(1);
+            for error in [pair(&budget).unwrap_err(), assembly(&budget).unwrap_err()] {
+                assert!(
+                    matches!(
+                        error,
+                        OpError::Interrupted(Interrupted {
+                            by: Stop::Budget,
+                            steps: 1
+                        })
+                    ),
+                    "{case}: {error:?}"
+                );
+            }
+            assert_eq!(
+                native::to_bytes(&model).unwrap(),
+                before,
+                "{case} after interruption"
+            );
+            assert_eq!(pair(&CONTROL).unwrap(), expected, "{case} after retry");
+            assert_eq!(
+                assembly(&CONTROL).unwrap(),
+                [Clash {
+                    operands: [0, 2],
+                    verdict: expected
+                }],
+                "{case} after assembly retry"
+            );
+            assert_eq!(
+                native::to_bytes(&model).unwrap(),
+                before,
+                "{case} after retry"
+            );
+        }
     }
 }
 

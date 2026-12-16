@@ -69,7 +69,7 @@ a known design, **[3]** unproven algorithm or bound.
   outside that domain and preserve unrelated refusals. Document any new
   proof in an ADR. Promote the middle fixture and repeat step 2 checks.
   If already cleared, retire this step by citing step 2 evidence.
-- [ ] Step 4 **[2]** — Verify the public pair and many-body queries,
+- [x] Step 4 **[2]** — Verify the public pair and many-body queries,
   deterministic retry after budget interruption and unchanged operands.
   Record final results, archive hashes and reproduction in the fixture README.
   Run all acceptance checks. Each behavior change carries its Unreleased
