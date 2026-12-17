@@ -1852,6 +1852,38 @@ mod tests {
     }
 
     #[test]
+    fn torsion_spring_014759_crossing_needs_both_subranges_of_the_trim() {
+        let path = fixtures::corpus_root()
+            .join("regression/torsion-spring-common-containment/arrangement.json");
+        let fixture: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        let section: NurbsCurve2 = serde_json::from_value(fixture["section"].clone()).unwrap();
+        let trim: NurbsCurve2 = serde_json::from_value(fixture["trim"].clone()).unwrap();
+        let surface = Surface::Nurbs(serde_json::from_value(fixture["surface"].clone()).unwrap());
+        let [[lo, split], [start, hi]]: [[f64; 2]; 2] =
+            serde_json::from_value(fixture["trim_ranges"].clone()).unwrap();
+        assert_eq!(split, start);
+        let [a, b]: [f64; 2] = serde_json::from_value(fixture["section_range"].clone()).unwrap();
+        let tolerance = fixture["trim_tolerance"]
+            .as_f64()
+            .unwrap()
+            .max(fixture["face_tolerance"].as_f64().unwrap());
+        let crosses = |left, right| {
+            fitted_trim_crossing(
+                (&section, Interval::new(a, b).unwrap()),
+                (&trim, Interval::new(left, right).unwrap()),
+                &surface,
+                tolerance,
+                Precision::default().check_samples,
+            )
+        };
+        // Each separate search sees only one of the two OCCT witnesses.
+        assert!(!crosses(lo, split));
+        assert!(!crosses(start, hi));
+        assert!(crosses(lo, hi));
+    }
+
+    #[test]
     fn cone_plane_conic_orders_both_rays_at_the_rim() {
         let dir = fixtures::corpus_root().join("boolean/benchcad-bore-wall-keyway");
         for variant in ["default", "moved-seam"] {

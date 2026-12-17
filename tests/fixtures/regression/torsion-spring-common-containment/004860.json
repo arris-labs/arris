@@ -1,0 +1,55 @@
+{
+  "ocp_version": "8.0.1.0",
+  "step_sha256": "c76dff694f26569c2a4a7ae328934f77228ff13f129ce0f53c42d15ea157fee9",
+  "valid_solids": 2,
+  "distance_mm": 0.0,
+  "distance_witnesses_mm": [
+    [
+      [
+        5.588342397843,
+        0.136122167435,
+        15.490000727087
+      ],
+      [
+        5.588342397843,
+        0.136122167435,
+        15.490000727087
+      ]
+    ]
+  ],
+  "common_volume_mm3": 0.0,
+  "common_counts": {
+    "solids": 0,
+    "faces": 0,
+    "edges": 0,
+    "vertices": 0
+  },
+  "section_counts": {
+    "solids": 0,
+    "faces": 0,
+    "edges": 4,
+    "vertices": 5
+  },
+  "section_edge_lengths_mm": [
+    0.12060147114755557,
+    0.1332112594683268,
+    1.3304389818185962,
+    1.3409193996452953
+  ],
+  "point_mm": [
+    5.1686530882706085,
+    0.06294473972405737,
+    15.489983094112342
+  ],
+  "tolerance_mm": 1e-07,
+  "classifications": [
+    {
+      "state": "TopAbs_IN",
+      "min_face_distance_mm": 0.06273892807588519
+    },
+    {
+      "state": "TopAbs_IN",
+      "min_face_distance_mm": 0.0627450360911023
+    }
+  ]
+}
