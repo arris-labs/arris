@@ -245,3 +245,127 @@ Use the [Nightly records](nightly-runs.md) for shared run IDs, seeds and case co
 - State: measured, open. The maintainer closed C11 with this finding
   open on 2026-11-04. The [ignored cylinder-drill reduction](../../../tests/fixtures/regression/nist-ctc-02-ap242-drill-x-nurbs-cylinder/fixture.json)
   gives the candidate for a named exclusion or an exact oracle.
+
+## Torsion spring variants
+
+On 2026-12-17, Arris `c210cded27d8af64b9cb8a42fee3fccd70fe6c49`
+(release build, x86-64 Linux) ran the remaining 48 frozen allocation
+crashes with [Gym at c9476b1](https://github.com/arris-labs/arris-gym/tree/c9476b1394fdcba2196576f1a3aa933db5daa5d3/tests/fixtures/benchcad-compound-targets).
+The [three previously checked springs](../../../tests/fixtures/regression/torsion-spring-interference/README.md#constrained-replay)
+are excluded. The question was whether each worker could return a verdict
+in 600 s under 512 MiB of address space. All 48 did, in 22.59–64.74 s
+with up to 16 concurrent isolated workers. No crashes, timeouts or
+compound admissions. These results do not establish the 5 s deadline.
+
+| Gym outcome | Count | Evidence |
+| --- | ---: | --- |
+| `arris_refusal`, `OpUnsupportedError` | 9 | Five NURBS face/curve pairs and four NURBS curve/cylinder pairs |
+| `arris_refusal`, `OpInternalError` | 16 | Fourteen arrangement cycles fail to turn once. Two sections end at a dangling node on f6 |
+| `runtime` | 23 | `interference` returns overlap. Gym requires the components to be apart |
+
+The Gridfinity 003403 control returns OK with the frozen native body
+hash, bounds and counts. Against the 0.14.0 record, volume changes by
++6.55e−11 mm³, area by +1.82e−12 mm² and each centroid coordinate by
+at most 2.44e−13 mm.
+
+### Exact results by export
+
+Use `torsion_spring_<id>_s20260505` except 000581, dated `s20260507`.
+The entity pairs below come from the exception messages. Gym's separate
+entity lists are empty for these errors.
+
+| Result | IDs |
+| --- | --- |
+| Unsupported e5/f6 | 000194, 003647, 005163 |
+| Unsupported e7/f6 | 013532 |
+| Unsupported f0/e5 | 000203, 018592 |
+| Unsupported f1/e7, f6/e11, f2/e5 respectively | 000581, 009464, 010743 |
+| Cycle on f0 | 001140, 004028, 006241, 006412, 015433 |
+| Cycle on f1 | 004115, 006394 |
+| Cycle on f2 | 004073, 013325, 015741, 017147, 018707 |
+| Cycle on f4 | 006056, 011495 |
+| Dangling section on f6 | 004946, 018565 |
+| Overlap, common fails Full | 014759 |
+| Overlap, common has one unchecked row | 000679, 001572, 003680, 004860, 005938, 006442, 006737, 007242, 008231, 009022, 009601, 009836, 011420, 013294, 013870, 014861, 016108, 016374, 017372, 017852, 017930, 019222 |
+
+### Check the returned geometry
+
+On the 23 overlap rows only, run `Model.common` on the two STEP solids
+in file order with a fresh model per export (512 MiB, 180 s per process).
+The input checks report no violations, but leave S5 unchecked on at
+least one operand per pair. Gym checks `report.ok` here. Of the 23
+returned bodies, 22 have zero violations and one unchecked row each.
+Their validity remains undecided.
+
+For 014759 the decompressed STEP SHA-256 is
+`0619fdf160e14ff34cfb7c6730e3b8157b01822f3a9485bafb587226381b1ba4`.
+The first input has one unchecked S5 row and the second is clean.
+`common` returns 2.534297467303131 mm³ despite L4 and L5 on f11 and
+three unchecked S5 pairs. On fresh inputs `interference` reports overlap
+with exactly that volume. Native read-back rejects the result with
+`BodyRejectedError` on renumbered f1. There is no outer loop and loop
+0 intersects itself. Contain this invalid success first. A valid common
+or a named geometric refusal is required. Keep 004860 as a positive
+overlap control. Its public interference and common volumes both read
+0.07169612753649379 mm³. Neither is an independent volume oracle.
+
+Open CASCADE 8.0.1.0 accepts both input solids in each of the 23 pairs
+but returns an empty common in every case. Maximum distance is
+8.03e−14 mm or less and each section contains positive-length edges.
+This alone would suggest curve contact. To check for shared interior,
+write each Arris common to STEP. Use the Open CASCADE volume centroid
+of that export only to choose a point. Run `BRepClass3d_SolidClassifier`
+at 1e−7 mm on **each original solid** and measure the distance from the
+point to each original face with `BRepExtrema_DistShapeShape`. All 46
+classifications are In, with minimum face distance above 0.03778 mm.
+For 014759 the point is (13.493103395977492, 0.05827095316319044,
+130.96998686318716) mm, over 0.05741 mm from both boundaries. This
+supports overlap even on 014759. It cannot certify the returned volume
+or repair the invalid loop. Keep the empty oracle results as conflicting
+evidence. The [015606 reduction](../../../tests/fixtures/regression/torsion-spring-interference/overlap/README.md)
+is a comparison for trim crossings. A shared cause is unproven.
+
+### Replay the frozen selection
+
+Use Gym at the pin above with the tested Arris release extension in
+`PYTHON`. Check the 0.14.0 `replay.json` SHA-256 and both the decompressed
+file hash and the STEP data hash per input. The probe ran one
+`Sandbox.read_target` per selected ID. This equivalent serial replay
+uses the same 512 MiB default and includes the control.
+
+```bash
+bundle=tests/fixtures/benchcad-compound-targets
+echo "fc9d9811d32c545068fed9e1477d65295f328968835b1767e6ecd3ff8577c3a5  $bundle/replay.json" | sha256sum --check --strict || exit 1
+mapfile -t ids < <(jq -r '.rows[] | select(.target.status == "crash")
+  | .reference.record_id | select(test("^torsion_spring_(000709|011508|015606)_") | not)' "$bundle/replay.json")
+[[ ${#ids[@]} == 48 ]] || exit 1
+args=(--stem gridfinity_bin_003403_s20260505)
+for id in "${ids[@]}"; do args+=(--stem "$id"); done
+"$PYTHON" tools/benchcad/compound_targets.py replay --bundle "$bundle" \
+  --out "$(mktemp -d)/replay" --target-timeout 600 "${args[@]}"
+```
+
+For each overlap call `m.read_step(text)` on a fresh `arris.Model()`,
+take the two `.solids` entries' bodies as `a, b` and run the checks below.
+Use a fresh import for `m.interference(a, b)`. From Arris run the
+[OCCT pair script](../../../tests/fixtures/regression/torsion-spring-interference/occt_oracle.py)
+with the gzip path and `--step-sha256` set to the **file** hash of the
+decompressed STEP, under 45 s and 2 GiB per pair.
+
+```python
+body, provenance = m.common(a, b)
+report = m.check(body, "full")
+print([(v.code, v.entity.index) for v in report.violations], len(report.unchecked))
+print(m.mass_properties(body).volume)
+arris.Model().read_body(m.write_body(body, provenance))
+```
+
+### Split trim containment
+
+On `b689d153`, 014759 returns `OpUnsupportedError` on NURBS face f0
+and edge e5 through both public calls. The direct calls and Gym use
+the same frozen inputs under 512 MiB. Gym preserves the 004860 overlap
+rejection and the public calls preserve its exact volume. Its common
+passes the provenance audit and has no Full violations, with one
+unchecked S5 live and after native read-back.
+[Reproduction, OCCT evidence and replay digests](../../../tests/fixtures/boolean/torsion-spring-common-containment/README.md)

@@ -70,6 +70,29 @@ for case in control_common control_interference refuse_common refuse_interferenc
 done
 ```
 
+For the Rust provenance audit, use the decompressed 004860 STEP text
+from the same archive and run this check in a Rust harness with
+`arris-io`, `arris-topo`, `arris-ops` and `arris-math` at the replayed
+revision. `step_text` is the input text and the two solids stay in
+STEP file order.
+
+```rust
+use arris_math::Control;
+use arris_topo::{Model, provenance};
+
+let mut model = Model::default();
+let imported = arris_io::step::read(
+    &mut model, &step_text, &Default::default(), &Control::NONE,
+).unwrap();
+let inputs: Vec<_> = imported.solids.into_iter()
+    .map(|solid| solid.result.unwrap().body)
+    .collect();
+assert_eq!(inputs.len(), 2);
+let (body, origins) =
+    arris_ops::common(&mut model, inputs[0], inputs[1], &Control::NONE).unwrap();
+provenance::audit(&model, &inputs, body, &origins).unwrap();
+```
+
 ## Constrained replay
 
 The release extension on x86-64 Linux, with Gym at the revision above

@@ -1,6 +1,6 @@
 # Kernel failures on the BenchCAD compound target replay
 
-- Status: Accepted (focused kernel investigations); compound measures are [complete](../ROADMAP.md#benchcad-compound-measures). Torsion spring containment is complete; variant replay and worm screw sections remain open.
+- Status: Accepted (focused kernel investigations). Compound measures are [complete](../ROADMAP.md#benchcad-compound-measures). Spring allocation replay and [014759 containment](../ROADMAP.md#torsion-spring-common-containment) are complete. Arrangement errors and worm screw sections remain open.
 - Raised by arris-gym on 2026-12-13 against the published 0.14.0 wheel
 
 ## Evidence
@@ -11,8 +11,8 @@ limit. That run completed all 827 jobs. All 742 targets that had
 completed at the local 5 s deadline produced the same canonical rows.
 The [allocation investigation](../ROADMAP.md#torsion-spring-interference)
 found 51 crashes on the released wheel. All three frozen reproductions
-now return named refusals within the worker limit. The remaining 48
-variants need current-main replay. The worm screw section failures remain open.
+now return named refusals within the worker limit. All [48 remaining variants](../evidence/backlog/consumer-replays.md#torsion-spring-variants)
+finish on `c210cded`. The invalid common on 014759 now returns a named refusal.
 [Gym calibration](../../../arris-gym/docs/reports/benchcad-compound-step-targets.md#deadline-calibration)
 
 - **Worm screw section queries.** Four exports return `OpInternalError`
@@ -24,10 +24,12 @@ variants need current-main replay. The worm screw section failures remain open.
 
 ## Investigation
 
+Group the 14 spring cycle errors separately from the two dangling sections.
+Check whether any of these failures share the split-trim mechanism isolated on 014759.
+
 Reduce the worm screw section to the NURBS and cylinder faces involved.
 Measure whether a determinate section or a specific geometry refusal is
-possible. Replay the remaining 48 spring variants on current main under
-the same budget and record named refusals, crashes and deadlines.
+possible.
 [Separation cost](https://github.com/arris-labs/arris-gym/blob/e9659b886354243a2042271335a1b11eaf122727/docs/reports/benchcad-compound-step-targets.md#interference-work-budget)
 
 ## Reproduction

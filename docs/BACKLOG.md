@@ -52,6 +52,15 @@ coplanar-solids cases with the oracle cache off. The swept-thread
 regression still takes minutes and reports the recorded centroid gap.
 [Checkpoint replays](evidence/backlog/checkpoint-replays.md)
 
+### Torsion spring common returns an invalid body
+
+Closed for 014759. At `c210cded`, its common failed L4 and L5 and
+native read-back while interference reported 2.534297467303131 mm³.
+Both calls now return the same named refusal on original NURBS face f0
+and edge e5. The 004860 overlap control retains its volume and unchecked
+S5. The other unchecked commons and the arrangement errors remain open.
+[Baseline and current evidence](evidence/backlog/consumer-replays.md#torsion-spring-variants)
+
 ### Compound mass properties change after combining separated solids
 
 Four BenchCAD STEP exports on local main `24dc0907` fail Gym's
@@ -965,13 +974,6 @@ action is clear. Remove the line when its plan or roadmap cycle takes it.
 
 ### Booleans, splits and provenance
 
-- Replay the remaining 48 spring allocation crashes on current main under
-  Gym's 512 MiB worker cap, then group residual refusals by mechanism.
-  The three frozen spring reproducers return entity-specific
-  `Unsupported` for unpaved trim crossings or an out-of-margin
-  cylindrical edge image. Reconsider those geometric cases when an
-  accepted contact result would change an actual consumer verdict.
-  [Replay and oracles](../tests/fixtures/regression/torsion-spring-interference/README.md#constrained-replay)
 - Compare the face-piece boundary key against the full generated edge origins when a boolean section is shared. ADR-0009 describes all boundary origins, while the key currently uses the owner pair for a shared section. Seek an ordering regression before changing the key.
 - Exercise the ADR-0112 plane and drill seam in a multi-tool cut where a third candidate falls outside the certified seam neighborhood. Check whether proximity merging can connect the two labeled incidences through that candidate.
 - Three `PipeElbow` outcomes in `crates/arris-ops/tests/tolerance_band.txt` (Radius +4 under fuse, common and cut: a torus against a cylinder, 4 units of tolerance band) went from `generic`/`flush` to `INTERNAL Geometry(the section of the torus surface and the cylinde)` when the libm switch moved a last digit (plans/libm-everywhere step 5); the section of those two surfaces is ulp-sensitive there, and its seven band neighbours already fail the same way. Blessed as the record; shrink it to a `regression/` fixture and fix the section

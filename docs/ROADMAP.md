@@ -234,6 +234,15 @@ replay remains.
 
 ### Completed milestones
 
+#### Torsion spring common containment
+
+Selected 2026-12-17 after 014759 returned an invalid common and reported
+its volume through interference. Both calls now refuse with NURBS face f0
+and edge e5. Under 512 MiB Gym records that refusal in 39.975 s and
+preserves the 004860 overlap rejection in 21.210 s. The control retains
+the baseline volume, zero Full violations and one unchecked S5.
+[Replay and independent trim witness](../tests/fixtures/boolean/torsion-spring-common-containment/README.md)
+
 #### Split rim fillet containment
 
 Selected 2026-12-17 after four Dec 12–13 fillets at radius 0.05 fail
