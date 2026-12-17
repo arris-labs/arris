@@ -6,10 +6,13 @@
 
 A straight contact of a convex fillet on a plane can cross an elliptical
 trim twice between samples, even on a loop holding both ends. After
-end trimming, the midpoint between retained intersections must clear
-every loop's chord, junction and tolerance bands before its outside
-classification warrants refusal. The error names the stripe edge and
-the ellipse ([ADR-0149](../adr/0149-check-planar-fillet-contacts-at-elliptical-trims.md)).
+end trimming, the midpoint between two retained transverse hits must
+clear every loop's chord, junction and tolerance bands before its outside
+classification warrants `BlendTooLarge` with the stripe edge and the
+elliptical trim. A tangent hit alone supplies no crossing. The
+[measured limits](../evidence/split-rim-fillet/README.md#retained-contact-and-stripe)
+exercise both sides of the tangency on four split rims.
+[ADR-0149](../adr/0149-check-planar-fillet-contacts-at-elliptical-trims.md)
 
 `ops::fillet(m, body, edges: &[Edge], radius, control)` blends the listed edges
 with a rolling ball, one stripe per edge built in closed form from the

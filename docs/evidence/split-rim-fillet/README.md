@@ -94,7 +94,8 @@ counts with no inferred genus.
 | 13 1/110 | −0.000002169 / −0.000177679 | −0.000002167 / −0.000177679 |
 
 All control probes agree and centroid component differences stay below
-1.1e-8. Box counts differ by one face, three edges and two vertices.
+1.1e-8. For the exact drilled-box control, counts differ by one face, three
+edges and two vertices.
 The other control counts match. Absolute whole-body comparisons exceed
 1e-9 relative for box volume, 0/91 area and both 1/110 measures.
 Each in-memory change agrees within 1e-7 in fixture units except
@@ -147,8 +148,9 @@ checks at each draw.
 The [cancellation test](../../../crates/arris-ops/tests/cancel.rs)
 uses the corresponding corpus operands at both radii. It interrupts
 the public fillet midway and at the last available poll, measuring the
-poll count separately for each fixture variant. Interrupted and refused
-calls leave the native model bytes unchanged. The retry
+poll count separately for each fixture variant. The corresponding work
+budgets exhaust at those same steps. Both interruption modes and all
+refusals leave the native model bytes unchanged. The retry
 matches the baseline result body, provenance and model bytes on success
 and the typed error and both entities on refusal.
 
@@ -164,7 +166,7 @@ cargo nextest run -p arris-ops --test split_prop --test cancel -E 'test(/split_s
 
 ## Replay
 
-Run from the root of the step 1 checkout in Bash. Expect exactly
+Run from the root of the `260434eb` checkout in Bash. Expect exactly
 four L5/S5 failures and six passes in the capture test. Use a fresh
 temporary test path for the pre-fix witness reader.
 
@@ -179,16 +181,46 @@ cargo test -p arris-ops --test witness_tmp -- --nocapture |
   sed -n '/^13_2_35_control$/,/^test witnesses/{/^test witnesses/!p;}' |
   diff -u "$evidence/witnesses.txt" -
 rm crates/arris-ops/tests/witness_tmp.rs
-bash "$evidence/oracles.sh"
 ```
 
-The last command imports the retained native reports. On current main run
-the oracle command with the promoted fixtures under `blend`. To regenerate
-the reports use the nx-distill checkout at `62c6209` with its configured
-NX host and the two captured jobs in a fresh directory.
+On current main, run `bash docs/evidence/split-rim-fillet/oracles.sh`
+to regenerate the promoted fixture reports and import the retained native
+NX results. To regenerate the native results, use the nx-distill checkout
+at `62c6209` with its configured NX host and the two captured jobs in a
+fresh directory.
 
 ```sh
 jobs=$(mktemp -d)
 cp -R tests/fixtures/blend/split-side-dec13-0-91/nx/* "$jobs/"
 NX_HOST="$NX_HOST" "$NX_CHECKOUT/tools/nx_run.sh" "$jobs"/*
 ```
+
+## Retirement verification
+
+The affected job is `junit-boolean-quadric+split` at
+`af8a24ec0ad475fdce94872a9ffc5d90c9468fbb` for all three Nightlies.
+
+| December run | `junit.xml` SHA-256 | Chunks |
+| --- | --- | --- |
+| [12](https://github.com/arris-labs/arris/actions/runs/49000255494) | `53d67f5384d4072f23fc0713b743ab23c54b602ff53f12539a7c48bbc6239aa0` | 1/17 |
+| [13](https://github.com/arris-labs/arris/actions/runs/49130939347) | `0de9e4910baac5651c332216ba6cc6d6b2af8d443e2f53491e5a2b6b9c2fdc11` | 2/35, 0/91, 1/110 |
+| [14](https://github.com/arris-labs/arris/actions/runs/49347062677) | `e0e47049c03cc97c7fd6219409f1f83750c17b36d54d5b00fb53652b171283e4` | 1/52 |
+
+For each recorded `shard/chunk`, copy its `ARRIS_PROPTEST_SEED` from
+`junit.xml`, set `ARRIS_PROPTEST_CASES=5000`,
+`ARRIS_PROPTEST_CHUNK=<chunk>` and `ARRIS_SPLIT_NATIVE_REPLAY=1`, and run
+`cargo nextest run -p arris-ops --test split_prop -E 'test(=a_side_is_an_operand_of_every_operation::shard_<shard>)'`.
+The direct verdicts above give an independent check for each replay.
+
+On the reviewed `d3cde485` tree on 2026-12-17, all three archived JUnit
+hashes match, all five chunks pass, and the 40 direct tests and 23
+cache-off corpus tests pass. The parallel operations run passes all
+1,158 tests (`f61e9214-55b5-4649-a7dc-63448039047a`). Regenerating
+Open CASCADE and retained NX records leaves the five fixture directories
+byte-identical to their committed versions.
+The tight-bounds corpus uses the shared refusal expectations for the
+six variants that have no filleted body and checks the four controls.
+
+The full gate passes on the same tree in 41 minutes. Workspace nextest
+passes 3,539 tests with 148 skips (`a836b2a7-849a-45ed-b5c8-6ffb9c441c31`).
+The layer check, formatting, Clippy, doctests and rustdoc also pass.

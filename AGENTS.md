@@ -68,6 +68,8 @@ Four frozen BenchCAD compounds preserve component measures through Gym
 admission and native read-back. Four Dec 4–5 split rim fillets pass Full
 live and after native read-back.
 Both frozen STEP hinge pairs report curve contact in either operand order.
+Four December split rim fillets that produced invalid bodies now return
+named size refusals.
 **Next:** Run `/next` to compare current consumer and correctness evidence
 with the remaining work in both slots.
 

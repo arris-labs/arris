@@ -234,6 +234,17 @@ replay remains.
 
 ### Completed milestones
 
+#### Split rim fillet containment
+
+Selected 2026-12-17 after four Dec 12–13 fillets at radius 0.05 fail
+Full and native read-back on `1edf2191`. All four now refuse with the
+stripe edge and obstructing ellipse. The four 0.025 controls pass Full
+live and after native read-back, and both Dec 14 size refusals keep their
+entities. All five seeded chunks pass. The 48 spring variants and the
+Dec 16 chamfer and differential replays remain open.
+[Limits, oracles and replay](evidence/split-rim-fillet/README.md#retirement-verification) ·
+[C16 checkpoint](#c16--tangent-contact-face-arrangements)
+
 #### STEP hinge tangency
 
 Selected 2026-12-16 because one BenchCAD hinge reports point contact

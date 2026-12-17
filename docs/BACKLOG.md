@@ -127,9 +127,13 @@ certificate to the signed radial result when axial flux cannot be certified.
   0/96 folds on the wall. Both return `BlendTooLarge` with the rim and
   obstructing face. Fillet 2/12 meets at its shared arc and passes Full
   live and after native read-back. [Witnesses and controls](evidence/split-side-dec11-blends/README.md)
-- [Dec 12](evidence/backlog/nightly-runs.md#december-12) adds two positive
-  fillets on the older revision. Replay 1/17 (L5 and S5) and 0/149
-  (S5? NURBS pair) separately before counting current failures.
+- The four Dec 12–13 split rim fillets that failed Full and native
+  read-back at radius 0.05 on `1edf2191` return `BlendTooLarge` with the
+  stripe edge and obstructing ellipse. All four 0.025 controls pass Full
+  live and after native read-back. Dec 14 1/52 keeps its named refusal
+  at both radii. [Exact verdicts and proof](evidence/split-rim-fillet/README.md#pose-and-cancellation-replay)
+- [Dec 12](evidence/backlog/nightly-runs.md#december-12) 0/149 still needs
+  replay to classify its unchecked S5 NURBS pair.
 
 #### Dec 4–5 seam closure
 
