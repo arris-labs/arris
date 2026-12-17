@@ -247,7 +247,7 @@ pub(super) fn assert_interruptions(blend: Blend, model: &Model, side: Body, rim:
 }
 
 #[path = "rim.rs"]
-mod rim;
+pub(super) mod rim;
 
 /// The recipes omit the property draw's earlier operations, so ids are
 /// local to the recipe. Check the exact calls separately in split_prop.

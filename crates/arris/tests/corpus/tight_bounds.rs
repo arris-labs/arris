@@ -7,6 +7,8 @@ use arris::ops::query::tight_bounds;
 use arris::topo::{Body, Model};
 use arris_debug::{corpus, fixtures};
 
+use super::split_side_fillet::rim::{self, Rim};
+
 #[test]
 fn tight_bounds_boolean_corpus() {
     check_area("boolean");
@@ -81,6 +83,10 @@ fn check_area(area: &str) {
             // whose recipe produces no result.
             if fixture.recipe.analytic.expect_error.is_some()
                 || fixture.expected.results[&variant].degenerate
+                || matches!(
+                    rim::expectation(&fixture.name, &variant),
+                    Some(Rim::Refusal(_))
+                )
             {
                 continue;
             }
