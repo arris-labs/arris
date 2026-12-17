@@ -53,7 +53,7 @@ unchecked pairs, 16 arrangement errors and worm screws in the backlog.
   Match stored geometry and path to the export. Commit reproducible
   oracle records for both, a passing control and ignored desired refusal
   assertions with exact source IDs. Record the first divergent decision.
-- [ ] Step 2 **[3]** — Write the ADR and implement the bounded guard.
+- [x] Step 2 **[3]** — Write the ADR and implement the bounded guard.
   Activate the regression and bless the passing fixture in its area.
   Test a crossing and a nearby valid trim with unequal tolerances,
   endpoint contact and equivalent chart shifts where periodic. Exercise
@@ -111,4 +111,4 @@ outcomes, remove the idea's plan link and refresh AGENTS.md current state.
 Step 1 identifies NURBS face f0 and its NURBS trim e5. Two consecutive
 uses of one pcurve cover the section endpoints. OCCT witnesses opposite
 orders across the intervening pave. The existing bounded predicate
-succeeds over the joined interval. See the [trace and reduction](../../tests/fixtures/regression/torsion-spring-common-containment/README.md).
+succeeds over the joined interval. See the [trace and reduction](../../tests/fixtures/boolean/torsion-spring-common-containment/README.md).

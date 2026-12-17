@@ -160,3 +160,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0147](0147-count-a-tangent-ruling-on-a-cylinder-trim.md) | Count a tangent ruling on a cylinder trim | accepted |
 | [0148](0148-classify-a-plane-at-a-split-ruling.md) | Classify a plane at a split ruling | accepted |
 | [0149](0149-check-planar-fillet-contacts-at-elliptical-trims.md) | Check planar fillet contacts at elliptical trims | accepted |
+| [0150](0150-check-a-section-against-a-split-trim.md) | Check a section against a split trim | accepted |

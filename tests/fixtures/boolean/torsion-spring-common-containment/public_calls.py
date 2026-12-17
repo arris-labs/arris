@@ -65,11 +65,9 @@ class Spring(unittest.TestCase):
         self.assertEqual((error.a, error.b), (face, edge))
         self.assertEqual(inputs(), before)
 
-    @unittest.skip("014759 common publishes a self-intersecting loop on f11")
     def test_refuse_common(self):
         self.refusal("common")
 
-    @unittest.skip("014759 interference publishes the invalid common volume")
     def test_refuse_interference(self):
         self.refusal("interference")
 

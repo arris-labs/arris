@@ -8,6 +8,11 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Booleans and interference now return `Unsupported` naming the face
+  and edge when a section crosses a split NURBS trim in a closed
+  two-curve loop. Previously common could produce a self-intersecting
+  face and interference could report its overlap volume.
+
 - A fillet whose straight contact crosses an elliptical bore rim twice
   between samples can now return `BlendTooLarge` naming both edges.
   Previously the result could intersect itself and fail native import.

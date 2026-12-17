@@ -547,8 +547,13 @@ trim and face tolerance, continuity proves an unpaved crossing. The
 witness search uses at most the 21 interior samples of the default
 checker lattice. An inconclusive search leaves the ordinary walk rules
 in effect. When a witnessed crossing blocks the clockwise walk or lies
-between the two edges of a closed cycle on a NURBS face, the operation
-returns `Unsupported` naming the face and its trim. The tangent and
+between a section and its trim in a closed cycle on a NURBS face, the
+operation returns `Unsupported` naming the face and its trim. A linear
+scan joins consecutive pieces of one edge for this test when their
+pcurve and direction agree and the parameter intervals meet exactly in
+walk order. The cycle gets one search regardless of the number of paves
+([ADR-0150](../adr/0150-check-a-section-against-a-split-trim.md)).
+The tangent and
 curvature at a node are the edge's 3D curve's, carried into (u, v) through
 the surface's first and second derivatives there, and the pcurve's own
 where the surface is singular or the 3D curve is fitted. The rational

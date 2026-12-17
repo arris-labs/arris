@@ -10,7 +10,7 @@ from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 from OCP.TopAbs import TopAbs_FACE, TopAbs_IN
 from OCP.gp import gp_Pnt
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "torsion-spring-interference"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "regression" / "torsion-spring-interference"))
 from occt_oracle import entities, measure, read_solids
 
 # Centroids of the baseline common exports, used only as query points.

@@ -11,7 +11,7 @@ from OCP.collections import Array1_double, Array1_int, Array2_double, Array2_gp_
 from OCP.gp import gp_Pnt, gp_Vec
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "torsion-spring-interference"))
+sys.path.insert(0, str(HERE.parents[1] / "regression" / "torsion-spring-interference"))
 from arrangement_oracle import array, spline
 
 

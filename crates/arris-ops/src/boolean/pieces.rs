@@ -1283,11 +1283,14 @@ impl<'m> Arrangement<'m> {
     /// Two fitted chart edges with the same paves can cross between
     /// them. A clockwise walk cannot subdivide the face until those
     /// crossings have paves of their own.
-    fn unpaved_trim_crossing(
+    fn unpaved_trim_crossing<'a>(
         &self,
         section: &Half,
-        trim: &Half,
+        mut trims: impl Iterator<Item = &'a Half>,
     ) -> Result<Option<OpError>, OpError> {
+        let Some(trim) = trims.next() else {
+            return Ok(None);
+        };
         let (ERef::Section(_), ERef::Sub { edge, .. }, Surface::Nurbs(_)) =
             (section.edge, trim.edge, self.surface)
         else {
@@ -1296,8 +1299,29 @@ impl<'m> Arrangement<'m> {
         if section.twin.is_none() || trim.twin.is_some() {
             return Ok(None);
         }
-        let same_ends = (section.from == trim.from && section.to == trim.to)
-            || (section.from == trim.to && section.to == trim.from);
+        // A pave can split one continuous graph. Join only exact
+        // parameter neighbours in walk order on the same chart use.
+        let mut range = trim.range;
+        let mut last = trim;
+        for next in trims {
+            if !matches!(next.edge, ERef::Sub { edge: e, .. } if e == edge)
+                || next.twin.is_some()
+                || next.pcurve != trim.pcurve
+                || next.reversed != trim.reversed
+                || last.to != next.from
+                || if trim.reversed {
+                    range.lo() != next.range.hi()
+                } else {
+                    range.hi() != next.range.lo()
+                }
+            {
+                return Ok(None);
+            }
+            range = range.hull(&next.range);
+            last = next;
+        }
+        let same_ends = (section.from == trim.from && section.to == last.to)
+            || (section.from == last.to && section.to == trim.from);
         if !same_ends || section.from == section.to {
             return Ok(None);
         }
@@ -1315,7 +1339,7 @@ impl<'m> Arrangement<'m> {
             .max(self.m.face(self.face)?.tolerance());
         if !fitted_trim_crossing(
             (path, section.range),
-            (boundary, trim.range),
+            (boundary, range),
             self.surface,
             tolerance,
             self.m.precision().check_samples,
@@ -1351,7 +1375,7 @@ impl<'m> Arrangement<'m> {
         match list[(r + list.len() - 1) % list.len()] {
             Entry::Out(g) => Ok(g),
             Entry::Stub(g) => Err(self
-                .unpaved_trim_crossing(half, &self.halves[g])?
+                .unpaved_trim_crossing(half, std::iter::once(&self.halves[g]))?
                 .unwrap_or_else(|| self.fault(SplitFault::Turn { face: self.face }))),
         }
     }
@@ -1492,17 +1516,17 @@ impl<'m> Arrangement<'m> {
         let mut outer: Vec<(usize, BTreeSet<usize>)> = Vec::new();
         let mut holes: Vec<usize> = Vec::new();
         for (k, cycle) in cycles.iter().enumerate() {
-            // A section and its trim can close a two-edge cycle even
-            // when they cross between paves. Such a walk can turn once
-            // without bounding a region that can be selected.
-            if let &[a, b] = cycle.as_slice() {
-                let (a, b) = (&self.halves[a], &self.halves[b]);
-                let (section, trim) = if matches!(a.edge, ERef::Section(_)) {
-                    (a, b)
-                } else {
-                    (b, a)
-                };
-                if let Some(error) = self.unpaved_trim_crossing(section, trim)? {
+            // A section and one trim can turn once even if they cross.
+            // Start immediately after the section, wrapping at most once.
+            if let Some(i) = cycle
+                .iter()
+                .position(|&h| matches!(self.halves[h].edge, ERef::Section(_)))
+            {
+                let trims = cycle[i + 1..]
+                    .iter()
+                    .chain(&cycle[..i])
+                    .map(|&h| &self.halves[h]);
+                if let Some(error) = self.unpaved_trim_crossing(&self.halves[cycle[i]], trims)? {
                     return Err(error);
                 }
             }
@@ -1854,7 +1878,7 @@ mod tests {
     #[test]
     fn torsion_spring_014759_crossing_needs_both_subranges_of_the_trim() {
         let path = fixtures::corpus_root()
-            .join("regression/torsion-spring-common-containment/arrangement.json");
+            .join("boolean/torsion-spring-common-containment/arrangement.json");
         let fixture: serde_json::Value =
             serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
         let section: NurbsCurve2 = serde_json::from_value(fixture["section"].clone()).unwrap();
@@ -1881,6 +1905,61 @@ mod tests {
         assert!(!crosses(lo, split));
         assert!(!crosses(start, hi));
         assert!(crosses(lo, hi));
+    }
+
+    #[test]
+    fn torsion_spring_endpoint_contact_and_crossing_in_periodic_charts() {
+        // Quadratic periodic in u, extruded at unit speed in v.
+        let net = [(0., 0.), (1., 0.), (0., 1.), (0., 0.), (1., 0.)]
+            .into_iter()
+            .flat_map(|(x, y)| [0., 1.].map(|z| Point3::new(x, y, z)))
+            .collect();
+        let surface = arris_geom::NurbsSurface::new(
+            [2, 1],
+            [(0..8).map(f64::from).collect(), vec![0., 0., 1., 1.]],
+            net,
+            vec![1.; 10],
+        )
+        .unwrap();
+        let period = surface.period()[0].unwrap();
+        let surface = Surface::Nurbs(surface);
+        let samples = Precision::DEFAULT.check_samples;
+        let face = 1e-7_f64;
+        let edge = 2. * face;
+        for shift in [-period, 0., period] {
+            // The two graphs share both endpoints. Move only the
+            // second interior control through the horizontal trim.
+            let graph = |first, second| {
+                NurbsCurve2::new(
+                    1,
+                    vec![0., 0., 1., 2., 3., 3.],
+                    [0., first, second, 0.]
+                        .into_iter()
+                        .enumerate()
+                        .map(|(i, d)| Point2::new(2. + shift + i as f64 / 3., 0.5 + d))
+                        .collect(),
+                    vec![1.; 4],
+                )
+                .unwrap()
+            };
+            let trim = graph(0., 0.);
+            let crosses = |offset, tol, n| {
+                let section = graph(4. * edge, offset);
+                fitted_trim_crossing(
+                    (&section, section.domain()),
+                    (&trim, trim.domain()),
+                    &surface,
+                    tol,
+                    n,
+                )
+            };
+            assert!(!crosses(4. * edge, face.max(edge), samples));
+            assert!(crosses(-1.5 * face, face, samples));
+            assert!(!crosses(-1.5 * face, face.max(edge), samples));
+            assert!(crosses(-4. * edge, face.max(edge), samples));
+            // One interior probe cannot prove an order reversal.
+            assert!(!crosses(-4. * edge, face.max(edge), 3));
+        }
     }
 
     #[test]

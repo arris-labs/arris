@@ -21,7 +21,7 @@ has this path. The nodes are local to the NURBS chart.
 `arrangement.json` stores the f0 surface, those two pcurves, their
 bounded ranges and the face and edge tolerances at that walk. The
 first missed decision is the two-use pattern in `regions`. Unlike
-[015606](../torsion-spring-interference/overlap/README.md), a pave
+[015606](../../regression/torsion-spring-interference/overlap/README.md), a pave
 inside e5 splits the trim. Neither piece shares both section endpoints.
 The three-use cycle turns once. In `result.rs`, `split_faces` keeps
 it as piece 1 and assembly produces f11. Full reports L4 and L5,
@@ -48,13 +48,15 @@ measure. The control pins the baseline bit pattern and one undecided S5.
 ## Reproduction
 
 From Arris with the pinned Gym tree and a release extension in `PYTHON`,
-run each public call in its own process. The two desired refusals are
-skipped pending the guard. Remove the skip decorators to reproduce the
-two failing assertions at baseline.
+run each public call in its own process. Both calls on 014759 now
+raise `OpUnsupportedError` on NURBS face f0 and NURBS edge e5 under
+[ADR-0150](../../../../docs/adr/0150-check-a-section-against-a-split-trim.md).
+The refusal has no output body to dump. The OCCT records and ordered
+entities below are the passing fixture's expectations.
 
 ```bash
 set -e
-fixture=tests/fixtures/regression/torsion-spring-common-containment
+fixture=tests/fixtures/boolean/torsion-spring-common-containment
 export EXPORTS="$GYM/tests/fixtures/benchcad-compound-targets/exports"
 for id in 004860 014759; do
   timeout 45 prlimit --as=2147483648 tools/oracle/.venv/bin/python -B \
@@ -67,3 +69,28 @@ for case in control_common control_interference refuse_common refuse_interferenc
   timeout 180 prlimit --as=536870912 "$PYTHON" "$fixture/public_calls.py" "Spring.test_$case"
 done
 ```
+
+## Constrained replay
+
+The release extension on x86-64 Linux, with Gym at the revision above
+and a 512 MiB limit, gave the named refusal on 014759 in 39.975 s.
+Gym rejected 004860 for overlap in 21.210 s. Its common passed the
+provenance audit and Full live and after native read-back with one
+unchecked S5 each time. Both public calls gave 0.07169612753649379 mm³.
+Neither cancellation at 16 ticks nor a refusal changed either input's
+native bytes on 014759.
+
+From the same shell, run the two-target replay from Arris.
+
+```bash
+bundle=tests/fixtures/benchcad-compound-targets
+(cd "$GYM" && "$PYTHON" tools/benchcad/compound_targets.py replay \
+  --bundle "$bundle" --out "$(mktemp -d)/replay" --target-timeout 600 \
+  --stem torsion_spring_014759_s20260505 --stem torsion_spring_004860_s20260505)
+```
+
+The pair digest was
+`4f0fbf9ff951d868572a8f030eebb3d82c2b1e72385b35661cb6ca281b522ce1`.
+The [four controls](../../regression/torsion-spring-interference/README.md#constrained-replay)
+kept all three named refusals and Gridfinity's native hash. Their replay
+digest was `862624ac9fcb7d170a34c86f4722c5c7e47e06dee641c2aa42e67638d2627993`.
