@@ -1,5 +1,5 @@
-cube: 72
-cylinder: 2281
-ball: 3253
-torus: 6564
-torus-corners: 760
+cube: 114
+cylinder: 2291
+ball: 3257
+torus: 6567
+torus-corners: 763

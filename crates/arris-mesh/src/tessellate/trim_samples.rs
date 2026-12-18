@@ -30,6 +30,7 @@ pub(super) fn closure<'a>(
     let mut planar = Vec::new();
     let mut incident = BTreeMap::<_, Vec<usize>>::new();
     for f in faces {
+        meter.tick()?;
         let face = m.face(f.id)?;
         if !matches!(m.surface(face.surface())?, Surface::Plane { .. }) {
             continue;
@@ -37,12 +38,13 @@ pub(super) fn closure<'a>(
         let mut edges = BTreeSet::new();
         let mut circular = false;
         for c in face.loops().iter().flat_map(|l| l.coedges()) {
+            meter.tick()?;
             edges.insert(c.edge());
             circular |= matches!(m.curve2(c.pcurve())?, Curve2::Circle { .. });
         }
         if circular {
-            meter.tick()?;
             for &edge in &edges {
+                meter.tick()?;
                 incident.entry(edge).or_default().push(planar.len());
             }
             planar.push(PlanarFace {
@@ -52,7 +54,11 @@ pub(super) fn closure<'a>(
             });
         }
     }
-    let mut queue: Vec<_> = needed.iter().copied().collect();
+    let mut queue = Vec::new();
+    for &edge in needed.iter() {
+        meter.tick()?;
+        queue.push(edge);
+    }
     let mut visited = BTreeSet::new();
     while let Some(edge) = queue.pop() {
         for &face in incident.get(&edge).into_iter().flatten() {
@@ -60,7 +66,12 @@ pub(super) fn closure<'a>(
             if visited.insert(face)
                 && let Some(face) = planar.get(face)
             {
-                queue.extend(face.edges.iter().copied().filter(|&e| needed.insert(e)));
+                for &edge in &face.edges {
+                    meter.tick()?;
+                    if needed.insert(edge) {
+                        queue.push(edge);
+                    }
+                }
             }
         }
     }

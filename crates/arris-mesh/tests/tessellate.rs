@@ -1037,6 +1037,7 @@ fn planar_trim_refinement_refuses_a_slot_beyond_its_round_limit() {
     let whole = tessellate_with(&m, body, &request, &Control::poll(&poll)).unwrap();
     assert!(whole.is_closed());
     let exact = steps.load(Ordering::Relaxed);
+    assert_eq!(exact, 9_693);
     assert_eq!(
         tessellate_with(&m, body, &request, &Control::budget(exact)).unwrap(),
         whole

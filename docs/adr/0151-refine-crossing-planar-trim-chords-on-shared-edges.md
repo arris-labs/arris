@@ -55,9 +55,9 @@ the number of coedge samples. For `n` sampled segments, one scan takes
 `O(n log n + k)` candidate steps for `k` pairs with overlapping
 x-spans, at worst quadratic. Storage of the closure is linear in
 face–edge incidence; request storage is bounded by the remaining
-capacity on each edge. Every scanned candidate, ring sample and
-propagated incidence is metered. The cylinder budget control grows from
-1,141 to 2,281 ticks; the cube, sphere and torus controls are unchanged. An interruption propagates before
+capacity on each edge. Meter face and coedge discovery, index
+construction, queue seeding, incidence traversal and propagation as
+well as the candidate and ring-sample work. An interruption propagates before
 mesh emission. If a demonstrated crossing persists without progress,
 return the face and both segment references in the typed crossing.
 Other intersections keep CDT's ordinary refusal.

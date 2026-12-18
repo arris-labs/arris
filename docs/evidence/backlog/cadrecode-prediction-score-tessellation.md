@@ -220,12 +220,12 @@ reverse order preserves the face triangles, normals and UVs. The periodic
 wall charts keep distinct UVs for the same seam positions.
 
 The tight-slot control exercises the six-round successful refinement at
-chord 0.005 with render corners. It used 9,631 ticks in both builds. A
-budget of 9,631 gives the entire mesh and a budget of 9,630 interrupts
+chord 0.005 with render corners. It used 9,693 ticks in both builds. A
+budget of 9,693 gives the entire mesh and a budget of 9,692 interrupts
 at that step. The complete debug representations of both controls
 matched byte for byte with and without the `parallel` feature, and the
 offset-hole test also compares one and four Rayon workers.
 
-Both locked mesh suites passed all 76 tests with the existing budget
+Both locked mesh suites passed all 76 tests with the refreshed budget
 record, including the named CDT crossing. The four analytic, STEP,
 subset-weld and seam-cusp tangent controls passed in the fast profile.
