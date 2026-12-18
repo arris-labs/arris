@@ -65,6 +65,9 @@ boolean/cavity-cylinder: 18
 boolean/chained-fuse-coplanar-boxes-l: 132
 boolean/chained-fuse-coplanar-cylinders: 124
 boolean/chamfered-boss-slot-cut: 31677
+boolean/coarse-mesh-deep-slot: 50
+boolean/coarse-mesh-offset-hole: 24
+boolean/coarse-mesh-open-ring: 69
 boolean/coaxial-cut: 24
 boolean/coaxial-cut-band-ends: 24
 boolean/coaxial-fuse: 53

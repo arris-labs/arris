@@ -19,6 +19,8 @@ use crate::circle_samples;
 use crate::corners::{CornerFace, Corners};
 use crate::{MeshError, TriMesh};
 
+mod trim_samples;
+
 /// A cap on a face's interior lattice, total points in both directions:
 /// an allocation and a CDT input this size is already enormous, and a
 /// face that would need more — a torus whose minor radius is orders of
@@ -67,9 +69,9 @@ impl MeshRequest {
 
 /// Parameters of one edge over its range and their mesh indices, the
 /// first and last being the end vertices'.
-struct EdgeSamples {
+struct EdgeSamples<I = u32> {
     params: Vec<f64>,
-    indices: Vec<u32>,
+    indices: Vec<I>,
 }
 
 /// The triangle mesh of `body` at `chord`: every position within `chord`
@@ -84,7 +86,9 @@ struct EdgeSamples {
 /// [`arris_geom::Surface::chord_steps_along`] the pcurve's own (u, v)
 /// box, so a triangle standing on the edge is within `chord` of the
 /// surface (ADR-0052). An inner circular trim on a planar face can add
-/// samples to the outer edge at a shared tangent vertex (ADR-0096).
+/// samples to the outer edge at a shared tangent vertex (ADR-0096). A
+/// crossing between chords of disjoint planar trims can add samples to
+/// their circular edges (ADR-0151).
 /// The final samples are one run of positions, its [`crate::EdgeRange`] the
 /// polyline from its start vertex to its end vertex along its curve's
 /// parameter; a degenerate edge's range is one index. Every face's loops
@@ -216,7 +220,7 @@ pub fn tessellate_with(
 /// those faces, so faces meshed at different times meet bit for bit.
 ///
 /// Sampling reads all coedges and tangent circular trims in the body
-/// that can affect a selected edge (ADR-0052 and ADR-0096). An edge
+/// that can affect a selected edge (ADR-0052, ADR-0096 and ADR-0151). An edge
 /// shared by a face in the subset and one outside it is sampled the
 /// same either way. [`TriMesh::faces`] holds the subset in the body's iteration order,
 /// duplicates collapsed, and [`TriMesh::edges`] every edge the subset's
@@ -417,7 +421,7 @@ impl<'a> Tessellation<'a> {
     /// an edge never travels farther in (u, v) than the surface allows,
     /// and the (u, v) box and step each face's interior grid stands on.
     /// Every face of the body is read for the edges the subset uses and
-    /// the circular trims they depend on (ADR-0052 and ADR-0096). Returns
+    /// the planar rings they depend on (ADR-0052, ADR-0096 and ADR-0151). Returns
     /// the edge sampling and the domains of the faces meshed, in their
     /// order.
     fn edge_sampling(&mut self) -> Result<(EdgeSampling, Vec<UvDomain>), MeshError> {
@@ -434,6 +438,7 @@ impl<'a> Tessellation<'a> {
             }
         }
         let mut needed = self.used.clone();
+        let planar = trim_samples::closure(m, &self.all_faces, &mut needed, &mut self.meter)?;
         circle_samples::keep_sources(&mut contacts, &mut needed);
         for f in &self.all_faces {
             self.meter.tick()?;
@@ -456,16 +461,15 @@ impl<'a> Tessellation<'a> {
                 *entry = (*entry).max(n);
             }
         }
-        let refined = circle_samples::refine(
+        let refined = trim_samples::refine(
             m,
+            &planar,
             &contacts,
             |edge| edge_parameters(m, edge, chord, &required),
-            |edge, t| {
-                let Some((curve, _)) = m.edge(edge)?.curve() else {
-                    return Ok(false);
-                };
-                let p = m.curve(curve)?.point(t);
-                Ok(inside_end(&end_balls(m, edge)?, p))
+            |face| {
+                self.wanted
+                    .as_ref()
+                    .is_none_or(|wanted| wanted.contains(&face))
             },
             &mut self.meter,
         )?;
@@ -810,47 +814,75 @@ fn loop_ring(
     samples: &BTreeMap<EdgeId, EdgeSamples>,
     first: &mut BTreeMap<u32, Point2>,
 ) -> Result<(Polygon2, Vec<u32>), MeshError> {
-    let parametric = m.precision().parametric_tolerance;
-    let mut points: Vec<Point2> = Vec::new();
-    let mut indices: Vec<u32> = Vec::new();
-    for coedge in l.coedges() {
-        let s = samples
-            .get(&coedge.edge())
-            .ok_or(NotFound::new(coedge.edge()))?;
-        let pcurve = m.curve2(coedge.pcurve())?;
-        let n = s.params.len() - 1;
-        // All but the last sample in walking order: the next
-        // coedge's first sample is the junction.
-        let order: Vec<usize> = if coedge.orientation() == Orientation::Forward {
-            (0..n).collect()
-        } else {
-            (1..=n).rev().collect()
-        };
-        for i in order {
-            let mut uv = pcurve.point(s.params[i]);
-            if let Some(&earlier) = first.get(&s.indices[i]) {
-                if (earlier - uv).norm() <= parametric {
-                    uv = earlier;
-                }
-            }
-            if points.last() != Some(&uv) {
-                first.entry(s.indices[i]).or_insert(uv);
-                points.push(uv);
-                indices.push(s.indices[i]);
-            }
-        }
-    }
-    if points.len() > 1 && points.first() == points.last() {
-        points.pop();
-        indices.pop();
-    }
-    let polygon = Polygon2::from_points(points.iter().copied());
+    let ring = sampled_ring(m, l, samples, first, |_, _, _| ())?;
+    let (points, indices): (Vec<_>, Vec<_>) = ring
+        .into_iter()
+        .map(|(point, index, ())| (point, index))
+        .unzip();
+    let polygon = Polygon2::from_points(points);
     if polygon.points().len() != indices.len() {
         return Err(MeshError::Internal(
             "a loop's ring and its index ring differ in length",
         ));
     }
     Ok((polygon, indices))
+}
+
+/// Walk the samples in CDT ring order. Each retained point carries its
+/// index and, when requested, the outgoing coedge interval.
+fn sampled_ring<I: Copy + Ord, T>(
+    m: &Model,
+    l: &Loop,
+    samples: &BTreeMap<EdgeId, EdgeSamples<I>>,
+    first: &mut BTreeMap<I, Point2>,
+    mut outgoing: impl FnMut(&Coedge, f64, f64) -> T,
+) -> Result<Vec<(Point2, I, T)>, MeshError> {
+    let parametric = m.precision().parametric_tolerance;
+    let mut ring: Vec<(Point2, I, T)> = Vec::new();
+    for coedge in l.coedges() {
+        let s = samples
+            .get(&coedge.edge())
+            .ok_or(NotFound::new(coedge.edge()))?;
+        let pcurve = m.curve2(coedge.pcurve())?;
+        let pairs = s.params.windows(2).zip(s.indices.windows(2));
+        let reversed = coedge.orientation() == Orientation::Reversed;
+        let mut push = |(parameters, indices): (&[f64], &[I])| {
+            let [a, b] = parameters else { return };
+            let [ia, ib] = indices else { return };
+            let (lo, hi, index) = if reversed {
+                (*b, *a, *ib)
+            } else {
+                (*a, *b, *ia)
+            };
+            let mut uv = pcurve.point(lo);
+            if let Some(&earlier) = first.get(&index)
+                && (earlier - uv).norm() <= parametric
+            {
+                uv = earlier;
+            }
+            let interval = outgoing(coedge, lo, hi);
+            if let Some(last) = ring.last_mut()
+                && last.0 == uv
+            {
+                last.2 = interval;
+                return;
+            }
+            first.entry(index).or_insert(uv);
+            ring.push((uv, index, interval));
+        };
+        if reversed {
+            pairs.rev().for_each(&mut push);
+        } else {
+            pairs.for_each(&mut push);
+        }
+    }
+    if ring.len() > 1
+        && let (Some(first), Some(last)) = (ring.first(), ring.last())
+        && first.0 == last.0
+    {
+        ring.pop();
+    }
+    Ok(ring)
 }
 
 /// The corner block under construction: the three vertex arrays, the

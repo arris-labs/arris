@@ -16,10 +16,10 @@
 //! orientation against the surface normal; `FaceRange`s and `EdgeRange`s
 //! are in the body's iteration order; same body, same chord, same mesh
 //! on every platform, with the `parallel` feature on or off. A subset of
-//! a body's faces ([`tessellate_faces`]) uses the same coedges and tangent
-//! circular contacts to decide edge sampling as the whole body.
+//! a body's faces ([`tessellate_faces`]) includes the same coedges and
+//! dependent planar rings in edge sampling as the whole body.
 //! Its edges and triangles match bit for bit, and [`TriMesh::weld`] joins
-//! such subsets by their shared edges (ADR-0052 and ADR-0096). The
+//! such subsets by their shared edges (ADR-0052, ADR-0096 and ADR-0151). The
 //! `parallel` feature reserves `rayon` over faces. Depends on
 //! `arris-check` and below; never on `arris-ops` or `arris-io`.
 #![forbid(unsafe_code)]

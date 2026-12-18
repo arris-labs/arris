@@ -2007,14 +2007,11 @@ corpus_tests! {
     #[ignore = "MeshError::Face: at the fewest segments per turn the polygons of the hole's two tangent arcs cross near the cusp (docs/BACKLOG.md, a loop with a cusp at a coarse chord)"]
     regression_crescent_hole_coarse_mesh => run "regression/crescent-hole-coarse-mesh";
     /// A disc with an open bore where two circular chords in one cap loop cross.
-    #[ignore = "MeshError::Face: coarse circular chords cross in one cap loop"]
-    regression_coarse_mesh_open_ring => run "regression/coarse-mesh-open-ring";
+    boolean_coarse_mesh_open_ring => run "boolean/coarse-mesh-open-ring";
     /// A disc with a deep slot where a circular chord crosses its straight wall.
-    #[ignore = "MeshError::Face: a coarse circular chord crosses a straight cap constraint"]
-    regression_coarse_mesh_deep_slot => run "regression/coarse-mesh-deep-slot";
+    boolean_coarse_mesh_deep_slot => run "boolean/coarse-mesh-deep-slot";
     /// A disc with an offset bore where circular chords in separate cap loops cross.
-    #[ignore = "MeshError::Face: coarse circular chords cross between the outer loop and hole"]
-    regression_coarse_mesh_offset_hole => run "regression/coarse-mesh-offset-hole";
+    boolean_coarse_mesh_offset_hole => run "boolean/coarse-mesh-offset-hole";
     /// A crescent profile whose small radius is not half the big one: its
     /// minimal polygon's chords from the cusp cross, and the profile is refused
     /// as self-intersecting. The desired body is Open CASCADE's prism.

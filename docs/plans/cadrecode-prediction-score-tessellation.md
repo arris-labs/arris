@@ -64,7 +64,7 @@ work, **[3]** unproven algorithm or bound. Each step is one commit.
   Use independent analytic constructions, generated Open CASCADE
   expectations and a mapping to the original crossing intervals.
   Confirm the desired assertions fail for the recorded reason.
-- [ ] Step 2 **[3]** — Record an ADR extending ADR-0052 and ADR-0096
+- [x] Step 2 **[3]** — Record an ADR extending ADR-0052 and ADR-0096
   with the measured cases, work bound, subset dependencies and failure
   semantics. Implement bounded shared refinement in the sequential
   sampling pass. Exercise same-loop and outer/hole crossings through
@@ -127,5 +127,7 @@ state. Report recovered scores separately from construction continuity.
   crossings and consider curved sides of circle/circle crossings. Carry
   the [interval witnesses and three corpus cases](../evidence/backlog/cadrecode-prediction-score-tessellation.md#first-crossing-witnesses)
   into step 2.
-- ⚠ OPEN: What bounds preserve local work and subset equivalence?
-  The agent establishes and tests them in step 2.
+- Settled: [ADR-0151](../adr/0151-refine-crossing-planar-trim-chords-on-shared-edges.md)
+  closes over circular planar rings and incident edges, with eight
+  insertion rounds, the existing per-edge sample cap and metered
+  candidate work. Subsets run CDT only on selected faces.

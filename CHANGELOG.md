@@ -8,6 +8,10 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Tessellation can mesh planar faces whose coarse circular chords cross
+  even though the trims are disjoint. Extra samples stay on the shared
+  edges, including when faces are meshed separately.
+
 - Booleans and interference now return `Unsupported` naming the face
   and edge when a section crosses a split NURBS trim in a closed
   two-curve loop. Previously common could produce a self-intersecting

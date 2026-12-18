@@ -161,3 +161,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0148](0148-classify-a-plane-at-a-split-ruling.md) | Classify a plane at a split ruling | accepted |
 | [0149](0149-check-planar-fillet-contacts-at-elliptical-trims.md) | Check planar fillet contacts at elliptical trims | accepted |
 | [0150](0150-check-a-section-against-a-split-trim.md) | Check a section against a split trim | accepted |
+| [0151](0151-refine-crossing-planar-trim-chords-on-shared-edges.md) | Refine crossing planar trim chords on shared edges | accepted |

@@ -981,3 +981,53 @@ fn wall_travel(m: &Model, body: Body, mesh: &TriMesh) -> f64 {
     }
     worst
 }
+
+#[test]
+fn planar_trim_refinement_refuses_a_slot_beyond_its_round_limit() {
+    use arris_check::Level;
+    use arris_debug::unmetered::cut;
+    use arris_math::{Control, Stop};
+    use arris_mesh::cdt::CdtError;
+    use arris_mesh::{MeshRequest, tessellate_faces, tessellate_with};
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    let mut m = Model::default();
+    let (disc, _) = primitive_cylinder(&mut m, Axis::z_at(Point3::origin()), 10.0, 1.0).unwrap();
+    // The slot stops this far inside the circle at its top corner.
+    let clearance = 1e-6;
+    let (slot, _) = primitive_box(
+        &mut m,
+        Point3::new(-11.0, 0.9, -1.0),
+        Point3::new(99.0_f64.sqrt() - clearance, 1.0, 2.0),
+    )
+    .unwrap();
+    let (body, _) = cut(&mut m, disc, slot).unwrap();
+    let report = arris_check::check(&m, body, Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+
+    let request = MeshRequest::new(0.2);
+    let steps = AtomicU64::new(0);
+    let poll = || {
+        steps.fetch_add(1, Ordering::Relaxed);
+        false
+    };
+    let error = tessellate_with(&m, body, &request, &Control::poll(&poll)).unwrap_err();
+    let MeshError::Face {
+        face,
+        source: CdtError::Crossing { .. },
+    } = error
+    else {
+        panic!("expected a planar chord crossing, got {error}");
+    };
+    assert_eq!(
+        tessellate_faces(&m, body, &[face], &request, &Control::NONE),
+        Err(error)
+    );
+    let budget = steps.load(Ordering::Relaxed) - 1;
+    let stop = tessellate_with(&m, body, &request, &Control::budget(budget)).unwrap_err();
+    assert!(matches!(
+        stop,
+        MeshError::Interrupted(stop) if stop.by == Stop::Budget && stop.steps == budget
+    ));
+    assert!(tessellate(&m, body, 0.005).unwrap().is_closed());
+}

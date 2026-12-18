@@ -26,7 +26,12 @@ depends on `check`. The mesh guarantees (ADR-0003):
   a function of the edge and the chord (ADR-0052). At an internal circular
   contact on a plane, a sample of the inner trim that reaches outside
   an outer chord causes an extra sample on the outer trim. Both faces
-  using that edge receive the extra sample (ADR-0096). Its `EdgeRange` is
+  using that edge receive the extra sample (ADR-0096). When chords of
+  disjoint planar trims cross, the sampler can bisect the implicated
+  circular intervals on the shared edges. A bounded pass rechecks the
+  affected rings before CDT
+  ([ADR-0151](../adr/0151-refine-crossing-planar-trim-chords-on-shared-edges.md)).
+  Its `EdgeRange` is
   the polyline from its start vertex to its end vertex along its curve's
   parameter. A sample inside an end vertex's own tolerance of that
   vertex is skipped: the vertex stands for it (ADR-0077).
@@ -45,11 +50,11 @@ depends on `check`. The mesh guarantees (ADR-0003):
 - Same body, same chord, same mesh on every platform, with the
   `parallel` feature on or off.
 - `tessellate_faces` meshes a subset of a body's faces. The sampling
-  reads coedges and circular contacts outside the subset as well, so
+  reads coedges and closes over dependent planar rings outside the subset, so
   each edge's polyline and each face's triangles are those of the whole
   body's mesh, bit for bit. A face kept by an operation keeps its mesh
   when its edge sampling requirements stay the same (ADR-0052 and
-  ADR-0096). A face the body lacks is
+  ADR-0096 and ADR-0151). A face the body lacks is
   `MeshError::NotInBody`.
 - `TriMesh::weld` joins such meshes: the samples of an edge in two parts
   become one index run, compared bit for bit, never snapped; a difference

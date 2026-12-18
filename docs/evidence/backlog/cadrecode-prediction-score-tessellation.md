@@ -119,8 +119,8 @@ which chord leaves room for the neighboring boundary. A change to a
 sample also reaches the other face listed above.
 
 Three independent analytic solids reproduce these loop configurations.
-Their ignored corpus tests reach the mesh check and fail with the
-following crossings. Each fixture carries Open CASCADE 8.0.1.0.0
+On the pinned baseline, their ignored corpus tests reached the mesh
+check and failed with the following crossings. Each fixture carries Open CASCADE 8.0.1.0.0
 measurements, counts and probes. The volume tolerance allows for circular
 segment loss at the fixture chord. The straight boundaries add no chord
 error. The outer and bore errors have opposite signs in the signed area
@@ -136,6 +136,15 @@ combined error.
 ```sh
 ARRIS_PROPTEST_CASES=16 cargo nextest run --locked --profile fast -p arris --test corpus \
   -E 'test(/^regression_coarse_mesh_/)' --run-ignored ignored-only
+```
+
+This command uses the baseline fixture commit `111d37b7`. The promoted
+fixtures in `tests/fixtures/boolean/` include Full dumps and pass the
+same oracle and mesh assertions:
+
+```sh
+ARRIS_ORACLE_CACHE=off ARRIS_PROPTEST_CASES=16 cargo nextest run --locked \
+  --profile fast -p arris --test corpus -E 'test(/^boolean_coarse_mesh_/)'
 ```
 
 ## Candidate replay
@@ -171,3 +180,32 @@ timeout 180 .venv/bin/python tools/cadrecode_model.py replay \
   --target-timeout 10 --program-timeout 5 --alignment-timeout 5 \
   --score-timeout 30 --stem 26 --stem 297 --stem 954
 ```
+
+
+### Shared refinement candidate, 2026-12-18
+
+The Gym reduction archive matched the plan's SHA-256. Wheel SHA-256
+`800c24bbd0c68dcf03fe983caf3ecbd9dfc788d4d6c491ec23d2b554053d88c7`
+passed all four strict cases with `--runxfail`. The three original rows
+all passed execution, alignment and scoring; their replay digest was
+`1be2bf01418110ba91e9cafed8bf1d118d52ba29bd549cb07b36ffeadc4431aa`.
+
+| Stem | Route | IoU | Reward |
+| --- | --- | ---: | ---: |
+| 26 | exact | 0.33102896392858944 | 0.4688929012328462 |
+| 297 | sampled | 0.0764872521246459 | 0.21185387624982638 |
+| 954 | exact | 0.040779589345133226 | 0.19932047936577374 |
+
+All three baseline native byte captures passed Full again without
+violations or unchecked rows. All nine meshes were closed with positive
+signed volume. Two calls at each chord produced byte-identical positions,
+triangles and edge indices. Meshing the even and odd face partitions
+preserved all edge polylines bit for bit. The four meshes that baseline
+already produced (all three at 0.05, 297 at the half chord) retained
+their complete mesh buffers. Counts for scoring, half and 0.05 chords:
+
+| Stem | Scoring positions / triangles | Half positions / triangles | 0.05 positions / triangles |
+| --- | ---: | ---: | ---: |
+| 26 | 115 / 226 | 148 / 292 | 393 / 782 |
+| 297 | 50 / 100 | 58 / 116 | 178 / 356 |
+| 954 | 86 / 172 | 114 / 228 | 370 / 740 |
