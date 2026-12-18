@@ -1,0 +1,89 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "03dbb23f650b78b608a9b194aae45b4b0d14312065dac55eefba19af09e9362c",
+  "results": {
+    "default": {
+      "area": 302.21678141640535,
+      "centroid": [
+        -2.3060861065573417,
+        -2.4349094521580534,
+        0.49999999999999983
+      ],
+      "counts": {
+        "edges": 18,
+        "faces": 8,
+        "loops": 8,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          3188.9810555141707,
+          730.773315706874,
+          4.263256414560601e-14
+        ],
+        [
+          730.773315706874,
+          3144.9052406232017,
+          4.263256414560601e-14
+        ],
+        [
+          4.263256414560601e-14,
+          4.263256414560601e-14,
+          6318.690767862192
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 18,
+        "faces": 8,
+        "loops": 8,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 12
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "in_rim",
+          "point": [
+            0.0,
+            9.7,
+            0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "in_bore",
+          "point": [
+            1.0,
+            1.0,
+            0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "in_slot",
+          "point": [
+            -9.5,
+            0.25,
+            0.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "on_outer_wall",
+          "point": [
+            0.0,
+            -10.0,
+            0.5
+          ]
+        }
+      ],
+      "volume": 91.17316965108974
+    }
+  }
+}

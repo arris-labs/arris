@@ -1,0 +1,75 @@
+{
+  "description": "A thin rectangular slot enters a circular disc from one side and stops just inside the opposite wall. A coarse outer chord crosses a straight slot wall in the same cap loop.",
+  "steps": [
+    {
+      "name": "disc",
+      "op": "cylinder",
+      "base": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "radius": 10,
+      "height": 1
+    },
+    {
+      "name": "slot",
+      "op": "box",
+      "min": [
+        -11,
+        0.9,
+        -1
+      ],
+      "max": [
+        "sqrt(99) - 0.05",
+        1,
+        2
+      ]
+    },
+    {
+      "name": "result",
+      "op": "cut",
+      "target": "disc",
+      "tool": "slot"
+    }
+  ],
+  "result": "result",
+  "tolerances": {
+    "mesh_chord": 0.2,
+    "mesh_volume_rel": 0.05
+  },
+  "probes": [
+    {
+      "label": "in_disc",
+      "point": [
+        0,
+        -1,
+        0.5
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "in_slot",
+      "point": [
+        0,
+        0.95,
+        0.5
+      ],
+      "expect": "out"
+    },
+    {
+      "label": "on_wall",
+      "point": [
+        0,
+        0.9,
+        0.5
+      ],
+      "expect": "on"
+    }
+  ]
+}

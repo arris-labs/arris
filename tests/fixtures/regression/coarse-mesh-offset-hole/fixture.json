@@ -1,0 +1,77 @@
+{
+  "description": "A through bore is strictly inside the outer cylinder. The coarse outer and inner chords cross on a cap, between the outer loop and hole.",
+  "steps": [
+    {
+      "name": "disc",
+      "op": "cylinder",
+      "base": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "radius": 10,
+      "height": 1
+    },
+    {
+      "name": "bore",
+      "op": "cylinder",
+      "base": [
+        1,
+        1,
+        -1
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "radius": "10 - sqrt(2) - 0.2",
+      "height": 3
+    },
+    {
+      "name": "result",
+      "op": "cut",
+      "target": "disc",
+      "tool": "bore"
+    }
+  ],
+  "result": "result",
+  "tolerances": {
+    "mesh_chord": 0.6,
+    "mesh_volume_rel": 0.43
+  },
+  "probes": [
+    {
+      "label": "in_rim",
+      "point": [
+        0,
+        -9.5,
+        0.5
+      ],
+      "expect": "in"
+    },
+    {
+      "label": "in_bore",
+      "point": [
+        1,
+        1,
+        0.5
+      ],
+      "expect": "out"
+    },
+    {
+      "label": "on_outer_wall",
+      "point": [
+        0,
+        -10,
+        0.5
+      ],
+      "expect": "on"
+    }
+  ]
+}

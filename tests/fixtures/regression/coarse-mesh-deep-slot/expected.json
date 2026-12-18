@@ -1,0 +1,80 @@
+{
+  "occt": "8.0.1.0.0",
+  "recipe_sha256": "a5af161d73d8a16575ba5cd5d18d5c5a2b7feeb5f0331d9d2e63e5c31e20a4b4",
+  "results": {
+    "default": {
+      "area": 726.8880488234583,
+      "centroid": [
+        0.0001744467483779983,
+        -0.006042081300258327,
+        0.5000000000000001
+      ],
+      "counts": {
+        "edges": 15,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
+      "degenerate": false,
+      "euler_characteristic": 2,
+      "genus": 0,
+      "inertia": [
+        [
+          7878.19120373803,
+          -0.0519846911446581,
+          7.108896804552955e-15
+        ],
+        [
+          -0.0519846911446581,
+          7814.771347487802,
+          -5.551115123125783e-16
+        ],
+        [
+          7.108896804552955e-15,
+          -5.551115123125783e-16,
+          15640.933583746973
+        ]
+      ],
+      "nurbs_counts": {
+        "edges": 15,
+        "faces": 7,
+        "loops": 7,
+        "shells": 1,
+        "solids": 1,
+        "vertices": 10
+      },
+      "probes": [
+        {
+          "class": "in",
+          "label": "in_disc",
+          "point": [
+            0.0,
+            -1.0,
+            0.5
+          ]
+        },
+        {
+          "class": "out",
+          "label": "in_slot",
+          "point": [
+            0.0,
+            0.95,
+            0.5
+          ]
+        },
+        {
+          "class": "on",
+          "label": "on_wall",
+          "point": [
+            0.0,
+            0.9,
+            0.5
+          ]
+        }
+      ],
+      "volume": 312.1738048731376
+    }
+  }
+}
