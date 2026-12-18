@@ -1030,4 +1030,39 @@ fn planar_trim_refinement_refuses_a_slot_beyond_its_round_limit() {
         MeshError::Interrupted(stop) if stop.by == Stop::Budget && stop.steps == budget
     ));
     assert!(tessellate(&m, body, 0.005).unwrap().is_closed());
+    // The finer chord needs six successive rounds to clear the slot.
+    // Count the successful route separately from the exhausted scan.
+    let request = MeshRequest::new(0.005).with_corners();
+    steps.store(0, Ordering::Relaxed);
+    let whole = tessellate_with(&m, body, &request, &Control::poll(&poll)).unwrap();
+    assert!(whole.is_closed());
+    let exact = steps.load(Ordering::Relaxed);
+    assert_eq!(
+        tessellate_with(&m, body, &request, &Control::budget(exact)).unwrap(),
+        whole
+    );
+    let budget = exact - 1;
+    assert!(matches!(
+        tessellate_with(&m, body, &request, &Control::budget(budget)),
+        Err(MeshError::Interrupted(stop)) if stop.by == Stop::Budget && stop.steps == budget
+    ));
+    let parts: Vec<_> = m
+        .faces(body)
+        .unwrap()
+        .iter()
+        .rev()
+        .map(|usage| tessellate_faces(&m, body, &[usage.id], &request, &Control::NONE).unwrap())
+        .collect();
+    let welded = TriMesh::weld(&parts).unwrap();
+    assert!(welded.is_closed());
+    for range in whole.edges() {
+        let points = |mesh: &TriMesh| {
+            mesh.edge_polyline(range.edge)
+                .unwrap()
+                .iter()
+                .map(|&index| mesh.positions()[index as usize])
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(points(&welded), points(&whole), "{}", range.edge);
+    }
 }

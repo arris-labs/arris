@@ -209,3 +209,23 @@ their complete mesh buffers. Counts for scoring, half and 0.05 chords:
 | 26 | 115 / 226 | 148 / 292 | 393 / 782 |
 | 297 | 50 / 100 | 58 / 116 | 178 / 356 |
 | 954 | 86 / 172 | 114 / 228 | 370 / 740 |
+
+### Shared-edge controls
+
+The offset-hole control uses the oracle fixture's geometry with narrower
+cap tolerances than wall tolerances and passes Full with no unchecked rows.
+Each cap and cylinder wall independently produces the whole body's edge
+polylines, including reversed coedge uses. Welding those one-face meshes in
+reverse order preserves the face triangles, normals and UVs. The periodic
+wall charts keep distinct UVs for the same seam positions.
+
+The tight-slot control exercises the six-round successful refinement at
+chord 0.005 with render corners. It used 9,631 ticks in both builds. A
+budget of 9,631 gives the entire mesh and a budget of 9,630 interrupts
+at that step. The complete debug representations of both controls
+matched byte for byte with and without the `parallel` feature, and the
+offset-hole test also compares one and four Rayon workers.
+
+Both locked mesh suites passed all 76 tests with the existing budget
+record, including the named CDT crossing. The four analytic, STEP,
+subset-weld and seam-cusp tangent controls passed in the fast profile.

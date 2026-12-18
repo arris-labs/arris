@@ -73,7 +73,7 @@ work, **[3]** unproven algorithm or bound. Each step is one commit.
   Run both Gym commands below, inspect all rows and add the Unreleased
   bullet in this commit. Stop on a remaining scoring failure and trace
   its stage before expanding scope.
-- [ ] Step 3 **[2]** — Test shared samples and welded partitions across
+- [x] Step 3 **[2]** — Test shared samples and welded partitions across
   neighboring faces, reversed uses, seam charts, unequal tolerances
   and a chain of refinements. Check deterministic serial and parallel
   results, exact budget and one step short. Keep the existing tangent

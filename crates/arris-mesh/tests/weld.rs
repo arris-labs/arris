@@ -5,10 +5,10 @@
 use arris_debug::prop::recipe::recipe;
 use arris_debug::sample;
 use arris_debug::testing::fail;
-use arris_debug::{corpus, unmetered};
+use arris_debug::{corpus, fixtures, unmetered};
 use arris_math::{Control, Point3};
 use arris_mesh::{MeshError, MeshRequest, TriMesh, tessellate_faces};
-use arris_topo::{Body, EdgeId, FaceId, Model};
+use arris_topo::{Body, EdgeId, Face, FaceId, Model, Shell, entity};
 use proptest::prelude::*;
 
 const CHORD: f64 = 1e-2;
@@ -158,4 +158,113 @@ fn no_parts_weld_to_an_empty_mesh_and_one_part_to_itself() {
     let body = sample::unit_box(&mut m).unwrap();
     let whole = unmetered::tessellate_with(&m, body, &MeshRequest::new(CHORD)).unwrap();
     assert_eq!(TriMesh::weld(std::slice::from_ref(&whole)).unwrap(), whole);
+}
+
+/// Reuse the checked ring's geometry with narrower cap slabs than wall
+/// slabs. Its exact planes allow that difference without moving an edge.
+fn unequal_cap_tolerances(m: &mut Model, body: Body) -> Body {
+    let faces = m
+        .faces(body)
+        .unwrap()
+        .into_iter()
+        .map(|usage| {
+            let face = m.face(usage.id).unwrap();
+            if !matches!(
+                m.surface(face.surface()).unwrap(),
+                arris_geom::Surface::Plane { .. }
+            ) {
+                return usage;
+            }
+            let cap = entity::Face::new(
+                face.surface(),
+                face.loops().to_vec(),
+                face.tolerance() / 2.0,
+            );
+            Face::new(m.raw().add_face(cap), usage.orientation)
+        })
+        .collect();
+    let shell = m.raw().add_shell(entity::Shell::new(faces));
+    let body = m
+        .raw()
+        .add_body(entity::Body::solid(vec![Shell::forward(shell)]));
+    Body::forward(body)
+}
+
+#[test]
+fn refinement_is_shared_by_caps_and_reversed_wall_uses_with_seam_charts() {
+    let mut chain = corpus::chain(
+        &fixtures::corpus_root().join("boolean/coarse-mesh-offset-hole"),
+        "default",
+    )
+    .unwrap();
+    let original = chain.result().unwrap();
+    let m = &mut chain.model;
+    let body = unequal_cap_tolerances(m, original);
+    let report = arris_check::check(m, body, arris_check::Level::Full);
+    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+    let request = MeshRequest::new(0.6).with_corners();
+    let whole = unmetered::tessellate_with(m, body, &request).unwrap();
+    assert!(whole.is_closed() && whole.signed_volume().unwrap() > 0.0);
+    #[cfg(feature = "parallel")]
+    for threads in [1, 4] {
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(threads)
+            .build()
+            .unwrap();
+        let other = pool
+            .install(|| unmetered::tessellate_with(m, body, &request))
+            .unwrap();
+        assert_eq!(other, whole, "{threads} workers");
+    }
+
+    let mut parts = Vec::new();
+    for usage in m.faces(body).unwrap().into_iter().rev() {
+        let face = usage.id;
+        let part = tessellate_faces(m, body, &[face], &request, &Control::NONE).unwrap();
+        for edge in part.edges() {
+            assert_eq!(
+                polyline(&part, edge.edge),
+                polyline(&whole, edge.edge),
+                "{face}: {}",
+                edge.edge
+            );
+        }
+        let face_data = m.face(face).unwrap();
+        if matches!(
+            m.surface(face_data.surface()).unwrap(),
+            arris_geom::Surface::Cylinder { .. }
+        ) {
+            let corners = part.corners().unwrap();
+            assert!(
+                corners
+                    .positions()
+                    .iter()
+                    .zip(corners.uvs())
+                    .enumerate()
+                    .any(|(i, (&index, uv))| {
+                        corners.positions()[i + 1..]
+                            .iter()
+                            .zip(&corners.uvs()[i + 1..])
+                            .any(|(&other, other_uv)| {
+                                index == other
+                                    && (uv[0] - other_uv[0]).abs() == std::f64::consts::TAU
+                            })
+                    }),
+                "{face}: periodic seam charts"
+            );
+        }
+        parts.push(part);
+    }
+    let welded = TriMesh::weld(&parts).unwrap();
+    assert!(welded.is_closed());
+    for range in whole.faces() {
+        let face = range.face;
+        assert_eq!(triples(&welded, face), triples(&whole, face), "{face}");
+        let a = whole.corners().unwrap();
+        let b = welded.corners().unwrap();
+        let ar = a.face(face).unwrap().vertices.clone();
+        let br = b.face(face).unwrap().vertices.clone();
+        assert_eq!(a.normals()[ar.clone()], b.normals()[br.clone()], "{face}");
+        assert_eq!(a.uvs()[ar], b.uvs()[br], "{face}");
+    }
 }
