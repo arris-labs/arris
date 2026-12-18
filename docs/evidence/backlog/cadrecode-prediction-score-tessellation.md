@@ -229,3 +229,18 @@ offset-hole test also compares one and four Rayon workers.
 Both locked mesh suites passed all 76 tests with the refreshed budget
 record, including the named CDT crossing. The four analytic, STEP,
 subset-weld and seam-cusp tangent controls passed in the fast profile.
+
+### Retirement replay
+
+Reviewed Arris revision `59853310efc73162cf26a2ab1d5fec952a610210`
+reproduces the three scores and digest above on the pinned Gym checkout.
+The reduction archive matches SHA-256
+`87676594500b4e03abb0ae7c732bf34a0b374a5c8e3ee99c83cac94baea93f0d`.
+The fresh wheel SHA-256 is
+`b315acb7df69411e206dd74bbbe4a7de004ef2274e3c082b2e28290d7fb922fc`.
+All four strict tests pass, including the unchanged self-score control.
+The nine native read-backs reproduce the counts, closed outward meshes,
+repeatability and partition polylines above. The four baseline-pass
+buffers remain byte-identical.
+Both mesh suites pass all 76 tests. All three promoted corpus checks
+pass with the oracle cache disabled. The workspace full gate passes.

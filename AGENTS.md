@@ -70,6 +70,8 @@ live and after native read-back.
 Both frozen STEP hinge pairs report curve contact in either operand order.
 Four December split rim fillets that produced invalid bodies now return
 named size refusals.
+Three frozen CAD-Recode predictions recover Gym scores. Their reductions
+self-score exactly 1.
 **Next:** Run `/next` to compare current consumer and correctness evidence
 with the remaining work in both slots.
 

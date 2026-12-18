@@ -234,6 +234,15 @@ replay remains.
 
 ### Completed milestones
 
+#### CAD-Recode prediction score tessellation
+
+Selected 2026-12-18 to recover three lost Gym scores. Predictions 26,
+297 and 954 execute, align and score with bounded shared-edge refinement.
+All three Full-clean reductions self-score exactly 1. The 42 BenchCAD
+verdicts and 940/968 CAD-Recode builds are the separate construction
+baseline.
+[Final replay and fixture evidence](evidence/backlog/cadrecode-prediction-score-tessellation.md#retirement-replay)
+
 #### Torsion spring common containment
 
 Selected 2026-12-17 after 014759 returned an invalid common and reported

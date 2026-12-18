@@ -29,7 +29,8 @@ depends on `check`. The mesh guarantees (ADR-0003):
   using that edge receive the extra sample (ADR-0096). When chords of
   disjoint planar trims cross, the sampler can bisect the implicated
   circular intervals on the shared edges. A bounded pass rechecks the
-  affected rings before CDT
+  affected rings before CDT. Dependency discovery and propagation charge
+  the work budget per visited coedge and incidence
   ([ADR-0151](../adr/0151-refine-crossing-planar-trim-chords-on-shared-edges.md)).
   Its `EdgeRange` is
   the polyline from its start vertex to its end vertex along its curve's
