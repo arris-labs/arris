@@ -234,6 +234,13 @@ replay remains.
 
 ### Completed milestones
 
+#### First-curve points after swapping operands
+
+Selected 2026-12-20 after two Nightly chunks exposed conic-first point
+gaps of 1.77e-10 and 6.99e-10. Both chunks pass with each hit evaluated
+on the first curve at its reported parameter.
+[Frozen witnesses, oracle and passing chunks](../tests/fixtures/geom/a-line-through-a-conics-point-misses-it/README.md)
+
 #### CAD-Recode prediction score tessellation
 
 Selected 2026-12-18 to recover three lost Gym scores. Predictions 26,

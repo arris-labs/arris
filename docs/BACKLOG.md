@@ -845,8 +845,9 @@ open boundary in this fixture before promoting its mesh check.
 - Evidence: The same assertion fails at `282761c2` and `6bd8932d`. The minimal input
   in the failure is a line from [-98.44, -9.88, -58.35] along
   [0.152, 0.976, 0.159] and the circle. This signature makes the job red.
-- State: measured.
-- The fix is: replay the chunk and read the hit: a line that meets the circle at a tangent or near it where the hit is a neighbour of the drawn point (the bound wants scaling), or a missed root.
+- State: fixed. The swap evaluates the first curve at its returned parameter.
+  Both Nightly chunks (296 and 511) pass.
+  [Frozen witnesses, oracle and replay commands](../tests/fixtures/geom/a-line-through-a-conics-point-misses-it/README.md).
 
 ### nurbs-plane-and-sphere-traces-miss-the-section-grid
 

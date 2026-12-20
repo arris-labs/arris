@@ -72,6 +72,7 @@ Four December split rim fillets that produced invalid bodies now return
 named size refusals.
 Three frozen CAD-Recode predictions recover Gym scores. Their reductions
 self-score exactly 1.
+Curve–curve hits use the first curve’s point in either operand order.
 **Next:** Run `/next` to compare current consumer and correctness evidence
 with the remaining work in both slots.
 
