@@ -53,7 +53,7 @@ and `tests/intersect_spline_curves.rs`.
   loses the discrepancy, compare the stored axes with the generated ones
   before proceeding. Require the line-first controls to pass and isolate
   the failure to the conic-first point.
-- [ ] Step 2 **[2]** — Restore the first point in the shared swap, move the
+- [x] Step 2 **[2]** — Restore the first point in the shared swap, move the
   witnesses into `tests/fixtures/geom/` with their oracle record and enable
   the regression. Exercise each swapped dispatch through the public query,
   including the existing spline controls. Check the first operand explicitly

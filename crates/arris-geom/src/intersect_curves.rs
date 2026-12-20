@@ -134,23 +134,20 @@ pub fn intersect_curves(
             Curve::Circle { .. } | Curve::Ellipse { .. },
         ) => through_plane(a, b, tol, meter),
         (Curve::Circle { .. } | Curve::Ellipse { .. }, Curve::Line { .. }) => {
-            Ok(swapped(through_plane(b, a, tol, meter)?))
+            Ok(swapped(a, through_plane(b, a, tol, meter)?))
         }
         (Curve::Nurbs(_), &Curve::Line { origin, direction }) => {
             nurbs_line(a, origin, direction.into_inner(), tol, meter)
         }
-        (&Curve::Line { origin, direction }, Curve::Nurbs(_)) => Ok(swapped(nurbs_line(
-            b,
-            origin,
-            direction.into_inner(),
-            tol,
-            meter,
-        )?)),
+        (&Curve::Line { origin, direction }, Curve::Nurbs(_)) => Ok(swapped(
+            a,
+            nurbs_line(b, origin, direction.into_inner(), tol, meter)?,
+        )),
         (Curve::Nurbs(_), Curve::Circle { .. } | Curve::Ellipse { .. }) => {
             through_plane(a, b, tol, meter)
         }
         (Curve::Circle { .. } | Curve::Ellipse { .. }, Curve::Nurbs(_)) => {
-            Ok(swapped(through_plane(b, a, tol, meter)?))
+            Ok(swapped(a, through_plane(b, a, tol, meter)?))
         }
         (Curve::Nurbs(na), Curve::Nurbs(nb)) => nurbs_nurbs(a, b, na, nb, tol, meter),
     }
@@ -388,8 +385,8 @@ fn points(mut hits: Vec<CurveCurveHit>) -> CurveIntersection {
     CurveIntersection::Points(hits)
 }
 
-/// The same answer with the operands the other way round.
-fn swapped(found: CurveIntersection) -> CurveIntersection {
+/// Exchange the parameters and return the caller's first curve's point at its parameter.
+fn swapped(first: &Curve, found: CurveIntersection) -> CurveIntersection {
     match found {
         CurveIntersection::Coincident => CurveIntersection::Coincident,
         CurveIntersection::Points(hits) => points(
@@ -397,10 +394,7 @@ fn swapped(found: CurveIntersection) -> CurveIntersection {
                 .map(|h| CurveCurveHit {
                     ta: h.tb,
                     tb: h.ta,
-                    // `point` is the first curve's; the two agree within
-                    // `tol.linear` and the swap keeps the one that was
-                    // computed, not a re-evaluation.
-                    point: h.point,
+                    point: first.point(h.tb),
                     tangent: h.tangent,
                 })
                 .collect(),

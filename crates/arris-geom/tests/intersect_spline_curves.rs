@@ -114,9 +114,7 @@ fn fitted(conic: &Curve) -> NurbsCurve {
 /// curve's domain — a periodic NURBS's below its end, a conic's in `[0,
 /// 2π)` — each hit's point the first curve's and on the second within
 /// the tolerance, sorted by `ta`, and a second run the same bit for bit.
-/// A swapped pair keeps the point it computed, which is the second
-/// curve's (`intersect_curves`), so the first curve is held to the
-/// tolerance there instead.
+/// Check the first curve's point and the second curve's tolerance bound.
 fn common_properties(a: &Curve, b: &Curve) -> Result<CurveIntersection, TestCaseError> {
     let r = intersect_curves(a, b, tol(), &mut arris_math::Meter::default())
         .map_err(|e| TestCaseError::fail(e.to_string()))?;
@@ -129,7 +127,7 @@ fn common_properties(a: &Curve, b: &Curve) -> Result<CurveIntersection, TestCase
         }
         let [on_a, on_b] = [(a, h.ta), (b, h.tb)].map(|(c, t)| (c.point(t) - h.point).norm());
         prop_assert!(
-            on_a.min(on_b) <= EXACT && on_a.max(on_b) <= tol().linear + EXACT,
+            on_a <= EXACT && on_b <= tol().linear + EXACT,
             "{a:?} vs {b:?}: {h:?} is {on_a} off the first curve and {on_b} off the second"
         );
     }
@@ -462,4 +460,21 @@ fn two_nurbs_curves_are_the_same_spline_apart_or_over_other_knots() {
         );
         Ok(())
     });
+}
+
+#[test]
+fn line_first_spline_intersection_preserves_a_stopped_meter() {
+    let line = Curve::Line {
+        origin: Point3::origin(),
+        direction: Vec3::y_axis(),
+    };
+    let spline = Curve::Nurbs(segment(Point3::origin(), Vec3::x(), -1.0, 1.0));
+    let control = arris_math::Control::poll(&|| true);
+    let mut meter = arris_math::Meter::new(&control);
+    let stopped = meter.tick().unwrap_err();
+    assert!(matches!(
+        intersect_curves(&line, &spline, tol(), &mut meter),
+        Err(arris_geom::GeomError::Interrupted(stop)) if stop == stopped
+    ));
+    assert_eq!(meter.stopped(), Some(stopped));
 }

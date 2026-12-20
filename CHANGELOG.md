@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Curve–curve intersections return the first curve’s point at its reported
+  parameter in either operand order.
+
 - Tessellation can mesh planar faces whose coarse circular chords cross
   even though the trims are disjoint. Extra samples stay on the shared
   edges, including when faces are meshed separately.

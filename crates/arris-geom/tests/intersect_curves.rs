@@ -731,11 +731,9 @@ fn curves_coincide_is_the_coincident_verdict() {
 /// A nearly in-plane line exposes the difference between the two
 /// evaluations at the returned parameters, even for equal conic radii.
 #[test]
-#[ignore = "the swapped result retains the line point"]
 fn frozen_line_through_conic_points() {
-    let cases = include!(
-        "../../../tests/fixtures/regression/a-line-through-a-conics-point-misses-it/cases.rs"
-    );
+    let cases =
+        include!("../../../tests/fixtures/geom/a-line-through-a-conics-point-misses-it/cases.rs");
     let mut discrepancies = Vec::new();
     for (name, origin, direction, center, x, y, z, radius, angle, world) in cases {
         let line = Curve::Line {
@@ -786,6 +784,11 @@ fn frozen_line_through_conic_points() {
                     }
                 ));
             }
+            assert_eq!(
+                intersect_curves(a, b, tol(), &mut arris_math::Meter::default()).unwrap(),
+                result,
+                "{name}"
+            );
             result
         });
         let (forward, reverse) = (&hits_of(&results[0])[0], &hits_of(&results[1])[0]);

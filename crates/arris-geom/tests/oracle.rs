@@ -562,9 +562,7 @@ fn check_curve_pair(c: &Curve, s: &Surface, res: &PairResult, errors: &mut Vec<S
 /// Two curves against the oracle's extrema as `check_curve_pair` holds a
 /// curve against a surface: every oracle hit is one of ours — a crossing
 /// to REL in its point and both parameters, a touch to TOUCH — and every
-/// crossing of ours is an oracle hit. `intersect_curves` keeps the point
-/// it computed for a pair it swapped, which is the second curve's, and a
-/// crossing's two points agree to rounding.
+/// crossing of ours is an oracle hit. Its point comes from the first curve.
 fn check_curve_curve_pair(a: &Curve, b: &Curve, res: &PairResult, errors: &mut Vec<String>) {
     let label = format!("{} vs {}", res.a, res.b);
     let r = match intersect_curves(a, b, tol(), &mut arris_math::Meter::default()) {
