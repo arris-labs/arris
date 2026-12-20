@@ -602,6 +602,19 @@ fn edge_candidates(
     Ok(())
 }
 
+#[cfg(test)]
+thread_local! {
+    static DOMAIN_BUILDS: std::cell::RefCell<std::collections::BTreeMap<FaceId, usize>> =
+        const { std::cell::RefCell::new(std::collections::BTreeMap::new()) };
+}
+
+fn candidate_domain(m: &Model, face: FaceId) -> Result<FaceDomain<'_>, OpError> {
+    let domain = FaceDomain::of(m, face, m.precision().parametric_tolerance)?;
+    #[cfg(test)]
+    DOMAIN_BUILDS.with_borrow_mut(|counts| *counts.entry(face).or_default() += 1);
+    Ok(domain)
+}
+
 /// The feet of `src` on `f`'s surface inside its trim, and its edges.
 fn face_candidates(
     m: &Model,
@@ -614,9 +627,8 @@ fn face_candidates(
     meter.tick()?;
     let face = m.face(f)?;
     let surface = m.surface(face.surface())?;
-    let precision = m.precision();
     let tol = tolerance_of(m, face.tolerance());
-    let domain = FaceDomain::of(m, f, precision.parametric_tolerance)?;
+    let domain = candidate_domain(m, f)?;
     let feet = surface.feet(src.point, tol, meter).map_err(fault_of)?;
     for (list, continuum) in [(&feet.isolated, false), (&feet.continua, true)] {
         for foot in list {
@@ -740,7 +752,7 @@ fn edge_face(
     let face = m.face(f)?;
     let curve = m.curve(curve_id)?;
     let surface = m.surface(face.surface())?;
-    let domain = FaceDomain::of(m, f, m.precision().parametric_tolerance)?;
+    let domain = candidate_domain(m, f)?;
     let tol = tolerance_of(m, edge.tolerance().max(face.tolerance()));
     let extrema = extrema_curve_surface(curve, surface, tol, meter)
         .map_err(|err| geometry(err, edge_shape(e), Shape::new(f, orientation)))?;
@@ -787,11 +799,10 @@ fn face_face(
     }
     swapped_into(back, out);
 
-    let precision = m.precision();
     let (face_a, face_b) = (m.face(fa)?, m.face(fb)?);
     let (surface_a, surface_b) = (m.surface(face_a.surface())?, m.surface(face_b.surface())?);
-    let da = FaceDomain::of(m, fa, precision.parametric_tolerance)?;
-    let db = FaceDomain::of(m, fb, precision.parametric_tolerance)?;
+    let da = candidate_domain(m, fa)?;
+    let db = candidate_domain(m, fb)?;
     let (sa, sb) = (Shape::new(fa, oa), Shape::new(fb, ob));
     let tol = tolerance_of(m, face_a.tolerance().max(face_b.tolerance()));
     let extrema = extrema_surface_surface(surface_a, surface_b, tol, meter)
@@ -1002,5 +1013,46 @@ fn body_vs(
     match held.into_iter().find(|(d, _)| *d <= best + tol.linear) {
         Some((_, e)) => Err(e),
         None => Ok(()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    #[test]
+    fn box_pair_candidate_domains() {
+        let mut model = Model::default();
+        let body = |model: &mut Model, z| {
+            let (body, _) = crate::primitive_box(
+                model,
+                Point3::new(0.0, 0.0, z),
+                Point3::new(2.0, 2.0, z + 1.0),
+                &Control::NONE,
+            )
+            .unwrap();
+            Operand::Shape(Shape::new(body.id, body.orientation))
+        };
+        let a = body(&mut model, 0.0);
+        for (z, gap) in [(1.0, 0.0), (3.0, 2.0)] {
+            let b = body(&mut model, z);
+            for (a, b) in [(a, b), (b, a)] {
+                let steps = AtomicU64::new(0);
+                let poll = || {
+                    steps.fetch_add(1, Ordering::Relaxed);
+                    false
+                };
+                DOMAIN_BUILDS.with_borrow_mut(|counts| counts.clear());
+                let answer = distance(&model, a, b, &Control::poll(&poll)).unwrap();
+                assert_eq!(answer.distance, gap);
+                assert!(!answer.unique && !answer.contained);
+                DOMAIN_BUILDS.with_borrow(|counts| {
+                    assert!(counts.len() > 1);
+                    assert!(counts.values().any(|&count| count > 1));
+                });
+                assert!(steps.into_inner() > 1);
+            }
+        }
     }
 }
