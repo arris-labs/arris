@@ -107,6 +107,16 @@ Baseline fixture run: all line-first checks pass. The conic-first gaps
 are 1.77045e−10, 6.99126e−10 and 6.99125e−10 respectively. The December
 circle control reproduces the ellipse gap with the same frame and radii.
 
+### Settled during verification
+
+The shared swap reaches four boolean corpus snapshots. All four pass on
+the base and reach the dump comparison with the corrected intersection.
+Refresh only the five generated dumps whose coordinates or entity order
+change. The keyway pcurves round differently. The two CAD-Recode fixtures
+place a vertex on the analytic curve. The frustum assigns different
+handles and loop starts to the same printed geometry and incidences.
+Keep each fixture’s recipe, oracle and tolerances.
+
 ## Open questions
 
 None. The existing contract settles which point to return.
