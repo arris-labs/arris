@@ -548,7 +548,12 @@ witness search uses at most the 21 interior samples of the default
 checker lattice. An inconclusive search leaves the ordinary walk rules
 in effect. When a witnessed crossing blocks the clockwise walk or lies
 between a section and its trim in a closed cycle on a NURBS face, the
-operation returns `Unsupported` naming the face and its trim. A linear
+operation returns `Unsupported` naming the face and its trim. When the
+clockwise predecessor is a boundary stub, the walk tests the incoming
+trim first. At a node of degree three with a section twin, an inconclusive
+incoming test allows one crossing test on the other outgoing half-edge.
+The same shared-endpoint and one-sided trim conditions apply. An
+inconclusive test leaves the turn fault. A linear
 scan joins consecutive pieces of one edge for this test when their
 pcurve and direction agree and the parameter intervals meet exactly in
 walk order. The cycle gets one search regardless of the number of paves

@@ -8,6 +8,10 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Common and interference report `Unsupported` with the original NURBS
+  face and trim when a witnessed crossing of the outgoing trim blocks
+  the clockwise arrangement walk.
+
 - Distance and solid interference queries reuse face trims during candidate
   evaluation, reducing separation time for solids with complex boundaries.
 

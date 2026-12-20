@@ -36,6 +36,7 @@ class Spring(unittest.TestCase):
         fresh = arris.Model()
         restored = fresh.read_body(model.write_body(body, provenance))
         self.check_control(fresh, restored.body)
+        self.assertEqual(fresh.mass_properties(restored.body).volume, CONTROL_VOLUME)
 
     def test_control_interference(self):
         model, a, b = self.pair("004860")

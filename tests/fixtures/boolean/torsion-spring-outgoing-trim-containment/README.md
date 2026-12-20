@@ -27,14 +27,14 @@ From Arris, with `PYTHON` loading the local release extension, run:
 
 ```bash
 export EXPORTS="$GYM/tests/fixtures/benchcad-compound-targets/exports"
-d=tests/fixtures/regression/torsion-spring-outgoing-trim-containment
+d=tests/fixtures/boolean/torsion-spring-outgoing-trim-containment
 tools/oracle/.venv/bin/python -B "$d/crossing.py" | diff "$d/witnesses.json" -
 cargo nextest run -p arris-ops -E 'test(torsion_spring_outgoing_trims)'
 for id in 001140 004115 006394 006412 011495 013325 015741 018707; do
   for op in interference common; do
-    timeout 600 prlimit --as=536870912 "$PYTHON" "$d/public_calls.py" "$id" "$op" --baseline
+    timeout 600 prlimit --as=536870912 "$PYTHON" "$d/public_calls.py" "$id" "$op"
   done
 done
 ```
 
-The desired refusal assertions are disabled pending the routing fix.
+Both operations return the entity-specific NURBS crossing refusal.

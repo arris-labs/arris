@@ -52,7 +52,7 @@ existing design. **[3]** unproven algorithm or bound.
   independently confirm the crossing. Apply the same gate to all eight.
   Commit attributed inputs, oracle records, a passing witness test and
   ignored desired refusal assertions with the replay driver.
-- [ ] Step 2 **[2]** — Add the fallback and branch tests below, move the
+- [x] Step 2 **[2]** — Add the fallback and branch tests below, move the
   reductions to `boolean/` and enable the assertions. Run the entire
   acceptance block against the release build. Update the architecture
   page and `CHANGELOG.md` under Unreleased in this commit.

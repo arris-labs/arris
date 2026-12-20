@@ -1374,9 +1374,27 @@ impl<'m> Arrangement<'m> {
         }
         match list[(r + list.len() - 1) % list.len()] {
             Entry::Out(g) => Ok(g),
-            Entry::Stub(g) => Err(self
-                .unpaved_trim_crossing(half, std::iter::once(&self.halves[g]))?
-                .unwrap_or_else(|| self.fault(SplitFault::Turn { face: self.face }))),
+            Entry::Stub(g) => {
+                if let Some(error) =
+                    self.unpaved_trim_crossing(half, std::iter::once(&self.halves[g]))?
+                {
+                    return Err(error);
+                }
+                // The predecessor is a stub. At degree three the only
+                // other outgoing use besides the section twin can witness
+                // a crossing, but cannot continue this clockwise walk.
+                if let (3, Some(twin)) = (list.len(), half.twin)
+                    && let Some(candidate) = list.iter().find_map(|&entry| match entry {
+                        Entry::Out(index) if index != twin => Some(index),
+                        Entry::Out(_) | Entry::Stub(_) => None,
+                    })
+                    && let Some(error) =
+                        self.unpaved_trim_crossing(half, std::iter::once(&self.halves[candidate]))?
+                {
+                    return Err(error);
+                }
+                Err(self.fault(SplitFault::Turn { face: self.face }))
+            }
         }
     }
 
@@ -1877,8 +1895,7 @@ mod tests {
 
     #[test]
     fn torsion_spring_outgoing_trims_have_bounded_crossing_witnesses() {
-        let root =
-            fixtures::corpus_root().join("regression/torsion-spring-outgoing-trim-containment");
+        let root = fixtures::corpus_root().join("boolean/torsion-spring-outgoing-trim-containment");
         for case in [
             "001140", "004115", "006394", "006412", "011495", "013325", "015741", "018707",
         ] {
@@ -1908,6 +1925,194 @@ mod tests {
                 "{case}: bounded trim crossing"
             );
         }
+    }
+
+    #[test]
+    fn torsion_spring_stub_uses_only_a_proven_crossing() {
+        use arris_topo::entity::{Edge, Face};
+
+        let path = fixtures::corpus_root()
+            .join("boolean/torsion-spring-outgoing-trim-containment/001140.json");
+        let data: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        let range = |key: &str| {
+            let [lo, hi]: [f64; 2] = serde_json::from_value(data[key].clone()).unwrap();
+            Interval::new(lo, hi).unwrap()
+        };
+        let mut m = Model::default();
+        let (body, _) = primitive_box(
+            &mut m,
+            Point3::origin(),
+            Point3::new(1.0, 1.0, 1.0),
+            &Control::NONE,
+        )
+        .unwrap();
+        let box_face = m.faces(body).unwrap()[0].id;
+        let edge = m.face(box_face).unwrap().loops()[0].coedges()[0].edge();
+        let original = *m.edge(edge).unwrap();
+        let section = m.add_curve2(Curve2::Nurbs(
+            serde_json::from_value(data["section"].clone()).unwrap(),
+        ));
+        let boundary_curve: NurbsCurve2 = serde_json::from_value(data["trim"].clone()).unwrap();
+        let mut controls = boundary_curve.control_points().to_vec();
+        let interior = controls.len() - 1;
+        for point in &mut controls[1..interior] {
+            point.y += 8.0 * m.precision().parametric_tolerance;
+        }
+        let one_side = m.add_curve2(Curve2::Nurbs(
+            NurbsCurve2::new(
+                boundary_curve.degree(),
+                boundary_curve.knots().to_vec(),
+                controls,
+                boundary_curve.weights().to_vec(),
+            )
+            .unwrap(),
+        ));
+        let trim = m.add_curve2(Curve2::Nurbs(boundary_curve));
+        let surface_id = m.add_surface(Surface::Nurbs(
+            serde_json::from_value(data["surface"].clone()).unwrap(),
+        ));
+        let face_tol = data["face_tolerance"].as_f64().unwrap();
+        let edge_tol = data["trim_tolerance"].as_f64().unwrap();
+        let face = m
+            .raw()
+            .add_face(Face::new(surface_id, Vec::new(), face_tol));
+        let loose_face = m
+            .raw()
+            .add_face(Face::new(surface_id, Vec::new(), 4.0 * face_tol));
+        let outgoing = m.raw().add_edge(Edge::new(
+            original.geometry(),
+            original.start(),
+            original.end(),
+            edge_tol,
+        ));
+        let incoming = m.raw().add_edge(Edge::new(
+            original.geometry(),
+            original.start(),
+            original.end(),
+            edge_tol,
+        ));
+        let loose_edge = m.raw().add_edge(Edge::new(
+            original.geometry(),
+            original.start(),
+            original.end(),
+            4.0 * edge_tol,
+        ));
+        let dir = Dir {
+            angle: 0.0,
+            curvature: 0.0,
+        };
+        let half = |from, to, pcurve, range, edge, twin, named| Half {
+            from,
+            to,
+            pcurve,
+            range,
+            edge,
+            twin,
+            named,
+            reversed: false,
+            orientation: Orientation::Forward,
+            ruling_support: None,
+            unresolved_tangent_trim: None,
+            start: dir,
+            back: dir,
+        };
+        let face_shape = Shape::new(face, Orientation::Forward);
+        let boundary = |from, to, edge| {
+            half(
+                from,
+                to,
+                trim,
+                range("trim_range"),
+                ERef::Sub { edge, index: 0 },
+                None,
+                Shape::new(edge, Orientation::Forward),
+            )
+        };
+        let mut arrangement = Arrangement {
+            m: &m,
+            face,
+            surface: m.surface(surface_id).unwrap(),
+            section_curves: &[],
+            chord: 0.0,
+            angular: 0.0,
+            distinct: 0.0,
+            nodes: Vec::new(),
+            images: BTreeMap::new(),
+            halves: vec![
+                half(
+                    0,
+                    1,
+                    section,
+                    range("section_range"),
+                    ERef::Section(0),
+                    Some(1),
+                    face_shape,
+                ),
+                half(
+                    1,
+                    0,
+                    section,
+                    range("section_range"),
+                    ERef::Section(0),
+                    Some(0),
+                    face_shape,
+                ),
+                boundary(2, 1, incoming),
+                boundary(1, 0, outgoing),
+            ],
+            order: vec![
+                Vec::new(),
+                vec![Entry::Out(1), Entry::Out(3), Entry::Stub(2)],
+            ],
+        };
+        let named = |result, edge| {
+            assert!(
+                matches!(result, Err(OpError::Unsupported { a: (_, a), b: (_, b) })
+                if a == face_shape && b == Shape::new(edge, Orientation::Forward))
+            );
+        };
+        let turn_fault = |result, expected| {
+            assert!(
+                matches!(result, Err(OpError::Internal(Fault::Split(SplitFault::Turn { face })))
+                if face == expected)
+            );
+        };
+        for _ in 0..3 {
+            named(arrangement.next(0), outgoing);
+            arrangement.order[1].rotate_left(1);
+        }
+
+        arrangement.halves[2].from = 0;
+        named(arrangement.next(0), incoming);
+        arrangement.halves[2].from = 2;
+
+        arrangement.halves[3].to = 2;
+        turn_fault(arrangement.next(0), face);
+        arrangement.halves[3].to = 0;
+        arrangement.halves[3].twin = Some(0);
+        turn_fault(arrangement.next(0), face);
+        arrangement.halves[3].twin = None;
+
+        arrangement.order[1].insert(2, Entry::Out(0));
+        turn_fault(arrangement.next(0), face);
+        arrangement.order[1].remove(2);
+
+        arrangement.face = loose_face;
+        turn_fault(arrangement.next(0), loose_face);
+        arrangement.face = face;
+        arrangement.halves[3] = boundary(1, 0, loose_edge);
+        turn_fault(arrangement.next(0), face);
+        arrangement.halves[3] = boundary(1, 0, outgoing);
+
+        // The clamped end controls stay on the trim. Raising every
+        // interior control keeps the section on one side at equal u.
+        arrangement.halves[0].pcurve = one_side;
+        arrangement.halves[0].range = range("trim_range");
+        turn_fault(arrangement.next(0), face);
+
+        arrangement.order[1].swap(1, 2);
+        assert!(matches!(arrangement.next(0), Ok(3)));
     }
 
     #[test]

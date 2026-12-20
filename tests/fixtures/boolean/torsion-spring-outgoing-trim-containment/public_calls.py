@@ -30,7 +30,12 @@ def replay(case, operation, baseline):
             return
         raise AssertionError("expected baseline cycle error")
 
-    face, = (f for f in model.faces(a) if f.index == data["face_index"])
+    face, = (
+        face
+        for body in (a, b)
+        for face in model.faces(body)
+        if face.index == data["face_index"]
+    )
     edge, = (e for e in model.edges_of(face) if e.index == data["edge_index"])
     assert (model.surface(face).kind, model.curve(edge).kind) == ("nurbs", "nurbs")
 
@@ -64,6 +69,4 @@ if __name__ == "__main__":
     parser.add_argument("operation", choices=("interference", "common"))
     parser.add_argument("--baseline", action="store_true")
     args = parser.parse_args()
-    if not args.baseline:
-        parser.exit(77, "Desired refusal pending the routing fix.\n")
     replay(args.case, args.operation, args.baseline)
