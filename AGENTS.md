@@ -64,15 +64,15 @@ cargo install cargo-fuzz --locked
 verdicts and 940 of 968 CAD-Recode builds. See [active work](docs/ROADMAP.md#active-work)
 and [findings](docs/BACKLOG.md#findings) for current evidence.
 Four frozen torsion spring checks return named refusals within 512 MiB.
-Four frozen BenchCAD compounds preserve component measures through Gym
-admission and native read-back. Four Dec 4–5 split rim fillets pass Full
-live and after native read-back.
+Four BenchCAD compounds retain component measures through Gym and native read-back.
+Four Dec 4–5 split rim fillets pass Full live and after native read-back.
 Both frozen STEP hinge pairs report curve contact in either operand order.
 Four December split rim fillets that produced invalid bodies now return
 named size refusals.
 Three frozen CAD-Recode predictions recover Gym scores. Their reductions
 self-score exactly 1.
 Curve–curve hits use the first curve’s point in either operand order.
+BenchCAD pair separation reuses face domains and preserves five compound targets.
 **Next:** Run `/next` to compare current consumer and correctness evidence
 with the remaining work in both slots.
 

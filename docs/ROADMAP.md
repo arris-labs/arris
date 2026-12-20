@@ -234,6 +234,16 @@ replay remains.
 
 ### Completed milestones
 
+#### BenchCAD compound separation cost
+
+Selected 2026-12-20 after repeat trim construction took 89.6–92.7% of
+the measured pair query on two impellers and two spur gears. Query-local
+reuse lowers their direct median times to 120–197 ms and preserves the
+complete results and step counts. The five 30 s Gym rows retain their
+body hashes and measures. The observed 5 s admissions rise from two to
+five. Spring mass properties remain open.
+[Release and replay evidence](evidence/benchcad-compound-separation-cost/README.md)
+
 #### First-curve points after swapping operands
 
 Selected 2026-12-20 after two Nightly chunks exposed conic-first point
