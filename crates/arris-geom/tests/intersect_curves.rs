@@ -735,7 +735,7 @@ fn frozen_line_through_conic_points() {
     let cases =
         include!("../../../tests/fixtures/geom/a-line-through-a-conics-point-misses-it/cases.rs");
     let mut discrepancies = Vec::new();
-    for (name, origin, direction, center, x, y, z, radius, angle, world) in cases {
+    for (name, origin, direction, center, x, y, z, radius, minor_radius, angle, world) in cases {
         let line = Curve::Line {
             origin: Point3::from(origin),
             direction: arris_math::UnitVec3::new_unchecked(Vec3::from(direction)),
@@ -747,14 +747,13 @@ fn frozen_line_through_conic_points() {
             Vec3::from(z),
         )
         .unwrap();
-        let conic = if name == "December ellipse" {
-            Curve::Ellipse {
+        let conic = match minor_radius {
+            Some(minor_radius) => Curve::Ellipse {
                 frame,
                 major_radius: radius,
-                minor_radius: radius,
-            }
-        } else {
-            Curve::Circle { frame, radius }
+                minor_radius,
+            },
+            None => Curve::Circle { frame, radius },
         };
         let world = Point3::from(world);
         assert!((line.point(1.5) - world).norm() <= EXACT, "{name}");

@@ -3,7 +3,8 @@
 The [frozen inputs and oracle points](cases.rs) preserve two Nightly minima
 and an equal-radius circle in the December ellipse’s frame. Each input
 stores the line origin and unit direction, the conic center and its three
-axes, the common radius, the construction angle, and the world point.
+axes, the circle or major radius, the minor radius for an ellipse, the
+construction angle, and the world point.
 
 The analytic oracle is `center + radius * (cos(angle) * x + sin(angle) * y)`.
 The line reaches it at parameter 1.5. Each operand order yields one
