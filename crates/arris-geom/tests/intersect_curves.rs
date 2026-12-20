@@ -727,3 +727,70 @@ fn curves_coincide_is_the_coincident_verdict() {
         Ok(())
     });
 }
+
+/// A nearly in-plane line exposes the difference between the two
+/// evaluations at the returned parameters, even for equal conic radii.
+#[test]
+#[ignore = "the swapped result retains the line point"]
+fn frozen_line_through_conic_points() {
+    let cases = include!(
+        "../../../tests/fixtures/regression/a-line-through-a-conics-point-misses-it/cases.rs"
+    );
+    let mut discrepancies = Vec::new();
+    for (name, origin, direction, center, x, y, z, radius, angle, world) in cases {
+        let line = Curve::Line {
+            origin: Point3::from(origin),
+            direction: arris_math::UnitVec3::new_unchecked(Vec3::from(direction)),
+        };
+        let frame = Frame::from_orthonormal(
+            Point3::from(center),
+            Vec3::from(x),
+            Vec3::from(y),
+            Vec3::from(z),
+        )
+        .unwrap();
+        let conic = if name == "December ellipse" {
+            Curve::Ellipse {
+                frame,
+                major_radius: radius,
+                minor_radius: radius,
+            }
+        } else {
+            Curve::Circle { frame, radius }
+        };
+        let world = Point3::from(world);
+        assert!((line.point(1.5) - world).norm() <= EXACT, "{name}");
+        assert!((conic.point(angle) - world).norm() <= EXACT, "{name}");
+
+        let results = [(&line, &conic), (&conic, &line)].map(|(a, b)| {
+            let result = intersect_curves(a, b, tol(), &mut arris_math::Meter::default()).unwrap();
+            let [hit] = hits_of(&result) else {
+                panic!("{name}: {result:?}")
+            };
+            assert!(!hit.tangent, "{name}");
+            assert!((hit.point - world).norm() <= tol().linear, "{name}");
+            assert!(
+                a.domain().contains(hit.ta) && b.domain().contains(hit.tb),
+                "{name}"
+            );
+            let first = (a.point(hit.ta) - hit.point).norm();
+            let second = (b.point(hit.tb) - hit.point).norm();
+            assert!(second <= tol().linear, "{name}: second error {second:e}");
+            if first > EXACT {
+                discrepancies.push(format!(
+                    "{name}, {} first: {first:e}",
+                    if a.period().is_some() {
+                        "conic"
+                    } else {
+                        "line"
+                    }
+                ));
+            }
+            result
+        });
+        let (forward, reverse) = (&hits_of(&results[0])[0], &hits_of(&results[1])[0]);
+        assert_eq!((forward.ta, forward.tb), (reverse.tb, reverse.ta), "{name}");
+        assert!((0.0..TAU).contains(&reverse.ta), "{name}");
+    }
+    assert!(discrepancies.is_empty(), "{discrepancies:?}");
+}
