@@ -1,0 +1,250 @@
+{
+  "001140": {
+    "axis": 0,
+    "slope": 0.4204067107770081,
+    "tolerance_mm": 1e-07,
+    "negative": {
+      "section": 0.02867867146283687,
+      "trim_bracket": [
+        0.09773991935775227,
+        0.09773991935775238
+      ],
+      "axial_residual": 0.0,
+      "transverse_difference": -2.506351393094519e-08,
+      "axial_band": 1.2049661101299189e-07,
+      "transverse_band": 1.7879810578993938e-08,
+      "margin": 7.1837033519512535e-09,
+      "distance_mm": 1.4017774318152323e-07
+    },
+    "positive": {
+      "section": 0.0860360143885106,
+      "trim_bracket": [
+        0.2947365607960361,
+        0.2947365607960362
+      ],
+      "axial_residual": 0.0,
+      "transverse_difference": 2.5814593129780405e-08,
+      "axial_band": 1.2056956076675277e-07,
+      "transverse_band": 1.787810115395219e-08,
+      "margin": 7.936491975828215e-09,
+      "distance_mm": 1.4439226744624756e-07
+    }
+  },
+  "004115": {
+    "axis": 0,
+    "slope": 0.45948698446672503,
+    "tolerance_mm": 1e-07,
+    "negative": {
+      "section": 0.02879283706664892,
+      "trim_bracket": [
+        0.09815387693587008,
+        0.09815387693587019
+      ],
+      "axial_residual": 0.0,
+      "transverse_difference": -2.4679295052010275e-08,
+      "axial_band": 9.64056893746003e-08,
+      "transverse_band": 1.670877862277216e-08,
+      "margin": 7.970516429238115e-09,
+      "distance_mm": 1.4770257918974858e-07
+    },
+    "positive": {
+      "section": 0.08637851119994674,
+      "trim_bracket": [
+        0.296059768099593,
+        0.2960597680995931
+      ],
+      "axial_residual": 6.938893903907228e-18,
+      "transverse_difference": 2.5357582700280545e-08,
+      "axial_band": 9.6462960193733e-08,
+      "transverse_band": 1.6707067810285922e-08,
+      "margin": 8.650514886806292e-09,
+      "distance_mm": 1.5177754344677844e-07
+    }
+  },
+  "006394": {
+    "axis": 0,
+    "slope": 0.47325938082972385,
+    "tolerance_mm": 2.9125329927686004e-07,
+    "negative": {
+      "section": 0.11544436874824109,
+      "trim_bracket": [
+        0.5567446962108482,
+        0.5567446962108483
+      ],
+      "axial_residual": 1.734723475976807e-18,
+      "transverse_difference": -7.60624310203184e-08,
+      "axial_band": 3.356332534797797e-07,
+      "transverse_band": 5.5761725367839875e-08,
+      "margin": 2.030070565165755e-08,
+      "distance_mm": 3.9728744725017286e-07
+    },
+    "positive": {
+      "section": 0.02886109218706027,
+      "trim_bracket": [
+        0.13776492401828122,
+        0.13776492401828133
+      ],
+      "axial_residual": 0.0,
+      "transverse_difference": 6.100003346887206e-08,
+      "axial_band": 3.3540232385993925e-07,
+      "transverse_band": 5.576417132695788e-08,
+      "margin": 5.23586214191418e-09,
+      "distance_mm": 3.185999229828969e-07
+    }
+  },
+  "006412": {
+    "axis": 0,
+    "slope": 1.2199868596717804,
+    "tolerance_mm": 4.4299352652487853e-07,
+    "negative": {
+      "section": 0.00930308441352879,
+      "trim_bracket": [
+        0.04295960647238753,
+        0.04295960647238764
+      ],
+      "axial_residual": 0.0,
+      "transverse_difference": -1.2947594996148837e-07,
+      "axial_band": 1.3203522962341775e-07,
+      "transverse_band": 6.519284551496627e-08,
+      "margin": 6.42831044465221e-08,
+      "distance_mm": 8.798052514241773e-07
+    },
+    "positive": {
+      "section": 0.11163701296234547,
+      "trim_bracket": [
+        0.5397221055779151,
+        0.5397221055779152
+      ],
+      "axial_residual": 1.734723475976807e-18,
+      "transverse_difference": 7.164935169612363e-07,
+      "axial_band": 1.32136999880107e-07,
+      "transverse_band": 6.51888543110862e-08,
+      "margin": 6.513046626480338e-07,
+      "distance_mm": 4.868960932116034e-06
+    }
+  },
+  "011495": {
+    "axis": 0,
+    "slope": 0.9922238590312357,
+    "tolerance_mm": 9.158202734084381e-07,
+    "negative": {
+      "section": 0.11528819592736024,
+      "trim_bracket": [
+        0.41431404133228267,
+        0.4143140413322828
+      ],
+      "axial_residual": 6.938893903907228e-18,
+      "transverse_difference": -1.8264968559833505e-07,
+      "axial_band": 2.795811631656155e-07,
+      "transverse_band": 1.1282740836683662e-07,
+      "margin": 6.98222772246135e-08,
+      "distance_mm": 1.4825677853969325e-06
+    },
+    "positive": {
+      "section": 0.02561959909496894,
+      "trim_bracket": [
+        0.09022470306739461,
+        0.09022470306739472
+      ],
+      "axial_residual": 6.938893903907228e-18,
+      "transverse_difference": 1.384058521125553e-07,
+      "axial_band": 2.793462574244632e-07,
+      "transverse_band": 1.1284107077396655e-07,
+      "margin": 2.556478133170381e-08,
+      "distance_mm": 1.1233043188999017e-06
+    }
+  },
+  "013325": {
+    "axis": 0,
+    "slope": 0.46325367372560344,
+    "tolerance_mm": 1e-07,
+    "negative": {
+      "section": 0.07856877047191557,
+      "trim_bracket": [
+        0.29191340355666884,
+        0.29191340355666895
+      ],
+      "axial_residual": 0.0,
+      "transverse_difference": -2.6696039157059204e-08,
+      "axial_band": 1.0337536952531862e-07,
+      "transverse_band": 1.8045478744257385e-08,
+      "margin": 8.650560412801819e-09,
+      "distance_mm": 1.47937620939074e-07
+    },
+    "positive": {
+      "section": 0.013094795078652598,
+      "trim_bracket": [
+        0.048175038293974556,
+        0.04817503829397467
+      ],
+      "axial_residual": 1.3877787807814457e-17,
+      "transverse_difference": 2.4682698551714566e-08,
+      "axial_band": 1.0330887352487343e-07,
+      "transverse_band": 1.8047269562081636e-08,
+      "margin": 6.635428983203993e-09,
+      "distance_mm": 1.3676693206784492e-07
+    }
+  },
+  "015741": {
+    "axis": 0,
+    "slope": 0.39722437545715755,
+    "tolerance_mm": 1e-07,
+    "negative": {
+      "section": 0.011828005720573093,
+      "trim_bracket": [
+        0.04843075844651633,
+        0.04843075844651644
+      ],
+      "axial_residual": 0.0,
+      "transverse_difference": -1.5868588221223945e-07,
+      "axial_band": 2.0248840493262355e-07,
+      "transverse_band": 2.8208313105344598e-08,
+      "margin": 1.3047756910689485e-07,
+      "distance_mm": 5.62550053068015e-07
+    },
+    "positive": {
+      "section": 0.09462404576458475,
+      "trim_bracket": [
+        0.38877070354885446,
+        0.38877070354885457
+      ],
+      "axial_residual": 0.0,
+      "transverse_difference": 2.5152149163432114e-07,
+      "axial_band": 2.0265863490055281e-07,
+      "transverse_band": 2.820529863757026e-08,
+      "margin": 2.2331619299675089e-07,
+      "distance_mm": 8.917526212997826e-07
+    }
+  },
+  "018707": {
+    "axis": 0,
+    "slope": 0.7441161900414612,
+    "tolerance_mm": 8.173215895505868e-07,
+    "negative": {
+      "section": 0.009287915559045113,
+      "trim_bracket": [
+        0.04278904683743412,
+        0.04278904683743423
+      ],
+      "axial_residual": 0.0,
+      "transverse_difference": -1.1108696185146982e-07,
+      "axial_band": 2.9692953936529934e-07,
+      "transverse_band": 6.116740846665138e-08,
+      "margin": 4.991955338481844e-08,
+      "distance_mm": 1.484348830004334e-06
+    },
+    "positive": {
+      "section": 0.10216707114949623,
+      "trim_bracket": [
+        0.49384386626104315,
+        0.49384386626104326
+      ],
+      "axial_residual": 0.0,
+      "transverse_difference": 1.3731104786529613e-07,
+      "axial_band": 2.9711306517425426e-07,
+      "transverse_band": 6.116622689245077e-08,
+      "margin": 7.614482097284536e-08,
+      "distance_mm": 1.8347916810366763e-06
+    }
+  }
+}

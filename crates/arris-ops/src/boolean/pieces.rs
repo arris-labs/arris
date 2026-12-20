@@ -1876,6 +1876,41 @@ mod tests {
     }
 
     #[test]
+    fn torsion_spring_outgoing_trims_have_bounded_crossing_witnesses() {
+        let root =
+            fixtures::corpus_root().join("regression/torsion-spring-outgoing-trim-containment");
+        for case in [
+            "001140", "004115", "006394", "006412", "011495", "013325", "015741", "018707",
+        ] {
+            let data: serde_json::Value =
+                serde_json::from_slice(&std::fs::read(root.join(format!("{case}.json"))).unwrap())
+                    .unwrap();
+            let range = |key| {
+                let [lo, hi]: [f64; 2] = serde_json::from_value(data[key].clone()).unwrap();
+                Interval::new(lo, hi).unwrap()
+            };
+            let section = serde_json::from_value(data["section"].clone()).unwrap();
+            let trim = serde_json::from_value(data["trim"].clone()).unwrap();
+            let surface = Surface::Nurbs(serde_json::from_value(data["surface"].clone()).unwrap());
+            let tolerance = data["face_tolerance"]
+                .as_f64()
+                .unwrap()
+                .max(data["trim_tolerance"].as_f64().unwrap());
+            let samples: usize = serde_json::from_value(data["check_samples"].clone()).unwrap();
+            assert!(
+                fitted_trim_crossing(
+                    (&section, range("section_range")),
+                    (&trim, range("trim_range")),
+                    &surface,
+                    tolerance,
+                    samples,
+                ),
+                "{case}: bounded trim crossing"
+            );
+        }
+    }
+
+    #[test]
     fn torsion_spring_014759_crossing_needs_both_subranges_of_the_trim() {
         let path = fixtures::corpus_root()
             .join("boolean/torsion-spring-common-containment/arrangement.json");
