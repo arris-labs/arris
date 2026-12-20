@@ -65,7 +65,7 @@ Grades **[1]** routine, **[2]** careful, **[3]** unproven.
   plus the full public results on the frozen inputs below. Run the focused
   tests. Stop if current answers differ from the expected verdicts or
   repeated construction no longer dominates either family.
-- [ ] Step 2 **[2]** — Implement lazy reuse with an uncached test mode.
+- [x] Step 2 **[2]** — Implement lazy reuse with an uncached test mode.
   Assert one successful construction per visited face, separate lifetimes
   across calls and unchanged results and steps. Run all acceptance below,
   record before/after time and peak memory, and add the Unreleased bullet.

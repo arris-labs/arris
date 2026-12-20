@@ -8,6 +8,9 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Distance and solid interference queries reuse face trims during candidate
+  evaluation, reducing separation time for solids with complex boundaries.
+
 - Curve–curve intersections return the first curve’s point at its reported
   parameter in either operand order.
 

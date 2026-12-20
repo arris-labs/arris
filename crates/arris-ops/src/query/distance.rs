@@ -328,6 +328,7 @@ pub fn distance(
             }
         }
     }
+    let mut domains = CandidateDomains::new(m);
     let mut meter = Meter::new(control);
     let tol = m.precision().tolerance();
     let mut found: Vec<Candidate> = Vec::new();
@@ -354,7 +355,7 @@ pub fn distance(
                 shape,
                 param: FootParam::None,
             };
-            if let Some(d) = point_against(m, src, other, &mut meter, &mut found)? {
+            if let Some(d) = point_against(&mut domains, src, other, &mut meter, &mut found)? {
                 return Ok(d);
             }
         }
@@ -365,21 +366,22 @@ pub fn distance(
                 param: FootParam::None,
             };
             let mut swapped = Vec::new();
-            if let Some(mut d) = point_against(m, src, other, &mut meter, &mut swapped)? {
+            if let Some(mut d) = point_against(&mut domains, src, other, &mut meter, &mut swapped)?
+            {
                 std::mem::swap(&mut d.a, &mut d.b);
                 return Ok(d);
             }
             found.extend(swapped.into_iter().map(Candidate::swapped));
         }
         (Resolved::Entity(x), Resolved::Entity(y)) => {
-            entity_vs(m, &mut meter, x, y, &mut found)?;
+            entity_vs(&mut domains, &mut meter, x, y, &mut found)?;
         }
         (Resolved::Body(x), other) => {
-            body_vs(m, x, &other, &mut meter, tol, &mut found)?;
+            body_vs(&mut domains, x, &other, &mut meter, tol, &mut found)?;
         }
         (other, Resolved::Body(y)) => {
             let mut swapped = Vec::new();
-            body_vs(m, y, &other, &mut meter, tol, &mut swapped)?;
+            body_vs(&mut domains, y, &other, &mut meter, tol, &mut swapped)?;
             swapped_into(swapped, &mut found);
         }
     }
@@ -423,15 +425,16 @@ pub fn distance(
 /// `src` against one resolved operand that is not a point: appends the
 /// candidates, or returns the finished answer for a point inside a solid.
 fn point_against(
-    m: &Model,
+    domains: &mut CandidateDomains<'_>,
     src: End,
     other: Resolved,
     meter: &mut Meter,
     found: &mut Vec<Candidate>,
 ) -> Result<Option<Distance>, OpError> {
+    let m = domains.model;
     match other {
         Resolved::Point(..) => unreachable!("two points are measured directly"),
-        Resolved::Entity(e) => point_vs(m, meter, src, e, found)?,
+        Resolved::Entity(e) => point_vs(domains, meter, src, e, found)?,
         Resolved::Body(body) => {
             let classified = Classifier::of_body(m, body)
                 .and_then(|c| c.classify(src.point))
@@ -450,7 +453,7 @@ fn point_against(
                     contained: true,
                 }));
             }
-            body_candidates(m, body, src, meter, found)?;
+            body_candidates(domains, body, src, meter, found)?;
         }
     }
     Ok(None)
@@ -545,15 +548,15 @@ fn tolerance_of(m: &Model, linear: f64) -> Tolerance {
 
 /// `src` against an edge or a face.
 fn point_vs(
-    m: &Model,
+    domains: &mut CandidateDomains<'_>,
     meter: &mut Meter,
     src: End,
     other: Entity,
     out: &mut Vec<Candidate>,
 ) -> Result<(), OpError> {
     match other {
-        Entity::Edge(e) => edge_candidates(m, meter, src, e, out),
-        Entity::Face(f, o) => face_candidates(m, meter, src, f, o, out),
+        Entity::Edge(e) => edge_candidates(domains.model, meter, src, e, out),
+        Entity::Face(f, o) => face_candidates(domains, meter, src, f, o, out),
     }
 }
 
@@ -608,6 +611,41 @@ thread_local! {
         const { std::cell::RefCell::new(std::collections::BTreeMap::new()) };
 }
 
+/// Successful trim domains for the candidate recursion of one distance call.
+struct CandidateDomains<'m> {
+    model: &'m Model,
+    domains: std::collections::BTreeMap<FaceId, std::rc::Rc<FaceDomain<'m>>>,
+}
+
+impl<'m> CandidateDomains<'m> {
+    fn new(model: &'m Model) -> Self {
+        Self {
+            model,
+            domains: Default::default(),
+        }
+    }
+
+    fn get(&mut self, face: FaceId) -> Result<std::rc::Rc<FaceDomain<'m>>, OpError> {
+        #[cfg(test)]
+        if UNCACHED.get() {
+            return Ok(std::rc::Rc::new(candidate_domain(self.model, face)?));
+        }
+        use std::collections::btree_map::Entry;
+        match self.domains.entry(face) {
+            Entry::Occupied(entry) => Ok(entry.get().clone()),
+            Entry::Vacant(entry) => {
+                let domain = std::rc::Rc::new(candidate_domain(self.model, face)?);
+                Ok(entry.insert(domain).clone())
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+thread_local! {
+    static UNCACHED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 fn candidate_domain(m: &Model, face: FaceId) -> Result<FaceDomain<'_>, OpError> {
     let domain = FaceDomain::of(m, face, m.precision().parametric_tolerance)?;
     #[cfg(test)]
@@ -617,18 +655,19 @@ fn candidate_domain(m: &Model, face: FaceId) -> Result<FaceDomain<'_>, OpError> 
 
 /// The feet of `src` on `f`'s surface inside its trim, and its edges.
 fn face_candidates(
-    m: &Model,
+    domains: &mut CandidateDomains<'_>,
     meter: &mut Meter,
     src: End,
     f: FaceId,
     orientation: Orientation,
     out: &mut Vec<Candidate>,
 ) -> Result<(), OpError> {
+    let m = domains.model;
     meter.tick()?;
     let face = m.face(f)?;
     let surface = m.surface(face.surface())?;
     let tol = tolerance_of(m, face.tolerance());
-    let domain = candidate_domain(m, f)?;
+    let domain = domains.get(f)?;
     let feet = surface.feet(src.point, tol, meter).map_err(fault_of)?;
     for (list, continuum) in [(&feet.isolated, false), (&feet.continua, true)] {
         for foot in list {
@@ -658,22 +697,24 @@ fn face_candidates(
 /// stationary pairs that lie inside both trims and of each operand's
 /// boundary against the other (ADR-0054).
 fn entity_vs(
-    m: &Model,
+    domains: &mut CandidateDomains<'_>,
     meter: &mut Meter,
     a: Entity,
     b: Entity,
     out: &mut Vec<Candidate>,
 ) -> Result<(), OpError> {
     match (a, b) {
-        (Entity::Edge(x), Entity::Edge(y)) => edge_edge(m, meter, x, y, out),
-        (Entity::Edge(e), Entity::Face(f, o)) => edge_face(m, meter, e, f, o, out),
+        (Entity::Edge(x), Entity::Edge(y)) => edge_edge(domains.model, meter, x, y, out),
+        (Entity::Edge(e), Entity::Face(f, o)) => edge_face(domains, meter, e, f, o, out),
         (Entity::Face(f, o), Entity::Edge(e)) => {
             let mut swapped = Vec::new();
-            edge_face(m, meter, e, f, o, &mut swapped)?;
+            edge_face(domains, meter, e, f, o, &mut swapped)?;
             out.extend(swapped.into_iter().map(Candidate::swapped));
             Ok(())
         }
-        (Entity::Face(f, of), Entity::Face(g, og)) => face_face(m, meter, (f, of), (g, og), out),
+        (Entity::Face(f, of), Entity::Face(g, og)) => {
+            face_face(domains, meter, (f, of), (g, og), out)
+        }
     }
 }
 
@@ -732,16 +773,17 @@ fn edge_edge(
 }
 
 fn edge_face(
-    m: &Model,
+    domains: &mut CandidateDomains<'_>,
     meter: &mut Meter,
     e: EdgeId,
     f: FaceId,
     orientation: Orientation,
     out: &mut Vec<Candidate>,
 ) -> Result<(), OpError> {
+    let m = domains.model;
     let edge = m.edge(e)?;
     for v in [edge.start(), edge.end()] {
-        face_candidates(m, meter, vertex_end(m, v)?, f, orientation, out)?;
+        face_candidates(domains, meter, vertex_end(m, v)?, f, orientation, out)?;
     }
     for fe in face_edges(m, f)? {
         edge_edge(m, meter, e, fe, out)?;
@@ -752,7 +794,7 @@ fn edge_face(
     let face = m.face(f)?;
     let curve = m.curve(curve_id)?;
     let surface = m.surface(face.surface())?;
-    let domain = candidate_domain(m, f)?;
+    let domain = domains.get(f)?;
     let tol = tolerance_of(m, edge.tolerance().max(face.tolerance()));
     let extrema = extrema_curve_surface(curve, surface, tol, meter)
         .map_err(|err| geometry(err, edge_shape(e), Shape::new(f, orientation)))?;
@@ -784,25 +826,26 @@ fn edge_face(
 }
 
 fn face_face(
-    m: &Model,
+    domains: &mut CandidateDomains<'_>,
     meter: &mut Meter,
     (fa, oa): (FaceId, Orientation),
     (fb, ob): (FaceId, Orientation),
     out: &mut Vec<Candidate>,
 ) -> Result<(), OpError> {
+    let m = domains.model;
     for e in face_edges(m, fa)? {
-        edge_face(m, meter, e, fb, ob, out)?;
+        edge_face(domains, meter, e, fb, ob, out)?;
     }
     let mut back = Vec::new();
     for e in face_edges(m, fb)? {
-        edge_face(m, meter, e, fa, oa, &mut back)?;
+        edge_face(domains, meter, e, fa, oa, &mut back)?;
     }
     swapped_into(back, out);
 
     let (face_a, face_b) = (m.face(fa)?, m.face(fb)?);
     let (surface_a, surface_b) = (m.surface(face_a.surface())?, m.surface(face_b.surface())?);
-    let da = candidate_domain(m, fa)?;
-    let db = candidate_domain(m, fb)?;
+    let da = domains.get(fa)?;
+    let db = domains.get(fb)?;
     let (sa, sb) = (Shape::new(fa, oa), Shape::new(fb, ob));
     let tol = tolerance_of(m, face_a.tolerance().max(face_b.tolerance()));
     let extrema = extrema_surface_surface(surface_a, surface_b, tol, meter)
@@ -910,12 +953,13 @@ fn vertices_of(m: &Model, r: &Resolved) -> Result<Vec<VertexId>, OpError> {
 /// A solid against `src`: the faces nearest first, stopping at the first
 /// whose box is farther than the best so far.
 fn body_candidates(
-    m: &Model,
+    domains: &mut CandidateDomains<'_>,
     body: Body,
     src: End,
     meter: &mut Meter,
     out: &mut Vec<Candidate>,
 ) -> Result<(), OpError> {
+    let m = domains.model;
     let uses = super::face_uses(m, body)?;
     let tree = FaceTree::of_body(m, body)?;
     let region = Aabb::of_point(src.point);
@@ -928,7 +972,7 @@ fn body_candidates(
             continue;
         };
         let before = out.len();
-        face_candidates(m, meter, src, f, orientation, out)?;
+        face_candidates(domains, meter, src, f, orientation, out)?;
         for c in &out[before..] {
             best = best.min(c.distance);
         }
@@ -965,13 +1009,14 @@ fn parts_of(m: &Model, other: &Resolved) -> Result<Vec<(Entity, Option<Aabb>)>, 
 /// the linear tolerance cannot matter and is skipped. A pair no formula
 /// covers is held back and refuses only if it was not skipped in the end.
 fn body_vs(
-    m: &Model,
+    domains: &mut CandidateDomains<'_>,
     body: Body,
     other: &Resolved,
     meter: &mut Meter,
     tol: Tolerance,
     out: &mut Vec<Candidate>,
 ) -> Result<(), OpError> {
+    let m = domains.model;
     let uses = super::face_uses(m, body)?;
     let tree = FaceTree::of_body(m, body)?;
     let mut best = f64::INFINITY;
@@ -995,7 +1040,13 @@ fn body_vs(
             };
             meter.tick()?;
             let mut pair = Vec::new();
-            match entity_vs(m, meter, Entity::Face(f, orientation), part, &mut pair) {
+            match entity_vs(
+                domains,
+                meter,
+                Entity::Face(f, orientation),
+                part,
+                &mut pair,
+            ) {
                 Ok(()) => {}
                 Err(e @ OpError::Unsupported { .. }) => {
                     held.push((box_distance, e));
@@ -1021,38 +1072,216 @@ mod tests {
     use super::*;
     use std::sync::atomic::{AtomicU64, Ordering};
 
+    use super::super::{Interference, interference};
+
+    fn compare<T: std::fmt::Debug + PartialEq>(
+        query: impl Fn(&Control<'_>) -> Result<T, OpError>,
+    ) -> Result<T, OpError> {
+        let run = |uncached| {
+            DOMAIN_BUILDS.with_borrow_mut(|counts| counts.clear());
+            UNCACHED.set(uncached);
+            let steps = AtomicU64::new(0);
+            let poll = || {
+                steps.fetch_add(1, Ordering::Relaxed);
+                false
+            };
+            let answer = query(&Control::poll(&poll));
+            UNCACHED.set(false);
+            let builds = DOMAIN_BUILDS.with_borrow(Clone::clone);
+            (answer, steps.into_inner(), builds)
+        };
+        let (expected, uncached_steps, uncached_builds) = run(true);
+        // Both runs must build every visited domain, including on a retry.
+        for _ in 0..2 {
+            let (answer, steps, builds) = run(false);
+            assert_eq!(answer, expected);
+            assert_eq!(steps, uncached_steps);
+            assert!(builds.values().all(|&count| count == 1));
+            assert!(builds.keys().eq(uncached_builds.keys()));
+        }
+        expected
+    }
+
+    fn cuboid(model: &mut Model, lo: [f64; 3], hi: [f64; 3]) -> Body {
+        crate::primitive_box(model, lo, hi, &Control::NONE)
+            .unwrap()
+            .0
+    }
+
+    fn whole(body: Body) -> Operand {
+        Operand::Shape(Shape::new(body.id, body.orientation))
+    }
+
     #[test]
     fn box_pair_candidate_domains() {
         let mut model = Model::default();
-        let body = |model: &mut Model, z| {
-            let (body, _) = crate::primitive_box(
-                model,
-                Point3::new(0.0, 0.0, z),
-                Point3::new(2.0, 2.0, z + 1.0),
+        let a = cuboid(&mut model, [0.0; 3], [2.0; 3]);
+        let apart = cuboid(&mut model, [0.0, 0.0, 4.0], [2.0, 2.0, 6.0]);
+        for (a, b) in [(a, apart), (apart, a)] {
+            let answer = compare(|c| distance(&model, whole(a), whole(b), c)).unwrap();
+            assert_eq!(answer.distance, 2.0);
+            assert!(!answer.unique && !answer.contained);
+        }
+        for lo in [
+            [2.0, 0.0, 0.0],
+            [2.0, 2.0, 0.0],
+            [2.0; 3],
+            [1.0; 3],
+            [0.5; 3],
+        ] {
+            let hi = if lo == [0.5; 3] {
+                [1.5; 3]
+            } else {
+                lo.map(|x| x + 2.0)
+            };
+            let b = cuboid(&mut model, lo, hi);
+            for (a, b) in [(a, b), (b, a)] {
+                assert_eq!(
+                    compare(|c| distance(&model, whole(a), whole(b), c))
+                        .unwrap()
+                        .distance,
+                    0.0
+                );
+                let result = compare(|c| interference(&model, a, b, c)).unwrap();
+                assert!(!matches!(result, Interference::Apart(_)));
+            }
+        }
+    }
+
+    #[test]
+    fn candidate_domains_with_points_edges_and_faces() {
+        let mut model = Model::default();
+        let a = cuboid(&mut model, [0.0; 3], [1.0; 3]);
+        let b = cuboid(&mut model, [2.0; 3], [3.0; 3]);
+        let face = |body| {
+            *super::super::face_uses(&model, body)
+                .unwrap()
+                .keys()
+                .next()
+                .unwrap()
+        };
+        let (fa, fb) = (face(a), face(b));
+        let (ea, eb) = (
+            face_edges(&model, fa).unwrap()[0],
+            face_edges(&model, fb).unwrap()[0],
+        );
+        let eb = *model.edge(eb).unwrap();
+        let tolerance = 8.0 * model.precision().default_tolerance;
+        let endpoints = [eb.start(), eb.end()].map(|v| model.vertex(v).unwrap().point());
+        let mut raw = model.raw();
+        let [start, end] = endpoints
+            .map(|point| raw.add_vertex(arris_topo::entity::Vertex::new(point, tolerance)));
+        let loose_edge = raw.add_edge(arris_topo::entity::Edge::new(
+            eb.geometry(),
+            start,
+            end,
+            tolerance,
+        ));
+        let a_ops = [
+            Operand::Point(Point3::origin()),
+            Operand::Shape(edge_shape(ea)),
+            Operand::Shape(Shape::new(fa, Orientation::Forward)),
+            whole(a),
+        ];
+        let b_ops = [
+            Operand::Point(Point3::new(3.0, 3.0, 3.0)),
+            Operand::Shape(edge_shape(loose_edge)),
+            Operand::Shape(Shape::new(fb, Orientation::Reversed)),
+            whole(b),
+        ];
+        for a in a_ops {
+            for b in b_ops {
+                for (a, b) in [(a, b), (b, a)] {
+                    assert!(compare(|c| distance(&model, a, b, c)).unwrap().distance > 0.0);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn overlapping_boxes_with_clearance_and_held_refusals() {
+        use arris_geom::{Profile, ProfileLoop, ProfileSegment};
+        use arris_math::{Axis, Frame, Vec3};
+
+        let mut model = Model::default();
+        let plate = cuboid(&mut model, [0.0; 3], [40.0, 30.0, 10.0]);
+        let cylinder = |m: &mut Model, z, radius, height| {
+            crate::primitive_cylinder(
+                m,
+                Axis::z_at(Point3::new(20.0, 15.0, z)),
+                radius,
+                height,
                 &Control::NONE,
             )
-            .unwrap();
-            Operand::Shape(Shape::new(body.id, body.orientation))
+            .unwrap()
+            .0
         };
-        let a = body(&mut model, 0.0);
-        for (z, gap) in [(1.0, 0.0), (3.0, 2.0)] {
-            let b = body(&mut model, z);
-            for (a, b) in [(a, b), (b, a)] {
-                let steps = AtomicU64::new(0);
-                let poll = || {
-                    steps.fetch_add(1, Ordering::Relaxed);
-                    false
-                };
-                DOMAIN_BUILDS.with_borrow_mut(|counts| counts.clear());
-                let answer = distance(&model, a, b, &Control::poll(&poll)).unwrap();
-                assert_eq!(answer.distance, gap);
-                assert!(!answer.unique && !answer.contained);
-                DOMAIN_BUILDS.with_borrow(|counts| {
-                    assert!(counts.len() > 1);
-                    assert!(counts.values().any(|&count| count > 1));
-                });
-                assert!(steps.into_inner() > 1);
+        let hole = cylinder(&mut model, -1.0, 4.0, 12.0);
+        let plate = crate::cut(&mut model, plate, hole, &Control::NONE)
+            .unwrap()
+            .0;
+        let pin = cylinder(&mut model, 0.0, 3.5, 10.0);
+        for (a, b) in [(plate, pin), (pin, plate)] {
+            let Interference::Apart(answer) = compare(|c| interference(&model, a, b, c)).unwrap()
+            else {
+                panic!("expected clearance")
+            };
+            assert!((answer.distance - 0.5).abs() <= model.precision().default_tolerance);
+        }
+
+        let frustum = |m: &mut Model, at| {
+            let profile = Profile {
+                plane: Frame::new(at, -Vec3::y(), Vec3::x()).unwrap(),
+                outer: ProfileLoop::Path {
+                    start: Point2::new(1.0, -1.0),
+                    segments: [(4.0, -1.0), (2.0, 1.0), (1.0, 1.0), (1.0, -1.0)]
+                        .into_iter()
+                        .map(|(x, y)| ProfileSegment::LineTo(Point2::new(x, y)))
+                        .collect(),
+                },
+                holes: Vec::new(),
+            };
+            crate::revolve(
+                m,
+                &profile,
+                Axis::z_at(at),
+                core::f64::consts::TAU,
+                &Control::NONE,
+            )
+            .unwrap()
+            .0
+        };
+        let a = frustum(&mut model, Point3::origin());
+        let b = frustum(&mut model, Point3::new(20.0, 0.0, 0.0));
+        for (a, b) in [(a, b), (b, a)] {
+            assert!(matches!(
+                compare(|c| distance(&model, whole(a), whole(b), c)),
+                Err(OpError::Unsupported { .. })
+            ));
+        }
+    }
+
+    #[test]
+    fn interrupted_candidate_domains_are_discarded() {
+        let mut model = Model::default();
+        let a = cuboid(&mut model, [0.0; 3], [2.0; 3]);
+        let b = cuboid(&mut model, [0.0, 0.0, 4.0], [2.0, 2.0, 6.0]);
+        let before = arris_io::native::to_bytes(&model).unwrap();
+        for budget in [1, 17] {
+            for error in [
+                compare(|_| distance(&model, whole(a), whole(b), &Control::budget(budget)))
+                    .unwrap_err(),
+                compare(|_| interference(&model, a, b, &Control::budget(budget))).unwrap_err(),
+            ] {
+                assert!(matches!(error, OpError::Interrupted(stop) if stop.steps == budget));
             }
+            assert_eq!(arris_io::native::to_bytes(&model).unwrap(), before);
+            let answer = compare(|c| distance(&model, whole(a), whole(b), c)).unwrap();
+            assert_eq!(
+                compare(|c| interference(&model, a, b, c)).unwrap(),
+                Interference::Apart(answer)
+            );
+            assert_eq!(arris_io::native::to_bytes(&model).unwrap(), before);
         }
     }
 }

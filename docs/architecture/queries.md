@@ -140,7 +140,11 @@ carriers (`extrema_curve_curve`, `extrema_curve_surface`,
 `extrema_surface_surface`) that lie inside both trims, an edge's ends
 against the other entity and the boundary of each against the other; two
 faces add a contact test, one point of each section that lies inside both
-trims (a loop or a touching point). Of several closest pairs within the
+trims (a loop or a touching point). Candidate evaluation lazily shares
+successful trim domains by generational face ID for the lifetime of a
+single distance call. Every entry uses the same model and parametric
+tolerance. Bounding boxes for the walk and classification have their own
+domain construction. Of several closest pairs within the
 linear tolerance the lowest by (vertex, edge, face), entity id, parameter is
 returned, and `unique` says whether it was alone. The control is polled once
 per entity.
