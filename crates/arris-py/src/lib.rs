@@ -21,6 +21,7 @@ mod profile;
 mod provenance;
 mod query;
 mod role;
+mod world_trim;
 
 pub use control::Cancel;
 pub use error::{ArrisError, BindError, Class};
@@ -37,6 +38,10 @@ pub use query::{
     SurfaceProperties, UncheckedRow, Violation,
 };
 pub use role::Role;
+pub use world_trim::{
+    TrimArc, TrimDisc, TrimEvidence, TrimLine, TrimLoop, TrimPlanar, TrimPosition, TrimRegion,
+    TrimUse, TrimWall,
+};
 
 use pyo3::prelude::*;
 
@@ -84,6 +89,16 @@ fn arris_py(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<SurfaceProperties>()?;
     module.add_class::<EulerLine>()?;
     module.add_class::<Violation>()?;
+    module.add_class::<TrimArc>()?;
+    module.add_class::<TrimDisc>()?;
+    module.add_class::<TrimEvidence>()?;
+    module.add_class::<TrimLine>()?;
+    module.add_class::<TrimLoop>()?;
+    module.add_class::<TrimPlanar>()?;
+    module.add_class::<TrimPosition>()?;
+    module.add_class::<TrimRegion>()?;
+    module.add_class::<TrimUse>()?;
+    module.add_class::<TrimWall>()?;
     module.add_class::<UncheckedRow>()?;
     module.add_class::<Report>()?;
     module.add_class::<Refusal>()?;

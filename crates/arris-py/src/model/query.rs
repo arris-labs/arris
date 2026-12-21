@@ -6,6 +6,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::types::{PyByteArray, PyBytes};
 
 use super::*;
+use crate::world_trim::TrimEvidence;
 
 /// The byte code `Model.classify_points` returns for one point's answer.
 fn code_of(answer: Option<&Classification>) -> u8 {
@@ -70,6 +71,44 @@ pub(crate) enum SurfaceEntity<'py> {
 
 #[pymethods]
 impl Model {
+    /// Recompute exact world-space trim evidence from the stored coefficients.
+    ///
+    /// The supported subset is vertical outward cylinder walls and horizontal
+    /// disc caps in signed cardinal frames. Coordinates and radii are Python
+    /// floats interpreted as exact binary64 values, with signed zeros equal.
+    /// Sweeps count signed half turns about world +Z. Apply the Full check
+    /// separately when using the evidence to compare bodies.
+    ///
+    /// An uncertified body yields an entity and reason. A foreign or stale
+    /// handle raises a handle error. Cancellation or budget exhaustion
+    /// raises `Interrupted`.
+    ///
+    /// ```python
+    /// import arris
+    ///
+    /// model = arris.Model()
+    /// body, _ = model.primitive_cylinder((0, 0, 0), (0, 0, 1), 2, 3)
+    /// evidence = model.world_trim_images(body)
+    /// assert evidence.complete
+    /// [wall] = [r.kind for r in evidence.regions if isinstance(r.kind, arris.TrimWall)]
+    /// assert (wall.radius, wall.low, wall.high, wall.sweep) == (2.0, 0.0, 3.0, 2)
+    /// ```
+    #[pyo3(signature = (body, *, cancel=None, budget=None))]
+    fn world_trim_images(
+        &self,
+        py: Python<'_>,
+        body: &Body,
+        cancel: Option<&Cancel>,
+        budget: Option<u64>,
+    ) -> PyResult<TrimEvidence> {
+        let body = body.resolve(&self.shared)?;
+        let limits = Limits::new(cancel, budget);
+        let kernel = self.run(py, &limits, move |m, control| {
+            arris::ops::query::world_trim_images(m, body, control)
+        })?;
+        Ok(TrimEvidence::new(self, kernel))
+    }
+
     /// The volume, area, centroid and inertia of the solid `body`, at unit
     /// density.
     ///

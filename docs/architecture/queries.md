@@ -223,3 +223,13 @@ The result is complete or names the first entity and typed reason that
 prevents certification. An unresolved handle or a caller interruption
 returns an error. The query recomputes evidence from the stored coefficients
 on each call. Callers establish body validity and coverage separately.
+
+Python exposes the query as `Model.world_trim_images(body, *, cancel=None,
+budget=None)`. The immutable `TrimEvidence` has `complete` and an ordered
+tuple of `regions`. Uncertified evidence has an empty region tuple and
+provides a model-bound `entity` and a typed string `reason`. The usual
+handle and interruption exceptions apply. Region, loop and use records
+preserve occurrence order, effective directions and opposite positions.
+`TrimDisc`, `TrimWall` and `TrimPlanar` describe region supports. `TrimLine`
+and `TrimArc` describe directed intervals. Coordinates and radii cross
+the binding as lossless binary64 floats, and sweeps are integers.

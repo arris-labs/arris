@@ -90,7 +90,7 @@ Grades set delegated tiers. Each step is one commit.
 - [x] Step 5 **[2]** — Expose the metered Rust query with rustdoc, examples
   and Unreleased entry. Exercise the public fixture corpus, unsupported
   bodies, cancellation, budget and retry immediately. Check unchanged bytes.
-- [ ] Step 6 **[2]** — Bind the query, document it and update Unreleased.
+- [x] Step 6 **[2]** — Bind the query, document it and update Unreleased.
   Add the Python replay below and compare all ten programs on the candidate
   wheel. Check cross-model handles, cancellation and exact value round trips.
 

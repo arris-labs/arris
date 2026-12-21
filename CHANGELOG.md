@@ -8,6 +8,10 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Python callers can use `Model.world_trim_images` to compare supported
+  vertical cylinder walls and caps using exact coordinates and directed
+  boundary intervals that retain both uses of each seam.
+
 - Rust callers can query exact world-space trim images for supported
   vertical cylinders, including split walls, disc caps and both uses of
   a seam. Bodies outside the supported encoding return an uncertified
