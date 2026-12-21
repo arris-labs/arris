@@ -418,8 +418,9 @@ shard and `ARRIS_PROPTEST_CHUNK`, and
 The green property jobs reported five known failures (shard/chunk).
 
 - [Split Full](../../BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full),
-  positive side, boolean-quadric+split. Fillet 2/12 S5? f66/f67,
-  chamfer 0/96 E8 e114, fillet 3/72 L5 f73 and f76 and S5 f29/f78.
+  positive side, [boolean-quadric+split JUnit](https://github.com/arris-labs/arris/actions/runs/48844036096/artifacts/16570617162).
+  Fillet 3/72 L5 f73 and f76 and S5 f29/f78. Chamfer 0/96 E8 e114,
+  L5 f68 and S5 f68/f70. Fillet 2/12 S5? f66/f67 (both NURBS).
 - [Cusp corner](../../BACKLOG.md#cusp-corner-complement-fillets-no-closed-form-torus-pair),
   blend-rest mutual trim 3/131, no closed form for torus edges e15/e22.
 - [Undecided blend](../../BACKLOG.md#blend-properties-leave-s5-undecided).
@@ -467,8 +468,7 @@ and `ARRIS_PROPTEST_SEED=1fa2d30b1dd63a63093727a8d4f09d784e74fc1e15f91ced26ba47a
 - [Split Full](../../BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full).
   Both [positive fillets](https://github.com/arris-labs/arris/actions/runs/49000255494/artifacts/16636592819)
   predate the Dec 11 fixes. 1/17 reports L5 f84 and S5 s13 f54/f86.
-  0/149 leaves S5? s15 f82/f83 (both NURBS). Replay before assigning
-  either draw to a current fault.
+  0/149 leaves S5? s15 f82/f83 (both NURBS). [Local replay](#december-split-operand-replays)
 - [Extrema](../../BACKLOG.md#extrema-surfaces-and-neighbours-fail-on-nurbs-grids).
   `nurbs_feet` misses grid minima in n1/10, n2/38 and n0/105 (3, 0
   and 3 points). `random_pairs` s3/126 misses a local minimum at
@@ -484,3 +484,541 @@ failed with the CTC-02 AP242 drill-count disagreement and seven named
 waits. The 153 survey stages give 146 agreements and seven mutual refusals.
 [Bench](https://github.com/arris-labs/arris/actions/runs/49000255494/artifacts/16629043937)
 reports zero shared cases past 3×.
+
+## December 13
+
+[Run 49130939347](https://github.com/arris-labs/arris/actions/runs/49130939347)
+on `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb` has 18 failures in 13
+JUnits, 15 in green jobs. Replay with
+`ARRIS_PROPTEST_SEED=6912fdaf4e7e40d60ceb6126de21fafd436f3ad126ffdf75038b68ef33684346`,
+`ARRIS_PROPTEST_CASES=5000` and the shard and `ARRIS_PROPTEST_CHUNK`
+below. Differential uses `ARRIS_DIFF_CASES=1000`.
+
+- [Multi-tool differential](../../BACKLOG.md#differential-multi-tool-disagreements).
+  [Case 883](https://github.com/arris-labs/arris/actions/runs/49130939347/artifacts/16686740374)
+  reports volume 99796.41273255962 against 99773.61198485526 from
+  Open CASCADE. After 64 shrink candidates the volumes are
+  95540.32867694851 and 95517.52819861338. The cause remains open.
+- [Blend-rest](https://github.com/arris-labs/arris/actions/runs/49130939347/artifacts/16692601277)
+  reports [cusp corner](../../BACKLOG.md#cusp-corner-complement-fillets-no-closed-form-torus-pair)
+  cancellation and rollback 0/29 without a closed form for torus edges
+  e15/e22 and [four-edge fillet](../../BACKLOG.md#blend-properties-leave-s5-undecided)
+  1/93 S5? s3 torus f35/f36. Green blend-named reports oblique chains
+  1/4 S5? s5 plane f47 against NURBS f55.
+- [Split Full](../../BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full).
+  [Three fillets](https://github.com/arris-labs/arris/actions/runs/49130939347/artifacts/16689652588)
+  report L5 self-intersection and S5 crossing. Negative 2/35 f123 and
+  s18 f57/f124, positive 0/91 f88 and s13 f40/f91, negative 1/110
+  f118 and s19 f35/f122. Replay before assigning to current main.
+- [Extrema](../../BACKLOG.md#extrema-surfaces-and-neighbours-fail-on-nurbs-grids).
+  [Workspace JUnit](https://github.com/arris-labs/arris/actions/runs/49130939347/artifacts/16695544483)
+  reports a nonstationary curve point in random_nurbs_pairs n2/134,
+  omitted minima in nurbs_feet n0/126 and n2/75 and random_pairs s0/46,
+  and a missing maximum in nurbs_heights h1/181.
+- [Section turning points](../../BACKLOG.md#nurbs-trace-and-section-properties).
+  Shard 0 refuses NURBS/torus chunk 380, horn/spindle 525 and torus/cone 227.
+- [Timeouts](../../BACKLOG.md#nightly-tests-time-out-at-four-hours).
+  At 7200 s without chunks, intersect_surfaces every_other_pair_is_unsupported
+  and both [sweep shard 2 properties](https://github.com/arris-labs/arris/actions/runs/49130939347/artifacts/16695617883)
+  for STEP round-trip and checker or named refusal timed out.
+
+Four fuzz jobs passed. [body_read](https://github.com/arris-labs/arris/actions/runs/49130939347/job/151133624943)
+was cancelled after four hours. [Real parts](https://github.com/arris-labs/arris/actions/runs/49130939347/artifacts/16683973059)
+retains the CTC-02 AP242 drill-count disagreement and seven waits,
+146 agreements and seven mutual refusals in 153 stages.
+[Bench](https://github.com/arris-labs/arris/actions/runs/49130939347/artifacts/16683868988)
+reports zero shared cases past 3×.
+
+## December 14
+
+[Run 49347062677](https://github.com/arris-labs/arris/actions/runs/49347062677)
+on `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb` has 12 failures in 13
+JUnit reports, 10 in green jobs. Replay with
+`ARRIS_PROPTEST_SEED=490ac63d84eae16b467da3029172cc89f834c46a2c7b387f8f6889d7f1705c26`,
+`ARRIS_PROPTEST_CASES=5000` and the shard and `ARRIS_PROPTEST_CHUNK` below.
+
+- [Blend-named and corpus](https://github.com/arris-labs/arris/actions/runs/49347062677/job/151857808803)
+  failed. [Cone twins](../../BACKLOG.md#nurbs-twin-and-spline-equalities-fail)
+  7/70 exhausted 2962 fit spans at deviation 2.0554e-8.
+  [Oblique chains](../../BACKLOG.md#blend-properties-leave-s5-undecided)
+  3/121 left S5 s7 plane f68 against NURBS f78 undecided.
+- [Split Full](../../BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+  reports negative fillet 1/52 with L5 f53 and S5 s16 f52/f55 crossing.
+  Positive fillet 2/35 left S5 s13 f72/f73 undecided. [Local replay](#december-split-operand-replays)
+- [Extrema](../../BACKLOG.md#extrema-surfaces-and-neighbours-fail-on-nurbs-grids)
+  reports a nonstationary curve point in random_nurbs_pairs n2/100,
+  omitted minima in nurbs_feet n1/103 and n2/17 and an omitted maximum
+  in nurbs_heights h2/47. [Line against NURBS](../../BACKLOG.md#nurbs-twin-and-spline-equalities-fail)
+  1/59 misses the drawn point despite a tangent hit at t=100.00040826335345.
+- [Horn and spindle](../../BACKLOG.md#nurbs-trace-and-section-properties)
+  0/68 refuses indistinguishable torus/torus turning points.
+  [Turned ends](../../BACKLOG.md#cusp-corner-complement-fillets-no-closed-form-torus-pair)
+  2/117 refuses torus e42 against cylinder f26 without a closed form.
+  [Surface intersection](../../BACKLOG.md#nightly-tests-time-out-at-four-hours)
+  every_other_pair_is_unsupported timed out at 7200 s without a chunk.
+
+Differential and four fuzz jobs passed.
+[body_read](https://github.com/arris-labs/arris/actions/runs/49347062677/job/151857735297)
+was cancelled after four hours. [Real parts](https://github.com/arris-labs/arris/actions/runs/49347062677/job/151857734458)
+retains the CTC-02 AP242 drill-count disagreement and seven waits,
+146 agreements and seven mutual refusals across 153 stages.
+Bench reports zero shared cases past 3×.
+
+## December 15
+
+[Run 49653948682](https://github.com/arris-labs/arris/actions/runs/49653948682)
+on `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb` has 22 failures across
+13 JUnits, ten in green jobs. Use `ARRIS_PROPTEST_CASES=5000`,
+`ARRIS_PROPTEST_SEED=ed1c35150a3a580af5b22bc55b6b0fff3be9384f11af863e34474f300ff9a7ea`
+and the shard and `ARRIS_PROPTEST_CHUNK` below.
+
+- Red [blend-named](https://github.com/arris-labs/arris/actions/runs/49653948682/job/152934096772)
+  reports [surface twins](../../BACKLOG.md#nurbs-twin-and-spline-equalities-fail)
+  0/32 plane/cone fit deviation 0.000491396 after 2683 spans and 3/5
+  count 2 vs 1. [Oblique chains](../../BACKLOG.md#blend-properties-leave-s5-undecided)
+  3/20 leaves s7 f64/f72 undecided.
+- Red [workspace](https://github.com/arris-labs/arris/actions/runs/49653948682/job/152934096802)
+  reports [loose rational bounds](../../BACKLOG.md#tight-bounds-of-a-trimmed-rational-curve-exceed-sampled-extremum)
+  0/540 (Z minimum −14.365904 vs −14.364189),
+  [missing minima](../../BACKLOG.md#extrema-surfaces-and-neighbours-fail-on-nurbs-grids)
+  feet n0/65, heights h0/92 and random pairs s2/120.
+  [Line/NURBS](../../BACKLOG.md#nurbs-twin-and-spline-equalities-fail)
+  misses the drawn point 1/139 and 3/48. Grazing torus twin 2/148
+  gives a hit absent on the analytic surface. Horn and spindle 0/69
+  refuses indistinguishable turning points. Surface intersection
+  every_other_pair_is_unsupported times out at 7200 s without a chunk.
+- [Split Full](https://github.com/arris-labs/arris/actions/runs/49653948682/artifacts/16953436827)
+  leaves three positive fillet NURBS pairs unchecked in s13, 2/7
+  f72/f73, 1/5 f60/f61 and 3/69 f50/f51.
+  [Cut-many vs chain](../../BACKLOG.md#cut-many-differs-from-the-chain-of-cuts)
+  differs by two edges and two vertices at 1/8 and 4/17.
+- [Cusp corner](../../BACKLOG.md#cusp-corner-complement-fillets-no-closed-form-torus-pair)
+  refuses e15/e22 for cancellation 1/101 and mutual trim 2/69 and 1/101.
+  [Turned ends](../../BACKLOG.md#turned-end-fillet-edge-self-intersects)
+  0/79 and 3/143 report E8 e54.
+
+Differential and four fuzz jobs pass.
+[body_read](https://github.com/arris-labs/arris/actions/runs/49653948682/job/152934035098)
+was cancelled during fuzzing after four hours. Real parts retains
+the CTC-02 AP242 drill-count disagreement and seven waits, 146 agreements
+and seven mutual refusals across 153 stages. Bench has zero shared cases past 3×.
+
+## December 16
+
+[Run 49807670788](https://github.com/arris-labs/arris/actions/runs/49807670788)
+on `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb` has 15 failures across
+13 JUnits, 11 in green jobs. Use `ARRIS_PROPTEST_CASES=5000`,
+`ARRIS_PROPTEST_SEED=bf2fa8c8ab18f1736b985e5f04b02838e2bafb5b39b725f678bb5508a9730717`
+and the shard and `ARRIS_PROPTEST_CHUNK` below. Differential uses
+`ARRIS_DIFF_CASES=1000`.
+
+- Red [multi-tool differential](https://github.com/arris-labs/arris/actions/runs/49807670788/artifacts/17017649630)
+  case 524 reports Out against Open CASCADE In at `m4-z--out` and,
+  after 64 shrink candidates, at `m3-y--out`. [Attribution](#case-524-probe-attribution)
+- Red [split](https://github.com/arris-labs/arris/actions/runs/49807670788/artifacts/17020527967)
+  reports reversed sheet area 46.978590708393114 vs 46.978589975593934
+  at 2/152. Positive chamfer 1/33 reports E8 e77 and L5 f50.
+  At 3/35 [arrangement](../../BACKLOG.md#face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties)
+  f4 fails to turn once while building the input.
+- [Cut-many vs chain](../../BACKLOG.md#cut-many-differs-from-the-chain-of-cuts)
+  0/48 gives 45 edges and 30 vertices vs 47 and 32.
+  [Oblique chains](../../BACKLOG.md#blend-properties-leave-s5-undecided)
+  leave S5 undecided at 1/7 s7 f68/f78 and 3/79 s5 f43/f53.
+  Cusp cancellation 1/200 refuses torus edges e15/e22.
+  Turned ends 0/140 reports E8 e54.
+- [NURBS feet](../../BACKLOG.md#extrema-surfaces-and-neighbours-fail-on-nurbs-grids)
+  omit minima n1/56, n0/171 and n2/17. Line/NURBS 1/87 misses the
+  drawn point. [Cone trace](../../BACKLOG.md#nurbs-trace-and-section-properties)
+  0/330 lies 6.707e-7 off a surface. Horn and spindle 0/492 refuses
+  indistinguishable torus turning points.
+
+Four fuzz jobs pass.
+[body_read](https://github.com/arris-labs/arris/actions/runs/49807670788/job/153456026056)
+was cancelled during fuzzing after four hours. Real parts has seven waits
+and a CTC-02 AP242 survey timeout, 139 agreements and seven mutual refusals
+across 146 reported stages. Bench has zero shared cases past 3×.
+
+## December 12 to 14 split rim replay
+
+On 2026-12-17 at `1edf219111dbe0d98337ea24d8a4114621993b65` the
+[split operand finding](../../BACKLOG.md#split-side-of-a-body-is-not-an-operand-clean-at-full)
+reproduced on four of five archived L5/S5 fillets. Stop after these
+five minima and one half-radius control per draw. Require a clean Full
+result live and after native read-back with audited provenance, or a
+geometric refusal naming the relevant entities with no model changes.
+
+| December JUnit | Shard/chunk | Side and first rim | At 0.05, live L5 / S5 | Native read rejection L5 / S5 | At 0.025 |
+| --- | --- | --- | --- | --- | --- |
+| [12](#december-12) | 1/17 | positive −e98 | f84 / f54,f86 | f8 / f5,f10 | Clean |
+| [13](#december-13) | 2/35 | negative −e104 | f123 / f57,f124 | f11 / f4,f12 | Clean |
+| [13](#december-13) | 0/91 | positive +e99 | f88 / f40,f91 | f8 / f1,f11 | Clean |
+| [13](#december-13) | 1/110 | negative +e97 | f118 / f35,f122 | f8 / f4,f12 | Clean |
+| [14](https://github.com/arris-labs/arris/actions/runs/49347062677/artifacts/16809697392) | 1/52 | negative +e44 | BlendTooLarge +e45,+f32 | No body | Same refusal |
+
+The scratch replay checked each reconstructed Case against its full
+pretty-printed JUnit minimum, keeping the quaternion components and
+tool directions unchanged. Both split halves passed Full live and
+after native read-back in all five draws. Follow the
+[operand property](../../../crates/arris-ops/tests/split_prop.rs)
+through the posed box cut and fuse. For negative draws also keep the
+preceding positive side operations in order. Clone the model before
+the selected fillet for each radius. Check the returned body live,
+audit provenance and independently write and read the native body.
+All eight returned bodies passed the provenance audit. Both refusals
+left the complete native model byte-identical.
+
+All five seeded chunks completed within the 180 s per-chunk limit.
+The four failures reproduced the archived minima verbatim and the
+native rejections above. Dec 14 chunk 52 passed.
+
+Replay each chunk with the day's seed above and the table's shard and
+chunk. The property checks native read-back first and tolerates internal
+blend errors, so inspect the exact call separately for a passing chunk.
+
+```sh
+ARRIS_PROPTEST_SEED="$seed" ARRIS_PROPTEST_CASES=5000 \
+ARRIS_PROPTEST_CHUNK="$chunk" ARRIS_SPLIT_NATIVE_REPLAY=1 \
+cargo test --locked -p arris-ops --test split_prop -- \
+  "a_side_is_an_operand_of_every_operation::shard_$shard" --exact
+```
+
+All four invalid results have a self-intersecting loop on a plane
+and two cylinders crossing away from their shared edges. Three inputs
+are drilled rounded boxes and one is a drilled box. The refused input
+is a drilled cylinder. Establish the limiting geometry on each before
+choosing a shared guard. Compare the [Dec 11 bore limit](../split-side-dec11-blends/README.md)
+and retain the four smaller successes. The common symptom alone does
+not prove a common obstruction or that 0.05 is infeasible. Exact
+fixtures and independent oracle records remain open.
+
+## December split operand replays
+
+On 2026-12-17 at `c210cded`, replay the six archived JUnit minima in
+`split_prop` at size 0.05. Keep the printed unit vectors and quaternions,
+the first positive cap coedge and the preceding cut and fuse. For the
+chamfer also run the preceding fillet, as in `dec11_blend_prefix`. The
+printed inputs match the archives. Each positive half passes Full.
+Each exact call including checks ran within 40 s and 2 GiB.
+
+| Nightly | Shard/chunk | First rim | Archived finding | Current result |
+| --- | --- | --- | --- | --- |
+| [Dec 12](#december-12) | 0/149 | e50 | S5? f82/f83 | Fillet passes |
+| [Dec 14](https://github.com/arris-labs/arris/actions/runs/49347062677/artifacts/16809697392) | 2/35 | e48 | S5? f72/f73 | Fillet passes |
+| [Dec 15](#december-15) | 2/7 | e49 | S5? f72/f73 | Fillet passes |
+| Dec 15 | 1/5 | e51 | S5? f60/f61 | Fillet passes |
+| Dec 15 | 3/69 | e34 | S5? f50/f51 | Fillet passes |
+| [Dec 16](#december-16) | 1/33 | e44 | E8 e77 and L5 f50 | `Degenerate` with `Blend(TooLarge)` on e44 and f31 |
+
+All five returned fillets pass Full with zero unchecked rows live and
+after native body read-back. The chamfer leaves the native model bytes
+unchanged. The Dec 11 tests `split_side_dec11_fillet_2_12` and
+`split_side_dec11_chamfer_0_96` cover related outcomes. These six inputs
+remain in the Nightly artifacts.
+
+Using each day’s seed, 5000 cases and the indicated chunk of
+`a_side_is_an_operand_of_every_operation` without native replay, five
+chunks pass within 45 s each. Dec 15 shard 2 chunk 7 times out at
+45 s and again at 150 s under 2 GiB. Its exact minimum passes in
+12.05 s including native read-back. The wider chunk remains unresolved.
+
+## Case 524 probe attribution
+
+On `c210cded` draw `multi_tool_recipe()` with the [Dec 16](#december-16)
+seed through zero-based index 524 using `prop::runner_with_seed`. Judge
+only that recipe and the JUnit JSON after 64 shrink candidates. Use
+`ARRIS_ORACLE_CACHE=off`, `oracle::expected_batch` and `differential::judge`.
+Both reproduce `Disagree(probes)` within a combined 60 s and 4 GiB
+address-space limit per process. Both Arris unions pass Full with zero
+unchecked rows. Both kernels classify each input operand as Outside.
+
+Undo the mirror in the recipe plane, subtract the cylinder translation
+and project onto the rotated cylinder axis. The top chamfer only removes
+material. The other operands lie within 20 mm of their translations by
+their primitive dimensions and shell thicknesses. The nearest of those
+translations is over 154 mm from the probe in each recipe.
+
+| Probe | Cylinder coordinates in mm | Open CASCADE fused solid reporting In |
+| --- | --- | --- |
+| Original `m4-z--out` | Axial −6.718234697064055, below base −6.708234697064028 | X maximum −41.45197 vs probe X 51.55707 |
+| Shrink `m3-y--out` | Radial 4.590746332586679, beyond radius 4.580746332586662 | X maximum −42.70895 vs probe X 50.33927 |
+
+Both points are outside by 0.01 mm at probe tolerance 1e-7 mm. In OCP
+8.0.1.0, classify each result solid separately and bound it with
+`BRepBndLib.AddOptimal_s` without triangulation and with shape tolerances.
+Only the distant solid reports In. The mirrored cylinder reports Out
+in isolation and in the result. Moving each probe 0.02 mm inward along
+the respective axial or radial direction gives In on the cylinder and
+the union. This establishes an oracle error at both original positions.
+Keep the differential visible until the exact recipes and controls are
+pinned. The existing [binary cut](../../../tests/fixtures/boolean/differential-binary-cut-classification/README.md)
+covers a different operation.
+
+## December 17
+
+[Run 50009948221](https://github.com/arris-labs/arris/actions/runs/50009948221)
+on `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb` has 12 failures in
+13 JUnits, three in a green job. Seed job passed. Replay with
+`ARRIS_PROPTEST_SEED=34486566e87efd931bda1538867c61deabbf1526f605d2d12b18489495cf760b`,
+`ARRIS_PROPTEST_CASES=5000` and shard/`ARRIS_PROPTEST_CHUNK` below.
+These are runner observations pending current-main replay.
+
+- Red [multi-tool differential](https://github.com/arris-labs/arris/actions/runs/50009948221/artifacts/17103351563)
+  with `ARRIS_DIFF_CASES=1000` compares 952, agrees on 951. Case 410
+  gives Arris In against OCCT On at `o3-y--in`, then `o2-y--in` after
+  64 shrink candidates. Check both points against the original tools.
+- Green [split_prop](https://github.com/arris-labs/arris/actions/runs/50009948221/artifacts/17116230710)
+  reports negative fillet 2/45 L5 f105 and S5 s17 f55/f109, positive
+  chamfer 1/111 E8 e123 and L5 f68, positive fillet 0/106 unchecked
+  S5 s13 f52/f53. Replay the exact operations and check native read-back.
+- Red [workspace-rest](https://github.com/arris-labs/arris/actions/runs/50009948221/artifacts/17117236398)
+  misses NURBS feet n0/8, n1/0, n2/142. Cone/cylinder
+  `extrema_surfaces::random_pairs::s2` 2/68 returns no extrema against
+  a sampled local minimum of 4.254103659202207. Line/NURBS 3/56
+  misses the drawn hit. Cone/cone 1/37 exhausts 2697 fit spans at
+  deviation 1.4699742588704192e−7. NURBS/cone 0/223 and horn/spindle
+  0/149 refuse unresolved turning points. Other ten JUnits are clean.
+- [Real parts](https://github.com/arris-labs/arris/actions/runs/50009948221/artifacts/17097127136)
+  repeats CTC-02 AP242 drill_x counts and seven waits. Across 27 surveys
+  146 stages agree and seven mutually refuse.
+  [Bench](https://github.com/arris-labs/arris/actions/runs/50009948221/artifacts/17096869820)
+  has zero shared cases past 3×. STEP read and all three intersection
+  fuzz jobs pass. [Body read](https://github.com/arris-labs/arris/actions/runs/50009948221/job/154156786486)
+  was cancelled after four hours of job time, with no uploaded artifact.
+
+### December 17 split operand replay
+
+On Dec 18 at `fe275067002432bf10b0b62550ed6307009f6db8`, all three
+[archived minima](https://github.com/arris-labs/arris/actions/runs/50009948221/artifacts/17116230710)
+give clean bodies or named size refusals. Each scratch test compared
+the pretty-printed Case with the archive before running it. Keep the
+printed directions and quaternion components without normalization.
+Use the [operand property](../../../crates/arris-ops/tests/split_prop.rs)
+`exercise_sides` callback at the selected rim after cut and fuse.
+Keep the preceding positive operations for the negative draw and run
+the preceding 0.05 fillet for the chamfer. Clone that state per size.
+
+| Shard/chunk | Operation | 0.05 | 0.025 control |
+| --- | --- | --- | --- |
+| 2/45 | Negative fillet +e106 | TooLarge +e106 and +e65 | Clean |
+| 1/111 | Positive chamfer −e37 | TooLarge +e37 and +f27 | Clean |
+| 0/106 | Positive fillet +e33 | Clean | Clean |
+
+Both `Degenerate` refusals carry `Blend(TooLarge)` and preserve the
+complete native model bytes. Both split halves in every draw and all
+four successful blends pass Full with nothing unchecked live and after
+native body read-back. Each draw including its control finished within
+90 s and 2 GiB. This checks containment, not the exact limiting size.
+
+All three seeded chunks also passed with native replay under 180 s
+and 2 GiB each. Use the [Dec 17 seed](#december-17) and the table above.
+
+```sh
+ARRIS_PROPTEST_SEED="$seed" ARRIS_PROPTEST_CASES=5000 \
+ARRIS_PROPTEST_CHUNK="$chunk" ARRIS_SPLIT_NATIVE_REPLAY=1 \
+cargo test --locked -p arris-ops --test split_prop -- \
+  "a_side_is_an_operand_of_every_operation::shard_$shard" --exact
+```
+
+Related tests in [dec12_14](../../../crates/arris-ops/tests/split_prop/dec12_14.rs),
+`split_side_dec11_chamfer_0_96` and `split_side_dec11_fillet_2_12`
+cover these outcomes on other draws. Keep the exact minima for batched
+fixture and oracle coverage. No residual invalid success on these inputs.
+
+## December 18
+
+[Run 50254779125](https://github.com/arris-labs/arris/actions/runs/50254779125)
+on `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb` has 22 failures across
+13 JUnits including three timeouts and seven failures in green jobs.
+Six JUnits are clean. Seed passed. Use
+`ARRIS_PROPTEST_SEED=952a36392a498b426923405e19fb1fadf321dc0e7b9c36b3b26ddc13d4866a5d`,
+`ARRIS_PROPTEST_CASES=5000` and the shard and `ARRIS_PROPTEST_CHUNK`
+below. The [split replay](#december-18-split-operand-replay) checks both
+split failures on current main.
+
+- Red [multi-tool differential](https://github.com/arris-labs/arris/actions/runs/50254779125/artifacts/17210658585)
+  with `ARRIS_DIFF_CASES=1000` reports 960 agreements. Case 556 builds
+  a body in Arris while Open CASCADE records no solid, also after
+  64 shrink candidates. Check the original construction independently.
+- Green [split](https://github.com/arris-labs/arris/actions/runs/50254779125/artifacts/17220183678)
+  reports positive chamfer 1/24 E8 e75, L5 f53 and S5 s15 f53/f55.
+  Positive fillet 3/30 leaves S5 s13 f81/f82 unchecked.
+- Green [multi-tool](https://github.com/arris-labs/arris/actions/runs/50254779125/artifacts/17221888656)
+  reports cut_many versus chain counts [1,7,36,24] versus [1,7,38,26]
+  at 0/38 and [2,20,57,38] versus [2,20,59,40] at 5/35.
+- Green [blend-rest](https://github.com/arris-labs/arris/actions/runs/50254779125/artifacts/17219184249)
+  cusp complement rollback 0/297 lacks a closed form for tori +e15/+e22.
+  Green [sweep](https://github.com/arris-labs/arris/actions/runs/50254779125/artifacts/17225756120)
+  STEP round-trip and checker/refusal shard 1 each time out at 7200 s.
+- Red [blend-named and corpus](https://github.com/arris-labs/arris/actions/runs/50254779125/artifacts/17228283829)
+  sphere/elliptic-cylinder twins 7/23 exhaust 3999 fit spans at deviation
+  1.9606111236643826e−8. Oblique chains 2/37 leave S5 s5 plane f43
+  against NURBS f53 unchecked.
+- Red [workspace-rest](https://github.com/arris-labs/arris/actions/runs/50254779125/artifacts/17229626068)
+  misses NURBS feet n0/16, n1/47, n2/116 and height maximum h2/132.
+  Curve/surface n2/118 is nonstationary on the curve. Surface pairs
+  miss sampled minima for plane/cylinder s0/29 and cone/cylinder
+  s1/31 and s3/0. Line/ellipse 0/511 returns a hit off the first curve
+  at its parameter. Horn/spindle 0/432 and torus/cone 0/259 refuse
+  unresolved turning points. `every_other_pair_is_unsupported` times
+  out at 7200 s.
+- [Real parts](https://github.com/arris-labs/arris/actions/runs/50254779125/artifacts/17209405618)
+  repeats CTC-02 AP242 drill_x counts and seven waits. Across 27 surveys
+  146 stages agree and seven mutually refuse.
+  [Bench](https://github.com/arris-labs/arris/actions/runs/50254779125/artifacts/17210181390)
+  reports zero shared cases past 3×. STEP read and all three intersection
+  fuzz jobs pass. [Body read](https://github.com/arris-labs/arris/actions/runs/50254779125/job/154998530638)
+  was cancelled after 4 h 5 min with no uploaded artifact.
+
+### December 18 split operand replay
+
+At `fe275067002432bf10b0b62550ed6307009f6db8` both archived positive
+rims meet the expected contract. Require a clean Full report live and
+after native body read-back or a named size refusal with unchanged
+native model bytes. The property also permits internal blend errors,
+so check the exact calls separately.
+
+| Shard/chunk | First positive cap coedge | 0.05 | 0.025 | Smaller controls |
+| --- | --- | --- | --- | --- |
+| 1/24 | Chamfer −e37 | TooLarge +e37 and +f27 | Same refusal | Clean at 0.0125 and 0.00625 |
+| 3/30 | Fillet +e45 | Clean | Clean | None needed |
+
+Use the [Dec 17 scratch procedure and chunk command](#december-17-split-operand-replay)
+with the [Dec 18 seed](#december-18) and the two
+[JUnit minima](https://github.com/arris-labs/arris/actions/runs/50254779125/artifacts/17220183678).
+Both reconstructed Cases matched the printed inputs. Both halves of
+each split, the preceding 0.05 fillet for 1/24 and every admitted blend
+passed both checks with nothing unchecked. Both chamfer refusals were
+`Degenerate` with `Blend(TooLarge)` and preserved the bytes. The extra
+controls locate a passing size without establishing the exact limit.
+Each pair of sizes finished within 90 s and 2 GiB. Both seeded chunks
+passed with native replay under 180 s and 2 GiB each (27.51 s for 1/24,
+75.77 s for 3/30).
+
+The [Dec 11 chamfer and fillet](../split-side-dec11-blends/README.md)
+cover related outcomes. Keep these exact draws open for batched fixture
+and oracle coverage with Dec 17.
+
+## December 19
+
+[Run 50462089027](https://github.com/arris-labs/arris/actions/runs/50462089027)
+on `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb` has 16 failures in
+13 JUnits, including three timeouts and ten failures in green jobs.
+Six JUnits are clean. Seed passed. Replay properties with
+`ARRIS_PROPTEST_SEED=cef87b81784d1b9a961675a09da7cba2e585f04dd2dda81ec2ace0c2632aa0f9`,
+`ARRIS_PROPTEST_CASES=5000` and the shard and `ARRIS_PROPTEST_CHUNK`
+below. These are remote observations pending local attribution.
+
+- Red [loft](https://github.com/arris-labs/arris/actions/runs/50462089027/artifacts/17307319105)
+  section reversal 0/131 reports a builder error on smooth profiles.
+  Edge e0 is used twice in the same direction.
+- Red [workspace-rest](https://github.com/arris-labs/arris/actions/runs/50462089027/artifacts/17308657827)
+  reports rational trim 0/106 Y maximum 36.01203681 against sampled
+  36.00961458, omitted NURBS minima n2/114 and h0/101, unresolved
+  torus/cone turning points on horn/spindle 0/245 and a 7200 s
+  timeout in `every_other_pair_is_unsupported`.
+- Green [sweep](https://github.com/arris-labs/arris/actions/runs/50462089027/artifacts/17309705054)
+  STEP round-trip and checker/refusal both report S5 crossings on s0
+  including f3/f10 at 3/5 and both time out at 7200 s on shard 0.
+- Green [split](https://github.com/arris-labs/arris/actions/runs/50462089027/artifacts/17309736744)
+  positive fillet 0/29 reports L5 f91 loop 0 and S5 s13 f52/f99.
+  Green [blend](https://github.com/arris-labs/arris/actions/runs/50462089027/artifacts/17309718504)
+  oblique chains 2/30 and 3/79 leave S5 s7 plane f64 against NURBS f72 unchecked.
+- Green [multi-tool](https://github.com/arris-labs/arris/actions/runs/50462089027/artifacts/17307081988)
+  reports cut_many versus chain counts [1,14,54,36] versus [1,14,56,38]
+  at 6/23 and [1,11,48,32] versus [1,11,50,34] at 7/58.
+  Green [differential](https://github.com/arris-labs/arris/actions/runs/50462089027/artifacts/17302426112)
+  records 938 agreements with `ARRIS_DIFF_CASES=1000`. Multi-tool case
+  87 has 52 vertices and 78 edges against 51 and 77 in Open CASCADE.
+- Red [real parts](https://github.com/arris-labs/arris/actions/runs/50462089027/artifacts/17299364540)
+  repeats CTC-02 AP242 drill_x counts and seven waits. The 27 surveys
+  give 146 agreements and seven mutual refusals across 153 stages.
+  [Bench](https://github.com/arris-labs/arris/actions/runs/50462089027/artifacts/17300012986)
+  has zero shared cases past 3×. STEP read and all three intersection
+  fuzz jobs pass. [Body read](https://github.com/arris-labs/arris/actions/runs/50462089027/job/155703762368)
+  was cancelled during fuzzing after 4 h 5 min with no uploaded artifact.
+
+### December 19 split operand replay
+
+On Dec 20 at `3fd09c8768d24c4586915e8c3ac16faa1490c28b`, the positive
+fillet from shard 0, chunk 29 no longer returns the body with L5 on f91
+and S5 on f52/f99. At radius 0.05 the call returns `Degenerate` with
+`Blend(TooLarge)` on +e97 and +f47 and preserves the native model bytes.
+Both split halves and the 0.025 fillet pass Full with nothing unchecked
+live and after native read-back.
+
+Use the [Dec 17 scratch procedure and command](#december-17-split-operand-replay)
+with the [Dec 19 seed](#december-19), `shard=0` and `chunk=29`.
+The pretty-printed Case matched the [JUnit minimum](https://github.com/arris-labs/arris/actions/runs/50462089027/artifacts/17309736744)
+byte for byte. At the positive cap rim −e95 after cut and fuse, clone
+the model per radius and require a clean body or a named size refusal
+with unchanged bytes. The exact calls took 10.79 s and the seeded chunk
+with native replay passed in 23.68 s under a combined 180 s and 2 GiB
+limit excluding compilation.
+
+The [Dec 11 fillet and control](../../../crates/arris-ops/tests/split_prop.rs)
+cover the same outcomes on 3/72. Keep 0/29 open for a fixture and
+independent oracle alongside Dec 17–18. This replay establishes containment
+only. The limiting radius is unknown.
+
+## December 20
+
+[Run 50600062244](https://github.com/arris-labs/arris/actions/runs/50600062244)
+on `af8a24ec0ad475fdce94872a9ffc5d90c9468fbb` has 20 failures across
+13 JUnits, 17 in green jobs including three timeouts. Five reports are
+clean. Seed passed. Use 5,000 property cases, the shard/chunk below and
+`ARRIS_PROPTEST_SEED=79484db0dd2c69bf236c935c429bc0b38633b8c02821b1108c92c6c3a8502d44`.
+The [local replay](#december-20-split-operand-replay) covers negative fillet 0/32 only.
+
+- Green [split](https://github.com/arris-labs/arris/actions/runs/50600062244/artifacts/17362715705)
+  negative fillet 0/32 reports L5 f69 loop 0 and S5 s15 f51/f73.
+  Positive fillet 3/43 leaves S5 s12 f52/f53 unchecked.
+- Green [blend](https://github.com/arris-labs/arris/actions/runs/50600062244/artifacts/17367097071)
+  oblique chains 1/55 and 3/76 leave S5 s5 f47/f55 and s7 f64/f72
+  unchecked. [Cusp](https://github.com/arris-labs/arris/actions/runs/50600062244/artifacts/17365284459)
+  mutual trim 1/0 and rollback 0/291 refuse torus/torus e15/e22.
+- Both green [sweep](https://github.com/arris-labs/arris/actions/runs/50600062244/artifacts/17365545363)
+  properties time out on shard 0 at 7200 s.
+- Green [workspace-rest](https://github.com/arris-labs/arris/actions/runs/50600062244/artifacts/17363460631)
+  misses NURBS feet minima n0/128, n1/23, n2/9, height maximum h1/69
+  and a sampled cone/cylinder minimum s1/86. NURBS/cone 0/307 and
+  horn/spindle torus/torus 0/351 refuse indistinguishable turning
+  points. `every_other_pair_is_unsupported` times out at 7200 s.
+- Green [multi-tool](https://github.com/arris-labs/arris/actions/runs/50600062244/artifacts/17363666560)
+  3/34 gives [1,18,72,48] against [1,18,74,50] in the chain.
+- Red [loft](https://github.com/arris-labs/arris/actions/runs/50600062244/artifacts/17361780206)
+  smooth section reversal 1/44 uses e0 twice in the same direction.
+- Red [differential](https://github.com/arris-labs/arris/actions/runs/50600062244/artifacts/17358884626)
+  with `ARRIS_DIFF_CASES=1000` has 955 multi-tool agreements. Case 139
+  gives 64 vertices and 96 edges against 63 and 95. Drawn recipes
+  have 733 agreements. Case 231 gives area 140.0473425900127 against
+  140.04674861458125 (relative 4.24125e−6 above 3.62577e−6). Case 336
+  returns `Internal(Lumps)`. All three retain their signatures after shrinking.
+- Red [real parts](https://github.com/arris-labs/arris/actions/runs/50600062244/artifacts/17355289291)
+  repeats CTC-02 AP242 drill_x counts and seven excluded waits. The
+  27 surveys give 146 agreements and seven mutual refusals in 153 stages.
+  [Bench](https://github.com/arris-labs/arris/actions/runs/50600062244/artifacts/17356369293)
+  has zero shared cases past 3×. STEP read and all three intersection
+  fuzz jobs pass. [Body read](https://github.com/arris-labs/arris/actions/runs/50600062244/job/156132726048)
+  was cancelled during fuzzing after 4 h 5 min without an uploaded artifact.
+
+### December 20 split operand replay
+
+On Dec 21 at `f7db8cdc0d267f8231cb7c423c6e0df3e8d9b510`, negative
+fillet 0/32 returned `Degenerate` with `Blend(TooLarge)` on +e85 and
++e46 at radius 0.05. The complete native model bytes stayed unchanged.
+Both split halves and the 0.025 control passed Full with zero unchecked
+rows live and after native read-back. The L5 and S5 violations did
+not recur.
+
+Use the [Dec 17 scratch procedure and command](#december-17-split-operand-replay)
+with the [Dec 20 seed](#december-20), `shard=0` and `chunk=32`.
+The pretty-printed Case matched the [JUnit minimum](https://github.com/arris-labs/arris/actions/runs/50600062244/artifacts/17362715705)
+byte for byte. Preserve the positive operations and clone the model
+at negative cap rim −e85 after cut and fuse for each radius. Require
+a Full-clean result or a named size refusal with unchanged bytes.
+The exact replay took 0.34 s of 90 s and the seeded chunk with native
+replay passed in 17.58 s of 180 s, each under 2 GiB excluding compilation.
+
+The [Dec 12–14 tests](../../../crates/arris-ops/tests/split_prop/dec12_14.rs)
+cover related draws. Batch this minimum with Dec 17–19 for a fixture
+and independent oracle. The limiting radius remains unknown.

@@ -370,6 +370,127 @@ passes the provenance audit and has no Full violations, with one
 unchecked S5 live and after native read-back.
 [Reproduction, OCCT evidence and replay digests](../../../tests/fixtures/boolean/torsion-spring-common-containment/README.md)
 
+## Spring 001140 and Cadrille 779
+
+On Dec 20, release Arris `f7db8cdc0d267f8231cb7c423c6e0df3e8d9b510`
+and Gym `2f0626a56a733decac4deaec9da37a16ab02f434` on x86-64 Linux
+reproduced the same f0 cycle error at **different invariants**. Stop
+the shared investigation here. Neither call returned a body.
+
+- Spring 001140 returned `OpInternalError` in 28.16 s. The expected
+  outcome is a justified interference verdict or a named geometric
+  refusal. The actual relation remains unknown. Control 004860 retained
+  Gym's overlap rejection in 20.24 s. Both ran within 512 MiB and
+  600 s each. Both decompressed STEP hashes match the manifest.
+- Cadrille SFT 779 failed the first strict comparison. The fixture
+  expects one solid of volume 15,949.745473277442 mm³. Its original
+  profile crosses itself. In sketch coordinates the circle through
+  (10, −92), (65, −75), (30, −27) has center (40297, −81429)/1294.
+  At y = −27 the other root is x = 20887/647 ≈ 32.28284, inside the
+  following segment from 30 to 56. Its polar angle 1.53904 lies between
+  the via point at −0.34249 and the end at 1.60256 radians. Establish
+  how the reference sketch resolves this crossing before requiring
+  equivalent construction. The returned internal error remains open.
+
+With the release Python extension built from the pin, run in Gym
+using an empty output directory. The strict test runs five variants
+with a 60 s deadline each. The scratch environment loaded the local
+0.15.0.dev0 extension while Gym recorded installed distribution metadata
+0.14.0. Verify the module path separately.
+
+```sh
+python -s -P -c 'import arris; print(arris._arris.__file__, arris.__version__)'
+python -m pytest --runxfail tests/test_regression.py -k cadrille-sft-779
+python tools/benchcad/compound_targets.py replay \
+  --bundle tests/fixtures/benchcad-compound-targets --out "$(mktemp -d)/replay" \
+  --target-timeout 600 --stem torsion_spring_001140_s20260505 \
+  --stem torsion_spring_004860_s20260505
+```
+
+For attribution, in a scratch copy log the line, face and surface kind
+at each of the six `SplitFault::Turn` constructors in
+[pieces.rs](../../../crates/arris-ops/src/boolean/pieces.rs). Log the
+incoming half-edge, selected stub and node degree in `next`, and the
+cycle and total rotation in `turns`. Rebuild the release extension.
+
+- Import 001140 with `Model.read_step` and call `interference` on the
+  two solid bodies in file order under the same limits. On NURBS f0,
+  `next(8)` selects `Stub(4)` at degree-three node 5. The trim check
+  supplies no specific refusal (line 1379). Trace this node before
+  grouping the other thirteen spring cycle errors.
+- Run the reduced `program.py` via `Sandbox.run` with dialect `cq`,
+  30 s and worker stderr captured. On planar f0, cycle [0,1,2,3,4]
+  has five one-sided boundary pieces. Rotation totals 12.566370614358652
+  radians, rounding to two turns (line 1440).
+
+## Spring cycle errors on December 21
+
+On Arris `f7db8cdc0d267f8231cb7c423c6e0df3e8d9b510` and Gym
+`2f0626a56a733decac4deaec9da37a16ab02f434`, all 14
+[cycle variants](#exact-results-by-export) reproduced the recorded
+`OpInternalError` on the same face. Direct release calls took 25.22–64.42 s
+including STEP import. The [004860 control](../../../tests/fixtures/boolean/torsion-spring-common-containment/README.md)
+reported overlap at exactly 0.07169612753649379 mm³. No timeouts or
+crashes. These are variants of one interference workflow.
+
+| First failure | Export IDs |
+| --- | --- |
+| NURBS, outgoing trim shares both section endpoints, degree 3 | 001140, 004115, 006394, 006412, 011495, 013325, 015741, 018707 |
+| NURBS, incoming trim shares both endpoints, degree 3 | 004073, 006056, 017147 |
+| NURBS, incoming trim shares both endpoints, degree 4 | 015433 |
+| Cylinder f0, 16 half-edges with three turns | 004028, 006241 |
+
+In all twelve NURBS cases the clockwise walk selects an incoming
+boundary stub. [Arrangement::next](../../../crates/arris-ops/src/boolean/pieces.rs#L1361)
+tests that incoming trim for an unpaved crossing. In eight cases
+the trim with matching endpoints leaves the node, so the test exits
+at the endpoint check. In the other four it already tests the matching
+trim without certifying a crossing. The cylinder walks close and fail
+the later rotation check. Keep those six separate.
+
+On 001140, section half-edge 8 runs 6 → 5. At node 5 its reverse ray
+7 is at 3.2621468383 radians and outgoing e5 at 3.2621483351.
+The clockwise predecessor is stub 4, arriving from node 4. The outgoing
+trim runs 5 → 6. Evaluating the existing crossing predicate on e5 gives
+opposite transverse differences of −2.50635e−8 and +2.58146e−8 at
+section parameters 0.02867867146 and 0.08603601439. Both exceed their
+local bands in magnitude. The corresponding 3D separations are
+1.40178e−7 and 1.44392e−7 mm against 1e−7 mm tolerance.
+
+The same diagnostic returned `Unsupported` for all eight outgoing trims,
+naming f0/e5 (001140, 006412), f1/e7 (004115, 006394), f4/e11 (011495)
+or f2/e5 (013325, 015741, 018707). Each pair had opposite signs outside
+the local bands and both spatial distances exceeded tolerance. The diagnostic
+discarded that result. The public calls still returned internal errors.
+
+**Reproduction.** From Gym use the release extension above and verify
+each decompressed file against `export.file_sha256` in the bundle manifest.
+Run the following as a separate script per table ID and 004860 with
+`timeout 600 prlimit --as=536870912 python spring.py ID` (up to 15
+concurrent processes, file order, no other targets).
+
+```python
+import arris, gzip, sys
+path = f"tests/fixtures/benchcad-compound-targets/exports/torsion_spring_{sys.argv[1]}_s20260505.step.gz"
+m = arris.Model()
+with gzip.open(path, "rt") as source:
+    a, b = [s.body for s in m.read_step(source.read()).solids]
+result = m.interference(a, b)
+print(result.kind, result.volume)
+```
+
+Repeat in the scratch build with the Dec 20 logging. In the stub
+fallback log the ordered entries, directions, twins and half-edge
+endpoints. For the eight matching outgoing uses, log
+`self.unpaved_trim_crossing(half, std::iter::once(x))` with `x` the
+one-sided outgoing half-edge. In `fitted_trim_crossing` record the
+first accepted sample of each sign. Stop at attribution.
+
+**Decision.** Prioritize the eight for containment within this family.
+Freeze independent crossing witnesses first and preserve 004860.
+The expected gain is an entity-specific refusal. The actual interference
+relations and any new Gym admissions remain unproven.
+
 ### Outgoing trim containment
 
 The eight outgoing cases now return `OpUnsupportedError` on the original

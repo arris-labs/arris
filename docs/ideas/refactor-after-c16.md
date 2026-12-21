@@ -1,15 +1,14 @@
 # Idea: refactor-after-c16
 
-- Status: Accepted (B) on 2026-12-12. All six milestones await planning.
+- Status: Accepted (B). Boolean result assembly deferred on 2026-12-13.
 - Raised: 2026-12-12
 - Prompt (verbatim from the human): "$refactor"
 
 ## Problem
 
-The next split-side replay needs stable blend code. Meanwhile, reasoning
-about a new boolean contact requires following selection, shell pairing,
-lump checks and provenance through one 3,375-line file. Two sweep builders
-also spell out the same cavity ordering. A change to one can miss the other.
+Six milestones remain. Paving mixes section ranges with ownership,
+blend helpers span several construction phases, two sweep builders
+repeat cavity ordering and the survey mixes oracle and battery decisions.
 
 **Measured** at `a72e98bc` with the four refactor scripts and a module
 inventory. The last kernel review measured `1a7bc1e6`. Since then, 632
@@ -158,51 +157,21 @@ No public change proposed. A public type or signature change is a break
 requiring the human's yes, the binding update and a `CHANGELOG.md`
 `### Breaking` entry in the same commit (ADR-0027).
 
-## Options
-
-### A — All first
-About 23 steps over six plans. Delays the Dec 11 replay and moves its
-code before the failures are pinned.
-
-### B — Interleave
-Same scope, one side plan at a time. Start with boolean results alongside
-the replay. Take paving next if independent, then blends once the failures
-are pinned and the affected files free. Sweep and survey can fill a gap.
-
-### C — Only when touched
-No dedicated slot. Smaller immediate cost, but mixing moves with geometry
-fixes makes unchanged output harder to demonstrate.
-
-### D — Do nothing
-No review cost now. Each new contact still crosses the full result file
-and both sweep builders must keep cavity order in sync.
-
-## Recommendation
-
-**B.** Keep the main slot on the split-side failures. If the replay
-reaches boolean result assembly, start with sweep ordering instead.
-
-## Decision for the human
-
-Round 1
-
-❓ **Q1 — Timing.** Interleave the six milestones in the side slot (B),
-with A, C and D as alternatives?
-
-➡️ Yes, B preserves the replay and gives each move its own comparison.
-
-❓ **Q2 — First milestone.** Start with boolean result assembly and use
-sweep ordering first if the replay touches the same code?
-
-➡️ Yes, the largest growing file has a clear boundary at shell pairing.
-
-No new ADR for these private changes. No later questions pending.
-
 ## Decision
 
-Round 1, 2026-12-12 — “yes” to both recommendations.
+Round 1, 2026-12-12. The maintainer accepted B, interleaving one
+structural milestone at a time alongside the Dec 11 split-side replay.
+Boolean result assembly goes first among refactors.
+If the replay needs that code, take sweep shell ordering first.
+Take paving next if independent, then blends once the failures are
+pinned and the affected files free. Sweep and survey can fill a gap.
+No new ADR for these private changes. No later questions pending.
 
-- **Q1 — B.** Interleave the six milestones one at a time in the side
-  slot. Keep the Dec 11 split-side replay in the main slot.
-- **Q2 — Yes.** Start with boolean result assembly. If the replay touches
-  that code, take sweep shell ordering first.
+
+On 2026-12-13 the maintainer deferred result assembly for the
+[confirmed allocation failure](../ROADMAP.md#torsion-spring-interference).
+Reconsider it at the next free slot after containment. Preserve the four
+steps and the original comparisons against `983fbe84`, including byte-identical
+corpus records, ordered shell and lump assignments, refusal entities and
+text, provenance and cancellation counts. Separate any intervening changes
+from the refactor by repeating the comparisons on its new starting tree.

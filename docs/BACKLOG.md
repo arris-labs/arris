@@ -4,10 +4,29 @@
 
 ## Findings
 
-**Last contiguous Nightly run reviewed:** `49000255494` (2026-12-12).
+**Last contiguous Nightly run reviewed:** `50600062244` (2026-12-20).
 
-[Dec 12 review](evidence/backlog/nightly-runs.md#december-12) covers
-all jobs including eight property failures in green jobs.
+[Dec 20](evidence/backlog/nightly-runs.md#december-20) covers all jobs,
+including 20 JUnit failures, 17 in green jobs, and cancelled body-read fuzz.
+
+[Dec 19](evidence/backlog/nightly-runs.md#december-19) covers all jobs,
+including 16 JUnit failures, ten in green jobs, and cancelled body-read fuzz.
+
+[Dec 18](evidence/backlog/nightly-runs.md#december-18) covers all jobs,
+including 22 JUnit failures, seven in green jobs, and cancelled body-read fuzz.
+
+[Dec 17](evidence/backlog/nightly-runs.md#december-17) covers all jobs,
+including three split failures in a green job and cancelled body-read fuzz.
+
+[Dec 16](evidence/backlog/nightly-runs.md#december-16) and
+[Dec 15](evidence/backlog/nightly-runs.md#december-15) cover all jobs,
+including 11 and ten failures respectively in green jobs.
+
+[Dec 14 review](evidence/backlog/nightly-runs.md#december-14) covers
+all jobs including 10 failures in green jobs.
+
+[Dec 13 review](evidence/backlog/nightly-runs.md#december-13) covers
+all jobs including 15 failures in green jobs.
 
 Split-side blend residuals selection reviewed the available reports from
 the [Dec 11 Nightly](https://github.com/arris-labs/arris/actions/runs/48844036096)
@@ -133,6 +152,22 @@ certificate to the signed radial result when axial flux cannot be certified.
 
 ### split-side-of-a-body-is-not-an-operand-clean-at-full
 
+- [Dec 20 replay](evidence/backlog/nightly-runs.md#december-20-split-operand-replay)
+  on `f7db8cdc` gives a named size refusal for negative fillet 0/32
+  and a Full-clean half-radius control. Batch the fixture and oracle
+  with Dec 17–19. Positive 3/43 still awaits replay for unchecked S5.
+- [Dec 19 replay](evidence/backlog/nightly-runs.md#december-19-split-operand-replay)
+  on `3fd09c87` gives a named size refusal for positive fillet 0/29
+  and a Full-clean half-radius control. Batch the exact fixture and
+  oracle with Dec 17–18.
+- [Dec 18 replay](evidence/backlog/nightly-runs.md#december-18-split-operand-replay)
+  on `fe275067` gives a named size refusal for chamfer 1/24 and a
+  Full-clean fillet for 3/30. Batch both minima with the missing Dec 17
+  fixtures and oracles.
+- [Dec 17 replay](evidence/backlog/nightly-runs.md#december-17-split-operand-replay)
+  on `fe275067` gives two named size refusals with unchanged model
+  bytes and one clean fillet. All three half-size controls pass Full
+  live and after native read-back. Exact fixture coverage remains open.
 - Both Dec 9 fillets in `split_prop::a_side_is_an_operand_of_every_operation`
   pass Full live and after native read-back. The positive fillet
   (shard 2/chunk 10) meets the plane trim only within the tolerance
@@ -152,8 +187,10 @@ certificate to the signed radial result when axial flux cannot be certified.
   stripe edge and obstructing ellipse. All four 0.025 controls pass Full
   live and after native read-back. Dec 14 1/52 keeps its named refusal
   at both radii. [Exact verdicts and proof](evidence/split-rim-fillet/README.md#pose-and-cancellation-replay)
-- [Dec 12](evidence/backlog/nightly-runs.md#december-12) 0/149 still needs
-  replay to classify its unchecked S5 NURBS pair.
+- On `c210cded` all five Dec 12, 14 and 15 positive fillets with
+  unchecked S5 pairs pass Full live and after native read-back. The
+  Dec 16 positive chamfer 1/33 returns `BlendTooLarge(e44, f31)` and
+  leaves the model unchanged. [Exact replays](evidence/backlog/nightly-runs.md#december-split-operand-replays)
 
 #### Dec 4–5 seam closure
 
@@ -189,6 +226,9 @@ open boundary in this fixture before promoting its mesh check.
 
 ### cut-many-differs-from-the-chain-of-cuts
 
+- [Dec 20](evidence/backlog/nightly-runs.md#december-20) Chain 3/34 adds two vertices and edges.
+- [Dec 19](evidence/backlog/nightly-runs.md#december-19) Check two extra edges and vertices in each chain at 6/23 and 7/58.
+- [Dec 18](evidence/backlog/nightly-runs.md#december-18) Check the two extra edges and vertices in each chain at 0/38 and 5/35.
 - `multi_tool_prop` reports two extra edges and vertices in the serial
   chain and relative volume gaps of `1e-8` to `1e-7`. The Dec 3
   shard 6 chunk 57 counts reproduce on C16. Dec 10 shard 1 chunk 29
@@ -203,6 +243,14 @@ open boundary in this fixture before promoting its mesh check.
   witness and two cylinder cycles turn three times. Reduce those groups
   separately from the two dangling sections.
   [Spring evidence](evidence/backlog/consumer-replays.md#outgoing-trim-containment).
+- [Dec 20 comparison](evidence/backlog/consumer-replays.md#spring-001140-and-cadrille-779)
+  on `f7db8cdc` separates spring 001140's arrival at a stub from
+  Cadrille 779's twice-turning planar boundary. Investigate the spring
+  node independently. The sketch crosses itself before extrusion.
+- [Spring replays](evidence/backlog/consumer-replays.md#exact-results-by-export)
+  on `c210cded` add 16 internal errors in compound interference.
+  Fourteen cycles fail to turn once and two sections dangle on f6.
+  A shared cause with the property failures remains unproven.
 - Split, section and reversed `fuse_many` return typed arrangement
   errors. Tangent-boss and tangent-bore controls from C16 pass in
   `boolean/`. The Dec 4 first-boss draw and independent split, section
@@ -482,6 +530,9 @@ open boundary in this fixture before promoting its mesh check.
 
 ### split-sides-differ-from-the-body-by-1e-8
 
+- [Dec 16](evidence/backlog/nightly-runs.md#december-16) adds a distinct
+  area mismatch on reversing a section plane, shard 2 chunk 152.
+
 - Split volume or refusion deviates beyond the identity property's
   bound. Reversing the plane can also change the cap's area. Dec 10
   `a_section_is_the_splits_cap::shard_0`, chunk 7 gives
@@ -491,6 +542,9 @@ open boundary in this fixture before promoting its mesh check.
 
 ### blend-properties-leave-s5-undecided
 
+- [Dec 20](evidence/backlog/nightly-runs.md#december-20) Oblique chains 1/55 and 3/76 leave S5 unchecked.
+- [Dec 19](evidence/backlog/nightly-runs.md#december-19) Oblique chains 2/30 and 3/79 leave f64/f72 unchecked.
+- [Dec 18](evidence/backlog/nightly-runs.md#december-18) Oblique chains 2/37 leave f43/f53 unchecked.
 - [Dec 12](evidence/backlog/nightly-runs.md#december-12) adds a distinct
   cylinder/torus pair at the four-edge vertex (0/41) and repeats the
   oblique plane/NURBS pair (2/35).
@@ -503,6 +557,10 @@ open boundary in this fixture before promoting its mesh check.
 
 ### extrema-surfaces-and-neighbours-fail-on-nurbs-grids
 
+- [Dec 20](evidence/backlog/nightly-runs.md#december-20) Check three omitted feet, a height maximum and a cone/cylinder minimum.
+- [Dec 19](evidence/backlog/nightly-runs.md#december-19) Grid minima omitted at n2/114 and h0/101.
+- [Dec 18](evidence/backlog/nightly-runs.md#december-18) Separate three missed surface-pair minima from four NURBS grid omissions and a nonstationary curve point.
+- [Dec 17](evidence/backlog/nightly-runs.md#december-17) Separate cone/cylinder s2/68 from the three missing NURBS feet.
 - `extrema_surfaces` omits NURBS extrema found by the grid or sampler.
   Dec 10 `nurbs_heights` shard 0/chunk 169 omits a minimum at
   UV `[1.8268229166667507, 1.4462890625]` from three returned points.
@@ -513,6 +571,8 @@ open boundary in this fixture before promoting its mesh check.
 
 ### nurbs-trace-and-section-properties
 
+- [Dec 20](evidence/backlog/nightly-runs.md#december-20) NURBS/cone 0/307 and torus/torus 0/351 refuse turning points.
+- [Dec 17](evidence/backlog/nightly-runs.md#december-17) Separate the cone/cone fit limit from the missed line hit and two turning-point refusals.
 - Section properties report unresolved torus/cone turning points,
   missed trace coverage and horn/spindle sections outside their band.
   On Dec 10 `random_horn_and_spindle_sections_keep_their_band` recurs
@@ -522,6 +582,7 @@ open boundary in this fixture before promoting its mesh check.
 
 ### tight-bounds-of-a-trimmed-rational-curve-exceed-sampled-extremum
 
+- [Dec 19](evidence/backlog/nightly-runs.md#december-19) Check the Y maximum against analytic extrema at 0/106.
 - What: the tight-bounds property searches near its best grid sample.
   That sample can be the trim endpoint even when the curve reaches a
   larger coordinate at a stationary point elsewhere in the span.
@@ -555,21 +616,49 @@ open boundary in this fixture before promoting its mesh check.
 
 ### nurbs-twin-and-spline-equalities-fail
 
+- [Dec 18](evidence/backlog/nightly-runs.md#december-18) Sphere/elliptic-cylinder twins exhaust the fit budget at 7/23.
 - Section counts differ after converting analytic surfaces to NURBS.
   Line/NURBS and spline equality checks also recur. Dec 9 gives
   analytic twins shard 0/chunk 40 and line/NURBS shard 0/chunk 45.
   [Dec 9 seed](evidence/backlog/nightly-runs.md#december-89)
 - Seen and reproduce: [Recorded draws and replay](evidence/backlog/geometry-replays.md#nurbs-twin-and-spline-equalities-fail).
 
+### Drawn differential common area and lump assembly
+
+- [Dec 20](evidence/backlog/nightly-runs.md#december-20) Recheck the
+  shrunk common area in case 231 independently. Separately trace
+  `Internal(Lumps)` in drawn recipe 336. Both await local replay.
+
 ### differential-multi-tool-disagreements
+
+- [Dec 20](evidence/backlog/nightly-runs.md#december-20) Attribute the extra vertex and edge in case 139.
+- [Dec 19](evidence/backlog/nightly-runs.md#december-19) Attribute the extra vertex and edge in case 87.
+- [Dec 18](evidence/backlog/nightly-runs.md#december-18) Case 556 builds only in Arris. Establish whether a solid remains.
+- [Dec 17](evidence/backlog/nightly-runs.md#december-17) Case 410 disagrees on In versus On. Attribution remains open.
+- [Dec 13](evidence/backlog/nightly-runs.md#december-13) case 883
+  disagrees on volume and still needs an independent check.
+- [Dec 16 case 524](evidence/backlog/nightly-runs.md#case-524-probe-attribution)
+  reproduces on `c210cded`. Both points are outside the union. Open
+  CASCADE reports In on a distant solid. The differential still fails
+  and neither probe has a pinned oracle exception.
 
 - Multi-tool boolean comparisons with Open CASCADE disagree on counts
   and measures. Preserve separate reductions for topology and measure
   differences and replay the recorded differential cases by seed.
 - Seen and reproduce: [Recorded draws and replay](evidence/backlog/boolean-replays.md#differential-multi-tool-disagreements).
 
+### Smooth loft uses an edge twice in the same direction
+
+- [Dec 20](evidence/backlog/nightly-runs.md#december-20) Section reversal 1/44 repeats the e0 builder error.
+- [Dec 19 seed and loft JUnit](evidence/backlog/nightly-runs.md#december-19)
+  report a builder refusal on e0 in
+  `loft_prop::reversing_the_sections_keeps_volume_and_area`, shard 0,
+  chunk 131. Raw. Replay the smooth profiles in each order on current
+  main and isolate the first inconsistent edge use.
+
 ### sweep-props-leave-faces-crossing-away-from-their-edges
 
+- [Dec 19](evidence/backlog/nightly-runs.md#december-19) Check shared S5 crossings in both sweep properties at 3/5.
 - The sweep checker and STEP round-trip properties report S5 crossing
   away from shared edges after construction. Both recur on Dec 9,
   shards 0 and 2, chunk 4. Reduce a sweep and compare the output
@@ -707,6 +796,8 @@ open boundary in this fixture before promoting its mesh check.
 
 ### cusp-corner-complement-fillets-no-closed-form-torus-pair
 
+- [Dec 20](evidence/backlog/nightly-runs.md#december-20) Mutual trim 1/0 and rollback 0/291 refuse e15/e22.
+- [Dec 18](evidence/backlog/nightly-runs.md#december-18) Rollback draw 0/297 hits the torus pair refusal.
 - The rollback and mutual trim properties refuse cusp fillets with
   torus/torus `no closed form` on e15/e22. The Nov 30 crescent replays
   on C14. Dec 11 mutual trim shard 3/chunk 131 repeats at the gap above.
@@ -715,6 +806,8 @@ open boundary in this fixture before promoting its mesh check.
 
 ### every-quadric-pair-torus-cone-section-turning-points
 
+- [Dec 19](evidence/backlog/nightly-runs.md#december-19) Horn/spindle 0/245 refuses torus/cone turning points.
+- [Dec 18](evidence/backlog/nightly-runs.md#december-18) Torus/cone 0/259 and horn/spindle 0/432 refuse unresolved turning points.
 - What: the section of a torus against a cone is refused as degenerate, `the section of the torus surface and the cone surface is degenerate: turning points of the section that cannot be told apart`, and `every_quadric_pair_meets_on_both_surfaces` panics on it.
 - Where: `arris-geom` test `intersect_surfaces`, `every_quadric_pair_meets_on_both_surfaces::shard_2` (of 8).
 - Seen: run 42356866658 (11-07, `1a7bc1e6`, seed `5f5f00655a43300dd98229aff1e3274c8a8bf1f185b5647b95a5c01de04e29df`), workspace-rest job, 5000 cases; failed at 633 s.
@@ -787,6 +880,9 @@ open boundary in this fixture before promoting its mesh check.
 
 ### nightly-tests-time-out-at-four-hours
 
+- [Dec 20](evidence/backlog/nightly-runs.md#december-20) Both shard 0 sweeps and the unsupported surface pairs timed out.
+- [Dec 19](evidence/backlog/nightly-runs.md#december-19) Sweep shard 0 twice and unsupported surface pairs timed out at two hours.
+- [Dec 18](evidence/backlog/nightly-runs.md#december-18) Two sweep shard 1 tests and the unsupported surface pairs test time out at two hours each.
 - `sweep_prop` STEP round-trip and checker-or-refusal tests exceed
   the Nightly 7200 s cap inside a chunk. The surface-pair test
   `every_other_pair_is_unsupported` also times out, including Dec 10.
@@ -854,6 +950,43 @@ open boundary in this fixture before promoting its mesh check.
 
 ### a-line-through-a-conics-point-misses-it
 
+- [Dec 18](evidence/backlog/nightly-runs.md#december-18) shard 0 chunk 511
+  reproduced the identical printed minimum on
+  `fe275067002432bf10b0b62550ed6307009f6db8`. Prioritize this incorrect
+  success under ADR-0143. The [hit contract](../crates/arris-geom/src/intersect_curves.rs)
+  requires `point = a.point(ta)` and the second curve within `tol.linear`.
+  The [property](../crates/arris-geom/tests/intersect_curves.rs) allows
+  `EXACT = 1e-10` on the first curve and `1e-7` on the second.
+
+  ```sh
+  ARRIS_PROPTEST_SEED=952a36392a498b426923405e19fb1fadf321dc0e7b9c36b3b26ddc13d4866a5d \
+  ARRIS_PROPTEST_CASES=5000 ARRIS_PROPTEST_CHUNK=511 \
+  cargo test --locked -p arris-geom --test intersect_curves -- \
+    a_line_through_a_conics_point_hits_it_there --exact
+  ```
+
+  In a scratch copy, before `common_properties`, call `intersect_curves`
+  on the minimum in both orders and repeat with a circle in the same
+  frame at the common radius `9.962984624950415`. Stop after those four
+  calls, with 60 s per replay excluding compilation. All four return
+  one non-tangent hit within `8.42e-10` of the constructed point at
+  conic parameter zero. Euclidean distances from the hit to each
+  curve evaluated at its returned parameter are as follows.
+
+  | First / second | First residual | Second residual |
+  | --- | ---: | ---: |
+  | Line / ellipse | 0 | 6.991261e-10 |
+  | Ellipse / line | 6.991261e-10 | 0 |
+  | Line / circle | 0 | 6.991254e-10 |
+  | Circle / line | 6.991254e-10 | 0 |
+
+  The line crosses the plane at a shallow angle (direction dot normal
+  `−1.455e-5`). `through_plane` keeps the line point at
+  `1.4999999991585942` and projects it to conic parameter `4.69914e-11`.
+  `swapped` exchanges the parameters but retains the line point.
+  Only conic-first calls violate the contract. The constructed hit is
+  present. Consumer impact and the extent across other swapped pairs
+  remain unknown.
 - What: `a_line_through_a_conics_point_hits_it_there` reports "the hit is not the first curve's point at ta": a line drawn through a point of a circle (radius 8.5437, origin [-99.676, 0, -57.849]) gives a hit that is not that point.
 - Where: `crates/arris-geom/tests/intersect_curves.rs:46` (harness `prop.rs:609`), shard 0 of 1, job `properties (boolean-crossing+workspace-rest)`.
 - Seen: run 44891309220 (11-21), seed `82f092903953279ea0c40b5afd8d0b2a07b20e89fb811fc07bdd1596b1ce6ccd`, 5000 cases, chunk 296; once; the property failed in 0.035 s. No recent commit touches `intersect_curves` (the commits since 11-14 in `crates/arris-geom/src` are revolve work).
@@ -864,6 +997,15 @@ open boundary in this fixture before promoting its mesh check.
 - State: fixed. The swap evaluates the first curve at its returned parameter.
   Both Nightly chunks (296 and 511) pass.
   [Frozen witnesses, oracle and replay commands](../tests/fixtures/geom/a-line-through-a-conics-point-misses-it/README.md).
+- Dec 20 selection on `cf45d0c9835b698916e909bb7dfcd25cea68bee2`.
+  Run the Dec 18 command above for both seed/chunk pairs, 60 s per
+  test excluding compilation. Both fail the first-curve assertion
+  on the conic. In a scratch copy print the line-first hit's distances
+  to `l.point(h.ta)`, `c.point(h.tb)` and the constructed point before
+  the reverse call. For the Nov 21 minimum they are 0, 1.77045e−10
+  and 1.88429e−10. The circle parameter at construction is
+  5.744785767938429. The same swap retains the line point in both
+  failures. Other swapped pairs have no measured failure here.
 
 ### nurbs-plane-and-sphere-traces-miss-the-section-grid
 
@@ -915,6 +1057,8 @@ open boundary in this fixture before promoting its mesh check.
 
 ### ctc-02-ap242-e2-survey-timeout-and-drill-counts
 
+- [Dec 20](evidence/backlog/nightly-runs.md#december-20) The drill_x counts disagreement persists.
+- [Dec 19](evidence/backlog/nightly-runs.md#december-19) The drill_x counts still differ by six edges, faces and loops.
 - CTC-02 AP242 solid `#14911[0]` intermittently hits the 1200 s
   survey cap. Its first-axis drill yields 643 faces and 1446 edges
   against Open CASCADE's 649 and 1452. Dec 10 completes 27 surveys

@@ -33,7 +33,7 @@ public calls.
 Reduce the worm screw section to the NURBS and cylinder faces involved.
 Measure whether a determinate section or a specific geometry refusal is
 possible.
-[Separation cost](https://github.com/arris-labs/arris-gym/blob/e9659b886354243a2042271335a1b11eaf122727/docs/reports/benchcad-compound-step-targets.md#interference-work-budget)
+[Separation cost](benchcad-compound-separation-cost.md)
 
 ## Reproduction
 

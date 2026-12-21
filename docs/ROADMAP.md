@@ -195,6 +195,21 @@ with 28 typed refusals.
 
 ### Active work
 
+#### Fixture follow-ups
+
+The [Dec 20 negative fillet replay](evidence/backlog/nightly-runs.md#december-20-split-operand-replay)
+at 0/32 gives a named size refusal and a Full-clean half-radius control.
+Batch its missing fixture and oracle with Dec 17–19.
+The [four worm screw errors](ideas/benchcad-compound-target-kernel-failures.md)
+need turning-point isolation and a 139 s representative replay.
+
+#### Measured deferrals on 2026-12-20
+
+[Exact trim evidence](ideas/exact-world-space-trim-evidence.md) was deferred
+with four undecided comparisons and uncertain grading gain.
+The [Dec 19 split replay](evidence/backlog/nightly-runs.md#december-19-split-operand-replay)
+found a named refusal. Batch its missing fixture with Dec 17–18.
+
 #### Measured deferrals on 2026-12-11
 
 The Dec 11 Nightly real-part report retains zero kernel-row blockers
@@ -226,8 +241,8 @@ Boolean result assembly remains deferred under ADR-0143. Its four
 structural steps would protect ordered shell and lump assignments but
 have no current wrong result or consumer blocker. The split-side seam
 work takes priority because it addresses four Nightly fillets with
-unchecked S5 pairs. The remaining spring variants and the compound
-worm-screw section witnesses are also candidates for bounded replays.
+unchecked S5 pairs. The compound worm-screw section witnesses remain
+candidates for replay.
 Reconsider assembly when a plan needs the same code or no higher-impact
 replay remains.
 [Assembly evidence](ideas/refactor-after-c16.md#decision)
@@ -306,8 +321,10 @@ Selected 2026-12-17 after four Dec 12–13 fillets at radius 0.05 fail
 Full and native read-back on `1edf2191`. All four now refuse with the
 stripe edge and obstructing ellipse. The four 0.025 controls pass Full
 live and after native read-back, and both Dec 14 size refusals keep their
-entities. All five seeded chunks pass. The 48 spring variants and the
-Dec 16 chamfer and differential replays remain open.
+entities. All five seeded chunks pass.
+The [Dec 16 chamfer](evidence/backlog/nightly-runs.md#december-split-operand-replays)
+now refuses by size. [Differential case 524](evidence/backlog/nightly-runs.md#case-524-probe-attribution)
+exposes an Open CASCADE classification error.
 [Limits, oracles and replay](evidence/split-rim-fillet/README.md#retirement-verification) ·
 [C16 checkpoint](#c16--tangent-contact-face-arrangements)
 
@@ -319,7 +336,7 @@ plane/line refusal. Both STEP pairs now report curve contact in either
 order, live and after native read-back. Both strict Gym checks pass
 at `eef39c0d`. The 2026-12-17 full gate passes 3,518 tests in 42 minutes.
 Gym still excludes touching pairs from compound admission. Sphere
-import and the [48 remaining spring variants](#torsion-spring-interference)
+import and the [spring variant replay](#torsion-spring-interference)
 stay separate.
 [Hinge controls and oracle](../tests/fixtures/regression/step-hinge-tangency/README.md) ·
 [C16 checkpoint](#c16--tangent-contact-face-arrangements) ·
@@ -361,8 +378,13 @@ recorded 51 spring allocation crashes among 827 compound targets on
 named refusals under 512 MiB on the reviewed release, with a largest
 sampled worker peak of 312,716 KiB. Gym still refuses all three
 compounds. The Gridfinity target record and the 16-tick interruption
-match the starting results. The remaining 48 spring variants await a
-current-main replay.
+match the starting results. On 2026-12-17 all 48 remaining variants
+finish under 512 MiB at `c210cded` with no admissions. Nine return
+unsupported geometry, 16 internal errors and 23 overlap. The replay
+identified an invalid successful common on 014759. The subsequent
+[containment fix](#torsion-spring-common-containment) turns it into a
+named refusal.
+[Variant evidence](evidence/backlog/consumer-replays.md#torsion-spring-variants) ·
 [Fixture and replay](../tests/fixtures/regression/torsion-spring-interference/README.md#constrained-replay)
 
 **Pull-handle cylinder tangency.** Selected 2026-12-03 to restore closure
