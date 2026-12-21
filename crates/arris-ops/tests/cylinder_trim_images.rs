@@ -2,8 +2,9 @@
 //! The two Gym angular programs have the same construction.
 
 use arris_check::{Level, check};
+use arris_debug::prop;
 use arris_debug::unmetered::{extrude, fuse, mass_properties, primitive_cylinder};
-use arris_geom::{Profile, ProfileLoop, ProfileSegment};
+use arris_geom::{Curve2, Profile, ProfileLoop, ProfileSegment, Surface};
 use arris_io::body;
 use arris_math::{Axis, Control, Frame, Point2, Point3, Vec2, Vec3};
 use arris_ops::query::{
@@ -11,9 +12,13 @@ use arris_ops::query::{
     TrimWallSide, world_trim_images,
 };
 use arris_ops::{Interrupted, OpError, Stop, primitive_box};
-use arris_topo::{Body, BodyId, EntityId, Model, NotFound, Orientation, Provenance};
+use arris_topo::{
+    Body, BodyId, EntityId, Face, Model, NotFound, Orientation, Provenance, Shell, entity,
+};
+use proptest::{prop_assert, prop_assert_eq};
 use serde_json::Value;
 use std::collections::BTreeMap;
+use std::f64::consts::TAU;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 #[derive(Clone, Copy, Debug)]
@@ -75,23 +80,7 @@ impl Case {
                         },
                     )
                 } else {
-                    let start = Point2::new(2., 0.);
-                    (
-                        Frame::world(),
-                        ProfileLoop::Path {
-                            start,
-                            segments: vec![
-                                ProfileSegment::ArcTo {
-                                    via: Point2::new(0., 2.),
-                                    to: Point2::new(-2., 0.),
-                                },
-                                ProfileSegment::ArcTo {
-                                    via: Point2::new(0., -2.),
-                                    to: start,
-                                },
-                            ],
-                        },
-                    )
+                    (Frame::world(), semicircles(2.))
                 };
                 extrude(
                     m,
@@ -177,6 +166,23 @@ impl Case {
             assert_eq!(actual, *row, "{self:?}");
         }
         assert_eq!(b.orientation, Orientation::Forward);
+    }
+}
+
+fn semicircles(radius: f64) -> ProfileLoop {
+    let start = Point2::new(radius, 0.);
+    ProfileLoop::Path {
+        start,
+        segments: vec![
+            ProfileSegment::ArcTo {
+                via: Point2::new(0., radius),
+                to: Point2::new(-radius, 0.),
+            },
+            ProfileSegment::ArcTo {
+                via: Point2::new(0., -radius),
+                to: start,
+            },
+        ],
     }
 }
 
@@ -403,6 +409,108 @@ fn certify(m: &Model, b: Body) -> Vec<TrimRegion> {
 }
 
 #[test]
+fn cardinal_frames_and_chart_translations_preserve_world_intervals() {
+    prop::check(
+        (-8..=8i32, -8..=8i32, 1..=8i32, 1..=8i32),
+        |(x, y, radius, height)| {
+            let (x, y, radius, height) = (
+                f64::from(x),
+                f64::from(y),
+                f64::from(radius),
+                f64::from(height),
+            );
+            let mut m = Model::default();
+            let primitive =
+                primitive_cylinder(&mut m, Axis::z_at(Point3::new(x, y, 0.)), radius, height)
+                    .unwrap()
+                    .0;
+            let expected = coverage(&certify(&m, primitive));
+            for (z, direction) in [(0., Vec3::z()), (height, -Vec3::z())] {
+                for cardinal in [Vec3::x(), Vec3::y(), -Vec3::x(), -Vec3::y()] {
+                    let plane = Frame::new(Point3::new(x, y, z), direction, cardinal).unwrap();
+                    for outer in [
+                        ProfileLoop::Circle {
+                            center: Point2::origin(),
+                            radius,
+                        },
+                        semicircles(radius),
+                    ] {
+                        let b = extrude(
+                            &mut m,
+                            &Profile {
+                                plane,
+                                outer,
+                                holes: vec![],
+                            },
+                            direction,
+                            height,
+                        )
+                        .unwrap()
+                        .0;
+                        let baseline = certify(&m, b);
+                        prop_assert_eq!(&coverage(&baseline), &expected);
+                        for shift in [-TAU, TAU] {
+                            let translated = translate_wall_charts(&mut m, b, shift);
+                            let report = check(&m, translated, Level::Full);
+                            prop_assert!(
+                                report.is_ok() && report.unchecked().is_empty(),
+                                "{report}"
+                            );
+                            let shifted = certify(&m, translated);
+                            prop_assert_eq!(baseline.len(), shifted.len());
+                            for (before, after) in baseline.iter().zip(&shifted) {
+                                prop_assert_eq!(&before.kind, &after.kind);
+                                prop_assert_eq!(&before.loops, &after.loops);
+                            }
+                        }
+                    }
+                }
+            }
+            Ok(())
+        },
+    );
+}
+
+fn translate_wall_charts(m: &mut Model, b: Body, shift: f64) -> Body {
+    let &[shell] = m.body(b.id).unwrap().shells() else {
+        panic!("expected one shell");
+    };
+    let mut faces = m.shell(shell.id).unwrap().faces().to_vec();
+    for f in &mut faces {
+        let face = m.face(f.id).unwrap().clone();
+        if !matches!(m.surface(face.surface()).unwrap(), Surface::Cylinder { .. }) {
+            continue;
+        }
+        let [boundary] = face.loops() else {
+            panic!("expected one wall loop");
+        };
+        assert_eq!(boundary.coedges().len(), 4);
+        let translated = boundary
+            .coedges()
+            .iter()
+            .map(|coedge| {
+                let mut curve = m.curve2(coedge.pcurve()).unwrap().clone();
+                let Curve2::Line { origin, .. } = &mut curve else {
+                    panic!("expected a wall chart line");
+                };
+                origin.x += shift;
+                entity::Coedge::new(coedge.edge(), coedge.orientation(), m.add_curve2(curve))
+            })
+            .collect();
+        let id = m.raw().add_face(entity::Face::new(
+            face.surface(),
+            vec![entity::Loop::new(translated)],
+            face.tolerance(),
+        ));
+        *f = Face::forward(id).oriented_by(f.orientation);
+    }
+    let id = m.raw().add_shell(entity::Shell::new(faces));
+    let shell = Shell::forward(id).oriented_by(shell.orientation);
+    let id = m.raw().add_body(entity::Body::solid(vec![shell]));
+    Body::forward(id).oriented_by(b.orientation)
+}
+
+#[test]
 fn trim_evidence_is_metered_and_retryable() {
     let mut m = Model::default();
     let b = Case::Primitive.build(&mut m);
@@ -421,9 +529,8 @@ fn trim_evidence_is_metered_and_retryable() {
     stop.store(false, Ordering::Relaxed);
     let recovered = world_trim_images(&m, b, &cancelled).unwrap();
     assert!(matches!(recovered, TrimEvidence::Complete(_)));
-    // A primitive has eight coedges. A budget of 14 starts pairing,
-    // after entry, shell, three faces and eight decoded occurrences.
-    for steps in [0, 3, 14] {
+    // Pairing starts after 11 ticks: entry, shell, three faces and six coedges.
+    for steps in [0, 3, 11] {
         assert_eq!(
             world_trim_images(&m, b, &Control::budget(steps)),
             Err(OpError::Interrupted(Interrupted {
