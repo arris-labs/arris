@@ -84,7 +84,7 @@ Grades set delegated tiers. Each step is one commit.
   orientations, all rim arcs, generators and exterior lines. Record the
   proof and [replay](../evidence/backlog/planar-bore-trim-images.md#pinned-plan-entry-replay) in docs/evidence. Stop before implementation if a
   required use is ambiguous, needs tolerance or defeats the shared contract.
-- [ ] Step 2 **[3]** — Write the plate ADR and freeze oracle fixtures under
+- [x] Step 2 **[3]** — Write the plate ADR and freeze oracle fixtures under
   tests/fixtures/query. Check stored supports, local projections, loop roles
   and arc ranges against independent exact occurrence tables live and after
   import. Reuse the cylinder fixture harness and its native read-back checks.

@@ -178,7 +178,7 @@ def check_full(model, body):
     assert verdict.ok and not verdict.unchecked
 
 
-def probe(name, solid, counts):
+def probe(name, solid, counts, exports):
     fresh = arris.Model()
     body = fresh.read_body(solid.model.write_body(solid.body)).body
     for phase, model, handle in (
@@ -190,6 +190,8 @@ def probe(name, solid, counts):
         assert not evidence.complete and evidence.reason == "boundary"
         doc = json.loads(model.write_body_json(handle))
         rims = trace(doc, *counts)
+        if exports is not None:
+            (exports / f"{name}-{phase}.json").write_text(json.dumps(doc) + "\n")
         if name in ("arris-bore-cap-trim-center", "adjacent"):
             world_x = (
                 4.001
@@ -202,7 +204,9 @@ def probe(name, solid, counts):
             alter_right_cap(doc)
 
 
-def main(root):
+def main(root, exports):
+    if exports is not None:
+        exports.mkdir(parents=True, exist_ok=True)
     cases = (
         ("regression/arris-bore-cap-trim-center", (7, 15, 2)),
         ("reconstruction/plate-4001", (8, 18, 4)),
@@ -211,15 +215,15 @@ def main(root):
     )
     for name, counts in cases:
         result = runpy.run_path(str(root / name / "program.py"))["result"]
-        probe(Path(name).name, result, counts)
+        probe(Path(name).name, result, counts, exports)
     for name, centers, counts in (
         ("adjacent", (math.nextafter(4.001, math.inf),), (7, 15, 2)),
         ("reverse", (4.001, -4.001), (8, 18, 4)),
     ):
         plate = Solid.box((-10, -10, -1), (10, 10, 1))
         tools = tuple(Solid.cylinder((x, 0, -2), (0, 0, 1), 1, 4) for x in centers)
-        probe(name, plate.cut(*tools), counts)
+        probe(name, plate.cut(*tools), counts, exports)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else None)

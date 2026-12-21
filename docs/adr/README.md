@@ -163,3 +163,4 @@ here; the first ADR is the first decision taken *after* the seed.
 | [0150](0150-check-a-section-against-a-split-trim.md) | Check a section against a split trim | accepted |
 | [0151](0151-refine-crossing-planar-trim-chords-on-shared-edges.md) | Refine crossing planar trim chords on shared edges | accepted |
 | [0152](0152-decode-cardinal-cylinder-trims.md) | Decode cardinal cylinder trims | accepted |
+| [0153](0153-certify-cardinal-plate-trims.md) | Certify cardinal plate trims (extends ADR-0152) | accepted |
