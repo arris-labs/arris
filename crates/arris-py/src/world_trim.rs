@@ -155,6 +155,26 @@ pub struct TrimPlanar {
 }
 
 /// Oriented vertical plane region whose boundary is given by its loops.
+///
+/// ```python
+/// import arris
+/// from arris.build import Solid
+///
+/// plate = Solid.box((-10, -10, -1), (10, 10, 1))
+/// bore = Solid.cylinder((4.001, 0, -2), (0, 0, 1), 1, 4)
+/// result = plate.cut(bore)
+/// fresh = arris.Model()
+/// body = fresh.read_body(result.model.write_body(result.body)).body
+/// check = fresh.check(body, "full")
+/// assert check.ok and not check.unchecked
+/// evidence = fresh.world_trim_images(body)
+/// assert evidence.complete
+/// sides = [r.kind for r in evidence.regions if isinstance(r.kind, arris.TrimVerticalPlanar)]
+/// assert len(sides) == 4
+/// assert {side.normal_xy for side in sides} == {(1, 0), (-1, 0), (0, 1), (0, -1)}
+/// [right] = [side for side in sides if side.normal_xy == (1, 0)]
+/// assert right.origin[0] == 10
+/// ```
 #[pyclass(frozen, get_all, eq, module = "arris")]
 #[derive(Clone, Copy, PartialEq)]
 pub struct TrimVerticalPlanar {

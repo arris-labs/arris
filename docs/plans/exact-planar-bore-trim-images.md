@@ -98,7 +98,7 @@ Grades set delegated tiers. Each step is one commit.
   Run the public corpus, cylinder controls,
   budget, cancellation and retry tests. Replay all four Gym programs on
   the candidate wheel now because the existing binding forwards the query.
-- [ ] Step 5 **[2]** — Add Python consumer assertions and examples. Check
+- [x] Step 5 **[2]** — Add Python consumer assertions and examples. Check
   lossless records, both comparison orders, fresh handles, interrupted
   calls and exact center preservation. Run both families together.
 
