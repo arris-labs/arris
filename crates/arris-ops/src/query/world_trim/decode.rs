@@ -14,6 +14,8 @@ pub(super) enum Failure {
     Endpoint,
     Range,
     Chart,
+    Boundary,
+    Pairing,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

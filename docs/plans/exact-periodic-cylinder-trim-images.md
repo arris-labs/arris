@@ -83,7 +83,7 @@ Grades set delegated tiers. Each step is one commit.
   decoding in ops. Test complementary semicircles, reversed axes, equivalent
   chart translates, one-step support changes and arithmetic limits against
   independent exact values. Reject altered ranges and false full turns.
-- [ ] Step 4 **[3]** — Validate entire wall and cap loops and pair opposite
+- [x] Step 4 **[3]** — Validate entire wall and cap loops and pair opposite
   uses. Test the primitive seam, both half walls, axial rim, cap arcs and
   multiple shells. Detect missing or repeated occurrences. Keep gaps and
   overlaps visible in distinct intervals or return uncertified.
