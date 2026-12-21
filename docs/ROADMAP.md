@@ -234,6 +234,16 @@ replay remains.
 
 ### Completed milestones
 
+#### Exact cardinal cylinder trim images
+
+Completed 2026-12-21. Rounded periodic charts previously left exact trim
+agreement undecided. The Rust and Python queries certify exact oriented
+regions for all ten pinned Gym cylinder programs, including seams, angular
+and axial subdivisions, and native read-back. Gym still owns reconstruction
+admission and has no measured score gain.
+[Query](architecture/queries.md#exact-world-space-trim-images) ·
+[Pinned replay](evidence/backlog/cylinder-trim-images.md)
+
 #### Torsion spring outgoing trim containment
 
 Selected 2026-12-21 after eight of fourteen spring cycle failures in one

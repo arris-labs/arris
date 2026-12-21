@@ -213,3 +213,20 @@ for path in sorted(Path('tests/fixtures').glob('*/*/program.py')):
             print(path.parent.name,*row)
 PY
 ```
+
+## Query acceptance
+
+The cylinder query applies [ADR-0152](../../adr/0152-decode-cardinal-cylinder-trims.md)
+to the pinned programs. Run from the Arris checkout with the archive above
+extracted to `$D` and the candidate Arris wheel installed in a Python 3.12
+environment.
+
+```sh
+ARRIS_ORACLE_CACHE=off cargo nextest run -p arris-ops --test cylinder_trim_images
+GYM_FIXTURES="$D/tests/fixtures" python -m pytest -q crates/arris-py/tests/test_cylinder_trim_images.py
+```
+
+The seeded Rust integration property covers both bounded chart translations,
+full and half walls, and all eight signed cardinal frames. A primitive queried
+with an 11-step budget stops at its first pairing tick. Retrying yields the
+same complete regions and preserves the native bytes.
