@@ -79,7 +79,7 @@ Grades set delegated tiers. Each step is one commit.
   limits and encoding table from step 1. Add oracle-backed cylinder fixtures
   under tests/fixtures/query and check their native occurrence tables live
   and on import. Verify the glossary definition in the same commit.
-- [ ] Step 3 **[3]** — Implement private exact support and directed interval
+- [x] Step 3 **[3]** — Implement private exact support and directed interval
   decoding in ops. Test complementary semicircles, reversed axes, equivalent
   chart translates, one-step support changes and arithmetic limits against
   independent exact values. Reject altered ranges and false full turns.
