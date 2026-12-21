@@ -84,6 +84,30 @@ fn verify(model: &Model, body: Body, name: &str, table: &Value, oracle: &Value, 
         serde_json::from_str(&body::to_json(model, body, &Provenance::default()).unwrap()).unwrap();
     assert_eq!(occurrence_table(&doc), *table, "{name}: occurrence table");
 
+    // Frozen cap walks put the rectangular exterior last. All other
+    // faces have just one loop. Check the original positions even when
+    // effective orientation reverses coedge traversal.
+    let regions = certify(model, body);
+    let stored_faces = rows(&table[2][0][1]);
+    assert_eq!(regions.len(), stored_faces.len());
+    for (face, (region, stored)) in regions.iter().zip(stored_faces).enumerate() {
+        let loops = rows(&stored[2]);
+        assert_eq!(region.loops.len(), loops.len());
+        for (i, (boundary, walk)) in region.loops.iter().zip(loops).enumerate() {
+            let expected = if i + 1 == loops.len() {
+                TrimLoopRole::Outer
+            } else {
+                TrimLoopRole::Inner
+            };
+            assert_eq!(boundary.role, expected, "{name}: face {face}, loop {i}");
+            assert_eq!(boundary.uses.len(), rows(walk).len());
+            for u in &boundary.uses {
+                let pos = u.position;
+                assert_eq!((pos.shell, pos.face, pos.loop_index), (0, face, i));
+            }
+        }
+    }
+
     let mass = mass_properties(model, body).unwrap();
     let tol = model.precision().tolerance().linear;
     let close = |actual: f64, expected: f64| {
@@ -518,7 +542,7 @@ fn planar_bore_query_refuses_arithmetic_outside_dyadic_bounds() {
 }
 
 #[test]
-fn planar_bore_refuses_full_clean_chart_mismatch_with_unequal_tolerances() {
+fn planar_bore_refuses_full_clean_chart_and_support_mismatches_with_unequal_tolerances() {
     let mut m = Model::default();
     let plate = build(&mut m, "arris-bore-cap-trim-center", &[4.001]);
     let mut doc: Value =
@@ -541,24 +565,50 @@ fn planar_bore_refuses_full_clean_chart_mismatch_with_unequal_tolerances() {
         coverage(&certify(&fresh, loose))
     );
 
-    let cap_center = doc["model"]["curve2s"]
+    let assert_refusal = |changed: Value, expected: TrimReason| {
+        let mut fresh = Model::default();
+        let imported = body::from_json(&mut fresh, &changed.to_string(), &Control::NONE)
+            .unwrap()
+            .body;
+        let report = check(&fresh, imported, Level::Full);
+        assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
+        let evidence = world_trim_images(&fresh, imported, &Control::NONE).unwrap();
+        assert!(
+            matches!(
+                evidence,
+                TrimEvidence::Uncertified {
+                    entity: EntityId::Edge(_),
+                    reason
+                } if reason == expected
+            ),
+            "{evidence:?}"
+        );
+    };
+
+    let pcurve = rows(&doc["model"]["curve2s"])
+        .iter()
+        .position(|row| row["value"].get("Circle").is_some())
+        .unwrap();
+    let mut shifted = doc.clone();
+    let x = &mut shifted["model"]["curve2s"][pcurve]["value"]["Circle"]["frame"]["origin"][0];
+    *x = json!(x.as_f64().unwrap().next_up());
+    assert_refusal(shifted, TrimReason::Chart);
+
+    let mut rotated = doc.clone();
+    let frame = &mut rotated["model"]["curve2s"][pcurve]["value"]["Circle"]["frame"];
+    for axis in ["x", "y"] {
+        let x = frame[axis][0].as_f64().unwrap();
+        let y = frame[axis][1].as_f64().unwrap();
+        frame[axis] = json!([x - y * f64::EPSILON, y + x * f64::EPSILON]);
+    }
+    assert_refusal(rotated, TrimReason::Chart);
+
+    let wall = doc["model"]["surfaces"]
         .as_array_mut()
         .unwrap()
         .iter_mut()
-        .find_map(|row| row["value"].get_mut("Circle"))
+        .find_map(|row| row["value"].get_mut("Cylinder"))
         .unwrap();
-    let x = &mut cap_center["frame"]["origin"][0];
-    *x = json!(x.as_f64().unwrap().next_up());
-    let changed = body::from_json(&mut fresh, &doc.to_string(), &Control::NONE)
-        .unwrap()
-        .body;
-    let report = check(&fresh, changed, Level::Full);
-    assert!(report.is_ok() && report.unchecked().is_empty(), "{report}");
-    assert!(matches!(
-        world_trim_images(&fresh, changed, &Control::NONE).unwrap(),
-        TrimEvidence::Uncertified {
-            entity: EntityId::Edge(_),
-            reason: TrimReason::Chart
-        }
-    ));
+    wall["radius"] = json!(wall["radius"].as_f64().unwrap().next_up());
+    assert_refusal(doc, TrimReason::Support);
 }

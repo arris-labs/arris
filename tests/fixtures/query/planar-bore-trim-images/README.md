@@ -3,7 +3,8 @@
 The six occurrence tables freeze the signed coedge walk, exact spatial
 curves and ranges, endpoints, supports and local pcurves seen in the
 [pinned plan-entry replay](../../../../docs/evidence/backlog/planar-bore-trim-images.md#pinned-plan-entry-replay).
-The first loop is outer. Subsequent loops are holes. Edge ranks follow
+On each cap, the circular holes precede the rectangular outer loop.
+Each side and wall has one outer loop. Edge ranks follow
 first occurrence and link the two uses without reference to arena IDs.
 Each row agrees between the live and native-read-back witnesses.
 
