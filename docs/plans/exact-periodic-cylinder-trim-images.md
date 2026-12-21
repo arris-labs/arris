@@ -75,7 +75,7 @@ Grades set delegated tiers. Each step is one commit.
   and replay in docs/evidence. Stop before an ADR or API if any required use
   needs guessing, distinct regions collapse or a required control fails.
   Report the missing information and leave acceptance open.
-- [ ] Step 2 **[3]** — Record the ADR, eligibility proof, exact arithmetic
+- [x] Step 2 **[3]** — Record the ADR, eligibility proof, exact arithmetic
   limits and encoding table from step 1. Add oracle-backed cylinder fixtures
   under tests/fixtures/query and check their native occurrence tables live
   and on import. Verify the glossary definition in the same commit.

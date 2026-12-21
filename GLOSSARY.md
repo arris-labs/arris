@@ -244,6 +244,11 @@ A piece of edge two operands share within tolerance, kept as one edge.
 A contact between the trims of two coincident faces where each trim
 stays outside the other face beside the contact (ADR-0109, ADR-0110).
 
+**World-space trim image**:
+The part of a spatial curve covered by one coedge on its face, with its
+traversal direction and winding. Opposed uses can cover the same set
+in reverse. ADR-0152 defines when a cardinal cylinder use has an exact image.
+
 **Image**:
 A piece of an operand's edge placed inside a face of the other operand
 to split it (`Interferences::images`). Two planar trims or circular
