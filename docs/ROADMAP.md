@@ -234,6 +234,16 @@ replay remains.
 
 ### Completed milestones
 
+#### Exact planar bore trim images
+
+Completed 2026-12-21. Two distinct bores share rounded cap coordinates
+and previously lacked exact trim evidence. The Rust and Python queries
+certify the four pinned Gym plate programs and the adjacent-center and
+reordered controls live and after native read-back. All ten pinned
+cylinder verdicts hold. Gym retains coverage and grading decisions.
+[Query](architecture/queries.md#exact-world-space-trim-images) ·
+[Pinned replay](evidence/backlog/planar-bore-trim-images.md)
+
 #### Exact cardinal cylinder trim images
 
 Completed 2026-12-21. Rounded periodic charts previously left exact trim

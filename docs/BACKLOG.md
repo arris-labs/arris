@@ -52,14 +52,15 @@ coplanar-solids cases with the oracle cache off. The swept-thread
 regression still takes minutes and reports the recorded centroid gap.
 [Checkpoint replays](evidence/backlog/checkpoint-replays.md)
 
-### Gym admission for exact cylinder trim evidence
+### Gym admission for exact trim evidence
 
-The Rust and Python queries certify exact trim regions for all ten pinned
-cylinder programs before and after native read-back. Gym still needs to
-prove whole-body coverage and run its grading admission controls in both
-operand orders. The four undecided comparisons span cylinders and plates.
-Score impact remains unmeasured.
-[Arris replay](evidence/backlog/cylinder-trim-images.md) ·
+The Rust and Python queries certify exact trim regions for the ten pinned
+cylinder programs and four pinned bored-plate programs before and after
+native read-back. Gym still needs to prove whole-body coverage and run
+the grading admission controls in both operand orders. Score impact
+remains unmeasured.
+[Cylinder replay](evidence/backlog/cylinder-trim-images.md) ·
+[Plate replay](evidence/backlog/planar-bore-trim-images.md) ·
 [Gym admission](https://github.com/arris-labs/arris-gym/blob/2f0626a56a733decac4deaec9da37a16ab02f434/docs/adr/0061-grade-proven-reconstruction-boundary-agreement.md)
 
 ### Torsion spring common returns an invalid body

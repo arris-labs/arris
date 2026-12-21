@@ -74,7 +74,7 @@ Three frozen CAD-Recode predictions recover Gym scores. Their reductions
 self-score exactly 1.
 Curve–curve hits use the first curve’s point in either operand order.
 BenchCAD pair separation reuses face domains and preserves five compound targets.
-Exact trim evidence covers all ten pinned Gym cylinder programs after native read-back.
+Exact trim evidence covers the pinned Gym cylinders and bored plates after native read-back.
 **Next:** Run `/next` to compare current consumer and correctness evidence
 with the remaining work in both slots.
 
