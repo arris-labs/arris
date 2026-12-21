@@ -1,5 +1,7 @@
 //! Whole-loop and opposite-use proofs for ADR-0152.
 mod decode;
+#[cfg(test)]
+mod plate;
 
 use crate::OpError;
 use arris_geom::Surface;

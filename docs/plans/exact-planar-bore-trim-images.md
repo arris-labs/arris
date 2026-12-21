@@ -88,7 +88,7 @@ Grades set delegated tiers. Each step is one commit.
   tests/fixtures/query. Check stored supports, local projections, loop roles
   and arc ranges against independent exact occurrence tables live and after
   import. Reuse the cylinder fixture harness and its native read-back checks.
-- [ ] Step 3 **[3]** — Implement private planar validation and inward wall
+- [x] Step 3 **[3]** — Implement private planar validation and inward wall
   matching. Test the five fixtures, complementary arcs, altered center and
   basis, mismatched spatial supports and duplicate, missing or inverted uses.
   Reject inconsistent encodings even when Full accepts them.

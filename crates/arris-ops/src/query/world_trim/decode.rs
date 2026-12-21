@@ -43,7 +43,7 @@ type Result<T> = core::result::Result<T, TrimReason>;
 
 // Knuth TwoSum. A rounded endpoint is insufficient even when both
 // representations of the endpoint round to the same binary64 value.
-fn add(a: f64, b: f64) -> Result<f64> {
+pub(super) fn add(a: f64, b: f64) -> Result<f64> {
     let s = a + b;
     let v = s - a;
     let residual = (a - (s - v)) + (b - v);
@@ -54,7 +54,7 @@ fn add(a: f64, b: f64) -> Result<f64> {
     }
 }
 
-fn cardinal(f: Frame) -> Result<()> {
+pub(super) fn cardinal(f: Frame) -> Result<()> {
     let x = *f.x();
     let z = *f.z();
     if f.origin().coords.iter().all(|c| c.is_finite())
@@ -68,7 +68,7 @@ fn cardinal(f: Frame) -> Result<()> {
     }
 }
 
-fn radial(center: Point3, radius: f64, ray: Vec2) -> Result<Point3> {
+pub(super) fn radial(center: Point3, radius: f64, ray: Vec2) -> Result<Point3> {
     Ok(Point3::new(
         add(center.x, radius * ray.x)?,
         add(center.y, radius * ray.y)?,
@@ -88,7 +88,7 @@ fn column(p: &Curve2, tangent: Vec2, v: f64) -> Result<i8> {
     }
 }
 
-fn ray(f: Frame, k: i8) -> Vec2 {
+pub(super) fn ray(f: Frame, k: i8) -> Vec2 {
     if k % 2 == 0 { f.x().xy() } else { -f.x().xy() }
 }
 
