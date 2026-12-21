@@ -187,6 +187,11 @@ open boundary in this fixture before promoting its mesh check.
 
 ### face-arrangement-is-not-a-subdivision-in-split-and-multi-tool-properties
 
+- Common and interference give named face and trim refusals on the eight
+  outgoing spring cases. Four incoming trims still lack a crossing
+  witness and two cylinder cycles turn three times. Reduce those groups
+  separately from the two dangling sections.
+  [Spring evidence](evidence/backlog/consumer-replays.md#outgoing-trim-containment).
 - Split, section and reversed `fuse_many` return typed arrangement
   errors. Tangent-boss and tangent-bore controls from C16 pass in
   `boolean/`. The Dec 4 first-boss draw and independent split, section

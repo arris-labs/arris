@@ -64,6 +64,7 @@ cargo install cargo-fuzz --locked
 verdicts and 940 of 968 CAD-Recode builds. See [active work](docs/ROADMAP.md#active-work)
 and [findings](docs/BACKLOG.md#findings) for current evidence.
 Four frozen torsion spring checks return named refusals within 512 MiB.
+Both spring queries name the crossing NURBS face and trim on eight pairs.
 Four BenchCAD compounds retain component measures through Gym and native read-back.
 Four Dec 4–5 split rim fillets pass Full live and after native read-back.
 Both frozen STEP hinge pairs report curve contact in either operand order.

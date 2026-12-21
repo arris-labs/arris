@@ -369,3 +369,14 @@ rejection and the public calls preserve its exact volume. Its common
 passes the provenance audit and has no Full violations, with one
 unchecked S5 live and after native read-back.
 [Reproduction, OCCT evidence and replay digests](../../../tests/fixtures/boolean/torsion-spring-common-containment/README.md)
+
+### Outgoing trim containment
+
+The eight outgoing cases now return `OpUnsupportedError` on the original
+NURBS face and edge in both public calls under the 512 MiB replay limit.
+On 001140 both calls honour two budget-16 interruptions and preserve both
+native input serializations through the retries. The 014759 refusal and
+004860 overlap remain. The 004860 common volume is
+0.07169612753649379 mm³ live and after native read-back, with one unchecked
+S5 and no Full violations in either model.
+[Ordered reductions, independent witnesses and replay](../../../tests/fixtures/boolean/torsion-spring-outgoing-trim-containment/README.md)

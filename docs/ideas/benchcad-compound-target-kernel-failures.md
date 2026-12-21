@@ -1,6 +1,6 @@
 # Kernel failures on the BenchCAD compound target replay
 
-- Status: Accepted (focused kernel investigations). Compound measures are [complete](../ROADMAP.md#benchcad-compound-measures). Spring allocation replay and [014759 containment](../ROADMAP.md#torsion-spring-common-containment) are complete. Arrangement errors and worm screw sections remain open.
+- Status: Accepted (focused kernel investigations). Compound measures, spring allocation and both spring containment fixes are complete. Residual arrangement errors and worm screw sections remain open.
 - Raised by arris-gym on 2026-12-13 against the published 0.14.0 wheel
 
 ## Evidence
@@ -24,8 +24,11 @@ finish on `c210cded`. The invalid common on 014759 now returns a named refusal.
 
 ## Investigation
 
-Group the 14 spring cycle errors separately from the two dangling sections.
-Check whether any of these failures share the split-trim mechanism isolated on 014759.
+Four incoming trims have no crossing witness and two cylinder cycles
+turn three times. Reduce each family separately from the two dangling
+sections on f6. The eight outgoing crossings have named refusals in both
+public calls.
+[Spring evidence](../evidence/backlog/consumer-replays.md#outgoing-trim-containment).
 
 Reduce the worm screw section to the NURBS and cylinder faces involved.
 Measure whether a determinate section or a specific geometry refusal is

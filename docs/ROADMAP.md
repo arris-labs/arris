@@ -234,6 +234,17 @@ replay remains.
 
 ### Completed milestones
 
+#### Torsion spring outgoing trim containment
+
+Selected 2026-12-21 after eight of fourteen spring cycle failures in one
+Gym workflow reached a blocked turn with a crossing on the outgoing trim.
+Both common and interference now return named NURBS face and trim
+refusals for the eight pairs within 512 MiB. The 014759 refusal and
+004860 overlap, exact common volume and Full read-back result are preserved.
+Four incoming trims, two cylinder rotations and two dangling sections
+remain separate findings.
+[Fixtures and replay](../tests/fixtures/boolean/torsion-spring-outgoing-trim-containment/README.md)
+
 #### BenchCAD compound separation cost
 
 Selected 2026-12-20 after repeat trim construction took 89.6–92.7% of
