@@ -4,7 +4,7 @@
 use arris_check::{Level, check};
 use arris_debug::prop;
 use arris_debug::unmetered::{extrude, fuse, mass_properties, primitive_cylinder};
-use arris_geom::{Curve2, Profile, ProfileLoop, ProfileSegment, Surface};
+use arris_geom::{Profile, ProfileLoop, ProfileSegment};
 use arris_io::body;
 use arris_math::{Axis, Control, Frame, Point2, Point3, Vec2, Vec3};
 use arris_ops::query::{
@@ -12,14 +12,16 @@ use arris_ops::query::{
     TrimWallSide, world_trim_images,
 };
 use arris_ops::{Interrupted, OpError, Stop, primitive_box};
-use arris_topo::{
-    Body, BodyId, EntityId, Face, Model, NotFound, Orientation, Provenance, Shell, entity,
-};
+use arris_topo::{Body, BodyId, EntityId, Model, NotFound, Orientation, Provenance};
 use proptest::{prop_assert, prop_assert_eq};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::f64::consts::TAU;
 use std::sync::atomic::{AtomicBool, Ordering};
+
+#[path = "common/trim_charts.rs"]
+mod trim_charts;
+use trim_charts::translate_wall_charts;
 
 #[derive(Clone, Copy, Debug)]
 enum Case {
@@ -301,7 +303,9 @@ fn coverage(rows: &[TrimRegion]) -> (Vec<Cap>, Vec<WallTile>) {
                     ));
                 }
             }
-            TrimRegionKind::Planar { .. } => panic!("expected a cylinder face"),
+            TrimRegionKind::Planar { .. } | TrimRegionKind::VerticalPlanar { .. } => {
+                panic!("expected a cylinder face")
+            }
         }
     }
     caps.sort();
@@ -471,45 +475,6 @@ fn cardinal_frames_and_chart_translations_preserve_world_intervals() {
     );
 }
 
-fn translate_wall_charts(m: &mut Model, b: Body, shift: f64) -> Body {
-    let &[shell] = m.body(b.id).unwrap().shells() else {
-        panic!("expected one shell");
-    };
-    let mut faces = m.shell(shell.id).unwrap().faces().to_vec();
-    for f in &mut faces {
-        let face = m.face(f.id).unwrap().clone();
-        if !matches!(m.surface(face.surface()).unwrap(), Surface::Cylinder { .. }) {
-            continue;
-        }
-        let [boundary] = face.loops() else {
-            panic!("expected one wall loop");
-        };
-        assert_eq!(boundary.coedges().len(), 4);
-        let translated = boundary
-            .coedges()
-            .iter()
-            .map(|coedge| {
-                let mut curve = m.curve2(coedge.pcurve()).unwrap().clone();
-                let Curve2::Line { origin, .. } = &mut curve else {
-                    panic!("expected a wall chart line");
-                };
-                origin.x += shift;
-                entity::Coedge::new(coedge.edge(), coedge.orientation(), m.add_curve2(curve))
-            })
-            .collect();
-        let id = m.raw().add_face(entity::Face::new(
-            face.surface(),
-            vec![entity::Loop::new(translated)],
-            face.tolerance(),
-        ));
-        *f = Face::forward(id).oriented_by(f.orientation);
-    }
-    let id = m.raw().add_shell(entity::Shell::new(faces));
-    let shell = Shell::forward(id).oriented_by(shell.orientation);
-    let id = m.raw().add_body(entity::Body::solid(vec![shell]));
-    Body::forward(id).oriented_by(b.orientation)
-}
-
 #[test]
 fn trim_evidence_is_metered_and_retryable() {
     let mut m = Model::default();
@@ -529,8 +494,8 @@ fn trim_evidence_is_metered_and_retryable() {
     stop.store(false, Ordering::Relaxed);
     let recovered = world_trim_images(&m, b, &cancelled).unwrap();
     assert!(matches!(recovered, TrimEvidence::Complete(_)));
-    // Pairing starts after 11 ticks: entry, shell, three faces and six coedges.
-    for steps in [0, 3, 11] {
+    // Pairing starts after entry, shell, the mode scan, and the face and coedge proofs.
+    for steps in [0, 3, 14] {
         assert_eq!(
             world_trim_images(&m, b, &Control::budget(steps)),
             Err(OpError::Interrupted(Interrupted {

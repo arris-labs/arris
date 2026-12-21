@@ -212,10 +212,12 @@ then applies the face tolerance (ADR-0130).
 ## Exact world-space trim images
 
 `ops::query::world_trim_images(&Model, Body, &Control) -> Result<TrimEvidence,
-OpError>` reports exact oriented regions for solids whose vertical outward
-cylinder walls and horizontal disc caps meet the signed cardinal encoding
-in [ADR-0152](../adr/0152-decode-cardinal-cylinder-trims.md). It visits every
-shell and face occurrence. Each boundary use carries its effective edge
+OpError>` reports exact oriented regions for vertical cylinders with disc
+caps and for single-shell rectangular plates with vertical through bores.
+The supported signed cardinal encodings are defined in
+[ADR-0152](../adr/0152-decode-cardinal-cylinder-trims.md) and
+[ADR-0153](../adr/0153-certify-cardinal-plate-trims.md).
+It visits every shell and face occurrence. Each boundary use carries its effective edge
 direction, directed world interval and opposite occurrence, including both
 uses of a seam. Arc sweeps are signed half turns about world +Z.
 
@@ -230,6 +232,9 @@ tuple of `regions`. Uncertified evidence has an empty region tuple and
 provides a model-bound `entity` and a typed string `reason`. The usual
 handle and interruption exceptions apply. Region, loop and use records
 preserve occurrence order, effective directions and opposite positions.
-`TrimDisc`, `TrimWall` and `TrimPlanar` describe region supports. `TrimLine`
-and `TrimArc` describe directed intervals. Coordinates and radii cross
+`TrimDisc` and `TrimWall` describe circular caps and cylindrical walls,
+including inward bore walls. Horizontal rectangular faces use `TrimPlanar`.
+Vertical rectangular faces use `TrimVerticalPlanar` with a support origin
+and signed cardinal normal in world XY. `TrimLine` and `TrimArc` describe
+directed intervals. Coordinates and radii cross
 the binding as lossless binary64 floats, and sweeps are integers.

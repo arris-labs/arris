@@ -12,13 +12,18 @@ pub const CASES: [(&str, &[f64]); 6] = [
     ("reverse", &[4.001, -4.001]),
 ];
 
-pub fn build(model: &mut Model, name: &str, centers: &[f64]) -> Body {
-    let (plate, _) = primitive_box(
+pub fn blank(model: &mut Model) -> Body {
+    primitive_box(
         model,
         Point3::new(-10., -10., -1.),
         Point3::new(10., 10., 1.),
     )
-    .unwrap();
+    .unwrap()
+    .0
+}
+
+pub fn build(model: &mut Model, name: &str, centers: &[f64]) -> Body {
+    let plate = blank(model);
     let tools: Vec<_> = centers
         .iter()
         .enumerate()

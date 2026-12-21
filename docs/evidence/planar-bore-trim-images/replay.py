@@ -1,12 +1,12 @@
-"""Trace the pinned Gym planar-bore programs with a cylinder-query baseline wheel."""
+"""Trace the pinned Gym planar-bore programs before or after query support."""
 
+import argparse
 from collections import Counter, defaultdict
 from fractions import Fraction
 import json
 import math
 from pathlib import Path
 import runpy
-import sys
 
 import arris
 from arris.build import Solid
@@ -141,7 +141,7 @@ def trace(doc, face_count, edge_count, circle_count):
     return rims
 
 
-def alter_right_cap(doc):
+def alter_right_cap(doc, candidate):
     arena = doc["model"]
 
     def get(kind, ref):
@@ -168,7 +168,12 @@ def alter_right_cap(doc):
                 model = arris.Model()
                 imported = model.read_body_json(json.dumps(doc))
                 check_full(model, imported.body)
-                print("one-ULP cap pcurve mismatch passes Full after JSON import")
+                if candidate:
+                    evidence = model.world_trim_images(imported.body)
+                    assert not evidence.complete and evidence.reason == "chart"
+                    assert isinstance(evidence.entity, arris.Edge)
+                print("one-ULP cap pcurve mismatch passes Full after JSON import"
+                      + (" and returns chart evidence refusal" if candidate else ""))
                 return
     raise AssertionError("right cap pcurve missing")
 
@@ -178,7 +183,7 @@ def check_full(model, body):
     assert verdict.ok and not verdict.unchecked
 
 
-def probe(name, solid, counts, exports):
+def probe(name, solid, counts, exports, candidate):
     fresh = arris.Model()
     body = fresh.read_body(solid.model.write_body(solid.body)).body
     for phase, model, handle in (
@@ -187,7 +192,17 @@ def probe(name, solid, counts, exports):
     ):
         check_full(model, handle)
         evidence = model.world_trim_images(handle)
-        assert not evidence.complete and evidence.reason == "boundary"
+        if candidate:
+            assert evidence.complete
+            kinds = [region.kind for region in evidence.regions]
+            assert len(kinds) == counts[0]
+            assert sum(isinstance(kind, arris.TrimPlanar) for kind in kinds) == 2
+            assert {
+                kind.normal_xy for kind in kinds if isinstance(kind, arris.TrimVerticalPlanar)
+            } == {(1, 0), (-1, 0), (0, 1), (0, -1)}
+            assert all(kind.side == "inward" for kind in kinds if isinstance(kind, arris.TrimWall))
+        else:
+            assert not evidence.complete and evidence.reason == "boundary"
         doc = json.loads(model.write_body_json(handle))
         rims = trace(doc, *counts)
         if exports is not None:
@@ -199,12 +214,12 @@ def probe(name, solid, counts, exports):
                 else math.nextafter(4.001, math.inf)
             )
             assert rims == {(world_x, float.fromhex("0x1.c0083126e978ep+3"))}
-        print(name, phase, *counts, evidence.reason)
+        print(name, phase, *counts, "complete" if candidate else evidence.reason)
         if name == "plate-4001" and phase == "import":
-            alter_right_cap(doc)
+            alter_right_cap(doc, candidate)
 
 
-def main(root, exports):
+def main(root, exports, candidate):
     if exports is not None:
         exports.mkdir(parents=True, exist_ok=True)
     cases = (
@@ -215,15 +230,20 @@ def main(root, exports):
     )
     for name, counts in cases:
         result = runpy.run_path(str(root / name / "program.py"))["result"]
-        probe(Path(name).name, result, counts, exports)
+        probe(Path(name).name, result, counts, exports, candidate)
     for name, centers, counts in (
         ("adjacent", (math.nextafter(4.001, math.inf),), (7, 15, 2)),
         ("reverse", (4.001, -4.001), (8, 18, 4)),
     ):
         plate = Solid.box((-10, -10, -1), (10, 10, 1))
         tools = tuple(Solid.cylinder((x, 0, -2), (0, 0, 1), 1, 4) for x in centers)
-        probe(name, plate.cut(*tools), counts, exports)
+        probe(name, plate.cut(*tools), counts, exports, candidate)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else None)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("fixture_root", type=Path)
+    parser.add_argument("exports", type=Path, nargs="?")
+    parser.add_argument("--candidate", action="store_true")
+    args = parser.parse_args()
+    main(args.fixture_root, args.exports, args.candidate)

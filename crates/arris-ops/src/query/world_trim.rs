@@ -1,6 +1,5 @@
-//! Whole-loop and opposite-use proofs for ADR-0152.
+//! Whole-loop and opposite-use proofs for ADR-0152 and ADR-0153.
 mod decode;
-#[cfg(test)]
 mod plate;
 
 use crate::OpError;
@@ -53,7 +52,7 @@ pub enum TrimEvidence {
 pub enum TrimReason {
     /// Body or geometry kind outside the certified subset.
     Unsupported,
-    /// Required exact arithmetic could not be represented in binary64.
+    /// Required exact arithmetic exceeded the supported representation.
     Arithmetic,
     /// Spatial or planar supports do not meet the exact support rules.
     Support,
@@ -174,6 +173,13 @@ pub enum TrimRegionKind {
         origin: Point3,
         /// Oriented normal, +1 for +Z and −1 for −Z.
         normal_z: i8,
+    },
+    /// Vertical plane region defined by its loops.
+    VerticalPlanar {
+        /// Exact world support origin.
+        origin: Point3,
+        /// Oriented horizontal normal, one of ±X and ±Y in world XY.
+        normal_xy: Vec2,
     },
 }
 
@@ -432,9 +438,10 @@ fn pair(regions: &mut [TrimRegion], meter: &mut Meter<'_>) -> Result<()> {
     Ok(())
 }
 
-/// Decodes the exact oriented trim regions of a solid's vertical outward
-/// cylinder walls and horizontal disc caps in signed cardinal frames
-/// (ADR-0152). Each region includes every loop occurrence, including both
+/// Decodes exact oriented trim regions in signed cardinal frames for
+/// vertical cylinders with disc caps (ADR-0152) and single-shell
+/// rectangular plates with vertical through bores (ADR-0153).
+/// Each region includes every loop occurrence, including both
 /// uses of a periodic seam. Shapes outside this subset and coefficients
 /// that fail the exact checks yield [`TrimEvidence::Uncertified`].
 ///
@@ -479,6 +486,64 @@ pub fn world_trim_images(
     }
 }
 
+fn has_inward_wall(m: &Model, shell: Shell, faces: &[Face], meter: &mut Meter<'_>) -> Result<bool> {
+    for face in faces {
+        meter.tick()?;
+        if face.oriented_by(shell.orientation).orientation == Orientation::Reversed
+            && matches!(
+                m.surface(m.face(face.id)?.surface())?,
+                Surface::Cylinder { .. }
+            )
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn plate_region(
+    m: &Model,
+    shell: Shell,
+    face: Face,
+    position: TrimPosition,
+    meter: &mut Meter<'_>,
+) -> Result<TrimRegion> {
+    let (support, loops) = plate::boundary(m, face, position, meter)?;
+    let kind = match support {
+        plate::Support::Plane { origin, normal } if normal.z == 0. => {
+            TrimRegionKind::VerticalPlanar {
+                origin,
+                normal_xy: Vec2::new(normal.x, normal.y),
+            }
+        }
+        plate::Support::Plane { origin, normal } => TrimRegionKind::Planar {
+            origin,
+            normal_z: if normal.z > 0. { 1 } else { -1 },
+        },
+        plate::Support::Wall {
+            center,
+            radius,
+            start,
+            sweep,
+            high,
+        } => TrimRegionKind::Wall {
+            axis: Point2::new(center.x, center.y),
+            radius,
+            low: center.z,
+            high,
+            start,
+            sweep,
+            side: TrimWallSide::Inward,
+        },
+    };
+    Ok(TrimRegion {
+        shell,
+        face,
+        kind,
+        loops,
+    })
+}
+
 fn regions(m: &Model, body: Body, meter: &mut Meter<'_>) -> Result<Vec<TrimRegion>> {
     let b = m.body(body.id)?;
     if b.kind() != BodyKind::Solid
@@ -498,6 +563,14 @@ fn regions(m: &Model, body: Body, meter: &mut Meter<'_>) -> Result<Vec<TrimRegio
         if faces.is_empty() {
             return Err(Error::Uncertified(shell.id.into(), TrimReason::Boundary));
         }
+        // Disc caps, outward walls and other surface kinds cannot pass
+        // the plate boundary proof. Additional shells keep the cylinder
+        // contract and cannot introduce plate or cavity evidence.
+        let decode_boundary = if b.shells().len() == 1 && has_inward_wall(m, shell, faces, meter)? {
+            plate_region
+        } else {
+            boundary
+        };
         for (fi, face) in faces.iter().enumerate() {
             meter.tick()?;
             let position = TrimPosition {
@@ -506,7 +579,7 @@ fn regions(m: &Model, body: Body, meter: &mut Meter<'_>) -> Result<Vec<TrimRegio
                 loop_index: 0,
                 coedge: 0,
             };
-            result.push(boundary(
+            result.push(decode_boundary(
                 m,
                 shell,
                 face.oriented_by(shell.orientation),

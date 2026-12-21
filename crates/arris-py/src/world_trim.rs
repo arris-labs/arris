@@ -154,6 +154,16 @@ pub struct TrimPlanar {
     normal_z: i8,
 }
 
+/// Oriented vertical plane region whose boundary is given by its loops.
+#[pyclass(frozen, get_all, eq, module = "arris")]
+#[derive(Clone, Copy, PartialEq)]
+pub struct TrimVerticalPlanar {
+    /// Exact world support origin.
+    origin: (f64, f64, f64),
+    /// Signed cardinal horizontal unit normal in world XY.
+    normal_xy: (f64, f64),
+}
+
 /// One coedge image in effective traversal order.
 ///
 /// ```python
@@ -359,6 +369,11 @@ impl TrimRegion {
             kernel::TrimRegionKind::Planar { origin, normal_z } => TrimPlanar {
                 origin: (origin.x, origin.y, origin.z),
                 normal_z,
+            }
+            .into_bound_py_any(py),
+            kernel::TrimRegionKind::VerticalPlanar { origin, normal_xy } => TrimVerticalPlanar {
+                origin: (origin.x, origin.y, origin.z),
+                normal_xy: (normal_xy.x, normal_xy.y),
             }
             .into_bound_py_any(py),
         }

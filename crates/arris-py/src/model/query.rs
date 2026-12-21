@@ -73,8 +73,9 @@ pub(crate) enum SurfaceEntity<'py> {
 impl Model {
     /// Recompute exact world-space trim evidence from the stored coefficients.
     ///
-    /// The supported subset is vertical outward cylinder walls and horizontal
-    /// disc caps in signed cardinal frames. Coordinates and radii are Python
+    /// Supported bodies include vertical cylinders with disc caps and
+    /// single-shell rectangular plates with vertical through bores, in signed
+    /// cardinal frames. Coordinates and radii are Python
     /// floats interpreted as exact binary64 values, with signed zeros equal.
     /// Sweeps count signed half turns about world +Z. Apply the Full check
     /// separately when using the evidence to compare bodies.

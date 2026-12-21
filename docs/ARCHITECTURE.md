@@ -220,7 +220,7 @@ take no key. Their roles already name each part, and
 
 - `unify_same_domain`, `transform`, `scale_body` and `mirror`. [Body edits](architecture/body-edits.md)
 - `offset_faces` and `shell`. [Face offsets](architecture/body-edits.md#face-offsets) · [Shelling](architecture/body-edits.md#shelling)
-- `mass_properties`, `surface_properties`, projection, frames, ray hits, distance, interference, classification, bounds and world-space trim images. [Queries](architecture/queries.md)
+- `mass_properties`, `surface_properties`, projection, frames, ray hits, distance, interference, classification, bounds and exact world-space trim images for supported cylinders and bored plates. [Queries](architecture/queries.md)
 - `interferences`, `fuse`, `common`, `cut`, `cut_many` and `fuse_many`. [Booleans](architecture/booleans.md) · [Selection table](architecture/booleans.md#piece-classification-and-selection-table)
 - `split` and `section`. [Plane split](architecture/booleans.md#plane-split) · [Planar section](architecture/booleans.md#planar-section)
 - `fillet` and `chamfer`. [Blends](architecture/blends.md)

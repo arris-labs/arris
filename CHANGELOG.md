@@ -8,6 +8,11 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Rust and Python callers can query exact world-space trim images for
+  supported rectangular plates with vertical through bores. Evidence
+  includes the exterior faces, cap holes and inward walls, with exact
+  rim centers and directed intervals for split rims.
+
 - Python callers can use `Model.world_trim_images` to compare supported
   vertical cylinder walls and caps using exact coordinates and directed
   boundary intervals that retain both uses of each seam.
@@ -87,6 +92,10 @@ into its version (ADR-0027).
   read-back.
 
 ### Breaking
+
+- Handle `TrimRegionKind::VerticalPlanar` in exhaustive Rust matches.
+  It carries a world support origin and an oriented horizontal normal
+  for a vertical planar region.
 
 - Handle `arris_debug::differential::Outcome::KnownOracleDisagreement`
   in exhaustive matches. It carries the label of a probe held to an

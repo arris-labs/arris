@@ -92,7 +92,7 @@ Grades set delegated tiers. Each step is one commit.
   matching. Test the five fixtures, complementary arcs, altered center and
   basis, mismatched spatial supports and duplicate, missing or inverted uses.
   Reject inconsistent encodings even when Full accepts them.
-- [ ] Step 4 **[2]** — Enable plate evidence through the shared Rust query.
+- [x] Step 4 **[2]** — Enable plate evidence through the shared Rust query.
   Expose the vertical record in the existing Python query for the wheel replay.
   Update rustdoc and Unreleased, including Breaking for exhaustive Rust matches.
   Run the public corpus, cylinder controls,
@@ -150,4 +150,11 @@ ADR-0152 and retain each rim's directed spatial range. The existing
 horizontal plane record cannot describe the four exterior planes, whose
 normals lie on ±X and ±Y. The maintainer approved a distinct vertical
 region kind and Python record with the existing query and cylinder
-behavior preserved.
+behavior preserved. The public route admits plate evidence for single-shell
+solids. The blind hole and the hidden cavity controls both refuse.
+
+Step 4 wheel replay: from the Arris checkout with the candidate wheel
+installed, run
+`python docs/evidence/planar-bore-trim-images/replay.py "$D/tests/fixtures" --candidate`.
+The four pinned programs and both derived controls certify live and after
+native read-back. The altered cap passes Full and returns a chart refusal.

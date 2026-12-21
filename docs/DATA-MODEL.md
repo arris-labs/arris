@@ -87,10 +87,13 @@ spatial curve share the edge's parameter and range (E4).
 
 ### Exact world-space trim images
 
-For the supported cardinal cylinder encoding, directed world intervals
-can be recovered exactly from spatial supports, curve ranges and pcurve
-coefficients. The query reports regions and opposite uses by occurrence
-under [ADR-0152](adr/0152-decode-cardinal-cylinder-trims.md).
+The cardinal cylinder and plate encodings recover exact directed world
+intervals from spatial supports, curve ranges and pcurve coefficients.
+The stored spatial rim supplies the exact center of a plate hole, and the
+stored cap pcurve must agree with its forward projection. The query reports
+regions and opposite uses by occurrence under
+[ADR-0152](adr/0152-decode-cardinal-cylinder-trims.md) and
+[ADR-0153](adr/0153-certify-cardinal-plate-trims.md).
 [Query contract](architecture/queries.md#exact-world-space-trim-images)
 
 ### Profiles

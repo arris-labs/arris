@@ -40,7 +40,7 @@ pub use query::{
 pub use role::Role;
 pub use world_trim::{
     TrimArc, TrimDisc, TrimEvidence, TrimLine, TrimLoop, TrimPlanar, TrimPosition, TrimRegion,
-    TrimUse, TrimWall,
+    TrimUse, TrimVerticalPlanar, TrimWall,
 };
 
 use pyo3::prelude::*;
@@ -95,6 +95,7 @@ fn arris_py(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<TrimLine>()?;
     module.add_class::<TrimLoop>()?;
     module.add_class::<TrimPlanar>()?;
+    module.add_class::<TrimVerticalPlanar>()?;
     module.add_class::<TrimPosition>()?;
     module.add_class::<TrimRegion>()?;
     module.add_class::<TrimUse>()?;
