@@ -1,6 +1,6 @@
 ---
 name: next
-description: Choose the single most valuable feasible action for Arris from current evidence, explain the trade-off and report relevant project state.
+description: Identify the highest-value remaining Arris idea by impact and effort, choose one feasible next action and report relevant project state.
 disable-model-invocation: true
 ---
 
@@ -18,8 +18,28 @@ probe or gate to answer this question.
   as hypotheses. Check for a later replay, fix or decision before repeating one.
 - Scan both active plans (exclude the template), remaining steps, acceptance,
   blockers and dependencies. Include untracked drafts in the two-slot count.
-  Scan idea statuses and open decisions, including new local reports.
-  Read the evidence behind promising candidates even if no plan names them.
+- Review every file under `docs/ideas/` except the template, including
+  untracked drafts and reports without a status. Identify what remains
+  open in each. Check parked triggers and later evidence that changes
+  the counts or closes part of an idea. Follow the strongest leads to
+  their consumer reports, fixtures and current-main replays.
+
+## Find the highest-value idea
+
+Apply the Pareto principle across the ideas. Group overlapping reports
+by mechanism and compare the smallest useful part of each idea. Look
+for one change that could unlock several independent workflows. Weigh
+the severity and reach of the remaining problem, confidence in the
+evidence and the effort through verification. Count each gain once.
+Separate generated variants, historical failures and preserved results
+from likely new gains. Avoid unsupported scores or a fixed 80/20 split.
+
+Pick the best-supported idea even when urgent work takes precedence.
+If the evidence is thin, name the uncertainty that could change the pick.
+If none has actionable work left, say so.
+
+## Check project state
+
 - Check `docs/BACKLOG.md` Findings, the contiguous marker and gaps against
   `gh run list --workflow nightly.yml --branch main --limit 3`. Check
   `gh run list --branch main --limit 3` and distinguish a remote failure
@@ -38,8 +58,7 @@ Apply [ADR-0143](../../../docs/adr/0143-prioritize-work-by-impact-and-effort.md)
    opportunity. Consider consumer blockers, correctness risks, release or
    checkpoint work, and recurring engineering costs. An existing plan,
    a recent Nightly failure or an accepted refactor has no automatic lead.
-   Group related reports by mechanism. Distinguish variants from independent
-   workflows and preserved baselines from new gains.
+   Include the highest-value idea in this comparison.
 2. First contain confirmed urgent faults under ADR-0143. Distinguish
    incorrect success from unchecked geometry, typed refusal and timeout.
    A crash in a consumer worker warrants investigation. Establish which
@@ -68,6 +87,10 @@ Lead with the winning command and its concrete argument, or the one
 decision needed if nothing can proceed. Use the following order.
 
 - **Next** — one executable action and the result it should produce.
+- **Top idea** — link the winning idea file and name the specific gain.
+  Cite its strongest measurement and revision. Explain why it beats the
+  closest competing idea for the effort. If it also wins Next, combine
+  the rationale with Why now. Otherwise explain what takes precedence.
 - **Why now** — cite the strongest measurement with its source and
   revision. Explain why this beats the runner-up for the effort and
   what evidence would reverse the choice. Give no second command.

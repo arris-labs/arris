@@ -40,7 +40,7 @@ subagents. Tier 2 is enough; it conducted development-throughput.
 | --- | --- | --- |
 | 1 | `gpt-6.2-sol` | `low` |
 | 2 | `gpt-6.2-sol` | `medium` |
-| 3 | `gpt-6.2-sol` | `high` |
+| 3 | `gpt-6.3-astra` | `medium` |
 
 Use the table when the harness supports explicit tier selection.
 Follow the Codex handoff and completion rules in
