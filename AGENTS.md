@@ -60,7 +60,8 @@ cargo install cargo-fuzz --locked
 
 ## Current state
 
-**C1–C16 done.** The current side-plan baseline preserves 42 BenchCAD
+**C1–C16 done.** The 0.15.0 release candidate adds exact trim queries.
+The current side-plan baseline preserves 42 BenchCAD
 verdicts and 940 of 968 CAD-Recode builds. See [active work](docs/ROADMAP.md#active-work)
 and [findings](docs/BACKLOG.md#findings) for current evidence.
 Four frozen torsion spring checks return named refusals within 512 MiB.

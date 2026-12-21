@@ -8,6 +8,8 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+## 0.15.0 — 2026-12-22
+
 - Rust and Python callers can query exact world-space trim images for
   supported rectangular plates with vertical through bores. Evidence
   includes the exterior faces, cap holes and inward walls, with exact
