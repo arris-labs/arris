@@ -135,7 +135,11 @@ fn curve_use(
                         high: add(v, range.hi())?,
                     }
                 }
-                _ => return Err(TrimReason::Unsupported),
+                Surface::EllipticCylinder { .. }
+                | Surface::Cone { .. }
+                | Surface::Sphere { .. }
+                | Surface::Torus { .. }
+                | Surface::Nurbs(_) => return Err(TrimReason::Unsupported),
             };
             (chart, TrimImage::Line { start: a, end: b })
         }
@@ -173,7 +177,10 @@ fn curve_use(
                             && local.origin() == project(frame, center)?
                             && *local.x() == frame.vec_to_local(*circle.x()).xy()
                             && *local.y() == frame.vec_to_local(*circle.y()).xy() => {}
-                        _ => return Err(TrimReason::Chart),
+                        Curve2::Circle { .. }
+                        | Curve2::Line { .. }
+                        | Curve2::Ellipse { .. }
+                        | Curve2::Nurbs(_) => return Err(TrimReason::Chart),
                     }
                     Chart::Plane
                 }
@@ -203,7 +210,11 @@ fn curve_use(
                         height,
                     }
                 }
-                _ => return Err(TrimReason::Unsupported),
+                Surface::EllipticCylinder { .. }
+                | Surface::Cone { .. }
+                | Surface::Sphere { .. }
+                | Surface::Torus { .. }
+                | Surface::Nurbs(_) => return Err(TrimReason::Unsupported),
             };
             let sweep = if circle.z().z > 0. { width } else { -width };
             (
@@ -217,7 +228,7 @@ fn curve_use(
                 },
             )
         }
-        _ => return Err(TrimReason::Unsupported),
+        Curve::Ellipse { .. } | Curve::Nurbs(_) => return Err(TrimReason::Unsupported),
     };
     Ok((
         chart,
@@ -291,10 +302,10 @@ fn rectangle(uses: &[TrimUse], normal: Vec3) -> Proof<[Point3; 4]> {
 
 fn hole(uses: &[TrimUse], normal: Vec3, points: [Point3; 4]) -> Proof<(Point3, f64)> {
     let bad = TrimReason::Boundary;
-    if !(1..=2).contains(&uses.len()) {
+    let ([first] | [first, _]) = uses else {
         return Err(bad);
-    }
-    let TrimImage::Arc { center, radius, .. } = uses[0].image else {
+    };
+    let TrimImage::Arc { center, radius, .. } = first.image else {
         return Err(bad);
     };
     for (a, b) in uses.iter().zip(uses.iter().cycle().skip(1)) {
@@ -335,48 +346,52 @@ fn hole(uses: &[TrimUse], normal: Vec3, points: [Point3; 4]) -> Proof<(Point3, f
 
 fn inward_wall(charts: &[Chart], uses: &[TrimUse]) -> Proof<Support> {
     let bad = TrimReason::Boundary;
+    let mut charts = <[Chart; 4]>::try_from(charts).map_err(|_| bad)?;
+    let mut uses = <[TrimUse; 4]>::try_from(uses).map_err(|_| bad)?;
     let first = charts
         .iter()
         .enumerate()
         .filter_map(|(i, c)| match c {
             Chart::Rim { height, .. } => Some((i, *height)),
-            _ => None,
+            Chart::Plane | Chart::Generator { .. } => None,
         })
         .min_by(|a, b| a.1.total_cmp(&b.1))
         .ok_or(bad)?
         .0;
-    let [a, b, c, d] = core::array::from_fn(|i| (first + i) % 4);
+    charts.rotate_left(first);
+    uses.rotate_left(first);
+    let [bottom, right_side, top, left_side] = charts;
     let Chart::Rim {
         left,
         right,
         height: low,
-    } = charts[a]
+    } = bottom
     else {
         return Err(bad);
     };
-    let Chart::Rim { height: high, .. } = charts[c] else {
+    let Chart::Rim { height: high, .. } = top else {
         return Err(bad);
     };
     if low >= high
-        || charts[c]
+        || top
             != (Chart::Rim {
                 left,
                 right,
                 height: high,
             })
-        || charts[b]
+        || right_side
             != (Chart::Generator {
                 column: right,
                 low,
                 high,
             })
-        || charts[d]
+        || left_side
             != (Chart::Generator {
                 column: left,
                 low,
                 high,
             })
-        || [a, b, c, d].map(|i| uses[i].edge.orientation)
+        || uses.map(|u| u.edge.orientation)
             != [
                 Orientation::Reversed,
                 Orientation::Reversed,
@@ -392,11 +407,11 @@ fn inward_wall(charts: &[Chart], uses: &[TrimUse]) -> Proof<Support> {
         start,
         sweep,
         ..
-    } = uses[a].image
+    } = uses[0].image
     else {
         return Err(bad);
     };
-    let TrimImage::Arc { center: top, .. } = uses[c].image else {
+    let TrimImage::Arc { center: top, .. } = uses[2].image else {
         return Err(bad);
     };
     Ok(Support::Wall {
@@ -499,7 +514,8 @@ pub(super) fn boundary(
                     l.uses.reverse();
                 }
             }
-            let corners = rectangle(&loops[outer_index].uses, normal).map_err(invalid)?;
+            let outer = loops.get(outer_index).ok_or_else(bad)?;
+            let corners = rectangle(&outer.uses, normal).map_err(invalid)?;
             if loops.len() > 1 && normal.z == 0. {
                 return Err(bad());
             }
@@ -522,14 +538,20 @@ pub(super) fn boundary(
                 normal,
             }
         }
-        Surface::Cylinder { .. }
-            if face.orientation == Orientation::Reversed && loops.len() == 1 =>
-        {
-            let result = inward_wall(&outer_charts, &loops[0].uses).map_err(invalid)?;
-            loops[0].uses.reverse();
+        Surface::Cylinder { .. } if face.orientation == Orientation::Reversed => {
+            let [outer] = loops.as_mut_slice() else {
+                return Err(bad());
+            };
+            let result = inward_wall(&outer_charts, &outer.uses).map_err(invalid)?;
+            outer.uses.reverse();
             result
         }
-        _ => return Err(bad()),
+        Surface::Cylinder { .. }
+        | Surface::EllipticCylinder { .. }
+        | Surface::Cone { .. }
+        | Surface::Sphere { .. }
+        | Surface::Torus { .. }
+        | Surface::Nurbs(_) => return Err(bad()),
     };
     Ok((support, loops))
 }
