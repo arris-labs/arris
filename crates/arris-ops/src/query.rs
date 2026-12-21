@@ -9,12 +9,15 @@ use std::collections::BTreeMap;
 mod distance;
 mod interference;
 mod tight;
-#[cfg(test)]
 mod world_trim;
 
 pub use distance::{Distance, Foot, FootParam, Operand, distance};
 pub use interference::{Clash, Contact, Interference, interference, interference_many};
 pub use tight::tight_bounds;
+pub use world_trim::{
+    TrimEvidence, TrimImage, TrimLoop, TrimLoopRole, TrimPosition, TrimReason, TrimRegion,
+    TrimRegionKind, TrimUse, TrimWallSide, world_trim_images,
+};
 
 use arris_check::classify::{Classification, Classifier, ClassifyError};
 use arris_check::domain::FaceDomain;

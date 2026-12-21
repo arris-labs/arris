@@ -85,6 +85,14 @@ spatial curve share the edge's parameter and range (E4).
 [Exact construction](data-model/pcurves.md#exact-pcurves) ·
 [Fits and singular points](data-model/pcurves.md#fitted-pcurves-and-singular-points)
 
+### Exact world-space trim images
+
+For the supported cardinal cylinder encoding, directed world intervals
+can be recovered exactly from spatial supports, curve ranges and pcurve
+coefficients. The query reports regions and opposite uses by occurrence
+under [ADR-0152](adr/0152-decode-cardinal-cylinder-trims.md).
+[Query contract](architecture/queries.md#exact-world-space-trim-images)
+
 ### Profiles
 
 Sketch loops and segments, loft sections and sweep paths.

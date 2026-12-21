@@ -87,7 +87,7 @@ Grades set delegated tiers. Each step is one commit.
   uses. Test the primitive seam, both half walls, axial rim, cap arcs and
   multiple shells. Detect missing or repeated occurrences. Keep gaps and
   overlaps visible in distinct intervals or return uncertified.
-- [ ] Step 5 **[2]** — Expose the metered Rust query with rustdoc, examples
+- [x] Step 5 **[2]** — Expose the metered Rust query with rustdoc, examples
   and Unreleased entry. Exercise the public fixture corpus, unsupported
   bodies, cancellation, budget and retry immediately. Check unchanged bytes.
 - [ ] Step 6 **[2]** — Bind the query, document it and update Unreleased.

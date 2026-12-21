@@ -208,3 +208,18 @@ It joins the certified box with the padded boundary boxes and adds the
 face tolerance. If certification fails and the lifted chart leaves the
 closed knot range, it bounds the whole support and padded boundary,
 then applies the face tolerance (ADR-0130).
+
+## Exact world-space trim images
+
+`ops::query::world_trim_images(&Model, Body, &Control) -> Result<TrimEvidence,
+OpError>` reports exact oriented regions for solids whose vertical outward
+cylinder walls and horizontal disc caps meet the signed cardinal encoding
+in [ADR-0152](../adr/0152-decode-cardinal-cylinder-trims.md). It visits every
+shell and face occurrence. Each boundary use carries its effective edge
+direction, directed world interval and opposite occurrence, including both
+uses of a seam. Arc sweeps are signed half turns about world +Z.
+
+The result is complete or names the first entity and typed reason that
+prevents certification. An unresolved handle or a caller interruption
+returns an error. The query recomputes evidence from the stored coefficients
+on each call. Callers establish body validity and coverage separately.

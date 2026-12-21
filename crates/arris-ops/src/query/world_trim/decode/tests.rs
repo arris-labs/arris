@@ -27,7 +27,7 @@ fn complementary_halves_have_opposite_sweeps_with_the_same_endpoints() {
     ] {
         let frame = Frame::new(Point3::origin(), Vec3::z(), x).unwrap();
         let circle = Curve::Circle { frame, radius: 2. };
-        let expected = Image::Arc {
+        let expected = TrimImage::Arc {
             center: Point3::origin(),
             radius: 2.,
             start: Vec2::x(),
@@ -59,7 +59,7 @@ fn complementary_halves_have_opposite_sweeps_with_the_same_endpoints() {
         };
         assert_eq!(
             decode(&plane, &circle, &flipped, range(PI), ends, dir),
-            Err(Failure::Chart)
+            Err(TrimReason::Chart)
         );
     }
 }
@@ -94,7 +94,7 @@ fn full_turns_and_seams_across_all_cardinal_frames_and_even_translates() {
                             right: left + 2,
                             v: 0.
                         },
-                        Image::Arc {
+                        TrimImage::Arc {
                             center: Point3::origin(),
                             radius: 2.,
                             start: x.xy(),
@@ -117,7 +117,7 @@ fn full_turns_and_seams_across_all_cardinal_frames_and_even_translates() {
                             column: left + 2,
                             height: 3.
                         },
-                        Image::Line { start: b, end: a }
+                        TrimImage::Line { start: b, end: a }
                     ))
                 );
             }
@@ -137,11 +137,11 @@ fn a_closed_edge_and_angle_alone_do_not_prove_a_turn() {
         range(TAU.next_up()),
         Interval::new(f64::EPSILON, TAU).unwrap(),
     ] {
-        assert_eq!(trial(&wall, r, 0.), Err(Failure::Range));
+        assert_eq!(trial(&wall, r, 0.), Err(TrimReason::Range));
     }
-    assert_eq!(trial(&wall, range(PI), 0.), Err(Failure::Endpoint));
+    assert_eq!(trial(&wall, range(PI), 0.), Err(TrimReason::Endpoint));
     for u in [PI, TAU.next_up(), 2. * TAU] {
-        assert_eq!(trial(&wall, range(TAU), u), Err(Failure::Chart));
+        assert_eq!(trial(&wall, range(TAU), u), Err(TrimReason::Chart));
     }
     for altered in [
         Surface::Cylinder {
@@ -153,7 +153,7 @@ fn a_closed_edge_and_angle_alone_do_not_prove_a_turn() {
             radius: 2.,
         },
     ] {
-        assert_eq!(trial(&altered, range(TAU), 0.), Err(Failure::Support));
+        assert_eq!(trial(&altered, range(TAU), 0.), Err(TrimReason::Support));
     }
 }
 
@@ -164,8 +164,8 @@ fn arithmetic_must_retain_every_bit() {
         add(f64::MIN_POSITIVE, -tiny),
         Ok(f64::from_bits((1 << 52) - 1))
     );
-    assert_eq!(add(f64::MAX, f64::MAX), Err(Failure::Arithmetic));
-    assert_eq!(add(1., tiny), Err(Failure::Arithmetic));
+    assert_eq!(add(f64::MAX, f64::MAX), Err(TrimReason::Arithmetic));
+    assert_eq!(add(1., tiny), Err(TrimReason::Arithmetic));
     let frame = Frame::world().with_origin(Point3::new(1., 0., 0.));
     let wall = Surface::Cylinder {
         frame,
@@ -199,7 +199,7 @@ fn arithmetic_must_retain_every_bit() {
             [Point3::new(3., 0., 0.); 2],
             Forward
         ),
-        Err(Failure::Arithmetic)
+        Err(TrimReason::Arithmetic)
     );
 }
 
@@ -222,9 +222,9 @@ fn generator_rejects_a_perturbed_seam_and_rounded_height() {
             Forward,
         )
     };
-    assert_eq!(trial(TAU.next_up(), 2., 3.), Err(Failure::Chart));
-    assert_eq!(trial(TAU, 2_f64.next_up(), 3.), Err(Failure::Range));
+    assert_eq!(trial(TAU.next_up(), 2., 3.), Err(TrimReason::Chart));
+    assert_eq!(trial(TAU, 2_f64.next_up(), 3.), Err(TrimReason::Range));
     // 2^54 - 1 rounds to 2^54.
     let z = 18_014_398_509_481_984.;
-    assert_eq!(trial(TAU, z, z), Err(Failure::Arithmetic));
+    assert_eq!(trial(TAU, z, z), Err(TrimReason::Arithmetic));
 }

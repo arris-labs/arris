@@ -5,9 +5,16 @@ use arris_check::{Level, check};
 use arris_debug::unmetered::{extrude, fuse, mass_properties, primitive_cylinder};
 use arris_geom::{Profile, ProfileLoop, ProfileSegment};
 use arris_io::body;
-use arris_math::{Axis, Control, Frame, Point2, Point3, Vec3};
-use arris_topo::{Body, Model, Orientation, Provenance};
+use arris_math::{Axis, Control, Frame, Point2, Point3, Vec2, Vec3};
+use arris_ops::query::{
+    TrimEvidence, TrimImage, TrimLoopRole, TrimPosition, TrimReason, TrimRegion, TrimRegionKind,
+    TrimWallSide, world_trim_images,
+};
+use arris_ops::{Interrupted, OpError, Stop, primitive_box};
+use arris_topo::{Body, BodyId, EntityId, Model, NotFound, Orientation, Provenance};
 use serde_json::Value;
+use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 #[derive(Clone, Copy, Debug)]
 enum Case {
@@ -180,6 +187,9 @@ fn native_occurrences_and_measures() {
         "../../../tests/fixtures/query/cylinder-trim-images/measures.json"
     ))
     .unwrap();
+    let mut reference = Model::default();
+    let b = Primitive.build(&mut reference);
+    let primitive = coverage(&certify(&reference, b));
     for case in [
         Primitive, Reversed, Turned, Shifted, Short, Next, Extra, Angular, Axial,
     ] {
@@ -187,8 +197,265 @@ fn native_occurrences_and_measures() {
         let b = case.build(&mut m);
         case.verify(&m, b, &oracle);
         let bytes = body::write(&m, b, &Provenance::default()).unwrap();
+        let live = certify(&m, b);
+        assert_eq!(body::write(&m, b, &Provenance::default()).unwrap(), bytes);
         let mut fresh = Model::default();
         let imported = body::read(&mut fresh, &bytes, &Control::NONE).unwrap();
         case.verify(&fresh, imported.body, &oracle);
+        let imported_bytes = body::write(&fresh, imported.body, &imported.provenance).unwrap();
+        let reread = certify(&fresh, imported.body);
+        assert_eq!(
+            body::write(&fresh, imported.body, &imported.provenance).unwrap(),
+            imported_bytes
+        );
+        let live_cover = coverage(&live);
+        assert_eq!(live_cover, coverage(&reread));
+
+        // Independent expected supports and intervals for the exact query.
+        let mut supports = vec![(0_f64, 0_f64, 2_f64, 3_f64)];
+        match case {
+            Shifted => supports[0] = (1., -2., 2., 3.),
+            Short => supports[0].3 = 2.,
+            Next => supports[0].2 = 2_f64.next_up(),
+            Extra => supports.push((8., 0., 1., 3.)),
+            Primitive | Reversed | Turned | Angular | Axial => {}
+        }
+        let mut expected_caps = Vec::new();
+        let mut expected_walls = Vec::new();
+        for (x, y, r, top) in supports {
+            let [x, y, r, top] = [x, y, r, top].map(f64::to_bits);
+            expected_caps.extend([([x, y, 0, r], -1), ([x, y, top, r], 1)]);
+            expected_walls.extend((0..4).map(|q| ([x, y, r], q, 0, top)));
+        }
+        expected_caps.sort();
+        expected_walls.sort();
+        assert_eq!(live_cover, (expected_caps, expected_walls), "{case:?}");
+        let equivalent = matches!(case, Primitive | Reversed | Turned | Angular | Axial);
+        assert_eq!(live_cover == primitive, equivalent);
+        assert_eq!(primitive == live_cover, equivalent);
+        if matches!(case, Axial) {
+            let ranges: Vec<_> = reread
+                .iter()
+                .filter_map(|row| match row.kind {
+                    TrimRegionKind::Wall { low, high, .. } => Some((low, high)),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(ranges, [(0., 1.), (1., 3.)]);
+        }
     }
+}
+
+/// Compute a small test-only tiling by cardinal quadrants and height.
+/// Coordinates are keys by their exact binary64 values (with zero normalized).
+fn coverage(rows: &[TrimRegion]) -> (Vec<Cap>, Vec<WallTile>) {
+    let point = |x: f64| if x == 0. { 0 } else { x.to_bits() };
+    let mut caps = Vec::new();
+    let mut walls = Vec::new();
+    let rays = [Vec2::x(), Vec2::y(), -Vec2::x(), -Vec2::y()];
+    for row in rows {
+        match row.kind {
+            TrimRegionKind::Disc {
+                center,
+                radius,
+                normal_z,
+            } => caps.push((
+                [
+                    point(center.x),
+                    point(center.y),
+                    point(center.z),
+                    point(radius),
+                ],
+                normal_z,
+            )),
+            TrimRegionKind::Wall {
+                axis,
+                radius,
+                low,
+                high,
+                start,
+                sweep,
+                side,
+            } => {
+                assert_eq!(side, TrimWallSide::Outward);
+                let first = rays.iter().position(|&r| r == start).unwrap() as i8;
+                let width = sweep.abs() * 2;
+                assert!([2, 4].contains(&width));
+                for step in 0..width {
+                    let quadrant = if sweep > 0 {
+                        first + step
+                    } else {
+                        first - step - 1
+                    };
+                    walls.push((
+                        [point(axis.x), point(axis.y), point(radius)],
+                        quadrant.rem_euclid(4),
+                        point(low),
+                        point(high),
+                    ));
+                }
+            }
+            TrimRegionKind::Planar { .. } => panic!("expected a cylinder face"),
+        }
+    }
+    caps.sort();
+    walls.sort();
+    let mut merged: Vec<WallTile> = Vec::new();
+    for (support, quadrant, low, high) in walls {
+        if let Some(last) = merged.last_mut()
+            && last.0 == support
+            && last.1 == quadrant
+        {
+            assert!(last.3 <= low, "overlapping wall tiles");
+            if last.3 == low {
+                last.3 = high;
+                continue;
+            }
+        }
+        merged.push((support, quadrant, low, high));
+    }
+    (caps, merged)
+}
+
+type Cap = ([u64; 4], i8);
+type WallTile = ([u64; 3], i8, u64, u64);
+
+fn certify(m: &Model, b: Body) -> Vec<TrimRegion> {
+    let evidence = world_trim_images(m, b, &Control::NONE).unwrap();
+    let TrimEvidence::Complete(rows) = evidence else {
+        panic!("{evidence:?}");
+    };
+    let shells = m.body(b.id).unwrap().shells();
+    let mut regions = rows.iter();
+    let mut uses = BTreeMap::new();
+    for (si, shell) in shells.iter().enumerate() {
+        let shell = shell.oriented_by(b.orientation);
+        for (fi, f) in m.shell(shell.id).unwrap().faces().iter().enumerate() {
+            let face = f.oriented_by(shell.orientation);
+            let row = regions.next().unwrap();
+            assert_eq!(row.shell, shell);
+            assert_eq!(row.face, face);
+            let [outer] = row.loops.as_slice() else {
+                panic!("expected one loop");
+            };
+            assert_eq!(outer.role, TrimLoopRole::Outer);
+            let [actual] = m.face(face.id).unwrap().loops() else {
+                panic!("expected one stored loop");
+            };
+            assert_eq!(outer.uses.len(), actual.coedges().len());
+            for (known, u) in outer.uses.iter().enumerate() {
+                let ci = if face.orientation == Orientation::Reversed {
+                    outer.uses.len() - known - 1
+                } else {
+                    known
+                };
+                assert_eq!(
+                    u.position,
+                    TrimPosition {
+                        shell: si,
+                        face: fi,
+                        loop_index: 0,
+                        coedge: ci
+                    }
+                );
+                assert_eq!(
+                    u.edge,
+                    actual.coedges()[ci]
+                        .edge_use()
+                        .oriented_by(face.orientation)
+                );
+                assert!(uses.insert(u.position, u).is_none());
+            }
+        }
+    }
+    assert!(regions.next().is_none());
+    for u in uses.values() {
+        let v = uses[&u.opposite];
+        assert_ne!(u.position, v.position);
+        assert_eq!(v.opposite, u.position);
+        assert_eq!(v.edge, u.edge.reversed());
+        match (u.image, v.image) {
+            (TrimImage::Line { start: a, end: b }, TrimImage::Line { start: c, end: d }) => {
+                assert_eq!((a, b), (d, c));
+            }
+            (
+                TrimImage::Arc {
+                    center,
+                    radius,
+                    start,
+                    end,
+                    sweep,
+                },
+                TrimImage::Arc {
+                    center: c,
+                    radius: r,
+                    start: s,
+                    end: e,
+                    sweep: w,
+                },
+            ) => {
+                assert_eq!((center, radius, start, end, sweep), (c, r, e, s, -w));
+            }
+            _ => panic!("opposite uses disagree on interval kind"),
+        }
+    }
+    rows
+}
+
+#[test]
+fn trim_evidence_is_metered_and_retryable() {
+    let mut m = Model::default();
+    let b = Case::Primitive.build(&mut m);
+    let provenance = Provenance::default();
+    let bytes = body::write(&m, b, &provenance).unwrap();
+    let stop = AtomicBool::new(true);
+    let poll = || stop.load(Ordering::Relaxed);
+    let cancelled = Control::poll(&poll);
+    assert_eq!(
+        world_trim_images(&m, b, &cancelled),
+        Err(OpError::Interrupted(Interrupted {
+            by: Stop::Poll,
+            steps: 0
+        }))
+    );
+    stop.store(false, Ordering::Relaxed);
+    let recovered = world_trim_images(&m, b, &cancelled).unwrap();
+    assert!(matches!(recovered, TrimEvidence::Complete(_)));
+    // A primitive has eight coedges. A budget of 14 starts pairing,
+    // after entry, shell, three faces and eight decoded occurrences.
+    for steps in [0, 3, 14] {
+        assert_eq!(
+            world_trim_images(&m, b, &Control::budget(steps)),
+            Err(OpError::Interrupted(Interrupted {
+                by: Stop::Budget,
+                steps
+            }))
+        );
+        assert_eq!(world_trim_images(&m, b, &Control::NONE).unwrap(), recovered);
+        assert_eq!(body::write(&m, b, &provenance).unwrap(), bytes);
+    }
+}
+
+#[test]
+fn trim_evidence_refuses_unsupported_and_reports_missing_handles() {
+    let mut m = Model::default();
+    let (b, _) = primitive_box(
+        &mut m,
+        Point3::origin(),
+        Point3::new(1., 1., 1.),
+        &Control::NONE,
+    )
+    .unwrap();
+    assert!(matches!(
+        world_trim_images(&m, b, &Control::NONE).unwrap(),
+        TrimEvidence::Uncertified {
+            entity: EntityId::Face(_),
+            reason: TrimReason::Boundary
+        }
+    ));
+    let absent = BodyId::new(999, 0);
+    assert_eq!(
+        world_trim_images(&m, Body::forward(absent), &Control::NONE),
+        Err(NotFound::new(absent).into())
+    );
 }

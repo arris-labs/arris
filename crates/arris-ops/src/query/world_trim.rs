@@ -1,19 +1,21 @@
 //! Whole-loop and opposite-use proofs for ADR-0152.
 mod decode;
 
+use crate::OpError;
 use arris_geom::Surface;
-use arris_math::{Point3, Vec2};
+use arris_math::{Control, Interrupted, Meter, Point2, Point3, Vec2};
 use arris_topo::{
     Body, Edge, EdgeId, EntityId, Face, Model, NotFound, Orientation, Shell, VertexId,
     entity::BodyKind,
 };
-use decode::{Chart, Failure, Image};
+use decode::Chart;
 use std::collections::BTreeMap;
 
 #[derive(Debug)]
 enum Error {
     Invalid(NotFound),
-    Uncertified(EntityId, Failure),
+    Interrupted(Interrupted),
+    Uncertified(EntityId, TrimReason),
 }
 
 impl From<NotFound> for Error {
@@ -22,47 +24,186 @@ impl From<NotFound> for Error {
     }
 }
 
+impl From<Interrupted> for Error {
+    fn from(value: Interrupted) -> Self {
+        Self::Interrupted(value)
+    }
+}
+
 type Result<T> = core::result::Result<T, Error>;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Position {
-    shell: usize,
-    face: usize,
-    loop_index: usize,
-    coedge: usize,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct TrimUse {
-    position: Position,
-    edge: Edge,
-    image: Image,
-    opposite: Position,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-enum Region {
-    Disc {
-        center: Point3,
-        radius: f64,
-        normal_z: i8,
+/// Result of decoding all world-space trim images of a body.
+#[derive(Debug, Clone, PartialEq)]
+pub enum TrimEvidence {
+    /// Every shell and face occurrence, in the body's stored order.
+    Complete(Vec<TrimRegion>),
+    /// The first occurrence that prevents a complete proof.
+    Uncertified {
+        /// Entity where the proof stopped.
+        entity: EntityId,
+        /// Why the proof stopped.
+        reason: TrimReason,
     },
-    Wall {
-        axis: arris_math::Point2,
+}
+
+/// Why an exact region or use could not be decoded.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TrimReason {
+    /// Body or geometry kind outside the certified subset.
+    Unsupported,
+    /// Required exact arithmetic could not be represented in binary64.
+    Arithmetic,
+    /// Spatial or planar supports do not meet the exact support rules.
+    Support,
+    /// A stored endpoint disagrees with the decoded interval.
+    Endpoint,
+    /// A stored range does not encode a supported interval.
+    Range,
+    /// Pcurve coefficients disagree with the required forward encoding.
+    Chart,
+    /// Face loops do not prove the required oriented boundary.
+    Boundary,
+    /// An edge lacks exactly two opposite uses of the same world interval
+    /// in its shell.
+    Pairing,
+}
+
+/// Zero-based indices locating one coedge in the input's stored order.
+/// Indices refer to the topology before applying effective orientation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct TrimPosition {
+    /// Shell occurrence in the body.
+    pub shell: usize,
+    /// Face occurrence in the shell.
+    pub face: usize,
+    /// Loop in the face.
+    pub loop_index: usize,
+    /// Coedge in the loop.
+    pub coedge: usize,
+}
+
+/// One oriented coedge and its bounded world-space trim image.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TrimUse {
+    /// TrimPosition of this occurrence.
+    pub position: TrimPosition,
+    /// Edge handle with effective orientation composed through the body,
+    /// shell, face and coedge.
+    pub edge: Edge,
+    /// World interval traversed in the effective direction.
+    pub image: TrimImage,
+    /// Other occurrence of this edge, which traverses the interval in
+    /// reverse. A seam's opposite lies on the same face.
+    pub opposite: TrimPosition,
+}
+
+/// A directed, bounded interval on an exact world-space support.
+/// Spatial coordinates and radii are binary64 values interpreted as exact
+/// dyadics, with signed zeros equal.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum TrimImage {
+    /// Bounded straight segment.
+    Line {
+        /// First endpoint in effective traversal order.
+        start: Point3,
+        /// Last endpoint in effective traversal order.
+        end: Point3,
+    },
+    /// Circular arc on a horizontal plane.
+    Arc {
+        /// Center in world space, including its exact height.
+        center: Point3,
+        /// Exact radius.
         radius: f64,
-        low: f64,
-        high: f64,
+        /// World XY unit ray from the center to the first endpoint.
         start: Vec2,
+        /// World XY unit ray from the center to the last endpoint.
+        end: Vec2,
+        /// Signed count of half turns about world +Z. Positive is
+        /// counterclockwise viewed from +Z. Magnitude two is one full turn.
         sweep: i8,
     },
 }
 
+/// Radial direction of the oriented cylinder normal.
+/// The material lies on the side opposite that normal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TrimWallSide {
+    /// Normal points away from the axis.
+    Outward,
+    /// Normal points toward the axis.
+    Inward,
+}
+
+/// Exact support and oriented region described by a face occurrence.
+/// The material lies on the negative side of the oriented normal.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum TrimRegionKind {
+    /// Disc on a horizontal plane.
+    Disc {
+        /// World center and exact height.
+        center: Point3,
+        /// Exact radius.
+        radius: f64,
+        /// Oriented normal, +1 for +Z and −1 for −Z.
+        normal_z: i8,
+    },
+    /// Vertical cylinder region bounded by an angular and axial interval.
+    Wall {
+        /// World XY coordinates of the axis.
+        axis: Point2,
+        /// Exact radius.
+        radius: f64,
+        /// Lower world Z bound.
+        low: f64,
+        /// Upper world Z bound.
+        high: f64,
+        /// Initial world XY unit ray of the angular interval.
+        start: Vec2,
+        /// Signed count of half turns about +Z from `start`. Magnitude
+        /// two covers the full circumference.
+        sweep: i8,
+        /// Direction of the oriented radial normal.
+        side: TrimWallSide,
+    },
+    /// Horizontal plane region defined by its loops.
+    Planar {
+        /// World support origin, whose Z gives the exact plane height.
+        origin: Point3,
+        /// Oriented normal, +1 for +Z and −1 for −Z.
+        normal_z: i8,
+    },
+}
+
+/// Role of a boundary loop in its face.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TrimLoopRole {
+    /// Exterior boundary.
+    Outer,
+    /// Boundary of a hole.
+    Inner,
+}
+
+/// One oriented loop of a face's trim region.
 #[derive(Debug, Clone, PartialEq)]
-struct TrimRegion {
-    shell: Shell,
-    face: Face,
-    region: Region,
-    outer: Vec<TrimUse>,
+pub struct TrimLoop {
+    /// The loop's role in the face.
+    pub role: TrimLoopRole,
+    /// Coedge occurrences in effective traversal order.
+    pub uses: Vec<TrimUse>,
+}
+
+/// Exact bounded region and trims for one oriented face occurrence.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TrimRegion {
+    /// Shell handle oriented by the input body.
+    pub shell: Shell,
+    /// Face handle oriented by the shell and body.
+    pub face: Face,
+    /// TrimRegionKind and oriented support.
+    pub kind: TrimRegionKind,
+    /// Boundary loops in stored order, with coedges in traversal order.
+    pub loops: Vec<TrimLoop>,
 }
 
 struct Side {
@@ -72,7 +213,7 @@ struct Side {
     usage: TrimUse,
 }
 
-fn wall(sides: &[Side]) -> Option<Region> {
+fn wall(sides: &[Side]) -> Option<TrimRegionKind> {
     // Rotate the walk to the lower rim in chart coordinates. On a
     // negative axis this is the upper rim in world coordinates.
     let first = sides
@@ -112,7 +253,7 @@ fn wall(sides: &[Side]) -> Option<Region> {
     {
         return None;
     }
-    let Image::Arc {
+    let TrimImage::Arc {
         center,
         radius,
         start,
@@ -122,21 +263,22 @@ fn wall(sides: &[Side]) -> Option<Region> {
     else {
         return None;
     };
-    let Image::Arc { center: other, .. } = top.usage.image else {
+    let TrimImage::Arc { center: other, .. } = top.usage.image else {
         return None;
     };
-    Some(Region::Wall {
+    Some(TrimRegionKind::Wall {
         axis: center.xy(),
         radius,
         low: center.z.min(other.z),
         high: center.z.max(other.z),
         start,
         sweep,
+        side: TrimWallSide::Outward,
     })
 }
 
-fn disc(sides: &[Side], orientation: Orientation) -> Option<Region> {
-    let Image::Arc {
+fn disc(sides: &[Side], orientation: Orientation) -> Option<TrimRegionKind> {
+    let TrimImage::Arc {
         center,
         radius,
         sweep,
@@ -149,7 +291,7 @@ fn disc(sides: &[Side], orientation: Orientation) -> Option<Region> {
     // Forward travel plus vertex incidence therefore joins tangentially.
     let mut width = 0;
     for side in sides {
-        let Image::Arc {
+        let TrimImage::Arc {
             radius: r,
             sweep: turn,
             ..
@@ -162,17 +304,23 @@ fn disc(sides: &[Side], orientation: Orientation) -> Option<Region> {
         }
         width += turn.abs();
     }
-    (width == 2).then_some(Region::Disc {
+    (width == 2).then_some(TrimRegionKind::Disc {
         center,
         radius,
         normal_z: sweep.signum(),
     })
 }
 
-fn boundary(m: &Model, shell: Shell, face: Face, position: Position) -> Result<TrimRegion> {
+fn boundary(
+    m: &Model,
+    shell: Shell,
+    face: Face,
+    position: TrimPosition,
+    meter: &mut Meter<'_>,
+) -> Result<TrimRegion> {
     let f = m.face(face.id)?;
     let surface = m.surface(f.surface())?;
-    let invalid = || Error::Uncertified(face.id.into(), Failure::Boundary);
+    let invalid = || Error::Uncertified(face.id.into(), TrimReason::Boundary);
     let [outer] = f.loops() else {
         return Err(invalid());
     };
@@ -186,16 +334,17 @@ fn boundary(m: &Model, shell: Shell, face: Face, position: Position) -> Result<T
         | Surface::Torus { .. }
         | Surface::EllipticCylinder { .. }
         | Surface::Nurbs(_) => {
-            return Err(Error::Uncertified(face.id.into(), Failure::Unsupported));
+            return Err(Error::Uncertified(face.id.into(), TrimReason::Unsupported));
         }
     }
     let mut sides = Vec::new();
     for (coedge, c) in outer.coedges().iter().enumerate() {
-        let position = Position { coedge, ..position };
+        meter.tick()?;
+        let position = TrimPosition { coedge, ..position };
         let edge = c.edge_use().oriented_by(face.orientation);
         let e = m.edge(edge.id)?;
         let reject = |reason| Error::Uncertified(edge.id.into(), reason);
-        let (curve, range) = e.curve().ok_or_else(|| reject(Failure::Unsupported))?;
+        let (curve, range) = e.curve().ok_or_else(|| reject(TrimReason::Unsupported))?;
         let (chart, image) = decode::decode(
             surface,
             m.curve(curve)?,
@@ -240,22 +389,31 @@ fn boundary(m: &Model, shell: Shell, face: Face, position: Position) -> Result<T
     Ok(TrimRegion {
         shell,
         face,
-        region,
-        outer: sides.into_iter().map(|s| s.usage).collect(),
+        kind: region,
+        loops: vec![TrimLoop {
+            role: TrimLoopRole::Outer,
+            uses: sides.into_iter().map(|s| s.usage).collect(),
+        }],
     })
 }
 
-fn pair(regions: &mut [TrimRegion]) -> Result<()> {
+fn pair(regions: &mut [TrimRegion], meter: &mut Meter<'_>) -> Result<()> {
     let mut edges = BTreeMap::<EdgeId, Vec<TrimUse>>::new();
-    for u in regions.iter().flat_map(|r| &r.outer) {
+    for u in regions.iter().flat_map(|r| &r.loops).flat_map(|l| &l.uses) {
+        meter.tick()?;
         let uses = edges.entry(u.edge.id).or_default();
         if uses.len() == 2 {
-            return Err(Error::Uncertified(u.edge.id.into(), Failure::Pairing));
+            return Err(Error::Uncertified(u.edge.id.into(), TrimReason::Pairing));
         }
         uses.push(*u);
     }
-    for u in regions.iter_mut().flat_map(|r| &mut r.outer) {
-        let invalid = || Error::Uncertified(u.edge.id.into(), Failure::Pairing);
+    for u in regions
+        .iter_mut()
+        .flat_map(|r| &mut r.loops)
+        .flat_map(|l| &mut l.uses)
+    {
+        meter.tick()?;
+        let invalid = || Error::Uncertified(u.edge.id.into(), TrimReason::Pairing);
         let Some([a, b]) = edges.get(&u.edge.id).map(Vec::as_slice) else {
             return Err(invalid());
         };
@@ -272,26 +430,75 @@ fn pair(regions: &mut [TrimRegion]) -> Result<()> {
     Ok(())
 }
 
-fn regions(m: &Model, body: Body) -> Result<Vec<TrimRegion>> {
+/// Decodes the exact oriented trim regions of a solid's vertical outward
+/// cylinder walls and horizontal disc caps in signed cardinal frames
+/// (ADR-0152). Each region includes every loop occurrence, including both
+/// uses of a periodic seam. Shapes outside this subset and coefficients
+/// that fail the exact checks yield [`TrimEvidence::Uncertified`].
+///
+/// Check body validity and coverage across regions separately. The query
+/// reads the model and recomputes evidence on each call.
+///
+/// An unresolved handle returns [`OpError::NotFound`]. The meter checks
+/// control on entry, at each shell, face and coedge, and while pairing
+/// occurrences. A stop returns [`OpError::Interrupted`].
+///
+/// ```
+/// use arris_math::{Axis, Point3};
+/// use arris_ops::{Control, primitive_cylinder};
+/// use arris_ops::query::{TrimEvidence, TrimRegionKind, world_trim_images};
+/// use arris_topo::Model;
+///
+/// let mut model = Model::default();
+/// let (body, _) = primitive_cylinder(
+///     &mut model, Axis::z_at(Point3::origin()), 2.0, 3.0, &Control::NONE,
+/// )?;
+/// let TrimEvidence::Complete(regions) = world_trim_images(&model, body, &Control::NONE)? else {
+///     panic!("expected exact cylinder trims");
+/// };
+/// assert_eq!(regions.len(), 3);
+/// assert!(regions.iter().any(|region| matches!(region.kind,
+///     TrimRegionKind::Wall { radius: 2.0, low: 0.0, high: 3.0, sweep: 2, .. }
+/// )));
+/// # Ok::<(), arris_ops::OpError>(())
+/// ```
+pub fn world_trim_images(
+    m: &Model,
+    body: Body,
+    control: &Control<'_>,
+) -> core::result::Result<TrimEvidence, OpError> {
+    let mut meter = Meter::new(control);
+    meter.tick()?;
+    match regions(m, body, &mut meter) {
+        Ok(regions) => Ok(TrimEvidence::Complete(regions)),
+        Err(Error::Uncertified(entity, reason)) => Ok(TrimEvidence::Uncertified { entity, reason }),
+        Err(Error::Invalid(missing)) => Err(missing.into()),
+        Err(Error::Interrupted(stop)) => Err(stop.into()),
+    }
+}
+
+fn regions(m: &Model, body: Body, meter: &mut Meter<'_>) -> Result<Vec<TrimRegion>> {
     let b = m.body(body.id)?;
     if b.kind() != BodyKind::Solid
         || b.shells().is_empty()
         || !b.free_edges().is_empty()
         || !b.free_vertices().is_empty()
     {
-        return Err(Error::Uncertified(body.id.into(), Failure::Unsupported));
+        return Err(Error::Uncertified(body.id.into(), TrimReason::Unsupported));
     }
     // The usual body walk deduplicates ids. Here a repeated occurrence
     // must reach pairing, even when it repeats an entire shell.
     let mut result = Vec::new();
     for (si, shell) in b.shells().iter().enumerate() {
+        meter.tick()?;
         let shell = shell.oriented_by(body.orientation);
         let faces = m.shell(shell.id)?.faces();
         if faces.is_empty() {
-            return Err(Error::Uncertified(shell.id.into(), Failure::Boundary));
+            return Err(Error::Uncertified(shell.id.into(), TrimReason::Boundary));
         }
         for (fi, face) in faces.iter().enumerate() {
-            let position = Position {
+            meter.tick()?;
+            let position = TrimPosition {
                 shell: si,
                 face: fi,
                 loop_index: 0,
@@ -302,10 +509,11 @@ fn regions(m: &Model, body: Body) -> Result<Vec<TrimRegion>> {
                 shell,
                 face.oriented_by(shell.orientation),
                 position,
+                meter,
             )?);
         }
     }
-    pair(&mut result)?;
+    pair(&mut result, meter)?;
     Ok(result)
 }
 

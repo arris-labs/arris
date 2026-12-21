@@ -8,6 +8,11 @@ into its version (ADR-0027).
 
 ## Unreleased
 
+- Rust callers can query exact world-space trim images for supported
+  vertical cylinders, including split walls, disc caps and both uses of
+  a seam. Bodies outside the supported encoding return an uncertified
+  result naming the entity and reason.
+
 - Common and interference report `Unsupported` with the original NURBS
   face and trim when a witnessed crossing of the outgoing trim blocks
   the clockwise arrangement walk.
